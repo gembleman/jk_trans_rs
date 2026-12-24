@@ -8,7 +8,8 @@ extern fact symbol_terminal_mask(seg: Seg) -> bool pure
 extern fact symbol_literal_newline(seg: Seg) -> bool pure
 extern fact symbol_shift_tail_follows(seg: Seg) -> bool pure
 
-fact at_terminal_punct : bool @next = self.kind == Symbol && (symbol_terminal_mask(self) || symbol_literal_newline(self))
+fact at_terminal_punct : bool @next = self.kind == Symbol && (symbol_terminal_mask(self) || symbol_literal_newline(self)
+    || self.span.first: [s="("|"["|"【"] && prev.span.last: [p=助詞-終助詞 | p=助詞-副助詞 s=か | f=終止形|命令形])
 
 scan symbol_run_has_question : bool @next = ahead over seg from self
     stop !(self.kind == Symbol)

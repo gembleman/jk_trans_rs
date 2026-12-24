@@ -136,7 +136,7 @@ rule kyushu_final.ojattamonse =
     se:[s=せ adj]{token(s=ませ p=助動詞 l=ます t=助動詞-マス f=命令形 k=マセ no_orth)}
     (> [EOS | p=補助記号])
 
-rule kyushu_final.honnokote = hon:[p=連体詞 l=本の k=ホンノ]{blank} kote:[p=副詞 l=こて k=コテ adj]{token(s=本当に p=副詞 l=本当に)}
+rule kyushu_final.honnokote = hon:[p=連体詞 l=本の k=ホンノ]{blank} kote:[p=副詞 l=こて k=コテ adj | p=名詞-普通名詞-一般 l=小手 s=こて adj]{token(s=本当に p=副詞 l=本当に)}
 
 rule kyushu_final.keshin = k:[p=名詞 s=けし]{token(s=もっと p=副詞 l=もっと t= f=)} n:[p=感動詞-フィラー s=ん adj]{blank} (> [p=副詞|動詞|形容詞])
 

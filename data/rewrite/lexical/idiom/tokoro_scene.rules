@@ -2,6 +2,7 @@ phase lexical
 
 use common::boundary::{%MIDLINE_SENTENCE_END}
 use common::tokoro::{
+    @TOKORO_PLACE_VERBS,
     @TOKORO_SCENE_SEEN,
     @TOKORO_SCENE_TIME,
     @TOKORO_THOUGHT_VERBS,
@@ -64,6 +65,12 @@ rule tokoro_scene.thought =
     (< [p=動詞 l=@TOKORO_THOUGHT_VERBS f=連体形 !fk=fused])
     tokoro:[p=名詞 s=ところ|所]{retag(名詞-普通名詞-一般, 所_바)}
     (> [p=助詞-格助詞 s=を|が | p=助詞-係助詞 l=は|も | p=助動詞 l=だ|です])
+
+rule tokoro_scene.accordance =
+    (< [p=動詞|助動詞 f=連体形 !l=@TOKORO_PLACE_VERBS])
+    tokoro:[p=名詞 s=ところ|所]{retag(名詞-普通名詞-一般, 所_바)}
+    (> [p=助詞-格助詞 s=に] [p=動詞 l=因る|依る|拠る|従う | p=接続詞 s=したがって])
+    (!> [p=助詞-格助詞 s=に] [s=よっ] [p=助詞-接続助詞 s=て] [p=助詞-係助詞]? [p=副詞]? [l=違う|異なる|変わる])
 
 rule tokoro_scene.moment_at =
     (< (%TOKORO_LEFT_TE_IRU | %TOKORO_LEFT_TERU | %TOKORO_LEFT_TE_ITA))

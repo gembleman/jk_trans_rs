@@ -356,7 +356,7 @@ rule hidden.praise_received =
 
 rule hidden.leave_behind =
     [p=動詞 l=於く f=連用形]{lemma(置く)}
-    (> [p=助詞-接続助詞 s=て] [p=動詞 l=行く|来る|帰る|逃げる])
+    (> [p=助詞-接続助詞 s=て] [p=動詞 l=行く|来る|帰る|返る|逃げる])
 
 rule hidden.ticklish_cut =
     [p=動詞 l=擽る f=連用形]{token(s=くすぐったい p=形容詞-一般 l=擽ったい t=形容詞 f=終止形-一般)}

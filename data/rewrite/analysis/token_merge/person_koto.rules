@@ -1,5 +1,7 @@
 phase analysis
 
+use common::people::{%PERSON_HOST_TOKEN}
+
 rule person_koto.nante =
     who:[p=代名詞 sc=person_pronoun]
     no:[p=助詞-格助詞 s=の adj]
@@ -13,3 +15,12 @@ rule person_koto.kizukai =
     ki:[p=名詞 s=気]
     tsukau:[p=動詞 s=遣っ|遣い|遣わ|遣え|遣う adj]
     => ki, tsukau => merge(s=$s p=動詞-一般 l=気遣う)
+
+rule person_koto.quoted_predicate_object =
+    (!< [p=接尾辞])
+    (< [p=代名詞 sc=person_pronoun | %PERSON_HOST_TOKEN])
+    no:[p=助詞-格助詞 s=の adj]
+    koto:[p=名詞 s=こと|事 adj]
+    (> [p=名詞-普通名詞 | p=形状詞] [p=助動詞 l=だ s=だ]? [p=助詞 s=と|って]
+        [p=動詞 l=言う|思う|呼ぶ|見る|考える])
+    => no, koto => merge(s=$s p=助詞-格助詞 l=を t= f= k=ヲ fresh=和)

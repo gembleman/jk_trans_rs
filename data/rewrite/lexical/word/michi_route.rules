@@ -8,7 +8,7 @@ rule michi_route.goal_head =
 rule michi_route.way_to_go =
     (< [p=助詞-副助詞 s=まで | p=助詞-格助詞 s=へ|に])
     no:[p=助詞-格助詞 s=の]{blank}
-    verb:[p=動詞 l=行く|帰る|来る f=連用形]{token(s=$verb.l f=連体形-一般)}
+    verb:[p=動詞 l=行く|帰る|返る|来る f=連用形]{token(s=$verb.l f=連体形-一般)}
     kata:[p=接尾辞 s=方]{token(s=道 p=名詞-普通名詞-一般 l=道 t= f=)}
 
 rule michi_route.douzo_come =

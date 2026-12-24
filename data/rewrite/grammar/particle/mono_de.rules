@@ -35,3 +35,23 @@ rule mono_de.de_past =
     mono:[p=名詞 s=もの|もん]{token(s=の p=助詞-準体助詞 l=の t= f=)}
     [p=助動詞 l=だ s=で f=連用形 adj]
     (> [EOS | p=補助記号])
+
+rule mono_de.case_nai =
+    (< [p=形容詞|助動詞 l=無い|ない s=^な|^無 f=終止形|連体形])
+    (!< [p=動詞 l=行く|成る f=未然形] [_])
+    mono:[p=名詞 s=もの|もん]{token(s=の p=助詞-準体助詞 l=の t= f=)}
+    [p=助詞-格助詞 s=で adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    (> [EOS | p=補助記号 !s=、|,|」|』])
+
+rule mono_de.case_past =
+    (< [p=動詞 l=居る | p=助動詞 l=だ | p=助動詞 l=ない s=^な | p=形容詞] [p=助動詞 l=た f=終止形|連体形])
+    (!< [p=動詞 l=行く|成る f=未然形] [_] [_])
+    mono:[p=名詞 s=もの|もん]{token(s=の p=助詞-準体助詞 l=の t= f=)}
+    [p=助詞-格助詞 s=で adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    (> [EOS | p=補助記号 !s=、|,|」|』])
+
+rule mono_de.adjective_reason =
+    (< [p=形容詞 f=連体形 | p=助動詞 l=だ s=な])
+    mono:[p=名詞 s=もの|もん]{token(s=の p=助詞-準体助詞 l=の t= f=)}
+    [p=助動詞|助詞-格助詞 s=で adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    (> [p=補助記号 s=、|,]? [l=御免|申し訳 | l=済む s=すみ|すい|すま])

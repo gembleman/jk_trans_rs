@@ -18,7 +18,7 @@ pub type DictTest<'v> = Option<(TestField, OpaqueTest<'v>)>;
 pub(super) struct RawAtom<'v> {
     pub(super) pos: i32,
     pub(super) field: Column,
-    pub(super) pats: Rc<[(String, bool)]>,
+    pub(super) pats: Arc<[(String, bool)]>,
     pub(super) test: DictTest<'v>,
 }
 
@@ -168,7 +168,7 @@ pub(super) fn split_dict_atoms<'v>(atoms: &[RawAtom<'v>]) -> (Vec<RawAtom<'v>>, 
                 return atom.clone();
             }
             let k = names.iter().position(|name| *name == atom.pats[0].0).expect("the name list was collected from atoms");
-            RawAtom { pos: atom.pos, field: Column::Dict(k), pats: Rc::default(), test: None }
+            RawAtom { pos: atom.pos, field: Column::Dict(k), pats: Arc::default(), test: None }
         })
         .collect();
     (atoms, names, tests)

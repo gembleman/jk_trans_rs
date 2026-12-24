@@ -707,7 +707,7 @@ pub fn demonstrative_iu_merge_len(
     if segments.get(at + 2).is_some() && comma_then_nominal(tokens, segments, at + 2) {
         return Some(2);
     }
-    let next = tokens.get(end)?;
+    let next = tokens[end..].iter().find(|token| !token.is_vacant())?;
     let noun_like = ((next.is(pos::NOUN) || next.is(pos::PRONOUN) || next.is(pos::PREFIX) || next.is(pos::ADJECTIVAL_NOUN))
         && !next.is(pos::NOUN_AUX_STEM)
         && !next.is(pos::ADJECTIVAL_NOUN_AUX_STEM))

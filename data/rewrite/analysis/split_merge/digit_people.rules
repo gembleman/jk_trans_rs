@@ -1,6 +1,6 @@
 phase analysis
 
-use common::people::{@PERSON_COUNT_DIGIT_SUFFIXES}
+use common::people::{%BODY_MEMBER, %BOUND_MODIFIER, %HOUSEHOLD, %PEOPLE_BOUND, %STAFFED_BODY, @PERSON_COUNT_DIGIT_SUFFIXES}
 
 rule digit_people.group =
     (< [p=名詞-数詞])
@@ -14,6 +14,78 @@ rule digit_people.versus =
     (> [p=名詞-数詞 | p=名詞 l=一人|二人])
     => x => split(token(s=人 p=接尾辞-名詞的-一般 l=人 t= f= k=ニン fresh=漢) + token(s=対 p=名詞-普通名詞-助数詞可能 l=対 t= f= k=タイ fresh=漢))
 
+rule digit_people.each_one =
+    (< [p=名詞-数詞 s=1])
+    [p=接尾辞 s=人 adj]{token(s=人 p=接尾辞-名詞的-一般 l=人-명 t= f= k=ニン fresh=漢)}
+    (> [p=名詞-数詞 s=1 adj] [p=接尾辞 s=人 adj])
+
+rule digit_people.alone_topic =
+    (< [BOS | p=補助記号 !s=,|.|~|-|・|: | p=助詞|助動詞|動詞|形容詞|副詞|代名詞|連体詞|接続詞|感動詞|名詞-普通名詞-副詞可能 | p=接尾辞 s=たち|達|ら])
+    (!< [p=名詞-数詞] [p=補助記号])
+    (!< [s=の|もう|あと])
+    (!< [p=名詞|接尾辞 s=定員|人数|人員|数|計|合計|者|残り] [p=助詞])
+    num:[p=名詞-数詞 s=1]
+    person:[p=接尾辞 s=人 adj]
+    de:[p=助動詞|助詞-格助詞 s=で]{token(p=助詞-格助詞 l=で t= f=)}
+    (> [p=助詞 s=は] [!p=補助記号-句点|助詞-終助詞 !s=?|!|...|」 !l=無い|有る|ない|ござる|御座る|無くなる|亡くなる|成る])
+    => num, person => merge(s=$s p=名詞-普通名詞-副詞可能 l=一人 t= f= k=ヒトリ fresh=和)
+
+rule digit_people.alone_even =
+    (< [BOS | p=補助記号 !s=,|.|~|-|・|: | p=助詞|助動詞|動詞|形容詞|副詞|代名詞|連体詞|接続詞|感動詞|名詞-普通名詞-副詞可能 | p=接尾辞 s=たち|達|ら])
+    (!< [p=名詞-数詞] [p=補助記号])
+    (!< [s=の|もう|あと])
+    (!< [p=名詞|接尾辞 s=定員|人数|人員|数|計|合計|者|残り] [p=助詞])
+    num:[p=名詞-数詞 s=1]
+    person:[p=接尾辞 s=人 adj]
+    (> [p=助詞|助動詞 s=で] [p=助詞-係助詞 s=も adj] [l=大丈夫|平気|良い|構う|出来る|やる|行く|頑張る|生きる])
+    => num, person => merge(s=$s p=名詞-普通名詞-副詞可能 l=一人 t= f= k=ヒトリ fresh=和)
+
+rule digit_people.alone_even_joined =
+    (< [BOS | p=補助記号 !s=,|.|~|-|・|: | p=助詞|助動詞|動詞|形容詞|副詞|代名詞|連体詞|接続詞|感動詞|名詞-普通名詞-副詞可能 | p=接尾辞 s=たち|達|ら])
+    (!< [p=名詞-数詞] [p=補助記号])
+    (!< [s=の|もう|あと])
+    (!< [p=名詞|接尾辞 s=定員|人数|人員|数|計|合計|者|残り] [p=助詞])
+    num:[p=名詞-数詞 s=1]
+    person:[p=接尾辞 s=人 adj]
+    (> [p=助詞-副助詞 s=でも] [l=大丈夫|平気|良い|構う|出来る|やる|行く|頑張る|生きる])
+    => num, person => merge(s=$s p=名詞-普通名詞-副詞可能 l=一人 t= f= k=ヒトリ fresh=和)
+
+rule digit_people.alone_only =
+    (< [BOS | p=補助記号 !s=,|.|~|-|・|: | p=助詞|助動詞|動詞|形容詞|副詞|代名詞|連体詞|接続詞|感動詞|名詞-普通名詞-副詞可能 | p=接尾辞 s=たち|達|ら])
+    (!< [p=名詞-数詞] [p=補助記号])
+    (!< [s=の|もう|あと])
+    (!< [p=名詞|接尾辞 s=定員|人数|人員|数|計|合計|者|残り] [p=助詞])
+    num:[p=名詞-数詞 s=1]
+    person:[p=接尾辞 s=人 adj]
+    (> [p=助詞-副助詞 s=だけ] [p=助詞-格助詞 s=で | p=助動詞 s=で])
+    (!> [p=助詞-副助詞 s=だけ] [p=助動詞 s=で] [p=補助記号])
+    => num, person => merge(s=$s p=名詞-普通名詞-副詞可能 l=一人 t= f= k=ヒトリ fresh=和)
+
+rule digit_people.capacity_count =
+    (< [p=名詞|接尾辞 s=定員|人数|人員|計|合計|総勢] [p=名詞-数詞 adj])
+    [p=接尾辞 s=人 adj]{token(s=人 p=名詞-普通名詞-助数詞可能 l=人 t= f= k=ニン fresh=漢)}
+    (> [p=助詞-格助詞 s=で])
+
+rule digit_people.capacity_one =
+    (< [p=名詞|接尾辞 s=定員|人数|人員|計|合計|総勢])
+    [p=名詞 l=一人 s=一人]{split(token(s=一 p=名詞-数詞 l=一 t= f=) + token(s=人 p=名詞-普通名詞-助数詞可能 l=人 t= f= k=ニン fresh=漢))}
+    (> [p=助詞-格助詞 s=で])
+
+rule digit_people.capacity_two =
+    (< [p=名詞|接尾辞 s=定員|人数|人員|計|合計|総勢])
+    [p=名詞 l=二人 s=二人]{split(token(s=二 p=名詞-数詞 l=二 t= f=) + token(s=人 p=名詞-普通名詞-助数詞可能 l=人 t= f= k=ニン fresh=漢))}
+    (> [p=助詞-格助詞 s=で])
+
+rule digit_people.capacity =
+    (< [p=名詞|接尾辞 s=定員|人数|人員|数|計|合計] [p=助詞 s=は|が|も] [p=名詞-数詞] [p=接尾辞 s=人 adj])
+    [p=助詞-格助詞 s=で]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ fresh=和)}
+    (> [p=補助記号])
+
+rule digit_people.headcount_topic =
+    (< [p=名詞-数詞 s:"0123456789" !s=1] [p=接尾辞 s=人 adj])
+    [p=助動詞 s=で l=だ adj]{token(s=で p=助詞-格助詞 l=で t= f= k=デ fresh=和)}
+    (> [p=助詞 s=は] [!p=補助記号-句点|助詞-終助詞 !s=?|!|...|」 !l=無い|有る|ない|ござる|御座る|無くなる|亡くなる|成る])
+
 rule digit_people.compound_one =
     [p=名詞 l=一人 s=一人]{split(token(s=一 p=名詞-数詞 l=一 t= f=) + token(s=人 p=接尾辞-名詞的-一般 l=人 t= f=))}
     (> [s=@PERSON_COUNT_DIGIT_SUFFIXES|席 !s=部屋 adj])
@@ -23,6 +95,20 @@ rule digit_people.compound_two =
     [p=名詞 l=二人 s=二人]{split(token(s=二 p=名詞-数詞 l=二 t= f=) + token(s=人 p=接尾辞-名詞的-一般 l=人 t= f=))}
     (> [s=@PERSON_COUNT_DIGIT_SUFFIXES|席 adj])
     (!> [s=席] [p=助詞 s=を] [l=立つ|外す|離れる])
+
+rule digit_people.household_bound =
+    (< [p=名詞-数詞])
+    [p=接尾辞 s=人]{token(s=人 p=接尾辞-名詞的-一般 l=人_인 t= f= k=ニン fresh=漢)}
+    (> [%PEOPLE_BOUND] [p=助詞 s=の] [%BOUND_MODIFIER]*3 [%HOUSEHOLD])
+
+rule digit_people.staff_bound =
+    (< [p=名詞-数詞 s:"0123456789"])
+    [p=接尾辞 s=人]{token(s=人 p=接尾辞-名詞的-一般 l=人_인 t= f= k=ニン fresh=漢)}
+    (> [%PEOPLE_BOUND] [p=助詞 s=の] [%BOUND_MODIFIER]*3 [%STAFFED_BODY] [!%BODY_MEMBER])
+
+rule digit_people.household_of_two =
+    [p=名詞 l=二人 s=二人]{split(token(s=二 p=名詞-数詞 l=二 t= f=) + token(s=人 p=接尾辞-名詞的-一般 l=人_인 t= f=))}
+    (> [%PEOPLE_BOUND] [p=助詞 s=の] [%BOUND_MODIFIER]*3 [%HOUSEHOLD])
 
 rule digit_people.ordinal_list =
     [p=副詞|名詞 s=第一]{split(token(s=第 p=接頭辞 l=第 t= f= k=ダイ) + token(s=一 p=名詞-数詞 l=一 t= f= k=イチ))}

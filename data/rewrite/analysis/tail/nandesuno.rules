@@ -31,6 +31,12 @@ rule nandesuno.nominal_nandatta_statement =
     (> [p=助動詞 l=だ s=だっ] [p=助動詞 l=た s=た] [p=補助記号-句点 s=。])
     => なん => split(token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ) + token(s=ん p=助詞-準体助詞 l=の t= f= k=ン))
 
+rule nandesuno.nominal_nanda_after_pause =
+    (< [p=名詞|形状詞|接尾辞|代名詞 !l=何 | p=副詞 s=そう] [p=補助記号-括弧閉]? [s=、|…|‥]* [s=、|…|‥])
+    なん:[p=代名詞 l=何 s=なん]
+    (> [p=助動詞 l=だ s=だ] [p=助詞 s=から|もの|もん|し])
+    => なん => split(token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ) + token(s=ん p=助詞-準体助詞 l=の t= f= k=ン))
+
 rule nandesuno.starting_point_nanda =
     (!< [l=さっき|先程|先|朝|今朝|朝っぱら] [_])
     (!< [l=其れ] [_])

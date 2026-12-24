@@ -1,0 +1,36 @@
+phase lexical
+
+use common::phrase_frames::{%POLITE_ENDING_WORD}
+
+rule plain_tail.clipped_desho = [p=助動詞 l=です s=でしょっ|でしょッ]{token(s=でしょ)} (> [EOS | p=補助記号])
+
+rule plain_tail.hearsay_after_plain =
+    (!< [%POLITE_ENDING_WORD] [!p=空白]*40?)
+    (< [p=補助記号-句点] [!p=補助記号-句点]*30?)
+    (< [p=助詞-準体助詞 s=ん])
+    [p=助動詞 l=です s=です adj]{token(s=だ l=だ t=助動詞-ダ)}
+    [p=助詞 s=って adj]
+    (> [EOS | p=補助記号 !s=?])
+    (!> [!p=空白]*40? [%POLITE_ENDING_WORD])
+
+rule plain_tail.hearsay_before_plain =
+    (!< [%POLITE_ENDING_WORD] [!p=空白]*40?)
+    (< [p=助詞-準体助詞 s=ん])
+    [p=助動詞 l=です s=です adj]{token(s=だ l=だ t=助動詞-ダ)}
+    [p=助詞 s=って adj]
+    (> [p=補助記号 !s=?])
+    (> [!p=空白]*30? [p=補助記号-句点] [!p=補助記号|空白])
+    (!> [!p=空白]*40? [%POLITE_ENDING_WORD])
+
+rule plain_tail.drawn_wonder =
+    (!< [l=止める|辞める|勝手|駄目|馬鹿|こら|嫌|恥ずかしい|煩い|二度|絶対 | s=やめろ|やめて|だめ|ダメ|やだ|いや|そんな|そんなに|じろじろ|ジロジロ|まじまじ] [!p=補助記号-括弧閉]*30?)
+    (< [p=動詞|助動詞 f=終止形|連体形 !s=ん$ !l=負ける])
+    na:[p=助詞-終助詞 l=な mk=elongated]{token(p=助詞-終助詞)}
+    (> [EOS | p=補助記号 !s=!])
+    (!> [p=補助記号]*20? [p=補助記号 s=!|っ|ッ])
+    => mark na wondering
+
+rule plain_tail.yoroshiku_ne =
+    [p=副詞 l=宜しく s=よろしく|宜しく]{retag(感動詞-一般, "よろしく_잘 부탁해")}
+    [p=助詞-終助詞 l=ね adj]{blank}
+    (> [p=補助記号 s=、])

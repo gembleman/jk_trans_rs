@@ -9,6 +9,26 @@ rule nan_to_iu.outcry =
     [p=助詞-終助詞|助詞-副助詞 s=か|よ|ね adj]?{blank}
     (> [p=補助記号 | EOS])
 
+rule nan_to_iu.said_contracted =
+    [p=代名詞|副詞|名詞 s=なん|何 l=何]{retag(連体詞, 何という_무슨)}
+    [p=助動詞 l=つう s=て]{blank}
+    [p=名詞 l=事]{lemma("事_말")}
+    (> [p=助詞-格助詞 s=を]? [p=動詞 l=言う])
+
+rule nan_to_iu.said_cut =
+    [p=代名詞 l=何]{retag(連体詞, 何という_무슨)}
+    [p=助動詞 l=つう s=て]{blank}
+    [p=名詞 l=事 s=こ]{lemma("事_말")}
+    [p=助詞-格助詞 s=と]{blank}
+    [p=動詞 l=言う]{token(l=為る t=サ行変格)}
+
+rule nan_to_iu.said =
+    [p=代名詞|副詞|名詞 s=なん|何 l=何]{retag(連体詞, 何という_무슨)}
+    [p=助詞-格助詞 s=と adj]{blank}
+    [p=動詞 l=言う s=いう|言う adj]{blank}
+    [p=名詞 l=事 adj]{lemma("事_말")}
+    (> [p=助詞-格助詞 s=を]? [p=動詞 l=言う])
+
 rule nan_to_iu.deed =
     [p=代名詞|副詞|名詞 s=なん|何 l=何]{retag(連体詞, 何という_무슨)}
     [p=助詞-格助詞 s=と adj]{blank}
@@ -28,3 +48,28 @@ rule nan_to_iu.wonder =
     [p=動詞 l=言う s=いう|言う adj]{blank}
     (> [p=形容詞|形状詞 | p=補助記号 !s=?])
     (!< [p=助詞-格助詞])
+
+rule nan_to_iu.nante_outcry =
+    (< [BOS | p=補助記号])
+    [p=助詞-副助詞 l=なんて s=なんて]{retag(感動詞-一般, "なんということ_이럴 수가")}
+    [p=名詞 l=事 adj]{blank}
+    [p=助動詞 l=だ s=だ adj]?{blank}
+    [p=助詞-終助詞 s=よ|ね adj]?{blank}
+    (> [p=補助記号 !s=」|』 | EOS])
+rule nan_to_iu.nante_split_outcry =
+    (< [BOS | p=補助記号])
+    [p=代名詞 l=何]{retag(感動詞-一般, "なんということ_이럴 수가")}
+    [p=助動詞 s=て]{blank}
+    [p=名詞 l=事]{blank}
+    [p=助動詞 l=だ s=だ]?{blank}
+    [p=助詞-終助詞 s=よ|ね]?{blank}
+    (> [p=補助記号 | EOS])
+
+rule nan_to_iu.kind_of_noun =
+    (!< [p=名詞-数詞 | p=接頭辞])
+    [p=代名詞|名詞-数詞|副詞 s=何 l=何]{retag(連体詞, 何という_무슨)}
+    (> [p=名詞-普通名詞-一般 !sc=digit_attached_noun !sc=counted_unit_noun !l=自分|余所|一言 adj])
+
+rule nan_to_iu.how_many =
+    [p=代名詞|副詞 s=何 l=何]{token(p=名詞-数詞 t= f=)}
+    (> [p=名詞-普通名詞 sc=counted_unit_noun !s=ゲーム adj])

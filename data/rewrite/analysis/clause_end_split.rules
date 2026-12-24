@@ -103,3 +103,9 @@ rule clause_end.toka_tte_merged =
     tte:[p=助詞 s=って]
     (> [p=動詞 l=言う|思う|聞く|考える])
     => to, ka, tte => merge(s=$s p=助詞-格助詞 l=と t= f= k=ト fresh=和)
+
+rule clause_end_split.awaken_to_matter =
+    (< [p=名詞|接尾辞-名詞的 nc=abstract|emotion|ability|formal|activity !nc=time !l=痛み] [p=助詞-格助詞 s=に])
+    me:[p=名詞 s=目]
+    wake:[p=動詞 l=覚める adj]
+    => me, wake => merge(s=$s p=動詞-一般 l=目覚める t=$wake.t f=$wake.f k=メザメ fresh=和)

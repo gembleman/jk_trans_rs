@@ -133,7 +133,7 @@ fn name_convention_syllable(syllable: Syllable, at_token_start: bool) -> Syllabl
     if at_token_start { plain_series_initial(syllable) } else { syllable }
 }
 
-fn plain_series_initial(syllable: Syllable) -> Syllable {
+pub fn plain_series_initial(syllable: Syllable) -> Syllable {
     let initial = match syllable.cho {
         cho::K | cho::GG => cho::G,
         cho::T | cho::DD => cho::D,
@@ -201,7 +201,7 @@ pub enum Coda {
 
 fn is_unit_symbol(character: char) -> bool {
     character.is_ascii_alphabetic()
-        || matches!(character, 'µ' | 'μ' | '°' | '%' | '℃' | '℉' | 'Ω' | '²' | '³' | '㎟'..='㎦')
+        || matches!(character, '/' | 'µ' | 'μ' | '°' | '%' | '℃' | '℉' | 'Ω' | '²' | '³' | '㎟'..='㎦')
 }
 
 const NUMERAL_SCALES: [char; 6] = ['십', '백', '천', '만', '억', '조'];
@@ -225,7 +225,13 @@ pub fn trailing_unit(text: &str) -> Option<&str> {
     let trimmed = text.trim_end();
     let start = trimmed.char_indices().rev().take_while(|(_, ch)| is_unit_symbol(*ch)).last()?.0;
     let (head, unit) = trimmed.split_at(start);
-    (!trailing_numeral(head).is_empty()).then_some(unit)
+    let spelled = unit.bytes().all(|byte| byte.is_ascii_alphabetic());
+    (!spelled || !trailing_numeral(head).is_empty()).then_some(unit)
+}
+
+pub fn trailing_latin_letters(text: &str) -> &str {
+    let trimmed = text.trim_end();
+    &trimmed[trimmed.trim_end_matches(|ch: char| ch.is_ascii_alphabetic()).len()..]
 }
 
 const LATIN_RIEUL_ENDINGS: [&str; 2] = ["l", "le"];
@@ -233,6 +239,9 @@ const LATIN_CLOSED_ENDINGS: [&str; 16] =
     ["m", "n", "ng", "ack", "eck", "ick", "ock", "uck", "ne", "me", "pp", "oup", "ook", "out", "pod", "type"];
 const LATIN_OPEN_SHORT_ENDINGS: [&str; 3] = ["ub", "ib", "ak"];
 const LATIN_SPELLED_WORD_LETTERS: usize = 3;
+const CAPITAL_WORD_LETTERS: usize = 4;
+const HYPHENATED_CAPITAL_WORD_LETTERS: usize = 3;
+const UNPRONOUNCEABLE_CONSONANT_RUN: usize = 3;
 
 fn is_latin_vowel(letter: u8) -> bool {
     matches!(letter, b'a' | b'e' | b'i' | b'o' | b'u')
@@ -243,6 +252,41 @@ fn trailing_latin_word(text: &str) -> Option<&str> {
     let word = &letters[letters.rfind(|ch: char| ch.is_ascii_uppercase()).unwrap_or(0)..];
     (word.len() >= LATIN_SPELLED_WORD_LETTERS && word.ends_with(|ch: char| ch.is_ascii_lowercase()))
         .then_some(word)
+}
+
+fn is_capital_vowel(letter: u8) -> bool {
+    letter.is_ascii_uppercase() && is_latin_vowel(letter.to_ascii_lowercase())
+}
+
+fn follows_hyphenated_initial(head: &str) -> bool {
+    head.strip_suffix('-').is_some_and(|before| {
+        let initial = trailing_latin_letters(before);
+        before.ends_with(initial) && initial.len() == 1
+    })
+}
+
+fn trailing_capital_word(text: &str) -> Option<&str> {
+    let start = text.trim_end_matches(|ch: char| ch.is_ascii_alphabetic()).len();
+    let (head, word) = text.split_at(start);
+    let letters = word.as_bytes();
+    let vowels = letters.iter().filter(|letter| is_capital_vowel(**letter)).count();
+    let pronounceable = vowels > 0
+        && letters.iter().all(u8::is_ascii_uppercase)
+        && letters
+            .split(|letter| is_capital_vowel(*letter) || *letter == b'Y')
+            .all(|consonants| consonants.len() < UNPRONOUNCEABLE_CONSONANT_RUN);
+    if !pronounceable {
+        return None;
+    }
+    let hyphenated = word.len() >= HYPHENATED_CAPITAL_WORD_LETTERS && follows_hyphenated_initial(head);
+    let syllabic = word.len() >= CAPITAL_WORD_LETTERS
+        && match letters {
+            [.., before, vowel, b'P'] if vowels == 1 => {
+                !is_capital_vowel(*before) && is_capital_vowel(*vowel)
+            }
+            _ => vowels > 1 && (!word.ends_with('R') || word.ends_with("ER")),
+        };
+    (hyphenated || syllabic).then_some(word)
 }
 
 fn closes_on_short_vowel(word: &str) -> bool {
@@ -267,6 +311,10 @@ fn latin_word_coda(word: &str) -> Coda {
     }
 }
 
+fn is_spoken_sign(character: char) -> bool {
+    matches!(character, '+' | '＋')
+}
+
 fn glossed_hangul(text: &str) -> Option<&str> {
     let (word, original) = text.trim_end().strip_suffix(')')?.rsplit_once('(')?;
     let word = word.trim_end_matches(['”', '’', '"', '\'']);
@@ -278,7 +326,11 @@ pub fn coda(text: &str) -> Coda {
     let Some((at, ch)) = text
         .char_indices()
         .rev()
-        .find(|(_, ch)| Syllable::from_char(*ch).is_some() || crate::letters::is_alphanumeric(*ch))
+        .find(|(_, ch)| {
+            Syllable::from_char(*ch).is_some()
+                || crate::letters::is_alphanumeric(*ch)
+                || is_spoken_sign(*ch)
+        })
     else {
         return Coda::None;
     };
@@ -289,7 +341,8 @@ pub fn coda(text: &str) -> Coda {
             _ => Coda::Other,
         };
     }
-    if let Some(word) = trailing_latin_word(&text[..at + ch.len_utf8()]) {
+    let spoken = &text[..at + ch.len_utf8()];
+    if let Some(word) = trailing_latin_word(spoken).or_else(|| trailing_capital_word(spoken)) {
         return latin_word_coda(word);
     }
     if ch == 'R' {

@@ -37,7 +37,7 @@ rule kagiri.everything_doubled =
     (< [p=動詞|助動詞 f=連体形])
     [p=名詞 l=限り s=@KAGIRI_SPELLINGS]{blank}
     [p=助詞-格助詞 s=の adj]{blank}
-    (> [l=有らゆる|全て|全部])
+    (> [l=あらゆる|全て|全部])
 
 rule kagiri.cond.adj_nai =
     (< [p=形容詞 l=無い f=終止形|連体形 !fk=fused])
@@ -74,8 +74,15 @@ rule kagiri.ne.verb =
 
 rule kagiri.nakatta.verb = head:[%KAGIRI_VERB_PLAIN] kagiri:[p=形容詞 l=限り無い s=^限りなか]{token(l=限り_한없)}
 
+rule kagiri.once_only_digit =
+    (< [p=名詞-数詞 s=1])
+    [s=回|度 adj]{lemma(回-회성)}
+    [p=名詞 l=限り s=@KAGIRI_SPELLINGS adj]{blank}
+    [p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞])
+
 rule kagiri.once_only =
-    [p=名詞-数詞 s=一|1]{blank}
+    [p=名詞-数詞 s=一]{blank}
     [s=回|度 adj]{blank}
     kagiri:[p=名詞 l=限り s=@KAGIRI_SPELLINGS adj]{token(p=名詞-普通名詞-一般 l=限り_일회성 f=)}
     [p=助詞-格助詞 s=の]{blank}

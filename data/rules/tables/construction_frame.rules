@@ -20,6 +20,7 @@ table construction_frame : ConstructionFrameRow select first {
     row frame_ippou_da: Construction|AfterAux ; Pred ; [l=一方 p=名詞] ; f=連体形|終止形 p=動詞|形容詞|助動詞 ; p=助動詞 l=だ|です !s=で ; _ ; _ => Frame(Phrase(Text, "기만 하", Action), regular, IppouDa)
     row frame_ippou_de_aru: Construction|AfterAux ; Pred ; [l=一方 p=名詞 ; p=助動詞 l=だ s=で ; p=動詞 l=有る f=終止形] ; f=連体形|終止形 p=動詞|形容詞|助動詞 ; EOS ; _ ; _ => Frame(Phrase(Text, "기만 하", Action), regular, IppouDa)
     row ta_totan: Construction|AfterAux ; Pred ; [l=途端 p=名詞 ; (p=助詞-格助詞 s=に){0,1}] ; p=助動詞 l=た f=連体形|終止形 ; EOS ; _ ; _ => Close(Relation(AsSoonAs), TaTotan)
+    row ta_hyoushi: Construction|AfterAux ; Pred ; [p=名詞 l=拍子 ; p=助詞 s=に] ; f=連体形|終止形 (p=動詞 | p=助動詞 l=た) ; EOS ; !l=合わせる|乗る ; _ => Close([Adnominal(Tensed) Head("바람에")], TaHyoushi, with=(tense, NonPast))
     row ya_inaya: Construction|AfterAux ; Pred ; [p=助詞 s=や ; p=名詞 l=否 ; p=助詞 s=や] ; f=連体形|終止形 (p=動詞 | p=助動詞 !l=だ|です|ない) ; EOS ; _ ; _ => Close(Relation(AsSoonAs), YaInaYa)
     row soba_kara_te: Construction|AfterAux ; Pred ; [(#te_iru [p=助詞-接続助詞 s=て|で ; p=動詞-非自立可能 l=居る] | #teru [p=助動詞 l=てる]) ; (p=助動詞 l=た){0,1} ; p=名詞 s=そば|傍 ; p=助詞-格助詞 s=から] ; _ ; EOS ; _ ; _ => Close(Relation(AsSoonAs), SobaKaraTeIru)
     row gawa_kara_te: Construction|AfterAux ; Pred ; [(#te_iru [p=助詞-接続助詞 s=て|で ; p=動詞-非自立可能 l=居る] | #teru [p=助動詞 l=てる]) ; (p=助動詞 l=た){0,1} ; p=名詞 s=側 ; p=助詞-格助詞 s=から] ; _ ; EOS ; !l=見る|為る ; _ => Close(Relation(AsSoonAs), SobaKaraTeIru)

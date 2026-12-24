@@ -41,6 +41,14 @@ rule particle_split.mogaku =
     (> [s=た|て])
     => mo, ga, i => merge(s=$s p=動詞-一般 l=藻掻く t=五段-カ行 f=連用形-イ音便 k=モガイ fresh)
 
+rule particle_split.reru_ga_mama_da =
+    re:[p=助動詞 l=れる|られる]
+    ga:[p=助詞 s=が]
+    ma:[p=感動詞 s=ま]
+    mada:[p=副詞 s=まだ]
+    => re, ga => merge(re s=$s f=連体形-一般)
+       ma, mada => split(token(s=まま p=名詞-普通名詞-副詞可能 l=侭 t= f= k=ママ fresh) + token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ダ fresh))
+
 rule particle_split.iwareru_ga_mama =
     iwa:[p=動詞 l=言う s=言わ|いわ]
     re:[p=助動詞 l=れる]

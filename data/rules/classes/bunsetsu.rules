@@ -21,6 +21,7 @@ class sentence_alone_bare_phrase = よかったら 良かったら お願いだ�
 class ja_wa_surface = じゃ は
 class ni_de_surface = に で
 class mo_wa_surface = も は
+class collocation_focus_particle = すら さえ しか くらい ぐらい だけ でも なんて なんか など ばかり ばっかり ばっか
 class ato_surface = 後 あと
 class assa_surface = あっ ああっ
 class tokoro_su_sono_surface = ところ する その

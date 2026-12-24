@@ -1,3 +1,4 @@
+use crate::gloss_predicate;
 use crate::hada_verb;
 use crate::hangul::{self, jong};
 use crate::ja_head;
@@ -17,6 +18,10 @@ const NOMINAL_EUM: &str = "음";
 const ADNOMINAL_ENDINGS: [char; 2] = ['은', '는'];
 const JAPANESE_VERB_POS: &str = "動詞-一般";
 const ICHIDAN_ENDING: &str = "る";
+const ADVERBIAL_ENDING: char = '게';
+const GENITIVE_PARTICLE: char = '의';
+const OBJECT_PARTICLE_AFTER_CODA: char = '을';
+const OBJECT_PARTICLE_AFTER_VOWEL: char = '를';
 
 struct Nominalizer {
     stem_of: fn(&str) -> Option<String>,
@@ -159,6 +164,48 @@ pub fn with_hada_suffix(noun: &Token, noun_text: &str, suffix: &str) -> String {
     }
     text.push_str(suffix);
     text
+}
+
+fn is_object_eojeol(eojeol: &str) -> bool {
+    [(OBJECT_PARTICLE_AFTER_CODA, true), (OBJECT_PARTICLE_AFTER_VOWEL, false)]
+        .into_iter()
+        .any(|(particle, after_coda)| {
+            eojeol
+                .strip_suffix(particle)
+                .and_then(hangul::last_syllable)
+                .is_some_and(|last| (last.jong != jong::NONE) == after_coda)
+        })
+}
+
+fn is_adverbial_form(eojeol: &str) -> bool {
+    eojeol
+        .strip_suffix(ADVERBIAL_ENDING)
+        .is_some_and(|stem| !stem.is_empty() && is_predicate_stem(stem))
+}
+
+pub fn clause_gloss_stem(noun_text: &str, object_in_sentence: bool) -> Option<Stem> {
+    let (preceding, nominal) = match noun_text.rsplit_once(EOJEOL_SEPARATOR) {
+        Some((preceding, nominal)) => (Some(preceding), nominal),
+        None => (None, noun_text),
+    };
+    let modifier = preceding.map(last_eojeol);
+    if modifier.is_some_and(|word| is_adnominal_form(word) || word.ends_with(GENITIVE_PARTICLE)) {
+        return None;
+    }
+    let has_own_object =
+        preceding.is_some_and(|words| words.split(EOJEOL_SEPARATOR).any(is_object_eojeol));
+    if object_in_sentence && has_own_object {
+        return None;
+    }
+    let governs = modifier.is_some_and(|word| is_object_eojeol(word) || is_adverbial_form(word));
+    let listed = gloss_predicate::recovered(noun_text)
+        .filter(|predicate| predicate.kind == PredKind::Action)
+        .map(|predicate| predicate.dictionary_form);
+    let verb = listed.or_else(|| {
+        let stem = derived_verb_stem(nominal).filter(|_| governs)?;
+        Some(format!("{}{EOJEOL_SEPARATOR}{stem}{VERB_ENDING}", preceding?))
+    })?;
+    Stem::from_dictionary_form(&verb, PredKind::Action)
 }
 
 pub fn nominalized_verb_stem(

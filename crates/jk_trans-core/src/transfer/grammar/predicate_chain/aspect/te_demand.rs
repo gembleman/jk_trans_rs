@@ -102,7 +102,7 @@ fn demand_base(read: &TeAuxRead) -> Option<String> {
 
 fn must_receive_layer(honorific: bool) -> Layer {
     let tail = if honorific { RECEIVE_MUST_HONORIFIC_TAIL } else { RECEIVE_MUST_TAIL };
-    Layer::phrase(Join::Text, tail, PredKind::Descriptive)
+    Layer::new(LayerOp::DemandedGiving, Join::Text, tail, PredKind::Descriptive)
 }
 
 fn is_statement_particle(token: &Token) -> bool {

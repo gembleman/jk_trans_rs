@@ -39,6 +39,7 @@ table pronoun_de : PronounDeRow select first {
     row sore_kara_conjunctive: lx=其れ ; [p=助詞-格助詞 s=から] ; SoreConjunctive ; _ => Word("그리고")
     row sore_kara_nominal: lx=其れ ; [p=助詞-格助詞 s=から] ; _ ; NextIsNominal => Word("그로부터")
     row nani_de_ya_nen: lx=何 ; [p=助詞-格助詞 s=で ; p=助動詞 l=や ; p=助詞-終助詞 s=ねん] ; _ ; _ => Word("왜 그래")
+    row sore_de_means: lx=其れ ; [p=助詞-格助詞 lx=で_그걸로] ; _ ; _ => Word("그걸로")
     row sore_de: lx=其れ ; [p=助詞-格助詞 s=で] ; _ ; _ => Word("그래서")
     row sore_ja_evaluative: lx=其れ ; [p=助詞-格助詞 l=で s=@JA_CONTRACTED_SURFACES] ; _ ; NextIsEvaluative => Word("그래서는")
     row sore_ja_ne_kana: lx=其れ ; [p=助詞-格助詞 l=で s=@JA_CONTRACTED_SURFACES ; p=助詞-終助詞 s=ね k=ネェ] ; NonSymbolFollows ; !IsComma => Word("그럼 말이야")

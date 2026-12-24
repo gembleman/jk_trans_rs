@@ -1,0 +1,33 @@
+phase lexical
+
+use common::people::{%YO_AT_HEAD, %YO_KIN, %YO_MODIFIED, %YO_MY, %YO_OWNER, %YO_PERSON}
+
+rule yo_call.kin =
+    (< (%YO_AT_HEAD | %YO_OWNER) [%YO_KIN] [p=接尾辞 s=たち|達|ども|共]?)
+    [p=助詞-終助詞 s=よ]{retag(助詞-副助詞, よ_呼下)}
+    (> [p=補助記号 !p=補助記号-括弧閉|補助記号-括弧開 | p=空白] [!p=補助記号-括弧閉])
+
+rule yo_call.person =
+    (< (%YO_AT_HEAD | %YO_OWNER) [%YO_PERSON] [p=接尾辞 s=たち|達|ども|共]?)
+    [p=助詞-終助詞 s=よ]{retag(助詞-副助詞, よ_呼)}
+    (> [p=補助記号 !p=補助記号-括弧閉|補助記号-括弧開 | p=空白] [!p=補助記号-括弧閉])
+
+rule yo_call.kin_modified =
+    (< %YO_MODIFIED [%YO_KIN] [p=接尾辞 s=たち|達|ども|共]?)
+    [p=助詞-終助詞 s=よ]{retag(助詞-副助詞, よ_呼下)}
+    (> [p=補助記号-読点|空白 | s=!])
+
+rule yo_call.person_modified =
+    (< %YO_MODIFIED [%YO_PERSON] [p=接尾辞 s=たち|達|ども|共]?)
+    [p=助詞-終助詞 s=よ]{retag(助詞-副助詞, よ_呼)}
+    (> [p=補助記号-読点|空白 | s=!])
+
+rule yo_call.kin_owned =
+    (< (%YO_MY | %YO_OWNER) [%YO_KIN] [p=接尾辞 s=たち|達|ども|共]?)
+    [p=助詞-終助詞 s=よ]{retag(助詞-副助詞, よ_呼下)}
+    (> [EOS | p=補助記号-括弧閉|補助記号-句点 | s=…|……])
+
+rule yo_call.person_owned =
+    (< (%YO_MY | %YO_OWNER) [%YO_PERSON] [p=接尾辞 s=たち|達|ども|共]?)
+    [p=助詞-終助詞 s=よ]{retag(助詞-副助詞, よ_呼)}
+    (> [EOS | p=補助記号-括弧閉|補助記号-句点 | s=…|……])

@@ -17,6 +17,26 @@ fact te_pause_request : bool @seg =
     self.kind == Predicate && self.content.last: [p=動詞 sc=te_pause_request_verb] && self.function == [p=助詞-接続助詞 s=て|で]
     && next.span.first: [p=補助記号-読点 | s=…|……|‥|‥‥] && !before_request_blocker
 
+fact te_request_tail_seg : bool @next =
+    ((self.content == [ss=te_request_tail_adverb]
+        && !self.function any [p=名詞|動詞|形容詞|形状詞|助詞-格助詞|助詞-接続助詞])
+    || (self.span starts [s=お]? [ss=te_request_tail_plea] && !self.span any [p=助詞-格助詞|助詞-係助詞 | p=助詞-接続助詞 !s=から])
+    || (self.content == [p=動詞 l=頼む] && !self.function any [p=助動詞|助詞-接続助詞])
+    || (self.function.empty
+        && self.content.last: [p=名詞-固有名詞-人名 | ss=vocative_suffix | ss=vocative_address_word]))
+
+scan te_request_tail : bool @next = ahead over seg from next limit 6 seg
+    skip at_comma
+    find first te_request_tail_seg
+        && (!next.exists || next.kind == Symbol && (symbol_terminal_mask(next) || symbol_literal_newline(next)))
+    skip te_request_tail_seg
+    stop true
+
+fact te_request_before_tail : bool @seg =
+    self.kind == Predicate && self.content.last: [p=動詞]
+        && self.function.last: [p=助詞-接続助詞 s=て|で] && !self.function any [s=なく | l=たい|れる|られる|過ぎる]
+        && next.span.first: [p=補助記号-読点] && te_request_tail
+
 fact contextual_sentence_final : bool @seg =
     next.exists && (
         repeated_predicate_follows(self)
@@ -27,4 +47,5 @@ fact contextual_sentence_final : bool @seg =
         || te_before_vocative(self)
         || te_particle_new_clause(self)
         || final_before_terminal_punctuation(self)
-        || te_pause_request)
+        || te_pause_request
+        || te_request_before_tail)

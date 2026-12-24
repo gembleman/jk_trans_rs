@@ -107,7 +107,10 @@ fn control_at(text: &str, index: usize) -> Option<(usize, &'static str)> {
     let placeholder = match rest.as_bytes()[0] {
         b'<' => element_placeholder(rest),
         b'{' if preceding != Some(b'{') => brace_placeholder(rest),
-        b'$' if preceding != Some(b'$') => sigil_placeholder(rest),
+        b'$' if preceding != Some(b'$') => {
+            sigil_placeholder(rest).or_else(|| dollar_variable(head, rest))
+        }
+        b'_' => macro_local_variable(head, rest),
         b'\\' => escape_placeholder(rest),
         b'%' if !preceding.is_some_and(|byte| byte.is_ascii_digit()) => format_placeholder(rest),
         _ => None,
@@ -166,6 +169,37 @@ fn sigil_placeholder(rest: &str) -> Option<usize> {
     (named && body[length..].starts_with('$')).then_some(length + "$$".len())
 }
 
+fn inside_macro(head: &str) -> bool {
+    head.rfind("<<").is_some_and(|open| !head[open..].contains(">>"))
+}
+
+fn dollar_variable(head: &str, rest: &str) -> Option<usize> {
+    if head.ends_with(|last: char| last.is_ascii_alphanumeric()) {
+        return None;
+    }
+    variable_length(head, &rest[1..]).map(|length| length + "$".len())
+}
+
+fn macro_local_variable(head: &str, rest: &str) -> Option<usize> {
+    if head.ends_with(char::is_alphanumeric) || !inside_macro(head) {
+        return None;
+    }
+    variable_length(head, &rest[1..]).map(|length| length + "_".len())
+}
+
+fn variable_length(head: &str, body: &str) -> Option<usize> {
+    let first = body.chars().next()?;
+    let ascii = first.is_ascii_alphabetic() || first == '_';
+    if !ascii && !(first.is_alphabetic() && inside_macro(head)) {
+        return None;
+    }
+    let in_name = |letter: char| {
+        let spelled = if ascii { letter.is_ascii_alphanumeric() } else { letter.is_alphanumeric() };
+        spelled || letter == '_'
+    };
+    Some(body.find(|letter| !in_name(letter)).unwrap_or(body.len()))
+}
+
 fn escape_placeholder(rest: &str) -> Option<usize> {
     let mut bytes = rest.bytes().skip(1);
     if !bytes.next().is_some_and(|byte| matches!(byte, b'n' | b'N' | b'v' | b'V')) {
@@ -183,7 +217,7 @@ fn format_placeholder(rest: &str) -> Option<usize> {
 }
 
 fn is_ascii_control_start(byte: u8) -> bool {
-    matches!(byte, b'<' | b'#' | b'[' | b'{' | b'$' | b'\\' | b'%')
+    matches!(byte, b'<' | b'#' | b'[' | b'{' | b'$' | b'_' | b'\\' | b'%')
 }
 
 fn is_markup_bracket(byte: u8) -> bool {

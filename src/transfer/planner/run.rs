@@ -68,6 +68,11 @@ impl<'a> TransferPlanner<'a> {
             if index >= segment.span.end {
                 continue;
             }
+            let placed_at_start = index == segment.span.start
+                && (self.place_sound_phrase(&mut index) || self.place_word_drawl(&mut index));
+            if placed_at_start && index >= segment.span.end {
+                continue;
+            }
             if index > segment.span.start {
                 let overshoot_rule = self.state.nodes.last().map_or("-", |node| node.rule_id());
                 let remainder_from = index;
@@ -75,9 +80,6 @@ impl<'a> TransferPlanner<'a> {
                 self.consume_through(tokens, &segment.span, &mut index);
                 self.settle_quote(tokens, consumed_from, index, &mut carry.pending_say);
                 self.record_remainder(tokens, segment, overshoot_rule, remainder_from, index);
-                continue;
-            }
-            if self.place_sound_phrase(&mut index) || self.place_word_drawl(&mut index) {
                 continue;
             }
             let site = SegmentSite {
@@ -100,10 +102,14 @@ impl<'a> TransferPlanner<'a> {
     }
 
     fn place_word_drawl(&mut self, index: &mut usize) -> bool {
-        if !is_drawl_of_word_interjection(self.line, *index) {
+        if !is_silent_drawl(self.line, *index) {
             return false;
         }
-        let span = NormalizedSpan::new(*index, *index + 1);
+        let cut_marks = self.line.tokens()[*index + 1..]
+            .iter()
+            .take_while(|token| matches!(token.surface.as_ref(), "っ" | "ッ"))
+            .count();
+        let span = NormalizedSpan::new(*index, *index + 1 + cut_marks);
         let silent = PlanNodeKind::Layout(String::new());
         self.emit_span(index, span, silent, (RULE_WORD_DRAWL, NodeTag::Other));
         true

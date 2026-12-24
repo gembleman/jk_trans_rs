@@ -8,7 +8,8 @@ use crate::ja_form::JaForm;
 use crate::token::{Token, pos};
 use crate::transfer::normalize::{NormalizedDocument, NormalizedToken};
 use jk_trans_text::kana_char::{
-    KanaScript, hiragana_vowel, is_long_mark, is_small_vowel, katakana_to_hiragana,
+    KanaScript, hiragana_vowel, is_kana_or_long_vowel_mark, is_long_mark, is_small_vowel,
+    katakana_to_hiragana,
 };
 use crate::rewrite::{RewriteLog, Splice};
 use super::line_analyzer::{LineAnalyzer, Trial};
@@ -27,8 +28,10 @@ const MIN_TAIL_VOWELS: usize = 2;
 const MIN_WORD_LIKE_TAIL_VOWELS: usize = 3;
 const MIN_LENGTHENED_MORAE: usize = 2;
 const MORAIC_NASALS: [char; 2] = ['ん', 'ン'];
+const CRY_KANA: &str = "あいうえおぁぃぅぇぉはひふへほやゃわゎくぐむぬんっアイウエオァィゥェォハヒフヘホヤャワヮクグムヌンッ";
 const WAVE_MARKS: [char; 3] = ['〜', '～', '~'];
 const MIN_FULL_VOWEL_RUN: usize = 2;
+pub const MAX_REJOINED_SITES: usize = 8;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ElongationMode {
@@ -238,7 +241,7 @@ pub fn drop_elongation<'a>(
     Ok((Cow::Owned(result), None))
 }
 
-fn vowel_letter(character: char) -> Option<char> {
+pub fn vowel_letter(character: char) -> Option<char> {
     let hiragana = katakana_to_hiragana(character);
     if matches!(hiragana, 'ぁ'..='お') { hiragana_vowel(hiragana) } else { None }
 }
@@ -349,6 +352,17 @@ fn inflects(token: &Token) -> bool {
     token.is(pos::VERB | pos::ADJECTIVE)
 }
 
+fn carries_meaning(token: &Token) -> bool {
+    let content = pos::VERB | pos::ADJECTIVE | pos::ADVERB | pos::ADJECTIVAL_NOUN | pos::NOUN;
+    token.is(content) && !token.is(pos::NOUN_PROPER)
+}
+
+fn mora_count(characters: impl Iterator<Item = char>) -> usize {
+    characters
+        .filter(|&c| !is_small_vowel(c) && !is_small_youon(c) && !SOKUON.contains(&c))
+        .count()
+}
+
 const DIALECT_COMMAND_ENDINGS: [char; 3] = ['す', 'や', 'ゃ'];
 
 struct DrawnInside {
@@ -364,18 +378,34 @@ impl DrawnInside {
         if !is_kana_or_kanji(letter) || small_letter || is_long_mark(letter) {
             return None;
         }
-        let vowel = base_vowel(letter)?;
+        let Some(vowel) = base_vowel(letter) else {
+            return Self::marked_kanji(view, base);
+        };
         let draws = |c: char| is_long_mark(c) || vowel_letter(c) == Some(vowel);
         let end = view.run_end(base + 1, draws);
         let marks: Vec<char> =
             view.chars_in(base + 1..end).filter(|&c| vowel_letter(c).is_some()).collect();
         let small = marks.iter().copied().any(is_small_vowel);
         let drawn = small || marks.len() >= MIN_FULL_VOWEL_RUN;
-        drawn.then(|| Self {
+        drawn.then(|| Self::spanning(view, base, end))
+    }
+
+    fn marked_kanji(view: &CharView, base: usize) -> Option<Self> {
+        let marked = view.char_at(base + 1).is_some_and(is_long_mark);
+        if !marked || !is_kanji(view.expect_char_at(base)) {
+            return None;
+        }
+        let end = view.run_end(base + 2, is_long_mark);
+        let goes_on = |c: char| is_hiragana(c) && !SOKUON.contains(&c);
+        view.char_at(end).is_some_and(goes_on).then(|| Self::spanning(view, base, end))
+    }
+
+    fn spanning(view: &CharView, base: usize, end: usize) -> Self {
+        Self {
             base_start: view.byte_at(base),
             start: view.byte_at(base + 1),
             end: view.byte_at(end),
-        })
+        }
     }
 
     fn moved_back(&self, removed: usize) -> Self {
@@ -384,6 +414,59 @@ impl DrawnInside {
             start: self.start - removed,
             end: self.end - removed,
         }
+    }
+
+    fn drawl_end(&self, text: &str) -> usize {
+        let drawn_on = &text[self.start..self.end];
+        let drawl = drawn_on.trim_end_matches(is_long_mark);
+        let inside = self.goes_on_as_word(text) || text[self.end..].starts_with(MORAIC_NASALS);
+        if drawl.is_empty() || inside {
+            self.end
+        } else {
+            self.start + drawl.len()
+        }
+    }
+
+    fn follows_kanji(&self, text: &str) -> bool {
+        text[self.base_start..].starts_with(is_kanji)
+    }
+
+    fn is_drawn_before_nasal(&self, text: &str) -> bool {
+        if !text[self.end..].starts_with(MORAIC_NASALS) {
+            return false;
+        }
+        let drawn_on = text[self.start..self.end].chars();
+        drawn_on.filter(|&c| vowel_letter(c).is_some()).count() >= MIN_FULL_VOWEL_RUN
+            && text[self.base_start..].chars().next().and_then(vowel_letter).is_none()
+    }
+
+    fn is_read_through(&self, before: &NormalizedDocument) -> bool {
+        before.tokens.iter().any(|found| {
+            carries_meaning(&found.token)
+                && self.covered_by(found, self.start)
+                && found.source_range.end > self.end
+        })
+    }
+
+    fn takes_nasal(
+        &self,
+        text: &str,
+        plain: &NormalizedToken,
+        after: &NormalizedDocument,
+    ) -> bool {
+        let head = &text[plain.source_range.start..self.start];
+        if mora_count(head.chars()) < MIN_LENGTHENED_MORAE {
+            return false;
+        }
+        if plain.source_range.end > self.start {
+            return !plain.token.is(pos::INTERJECTION | pos::NOUN_PROPER)
+                && plain.token.lemma.as_str().chars().any(is_kanji);
+        }
+        plain.token.is(pos::VERB | pos::AUX_VERB)
+            && plain.token.form.is(JaForm::Irrealis)
+            && after.tokens.iter().any(|found| {
+                found.source_range.start == self.start && found.token.is(pos::AUX_VERB)
+            })
     }
 
     fn covered_by(&self, found: &NormalizedToken, end: usize) -> bool {
@@ -429,7 +512,11 @@ impl DrawnInside {
     }
 
     fn may_win(&self, text: &str, before: &NormalizedDocument) -> bool {
-        if self.goes_on_as_word(text) {
+        if self.follows_kanji(text) {
+            !self.is_read_through(before)
+        } else if self.is_drawn_before_nasal(text) {
+            !self.is_inflected_in(before)
+        } else if self.goes_on_as_word(text) {
             !self.is_inflected_in(before)
                 || self.cry_inside(before)
                 || self.word_past_end(before).is_some()
@@ -437,7 +524,8 @@ impl DrawnInside {
             self.closes_word(text)
                 && self.base_start > 0
                 && (self.is_single_mark_before_sokuon(text)
-                    || (self.may_end_command(text) && !self.is_inflected_in(before)))
+                    || ((self.may_end_command(text) || self.word_inside(before))
+                        && !self.is_inflected_in(before)))
         }
     }
 
@@ -452,6 +540,12 @@ impl DrawnInside {
             return false;
         };
         let spans = plain.source_range.end > self.start;
+        if self.follows_kanji(text) {
+            return spans && carries_meaning(&plain.token);
+        }
+        if self.is_drawn_before_nasal(text) {
+            return self.takes_nasal(text, plain, after);
+        }
         if self.goes_on_as_word(text) {
             let joined = spans && inflects(&plain.token) && !self.is_inflected_in(before);
             let respelled = spans
@@ -461,6 +555,9 @@ impl DrawnInside {
             let severed =
                 self.cry_inside(before) && self.rejoins(spans.then_some(&plain.token), after);
             return joined || respelled || severed;
+        }
+        if !spans && self.closes_word(text) && self.resumes(before, after) {
+            return true;
         }
         let ends_longer_word = !spans && plain.source_range.start < self.base_start;
         if !ends_longer_word || !self.closes_word(text) {
@@ -472,6 +569,37 @@ impl DrawnInside {
         let clipped =
             self.is_single_mark_before_sokuon(text) && !plain.token.is(pos::INTERJECTION);
         commanded || clipped
+    }
+
+    fn resumes(&self, before: &NormalizedDocument, after: &NormalizedDocument) -> bool {
+        let ends_at_base = |found: &&NormalizedToken| {
+            inflects(&found.token)
+                && found.source_range.start <= self.base_start
+                && found.source_range.end == self.start
+        };
+        let stays = |old: &NormalizedToken| {
+            after.tokens.iter().any(|new| {
+                new.source_range == old.source_range
+                    && new.token.lemma_kana == old.token.lemma_kana
+                    && new.token.form == old.token.form
+            })
+        };
+        self.word_inside(before) && before.tokens.iter().filter(ends_at_base).any(stays)
+    }
+
+    fn word_inside(&self, document: &NormalizedDocument) -> bool {
+        document.tokens.iter().any(|found| {
+            let token = &found.token;
+            let answers = token.is(pos::INTERJECTION)
+                && (semantic_class::has(token.surface.as_ref(), SemClass::WordInterjection)
+                    || semantic_class::has(
+                        token.lemma_base_untagged(),
+                        SemClass::WordInterjection,
+                    ));
+            found.source_range.start >= self.start
+                && found.source_range.end <= self.end
+                && (token.is(pos::ADJECTIVE) || answers)
+        })
     }
 
     fn cry_inside(&self, document: &NormalizedDocument) -> bool {
@@ -491,6 +619,127 @@ impl DrawnInside {
             }),
         }
     }
+}
+
+struct DrawnNasal {
+    has_long_mark: bool,
+    is_cry: bool,
+    base_start: usize,
+    start: usize,
+    end: usize,
+}
+
+impl DrawnNasal {
+    fn before(view: &CharView, nasal: usize) -> Option<Self> {
+        let mut start = nasal;
+        while start > 0 && is_elongation_mark(view.expect_char_at(start - 1)) {
+            start -= 1;
+        }
+        let base = start.checked_sub(1)?;
+        let vowel = base_vowel(view.expect_char_at(base))?;
+        let echoes = |c: char| is_long_mark(c) || vowel_letter(c) == Some(vowel);
+        let is_drawn = start < nasal && view.chars_in(start..nasal).all(echoes);
+        is_drawn.then(|| Self {
+            has_long_mark: view.chars_in(start..nasal).any(is_long_mark),
+            is_cry: is_cry(view, nasal),
+            base_start: view.byte_at(base),
+            start: view.byte_at(start),
+            end: view.byte_at(nasal),
+        })
+    }
+
+    fn is_cut_off(&self, document: &NormalizedDocument) -> bool {
+        document.tokens.iter().any(|found| {
+            found.source_range.start == self.end && found.token.is(pos::INTERJECTION)
+        })
+    }
+
+    fn is_joined(&self, document: &NormalizedDocument, spelling: &str) -> bool {
+        let nasal = self.start + spelling.len();
+        let Some(at) = document.tokens.iter().position(|found| found.source_range.contains(&nasal))
+        else {
+            return false;
+        };
+        let token = &document.tokens[at];
+        let is_interjection = token.token.is(pos::INTERJECTION);
+        let is_drawn_cry = self.has_long_mark && is_interjection;
+        let is_two_morae = token.source_range.start == self.base_start
+            && token.source_range.end == nasal + 'ん'.len_utf8();
+        let is_allowed = if self.is_cry || is_two_morae {
+            is_drawn_cry || (!self.is_cry && token.token.is(pos::PRONOUN | pos::SUFFIX))
+        } else {
+            true
+        };
+        (token.source_range.start <= self.base_start && is_allowed)
+            || (token.source_range.start == nasal
+                && token.token.is(pos::AUX_VERB)
+                && at.checked_sub(1).is_some_and(|before| {
+                    document.tokens[before].token.is(pos::VERB | pos::AUX_VERB)
+                }))
+    }
+}
+
+fn is_cry(view: &CharView, nasal: usize) -> bool {
+    let is_kana = |at: usize| {
+        let character = view.expect_char_at(at);
+        is_kana_or_long_vowel_mark(character) || is_long_mark(character)
+    };
+    let start = (0..nasal).rev().take_while(|&at| is_kana(at)).last().unwrap_or(nasal);
+    let end = (nasal..view.len()).find(|&at| !is_kana(at)).unwrap_or(view.len());
+    view.chars_in(start..end).all(|c| is_long_mark(c) || CRY_KANA.contains(c))
+}
+
+fn drawn_nasals(text: &str) -> Vec<DrawnNasal> {
+    if !text.contains(MORAIC_NASALS) || !text.chars().any(is_elongation_mark) {
+        return Vec::new();
+    }
+    let view = CharView::new(text);
+    (0..view.len())
+        .filter(|&at| MORAIC_NASALS.contains(&view.expect_char_at(at)))
+        .filter_map(|nasal| DrawnNasal::before(&view, nasal))
+        .collect()
+}
+
+pub fn rejoin_drawn_nasals<'a>(
+    analyzer: &MecabAnalyzer,
+    text: Cow<'a, str>,
+    known: Option<CostedDocument>,
+    log: &mut RewriteLog,
+) -> Result<(Cow<'a, str>, Option<CostedDocument>), MecabError> {
+    let found = drawn_nasals(&text);
+    if found.is_empty() {
+        return Ok((text, known));
+    }
+    let mut text = text;
+    let mut current = analysis_or_known(analyzer, &text, known)?;
+    let mut tried = 0;
+    for drawn in found.iter().rev() {
+        let pinned = log.pinned_ranges().any(|range| range.contains(&drawn.start));
+        if pinned || !drawn.is_cut_off(&current.document) {
+            continue;
+        }
+        if tried == MAX_REJOINED_SITES {
+            break;
+        }
+        tried += 1;
+        for spelling in ["ー", ""] {
+            if text[drawn.start..drawn.end] == *spelling {
+                continue;
+            }
+            let splice = Splice { start: drawn.start, end: drawn.end, with: spelling };
+            let Trial { text: candidate, costed } =
+                LineAnalyzer::new(analyzer).candidate(&text, &[splice])?;
+            if !drawn.is_joined(&costed.document, spelling) {
+                continue;
+            }
+            let kept = drawn.start - drawn.base_start + spelling.len();
+            log.record(ELONGATION_KIND, drawn.base_start, drawn.end, kept);
+            text = Cow::Owned(candidate);
+            current = costed;
+            break;
+        }
+    }
+    Ok((text, Some(current)))
 }
 
 pub fn restore_drawn_words<'a>(
@@ -522,14 +771,19 @@ pub fn restore_drawn_words<'a>(
             continue;
         }
         let splice = Splice { start: drawn.start, end: drawn.end, with: "" };
-        let Trial { text: candidate, costed } =
-            LineAnalyzer::new(analyzer).candidate(&text, &[splice])?;
-        if !drawn.plain_reading_wins(&text, &current.document, &costed.document) {
+        let mut trial = LineAnalyzer::new(analyzer).candidate(&text, &[splice])?;
+        if !drawn.plain_reading_wins(&text, &current.document, &trial.costed.document) {
             continue;
         }
+        let end = drawn.drawl_end(&text);
+        if end < drawn.end {
+            let splice = Splice { start: drawn.start, end, with: "" };
+            trial = LineAnalyzer::new(analyzer).candidate(&text, &[splice])?;
+        }
         let base_len = drawn.start - drawn.base_start;
-        log.record(ELONGATION_KIND, drawn.base_start, drawn.end, base_len);
-        removed += drawn.end - drawn.start;
+        log.record(ELONGATION_KIND, drawn.base_start, end, base_len);
+        removed += end - drawn.start;
+        let Trial { text: candidate, costed } = trial;
         text = Cow::Owned(candidate);
         current = costed;
     }
@@ -572,6 +826,7 @@ pub fn restore_stretched_adjectives<'a>(
 
 struct VowelTail {
     vowel: char,
+    base: TailBase,
     start: usize,
     end: usize,
 }
@@ -600,18 +855,19 @@ impl VowelTail {
         rest.starts_with(MORAIC_NASALS)
     }
 
+    fn closes(&self, text: &str) -> bool {
+        let rest = text[self.end..].trim_start_matches(SOKUON);
+        !rest.chars().next().is_some_and(is_kana_or_kanji)
+    }
+
     fn closing_end(&self, text: &str) -> usize {
-        let after = &text[self.end..];
-        let rest = after.trim_start_matches(SOKUON);
-        let closes = !rest.chars().next().is_some_and(is_kana_or_kanji);
-        if closes { text.len() - rest.len() } else { self.end }
+        let rest = text[self.end..].trim_start_matches(SOKUON);
+        if self.closes(text) { text.len() - rest.len() } else { self.end }
     }
 
     fn lengthens_word(&self, text: &str, document: &NormalizedDocument, anchor: usize) -> bool {
         let phrase = text[..self.start].chars().rev().take_while(|&c| is_kana_or_kanji(c));
-        let morae = phrase
-            .filter(|&c| !is_small_vowel(c) && !is_small_youon(c) && !SOKUON.contains(&c))
-            .count();
+        let morae = mora_count(phrase);
         let mut before = document.tokens.iter().rev().filter(|found| found.source_range.start < anchor);
         let is_word = |found: &NormalizedToken| {
             !found.token.kana.is_empty()
@@ -633,6 +889,7 @@ impl VowelTail {
         });
         let (cut, anchor) = match straddler {
             None => (self.start, self.start),
+            Some(_) if self.base == TailBase::Unrelated => return None,
             Some(word) if !word.token.is(pos::INTERJECTION | pos::FINAL_PARTICLE) => {
                 (word.source_range.end, word.source_range.end)
             }
@@ -664,19 +921,29 @@ impl VowelTail {
 enum TailBase {
     Lengthened,
     OwnVowelLetter,
+    Unrelated,
 }
 
 impl TailBase {
     fn before(view: &CharView, index: usize, vowel: char) -> Option<Self> {
         let base = view.expect_char_at(index - 1);
         if vowel_letter(base) != Some(vowel) {
-            return (base_vowel(base) == Some(vowel)).then_some(Self::Lengthened);
+            if base_vowel(base) == Some(vowel) {
+                return Some(Self::Lengthened);
+            }
+            let first = view.expect_char_at(index);
+            return Self::ends_apart(base, first).then_some(Self::Unrelated);
         }
         let earlier = view.expect_char_at(index.checked_sub(2)?);
         let ends_a_word = !is_small_vowel(base)
             && vowel_letter(earlier).is_none()
             && base_vowel(earlier) != Some(vowel);
         ends_a_word.then_some(Self::OwnVowelLetter)
+    }
+
+    fn ends_apart(base: char, first: char) -> bool {
+        let small = |c: char| is_small_vowel(katakana_to_hiragana(c)) || is_small_youon(c);
+        (base_vowel(base).is_some() || is_kanji(base)) && !small(base) && !small(first)
     }
 }
 
@@ -693,22 +960,24 @@ fn vowel_tails(text: &str) -> Vec<VowelTail> {
         let Some(base) = TailBase::before(&view, index, vowel) else {
             continue;
         };
-        let tail = VowelTail { vowel, start: view.byte_at(index), end: view.len() };
+        let mut tail = VowelTail { vowel, base, start: view.byte_at(index), end: view.len() };
         let end = view.run_end(index, |character| tail.holds(character));
+        tail.end = view.byte_at(end);
         let letters: Vec<char> =
             view.chars_in(index..end).filter(|&letter| vowel_letter(letter).is_some()).collect();
         let small = letters.iter().copied().any(is_small_vowel);
         let full = !letters.iter().copied().all(is_small_vowel);
         let cut_short = view.char_at(end).is_some_and(|after| SOKUON.contains(&after));
         let needed = match vowel {
-            _ if base == TailBase::OwnVowelLetter => MIN_WORD_LIKE_TAIL_VOWELS,
+            _ if base != TailBase::Lengthened => MIN_WORD_LIKE_TAIL_VOWELS,
             I_VOWEL => MIN_WORD_LIKE_TAIL_VOWELS,
             E_VOWEL if !small && !cut_short => MIN_WORD_LIKE_TAIL_VOWELS,
             _ => MIN_TAIL_VOWELS,
         };
         let drawn = if full { letters.len() >= needed } else { cut_short };
-        if drawn && !tail.goes_on_as_moan_at(text, view.byte_at(end)) {
-            tails.push(VowelTail { end: view.byte_at(end), ..tail });
+        let runs_on = base == TailBase::Unrelated && !tail.closes(text);
+        if drawn && !runs_on && !tail.goes_on_as_moan_at(text, tail.end) {
+            tails.push(tail);
         }
     }
     tails

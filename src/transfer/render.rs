@@ -14,6 +14,7 @@ mod particle_suffix;
 mod record;
 mod renderer;
 mod renderer_facts;
+mod repeated_word;
 mod say_ka;
 mod sentence_suffix;
 mod spelled;
@@ -30,6 +31,7 @@ use mark_join::*;
 use matter::*;
 use node_probe::*;
 use particle_suffix::*;
+use repeated_word::*;
 use say_ka::*;
 use spelled::*;
 
@@ -92,6 +94,7 @@ struct PlanRenderer<'a> {
     generator_misses: usize,
     mark_join: MarkJoin,
     genitive_end: Option<usize>,
+    genitive_is_noun_end: bool,
     long_marks: usize,
     loanword_dots: usize,
     gap_start: Option<usize>,

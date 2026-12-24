@@ -1,6 +1,6 @@
 use jk_trans_text::letters;
 use super::*;
-use crate::transfer::context::punct::ELLIPSIS_MARKS;
+use crate::transfer::context::punct::{ELLIPSIS_MARKS, is_opening_quote_surface};
 use super::super::guard::function_scan;
 use super::super::stages::first_hit;
 
@@ -69,6 +69,10 @@ fn is_address_phrase_token(token: &Token) -> bool {
         || semantic_class::has_sym(token.surface.sym(), SemClass::VocativeAddressWord)
 }
 
+fn opens_quotation(token: &Token) -> bool {
+    token.is(pos::BRACKET_OPEN) && is_opening_quote_surface(token.surface.as_ref())
+}
+
 fn is_closing_punctuation(token: &Token) -> bool {
     !token.is(pos::BRACKET_OPEN)
         && (token.is(pos::SUPPLEMENTARY_SYMBOL)
@@ -111,12 +115,16 @@ impl FunctionScan<'_> {
     fn datte_additive_allowed(&self, person_like: bool) -> bool {
         let person_like = person_like || self.is_datte_known_fact_holder();
         let sentence_final = self.quote_next.is_final();
+        if datte_echoes(self.tokens, self.bunsetsu, self.index, self.quote_next) {
+            return false;
+        }
         let adnominal_quote = self.index == self.function_start
             && !person_like
             && self.quote_next.next_is_formal_nominal_head();
         (!sentence_final
             || self.is_datte_personal_pronoun_closing()
-            || self.is_datte_listed_or_resumed_noun())
+            || self.is_datte_listed_or_resumed_noun()
+            || self.is_datte_trailing_off_person())
             && !adnominal_quote
             && (!self.quote_next.quote.licenses_tte_quote()
                 || (person_like && !self.quote_next.quote.nante_quote()))
@@ -142,6 +150,32 @@ impl FunctionScan<'_> {
             && !self.quote_next.is_question_punct()
             && !topic_precedes_in_clause(self.tokens, self.bunsetsu.content.start)
             && (self.follows_parallel_datte() || self.resumes_after_datte_pause())
+    }
+
+    fn is_datte_trailing_off_person(&self) -> bool {
+        let after = &self.tokens[self.index + 2..];
+        let pause = after
+            .iter()
+            .take_while(|token| token.surface.chars().all(|c| ELLIPSIS_MARKS.contains(&c)))
+            .count();
+        let clefted = matches!(
+            &self.tokens[..self.bunsetsu.span.start],
+            [.., no, wa] if no.is(pos::NOMINALIZING_PARTICLE) && wa.surface.as_ref() == "は"
+        );
+        pause > 0
+            && !clefted
+            && !self.head.is(pos::PRONOUN)
+            && (is_personal(self.head) || (is_datte_person_like(self.head) && !self.follows_topic()))
+            && !self.quote_next.is_question_punct()
+            && !after.get(pause).is_some_and(|next| next.surface.starts_with(['?', '？']))
+    }
+
+    fn follows_topic(&self) -> bool {
+        self.tokens[..self.bunsetsu.span.start]
+            .iter()
+            .rev()
+            .take_while(|token| !token.is_sentence_end_mark())
+            .any(|token| token.is_surface(pos::BINDING_PARTICLE, "は"))
     }
 
     fn follows_parallel_datte(&self) -> bool {
@@ -530,18 +564,26 @@ impl FunctionScan<'_> {
         Step::NoMatch
     }
 
+    fn is_ka_before_note(&self) -> bool {
+        self.cur().is_lemma(pos::ADVERBIAL_PARTICLE, "か")
+            && self
+                .tokens
+                .get(self.function_end)
+                .is_some_and(|t| t.is(pos::BRACKET_OPEN) && !opens_quotation(t))
+    }
+
     fn try_case_question(&mut self) -> Step {
         if !(self.behind(1).surface.as_ref() == "で"
                 && self.index >= self.function_start + 2
                 && self.behind(2).surface.as_ref() == "と")
-            && self.cur().is(pos::FINAL_PARTICLE)
+            && (self.cur().is(pos::FINAL_PARTICLE) || self.is_ka_before_note())
             && (self.index + 1 == self.function_end
                 || (self.index + 2 == self.function_end
                     && self.ahead(1).is_plain_final_particle(SemClass::FinalINeLemma)))
             && self
                 .tokens
                 .get(self.function_end)
-                .is_none_or(|t| t.is(pos::SUPPLEMENTARY_SYMBOL) && !t.is(pos::BRACKET_OPEN))
+                .is_none_or(|t| t.is(pos::SUPPLEMENTARY_SYMBOL) && !opens_quotation(t))
         {
             self.particles.push(ParticleKind::LikeText("인가"));
             self.index = self.function_end;
@@ -557,6 +599,11 @@ impl FunctionScan<'_> {
     }
 
     fn try_quote_no_tail(&mut self) -> Step {
+        if self.is_hearsay_to_no() {
+            let ending = ir::quote_adnominal(QuoteMood::Declarative);
+            let inflection = Inflection::plain(ending, "chain.quote_no_hearsay");
+            return Step::Done(Some(NominalTail::Copula(inflection)));
+        }
         if (self.head.is(pos::NOUN)
                 || self.head.is(pos::PRONOUN)
                 || self.head.is(pos::SUFFIX_NOMINAL))
@@ -567,6 +614,16 @@ impl FunctionScan<'_> {
             return Step::Done(Some(NominalTail::Copula(inflection)));
         }
         Step::NoMatch
+    }
+
+    fn is_hearsay_to_no(&self) -> bool {
+        matches!(
+            &self.tokens[self.index..self.function_end],
+            [to, no] if to.is_surface(pos::CASE_PARTICLE, "と") && no.is_surface(pos::CASE_PARTICLE, "の")
+        ) && !is_personal(self.head)
+            && !self.head.is(pos::PRONOUN)
+            && !semantic_class::has_exact_lemma(self.head, SemClass::Person)
+            && self.quote_next.next_states_a_report()
     }
 
     fn try_quote_ba(&mut self) -> Step {

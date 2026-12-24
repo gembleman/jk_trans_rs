@@ -41,3 +41,9 @@ rule ge_tage.plain =
     tage:[%TAGE_TOKEN]
     (> [!%TAGE_NAI])
     => tage => split(token(s=た p=助詞-接続助詞 l=て t= f= k=テ fresh=和) + token(s=$tage.s[1:] p=動詞-非自立可能 l=上げる k=ア$tage.k[1:] fresh=和))
+
+rule ge_tage.sou_sa =
+    stem:[p=形容詞 f=語幹-一般 !l=無い]
+    sa:[p=接尾辞-名詞的 s=さ]
+    (> [p=形状詞-助動詞語幹 s=そう])
+    => stem, sa => merge(s=$s p=$stem.p l=$stem.l t=$stem.t f=語幹-サ k=$stem.k$sa.k)

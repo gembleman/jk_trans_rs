@@ -558,7 +558,10 @@ pub(crate) fn choose(role: ToRole, reading: ToReading, rule_id: &str) -> ToReadi
 }
 
 fn reading_of(ending: FrameEnding) -> Option<ToReading> {
-    if ending.frames == ir::relation(Rel::Condition).frames {
+    if [Rel::Condition, Rel::Discovery, Rel::Background]
+        .into_iter()
+        .any(|relation| ending.frames == ir::relation(relation).frames)
+    {
         return Some(ToReading::Condition);
     }
     [QuoteMood::Declarative, QuoteMood::Question, QuoteMood::Imperative, QuoteMood::Propositive]

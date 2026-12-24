@@ -469,6 +469,43 @@ pub(super) fn datte_closes_quote(
         && (next_noun_takes_quote(quote_next) || cognition_predicate_follows(&tokens[datte_at + 2..]))
 }
 
+pub(super) fn datte_echoes(
+    tokens: &[Token],
+    bunsetsu: &Bunsetsu,
+    datte_at: usize,
+    quote_next: QuoteNextContext<'_>,
+) -> bool {
+    if !tokens[datte_at + 1].is_surface(pos::ADVERBIAL_PARTICLE, "って") {
+        return false;
+    }
+    let head = &tokens[bunsetsu.content.end.saturating_sub(1)];
+    let in_sentence = |token: &&Token| !token.is_sentence_end_mark();
+    let before = || tokens[..datte_at].iter().rev().take_while(in_sentence);
+    let conceded = before()
+        .any(|token| semantic_class::has_sym(token.surface.sym(), SemClass::DeConcessiveCue));
+    let is_datte = |pair: &[Token]| {
+        pair[0].is_copula(CopulaForm::Plain) && pair[1].is_surface(pos::ADVERBIAL_PARTICLE, "って")
+    };
+    let paired = tokens[..datte_at]
+        .windows(2)
+        .rev()
+        .take_while(|pair| !pair.iter().any(Token::is_sentence_end_mark))
+        .chain(
+            tokens[datte_at + 2..]
+                .windows(2)
+                .take_while(|pair| !pair.iter().any(Token::is_sentence_end_mark)),
+        )
+        .any(is_datte);
+    let echoed_adjectival = head.is(pos::ADJECTIVAL_NOUN)
+        && quote_next.is_comma()
+        && !quote_next.quote.licenses_tte_quote();
+    let bracket_closed_noun = head.is(pos::NOUN)
+        && !is_datte_person_like(head)
+        && !is_personal(head)
+        && quote_next.is_closing_bracket_only();
+    (echoed_adjectival || bracket_closed_noun) && !conceded && !paired
+}
+
 fn datte_is_also_particle(
     tokens: &[Token],
     bunsetsu: &Bunsetsu,

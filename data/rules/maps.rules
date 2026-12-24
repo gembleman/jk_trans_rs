@@ -12,4 +12,4 @@ map godan_pair : Text -> Text {
     下一段-ラ行 => 五段-ラ行
 }
 
-mod ja_head, kana_row, unit_reading, korean_name, rank_fork, nominal_word, predicate_word
+mod ja_head, kana_row, unit_reading, roman_reading, korean_name, rank_fork, nominal_word, predicate_word

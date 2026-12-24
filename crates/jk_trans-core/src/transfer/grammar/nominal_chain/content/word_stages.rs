@@ -125,6 +125,7 @@ pub fn translate_content_read_at(
                 own_korean: words[words_before].korean.clone(),
                 previous: offset.checked_sub(1).map(|before| &content_tokens[before]),
                 next: content_tokens.get(offset + 1),
+                after_next: content_tokens.get(offset + 2),
             });
             if offset + 1 == content_tokens.len() {
                 terminal_single = Some(words_before);
@@ -852,7 +853,7 @@ fn reference_spelling(scan: &WordScan<'_>, words: &mut Vec<NominalWord>) -> Opti
         words.push(NominalWord::plain(name, "lex.called_spelling"));
         return Some(word.len());
     }
-    if word.iter().any(has_context_gloss) {
+    if matches!(word, [lone] if has_context_gloss(lone)) {
         return None;
     }
     words.push(NominalWord::plain(reference_form(&spelling)?, "lex.reference_spelling"));
@@ -890,7 +891,8 @@ fn person_name_context(scan: &WordScan<'_>, words: &mut Vec<NominalWord>) -> Opt
 fn sino_suffix(scan: &WordScan<'_>, words: &mut [NominalWord]) -> Option<usize> {
     if scan.offset >= 1
         && let Some(previous) = words.last_mut()
-        && merge_sino_suffix(previous, &scan.tokens[scan.offset - 1], scan.token())
+        && (merge_prefixed_head(previous, &scan.tokens[..=scan.offset])
+            || merge_sino_suffix(previous, &scan.tokens[scan.offset - 1], scan.token()))
     {
         return Some(1);
     }

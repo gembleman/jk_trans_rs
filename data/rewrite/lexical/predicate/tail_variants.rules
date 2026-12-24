@@ -4,10 +4,6 @@ rule tail_variants.only_seems =
     (< [p=動詞|形容詞|助動詞|形状詞] [p=助詞-副助詞 l=だけ])
     [p=助動詞 l=らしい f=終止形|連体形]{token(s=みたい p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ)}
 
-rule tail_variants.only_state_seems =
-    (< [p=助動詞 l=だ s=な] [p=助詞-副助詞 l=だけ])
-    [p=助動詞 l=らしい f=終止形|連体形]{token(s=みたい p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ)}
-
 rule tail_variants.might_be =
     (< [p=助詞-副助詞 l=だけ] [p=助詞-副助詞|助詞-終助詞 s=か] [p=助詞-係助詞 s=も])
     [p=動詞-一般 l=知る f=未然形]{token(s=知れ l=知れる t=下一段-ラ行 k=シレ)}

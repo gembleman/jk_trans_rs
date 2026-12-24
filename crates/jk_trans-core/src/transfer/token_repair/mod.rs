@@ -15,6 +15,7 @@ pub mod word_interior;
 pub mod names;
 pub mod normalize;
 pub mod restore;
+pub mod restore_particle;
 pub mod retag;
 pub mod retag_tto;
 pub mod stretch;
@@ -74,7 +75,7 @@ fn run_rust_step(step: GrammarRust, tokens: &mut SlottedTokens, document: &Norma
         GrammarRust::MergeStretchedKana => merge_stretched_kana(tokens, document, dictionary),
         GrammarRust::MarkStutterFragments => stutter::mark_stutter_fragments(tokens, document),
         GrammarRust::RetagTto => retag_tto(tokens, document, dictionary),
-        GrammarRust::RetagKanaNameRuns => retag_kana_name_runs(tokens, document),
+        GrammarRust::RetagKanaNameRuns => retag_kana_name_runs(tokens, document, dictionary),
         GrammarRust::MergeBellyIppai => merge_belly_ippai(tokens, document),
         GrammarRust::MergeBrokenCopulaMarks => merge_broken_copula_marks(tokens, document, dictionary),
         GrammarRust::RetagKatakanaSymbols => retag_katakana_symbols(tokens, document),

@@ -210,6 +210,13 @@ fn quote_tail(input: &CopulaInput<'_>, state: &mut CopulaState) {
         && !tail.followed_by_iu
         && !is_remote_demonstrative_host(head, &tail, quote_next)
         && let Some(quote_ending) = datte_quote_ending(input, &tail, cursor).or_else(|| {
+            (cursor == 1
+                && slice[0].is_copula(crate::token::CopulaForm::Plain)
+                && tail.is_tte
+                && !tail.has_ka
+                && datte_echoes(tokens, bunsetsu, input.start, quote_next))
+            .then_some(FrameEnding::HEARSAY)
+        }).or_else(|| {
             copula_quote_ending(
                 &tail,
                 quote_next,

@@ -103,6 +103,19 @@ rule cut_words.nante_noun_ni =
     (> [p=名詞-普通名詞-一般|名詞-普通名詞-副詞可能 !l=事|物|所|嘘|先生|母|父|親 adj] [s=に|へ] [!l=言う|伝える|答える|返す|説明|話す|聞く|謝る|報告|書く|頼む|相談])
     => nan, te => merge(s=$s p=連体詞 l=何て_무슨 t= f= k=ナンテ fresh=和)
 
+rule cut_words.nantsuu_noun =
+    (< [BOS | !p=名詞|代名詞|接尾辞 !s=も|でも])
+    nan:[p=代名詞 l=何 s=なん|何]
+    tsuu:[p=助動詞 l=つう s=つー|つう f=連体形-一般 adj]
+    (> [p=名詞|代名詞|形容詞|形状詞|副詞|連体詞|接頭辞])
+    => nan, tsuu => merge(s=$s p=連体詞 l=何て_무슨 t= f= k=ナンツー fresh=和)
+
+rule cut_words.nani_wa_tomoare =
+    nan:[p=代名詞 l=何]
+    wa:[p=助詞-係助詞 s=は adj]
+    tomoare:[p=副詞 s=ともあれ adj]
+    => nan, wa, tomoare => merge(s=$s p=副詞 l=ともあれ t= f= k=ナニハトモアレ fresh=和)
+
 rule cut_words.deshita_noun =
     (< [p=名詞-普通名詞-一般])
     [p=助動詞 l=です s=でし adj]{split(token(s=で p=助詞-格助詞 l=で t= f= k=デ fresh) + token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般 k=シ fresh))}

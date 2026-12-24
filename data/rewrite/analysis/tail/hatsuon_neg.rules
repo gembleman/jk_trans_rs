@@ -203,3 +203,76 @@ rule hatsuon_neg.voice_aux =
     anchor v: s=*
     where !(v: l=@HATSUON_PASSIVE_AUXILIARY && +1: s=ぞ|、)
     => v => split(token(s=$v.s[:-1] f=未然形-一般 k=$v.k[:-1] inherit) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ k=ン fresh))
+
+rule hatsuon_neg.mizen_ne =
+    v:[p=動詞|助動詞 t=五段 f=未然形-一般]
+    ne:[%HATSUON_NE_NEGATIVE]
+    anchor v: s=*
+    => ne => token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)
+
+rule hatsuon_neg.ichidan_ne =
+    (< [!p=接頭辞])
+    v:[(p=動詞 t=上一段|下一段|カ行変格 | p=助動詞 l=れる|られる|せる|させる) f=連用形-一般|未然形-一般]
+    ne:[%HATSUON_NE_NEGATIVE]
+    (> [EOS | p=補助記号 !s=、|,])
+    anchor v: s=*
+    => v => token(f=未然形-一般)
+       ne => token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)
+
+rule hatsuon_neg.noun_neru_ne =
+    (< [!p=接頭辞|名詞-数詞 !s=の])
+    v:[s=寝 p=名詞]
+    ne:[%HATSUON_NE_NEGATIVE]
+    (> [EOS | p=補助記号 !s=、|,])
+    => v => token(p=動詞 l=寝る t=下一段-ナ行 f=未然形-一般)
+       ne => token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)
+
+rule hatsuon_neg.ineru_ne =
+    v:[p=動詞 l=寝ねる s=寝ね f=連用形-一般]
+    (> [EOS | p=補助記号 !s=、|,])
+    anchor v: s=*
+    => v => split(token(s=寝 p=動詞 l=寝る t=下一段-ナ行 f=未然形-一般 k=ネ fresh) + token(s=ね p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般 k=ネ fresh))
+
+rule hatsuon_neg.ni_ika_ne =
+    (< [p=動詞 f=連用形-一般 | p=名詞-普通名詞])
+    n:[s=にい l=兄]
+    ka:[s=か p=助詞]
+    ne:[%HATSUON_NE_NEGATIVE]
+    (> [EOS | p=補助記号 !s=、|,])
+    => n, ka => split(token(s=に p=助詞-格助詞 l=に t= f= k=ニ fresh) + token(s=いか p=動詞-非自立可能 l=行く t=五段-カ行 f=未然形-一般 k=イカ fresh))
+       ne => token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)
+
+rule hatsuon_neg.ika_ne =
+    (< [!p=助詞-終助詞|助動詞])
+    i:[s=い p=感動詞-フィラー|形容詞|動詞]
+    ka:[s=か p=助詞]
+    ne:[%HATSUON_NE_NEGATIVE]
+    (> [EOS | p=補助記号 !s=、|,])
+    => i, ka => merge(s=$s p=動詞-非自立可能 l=行く t=五段-カ行 f=未然形-一般 k=イカ fresh=和)
+       ne => token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)
+
+rule hatsuon_neg.iku_kanji_ka_ne =
+    (< [!p=名詞-数詞])
+    i:[s=行 p=名詞]
+    ka:[s=か p=助詞]
+    ne:[%HATSUON_NE_NEGATIVE]
+    (> [EOS | p=補助記号 !s=、|,])
+    => i, ka => merge(s=$s p=動詞-非自立可能 l=行く t=五段-カ行 f=未然形-一般 k=イカ fresh=和)
+       ne => token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)
+
+rule hatsuon_neg.godan_ka_ne =
+    v:[p=動詞 t=五段-カ行 f=終止形-一般 $s==$l[:-1]]
+    ka:[s=か p=助詞]
+    ne:[%HATSUON_NE_NEGATIVE]
+    (> [EOS | p=補助記号 !s=、|,])
+    anchor v: s=*
+    => v, ka => merge(s=$s p=$v.p l=$v.l t=五段-カ行 f=未然形-一般 k=$v.k fresh=和)
+       ne => token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)
+
+rule hatsuon_neg.yara_ne =
+    (< [BOS | p=補助記号 | p=副詞 | p=助詞-格助詞 s=を | p=助詞-係助詞 s=は|も | p=助詞-接続助詞 s=て])
+    y:[s=やら p=助詞-副助詞]
+    ne:[%HATSUON_NE_NEGATIVE]
+    (> [EOS | p=補助記号 !s=、|,])
+    => y => token(p=動詞-非自立可能 l=遣る t=五段-ラ行 f=未然形-一般)
+       ne => token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)

@@ -3,6 +3,7 @@ use crate::semantic_class::{self, SemClass};
 use crate::token::{CopulaForm, pos};
 use crate::ja_form::JaForm;
 use crate::transfer::context::punct::{is_comma_surface, is_question_surface};
+use crate::transfer::surface_marks::follows_free_aside;
 use super::*;
 
 struct ConjunctionInput<'a> {
@@ -39,6 +40,26 @@ fn is_ne_or_sa(token: &Token) -> bool {
     token.is(pos::FINAL_PARTICLE) && semantic_class::has_sym(token.surface.sym(), SemClass::FinalNeSa)
 }
 
+fn starts_after_aside(tokens: &[Token], segment: &Bunsetsu, origins: Origins) -> bool {
+    let start = segment.span.start;
+    follows_free_aside(tokens, start) && origins.gap_before(start)
+}
+
+const ANGLE_BRACKET_PAIRS: [(&str, &str); 2] = [("<", ">"), ("≪", "≫")];
+
+fn is_unopened_angle_mark(tokens: &[Token], at: usize) -> bool {
+    let mark = tokens[at].surface.as_ref();
+    let Some(&(open, close)) = ANGLE_BRACKET_PAIRS.iter().find(|(_, close)| mark == *close) else {
+        return false;
+    };
+    let depth = tokens[..at].iter().fold(0usize, |depth, token| match token.surface.as_ref() {
+        surface if surface == open => depth + 1,
+        surface if surface == close => depth.saturating_sub(1),
+        _ => depth,
+    });
+    depth == 0
+}
+
 fn previous_allows_conjunction(tokens: &[Token], segment: &Bunsetsu) -> bool {
     let start = segment.span.start;
     if start == 0 {
@@ -47,7 +68,7 @@ fn previous_allows_conjunction(tokens: &[Token], segment: &Bunsetsu) -> bool {
     let previous = &tokens[start - 1];
     (is_punctuation(previous)
         && (!is_closing_bracket_punct(&previous.surface)
-            || previous.surface.as_ref() == ">"))
+            || is_unopened_angle_mark(tokens, start - 1)))
         || (previous.is(pos::INTERJECTION)
             && matches!(
                 bunsetsu::span_tokens(tokens, &segment.span),
@@ -60,7 +81,8 @@ pub(in crate::transfer) fn orphan_conjunction_translation(
     segment: &Bunsetsu,
     origins: Origins,
 ) -> Option<&'static str> {
-    if !previous_allows_conjunction(tokens, segment) {
+    let after_aside = starts_after_aside(tokens, segment, origins);
+    if !after_aside && !previous_allows_conjunction(tokens, segment) {
         return None;
     }
     let start = segment.span.start;
@@ -71,8 +93,7 @@ pub(in crate::transfer) fn orphan_conjunction_translation(
         origins,
         segment_end: segment.span.end,
         prev_comma: start > 0 && tokens[start - 1].is(pos::COMMA),
-        at_edge: start == 0
-            || tokens[start - 1].is_sentence_end_mark(),
+        at_edge: start == 0 || after_aside || tokens[start - 1].is_sentence_end_mark(),
         rest: &tokens[segment.span.end..],
     };
     CONJUNCTION_STAGES.iter().find_map(|stage| stage(&input))

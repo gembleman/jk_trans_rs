@@ -1,0 +1,18 @@
+phase common
+
+map roman_reading : Text -> Text {
+    II => 이
+    III => 삼
+    IV => 사
+    VII => 칠
+    VIII => 팔
+    IX => 구
+    XI => 십일
+    XII => 십이
+    XIII => 십삼
+    XIV => 십사
+    XVI => 십육
+    XVII => 십칠
+    XVIII => 십팔
+    XIX => 십구
+}

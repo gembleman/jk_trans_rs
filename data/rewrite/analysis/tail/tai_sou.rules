@@ -40,3 +40,23 @@ rule tai_sou.negated_wish_as_noun =
     (< [p=動詞|助動詞 %STEM_CONTINUATIVE])
     [p=名詞 l=高 s=たか adj]{token(p=助動詞 l=たい t=助動詞-タイ f=連用形-一般 k=タク)}
     (> [p=形容詞|助動詞 l=無い|ない])
+
+rule tai_sou.wish_link =
+    (< [p=動詞 !l=頂く|戴く %STEM_CONTINUATIVE])
+    [p=副詞|名詞|動詞|助動詞 s=たく]{split(token(s=た p=助動詞 l=たい t=助動詞-タイ f=連用形-一般 k=タ) + token(s=く p=助詞-接続助詞 l=て k=ク))}
+    (> [p=代名詞|名詞|接頭辞|副詞|動詞|連体詞 !l=無い|成る|思う|存ずる|有る|為る])
+
+rule tai_sou.wish_link_receive =
+    (< [p=助詞] [p=動詞 l=頂く|戴く %STEM_CONTINUATIVE])
+    [p=副詞|名詞|動詞|助動詞 s=たく]{split(token(s=た p=助動詞 l=たい t=助動詞-タイ f=連用形-一般 k=タ) + token(s=く p=助詞-接続助詞 l=て k=ク))}
+    (> [p=代名詞|名詞|接頭辞|副詞|動詞|連体詞 !l=無い|成る|思う|存ずる|有る|為る])
+
+rule tai_sou.wish_link_meet =
+    [p=名詞 s=会|逢]{token(p=動詞-一般 l=会う t=五段-ワア行 f=連用形-一般 k=ア)}
+    [p=副詞|形容詞 s=いたく]{split(token(s=いた p=助動詞 l=たい t=助動詞-タイ f=連用形-一般 k=イタ) + token(s=く p=助詞-接続助詞 l=て k=ク))}
+    (> [p=代名詞|名詞|接頭辞|副詞|動詞|連体詞 !l=無い|成る|思う|存ずる|有る|為る])
+
+rule tai_sou.wish_link_suru =
+    (< [p=接頭辞 l=御] [p=動詞|名詞])
+    [p=名詞 l=支度 s=したく]{split(token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般 k=シ) + token(s=た p=助動詞 l=たい t=助動詞-タイ f=連用形-一般 k=タ) + token(s=く p=助詞-接続助詞 l=て k=ク))}
+    (> [p=代名詞|名詞|接頭辞|副詞|動詞|連体詞 !l=無い|成る|思う|存ずる|有る|為る])

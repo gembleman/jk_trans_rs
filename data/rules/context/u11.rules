@@ -206,6 +206,10 @@ scan before_other_doer : bool @seg = back over tok from self
 
 fact before_other_subject : bool @seg = before_other_topic || before_other_doer
 
+scan before_also_marked : bool @seg = back over tok from self
+    stop guard(sentence_end) | [s=「|『]
+    find latest !guard(first_person_subject) & [p=名詞|代名詞|接尾辞 !l=明日|今日|今|今度|今夜|次] [p=助詞 s=も]
+
 scan before_uninvitable_subject : bool @seg = back over deps from self
     find first self.kind == Nominal
         && (self.function == [p=助詞-格助詞 s=が | p=助詞-係助詞 l=は] && (self.content.last: [p=代名詞 sc=first_person_pronoun_lemma]
@@ -282,6 +286,7 @@ scan before_person_subject : bool @seg = back over tok from self
 
 scan before_beneficiary_subject : bool @seg = back over tok from self
     stop guard(sentence_end) | [s=「|『] | [p=助詞-接続助詞 !s=て|で] | [p=動詞|助動詞 f=終止形|連体形]
+        | [p=代名詞 sc=second_person_pronoun]
     find latest guard(person_head) [p=助詞-格助詞 s=が | p=助詞-係助詞 l=は|も] | [p=名詞-固有名詞-人名] [p=助詞-格助詞 s=が | p=助詞-係助詞 l=は|も]
 
 scan sentence_asks : bool @next = ahead over seg from self limit 8 seg

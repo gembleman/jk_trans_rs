@@ -11,3 +11,9 @@ rule hitori_split.futari_tsuki =
     (< [!s=の])
     [p=名詞 l=二人 s=二人]{split(token(s=二 p=名詞-数詞 l=二 t= f=) + token(s=人 p=接尾辞-名詞的-一般 l=人 t= f=))}
     (> [p=助詞-格助詞 s=に] [p=動詞 s=つき])
+
+rule hitori_split.futari_counted =
+    (!< [p=代名詞|接尾辞|連体詞|名詞-固有名詞])
+    (!< [p=助詞 s=の|と])
+    [p=名詞 l=二人 s=二人]{split(token(s=二 p=名詞-数詞 l=二 t= f=) + token(s=人 p=接尾辞-名詞的-一般 l=人 t= f=))}
+    (> [p=動詞 l=居る|来る|増える|減る|乗る|乗れる|座る|座れる|入る|入れる|泊まる|泊まれる|現れる|表れる|現われる|集まる|足りる|雇う])

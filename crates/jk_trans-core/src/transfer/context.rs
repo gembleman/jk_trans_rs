@@ -2,6 +2,8 @@ use crate::token::{ctype, pos};
 use crate::ja_form::JaForm;
 use super::*;
 use super::boundary::TokenCue;
+use super::lexicon::is_kanji_char;
+use crate::kana::is_kana_char;
 use crate::semantic_class::{self, SemClass};
 use super::grammar::nominal_chain::{NominalTail, ParticleKind};
 use super::inflection::{Inflection, Tense};
@@ -207,6 +209,8 @@ pub fn is_bare_nominal(segment: &Bunsetsu) -> bool {
         && !segment.content.is_empty()
 }
 
+const MARKUP_BRACKETS: &str = "[<";
+
 pub fn bracketed_adnominal_head(tokens: &[Token], segments: &[Bunsetsu], index: usize) -> Option<usize> {
     let segment = &segments[index];
     let modifies = tokens[segment.span.start..segment.span.end].last().is_some_and(|last| {
@@ -225,7 +229,12 @@ pub fn bracketed_adnominal_head(tokens: &[Token], segments: &[Bunsetsu], index: 
                 .iter()
                 .all(|view| view.surface.chars().all(|character| set.contains(character)))
     };
-    if !only_chars(open, "「『(【〈《“") {
+    if !only_chars(open, "「『(【〈《“[<") {
+        return None;
+    }
+    if holds_remark(tokens, open.span.end)
+        || only_chars(open, MARKUP_BRACKETS) && !holds_japanese_phrase(tokens, open.span.start)
+    {
         return None;
     }
     if !only_chars(open, "(") && quoted_name_is_modified(tokens, segments, index) {
@@ -239,6 +248,12 @@ pub fn bracketed_adnominal_head(tokens: &[Token], segments: &[Bunsetsu], index: 
         return None;
     }
     let after = segments.get(close + 1)?;
+    if only_chars(open, "(") {
+        let names_head = after.kind == BunsetsuKind::Nominal
+            && segments[close - 1].function(tokens).last().is_none_or(|last| last.is_surface(pos::CASE_PARTICLE, "の"))
+            && tokens[after.span.start].surface.starts_with(char::is_alphanumeric);
+        return names_head.then_some(close + 1);
+    }
     let ok = match after.kind {
         BunsetsuKind::Nominal => !after.content.is_empty(),
         BunsetsuKind::Symbol => false,
@@ -259,16 +274,42 @@ pub fn bracketed_adnominal_head(tokens: &[Token], segments: &[Bunsetsu], index: 
     ok.then_some(index + 2)
 }
 
-fn quoted_name_is_modified(tokens: &[Token], segments: &[Bunsetsu], index: usize) -> bool {
-    let opener = segments[index + 1].span.start;
+fn holds_remark(tokens: &[Token], inside: usize) -> bool {
+    matches!(tokens.get(inside..inside + 2), Some([word, closer])
+        if closer.is(pos::BRACKET_CLOSE)
+            && semantic_class::has_sym(word.surface.sym(), SemClass::BracketRemark))
+}
+
+fn bracketed_span(tokens: &[Token], opener: usize) -> Option<(&[Token], usize)> {
     let mut depth = 0;
-    let Some(closer) = (opener..tokens.len()).find(|&at| {
+    let closer = (opener..tokens.len()).find(|&at| {
         depth += i32::from(tokens[at].is(pos::BRACKET_OPEN)) - i32::from(tokens[at].is(pos::BRACKET_CLOSE));
         depth == 0
-    }) else {
+    })?;
+    (closer > opener).then(|| (&tokens[opener + 1..closer], closer))
+}
+
+fn holds_japanese_phrase(tokens: &[Token], opener: usize) -> bool {
+    let japanese = |character| is_kana_char(character) || is_kanji_char(character);
+    bracketed_span(tokens, opener).is_some_and(|(quoted, _)| {
+        !next::is_whole_utterance(quoted)
+            && quoted.iter().any(|token| token.surface.chars().any(japanese))
+    })
+}
+
+fn has_genitive_subject(tokens: &[Token], segments: &[Bunsetsu], index: usize) -> bool {
+    segments[..index]
+        .iter()
+        .rev()
+        .find(|segment| segment.kind != BunsetsuKind::Adverbial)
+        .and_then(|segment| tokens[segment.span.start..segment.span.end].last())
+        .is_some_and(|last| last.is_surface(pos::CASE_PARTICLE, "の"))
+}
+
+fn quoted_name_is_modified(tokens: &[Token], segments: &[Bunsetsu], index: usize) -> bool {
+    let Some((quoted, closer)) = bracketed_span(tokens, segments[index + 1].span.start) else {
         return false;
     };
-    let quoted = &tokens[opener + 1..closer];
     let Some(last) = quoted.last() else { return false };
     let predicates = [pos::VERB, pos::ADJECTIVE, pos::AUX_VERB, pos::PARTICLE, pos::INTERJECTION];
     let names_noun = !predicates.into_iter().any(|kind| last.is(kind));
@@ -276,13 +317,14 @@ fn quoted_name_is_modified(tokens: &[Token], segments: &[Bunsetsu], index: usize
     let marked_as_argument = after.is_some_and(|token| {
         token.is(pos::PARTICLE)
             && semantic_class::has_sym(token.surface.sym(), SemClass::CtxCaseSurface)
-    });
+    }) || matches!(tokens.get(closer + 1..closer + 3), Some([to, ha])
+        if to.is_quote_particle() && ha.is_ha_particle());
     let speaks = segments[index].content(tokens).iter().any(|token| {
         token.is(pos::VERB)
             && semantic_class::has_sym(token.lemma.sym(), SemClass::QuoteVerbSay)
     });
     if speaks {
-        return marked_as_argument;
+        return marked_as_argument || has_genitive_subject(tokens, segments, index);
     }
     names_noun && !quoted.iter().any(Token::is_sentence_end_mark) || marked_as_argument
 }
@@ -1371,6 +1413,15 @@ pub fn tame_role(
         && grammar::nominal_chain::is_fault_bunsetsu(tokens, tame)
     {
         return Some(TameRole::Fault);
+    }
+    if head.kind == BunsetsuKind::Nominal
+        && tame.kind == BunsetsuKind::Nominal
+        && matches!(tame.function(tokens), [ni, ha] if ni.is_ni_case_particle() && ha.is_ha_particle())
+        && (grammar::nominal_chain::is_na_tame_head(tokens, head)
+            || grammar::nominal_chain::is_dearu_tame_head(tokens, head) && head.function(tokens).len() == 2)
+        && grammar::nominal_chain::is_tame_bunsetsu(tokens, tame)
+    {
+        return Some(TameRole::Purpose);
     }
     if head.kind == BunsetsuKind::Nominal
         && tame.kind == BunsetsuKind::Nominal

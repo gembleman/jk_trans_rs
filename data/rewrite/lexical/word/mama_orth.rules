@@ -3,10 +3,30 @@ phase lexical
 rule mama_orth.kana =
     mama:[p=名詞-普通名詞-副詞可能 l=侭 s=儘|侭]{token(s=まま)}
 
+rule mama_orth.person_as_is =
+    (< [p=代名詞 nc=person | p=名詞 l=自分])
+    [p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞-普通名詞-副詞可能 l=侭 adj])
+
 rule mama_orth.state_after_past =
     (< [!(l=見る|感じる|思う|言う|聞く|生まれる)] [p=助動詞 l=た f=連体形|終止形])
     [p=名詞-普通名詞-副詞可能 l=侭 adj]{lemma(侭_채)}
     (> [p=助詞 !s=に|で | p=助動詞 !s=で])
+
+rule mama_orth.state_after_negation =
+    (< [p=助動詞 l=ない|ぬ|ず f=連体形])
+    [p=名詞-普通名詞-副詞可能 l=侭 adj]{lemma(侭_채)}
+    (> [p=助詞 !s=に|で | p=助動詞 !s=で])
+
+rule mama_orth.state_after_adjectival_noun =
+    (< [p=助動詞 l=だ s=な])
+    [p=名詞-普通名詞-副詞可能 l=侭 adj]{lemma(侭_채)}
+    (> [p=助詞 !s=に|で|の | p=助動詞 !s=で])
+
+rule mama_orth.state_after_adjectival_noun_adverbial =
+    (< [p=助動詞 l=だ s=な])
+    [p=名詞-普通名詞-副詞可能 l=侭 adj]{lemma(侭_채로)}
+    (!> [s=に|で|の])
 
 rule mama_orth.state_even_if =
     (< [!(l=見る|感じる|思う|言う|聞く|生まれる)] [p=助動詞 l=た f=連体形|終止形])

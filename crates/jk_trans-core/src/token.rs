@@ -761,6 +761,7 @@ pub enum RetagMark {
     PersonHost,
     AlternationClose,
     StatedNoun,
+    Wondering,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -1189,6 +1190,10 @@ impl Token {
         let e_row = stem.chars().next_back()?;
         let u_row = e_row_to_u_row(e_row)?;
         Some(format!("{}{u_row}", &stem[..stem.len() - e_row.len_utf8()]))
+    }
+
+    pub fn suru_of_dekiru(&self) -> Option<String> {
+        (self.is(pos::VERB) && self.lemma.as_str() == "出来る").then(|| "為る".to_owned())
     }
 
     pub fn is_causative_shaped_verb(&self) -> bool {

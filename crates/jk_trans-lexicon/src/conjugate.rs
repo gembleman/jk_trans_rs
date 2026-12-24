@@ -245,6 +245,8 @@ pub enum LexAux {
 pub const EXISTENCE_STEM: &str = "있";
 const EXISTENCE_PREDICATE: &str = "있다";
 const BENEFACTIVE_PREDICATE: &str = "주다";
+pub const WHOLE_LEXICAL_HONORIFICS: [&str; 3] = ["드시", "주무시", "잡수시"];
+const UNSPLIT_HONORIFICS: [&str; 2] = ["계시", "돌아가시"];
 
 impl LexAux {
     pub fn kept_by_split_predicate(lead: LeadParticle, predicate: &str) -> Option<Self> {
@@ -591,9 +593,14 @@ impl Stem {
         self.layers.0.as_deref()
     }
 
+    fn ends_in_lexical_honorific(&self) -> bool {
+        let mut lexemes = WHOLE_LEXICAL_HONORIFICS.iter().chain(&UNSPLIT_HONORIFICS);
+        lexemes.any(|lexeme| self.text.ends_with(lexeme))
+    }
+
     pub fn is_honorific_si(&self) -> bool {
         let Some(data) = self.layers.0.as_ref() else {
-            return self.text.ends_with("계시");
+            return self.ends_in_lexical_honorific();
         };
         for layer in data.layers.iter().rev() {
             match layer.op {
@@ -610,7 +617,7 @@ impl Stem {
                 _ => return false,
             }
         }
-        self.text.ends_with("계시")
+        self.ends_in_lexical_honorific()
     }
 
     pub fn has_no_ops(&self) -> bool {
@@ -1543,22 +1550,22 @@ impl Stem {
         hangul::concat(&this.text, suffix)
     }
 
-    pub fn copula_attach(&self, suffix: &str) -> String {
+    pub fn copula_attach(&self, suffix: &str, has_coda: fn(&str) -> bool) -> String {
         let after_vowel = suffix.strip_prefix('으');
         let Some(noun) = self.text.strip_suffix('이') else {
             return if after_vowel.is_some() { self.attach_eu(suffix) } else { self.attach(suffix) };
         };
-        let host = if hangul::has_coda(noun) { &self.text } else { noun };
+        let host = if has_coda(noun) { &self.text } else { noun };
         hangul::concat(host, after_vowel.unwrap_or(suffix))
     }
 
-    pub fn cause_form(&self) -> String {
+    pub fn cause_form(&self, has_coda: fn(&str) -> bool) -> String {
         if self.kind != PredKind::Copula {
             return self.a_form() + "서";
         }
         match self.text.strip_suffix("이었").or_else(|| self.text.strip_suffix('였')) {
-            Some(noun) => hangul::concat(noun, hangul::josa(noun, "이라서", "라서")),
-            None => self.copula_attach("라서"),
+            Some(noun) => hangul::concat(noun, if has_coda(noun) { "이라서" } else { "라서" }),
+            None => self.copula_attach("라서", has_coda),
         }
     }
 

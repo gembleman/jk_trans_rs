@@ -5,9 +5,14 @@ rule kusai.jiji =
     (> [l=臭い adj])
 
 rule kusai.fixed_word =
-    n:[p=名詞|形状詞 l=田舎|胡散]
+    n:[p=名詞|形状詞 l=田舎|胡散|陰気]
     k:[p=形容詞|接尾辞-形容詞的 l=臭い adj]
     => n, k => merge(s=$s p=形容詞-一般 l=$n.l臭い t=形容詞 f=$k.f k=$n.k$k.k)
+
+rule kusai.adjective_stem =
+    n:[p=形容詞 f=語幹]
+    k:[p=形容詞|接尾辞-形容詞的 l=臭い adj]
+    => n, k => merge(s=$s p=形容詞-一般 l=$n.s臭い t=形容詞 f=$k.f k=$n.k$k.k)
 
 rule kusai.like_end =
     (< [p=名詞|代名詞|接尾辞-名詞的 !wc=1.4|1.5 !l=田舎|辛気|胡散])

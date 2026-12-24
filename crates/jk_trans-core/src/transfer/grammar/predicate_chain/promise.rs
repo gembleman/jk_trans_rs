@@ -21,6 +21,8 @@ pub struct PromiseFacts<'a> {
     pub speaker_cue_before: bool,
     pub future_cue_before: bool,
     pub habitual_before: bool,
+    pub also_marked_before: bool,
+    pub first_person_before: bool,
     pub potential: bool,
     pub honorific_si: bool,
 }
@@ -81,6 +83,16 @@ pub fn is_honorific_predicate(stem: &Stem, content_tokens: &[Token]) -> bool {
         || content_tokens.last().is_some_and(|head| {
             semantic_class::has_sym(head.lemma.sym(), SemClass::HonorificLexemeVerb)
         })
+}
+
+fn offers_act_with_yo(content_tokens: &[Token], shape: &PromiseShape) -> bool {
+    !shape.polite
+        && shape.tail == PromiseTail::Yo
+        && has_untagged_class(content_tokens, SemClass::PromiseYoAct)
+}
+
+fn has_untagged_class(content_tokens: &[Token], class: SemClass) -> bool {
+    content_tokens.iter().any(|token| semantic_class::has_sym(token.lemma.untagged_sym(), class))
 }
 
 fn is_intention_think(head: &Token) -> bool {
@@ -158,6 +170,8 @@ pub fn open_promise(facts: PromiseFacts<'_>) -> bool {
         speaker_cue_before,
         future_cue_before,
         habitual_before,
+        also_marked_before,
+        first_person_before,
         potential,
         honorific_si,
     } = facts;
@@ -170,20 +184,46 @@ pub fn open_promise(facts: PromiseFacts<'_>) -> bool {
     if !head.is(pos::VERB) {
         return false;
     }
+    if let Some(progressive_len) = progressive_prefix_len(function_tokens, 0) {
+        return !habitual_before
+            && !also_marked_before
+            && has_untagged_class(content_tokens, SemClass::PromiseOngoingAct)
+            && promise_shape(&function_tokens[progressive_len..])
+                .is_some_and(|shape| shape.tail != PromiseTail::Bare);
+    }
+    if let [te, going, rest @ ..] = function_tokens
+        && te.is_te_de()
+        && going.is_lemma(pos::VERB_NON_INDEPENDENT, "行く")
+    {
+        return first_person_before
+            && !habitual_before
+            && names_volitional_act(content_tokens, &PROMISE_EXEMPT_CLASSES)
+            && promise_shape(rest).is_some_and(|shape| {
+                !shape.polite && shape.tail == PromiseTail::Yo && attempt_form_matches(going, &shape)
+            });
+    }
     if let [te, attempt, rest @ ..] = function_tokens
         && te.is_te_de()
         && is_try_verb(attempt)
     {
-        return promise_shape(rest)
-            .is_some_and(|shape| attempt_form_matches(attempt, &shape) && (shape.polite || shape.tail != PromiseTail::Bare));
+        return promise_shape(rest).is_some_and(|shape| {
+            attempt_form_matches(attempt, &shape)
+                && (shape.polite || shape.tail != PromiseTail::Bare || (speaker_cue_before && !habitual_before))
+        });
     }
-    if potential || is_intention_think(head) || !names_volitional_act(content_tokens, &PROMISE_EXEMPT_CLASSES) {
+    if potential || is_intention_think(head) || !has_volitional_head(content_tokens) {
         return false;
     }
     let Some(shape) = promise_shape(function_tokens) else {
         return false;
     };
     if !form_matches(head, &shape) {
+        return false;
+    }
+    if offers_act_with_yo(content_tokens, &shape) {
+        return !habitual_before;
+    }
+    if has_exempt_class(content_tokens, &PROMISE_EXEMPT_CLASSES) {
         return false;
     }
     match (shape.polite, shape.tail) {

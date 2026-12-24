@@ -56,6 +56,10 @@ pub fn reference_form(spelling: &str) -> Option<&'static str> {
     form_for(spelling, SpellingUse::Always)
 }
 
+pub fn foreign_form(spelling: &str) -> Option<&'static str> {
+    TABLE.get().anywhere.get(spelling).map(|&(_, korean)| korean)
+}
+
 pub fn is_known_spelling(spelling: &str) -> bool {
     TABLE.get().anywhere.contains_key(spelling)
 }

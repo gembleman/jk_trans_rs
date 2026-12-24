@@ -1083,7 +1083,10 @@ pub(in crate::transfer) fn detached_explanation_tail(span: &[Token]) -> Option<I
 pub(in crate::transfer) fn next_is_naru(tokens: &[Token], segment: &Bunsetsu) -> bool {
     tokens
         .get(segment.span.end)
-        .is_some_and(|next| next.is(pos::VERB) && next.lemma.as_ref() == "成る")
+        .is_some_and(|next| {
+            next.is(pos::VERB)
+                && semantic_class::has_sym(next.lemma.sym(), SemClass::NaruComplementVerb)
+        })
 }
 
 pub(in crate::transfer) fn verb_de_aru_translation(

@@ -13,6 +13,7 @@ mod ext_dict_cache;
 mod layer_bake_cache;
 mod markup_alternatives;
 mod markup_project;
+mod sidecar;
 pub(crate) use jk_trans_core::adopt_policy;
 pub(crate) use jk_trans_core::analysis;
 pub use jk_trans_core::case_frame;
@@ -28,6 +29,8 @@ pub use jk_trans_core::transfer::event_ledger;
 pub use jk_trans_core::transfer::gloss_sites;
 pub use jk_trans_core::transfer::site_stats;
 pub use jk_trans_core::verb_sense;
+pub mod input_text;
+pub mod thread_count;
 pub(crate) use jk_trans_core::data_table;
 pub(crate) use jk_trans_core::ja_form;
 pub(crate) use jk_trans_core::hada_verb;
@@ -38,7 +41,6 @@ pub(crate) use jk_trans_core::ops;
 mod retry;
 pub(crate) use jk_trans_core::runtime_env;
 pub(crate) use jk_trans_core::rules_data;
-pub(crate) use jk_trans_rules_ir::rewrite_ir;
 pub(crate) use jk_trans_core::rank_fork;
 pub(crate) use jk_trans_core::semantic_class;
 pub(crate) use jk_trans_core::symbol_map;
@@ -63,6 +65,8 @@ use jk_trans_lexicon::lex_record::{self, GlossSitesScope, Recording};
 use jk_trans_lexicon::proper_noun::ProperNounTable;
 use layer_bake_cache::LayerBakeCache;
 use rayon::prelude::{IndexedParallelIterator, ParallelIterator, ParallelSlice, ParallelSliceMut};
+use sidecar::Sidecar;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 pub use adopt_policy::AdoptDumpReport;
@@ -157,17 +161,6 @@ fn builtin_parent(base: DictionaryBase) -> Result<BuiltinParent, String> {
     }
 }
 
-pub(crate) fn full_dictionary_at(root: &std::path::Path) -> Result<Dictionary, String> {
-    baked_under_root(root).map(Dictionary::full)
-}
-
-pub(crate) fn full_dictionary_from_root_layers(
-    root: &std::path::Path,
-) -> Result<Dictionary, String> {
-    let sources = LayerSources::read(root).map_err(|error| error.to_string())?;
-    baked_from_layers(&sources).map(Dictionary::full)
-}
-
 fn baked_under_root(root: &std::path::Path) -> Result<&'static [u8], String> {
     match LayerSources::read(root) {
         Ok(sources) => baked_from_layers(&sources),
@@ -213,7 +206,6 @@ pub struct Translator {
     options: Options,
 }
 
-const EXT_DICT_PATHS_VAR: &str = "JK_TRANS_EXT_DICT";
 
 const EXT_DICT_MODE_VAR: &str = "JK_TRANS_EXT_DICT_MODE";
 
@@ -235,25 +227,6 @@ impl ExtDictMode {
             )),
         }
     }
-}
-
-const EXT_DICT_DEFAULT_FILE: &str = "ext_dict.tsv";
-
-const EXT_DICT_OFF: &str = "off";
-
-fn default_external_dictionary() -> Option<String> {
-    let executable = std::env::current_exe().ok()?;
-    let directory = executable.parent()?;
-    [directory.join(EXT_DICT_DEFAULT_FILE), directory.join("dic").join(EXT_DICT_DEFAULT_FILE)]
-        .into_iter()
-        .find(|candidate| candidate.is_file())
-        .map(|candidate| candidate.to_string_lossy().into_owned())
-}
-
-fn missing_sidecar(variable: &str, file: &str, off: &str) -> String {
-    format!(
-        "{variable} is not set and there is no {file} next to the exe: set {variable} to a path or turn it off with {variable}={off}"
-    )
 }
 
 fn external_error(path: &str, error: impl std::fmt::Display) -> String {
@@ -287,18 +260,18 @@ enum ExternalDictionaries {
 
 fn read_external_dictionaries(base: DictionaryBase) -> Result<ExternalDictionaries, String> {
     let builtin_parent = builtin_parent(base)?;
-    let configured = match std::env::var(EXT_DICT_PATHS_VAR) {
+    let configured = match std::env::var(Sidecar::ExtDict.variable()) {
         Ok(value) => value,
-        Err(std::env::VarError::NotPresent) => default_external_dictionary().ok_or_else(|| {
-            missing_sidecar(EXT_DICT_PATHS_VAR, EXT_DICT_DEFAULT_FILE, EXT_DICT_OFF)
-        })?,
+        Err(std::env::VarError::NotPresent) => {
+            Sidecar::ExtDict.default_path()?.to_string_lossy().into_owned()
+        }
         Err(std::env::VarError::NotUnicode(_)) => {
-            return Err(format!("{EXT_DICT_PATHS_VAR} is not UTF-8"));
+            return Err(format!("{} is not UTF-8", Sidecar::ExtDict.variable()));
         }
     };
     let paths: Vec<String> = configured
         .split(';')
-        .filter(|path| !path.is_empty() && *path != EXT_DICT_OFF)
+        .filter(|path| !path.is_empty() && *path != sidecar::OFF)
         .map(str::to_owned)
         .collect();
     if paths.is_empty() {
@@ -352,25 +325,9 @@ fn load_external_gap(
     Ok(())
 }
 
-const PROPER_NOUNS_PATH_VAR: &str = "JK_TRANS_PROPER_NOUNS";
-
-const PROPER_NOUNS_DEFAULT_FILE: &str = "proper_nouns.gpn";
-
-const PROPER_NOUNS_OFF: &str = "off";
-
-fn default_proper_nouns() -> Option<std::path::PathBuf> {
-    let executable = std::env::current_exe().ok()?;
-    let candidate = executable.parent()?.join(PROPER_NOUNS_DEFAULT_FILE);
-    candidate.is_file().then_some(candidate)
-}
-
-fn load_proper_nouns(dictionary: &mut Dictionary) -> Result<(), String> {
-    let path = match std::env::var_os(PROPER_NOUNS_PATH_VAR) {
-        Some(value) if value == PROPER_NOUNS_OFF => return Ok(()),
-        Some(value) => std::path::PathBuf::from(value),
-        None => default_proper_nouns().ok_or_else(|| {
-            missing_sidecar(PROPER_NOUNS_PATH_VAR, PROPER_NOUNS_DEFAULT_FILE, PROPER_NOUNS_OFF)
-        })?,
+fn load_proper_nouns(dictionary: &mut Dictionary, path: Option<PathBuf>) -> Result<(), String> {
+    let Some(path) = path else {
+        return Ok(());
     };
     let table = ProperNounTable::open(&path)
         .map_err(|error| format!("cannot open the proper noun table ({error})"))?;
@@ -378,25 +335,9 @@ fn load_proper_nouns(dictionary: &mut Dictionary) -> Result<(), String> {
     Ok(())
 }
 
-const GLOSS_CHOICE_PATH_VAR: &str = "JK_TRANS_GLOSS_CHOICE";
-
-const GLOSS_CHOICE_DEFAULT_FILE: &str = "gloss_choice.bin";
-
-const GLOSS_CHOICE_OFF: &str = "off";
-
-fn default_gloss_choice() -> Option<std::path::PathBuf> {
-    let executable = std::env::current_exe().ok()?;
-    let candidate = executable.parent()?.join(GLOSS_CHOICE_DEFAULT_FILE);
-    candidate.is_file().then_some(candidate)
-}
-
 fn read_gloss_choice() -> Result<Option<GlossModel>, String> {
-    let path = match std::env::var_os(GLOSS_CHOICE_PATH_VAR) {
-        Some(value) if value == GLOSS_CHOICE_OFF => return Ok(None),
-        Some(value) => std::path::PathBuf::from(value),
-        None => default_gloss_choice().ok_or_else(|| {
-            missing_sidecar(GLOSS_CHOICE_PATH_VAR, GLOSS_CHOICE_DEFAULT_FILE, GLOSS_CHOICE_OFF)
-        })?,
+    let Some(path) = Sidecar::GlossChoice.configured_path()? else {
+        return Ok(None);
     };
     if gloss_choice::installed() {
         return Ok(None);
@@ -406,25 +347,9 @@ fn read_gloss_choice() -> Result<Option<GlossModel>, String> {
         .map_err(|error| format!("cannot open the gloss choice model ({error})"))
 }
 
-const OWN_ERROR_PATH_VAR: &str = "JK_TRANS_OWN_ERROR";
-
-const OWN_ERROR_DEFAULT_FILE: &str = "own_error.bin";
-
-const OWN_ERROR_OFF: &str = "off";
-
-fn default_own_error() -> Option<std::path::PathBuf> {
-    let executable = std::env::current_exe().ok()?;
-    let candidate = executable.parent()?.join(OWN_ERROR_DEFAULT_FILE);
-    candidate.is_file().then_some(candidate)
-}
-
 fn read_own_error() -> Result<Option<OwnErrorModel>, String> {
-    let path = match std::env::var_os(OWN_ERROR_PATH_VAR) {
-        Some(value) if value == OWN_ERROR_OFF => return Ok(None),
-        Some(value) => std::path::PathBuf::from(value),
-        None => default_own_error().ok_or_else(|| {
-            missing_sidecar(OWN_ERROR_PATH_VAR, OWN_ERROR_DEFAULT_FILE, OWN_ERROR_OFF)
-        })?,
+    let Some(path) = Sidecar::OwnError.configured_path()? else {
+        return Ok(None);
     };
     if own_error::installed() {
         return Ok(None);
@@ -436,6 +361,7 @@ fn read_own_error() -> Result<Option<OwnErrorModel>, String> {
 
 struct RuntimeLayers {
     external: Result<ExternalDictionaries, String>,
+    proper_nouns: Result<Option<PathBuf>, String>,
     gloss_choice: Result<Option<GlossModel>, String>,
     own_error: Result<Option<OwnErrorModel>, String>,
 }
@@ -443,10 +369,12 @@ struct RuntimeLayers {
 impl RuntimeLayers {
     fn read(base: DictionaryBase) -> Self {
         std::thread::scope(|scope| {
+            let proper_nouns = scope.spawn(|| Sidecar::ProperNouns.configured_path());
             let gloss_choice = scope.spawn(read_gloss_choice);
             let own_error = scope.spawn(read_own_error);
             Self {
                 external: read_external_dictionaries(base),
+                proper_nouns: joined(proper_nouns),
                 gloss_choice: joined(gloss_choice),
                 own_error: joined(own_error),
             }
@@ -455,7 +383,7 @@ impl RuntimeLayers {
 
     fn attach(self, dictionary: &mut Dictionary) -> Result<(), String> {
         load_external_dictionaries(dictionary, self.external?)?;
-        load_proper_nouns(dictionary)?;
+        load_proper_nouns(dictionary, self.proper_nouns?)?;
         if let Some(model) = self.gloss_choice? {
             gloss_choice::install(model);
         }
@@ -886,7 +814,7 @@ impl Translator {
     pub fn try_translate_lines(
         &self,
         lines: &[impl AsRef<str> + Sync],
-    ) -> Result<Vec<Translation>, MecabError> {
+    ) -> Vec<Result<Translation, MecabError>> {
         let mut results = vec![Ok(Translation::default()); lines.len()];
         let chunk = lines
             .len()
@@ -900,6 +828,6 @@ impl Translator {
                     *slot = self.try_translate_line(line.as_ref());
                 }
             });
-        results.into_iter().collect()
+        results
     }
 }

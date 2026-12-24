@@ -14,7 +14,7 @@ class volition_masu = 頑張る がんばる 頑張る_노력하
 
 class rhetorical_ka_exclaim = 溜まる 負ける 有る られる れる せる させる
 
-class prospective_head_noun = 際 積り 予定 必要 意向 権利 義務 余地 場合_때 様_수 様_방법 物_할것
+class prospective_head_noun = 際 積り 予定 必要 意向 権利 義務 余地 場合_때 様_수 様_방법 物_할것 気_생각
 
 class presumptive_head_noun = 可能性 危険性 蓋然性 恐れ 虞 見込み 見通し 公算
 
@@ -24,7 +24,7 @@ class interjected_da_noun = そう 本当 ほんと
 
 class interjected_da_lead = あ ああ ありゃ あれ うん ええ おお へえ
 
-class casual_da_word = や
+class casual_da_word = や ヤ
 
 class permission_head = @PERMISSION_HEAD_CORE
 
@@ -33,6 +33,10 @@ class purpose_evaluated = 十分 充分 容易い 易い 難い 難しい 困難
 class te_verdict_head sense = @TE_VERDICT_HEAD
 
 class te_pause_request_verb sense = 待つ 許す 助ける 任せる 止める 見る
+
+class te_request_tail_adverb = 絶対 必ず かならず 早く はやく すぐ すぐに 直ぐ 直ぐに ちゃんと きちんと しっかり ねえ ねぇ ほら
+
+class te_request_tail_plea = お願い おねがい 願い ねがい
 
 class permission_head_wide = @PERMISSION_HEAD_SAME_SENSE 大丈夫
 
@@ -96,7 +100,7 @@ class definition_noun = 趣味 目標 目的 夢 仕事 役目 特技 願い 課
 
 class hearsay_source = 話 噂 報道 発表 情報 記事 証言 目撃者 関係者 報告 知らせ
 
-class habitual_setting = 毎朝 毎日 毎晩 毎週 毎月 毎年 毎度 いつも 普段 よく 昔 頃 時々 たまに
+class habitual_setting = 毎朝 毎日 毎晩 毎週 毎月 毎年 毎度 いつも 普段 よく 昔 頃 時々 たまに 偶に
 
 class non_recurring_setting = 昔 頃 よく
 
@@ -122,7 +126,7 @@ class negative_question_verb = 召す 合う 似合う 湧く 叶う 適う 覚�
 
 class invitation_cue = 一緒 折角 せっかく ちょっと 少し どう みんな 皆 皆さん みなさん 良かっ よかっ 良けれ よけれ よろしけれ 宜しけれ 二人 ふたり
 
-class time_head_noun = 時 頃
+class time_head_noun = 時 頃 際
 
 class adverbial_head_noun = 遅く 早く おそく はやく 毎
 

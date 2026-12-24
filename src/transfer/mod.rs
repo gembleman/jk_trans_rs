@@ -2,7 +2,6 @@ pub use jk_trans_core::transfer::*;
 
 use crate::fast_hash::{HashMap, HashSet};
 
-pub(crate) mod composite_lemma;
 mod function_role;
 pub mod startup;
 mod orphan;
@@ -34,7 +33,7 @@ use grammar::predicate_chain::{
 use grammar::{CommaPrevious, NeighborContext, NextContext, WonderIdiom};
 use lexicon::accept_content_entry;
 use line::{Line, LineRegister};
-use sound_chunk::{continues_sound_chunk, is_drawl_of_word_interjection, sound_phrase_at};
+use sound_chunk::{continues_sound_chunk, is_silent_drawl, sound_phrase_at};
 use node_state::{FallbackSpan, NodeFacts, fallback_failure_at, node_status};
 use boundary::{BoundaryEvent, EventId, TokenCue};
 use residual_schedule::{CutEntry, EventClaims, ResidualClaims, ResidualId, ResidualSchedule};

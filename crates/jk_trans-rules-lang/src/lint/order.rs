@@ -1,3 +1,4 @@
+use super::parallel;
 use super::{
     Analysis, Bound, Combo, Compiled, Origin, Outcome, Polarity, Rule, SlotMap, Unreal, anchor_conflict, diag,
     with_text_unverifiable,
@@ -226,26 +227,32 @@ pub(super) fn longest_beaters(rows: &[Rule], group: &[usize], target: usize) -> 
 pub(super) fn longest_conflicts(analysis: &Analysis, view: &RewriteIR, origin: &Origin) -> Vec<(usize, Diagnostic)> {
     let rows = &analysis.rows;
     let context = Context { analysis, rows, compiled: &analysis.compiled, slots: &analysis.slots, acts: act_lines(view) };
-    let mut found = Vec::new();
-    for group in analysis.groups.iter().filter(|group| origin.is_longest(rows[group[0]].band)) {
-        for (position, &later) in group.iter().enumerate() {
-            for &earlier in &group[..position] {
-                if analysis.contradictory(earlier) || analysis.contradictory(later) || context.slots[earlier].is_empty() || context.slots[later].is_empty() {
-                    continue;
-                }
-                let Some((early_at, late_at, Overlap::Found)) = context.first_overlap(earlier, later) else { continue };
-                let Some(contradiction) = context.contradiction(early_at, late_at) else { continue };
-                let place = &origin.rows[earlier];
-                let message = format!(
-                    "earlier rule {}({}:{}) that can have the same length in the `select longest` band shadows this rule: at equal length file order wins, and this rule is a subset of the earlier rule ({})",
-                    rows[earlier].id, place.file, place.whole.line, contradiction
-                );
-                let mut diagnostic = diag(LONGEST_TIE_SHADOW, Severity::Error, ProofStatus::AssumesContract, &rows[later], message);
-                diagnostic.primary_span = Some(origin.span_of(later, &origin.rows[later].whole, None, 0, ""));
-                diagnostic.related_spans = vec![origin.span_of(earlier, &origin.rows[earlier].whole, None, 0, "earlier rule")];
-                found.push((later, diagnostic));
+    let pairs: Vec<(&[usize], usize)> = analysis
+        .groups
+        .iter()
+        .filter(|group| origin.is_longest(rows[group[0]].band))
+        .flat_map(|group| (0..group.len()).map(move |position| (group.as_slice(), position)))
+        .collect();
+    let found = parallel::map_in_order(&pairs, |&(group, position)| {
+        let later = group[position];
+        let mut found = Vec::new();
+        for &earlier in &group[..position] {
+            if analysis.contradictory(earlier) || analysis.contradictory(later) || context.slots[earlier].is_empty() || context.slots[later].is_empty() {
+                continue;
             }
+            let Some((early_at, late_at, Overlap::Found)) = context.first_overlap(earlier, later) else { continue };
+            let Some(contradiction) = context.contradiction(early_at, late_at) else { continue };
+            let place = &origin.rows[earlier];
+            let message = format!(
+                "earlier rule {}({}:{}) that can have the same length in the `select longest` band shadows this rule: at equal length file order wins, and this rule is a subset of the earlier rule ({})",
+                rows[earlier].id, place.file, place.whole.line, contradiction
+            );
+            let mut diagnostic = diag(LONGEST_TIE_SHADOW, Severity::Error, ProofStatus::AssumesContract, &rows[later], message);
+            diagnostic.primary_span = Some(origin.span_of(later, &origin.rows[later].whole, None, 0, ""));
+            diagnostic.related_spans = vec![origin.span_of(earlier, &origin.rows[earlier].whole, None, 0, "earlier rule")];
+            found.push((later, diagnostic));
         }
-    }
-    found
+        found
+    });
+    found.into_iter().flatten().collect()
 }

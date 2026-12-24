@@ -546,6 +546,7 @@ fn is_ongoing_predicate(tokens: &[Token], segment: &Bunsetsu) -> bool {
     segment
         .content(tokens)
         .iter()
+        .skip(1)
         .chain(segment.function(tokens))
         .any(te_aux::is_iru_auxiliary)
 }

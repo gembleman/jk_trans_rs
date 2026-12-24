@@ -956,7 +956,9 @@ pub fn splits_de_wa_aux(tokens: &[Token], function_end: usize) -> bool {
                 && tokens[function_end - 2].surface.as_ref() == "で"))
         && is_auxiliary_verb_like(candidate)
         && !candidate.has_nai_or_exist_lemma()
-        && (candidate.lemma.as_ref() != "行く" || lexical_de_wa_iku(tokens, function_end))
+        && (candidate.lemma.as_ref() != "行く"
+            || candidate.godan_potential_orthography().is_some()
+            || lexical_de_wa_iku(tokens, function_end))
 }
 
 fn lexical_de_wa_iku(tokens: &[Token], at: usize) -> bool {

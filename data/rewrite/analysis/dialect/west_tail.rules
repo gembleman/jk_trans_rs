@@ -1,5 +1,7 @@
 phase analysis
 
+use common::dialect::{%KOSOADO_ADVERB}
+
 rule west_tail.nai_gaya =
     (< [p=助動詞 l=ない])
     a:[p=助詞 s=が]
@@ -24,3 +26,45 @@ rule west_tail.copula_ya_de =
     ya:[p=助詞-副助詞 s=や adj]{token(p=助動詞 l=や t=助動詞-ヤ f=終止形-一般)}
     de:[p=助動詞 l=だ s=で adj]{token(p=助詞-終助詞 l=で t= f=)}
     (> [EOS | p=補助記号])
+
+rule west_tail.copula_ya_de_after_adverb =
+    (< [%KOSOADO_ADVERB])
+    ya:[p=形状詞 l=嫌 s=や adj]{token(p=助動詞 l=や t=助動詞-ヤ f=終止形-一般)}
+    de:[p=助動詞 l=だ s=で adj]{token(p=助詞-終助詞 l=よ t= f=)}
+
+rule west_tail.copula_ya_de_misread =
+    (< [p=名詞|代名詞])
+    ya:[(p=形状詞 l=嫌 | p=接尾辞-名詞的-一般 l=屋) s=や adj]{token(p=助動詞 l=や t=助動詞-ヤ f=終止形-一般)}
+    de:[p=助動詞 l=だ s=で adj]{token(p=助詞-終助詞 l=よ t= f=)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞])
+
+rule west_tail.copula_ya_de_na =
+    (< [p=助動詞 l=や])
+    [p=助詞-終助詞 s=で]{token(l=よ)}
+    (> [p=助詞-終助詞 s=な])
+
+rule west_tail.copula_ya_final =
+    (< [%KOSOADO_ADVERB])
+    ya:[p=助詞-終助詞 s=や adj]{token(p=助動詞 l=や t=助動詞-ヤ f=終止形-一般)}
+    (> [EOS | p=補助記号])
+
+rule west_tail.copula_yatta_after_sou =
+    (< [p=副詞 s=そう])
+    yatta:[p=動詞 l=遣る s=やっ adj]{token(p=助動詞 l=や t=助動詞-ヤ f=連用形-促音便)}
+    (> [p=助動詞 s=た] [EOS | p=補助記号 | p=助詞-終助詞|助詞-準体助詞 | p=助動詞 l=だ|です | l=けれど])
+
+rule west_tail.copula_yatta_after_honma =
+    (< [s=ほんま])
+    yatta:[p=動詞 l=遣る s=やっ adj]{token(p=助動詞 l=や t=助動詞-ヤ f=連用形-促音便)}
+    (> [p=助動詞 s=た|たら])
+
+rule west_tail.copula_yan_na =
+    (< [%KOSOADO_ADVERB])
+    ya:[p=助動詞 l=や s=や f=未然形 adj]{token(p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    n:[p=助動詞 l=ず s=ん adj]{token(p=助詞-終助詞 l=よ t= f=)}
+    (> [p=助詞-終助詞 s=な|ね] [EOS | p=補助記号])
+
+rule west_tail.yan_ka =
+    (< [%KOSOADO_ADVERB])
+    yan:[p=動詞 l=止む s=やん adj]{token(p=助詞-終助詞 l=やん t= f=)}
+    (> [p=助詞-終助詞 s=か])

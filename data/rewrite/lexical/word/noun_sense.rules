@@ -19,6 +19,79 @@ rule noun_sense.clan_house =
     [s=家 p=接尾辞-名詞的|名詞-普通名詞 adj]{token(s=家門 p=名詞-普通名詞-一般 l=家門)}
     (!> [p=助詞-格助詞 s=に|へ|で|まで] [p=動詞 l=行く|来る|帰る|泊まる|着く|遊ぶ|寄る|向かう|集まる])
 
+rule noun_sense.tsuki_luck =
+    tsuki:[p=名詞-普通名詞-一般 l=付き s=ツキ]{retag(名詞-普通名詞-一般, ツキ_운)}
+    (> [p=助詞 s=が|は|も|を|の|に] [p=動詞|形容詞])
+
+rule noun_sense.tsuki_name =
+    tsuki:[p=名詞-普通名詞-一般 l=付き s=ツキ]{token(s=ツキ p=名詞-固有名詞-人名-名 l=ツキ)}
+    (!> [p=助詞 s=が|は|も|を|の|に] [p=動詞|形容詞])
+
+rule noun_sense.dated_today =
+    (< [p=名詞 s=今日|本日|昨日|同日|当日])
+    tsuke:[s=付|付け adj]{token(s=$s p=助詞-副助詞 l=付_부로)}
+    de:[p=助動詞|助詞 s=で adj]{blank}
+
+rule noun_sense.dated_counter =
+    (< [p=接尾辞 s=日])
+    tsuke:[s=付 adj]{token(s=$s p=接尾辞-名詞的-一般 l=付_자로)}
+    de:[p=助動詞|助詞 s=で adj]{blank}
+
+rule noun_sense.dated_counter_kana =
+    (< [p=名詞|接尾辞 s=日])
+    tsuke:[s=付け adj]{token(s=$s p=接尾辞-名詞的-一般 l=付_자로)}
+    de:[p=助動詞|助詞 s=で adj]{blank}
+
+rule noun_sense.soba_noodles =
+    soba:[p=名詞 l=側 s=そば]{retag(名詞-普通名詞-一般, 蕎麦)}
+    (> [p=助詞-格助詞 s=を]? [p=動詞 l=食べる|食う|啜る|すする|茹でる|頼む|打つ])
+
+rule noun_sense.nozomi_name =
+    nozomi:[p=形状詞-一般 l=稀 s=希]{token(s=希 p=名詞-固有名詞-人名-名 l=希_노조미)}
+    (> [p=助詞 s=は|が|を|も|と | s=の | p=補助記号 | EOS])
+
+rule noun_sense.nomi_ni_iku =
+    (!< [p=名詞|接頭辞|接尾辞])
+    nomi:[p=名詞-普通名詞-一般 l=飲み s=飲み|のみ]{token(p=動詞-一般 l=飲む t=五段-マ行 f=連用形-一般)}
+    (> [p=助詞-格助詞 s=に] [p=動詞 l=行く|来る|出掛ける|出かける|誘う])
+
+rule noun_sense.tsuzuki_next =
+    (!< [s=の | p=連体詞 | f=連体形])
+    tsuzuki:[p=名詞-普通名詞-一般 l=続き]{token(p=副詞 l=続き_이어서)}
+    wo:[p=助詞-格助詞 s=を adj]{blank}
+    (> [p=動詞 l=読む|見る|観る|聞く|話す|書く|遣る|為る|始める|楽しむ])
+
+rule noun_sense.tenkou_shite_kuru =
+    tenkou:[p=名詞-普通名詞-サ変可能 l=転校|転入]{retag(名詞-普通名詞-一般, 転校_전학)}
+    shi:[p=動詞 l=為る s=し adj]{blank}
+    te:[p=助詞-接続助詞 s=て adj]{blank}
+    (> [p=動詞 l=来る])
+
+rule noun_sense.aiyo_reply =
+    (< [BOS | p=補助記号])
+    ai:[p=感動詞-一般 l=あい s=あい]{token(p=感動詞-一般 l=あいよ_그래)}
+    yo:[p=助詞-終助詞 l=よ adj]{blank}
+
+rule noun_sense.motanai_hold_out =
+    (!< [l=耳|興味|関心|関係|意味|力])
+    (!< [p=助詞 s=を] [p=副詞]?)
+    mota:[p=動詞-一般 l=持つ s=もた]{token(p=動詞-一般 l=持つ_버티다 t=五段-タ行)}
+    (> [p=助動詞 l=ない|ず])
+
+rule noun_sense.nukasu_talk =
+    (!< [s=腰|現|うつつ|度肝|どぎも] [p=助詞 s=を]?)
+    (!< [p=接尾辞-名詞的-助数詞])
+    nukasu:[p=動詞-一般 l=抜かす s=ぬかす|ぬかし|ぬかせ|ぬかさ]{lemma(ほざく)}
+
+rule noun_sense.hisashii_greeting =
+    (!< [p=助詞-接続助詞 s=て|で] [s=から]?)
+    hisashii:[p=形容詞-一般 l=久しい s=久しい]{token(s=久しぶり p=名詞-普通名詞-一般 l=久しぶり)}
+    (> [p=助詞-終助詞 s=な|ね|わ|の|のう|なあ|よ | p=補助記号 | EOS])
+
+rule noun_sense.yuri_flower =
+    yuri:[p=名詞 s=ユリ|ゆり]{token(s=百合 p=名詞-普通名詞-一般 l=百合)}
+    (> [p=助詞-格助詞 s=の]? [p=名詞|接尾辞 s=花|花束|花びら|球根|畑|園|科|香り|つぼみ|蕾])
+
 rule noun_sense.kuni_hometown_family =
     (!< [s=我が|わが|我|わ])
     kuni:[p=名詞 s=国]{retag(名詞-普通名詞-一般, 国_고향)}
@@ -203,6 +276,18 @@ rule noun_sense.yuiitsu_first =
     yuiitsu:[p=名詞 l=唯一]{retag(連体詞, 唯一の_유일한)}
     no:[p=助詞-格助詞 s=の]{blank}
     (> [p=名詞 !p=名詞-数詞 !p=名詞-普通名詞-副詞可能 !s=もの|物|こと|事|ん|方])
+
+rule noun_sense.yuiitsu_before_predicate =
+    yuiitsu:[p=名詞 l=唯一]{retag(副詞, 唯一_유일하게)}
+    (> [p=補助記号-読点]? [p=副詞]? [p=接頭辞]? [p=動詞|形容詞|形状詞])
+
+rule noun_sense.yuiitsu_before_comma =
+    yuiitsu:[p=名詞 l=唯一]{retag(副詞, 唯一_유일하게)}
+    (> [p=補助記号-読点] [!p=接続詞])
+
+rule noun_sense.yuiitsu_before_suru_predicate =
+    yuiitsu:[p=名詞 l=唯一]{retag(副詞, 唯一_유일하게)}
+    (> [p=補助記号-読点]? [p=副詞]? [p=名詞-普通名詞-サ変可能] [p=動詞 l=為る|出来る])
 
 rule noun_sense.chuu_state_adnominal =
     (< [p=名詞-普通名詞-サ変可能] [p=接尾辞 s=中])
@@ -398,3 +483,7 @@ rule noun_sense.sora_empty_container =
     sora:[p=名詞 l=空]{retag(連体詞, 空の_빈)}
     no:[p=助詞-格助詞 s=の]{blank}
     (> [p=名詞 nc=container])
+
+rule noun_sense.ryou_kataomoi =
+    [p=接頭辞 s=両]{blank}
+    omoi:[p=名詞 l=片思い]{retag(名詞-普通名詞-一般, 両片思い)}

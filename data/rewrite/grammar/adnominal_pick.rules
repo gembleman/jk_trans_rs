@@ -30,14 +30,45 @@ rule adnominal_pick.adverb_before_ku_form =
 rule adnominal_pick.adverb_before_verb =
     demonstrative:[p=連体詞 l=そんな|こんな|あんな]
     [p=動詞 | p=形容詞 !f=連用形]
-    (!> [p=名詞|代名詞|接頭辞|接尾辞])
+    (!> [p=名詞|代名詞|接頭辞|接尾辞-名詞的|接尾辞-形容詞的|接尾辞-形状詞的])
     (!> [p=補助記号-括弧開 s=「|『|“|‘] [p=名詞|代名詞|感動詞] [p=補助記号-括弧閉])
-    (!> [p=動詞|助動詞 f=未然形|連用形]*?
-        [p=動詞|助動詞 f=連用形 | p=形容詞 f=語幹]
+    (!> [p=動詞|助動詞|接尾辞-動詞的 f=未然形|連用形]*?
+        [p=動詞|助動詞|接尾辞-動詞的 f=連用形 | p=形容詞 f=語幹]
         [p=名詞|接尾辞-名詞的])
-    (!> [p=助動詞|動詞|形容詞-非自立可能|形状詞|助詞-接続助詞]*?
-        [p=助動詞|動詞|形容詞 f=連体形]
+    (!> [p=助動詞|動詞|形容詞-非自立可能|形状詞|助詞-接続助詞|接尾辞-動詞的]*?
+        [p=助動詞|動詞|形容詞|接尾辞-動詞的 f=連体形]
         [p=名詞|代名詞|接頭辞|接尾辞|補助記号-括弧開])
+    => demonstrative if l=そんな => retag(副詞, そう)
+       demonstrative if l=こんな => retag(副詞, こう)
+       demonstrative if l=あんな => retag(副詞, ああ)
+
+rule adnominal_pick.adverb_before_garu =
+    demonstrative:[p=連体詞 l=そんな|こんな|あんな]
+    [p=形状詞|名詞-普通名詞-形状詞可能]
+    [p=接尾辞-動詞的 !f=連体形]
+    (!> [p=助動詞|動詞|形容詞-非自立可能|助詞-接続助詞]*?
+        [p=助動詞|動詞|形容詞 f=連体形]
+        [p=名詞|代名詞|接頭辞|接尾辞])
+    => demonstrative if l=そんな => retag(副詞, そう)
+       demonstrative if l=こんな => retag(副詞, こう)
+       demonstrative if l=あんな => retag(副詞, ああ)
+
+rule adnominal_pick.adverb_before_koto_nai =
+    demonstrative:[p=連体詞 l=そんな|こんな|あんな]
+    [p=形容詞|形状詞]?
+    [p=動詞|接尾辞-動詞的 f=連体形]
+    [p=名詞 l=事]
+    (> [p=助詞-係助詞]? [p=形容詞-非自立可能 l=無い | p=動詞 l=有る f=連用形 adj])
+    => demonstrative if l=そんな => retag(副詞, そう)
+       demonstrative if l=こんな => retag(副詞, こう)
+       demonstrative if l=あんな => retag(副詞, ああ)
+
+rule adnominal_pick.adverb_before_ki_ni_suru =
+    demonstrative:[p=連体詞 l=そんな|こんな|あんな]
+    [p=名詞 s=気]
+    [p=助詞-格助詞 s=に]
+    [p=動詞 l=為る]
+    (!> [p=助動詞 l=せる|させる])
     => demonstrative if l=そんな => retag(副詞, そう)
        demonstrative if l=こんな => retag(副詞, こう)
        demonstrative if l=あんな => retag(副詞, ああ)

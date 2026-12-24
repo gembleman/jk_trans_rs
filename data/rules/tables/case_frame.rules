@@ -19,9 +19,11 @@ table case_base : CaseBaseRow select first {
     row 0019: Ni ; _ ; AbilityGoverns !Passive !Causative !TeMorau !TeHoshii !AdjectivalSuffix ; NiPersonal | PersonDono => Experiencer
     row ni_count_reached: Ni ; l=達する|及ぶ|上る|至る|成る|迫る | sc=ni_count_change_verb ; _ ; p=接尾辞-名詞的-助数詞 | CountedPerson => DativePlace
     row 0020: Ni ; _ ; _ ; NiPersonal | PersonDono | WhoKa => DativePerson
+    row 0021: Ni ; !l=入る|入れる|加わる|加える|加入|入会|思える|思う ; _ ; p=名詞-普通名詞 wc=1.2050|1.2110|1.2120|1.2130|1.2140|1.2210|1.2330|1.2340|1.2410.27|1.2420|1.2430 !wc=1.1|1.25|1.26|1.27|1.3|1.4|1.5|1.2340.02|1.2340.67 => DativePerson
     row 0030: Ni ; _ ; _ ; _ => DativePlace
     row 0040: NiWa | NiMo | Nya ; sc=ni_nondative_verb ; _ ; NondativeNoun !PersonDono => DativePlace
     row 0050: NiWa | NiMo ; _ ; _ ; NiPersonal | PersonDono => DativePerson
+    row 0052: NiWa | NiMo ; !l=入る|入れる|加わる|加える|加入|入会|思える|思う ; _ ; p=名詞-普通名詞 wc=1.2050|1.2110|1.2120|1.2130|1.2140|1.2210|1.2330|1.2340|1.2410.27|1.2420|1.2430 !wc=1.1|1.25|1.26|1.27|1.3|1.4|1.5|1.2340.02|1.2340.67 => DativePerson
     row 0060: NiWa | NiMo ; _ ; _ ; _ => DativePlace
     row 0070: Nya ; _ ; _ ; DativePersonal | PersonDono => DativePerson
     row 0080: Nya ; _ ; _ ; _ => DativePlace
@@ -37,6 +39,7 @@ table from_sense : FromSenseRow select first {
     row from_genitive: _ ; _ ; GenitivePerson => PersonSource
     row from_naru: _ ; _ ; AdjacentNaru => Material
     row from_counted_person_change: _ ; _ ; CountedPersonChange => Place
+    row from_amount_range: _ ; _ ; AmountRange => Place
     row from_speaker_copula: _ ; _ ; FromPerson FirstPerson CopulaFollows => Time
     row from_listener_copula: _ ; _ ; Pronoun sc=second_person_pronoun_surface CopulaFollows => Time
     row from_person_range: _ ; _ ; FromPerson PersonRangeOrFirst => Time
@@ -83,6 +86,7 @@ table de_kind : DeKindRow select first {
     row de_not_default: _ ; _ ; !DefaultInstrumental => Keep
     row de_not_eligible: _ ; _ ; !NominalHead | DePlaceHead | MeansOrStateHead => Keep
     row de_unclassified: _ ; _ ; !Classified => Keep
+    row de_counted_tally: _ ; _ ; Place CountedTally => Instrumental
     row de_place: _ ; _ ; Place => Locative
     row de_venue_activity: !sc=de_state_predicate !sc=de_outcome_verb ; Action ; VenueActivity => Locative
     row de_venue_keep: _ ; Action ; VenueActivity => Keep
@@ -124,9 +128,10 @@ table de_finish : DeFinishRow select first {
     row de_finish_final_stretch: _ ; _ ; HeadAdjacent FinalStretchDistance => Eseo
     row de_finish_limit: _ ; _ ; HeadAdjacent NounOrSuffix LimitNoun => Instrumental
     row de_finish_fraction: _ ; _ ; HeadAdjacent HasPredicate NounOrSuffix FractionQuantity => Instrumental
-    row de_finish_remaining: _ ; _ ; HeadAdjacent HasPredicate CountedSpan !SpanModified RemainingPrefix => After
+    row de_finish_remaining: _ ; _ ; HasPredicate CountedSpan !SpanModified RemainingPrefix => After
     row de_finish_lodging: _ ; _ ; HeadAdjacent HasPredicate CountedSpan !SpanModified LodgingCount => Instrumental
-    row de_finish_span: _ ; _ ; HeadAdjacent HasPredicate CountedSpan !SpanModified | HeadAdjacent HasPredicate SingleSpan !SpanModified => Within
+    row de_finish_period: _ ; _ ; HasPredicate PeriodSpan !SpanModified => Omit
+    row de_finish_span: _ ; _ ; HasPredicate CountedSpan !SpanModified | HeadAdjacent HasPredicate SingleSpan !SpanModified => Within
     row de_finish_boundary: _ ; _ ; HeadAdjacent BoundaryTimeNoun => Instrumental
     row de_finish_instant: _ ; _ ; HeadAdjacent HasPredicate NounOrSuffix InstantNoun => Ni
     row de_finish_time: Locative ; _ ; HeadAdjacent HasPredicate LexicalTimeHead => Ni
@@ -144,7 +149,7 @@ shape CaseFrameRow(
 ) -> CaseResult
 
 table case_frame : CaseFrameRow select first {
-    row 0100: Ni | To ; l=成る|化する ; Bare ; !sc=case_naru_exempt => Role(Complement)
+    row 0100: Ni | To ; sc=naru_complement_verb ; Bare ; !sc=case_naru_exempt => Role(Complement)
     row 0150: Ni ; !sc=ni_reach_verb ; _ ; sc=ni_comparison_standard_noun => Role(Choice)
     row 0200: Ni | Kara ; _ ; MorauListener ; SecondPerson => Role(ListenerSubject)
     row 0250: Ni | Kara ; _ ; TeMorauReceive ; _ => NoChange
@@ -180,6 +185,10 @@ table case_frame : CaseFrameRow select first {
     row 0399: Ni ; l=為る|決める ; !Passive !Causative !Past !Adnominal !TeLink ; AdverbialNoun !ObjectAfter !sc=nisuru_nonchoice_noun => Role(Choice)
     row 0397: Ni ; l=比べる ; !TeLink !Passive !Causative ; _ => Role(Comitative)
     row ni_settle_on: Ni ; l=決まる ; !Causative ; !ListedNiAdverb !ShapedNoun !nc=body !sc=case_ni_exempt !sc=spatial_adverbial_noun !sc=remote_past_time !sc=yori_time_reference_noun !l=前半|後半|去年|昨年|一昨年|昨日|一昨日|先日|先週|先月|昨夜|昨晩|今朝|心 => Role(Choice)
+    row ni_trace_back: Ni ; l=遡る|溯る|さかのぼる ; !Passive !Causative ; _ => Role(Instrumental)
+    row ni_appear_age: Ni ; l=見える ; !Passive !Causative ; l=後半|前半|半ば => Role(Instrumental)
+    row ni_ratio: Ni ; _ ; !Passive !Causative ; RatioHead => Role(Instrumental)
+    row ni_count_bound: Ni ; sc=ni_count_change_verb ; !TeMorau ; l=以上|以下|未満 => Role(Choice)
     row 0400: Ni ; _ ; _ ; sc=case_ni_exempt | TimeNoun => NoChange
     row 0405: Ni ; _ ; GovernsIns !Passive !Causative ; ObjectOpen OrdinaryThing !LocativeOrAdverbial => Role(Choice)
     row 0406: Ni ; _ ; GovernsIns !Passive !Causative ; ObjectOpen RoleTitle => Role(Choice)
@@ -197,7 +206,7 @@ table case_frame : CaseFrameRow select first {
     row 0790: Ni ; l=会う ; _ ; nc=time !PersonLike => NoChange
     row 0800: Ni ; l=会う|出会う|巡り会う|巡り合う|乗る|気付く|触れる_언급하|仕える ; _ ; !ListedNiAdverb !sc=spatial_adverbial_noun | PersonLike => Role(Object)
     row 0805: Ni ; l=触る ; !Causative ; !ListedNiAdverb => Role(Object)
-    row 0810: Ni ; l=怯える|脅える|怖がる|恐れる|憧れる|逆らう|背く|代わる_대신 ; _ ; !ListedNiAdverb => Role(ObjectKeepTopic)
+    row 0810: Ni ; l=怯える|脅える|怖がる|恐れる|憧れる|逆らう|背く|代わる_대신|遭う_당하 ; _ ; !ListedNiAdverb => Role(ObjectKeepTopic)
     row 0900: Ni ; l=似る|出会す_마주치 ; _ ; _ => Role(Comitative)
     row 0910: Ni ; sc=ni_attribute_verb ; !Causative ; !PersonLike => Role(Complement)
     row 1000: Ni ; l=勝つ ; _ ; _ => Role(Katsu)
@@ -210,7 +219,8 @@ table case_frame : CaseFrameRow select first {
     row 1211: Ni ; l=為る|決める ; !Passive !Causative ; ObjectBefore => Role(Choice)
     row 1212: Ni ; l=為る ; Passive !Causative ; !ObjectBefore !ObjectAfter !LocativeOrAdverbial !PersonLike | !ObjectBefore !ObjectAfter RoleTitle => Role(Choice)
     row 1213: Ni ; l=為る ; Passive !Causative ; ObjectBefore OrdinaryThing !PersonLike !LocativeOrAdverbial => Role(Choice)
-    row ni_count_change: Ni ; sc=ni_count_change_verb ; !TeMorau ; p=接尾辞-名詞的-助数詞 | CountedPerson => Role(Choice)
+    row ni_count_change: Ni ; sc=ni_count_change_verb ; !TeMorau ; p=接尾辞-名詞的-助数詞 | CountedPerson | l=程度|前後|以上|以下|以内|未満 => Role(Choice)
+    row ni_amount_result: Ni ; l=向上|上昇|低下|下落|上がる|下がる|抑える|縮める|短縮|縮小|拡大|削減|値下げ|値上げ|引き下げる|引き上げる ; !Passive !TeMorau ; p=接尾辞-名詞的-助数詞 | l=程度|前後|以上|以下|以内|未満 => Role(Choice)
     row ni_made_into: Ni ; l=出来る ; !Passive !Causative !TeMorau ; ObjectBefore !Pronoun !l=口|目|手|手中|耳 => Role(Choice)
     row ni_role_causative: Ni ; sc=ni_role_verb ; Causative !TeMorau ; RoleTitle => Role(Choice)
     row ni_role: Ni ; sc=ni_role_verb ; !Causative !TeMorau ; RoleTitle | PersonLike !Pronoun !p=名詞-固有名詞-人名 !p=接尾辞 | l=者|員|手|役 => Role(Choice)
@@ -234,11 +244,14 @@ table case_frame : CaseFrameRow select first {
     row 1280: Ni ; sc=ni_form_verb ; !Causative ; ObjectBefore OrdinaryThing => Role(Choice)
     row 1285: Ni ; sc=ni_imitate_verb ; !Causative ; !PersonLike OrdinaryThing => Role(Choice)
     row 1300: Ni ; _ ; GovernsIns !Passive !Causative ; AbstractResultHead !Katakana !PersonLike !TimeNoun !ObjectAfter !sc=non_action_noun => Role(Choice)
+    row to_amount_scale: To ; l=高い|低い|安い|多い|少ない|大きい|小さい|短い|増える|増やす|増加|減る|減らす|減少|急増|急減|数える ; !Passive !Causative !Adnominal ; p=名詞-数詞 | p=接尾辞-名詞的-助数詞 | p=名詞-普通名詞-助数詞可能 => Role(Instrumental)
     row 2990: To ; l=為る ; Passive !Causative ; l=可能|不可能 => Role(Adverbial)
+    row 2992: To ; l=為る ; !Passive ; Adjectival => Role(Adverbial)
     row 2995: To ; l=為る ; Passive !Causative ; Adjectival | ShapedNoun => Role(QuoteAdjective)
     row 3000: To ; l=為る ; Bare ; !Pronoun | !sc=case_suru_exempt => Role(Instrumental)
     row 3090: To ; l=申す|言える ; Bare ; Adjectival Sole => Role(QuoteAdjective, StemHa)
     row 3100: To ; l=申す|言える ; Bare ; !sc=case_moushi_exempt => Role(Quote, StemHa)
+    row 3150: To ; l=名指す|名指し|診断|判定|認定|断定|指摘|推定|推測|判明|認識|定義|解釈|命名|記載|位置付ける|宣言|判決|明記|規定|指名 ; _ ; !Adjectival => Role(Instrumental)
     row 3200: To ; sc=quote_verb_say|quote_verb_name|quote_verb_think|quote_verb_perceive ; KaSuffix ; _ => NoChange
     row 3201: To ; sc=quote_verb_say ; YuSingle ; _ => NoChange
     row 3202: To ; sc=quote_verb_say ; NegativeZu ; _ => NoChange
@@ -248,6 +261,12 @@ table case_frame : CaseFrameRow select first {
     row 3220: To ; sc=quote_verb_say|quote_verb_name|quote_verb_think|quote_verb_perceive ; _ ; AfterTo !Adjectival => NoChange
     row 3230: To ; sc=quote_verb_say|quote_verb_name|quote_verb_think|quote_verb_perceive ; _ ; ChanNonperson => NoChange
     row 3240: To ; sc=quote_verb_perceive ; _ ; PersonLike => NoChange
+    row to_result_adjective: To ; sc=result_judging_verb|result_fixing_verb ; _ ; Adjectival Sole => Role(QuoteAdjective)
+    row to_result_shaped: To ; sc=result_judging_verb|result_fixing_verb ; _ ; ShapedNoun Sole => Role(QuoteAdjective)
+    row to_result: To ; sc=result_judging_verb ; !KaSuffix ; Sole !Adjectival !AdverbTo !AfterTo !ChanNonperson !Pronoun !PersonLike => Role(Instrumental)
+    row to_person_result_passive: To ; sc=result_judging_verb ; !KaSuffix Passive ; Sole !Adjectival !AdverbTo !AfterTo !ChanNonperson !Pronoun PersonLike => Role(Instrumental)
+    row to_person_result: To ; sc=result_judging_verb ; !KaSuffix ; Sole !Adjectival !AdverbTo !AfterTo !ChanNonperson !Pronoun PersonLike ObjectBefore => Role(Instrumental)
+    row to_shared_result: To ; sc=result_fixing_verb ; !KaSuffix ; Sole !Adjectival !AdverbTo !AfterTo !ChanNonperson !Pronoun !PersonLike => Role(Instrumental)
     row 3300: To ; sc=quote_verb_say ; _ ; Adjectival Sole => Role(QuoteAdjective, StemHa)
     row 3305: To ; sc=quote_verb_name|quote_verb_think|quote_verb_perceive|quote_verb_inscribe ; _ ; Adjectival Sole => Role(QuoteAdjective)
     row 3306: To ; sc=quote_verb_think|quote_verb_perceive ; _ ; ShapedNoun Sole => Role(QuoteAdjective)

@@ -1,6 +1,8 @@
 phase text
 
-table kana_spelling select first log kana_spelling gate "無ぇ" "ァ" "ィ" "ゥ" "ェ" "ォ" "ン" "ショ" "マス" "ース" "ゴザル" "ヨ" "いぃ" "ぇぇ" "ぃぃ" "まス" "まセ" "まシ" "マせ" "でス" "でショ" "っちゅー" "のう" "のー" "頂" "御座" "さそう" {
+table kana_spelling select first log kana_spelling gate "無ぇ" "ァ" "ィ" "ゥ" "ェ" "ォ" "ン" "ショ" "マス" "ース" "ゴザル" "ヨ" "いぃ" "ぇぇ" "ぃぃ" "まス" "まセ" "まシ" "マせ" "でス" "でショ" "っちゅー" "のう" "のー" "頂" "御座" "さそう" "゚" {
+    row compat_degree_after_digit: peek back([0123456789]) [\u{20}]* "゚" !peek([▽∀Дд]) => "°"
+    row compat_ainu_pu: "ㇷ゚" => "プ"
     row run_i: peek back((kana - [あいうえおぁぃぅぇぉゃゅょっんアイウエオァィゥェォャュョッン])) "ぃぃ" [ぃ]* => "ぃ"
     row run_e: peek back((kana - [あいうえおぁぃぅぇぉゃゅょっんアイウエオァィゥェォャュョッンふひしじちつき])) "ぇぇ" [ぇえ]* => "ぇ"
     row run_kanji_e: peek back(kanji) "ぇぇ" [ぇえ]* => "ぇ"

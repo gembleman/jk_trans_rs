@@ -1013,6 +1013,7 @@ lazy_readers! {
             joint_action => BEFORE_JOINT_ACTION,
             second_person_receiver => BEFORE_SECOND_PERSON_RECEIVER,
             person_subject => BEFORE_PERSON_SUBJECT,
+            also_marked => BEFORE_ALSO_MARKED,
             beneficiary_subject => BEFORE_BENEFICIARY_SUBJECT,
         }
         fact {

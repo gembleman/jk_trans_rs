@@ -477,12 +477,24 @@ fn honored_subject_with_object(input: &ChainInput<'_>, state: &ChainState) -> bo
         && !loses_own_object(input)
 }
 
-fn rareru_reports_own_deed(input: &ChainInput<'_>, state: &ChainState) -> bool {
-    let mut after_voice = input.tokens[state.cursor + 1..].iter();
-    let settled = after_voice
+fn honored_subject_receives_object(input: &ChainInput<'_>, state: &ChainState) -> bool {
+    input.tokens.get(state.cursor).is_some_and(|voice| voice.lemma.as_ref() == "られる")
+        && input.content.last().is_some_and(|verb| verb.lemma_base() == "受ける")
+        && rareru_is_settled(input, state)
+        && !input.ctx.before.achievement()
+        && honored_topic(input)
+        && input.ctx.scope.object_before
+}
+
+fn rareru_is_settled(input: &ChainInput<'_>, state: &ChainState) -> bool {
+    input.tokens[state.cursor + 1..]
+        .iter()
         .find(|token| !token.is_lemma(pos::AUX_VERB, "ます"))
-        .is_some_and(|token| token.is_ta_aux() || token.is_te_de());
-    settled
+        .is_some_and(|token| token.is_ta_aux() || token.is_te_de())
+}
+
+fn rareru_reports_own_deed(input: &ChainInput<'_>, state: &ChainState) -> bool {
+    rareru_is_settled(input, state)
         && !input.ctx.before.achievement()
         && voice::governed_object_head(input).is_none_or(|noun| !is_own_noun(noun))
         && input.content.last().is_some_and(is_self_initiated_verb)
@@ -651,6 +663,7 @@ fn honored_sahen_host_subject(input: &ChainInput<'_>, state: &ChainState) -> boo
 
 pub fn honorific_reru_reading(input: &ChainInput<'_>, state: &ChainState) -> bool {
     if honored_subject_with_object(input, state)
+        || honored_subject_receives_object(input, state)
         || honored_sahen_host_subject(input, state)
         || honored_sahen_own_act(input, state)
         || person_only_sahen_act(input, state)

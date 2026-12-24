@@ -1,0 +1,14 @@
+phase analysis
+
+rule counted_verb.fell =
+    (< [p=名詞-数詞])
+    kaiten:[s=回転 adj]
+    n:[p=助詞-準体助詞 s=ん adj]
+    da:[p=助動詞 s=だ adj]
+    => kaiten, n, da => split(token(s=回 p=名詞-普通名詞-助数詞可能 l=回 t= f= k=カイ fresh=漢) + token(s=転ん p=動詞-一般 l=転ぶ t=五段-バ行 f=連用形-撥音便 k=コロン fresh=和) + token(s=だ p=助動詞 l=た t=助動詞-タ f=終止形-一般 k=ダ fresh=和))
+
+rule counted_verb.let_flow =
+    (< [p=名詞-数詞])
+    kairyuu:[s=回流 adj]
+    shi:[p=動詞 l=為る s=し adj]
+    => kairyuu, shi => split(token(s=回 p=名詞-普通名詞-助数詞可能 l=回 t= f= k=カイ fresh=漢) + token(s=流し p=動詞-一般 l=流す t=五段-サ行 f=連用形-一般 k=ナガシ fresh=和))

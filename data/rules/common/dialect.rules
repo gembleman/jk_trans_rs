@@ -10,6 +10,8 @@ cond JANAI_NOMINAL = p=名詞|形状詞|代名詞|形容詞 | p=感動詞 l=え�
 
 cond JAN_HOST = %JANAI_NOMINAL | p=助動詞 l=ない|へん
 
+cond KOSOADO_ADVERB = p=副詞 s=そう|こう|どう
+
 cond YA_HOST_PREV = !BOS !(p=助詞-格助詞 s=で) !p=助詞-接続助詞 !p=助詞-準体助詞 !p=補助記号
 
 cond TRUNCATED_NAI_PREV = (p=動詞 | p=助動詞 l=@VOICE_AUX) f=未然形 | p=助動詞 l=@VOICE_AUX f=連用形 !fk=fused | p=動詞 l=出来る|見える|聞こえる f=連用形 !fk=fused

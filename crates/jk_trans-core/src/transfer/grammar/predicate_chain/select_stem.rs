@@ -315,7 +315,15 @@ fn adverb_verb_stem(head: &PredicateHead<'_>, stem: Stem) -> Stem {
 
 fn ki_idiom_stem(head: &PredicateHead<'_>, ki_idiom: Option<KiIdiom>, stem: Stem) -> Stem {
     let ki_stem = ki_idiom.and_then(|idiom| {
-        Stem::from_rule_form(idiom.predicate_dictionary_form(), PredKind::Action)
+        let stem = Stem::from_rule_form(idiom.predicate_dictionary_form(), PredKind::Action)?;
+        let verb = head.content_tokens.first()?;
+        Some(if verb.is_lemma(pos::VERB, "出来る") {
+            sahen_potential_stem(&stem)
+        } else if idiom == KiIdiom::Notice && verb.is_lemma(pos::VERB, "付ける") {
+            potential_stem(&stem)
+        } else {
+            stem
+        })
     });
     let stem = match (ki_stem, head.content_tokens) {
         (Some(ki_stem), [_, _nai, _sugiru]) => negate_stem_layered(&ki_stem).with_prefix("너무 "),

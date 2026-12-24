@@ -128,3 +128,23 @@ rule game_kana.anta_ikutsu =
     あん:[p=連体詞 l=彼の k=アン]
     たいくつ:[p=名詞-普通名詞-サ変形状詞可能 l=退屈 k=タイクツ adj]
     => あん, たいくつ => merge(s=$s p=名詞-普通名詞-一般 l=あんたいくつ_당신몇살 t= f= k=アンタイクツ fresh=和)
+
+rule zama.miro =
+    zama:[s=ざま|ざまあ|ざまぁ|ざまー|ザマ|ザマァ|ザマア|ザマー]
+    wo:[p=助詞-格助詞 s=を adj]?
+    miro:[p=動詞 l=見る f=命令形 adj]
+    da:[p=助動詞 l=だ s=だ adj]?
+    => zama, wo, miro, da => merge(s=$s p=感動詞-一般 l=ざまあみろ t= f= k=ザマアミロ fresh=和)
+
+rule zama.split_miro =
+    za:[s=ざ|ザ]
+    maa:[s=まあ|まぁ|マア|マァ adj]
+    miro:[p=動詞 l=見る f=命令形 adj]
+    da:[p=助動詞 l=だ s=だ adj]?
+    => za, maa, miro, da => merge(s=$s p=感動詞-一般 l=ざまあみろ t= f= k=ザマアミロ fresh=和)
+
+rule zama.nai =
+    zama:[s=ざま|ざまあ|ざまぁ|ざまー|ザマ|ザマァ|ザマア|ザマー]
+    nai:[l=無い|ない f=終止形 adj]
+    (> [p=助詞-終助詞|補助記号 | EOS])
+    => zama, nai => merge(s=$s p=感動詞-一般 l=ざまあみろ t= f= k=ザマアミロ fresh=和)

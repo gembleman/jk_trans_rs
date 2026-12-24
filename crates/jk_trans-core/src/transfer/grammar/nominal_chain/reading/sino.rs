@@ -170,7 +170,7 @@ fn for_each_word_reading(surface: &str, mut visit: impl FnMut(WordReading)) -> O
     Some(())
 }
 
-fn push_word_syllable(text: &mut String, syllable: &str) {
+pub(super) fn push_word_syllable(text: &mut String, syllable: &str) {
     if ends_open_or_nieun(text) {
         text.push_str(&medial_rieul_law(syllable));
     } else {

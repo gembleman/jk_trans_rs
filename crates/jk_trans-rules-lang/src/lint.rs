@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::Instant;
 
 use jk_trans_rules_ir::form_set::FormSet;
@@ -35,6 +36,7 @@ mod report;
 mod analysis;
 mod reject_pass;
 mod shadow;
+mod parallel;
 
 use self::universe::*;
 use self::search::*;

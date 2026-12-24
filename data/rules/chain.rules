@@ -486,6 +486,16 @@ rule voice {
         let told = literal "들려주" Action
         apply(1, stem=told, other=chain.voice, trace=Causative)
     }
+    stage seru_causative_inform {
+        when is_seru && head_single: l=知る
+        let informed = literal "알리" Action
+        apply(1, stem=informed, other=chain.voice, trace=Causative)
+    }
+    stage seru_causative_finish {
+        when is_seru && head_single: l=済む
+        let finished = literal "끝내" Action
+        apply(1, stem=finished, other=chain.voice, trace=Causative)
+    }
     stage seru_causative {
         when is_seru
         let caused = call causative stem
@@ -556,6 +566,11 @@ rule construction {
     stage obligation => try construction_obligation
     stage obligation2 => try construction_obligation2
     stage prohibition => try construction_prohibition
+    stage bare_ability {
+        when koto.at Ability 2
+        let able = potential stem
+        apply(2, stem=able, other=chain.construction, trace=Ability)
+    }
     stage ability {
         when koto.at Ability 3
         if token[cursor+1]: p=助詞-係助詞 l=は {
@@ -702,6 +717,14 @@ rule construction_formal_noun {
         when mama_site && source_tense == Past && cursor + 1 == function.length
         done(stem, ending=MAMA_BARE, as=chain.mama_past_adnominal, with=(tense, current), trace=(cursor, cursor+1, MamaPast))
     }
+    stage mama_negated_action {
+        when mama_site && cursor > 0 && source_tense == NonPast && cursor + 1 == function.length && token[cursor-1]: p=助動詞 l=ない|ぬ|ず && stem.kind == Action && stem.aux != Potential
+        done(stem, ending=MAMA_BARE, as=chain.mama_past_adnominal, with=(tense, Past), trace=(cursor, cursor+1, MamaPast))
+    }
+    stage mama_negated_state {
+        when mama_site && cursor > 0 && source_tense == NonPast && cursor + 1 == function.length && token[cursor-1]: p=助動詞 l=ない|ぬ|ず
+        done(stem, ending=MAMA_BARE, as=chain.mama_past_adnominal, with=(tense, current), trace=(cursor, cursor+1, MamaPast))
+    }
     stage means_adverbial {
         when koto_ni_yoru_closed && token[cursor+2]: f=連用形
         done(stem, ending=MEANS_NOUN, as=chain.koto_means_adverbial, with=(tense, NonPast), trace=(cursor, function.length))
@@ -714,17 +737,22 @@ rule construction_formal_noun {
 
 rule koto_ability_after_voice {
     ops apply: x -> POT($stem) ++ $polarity ++ $time
-    when cursor > 0 && token[cursor-1]: p=助動詞 && koto.at Ability 3
-    if token[cursor+1]: p=助詞-係助詞 l=は {
-        let able = layer_regular stem ability Can TopicWa inherit
-        apply(3, stem=able, other=chain.construction, trace=Ability)
+    when cursor > 0 && token[cursor-1]: p=助動詞 && (koto.at Ability 2 || koto.at Ability 3)
+    if koto.at Ability 2 {
+        let able = potential stem
+        apply(2, stem=able, other=chain.construction, trace=Ability)
     } else {
-        if token[cursor+1]: p=助詞-係助詞 s=も {
-            let able = layer_regular stem ability Can AlsoMo inherit
+        if token[cursor+1]: p=助詞-係助詞 l=は {
+            let able = layer_regular stem ability Can TopicWa inherit
             apply(3, stem=able, other=chain.construction, trace=Ability)
         } else {
-            let able = potential stem
-            apply(3, stem=able, other=chain.construction, trace=Ability)
+            if token[cursor+1]: p=助詞-係助詞 s=も {
+                let able = layer_regular stem ability Can AlsoMo inherit
+                apply(3, stem=able, other=chain.construction, trace=Ability)
+            } else {
+                let able = potential stem
+                apply(3, stem=able, other=chain.construction, trace=Ability)
+            }
         }
     }
 }
@@ -1141,7 +1169,7 @@ rule obligation_casual {
     ops done: e -> COND(NEG(e))
     ops done: e -> OBLIGE(e)
     bind [tail..]
-    when cursor == 0 || ((token[cursor-1]: p=動詞-非自立可能 || (token[cursor-1]: p=助動詞 l=れる|られる|せる|させる|ちゃう|ちまう|てる|とる && token[cursor]: s=^な)) && !modal_span Obligation2 tail)
+    when cursor == 0 || ((token[cursor-1]: p=動詞-非自立可能|接尾辞-動詞的 || (token[cursor-1]: p=助動詞 l=れる|られる|せる|させる|ちゃう|ちまう|てる|とる|たがる && token[cursor]: s=^な)) && !modal_span Obligation2 tail)
     extern obligation_casual
 }
 
@@ -2007,6 +2035,16 @@ rule explanation_particle {
     }
     stage {
         when token[cursor]: p=助詞-準体助詞 l=の
+        stage no_act_wonder_kana rest [no ka na after..] {
+            when ka: p=助詞 l=か && na: p=助詞 l=な && all after: !s=って|と
+            when cursor == 0 && head.volitional_act && content.last: p=動詞 f=連体形|終止形 && !content.last: l=言う && source_tense != Past && !polite && polarity == Affirmative && !next.wh_before
+            done(stem, ending=WONDER_THAT, as=chain.no_act_wonder, trace=Explanation)
+        }
+        stage no_act_wonder rest [no kashira after..] {
+            when kashira: p=助詞 l=かしら && all after: !s=って|と
+            when cursor == 0 && head.volitional_act && content.last: p=動詞 f=連体形|終止形 && !content.last: l=言う && source_tense != Past && !polite && polarity == Affirmative && !next.wh_before
+            done(stem, ending=WONDER_THAT, as=chain.no_act_wonder, trace=Explanation)
+        }
         stage no_final_particle_apply when token[cursor+1]: p=助詞-終助詞 => apply(1, trace=Explanation)
         stage no_datta_regret_mood rest [no datta ta after _..] when datta: p=助動詞 l=だ f=連用形-促音便$ && ta: p=助動詞 l=た && tok_is form_plain_terminal ta && token[cursor-1]: s=@DATTA_REGRET_VERBS => try explanation_no_datta_regret_recall
         stage no_datta_self_question rest [no datta ta ka more..] {
@@ -2699,11 +2737,8 @@ rule potential_negative_polite {
     when head_is_potential_like
     bind [masu zu _..]
     when masu: p=助動詞 l=ます f=未然形 !fk=fused && zu: p=助動詞 l=ず s=ん
-    if stem.aux == Potential || stem.outer_is_resultative || (phrase_stem && stem.text == 있) {
-        apply(2, polarity=Negative, polite=true, other=chain.potential_negative_polite, trace=PotentialNegativePolite)
-    } else {
-        fail
-    }
+    when stem.aux == Potential || stem.outer_is_resultative || (phrase_stem && stem.text == 있)
+    apply(2, polarity=Negative, polite=true, other=chain.potential_negative_polite, trace=PotentialNegativePolite)
 }
 
 rule polite {
@@ -2946,6 +2981,12 @@ rule permission_te {
     let ka_follows = (rest.length == 1 && token[cursor+2]: p=助詞-副助詞|助詞-終助詞 l=か) || (rest.length == 2 && token[cursor+2]: p=助詞-準体助詞 l=の && token[cursor+3]: p=助詞-副助詞|助詞-終助詞 l=か) || (rest.length == 2 && token[cursor+2]: p=助詞-副助詞|助詞-終助詞 l=か && token[cursor+3]: p=助詞-係助詞 s=も) || (rest.length == 3 && token[cursor+2]: p=助詞-準体助詞 l=の && token[cursor+3]: p=助詞-副助詞|助詞-終助詞 l=か && token[cursor+4]: p=助詞-係助詞 s=も)
     let also = (rest.length == 2 && token[cursor+3]: p=助詞-係助詞 s=も) || (rest.length == 3 && token[cursor+4]: p=助詞-係助詞 s=も)
     let hesitates = ka_follows && (!next.is_final || also) && next.wh_clause_before
+    let after_adjective = (cursor == 0 && content.last: t=形容詞 !l=無い) || (cursor > 0 && token[cursor-1]: t=形容詞 !l=無い)
+    let written_bare = head: s=よい && rest.length == 0 && next.is_final
+    let reason_ahead = token[cursor+2]: p=助詞-接続助詞 s=から && !next.is_final
+    let leave_ka = (token[cursor+2]: l=か && !token[cursor+3]: s=も) || token[cursor+3]: p=助詞 l=か && !token[cursor+4]: s=も || token[cursor+4]: p=助詞 l=か && !token[cursor+5]: s=も
+    let leave_mark = next.is_question_punct && (rest.length == 0 || (rest.length == 1 && token[cursor+2]: l=の))
+    let praises = after_adjective && head: l=良い && polarity == Affirmative && !written_bare && !reason_ahead && !leave_ka && !leave_mark
     case rest [] {
         when conditional_fused
         let base = baked stem
@@ -2994,6 +3035,12 @@ rule permission_te {
                 apply(2, stem=evaluative, other=chain.permission_te, trace=StateSuruEvaluative)
             }
         }
+    }
+    case rest [_..] {
+        when final_form && praises
+        let base = baked stem
+        let praised = layer base phrase Go "고 좋" Descriptive
+        apply(2, polarity=Affirmative, stem=praised, other=chain.permission_te, trace=AdjectiveTeEvaluative)
     }
     case rest [_..] {
         when final_form && !blocked && hesitates
@@ -3280,6 +3327,11 @@ rule te_auxiliary {
             done(carried, ending=PROPOSITIVE, as=chain.completive_mood, trace=(cursor, cursor+aux.len))
         }
     }
+    stage hoshii_degree {
+        when token[cursor+aux.len-1]: p=形容詞-非自立可能 l=欲しい f=連体形|終止形 && (token[cursor+aux.len]: p=助詞-副助詞 l=くらい|ほど || token[cursor+aux.len]: p=助詞-副助詞|助詞-終助詞 l=か && token[cursor+aux.len+1]: p=助詞-係助詞 l=も)
+        let hoped = layer stem phrase A " 줬으면 하" Action
+        apply(aux.len, stem=hoped, other=chain.te_auxiliary, trace=Attempt)
+    }
     stage adnominal_end {
         when ends && tok_is form_plain_adnominal token[cursor+aux.len-1]
         extern te_aux_adnominal_end
@@ -3444,6 +3496,7 @@ rule ka_choice {
     stage embedded when (ends || indirect.pair_tail) && prev.fact.ka_choice_embedded => done(stem, ending=(embedded_question_tail, widened), as=chain.ka_choice_embedded)
     stage deliberation when ends && prev.fact.ka_choice_deliberation => done(stem, ending=WONDER, as=chain.ka_choice_deliberation)
     stage question when ends && prev.fact.ka_choice_question => done(stem, ending=ASK_NA, as=chain.ka_choice_question)
+    stage joined when ends && token[cursor]: lx=か_거나 => done(stem, ending=ALTERNATIVE_TENSED, as=chain.ka_choice_alternative, with=(tense, source))
 }
 
 rule indirect_question {
@@ -3574,10 +3627,18 @@ rule quote_tail {
     stage wonder_to_topic rest [ka to topic] when ka: p=助詞-終助詞 s=か && to: p=助詞-格助詞 s=と && topic: p=助詞-係助詞 l=も|は && wonder_to_context_thought => try quote_tail_wonder_to_topic
     stage wonder_to_topic_na rest [ka na to topic] when ka: p=助詞-終助詞 s=か && na: p=助詞-終助詞 l=な !s~〜 && to: p=助詞-格助詞 s=と && topic: p=助詞-係助詞 l=も|は && wonder_to_context_thought => try quote_tail_wonder_to_topic
     stage wonder_final rest [ka to] when ka: p=助詞-終助詞 s=か && to: p=助詞-格助詞 s=と && polarity == Affirmative && next.is_final && !next.is_question_punct && source_tense == NonPast && plain_adjectival_host => done(stem, ending=WONDER, as=chain.wonder_to, with=(polarity, Negative), trace=(cursor, cursor+2))
+    stage desire_to rest [to] when cursor > 0 && to: p=助詞-格助詞 s=と && token[cursor-1]: p=助動詞 l=たい f=終止形 && next.is_final_or_symbol && !next.is_comma => done(stem, ending=(quotative, Declarative), as=chain.quote_da_to)
     stage scan => try quote_tail_scan
 }
 
 rule seeming_adverbial {
+    stage document_citation {
+        when token[cursor]: lx=様_전거 && token[cursor+1]: p=助動詞 l=だ s=に
+        let base = baked stem
+        let completed = source_tense == NonPast
+        let cited = layer_regular base phrase Adnominal:completed " 바와 같이" Descriptive closed
+        done(cited, ending=ADVERBIAL, as=chain.seeming_adverbial, with=(polarity, Affirmative), with=(tense, NonPast))
+    }
     stage claim {
         when tok_is seeming_head token[cursor]
         when tok_is da_aux_ni token[cursor+1] || (cursor + 1 == function.length && token[cursor]: p=形状詞-助動詞語幹 l=様 s=よう && (next.is_comma || token[cursor]: f=連用形-ニ$))
@@ -3889,7 +3950,7 @@ rule nominalizer {
 rule connective {
     stage split_renyou when cursor + 1 == function.length && (token[cursor]: p=助詞-接続助詞 s=り l=し) => done(stem, ending=(relation, And), as=chain.connective, trace=(cursor, cursor+1))
     stage te_verdict_head when cursor + 1 == function.length && (token[cursor]: p=助詞-接続助詞 s=て|で) && next.content_first: l=@TE_VERDICT_HEAD && !(next.content_first: l=構う !s=構わ|構い|かまわ|かまい) => done(stem, ending=(relation, Even), as=chain.te_verdict_head, trace=(cursor, cursor+1))
-    stage te_reason_kureru when cursor > 0 && cursor + 1 == function.length && closes_or_bracket && !next.is_question_punct && tok_is kureru_verb_non_independent token[cursor-1] && (token[cursor]: p=助詞-接続助詞 s=て) => done(stem, ending=(finalize_if_next_final, relation, Sequence), as=chain.te_reason_kureru, trace=(cursor, cursor+1))
+    stage te_reason_kureru when cursor + 1 == function.length && closes_or_bracket && !next.is_question_punct && ((cursor > 0 && (tok_is kureru_verb_non_independent token[cursor-1] || tok_is receive_benefactive_aux token[cursor-1])) || stem.outer_is_benefactive_honorific) && (token[cursor]: p=助詞-接続助詞 s=て) => done(stem, ending=(finalize_if_next_final, relation, Sequence), as=chain.te_reason_kureru, trace=(cursor, cursor+1))
     stage te_reason_completive when cursor > 0 && cursor + 1 == function.length && closes_or_bracket && !next.is_question_punct && !next.punct_run_has_emphasis && (tok_is chau_or_shimau token[cursor-1] || tok_is chau_jau_aux token[cursor-1]) && (token[cursor]: p=助詞-接続助詞 s=て) => done(stem, ending=(finalize_if_next_final, relation, Sequence), as=chain.te_reason_completive, trace=(cursor, cursor+1))
     stage te_since_adnominal when cursor + 1 == function.length && tok_is te_de token[cursor] && next.is_nominal && adnominal.head_since => done(stem, ending=ADNOMINAL, as=chain.past_adnominal_since, with=(tense, Past), trace=(cursor, cursor+1, PastAdnominal))
     stage te_after_masu_done when cursor > 0 && cursor + 1 == function.length && tok_is te_de token[cursor] && token[cursor-1]: p=助動詞 l=ます && next.content_first: s=。|! && !content.last: l=有る|居る|御座る|出来る|思う|要る|見える && !content.last: s=^思 && !token[cursor-2]: l=居る => done(stem, ending=DECLARATIVE, as=chain.te_after_masu_done, with=(tense, Past), trace=(cursor, cursor+1))
@@ -3956,7 +4017,7 @@ rule connective {
         stage cause_negative_subject when cursor > 0 && (token[cursor]: p=助詞-接続助詞 s=て) && (token[cursor-1]: p=助動詞 l=ない f=連用形) && connective.cause_by_subject => done(stem, ending=(relation, Sequence), as=chain.cause_clause, trace=(cursor, cursor+1))
         stage cause_negative_head when cursor > 0 && (token[cursor]: p=助詞-接続助詞 s=て) && (token[cursor-1]: p=助動詞 l=ない f=連用形) && connective.cause_by_head => done(stem, ending=(relation, Sequence), as=chain.cause_clause, trace=(cursor, cursor+1))
         stage cause_teiru_subject when cursor > 0 && (token[cursor]: p=助詞-接続助詞 s=て) && (token[cursor-1]: p=動詞 l=居る f=連用形) && connective.cause_by_subject => done(stem, ending=(relation, Sequence), as=chain.cause_clause, trace=(cursor, cursor+1))
-        stage cause_result_head when (token[cursor]: p=助詞-接続助詞 s=て|で) && function.length == 1 && connective.head_is_predicate && !(content.last: p=動詞 l=聞く|見る|読む|知る|見下ろす|見つめる|眺める|見上げる|見回す|聞こえる|見える) && connective.result_head => done(stem, ending=(relation, Sequence), as=chain.cause_clause, trace=(cursor, cursor+1))
+        stage cause_result_head when (token[cursor]: p=助詞-接続助詞 s=て|で) && function.length == 1 && connective.head_is_predicate && !(content.last: p=動詞 l=聞く|見る|読む|知る|見下ろす|見つめる|見詰める|眺める|見上げる|見回す|聞こえる|見える) && connective.result_head => done(stem, ending=(relation, Sequence), as=chain.cause_clause, trace=(cursor, cursor+1))
         stage cause_feeling when (token[cursor]: p=助詞-接続助詞 s=て|で) && function.length == 1 && connective.head_is_predicate && (content.last: p=動詞 lb=為る && prev.nominal_ga_content_last: l=気) => done(stem, ending=(relation, Sequence), as=chain.cause_clause, trace=(cursor, cursor+1))
         stage cause_yokatta when (token[cursor]: p=助詞-接続助詞 s=て|で) && next.is_yokatta => done(stem, ending=(relation, Sequence), as=chain.cause_clause, trace=(cursor, cursor+1))
         stage cause_te when tok_is cause_te token[cursor] => try connective_cause_te
@@ -4001,6 +4062,26 @@ rule connective {
         when oku || plain_try_give || polite_try_give || (bare_verb && head.volitional_act && scope.first_person_ga_in_clause)
         when oku || closes_or_bracket
         done(stem, ending=(finalize_if_next_final, GUESS_REASON), as=chain.intention_reason, trace=(cursor, cursor+1))
+    }
+    stage oku_node_trail {
+        when polarity == Affirmative && source_tense == NonPast
+        when cursor > 0 && !next.is_question_punct && closes_or_bracket
+        when token[cursor]: p=助詞-接続助詞 l=ので
+        when cursor + 1 == function.length || (cursor + 2 == function.length && token[cursor+1]: p=助詞-終助詞 l=ね|よ)
+        let plain_oku = token[cursor-1]: p=動詞-非自立可能 l=置く f=終止形|連体形 | p=助動詞 l=とく f=終止形|連体形
+        let polite_oku = cursor > 1 && token[cursor-1]: p=助動詞 l=ます && (token[cursor-2]: p=動詞-非自立可能 l=置く f=連用形 | p=助動詞 l=とく f=連用形)
+        when plain_oku || polite_oku
+        done(stem, ending=(finalize_if_next_final, GUESS_REASON), as=chain.intention_reason, trace=(cursor, cursor+1))
+    }
+    stage oku_nde_trail {
+        when polarity == Affirmative && source_tense == NonPast
+        when cursor > 0 && !next.is_question_punct && closes_or_bracket
+        when token[cursor]: p=助詞-準体助詞 l=の && token[cursor+1]: p=助動詞 l=だ s=で
+        when cursor + 2 == function.length || (cursor + 3 == function.length && token[cursor+2]: p=助詞-終助詞 l=ね|よ)
+        let plain_oku = token[cursor-1]: p=動詞-非自立可能 l=置く f=終止形|連体形 | p=助動詞 l=とく f=終止形|連体形
+        let polite_oku = cursor > 1 && token[cursor-1]: p=助動詞 l=ます && (token[cursor-2]: p=動詞-非自立可能 l=置く f=連用形 | p=助動詞 l=とく f=連用形)
+        when plain_oku || polite_oku
+        done(stem, ending=(finalize_if_next_final, GUESS_REASON), as=chain.intention_reason, trace=(cursor, cursor+2))
     }
     stage give_promise_reason {
         when polarity == Affirmative && source_tense == NonPast && !next.habitual_before

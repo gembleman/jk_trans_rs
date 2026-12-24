@@ -67,7 +67,7 @@ pub(super) struct Analysis<'v> {
     pub(super) compiled: SlotMap<'v>,
     pub(super) heads: SlotMap<'v>,
     pins: BTreeMap<(usize, usize), HeadPins<'v>>,
-    met: std::cell::RefCell<std::collections::HashMap<(SlotAt, SlotAt), Met>>,
+    met: std::sync::Mutex<std::collections::HashMap<(SlotAt, SlotAt), Met>>,
 }
 
 pub(super) type SlotAt = (usize, usize);
@@ -170,21 +170,25 @@ impl<'v> Analysis<'v> {
                     Outcome::Limit => Some(order::Overlap::Limit),
                     Outcome::Found(_) => Some(order::Overlap::Found),
                 };
-                self.met.borrow_mut().insert((later, earlier), overlap.map_or(Met::Apart, Met::Acts));
+                self.remembered().insert((later, earlier), overlap.map_or(Met::Apart, Met::Acts));
                 overlap
             }
         }
+    }
+
+    fn remembered(&self) -> std::sync::MutexGuard<'_, std::collections::HashMap<(SlotAt, SlotAt), Met>> {
+        self.met.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     fn met_at_heads(&self, later: SlotAt, earlier: SlotAt) -> Met {
         if matches!((self.pins.get(&later), self.pins.get(&earlier)), (Some(mine), Some(theirs)) if mine.apart(theirs)) {
             return Met::Apart;
         }
-        if let Some(&met) = self.met.borrow().get(&(later, earlier)) {
+        if let Some(&met) = self.remembered().get(&(later, earlier)) {
             return met;
         }
         let met = if upper_together(&self.heads, later, earlier).solve().is_absent() { Met::Apart } else { Met::Heads };
-        self.met.borrow_mut().insert((later, earlier), met);
+        self.remembered().insert((later, earlier), met);
         met
     }
 

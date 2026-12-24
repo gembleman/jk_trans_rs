@@ -19,7 +19,7 @@ cond RE_STEM_NOUN = %E_ROW_STEM_NOUN s=れ$
 
 cond CHA_FUSED = p=助動詞 l=だ s=ちゃ f=終止形-融合
 
-cond CHA_IYA_TRIGGER = p=感動詞 l=いや (s=いや|イヤ | s=^いや s[2:]:"ぁあーぃ" | s=^イヤ s[2:]:"ぁあーぃ") | p=助詞-終助詞 l=や (s=や | s=^や s[1:]:"ぁあーぃ") | p=名詞-固有名詞 s=ヤダ|やだ !l=駄目
+cond CHA_IYA_TRIGGER = p=感動詞 l=いや_늘임 | p=感動詞 l=いや (s=いや|イヤ | s=^いや s[2:]:"ぁあーぃ" | s=^イヤ s[2:]:"ぁあーぃ") | p=助詞-終助詞 l=や (s=や | s=^や s[1:]:"ぁあーぃ") | p=名詞-固有名詞 s=ヤダ|やだ !l=駄目
 
 cond CHA_CLIP = s=ちゃ (%CHA_FUSED | p=助詞-接続助詞 l=て)
 

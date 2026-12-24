@@ -76,6 +76,8 @@ fn carry_long_mark_to_edited(
 }
 
 pub fn grammar_normalize_tokens(tokens: &[NormalizedToken], dictionary: &Dictionary) -> SlottedTokens {
+    let restored = restore_particle::restore_dropped_particles(tokens, dictionary);
+    let tokens = restored.as_deref().unwrap_or(tokens);
     let line = rewrite_table::LexicalLine::new(tokens, dictionary);
     let lexical_hits = rewrite_table::collect_hits(&line);
     let mut row_edits: Vec<(u16, u32, usize, EditKind)> = Vec::new();

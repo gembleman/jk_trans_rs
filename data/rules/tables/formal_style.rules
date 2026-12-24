@@ -8,7 +8,7 @@ table formal_phrase : FormalPhraseRow select unique {
     row formal_ogenki_desuka: "お元気ですか" => Word("잘 지내십니까")
     row formal_chotto_ii_desuka: "ちょっといいですか" => Word("잠깐 괜찮습니까")
     row formal_chotto_yoi_desuka: "ちょっと良いですか" => Word("잠깐 괜찮습니까")
-    row formal_yoroshiku_desu: "よろしくです" => Word("잘 부탁합니다")
+    row formal_yoroshiku_desu: "よろしくです"|"宜しくです" => Word("잘 부탁합니다")
     row formal_doumo_desu: "どうもです" => Word("고맙습니다")
     row formal_meppou_nai_desu: "滅相もないです" => Word("당치도 않습니다")
     row formal_meppou_arimasen: "滅相もありません" => Word("당치도 않습니다")

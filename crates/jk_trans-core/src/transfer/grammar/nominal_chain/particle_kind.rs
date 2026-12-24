@@ -524,7 +524,34 @@ fn judges_what_happened(probe: &ParticleProbe) -> bool {
         })
 }
 
+const HEARSAY_NAMED: ParticleKind =
+    ParticleKind::Enumerate { with_coda: "이라는", without_coda: "라는" };
+
+fn introduces_hearsay(probe: &ParticleProbe) -> bool {
+    probe.index + 2 <= probe.function_end
+        && !is_dative_personal(probe.head)
+        && probe.next(1).is_some_and(|t| t.is_lemma(pos::CASE_PARTICLE, "の"))
+        && probe.next(2).is_some_and(|t| t.lemma_base() == "事")
+        && probe.next(3).is_none_or(|t| t.is_da_or_desu_aux() || t.is(pos::PERIOD))
+}
+
+fn negates_amount_cost(probe: &ParticleProbe) -> bool {
+    let after = probe.tokens.get(probe.function_end..).unwrap_or_default();
+    let mut rest = after.iter().skip_while(|t| t.is(pos::ADVERB));
+    let costs = rest.next().is_some_and(|verb| {
+        verb.is(pos::VERB)
+            && semantic_class::has(verb.lemma_base(), SemClass::ToAmountCostVerb)
+    });
+    costs && rest.take(2).any(|t| t.is_nai() || matches!(t.lemma_base(), "ず" | "まい"))
+}
+
 fn case_to_reading(probe: &ParticleProbe) -> Matched {
+    if introduces_hearsay(probe) {
+        return (HEARSAY_NAMED, 2);
+    }
+    if is_amount_head(probe.head) && negates_amount_cost(probe) {
+        return (ParticleKind::Additive, 1);
+    }
     if judges_what_happened(probe) {
         return (ParticleKind::Instrumental, 1);
     }

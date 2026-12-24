@@ -1,0 +1,16 @@
+phase analysis
+
+rule dewa_nakunaru.split_after_case =
+    (< [p=名詞|代名詞|形状詞|接尾辞-名詞的 !nf=place !l=此処|其処|彼処|何処|今|最近|内|中|間|所] [p=助詞-格助詞 s=で] [p=助詞-係助詞 s=は|も])
+    x:[p=動詞-一般 l=無くなる s=^なく|^無く]
+    => x => split(token(s=$x.s[:2] p=形容詞-非自立可能 l=無い t=形容詞 f=連用形-一般) + token(s=$x.s[2:] p=動詞-非自立可能 l=成る t=五段-ラ行 f=$x.f))
+
+rule dewa_nakunaru.split_after_copula =
+    (< [p=助動詞 s=で l=だ] [p=助詞-係助詞 s=は|も])
+    x:[p=動詞-一般 l=無くなる s=^なく|^無く]
+    => x => split(token(s=$x.s[:2] p=形容詞-非自立可能 l=無い t=形容詞 f=連用形-一般) + token(s=$x.s[2:] p=動詞-非自立可能 l=成る t=五段-ラ行 f=$x.f))
+
+rule dewa_nakunaru.copula =
+    (< [p=名詞|代名詞|形状詞|接尾辞-名詞的 !nf=place !l=此処|其処|彼処|何処|今|最近|内|中|間|所])
+    [p=助詞-格助詞 s=で]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ fresh=和)}
+    (> [p=助詞-係助詞 s=は|も] [p=形容詞 l=無い] [p=動詞 l=成る])

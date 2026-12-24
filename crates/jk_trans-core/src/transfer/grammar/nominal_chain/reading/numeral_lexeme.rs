@@ -867,6 +867,7 @@ pub fn match_numeral_lexeme_carried(
 
 fn honored_person_count(tokens: &[Token], offset: usize, lexeme: &NumeralLexeme) -> Option<String> {
     tokens.get(offset.checked_sub(1)?).filter(|prefix| prefix.is_go_prefix())?;
+    tokens.get(offset).filter(|first| !first.surface.chars().any(|character| character.is_ascii_digit()))?;
     tokens.get(offset + lexeme.len - 1).filter(|token| token.lemma_base() == "人")?;
     let numeral = lexeme.korean.strip_suffix(PERSON_COUNTER_UNIT)?;
     Some(format!("{numeral}{HONORED_PERSON_UNIT}"))

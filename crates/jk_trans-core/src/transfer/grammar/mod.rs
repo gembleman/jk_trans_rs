@@ -1344,6 +1344,7 @@ pub struct NextContext<'a> {
     pub next_next_kind: Option<BunsetsuKind>,
     pub next_next_content_first_token: Option<&'a Token>,
     pub bracket_modifies_noun: bool,
+    pub bracket_opens_head: bool,
     pub sentence: SentenceCues,
     pub quote: QuoteFollow<'a>,
     pub follow: FollowCues<'a>,
@@ -1545,13 +1546,22 @@ pub struct WonderedClause {
     pub interrogative: bool,
     pub negated: bool,
     pub potential: bool,
+    pub favour: Option<WonderedFavour>,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum WonderedFavour {
+    Plain,
+    Honorific,
 }
 
 impl WonderedClause {
     fn is_open(self, follow: ThoughtFollow) -> bool {
         self.interrogative
             || self.negated
-                && (follow == ThoughtFollow::Joined || self.potential && follow == ThoughtFollow::Held)
+                && (follow == ThoughtFollow::Joined
+                    || self.favour == Some(WonderedFavour::Honorific)
+                    || (self.potential || self.favour.is_some()) && follow == ThoughtFollow::Held)
     }
 }
 

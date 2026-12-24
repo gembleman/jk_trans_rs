@@ -847,33 +847,52 @@ rule sense.dou_nasaimashita =
 rule sense.datsubou_desu = [p=名詞 l=脱帽 k=ダツボウ]{retag(副詞, "脱帽です_두 손 들었습니다")} [p=助動詞 l=です f=終止形 !fk=fused adj]{blank}
 
 rule sense.hajime_toshite =
-    (< [p=助詞-格助詞 s=を])
+    [p=助詞-格助詞 s=を]{token(p=助詞-副助詞 t= f=)}
     [p=名詞-普通名詞-副詞可能 l=始め|初め]{retag(副詞, 始めとして_비롯해)}
     [p=助詞-格助詞 s=と adj]{blank}
     [p=動詞-非自立可能 l=為る f=連用形 !fk=fused adj]{blank}
     [p=助詞-接続助詞 s=て adj]{blank}
 
 rule sense.hajime_tosuru =
-    (< [p=助詞-格助詞 s=を])
+    [p=助詞-格助詞 s=を]{token(p=助詞-副助詞 t= f=)}
     [p=名詞-普通名詞-副詞可能 l=始め|初め]{retag(連体詞, 始めとする_비롯한)}
     [p=助詞-格助詞 s=と adj]{blank}
     [p=動詞-非自立可能 l=為る f=連体形 !fk=fused adj]{blank}
 
 rule sense.hajime_toshita =
-    (< [p=助詞-格助詞 s=を])
+    [p=助詞-格助詞 s=を]{token(p=助詞-副助詞 t= f=)}
     [p=名詞-普通名詞-副詞可能 l=始め|初め]{retag(連体詞, 始めとする_비롯한)}
     [p=助詞-格助詞 s=と adj]{blank}
     [p=動詞-非自立可能 l=為る f=連用形 !fk=fused adj]{blank}
     [p=助動詞 l=た f=連体形 !fk=fused adj]{blank}
 
-rule sense.hajime_bare = (< [p=助詞-格助詞 s=を]) [p=名詞-普通名詞-副詞可能 l=始め|初め]{retag(副詞, 始め_비롯해)} (> [p=名詞|代名詞|連体詞|接頭辞])
+rule sense.hajime_bare = [p=助詞-格助詞 s=を]{token(p=助詞-副助詞 t= f=)} [p=名詞-普通名詞-副詞可能 l=始め|初め]{retag(副詞, 始め_비롯해)} (> [p=名詞|代名詞|連体詞|接頭辞])
 
 rule sense.hajime_comma =
-    (< [p=名詞 !p=名詞-普通名詞-サ変可能|名詞-普通名詞-サ変形状詞可能] [p=助詞-格助詞 s=を])
+    (< [p=名詞|代名詞|接尾辞|助詞-副助詞|補助記号-括弧閉 !p=名詞-普通名詞-サ変可能|名詞-普通名詞-サ変形状詞可能])
+    [p=助詞-格助詞 s=を]{token(p=助詞-副助詞 t= f=)}
     [p=名詞-普通名詞-副詞可能 l=始め|初め]{retag(副詞, 始め_비롯해)}
-    (> [p=補助記号-読点])
+    (> [p=補助記号-読点|補助記号-括弧開|形状詞])
 
-rule sense.hajime_verb_stem = (< [p=助詞-格助詞 s=を]) [p=動詞 l=始める f=連用形 !fk=fused]{retag(副詞, 始め_비롯해)} (> [p=名詞|代名詞])
+rule sense.hajime_verb_stem = [p=助詞-格助詞 s=を]{token(p=助詞-副助詞 t= f=)} [p=動詞 l=始める f=連用形 !fk=fused]{retag(副詞, 始め_비롯해)} (> [p=名詞|代名詞])
+
+rule sense.iuniwa_report_person =
+    (< [p=名詞|代名詞|接尾辞 nf=person])
+    [p=助詞-格助詞 s=が|の]{token(s=の p=助詞-格助詞 l=の k=ノ no_orth)}
+    [p=動詞 l=言う !fk=fused]{retag(副詞, "言うには_말로는")}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=助詞-係助詞 s=は adj]{blank}
+    (> [!p=形容詞])
+    (!> [p=副詞|名詞|接尾辞]*4? [p=形容詞 l=早い|遅い|難しい|重い])
+
+rule sense.iuniwa_report_name =
+    (< [p=代名詞|名詞-固有名詞|接尾辞])
+    [p=助詞-格助詞 s=が|の]{token(s=の p=助詞-格助詞 l=の k=ノ no_orth)}
+    [p=動詞 l=言う !fk=fused]{retag(副詞, "言うには_말로는")}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=助詞-係助詞 s=は adj]{blank}
+    (> [!p=形容詞])
+    (!> [p=副詞|名詞|接尾辞]*4? [p=形容詞 l=早い|遅い|難しい|重い])
 
 rule sense.omishiriokiwo =
     [p=接頭辞 l=御 k=オ]{blank}
@@ -1026,6 +1045,11 @@ rule sense.suru_ki_intent =
     (> [EOS | p=補助記号 | p=助詞-終助詞 | p=助詞-係助詞 | p=助詞-格助詞 s=が | p=助動詞 l=だ|です !s=で])
     (!> [p=助詞-格助詞 s=が] [!l=有る|無い|失せる|無くなる|起きる|起こる])
     (!> [p=助詞-係助詞 l=も|は] [p=動詞 l=為る|する])
+
+rule sense.suru_ki_mood =
+    (< [p=動詞 f=連体形 !fk=fused !l=居る | p=助動詞 l=せる|させる|れる|られる|ちゃう f=連体形])
+    [p=名詞 s=気]{token(l=気_생각 no_orth)}
+    (> [p=助詞-格助詞 s=に|が | p=助詞-係助詞 s=も | p=助詞-副助詞] [p=助詞-係助詞|助詞-副助詞]? [l=成る|起きる|起こる])
 
 rule sense.baka_na_koto_iu =
     [p=名詞 s=バカ|馬鹿|ばか]{blank}
@@ -1367,3 +1391,28 @@ rule sense.lone_domo_twice =
 rule sense.lone_domo_greeting =
     (< [BOS | p=補助記号-句点|補助記号-読点|補助記号-括弧開 | s=…]) [p=接尾辞 s=ども]{token(p=感動詞-一般 l=どうも_안녕하세요)}
     (> [EOS | p=補助記号])
+
+rule sense.de_ippai =
+    (< [p=名詞|形状詞 !l=元気])
+    で:[p=助動詞 l=だ s=で]{token(p=助詞-格助詞 l=で t= f=)}
+    (> [s=いっぱい|一杯] [EOS | p=補助記号 | s=に|な|だ|です|の|じゃ])
+
+rule sense.ni_shite_wa_initial =
+    (< [BOS | p=補助記号-句点|補助記号-読点|補助記号-括弧開 | s=…])
+    に:[p=助詞-格助詞 s=に]{token(s=それ p=代名詞 l=其れ k=ソレ)}
+    し:[p=動詞 l=為る s=し]{token(s=にしては p=名詞-普通名詞-一般 l=にしては_치고는 t= f=)}
+    [p=助詞-接続助詞 s=て]{blank}
+    [p=助詞-係助詞 l=は]{blank}
+    anchor し
+
+rule sense.ni_shicha_initial =
+    (< [BOS | p=補助記号-句点|補助記号-読点|補助記号-括弧開 | s=…])
+    に:[p=助詞-格助詞 s=に]{token(s=それ p=代名詞 l=其れ k=ソレ)}
+    し:[p=動詞 l=為る s=し]{token(s=にしては p=名詞-普通名詞-一般 l=にしては_치고는 t= f=)}
+    [s=ちゃ|ちゃあ]{blank}
+    anchor し
+
+rule sense.tokoro_de_opening =
+    (< [BOS | p=補助記号-句点 | p=補助記号-括弧開])
+    tokoro:[p=名詞 s=所|処 l=所]{token(s=ところ)}
+    (> [p=助詞-格助詞 s=で] [p=補助記号-読点])

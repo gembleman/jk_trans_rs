@@ -9,6 +9,7 @@ use crate::nfkc::analysis_key_view;
 use crate::rewrite::{RewriteLog, Splice};
 use crate::transfer::normalize::{NormalizedDocument, NormalizedToken};
 
+use super::elongation::MAX_REJOINED_SITES;
 use super::line_analyzer::{LineAnalyzer, Trial};
 use super::{hiragana_vowel, honorific_suffix_len, youon_constraints};
 
@@ -185,6 +186,51 @@ fn phrase_adopted(
     })
 }
 
+const MAX_NAME_REST: usize = 4;
+const MIN_NAME_CHARS: usize = 3;
+
+fn drawn_name_end(text: &str, position: usize, cursor: usize) -> Option<usize> {
+    let starts_kana = text[..position].chars().next_back().is_some_and(is_plain_hiragana);
+    if !starts_kana {
+        return None;
+    }
+    let rest = &text[cursor..];
+    let ends = std::iter::once(0).chain(
+        rest.char_indices()
+            .take(MAX_NAME_REST)
+            .take_while(|&(_, character)| is_plain_hiragana(character))
+            .map(|(at, character)| at + character.len_utf8()),
+    );
+    ends.map(|end| cursor + end).find(|&end| honorific_suffix_len(&text[end..]).is_some())
+}
+
+fn restored_name(
+    analyzer: &MecabAnalyzer,
+    text: &str,
+    position: usize,
+    cursor: usize,
+    name_end: usize,
+) -> Result<Option<(&'static str, Trial)>, MecabError> {
+    let previous = text[..position].chars().next_back();
+    let vowel = match previous.and_then(hiragana_vowel) {
+        Some('お' | 'う') => "う",
+        Some('え') => "い",
+        _ => return Ok(None),
+    };
+    let base_start = position - previous.map_or(0, char::len_utf8);
+    let splice = Splice { start: position, end: cursor, with: vowel };
+    let trial = LineAnalyzer::new(analyzer).candidate(text, &[splice])?;
+    let candidate_end = name_end - cursor + position + vowel.len();
+    let named = trial.costed.document.tokens.iter().any(|found| {
+        let range = &found.source_range;
+        found.token.is(pos::NOUN_PROPER_PERSON)
+            && range.start <= base_start
+            && range.end == candidate_end
+            && trial.text[range.clone()].chars().count() >= MIN_NAME_CHARS
+    });
+    Ok(named.then_some((vowel, trial)))
+}
+
 pub fn restore_long_vowel_words<'a>(
     analyzer: &MecabAnalyzer,
     dictionary: &Dictionary,
@@ -195,9 +241,23 @@ pub fn restore_long_vowel_words<'a>(
     let mut text = text;
     let mut cursor = 0usize;
     let mut cached = known;
+    let mut names_tried = 0;
     while let Some(offset) = text[cursor..].find('ー') {
         let position = cursor + offset;
         cursor = position + 'ー'.len_utf8();
+        let name_end = drawn_name_end(&text, position, cursor)
+            .filter(|_| names_tried < MAX_REJOINED_SITES);
+        names_tried += usize::from(name_end.is_some());
+        if let Some(name_end) = name_end
+            && let Some((vowel, Trial { text: candidate, costed })) =
+                restored_name(analyzer, &text, position, cursor, name_end)?
+        {
+            log.record("long-vowel", position, cursor, vowel.len());
+            cursor = position + vowel.len();
+            text = Cow::Owned(candidate);
+            cached = Some(costed);
+            continue;
+        }
         let Some(site) = long_vowel_site(&text, position, cursor) else {
             continue;
         };

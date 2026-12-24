@@ -32,7 +32,7 @@ rule nashi.without_contracted =
     (> [!l=ある|有る|ない|無い])
 
 rule nashi.nuki_de =
-    (< [p=名詞])
+    (< [p=名詞|代名詞|接尾辞-名詞的|助詞-準体助詞])
     nuki:[p=名詞-普通名詞-一般 l=抜き k=ヌキ]{token(s=抜きで p=副詞 l=抜きで)}
     de:[p=助詞-格助詞|助動詞 l=で|だ s=で]{token(s= p=空白)}
 
@@ -139,3 +139,24 @@ rule nashi.even_without =
 rule nashi.compound_without =
     nashi:[p=名詞-普通名詞-一般 l=休み無し]{token(p=副詞 l="休み無しで_쉬지 않고" t= f=)}
     [p=助詞-格助詞 s=で adj]{blank}
+
+rule nashi.nuki_ni_shite =
+    (< [p=名詞|代名詞|接尾辞-名詞的|助詞-準体助詞|助詞-格助詞|助詞-係助詞])
+    nuki:[p=名詞-普通名詞-一般 l=抜き k=ヌキ]{token(s=抜きで p=副詞 l=抜きで)}
+    [p=助詞-格助詞 l=に s=に]{blank}
+    [l=為る s=し]{blank}
+    [p=助詞-接続助詞 l=て s=て]{blank}
+    (!> [p=助詞-係助詞 l=も]? [l=良い|構う])
+    (!> [p=動詞-非自立可能 l=上げる])
+
+rule nashi.nuki_ni =
+    (< [p=名詞|代名詞|接尾辞-名詞的|助詞-準体助詞])
+    nuki:[p=名詞-普通名詞-一般 l=抜き k=ヌキ]{token(s=抜きで p=副詞 l=抜きで)}
+    [p=助詞-格助詞 l=に s=に]{blank}
+    (!> [l=為る|成る])
+
+rule nashi.nuki_no =
+    (< [p=名詞|代名詞|接尾辞-名詞的|助詞-準体助詞])
+    nuki:[p=名詞-普通名詞-一般 l=抜き k=ヌキ]{token(s=抜きの p=連体詞 l=抜きの_뺀)}
+    [p=助詞-格助詞 l=の s=の]{blank}
+    (> [p=名詞])

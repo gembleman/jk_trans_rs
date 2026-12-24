@@ -14,6 +14,9 @@ use common::verb_senses::{
     %HONORIFIC_O_PREFIX,
     %NEGATING_TAIL,
     %QUANTITY_NOUN,
+    %SPREAD_INTRANSITIVE,
+    %SPREAD_PASSIVE_VERB,
+    %SPREAD_SAHEN_NOUN,
     %TEKU_CONTRACTED,
     %TERU_CONTRACTED,
     %TE_BENEFACTIVE,
@@ -341,6 +344,18 @@ rule verb_sense.towareru_asked =
     [p=動詞 l=問う f=未然形]{blank}
     [p=助動詞 l=れる adj]{token(p=動詞-一般 l=問われる_질문받다 t=下一段-ラ行)}
 
+rule verb_sense.towareru_asked_matter =
+    (< [p=名詞|接尾辞 !l=責任|罪|容疑|過失] [p=助詞-格助詞 s=を])
+    [p=動詞 l=問う f=未然形]{blank}
+    [p=助動詞 l=れる adj]{token(p=動詞-一般 l=問われる_질문받다 t=下一段-ラ行)}
+
+rule verb_sense.towareru_punished =
+    (< [p=名詞|接尾辞 l=罪|容疑])
+    [p=助詞-格助詞 s=に]{token(s=で l=で)}
+    [p=助詞-係助詞 s=は|も]?{blank}
+    [p=動詞 l=問う f=未然形]{blank}
+    [p=助動詞 l=れる adj]{token(p=動詞-一般 l=問われる_처벌받다 t=下一段-ラ行)}
+
 rule verb_sense.towareru_tested =
     (< [p=名詞 wc=1.3421] [p=助詞 s=が|も|は])
     [p=動詞 l=問う f=未然形]{blank}
@@ -377,6 +392,20 @@ rule verb_sense.shitagau_potential =
     [p=動詞 l=従える]{token(p=動詞-一般 l=従う t=下一段-ア行 no_orth)}
 
 rule verb_sense.ooku_adverb = [p=形容詞 l=多い s=多く f=連用形 !fk=fused]{retag(副詞, 多く_많이)} (> [p=動詞 !l=成る|為る])
+
+rule verb_sense.ooku_adverb_sahen = [p=形容詞 l=多い s=多く|おおく f=連用形 !fk=fused]{retag(副詞, 多く_많이)}
+    (> [p=名詞-普通名詞-サ変可能] [p=動詞 l=為る|出来る])
+
+rule verb_sense.hiroku_spread_sahen = [p=形容詞 l=広い s=広く|ひろく f=連用形 !fk=fused]{retag(副詞, 広く_널리)}
+    (> [!p=動詞|形容詞|助動詞|補助記号 !p=助詞-接続助詞]*?
+        [%SPREAD_SAHEN_NOUN] [p=動詞 l=為る] [p=助動詞 l=れる])
+
+rule verb_sense.hiroku_spread_verb = [p=形容詞 l=広い s=広く|ひろく f=連用形 !fk=fused]{retag(副詞, 広く_널리)}
+    (> [!p=動詞|形容詞|助動詞|補助記号 !p=助詞-接続助詞]*?
+        [%SPREAD_PASSIVE_VERB] [p=助動詞 l=れる|られる])
+
+rule verb_sense.hiroku_spread_intransitive = [p=形容詞 l=広い s=広く|ひろく f=連用形 !fk=fused]{retag(副詞, 広く_널리)}
+    (> [!p=動詞|形容詞|助動詞|補助記号 !p=助詞-接続助詞]*? [%SPREAD_INTRANSITIVE])
 
 rule verb_sense.ooku_after_noun = (< [p=名詞]) [p=名詞 l=多く s=多く]{retag(副詞, 多く)} (> [p=助詞-格助詞 s=の])
 

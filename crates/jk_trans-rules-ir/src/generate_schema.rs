@@ -126,14 +126,14 @@ schema_enums! {
         AfterTo, Sole, RoleTitle, ObjectBefore, ResultHead, AbstractResultHead, ObjectAfter,
         OrdinaryThing, ScheduleObject, SpeechObject, LocativeOrAdverbial, ObjectOpen, FirstPerson, AdverbialNoun,
         PlaceSense, WoAdjacent, NiAfterObject, PersonSubjectBefore, PersonEvidence, ListedNiAdverb,
-        CountedPerson
+        CountedPerson, RatioHead
     }
     BaseCond { DativePersonal, NiPersonal, PersonDono, WhoKa, NondativeNoun, PersonalPronounHead, SubjectBefore, CountedPerson }
     FromCond {
         GenitivePerson, AdjacentNaru, CountedPersonChange,
         FromPerson, PersonRangeOrFirst, PassiveFollows, CommonNounOrSuffix, DativePersonal, QuantityHead,
         CountedOrdinal, PhysicalPlace, Pronoun, PlaceStart, RangeAhead, MazuBefore, TablePlaceSource,
-        PureTimeSource, PersonSourceNoun, FirstPerson, NoFollows, HouPerson, CopulaFollows
+        PureTimeSource, PersonSourceNoun, FirstPerson, NoFollows, HouPerson, CopulaFollows, AmountRange
     }
     #[derive(strum::IntoStaticStr)]
     #[strum(serialize_all = "snake_case")]
@@ -141,7 +141,7 @@ schema_enums! {
     DeCond {
         GroupHead, Totality, Counted, People, Org, SubjectPlace, DefaultInstrumental, NominalHead,
         DePlaceHead, MeansOrStateHead, Classified, Place, Vehicle, Container, ActivityOrEvent, VenueActivity,
-        AnswersInKind
+        AnswersInKind, CountedTally
     }
     DeVerbCond { Action, Passive, Progressive, Sahen, HasObject, TakesNoObject }
     DeMid { Locative, Instrumental, Together, Each }
@@ -155,17 +155,17 @@ schema_enums! {
     }
     #[derive(strum::IntoStaticStr)]
     #[strum(serialize_all = "snake_case")]
-    DeFinish { Keep, Locative, Instrumental, Ni, Eseo, Seo, After, Within }
+    DeFinish { Keep, Locative, Instrumental, Ni, Eseo, Seo, After, Within, Omit }
     DeFinishCond {
         DokokaPlace, HeadAdjacent, OrdinalSuffix, FinalStretchDistance, NounOrSuffix, LimitNoun, HasPredicate,
         FractionQuantity, CountedSpan, SingleSpan, SpanModified, RemainingPrefix, LodgingCount, InstantNoun,
-        PlacePronoun, PlaceWithoutMeans, LexicalTimeHead, BoundaryTimeNoun
+        PlacePronoun, PlaceWithoutMeans, LexicalTimeHead, BoundaryTimeNoun, PeriodSpan
     }
     ParticleDeCond {
         ChoiceWhRange, DativePersonalHead, UntilNowHead, TokokoroNotPlace, PersonalPronounHead, FirstPersonSura,
         DeicticYatsuPronoun, PronounTailOk, FunctionEndsHere, PlaceHead, PersonalHead, AuxiliaryDe,
         AuxDeCaseReading, AfterNai, GodanIkuInstrumental, CopulaComma, OrgSuffixHead, EventCause, EventVenue,
-        AlsoAtPlace, SeasonDaypartSurface, BracketedIdentity
+        AlsoAtPlace, ConcessiveDeMo, SeasonDaypartSurface, BracketedIdentity
     }
     #[derive(strum::IntoStaticStr)]
     #[strum(serialize_all = "snake_case")]

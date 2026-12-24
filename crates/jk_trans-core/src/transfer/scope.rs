@@ -83,6 +83,7 @@ fn layer_op(op: LayerOp, view: ScopeView) -> Option<Op> {
         | LayerOp::Prefix
         | LayerOp::Phrase
         | LayerOp::Receive
+        | LayerOp::DemandedGiving
         | LayerOp::Unsure
         | LayerOp::Hope
         | LayerOp::Idiom

@@ -1676,6 +1676,11 @@ fn head_cond_holds(cond: HeadCond, frame_head: &FrameHead) -> bool {
             matches!(content, [.., number, person]
                 if number.is(pos::NOUN_NUMERAL) && person.surface.as_ref() == "人")
         }
+        HeadCond::RatioHead => {
+            matches!(content, [.., first, ratio, last]
+                if first.is(pos::NOUN_NUMERAL) && ratio.lemma_base() == "対"
+                    && last.is(pos::NOUN_NUMERAL))
+        }
         HeadCond::ResultHead => is_result_head(head, content),
         HeadCond::AbstractResultHead => is_abstract_result_head(head, head_at),
         HeadCond::OrdinaryThing => is_ordinary_thing_head(head),

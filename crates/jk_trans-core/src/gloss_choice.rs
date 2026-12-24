@@ -6,6 +6,7 @@ use std::ops::Range;
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
 
+use jk_trans_text::kana_char::is_katakana_spelling;
 use memmap2::Mmap;
 
 use crate::conjugate::{ConjOverride, conjugation_class_is_ambiguous};
@@ -14,6 +15,7 @@ use crate::dictionary::{Dictionary, EntryRef};
 use crate::fast_hash::HashMap;
 use crate::gloss_shape::GlossShape;
 use crate::hada_verb;
+use crate::kana::sounds_like_transliteration;
 use crate::ko_gloss::KoGloss;
 use crate::korean_verb;
 use crate::lemma::TailKind;
@@ -21,8 +23,9 @@ use crate::rewrite::{Rewrite, original_range};
 use crate::semantic_class::{self, SemClass};
 use crate::sense_choice::Probability;
 use crate::table_schema::NOUN_CLASS;
-use crate::token::{Token, pos};
+use crate::token::{PosClass, Token, pos};
 use crate::transfer::grammar::koto_knower::knower_of_koto;
+use crate::transfer::grammar::nominal_chain::reading::sino_word_reading;
 use crate::transfer::lexical_passive::lexical_passive_of;
 use crate::transfer::lexicon::unchosen_content_word;
 use crate::transfer::normalize::{NormalizedDocument, NormalizedToken};
@@ -38,6 +41,7 @@ const CLASS_BYTES: usize = 23;
 const CLASS_FLAGS_OFFSET: usize = 22;
 const ADVERB_FLAG: u8 = 1;
 const UNIT_FLAG: u8 = 2;
+const STEM_ONLY_FLAG: u8 = 4;
 const FEATURE_BYTES: usize = 8;
 const CLASS_INTERCEPT_OFFSET: usize = 18;
 const WEIGHT_BYTES: usize = 2;
@@ -71,6 +75,8 @@ const PUNCTUATION_POS: &str = "補助記号";
 const DEPENDENT_POS_SUFFIX: &str = "非自立可能";
 
 const NONE_CLASS: &str = "none";
+const NEGATION_LEMMAS: [&str; 2] = ["ず", "ぬ"];
+const KOREAN_NEGATIVE_ENDINGS: [&str; 2] = ["없다", "못하다"];
 const HADA: &str = "하다";
 const KOREAN_LIGHT_ENDINGS: [&str; 2] = [HADA, "되다"];
 
@@ -95,6 +101,8 @@ pub enum GlossVerdict {
     NounOfSuru,
     VoiceOfAuxiliary,
     ObjectWithoutSlot,
+    NegatedNegative,
+    RepeatsWordBefore,
 }
 
 impl GlossVerdict {
@@ -110,6 +118,8 @@ impl GlossVerdict {
             Self::NounOfSuru => "noun_of_suru",
             Self::VoiceOfAuxiliary => "voice_of_auxiliary",
             Self::ObjectWithoutSlot => "object_without_slot",
+            Self::NegatedNegative => "negated_negative",
+            Self::RepeatsWordBefore => "repeats_word_before",
         }
     }
 }
@@ -137,6 +147,7 @@ struct ClassRow {
     rivals: (usize, usize),
     adverb: bool,
     unit: bool,
+    stem_only: bool,
 }
 
 struct Counts {
@@ -304,7 +315,7 @@ impl GlossModel {
                 && self.holds_string(u32_at(&self.bytes, at + 6), form_length)
                 && rivals_end <= counts.rivals
                 && f32_at(&self.bytes, at + 18).is_finite()
-                && array::<1>(&self.bytes, at + CLASS_FLAGS_OFFSET)[0] <= ADVERB_FLAG | UNIT_FLAG;
+                && array::<1>(&self.bytes, at + CLASS_FLAGS_OFFSET)[0] <= ADVERB_FLAG | UNIT_FLAG | STEM_ONLY_FLAG;
             if !sound {
                 return Err(damaged("sense", class));
             }
@@ -405,6 +416,7 @@ impl GlossModel {
             rivals,
             adverb: flags & ADVERB_FLAG != 0,
             unit: flags & UNIT_FLAG != 0,
+            stem_only: flags & STEM_ONLY_FLAG != 0 && form == lemma,
         }
     }
 
@@ -960,6 +972,25 @@ impl<'a> Sentence<'a> {
             && !self.is_manner_of_suru(at)
     }
 
+    fn repeats_word_before(&self, at: usize, present: &str, chosen: &str) -> bool {
+        let Some(before) = at.checked_sub(1).map(|before| &self.tokens[before]) else { return false };
+        let joined = &self.tokens[at];
+        before.source_range.end == joined.source_range.start
+            && is_katakana_spelling(joined.token.surface.as_ref())
+            && is_katakana_spelling(before.token.surface.as_ref())
+            && chosen.strip_suffix(present).is_some_and(|added| {
+                added.chars().count() > 1 && sounds_like_transliteration(added, before.token.surface.as_ref())
+            })
+    }
+
+    fn is_negated_predicate(&self, at: usize) -> bool {
+        self.tokens[at + 1..]
+            .iter()
+            .map(|next| &next.token)
+            .take_while(|next| next.is(pos::AUX_VERB) || next.is_nai_adjective())
+            .any(says_not)
+    }
+
     fn is_manner_of_suru(&self, at: usize) -> bool {
         let token = &self.tokens[at].token;
         token.is(pos::ADVERB)
@@ -967,8 +998,29 @@ impl<'a> Sentence<'a> {
             && self.precedes_suru(at)
     }
 
+    fn restates_bound_neighbor(&self, at: usize, old: &str, new: &str) -> bool {
+        let reading_of = |index: usize, class: PosClass| {
+            let token = &self.tokens.get(index)?.token;
+            token.is(class).then(|| sino_word_reading(&token.surface))?
+        };
+        if !self.tokens[at].token.is(pos::NOUN) {
+            return false;
+        }
+        let prefix = at.checked_sub(1).and_then(|index| reading_of(index, pos::PREFIX));
+        let suffix = reading_of(at + 1, pos::SUFFIX);
+        prefix.is_some_and(|reading| new.starts_with(&reading) && !old.starts_with(&reading))
+            || suffix.is_some_and(|reading| new == reading)
+    }
+
     fn precedes_suru(&self, at: usize) -> bool {
         self.tokens.get(at + 1).is_some_and(|next| next.token.is_lemma(pos::VERB, "為る"))
+    }
+
+    pub(crate) fn hosts_stem(&self, at: usize) -> bool {
+        self.tokens.get(at + 1).is_some_and(|next| {
+            next.token.is(pos::VERB)
+                && semantic_class::has_base(&next.token.lemma, SemClass::StemHostVerb)
+        })
     }
 
     fn precedes_passive_aux(&self, at: usize) -> bool {
@@ -1187,7 +1239,8 @@ impl Choice<'_, '_> {
         let old = self.model.local_class(&row, present);
         let new = self.model.local_class(&row, target);
         let claim = self.model.claim(word, (present, target));
-        if new.lemma == NONE_CLASS || new.form.is_empty() {
+        let needs_stem_host = new.stem_only && !self.sentence.hosts_stem(at);
+        if new.lemma == NONE_CLASS || new.form.is_empty() || needs_stem_host {
             GlossVerdict::NeverTarget
         } else if [old.lemma, new.lemma].iter().any(|lemma| is_protected(lemma)) {
             GlossVerdict::ProtectedWord
@@ -1196,6 +1249,7 @@ impl Choice<'_, '_> {
         } else if accepted.iter().any(|other| other.bars(claim))
             || self.is_already_translated(at, new.lemma)
             || self.repeats_genitive_head(at, new.lemma)
+            || self.sentence.restates_bound_neighbor(at, old.form, new.form)
         {
             GlossVerdict::AlreadyInSentence
         } else if self.lacks_conjugation(at, new.form) {
@@ -1206,6 +1260,10 @@ impl Choice<'_, '_> {
             GlossVerdict::VoiceOfAuxiliary
         } else if self.sentence.leaves_object_without_slot(at, old.lemma, new.form) {
             GlossVerdict::ObjectWithoutSlot
+        } else if self.sentence.is_negated_predicate(at) && says_no(new.lemma) {
+            GlossVerdict::NegatedNegative
+        } else if self.sentence.repeats_word_before(at, old.lemma, new.lemma) {
+            GlossVerdict::RepeatsWordBefore
         } else {
             GlossVerdict::Switch
         }
@@ -1310,6 +1368,14 @@ fn names_word(model: &'static GlossModel, decision: &GlossDecision, token: &Toke
     matches_key(&morpheme(token), model.word_key(decision.word as usize))
 }
 
+fn says_not(token: &Token) -> bool {
+    token.is_nai() || token.is(pos::AUX_VERB) && NEGATION_LEMMAS.contains(&token.lemma_untagged())
+}
+
+fn says_no(korean: &str) -> bool {
+    KOREAN_NEGATIVE_ENDINGS.iter().any(|ending| korean.ends_with(ending))
+}
+
 const PASSIVE_AFFIXES: [char; 4] = ['이', '히', '리', '기'];
 
 fn is_affixed_passive(active: &str, chosen: &str) -> bool {
@@ -1339,8 +1405,14 @@ pub fn switched<'dict>(
     if model.class_of(&row, entry.korean) != Some(usize::from(decision.present)) {
         return entry;
     }
-    let korean = model.local_class(&row, decision.target).form;
+    let korean = own_honorific(entry.korean, model.local_class(&row, decision.target).form);
     replaced_entry(dictionary, token, entry, korean)
+}
+
+pub(crate) const HONORIFIC_DYING: &str = "돌아가시다";
+
+fn own_honorific<'k>(present: &str, chosen: &'k str) -> &'k str {
+    if (present, chosen) == ("죽다", "돌아가다") { HONORIFIC_DYING } else { chosen }
 }
 
 pub(crate) fn switches_to(token: &Token, lemma: &str) -> bool {

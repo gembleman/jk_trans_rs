@@ -2,6 +2,8 @@ use crate::token::pos;
 
 use crate::Token;
 use crate::hangul::{self, jong};
+use crate::katakana_spellings::foreign_form;
+use crate::korean_names::reference_name;
 use crate::semantic_class::{self, SemClass};
 use crate::symbol_map::{NAME_LIAISON_JONG, NAME_LIAISON_SYLLABLE, NAME_SURNAME, NAME_SYLLABLE};
 use crate::symbols::{symbol_of, symbol_text};
@@ -128,6 +130,24 @@ fn surname_head(item: &NormalizedToken) -> Option<(&'static str, Option<String>)
     kana.then(|| (korean, Some(given.to_string())))
 }
 
+fn surname_kana(item: &NormalizedToken) -> &str {
+    let surface = item.token.surface.as_ref();
+    surface.split_once(is_dot_char).map_or(surface, |(surname, _)| surname)
+}
+
+fn first_plain_initial(korean: &str) -> Option<u8> {
+    let first = hangul::Syllable::from_char(korean.chars().next()?)?;
+    Some(hangul::plain_series_initial(first).cho)
+}
+
+fn is_foreign_given(kana: &str, given: &str) -> bool {
+    foreign_form(kana).is_some_and(|foreign| first_plain_initial(foreign) != first_plain_initial(given))
+}
+
+fn is_unit_word(given_tokens: &[NormalizedToken]) -> bool {
+    matches!(given_tokens, [unit] if unit.token.is(pos::NOUN_COMMON_COUNTER_CAPABLE))
+}
+
 fn kana_tail(piece: &str) -> Option<&'static str> {
     piece
         .char_indices()
@@ -141,6 +161,10 @@ fn is_kana_word(item: &NormalizedToken) -> bool {
     let token = &item.token;
     !token.is_vacant()
         && token.surface.chars().all(|c| matches!(c, '\u{30A1}'..='\u{30FA}' | 'ー'))
+}
+
+fn starts_in_katakana(item: &NormalizedToken) -> bool {
+    item.token.surface.chars().next().is_some_and(is_katakana_char)
 }
 
 fn ends_in_katakana(item: &NormalizedToken) -> bool {
@@ -255,6 +279,12 @@ fn name_at(tokens: &[NormalizedToken], start: usize) -> Option<(Vec<NormalizedTo
         previous = next;
         run += 1;
     }
+    let cut_inside_word = tokens
+        .get(given_start + run)
+        .is_some_and(|next| previous.touches(next) && starts_in_katakana(next));
+    if cut_inside_word {
+        return None;
+    }
     let fewest = usize::from(inline.is_none());
     (fewest..=run.min(MAX_GIVEN_TOKENS)).rev().find_map(|count| {
         let given_tokens = &tokens[given_start..given_start + count];
@@ -263,8 +293,15 @@ fn name_at(tokens: &[NormalizedToken], start: usize) -> Option<(Vec<NormalizedTo
         let candidate = given_candidate(inline.as_deref(), given_tokens, reaches_end);
         let lone_syllable_allowed =
             reaches_end && (candidate.tail.is_some() || content_follows(tokens, last_index));
-        let given = given_name(&candidate.kana, lone_syllable_allowed)?;
-        let korean = format!("{korean_surname}{given}");
+        let korean = match reference_name(surname_kana(&tokens[start]), &candidate.kana) {
+            Some(listed) => listed.to_string(),
+            None if is_unit_word(given_tokens) => return None,
+            None => {
+                let given = given_name(&candidate.kana, lone_syllable_allowed)
+                    .filter(|given| !is_foreign_given(&candidate.kana, given))?;
+                format!("{korean_surname}{given}")
+            }
+        };
         let last = &tokens[last_index];
         let chained_after = tokens
             .get(last_index + 1)

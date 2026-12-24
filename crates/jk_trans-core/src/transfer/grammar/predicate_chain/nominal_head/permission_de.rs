@@ -255,7 +255,7 @@ fn adjectival_permission_is_stated(site: &PermissionSite) -> bool {
     let emotive = site.content_tokens.last().is_some_and(|t| {
         semantic_class::has_sym(t.lemma.sym(), SemClass::PcAdjectivalPermissionIsStated2)
     });
-    comparative || explanatory || emotive
+    comparative || explanatory || (emotive && !exclaims_as_good(site))
 }
 
 fn adjectival_capable_stem(dictionary: &Dictionary, content_tokens: &[Token]) -> Option<Stem> {
@@ -280,10 +280,16 @@ fn adjectival_a_text(site: &PermissionSite) -> Option<String> {
         let link = if site.noun.ends_with('적') { "이어" } else { "해" };
         return Some(format!("{}{link}", site.noun));
     }
-    if site.conditional {
+    if site.conditional || exclaims_as_good(site) {
         return site.shaped_host.as_ref().map(Stem::a_form);
     }
     None
+}
+
+fn exclaims_as_good(site: &PermissionSite) -> bool {
+    let exclaims =
+        |t: &Token| t.is(pos::FINAL_PARTICLE) && matches!(t.lemma.as_ref(), "ね" | "な");
+    site.head.lemma.as_ref() == "良い" && site.rest.iter().any(exclaims)
 }
 
 fn host_already_permits(a_text: &str) -> Option<Stem> {

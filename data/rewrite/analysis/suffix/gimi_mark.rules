@@ -1,0 +1,9 @@
+phase analysis
+
+use common::verb_senses::{@ILLNESS_TENDENCY_NOUNS}
+
+rule gimi_mark.degree =
+    (< [p=動詞 | p=助動詞 l=れる|られる|せる|させる | p=名詞-普通名詞-一般 s=り$|れ$ !s=@ILLNESS_TENDENCY_NOUNS])
+    kimi:[p=名詞-普通名詞-一般 l=気味 s=気味]{token(l=気味_程度)}
+    (> [s=の|な] [p=名詞])
+    anchor kimi: s=*

@@ -15,6 +15,7 @@ use common::concession::{
 }
 use common::greeting::{
     %AKE_MASHI_TE_O_MEDETO,
+    %AKE_MASHI_TE_O_ME_DE_TO,
     %GOZAI_MASU,
     %O_MEDE_TO,
     %O_ME_DE_TO,
@@ -97,7 +98,7 @@ rule ieba.plain.wa.tail =
 
 rule sachi = [p=名詞-普通名詞 s=幸い l=幸い]{lemma(幸い_다행)}
 
-rule kurau.attack = (< run:[_]*3) [p=助詞-格助詞 s=を] v:[p=動詞 l=食らう|喰らう]{lemma(食らう_맞다)} text run trim(の): s=@KURAU_ATTACK$
+rule kurau.attack = (< run:[_]*3) [p=助詞-格助詞 s=を] v:[p=動詞 l=食らう|喰らう !f=命令形]{lemma(食らう_맞다)} text run trim(の): s=@KURAU_ATTACK$
 
 rule kurau.punish =
     (< run:[_]*3)
@@ -129,6 +130,8 @@ rule omedeto.akeome_gozaimasu =
        head[1:], 御座る, ます => blank
 
 rule omedeto.akeome_plain = head:[%AKE_MASHI_TE_O_MEDETO] => head[0] => retag(感動詞-一般, あけましておめでと) ; head[1:] => blank
+
+rule omedeto.akeome_spoken = head:[%AKE_MASHI_TE_O_ME_DE_TO] => head[0] => retag(感動詞-一般, あけましておめでと) ; head[1:] => blank
 
 rule omedeto.medetou_end =
     [p=接頭辞 l=御 k=オ]{token(s=おめでと p=感動詞-一般 l=おめでと)}
@@ -170,6 +173,8 @@ rule omedeto.o_mede_to_not_particle =
 rule omedeto.mederu = [p=動詞 l=愛でる s=^愛]{lemma(愛でる_예뻐)}
 
 rule yasumeru.body = [p=名詞 %BODY_PARTS_TO_REST] [p=助詞-格助詞 s=を] 休む:[p=動詞 l=休む t=下一段]{lemma(休める_쉬게)}
+
+rule yasumeru.body_te = [p=名詞 %BODY_PARTS_TO_REST !l=気|手] [p=助詞-格助詞 s=を] 休:[p=動詞 l=休める]{lemma(休める_쉬게)}
 
 rule kiwamaru.kan_verb = [p=名詞 l=感 k=カン]{blank} 極ま:[p=動詞 s=^極ま l=極まる]{token(s=感$s p=動詞-一般 l=感極まる)}
 

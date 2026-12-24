@@ -15,6 +15,11 @@ rule heta.ittai = [p=名詞-普通名詞-一般 l=一体 k=イッタイ]{token(p
 
 rule heta.ware = [p=連体詞 s=我 l=我が]{lemma(我)}
 
+rule heta.stay_there_not =
+    (< [p=助詞-格助詞 s=に] [p=助詞-係助詞|助詞-副助詞]*?)
+    ita:[p=副詞 l=痛く s=いたく]
+    => ita => split(token(s=い p=動詞-非自立可能 l=居る t=上一段-ア行 f=連用形-一般 k=イ fresh=和) + token(s=たく p=助動詞 l=たい t=助動詞-タイ f=連用形-一般 k=タク fresh=和))
+
 rule heta.itaku = [p=副詞 l=痛く k=イタク]{token(p=形容詞-一般 l=痛い t=形容詞 f=連用形-一般)}
 
 rule heta.heiki_tail =
@@ -40,3 +45,20 @@ rule heta.shaped.bare = [%HETA_SHAPED_NOUN]{token(p=名詞-普通名詞-形状�
 rule heta.shaped.tail = [%HETA_OR_SHAPED_NOUN]{token(p=形状詞-一般)} tail:[%SHAPED_TAIL_ONE | %SHAPED_TAIL_SAY]
 
 rule heta.shaped.noun = [%HETA_OR_SHAPED_NOUN]{token(p=名詞-普通名詞-形状詞可能)} (> [!(p=動詞 l=為る | p=助詞-格助詞 s=を)])
+
+rule heta.body_hurts =
+    (< [p=名詞 nc=body | p=名詞 l=心|胸] [p=助詞-格助詞|助詞-係助詞 s=が|は|も]?)
+    i:[p=動詞 l=居る s=い]
+    tai:[p=助動詞 l=たい adj]
+    => i, tai => merge(s=$s p=形容詞-一般 l=痛い t=形容詞 f=$tai.f k=イタ fresh=和)
+
+rule heta.stay_there =
+    (< [p=助詞-格助詞 s=に] [p=副詞|助詞-係助詞|助詞-副助詞]*?)
+    ita:[p=形容詞 l=痛い s=^いた]
+    => ita => split(token(s=$ita.s[:1] p=動詞-非自立可能 l=居る t=上一段-ア行 f=連用形-一般 k=イ fresh=和) + token(s=$ita.s[1:] p=助動詞 l=たい t=助動詞-タイ f=$ita.f k=タイ fresh=和))
+
+rule heta.stay_not_there =
+    (< [p=名詞|代名詞|接尾辞] [p=助詞-格助詞 s=に])
+    ha:[p=動詞 s=はい t=五段-カ行]
+    (> [p=助動詞 l=たい adj])
+    => ha => split(token(s=は p=助詞-係助詞 l=は t= f= k=ワ fresh=和) + token(s=い p=動詞-非自立可能 l=居る t=上一段-ア行 f=連用形-一般 k=イ fresh=和))

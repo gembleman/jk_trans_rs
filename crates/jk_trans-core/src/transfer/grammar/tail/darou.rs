@@ -386,6 +386,8 @@ fn head_tail(darou: &Token, tail: &[Token], host: &DarouHost, ctx: &TailCtx<'_>)
         .or_else(|| head.to_connective_tail())
         .or_else(|| head.asked_quote_tail())
         .or_else(|| head.question_ka_tail())
+        .or_else(|| head.na_quote_tail())
+        .or_else(|| head.noted_quote_tail())
         .or_else(|| head.confirming_particle_tail())
         .or_else(|| head.reminder_tail())
         .or_else(|| head.widened_reading())
@@ -542,6 +544,40 @@ impl HeadDarou<'_> {
         let takes_ne = matches!(rest, [ne] if is_ne_na(ne)) && self.host.sentence_final;
         let consumed = if takes_ne { 2 } else { 1 };
         Some(DarouTail::new(consumed, FrameEnding::WONDER, self.host.polite_base))
+    }
+
+    fn na_quote_tail(&self) -> Option<DarouTail> {
+        let [na, tte] = self.tail else {
+            return None;
+        };
+        let quoted = is_ne_na(na)
+            && tte.is_tte_surface_quote()
+            && (self.host.sentence_final
+                || self.ctx.site.is_comma()
+                || self.ctx.next_is_speech
+                || self.ctx.thought_follows
+                || self.ctx.quote.tte_clause_follows());
+        let ending = if self.asking() { ir::WONDER_GEOL } else { ir::GUESS_QUOTE };
+        quoted.then(|| DarouTail::new(2, ending, false))
+    }
+
+    fn noted_quote_tail(&self) -> Option<DarouTail> {
+        let [ne, quote] = self.tail else {
+            return None;
+        };
+        if !is_ne_na(ne) || self.asking() || self.ctx.sentence.wh_before {
+            return None;
+        }
+        let ctx = self.ctx;
+        let thought = quote.is_surface(pos::CASE_PARTICLE, "と")
+            && (ctx.thought_follows || ctx.site.is_final_or_symbol());
+        let tte = quote.is_tte_surface_quote()
+            && (self.host.sentence_final
+                || ctx.site.is_comma()
+                || ctx.next_is_speech
+                || ctx.thought_follows
+                || ctx.quote.tte_clause_follows());
+        (thought || tte).then(|| DarouTail::new(2, ir::GUESS_HAGO, false))
     }
 
     fn confirming_particle_tail(&self) -> Option<DarouTail> {

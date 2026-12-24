@@ -24,14 +24,14 @@ rule spoken_tails.as_if_saying =
     [p=動詞 l=言う t=五段 f=連体形]
     [p=形状詞-助動詞語幹 l=様]{token(s=ふう p=名詞-普通名詞-形状詞可能 l=風)}
     [p=助動詞 l=だ s=に]{token(s=で p=助詞-格助詞 l=で t= f=)}
-    (> [!s=は|も|、 !l=成る|為る|頼む|言う|命じる|命令|指示|伝える|強制|強要|強いる|説得|勧める|促す|求める|迫る|教える|仕向ける|要求|要請|誘導|注意])
+    (> [!s=は|も|、 !l=成る|為る|頼む|言う|命ずる|命令|指示|伝える|強制|強要|強いる|説得|勧める|促す|求める|迫る|教える|仕向ける|要求|要請|誘導|注意])
 
 rule spoken_tails.how_about =
     (< [!p=助詞 | !s=か])
     [p=副詞 s=どう]{token(p=副詞 l="どうかと_어떨까 하고" t= f=)}
     [p=助詞-終助詞 s=か]{blank}
     [p=助詞-格助詞 s=と]{blank}
-    (> [!l=思う|存じる|言う !s=は|も !(p=補助記号)])
+    (> [!l=思う|存ずる|言う !s=は|も !(p=補助記号)])
 
 rule spoken_tails.even_after_that =
     [p=代名詞 l=其れ]{token(p=副詞 l="それからでも_그 뒤에라도" t= f=)}
@@ -113,3 +113,38 @@ rule spoken_tails.if_saying_so_casual =
     [p=助詞-準体助詞 s=の|ん]{blank}
     [p=助動詞 l=だ s=だっ]{token(s=なら p=助動詞 l=だ t=助動詞-ダ f=仮定形-一般)}
     [p=助動詞 s=たら]{blank}
+
+rule spoken_tails.how_would_it_be =
+    (< [p=副詞 l=どう] [p=助動詞 l=だ s=だろう|だろ])
+    [p=助詞-終助詞 s=な|ね|なあ|なぁ|ねえ|ねぇ|なー|ねー]{blank}
+    (> [EOS | p=補助記号])
+
+rule spoken_tails.like_this_perhaps =
+    (< [BOS | p=補助記号])
+    [p=副詞 s=こう]{retag(副詞, "こうかな_이렇게")}
+    [p=助詞 s=か]{blank}
+    [p=助詞 s=な|なー|なあ|なぁ|しら]{blank}
+    (> [EOS | p=補助記号])
+
+rule spoken_tails.garu_prohibition =
+    (< [p=接尾辞-動詞的 l=がる] [p=助詞-接続助詞 s=て] [p=助詞-係助詞 s=は|も])
+    [p=動詞 s=いけ]{token(l=いけない_안되다 t=五段-カ行 f=未然形-一般)}
+
+rule spoken_tails.kashikomari =
+    [p=動詞 l=畏まる s=かしこまり]{retag(感動詞-一般, "かしこまりました_알겠습니다")}
+    [p=助動詞 l=ます s=まし]{blank}
+    [p=助動詞 l=た s=た | p=助詞-接続助詞 s=て]{blank}
+
+rule spoken_tails.kashikomari_clipped =
+    [p=動詞 l=畏まる s=かしこまり]{retag(感動詞-一般, "かしこまりました_알겠습니다")}
+    (> [s=ー|~|〜])
+
+rule spoken_tails.without_doing_also_fine =
+    (< [s=ん p=助動詞])
+    [s=で p=助動詞]{token(p=助詞-接続助詞 l=で t= f=)}
+    (> [s=も] [l=良い])
+
+rule spoken_tails.clipped_greeting =
+    (< [p=感動詞 l=有り難う|今日は|今晩は|御早う|左様なら])
+    [p=補助記号 s=っ|ッ]{blank}
+    (!> [s=て|と|す|って|た|たら])

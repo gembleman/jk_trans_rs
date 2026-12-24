@@ -7,9 +7,11 @@ runtime_files! {
     embedded_runtime WLSP_NOUN = "data/korean/wlsp_noun.tsv";
     embedded_runtime WLSP_CATEGORY = "data/korean/wlsp_category.tsv";
     embedded_runtime KATAKANA_FRAGMENTS = "data/analysis/katakana_fragments.tsv";
+    embedded_runtime KANA_NAMES = "data/analysis/kana_names.tsv";
     embedded_runtime KANJI_NAMES = "data/analysis/kanji_names.tsv";
     embedded_runtime KATAKANA_SPELLINGS = "data/analysis/katakana_spellings.tsv";
     embedded_runtime KATAKANA_WORDS = "data/analysis/katakana_words.tsv";
+    embedded_runtime KOREAN_NAMES = "data/analysis/korean_names.tsv";
     embedded_runtime KANA_READING = "data/analysis/kana_reading.tsv";
     embedded_runtime KANA_MORA_CLASS = "data/analysis/kana_mora_class.tsv";
     embedded_runtime KANA_LITERAL = "data/analysis/kana_literal.tsv";
@@ -38,6 +40,7 @@ runtime_files! {
     embedded_runtime HADA_PREDICATES = "data/korean/hada_predicates.tsv";
     embedded_runtime NOMINAL_PREDICATES = "data/korean/nominal_predicate.tsv";
     embedded_runtime QUOTED_CLAUSE_VERB = "data/korean/quoted_clause_verb.tsv";
+    embedded_runtime TAME_CAUSE_VERB = "data/korean/tame_cause_verb.tsv";
     embedded_runtime HADA_CONTRACTION = "data/korean/hada_contraction.tsv";
     embedded_runtime NEGATION_POTENTIAL = "data/korean/negation_potential.tsv";
     embedded_runtime NEGATION_SITE = "data/korean/negation_site.tsv";
@@ -77,7 +80,7 @@ runtime_files! {
     embedded_runtime NUMERAL_VALUE = "data/korean/numeral_value.tsv";
     embedded_runtime MYRIAD_UNIT = "data/korean/myriad_unit.tsv";
     embedded_runtime PLACE_PRONOUN = "data/korean/place_pronoun.tsv";
-    runtime HANJA = "data/hanja.tsv";
+    embedded_runtime HANJA = "data/hanja.tsv";
     embedded_runtime HANJA_VARIANTS = "data/korean/hanja_variants.tsv";
     embedded_runtime APPROXIMATE_PAIR = "data/korean/approximate_pair.tsv";
     embedded_runtime ANCHOR_FREQ = "data/rules/anchor_freq.tsv";

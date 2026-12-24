@@ -29,3 +29,30 @@ rule sore_ga.doushita_no_particle =
     final:[p=助詞-終助詞 s=よ|さ]
     (> [p=補助記号 | EOS])
     => sore, ga, suru, ta, nano, final => blank
+
+rule sore_ga.doushita_adverbial =
+    (< [BOS | p=補助記号])
+    [p=副詞 s=どう]{retag(副詞, "どうしたの_왜 그래")}
+    suru:[p=動詞 l=為る]
+    ta:[p=助動詞 l=た]
+    nano:[p=助詞 s=の]
+    (> [p=副詞 !s=こう|そう|ああ|どう] [EOS | p=補助記号])
+    => suru, ta, nano => blank
+
+rule sore_ga.doushita_kyuu_ni =
+    (< [BOS | p=補助記号])
+    [p=副詞 s=どう]{retag(副詞, "どうしたの_왜 그래")}
+    suru:[p=動詞 l=為る]
+    ta:[p=助動詞 l=た]
+    nano:[p=助詞 s=の]
+    (> [s=急] [s=に] [EOS | p=補助記号])
+    => suru, ta, nano => blank
+
+rule sore_ga.doushita_sudden =
+    (< [BOS | p=補助記号])
+    [p=副詞 s=どう]{retag(副詞, "どうしたの_왜 그래")}
+    suru:[p=動詞 l=為る]
+    ta:[p=助動詞 l=た]
+    nano:[p=助詞 s=の]
+    (> [p=副詞|形状詞|名詞 s=いきなり|突然|突然に])
+    => suru, ta, nano => blank

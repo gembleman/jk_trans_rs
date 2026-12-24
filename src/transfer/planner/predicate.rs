@@ -101,6 +101,10 @@ const GOAL_LOCATIVE: &str = "에";
 const INDEFINITE_WHAT: &str = "뭔가";
 const QUESTION_WHAT: &str = "뭐";
 const EXCESS_ABSORBED_ADVERB: &str = "chain.excess_absorbed_adverb";
+const MANNER_ATTRIBUTED_ADVERB: &str = "chain.manner_attributed_adverb";
+const HA_ADVERBIAL: &str = "하게";
+const MANNER_GLOSS_ENDINGS: [&str; 3] = [HA_ADVERBIAL, "히", "한"];
+const HA_PREDICATE: &str = "하다";
 
 pub(super) struct ChainEmit {
     chain: PredicateChain,
@@ -611,6 +615,60 @@ impl TransferPlanner<'_> {
                 }
             }
         }
+    }
+
+    pub(super) fn attribute_manner_before_suru(
+        &mut self,
+        call: &PredicateCall<'_>,
+        emit: &mut ChainEmit,
+    ) {
+        let start = call.segment.content.start;
+        let [suru] = call.segment.content(call.tokens) else {
+            return;
+        };
+        let attributes = suru.is_suru_verb()
+            && matches!(call.segment.function(call.tokens), [ta] if ta.lemma.as_ref() == "た")
+            && emit.chain.inflection.is_plain_adnominal()
+            && start.checked_sub(1).is_some_and(|at| call.tokens[at].is_surface(pos::CASE_PARTICLE, "と"));
+        if !attributes {
+            return;
+        }
+        let Some(node) = self.state.nodes.last_mut().filter(|node| {
+            matches!(&node.origin, PlanOrigin::Tokens(origin) if origin.end == start)
+        }) else {
+            return;
+        };
+        let PlanNodeKind::Nominal(manner) = node.kind() else {
+            return;
+        };
+        let [word] = manner.words.as_slice() else {
+            return;
+        };
+        let Some(root) = MANNER_GLOSS_ENDINGS.iter().find_map(|ending| word.korean.strip_suffix(ending))
+        else {
+            return;
+        };
+        if !crate::hada_verb::is_basic_hada_adjective(root, "") {
+            return;
+        }
+        let made_into_state = start.checked_sub(2).is_some_and(|at| {
+            let state = &call.tokens[at];
+            state.is(pos::ADJECTIVAL_NOUN_LIKE) && !state.is(pos::ADJECTIVAL_NOUN_TARI)
+        });
+        if made_into_state {
+            let adverbial = format!("{root}{HA_ADVERBIAL}");
+            node.rewrite(PlanNodeKind::word(adverbial), MANNER_ATTRIBUTED_ADVERB, NodeTag::Other);
+            return;
+        }
+        let described = format!("{root}{HA_PREDICATE}");
+        let kind = crate::conjugate::PredKind::Descriptive;
+        let Some(stem) = crate::conjugate::Stem::from_dictionary_form(&described, kind) else {
+            return;
+        };
+        emit.chain.stem = stem;
+        emit.chain.inflection.tense = inflection::Tense::NonPast;
+        let vacated = PlanNodeKind::Layout(String::new());
+        node.rewrite(vacated, MANNER_ATTRIBUTED_ADVERB, NodeTag::Other);
     }
 
     pub(super) fn mark_absent_adverbial(&mut self, call: &PredicateCall<'_>, emit: &mut ChainEmit) {

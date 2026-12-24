@@ -14,7 +14,7 @@ rule written_sense.squad_number =
 
 rule written_sense.dull =
     [p=動詞 l=訛る k:kana]{token(l=鈍る)}
-    (!< [l=言葉|発音|方言|英語|日本語|関西|喋る|話す|声|発声|言う] [s=が|は|も|の]*1?)
+    (!< [l=言葉|発音|方言|英語|日本語|関西|カンサイ|喋る|話す|声|発声|言う] [s=が|は|も|の]*1?)
 
 rule written_sense.weekday_first =
     [p=名詞 s=月|火|水|木|金|土|日]{token(l=$s曜日)}

@@ -47,7 +47,7 @@ rule tail_forms.te_toite_kure =
 rule tail_forms.yatte_nokeru =
     [p=動詞 l=遣る s=やっ]{blank}
     [p=助詞-接続助詞 s=て adj]{blank}
-    [p=動詞 l=退ける|除ける adj]{lemma(遣り遂げる)}
+    [p=動詞 l=退ける|除く adj]{lemma(遣り遂げる)}
 
 rule tail_forms.shiru_yoshi_mo_nai =
     (< [p=動詞 l=知る s=知る|しる])

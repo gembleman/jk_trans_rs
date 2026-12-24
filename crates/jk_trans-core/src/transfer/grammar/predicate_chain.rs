@@ -45,7 +45,7 @@ use crate::transfer::lexicon::{
 };
 use crate::semantic_class::{self, SemClass};
 use crate::transfer::ir::{self, AuxMood, CopulaBody, FinalShade, FrameEnding, Particle, QuoteMood, Rel};
-use crate::transfer::grammar::adverbial_frame::YouNiQuote;
+use crate::transfer::grammar::adverbial_frame::{YouNiQuote, adverbial_particle_ending};
 use crate::transfer::fail_reason::{FailReason, note as note_fail, token_label};
 use crate::transfer::node_state::FailureType;
 use crate::Token;

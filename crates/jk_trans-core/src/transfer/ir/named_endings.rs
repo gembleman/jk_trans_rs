@@ -82,7 +82,7 @@ named_endings! { link, CONNECTIVE_NAMED;
     ALTERNATIVE_TOPIC = [rel(R::Alternative), tensed(), geot(), foc(P::Topic)], Typed::NONE;
     ALTERNATIVE_NANTE = [rel(R::Alternative), fixed("같은 건")], Typed::NONE;
     ALTERNATIVE_NANTE_DA = SURPRISE_ALTERNATIVE_OPS + Role::Closed, Typed::NONE;
-    ALTERNATIVE_AND = [rel(R::Alternative), rel(R::Sequence)], Typed::NONE;
+    ALTERNATIVE_AND = [rel(R::Alternative), word("해서")], Typed::NONE;
     ALTERNATIVE_QUOTE = [rel(R::Alternative), quote()], Typed::NONE;
     TE_KOSO = [foc(P::Koso)], Typed::NONE;
     TE_KOSO_NO = [foc(P::Koso), fixed(" 하는")], Typed::NONE;

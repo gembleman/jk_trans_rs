@@ -25,10 +25,10 @@ table say_layer : SayLayerRow select first {
     row sl_receive: "Receive" => Fails
     row sl_hope: "Hope" => Fails
     row sl_gyeot: "Gyeot" => Fails
-    row sl_phrase: "Phrase" => Fails
+    row sl_phrase: "Phrase" | "DemandedGiving" => Fails
     row sl_want: "Want" | "Desire" => Fails
 }
 
 table say_layer_connective : SayLayerRow select first {
-    row slc_phrase: "Phrase" => Holds
+    row slc_phrase: "Phrase" | "DemandedGiving" => Holds
 }

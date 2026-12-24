@@ -1,6 +1,7 @@
 phase branch
 
 use common::people::{%PERSON_WLSP}
+use common::verb_senses::{%USE_SAHEN_NOUN}
 
 rule hayaku.already =
     早:[p=形容詞 l=早い f=連用 !f=連用形-促音便]{retag(副詞, 早くも_벌써)}
@@ -60,6 +61,9 @@ rule yoku.potential.keep = [p=副詞 l=良く]{retag(副詞, 良く_잘)}
 rule yoku.frequent.verb = [p=副詞 l=良く]{retag(副詞, 良く_자주)}
     (head [p=接頭辞]? [!p=補助記号|助詞-接続助詞]*?
         [p=動詞 l=泳ぐ|遊ぶ|行く|通う|会う|起こる|降る|来る !t=下一段 | p=動詞 l=出る|出掛ける|出かける | l=旅行|散歩])
+
+rule yoku.frequent.use_passive = [p=副詞 l=良く]{retag(副詞, 良く_자주)}
+    (> [%USE_SAHEN_NOUN] [p=動詞 l=為る] [p=助動詞 l=れる])
 
 rule jibun_de.hands_on =
     自分:[p=名詞|代名詞 l=自分 k=ジブン]{retag(副詞, 自分で_직접)}

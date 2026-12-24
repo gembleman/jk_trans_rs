@@ -107,6 +107,7 @@ fn particle_de_cond_holds(probe: &ParticleProbe, cond: ParticleDeCond) -> bool {
         ParticleDeCond::EventCause => is_event_cause_de(tokens, function_end, head, &probe.verb()),
         ParticleDeCond::EventVenue => is_event_venue(head) && hosts_event(&probe.verb()),
         ParticleDeCond::AlsoAtPlace => is_also_at_place(tokens, index, head),
+        ParticleDeCond::ConcessiveDeMo => concessive_de_mo(tokens, index),
         ParticleDeCond::SeasonDaypartSurface => semantic_class::has_sym(head.surface.sym(), SemClass::SeasonDaypartWord),
     }
 }
@@ -249,6 +250,33 @@ fn is_quantity_before_unit(token: &Token) -> bool {
 
 const PAST_SCAN_TOKENS: usize = 8;
 
+fn span_unit_before(tokens: &[Token], index: usize) -> Option<usize> {
+    let mut unit = index.checked_sub(1)?;
+    if tokens[index].is(pos::CASE_PARTICLE) {
+        while unit > 0 && semantic_class::has(tokens[unit].lemma_base(), SemClass::DeSpanTail) {
+            unit -= 1;
+        }
+    }
+    Some(unit)
+}
+
+fn is_counted_duration(tokens: &[Token], unit: usize) -> bool {
+    let token = &tokens[unit];
+    let counted = (is_counter_pos(token) || is_night_noun(token))
+        && semantic_class::has(token.lemma_base(), SemClass::DurationUnitLemma)
+        && unit >= 1
+        && is_quantity_before_unit(&tokens[unit - 1]);
+    counted || counted_night_ends_at(tokens, unit)
+}
+
+fn is_period_span(tokens: &[Token], unit: usize) -> bool {
+    let lemma = tokens[unit].lemma_base();
+    semantic_class::has(lemma, SemClass::DePeriodUnit)
+        || lemma == "間"
+            && unit >= 1
+            && semantic_class::has(tokens[unit - 1].lemma_base(), SemClass::DurationUnitLemma)
+}
+
 fn is_quantified_span_head(head: &Token) -> bool {
     let surface = head.surface.as_ref();
     let mut chars = surface.chars();
@@ -308,25 +336,42 @@ fn clause_verb(tokens: &[Token], function_end: usize) -> Option<&Token> {
         .find(|t| t.is(pos::VERB))
 }
 
+fn before_approximation(probe: &ParticleProbe) -> usize {
+    let ParticleProbe { tokens, index, .. } = *probe;
+    let approximates = index > 0
+        && tokens[index - 1].is(pos::ADVERBIAL_PARTICLE)
+        && matches!(tokens[index - 1].lemma.as_ref(), "ほど" | "程" | "くらい");
+    let approximate_noun = index >= 2
+        && tokens[index - 1].is_lemma(pos::NOUN, "程度")
+        && semantic_class::has(tokens[index - 2].lemma_base(), SemClass::DurationUnitLemma);
+    index - usize::from(approximates || approximate_noun)
+}
+
 const DE_FINISH_COND_COUNT: usize = EnumKind::DeFinishCond.variant_count();
 
 struct DeFinishSite<'a> {
     probe: ParticleProbe<'a>,
     context: DeContext,
+    quantity_end: usize,
     known: [Cell<Option<bool>>; DE_FINISH_COND_COUNT],
 }
 
 impl<'a> DeFinishSite<'a> {
     fn new(probe: ParticleProbe<'a>, context: DeContext) -> Self {
-        Self { probe, context, known: cond_slots() }
+        let quantity_end = before_approximation(&probe);
+        let mut probe = probe;
+        if quantity_end < probe.index {
+            probe.head = &probe.tokens[quantity_end - 1];
+        }
+        Self { probe, context, quantity_end, known: cond_slots() }
     }
 
     fn span_start(&self) -> usize {
-        let ParticleProbe { tokens, index, .. } = self.probe;
-        if self.holds(DeFinishCond::CountedSpan) {
-            quantity_start(tokens, index - 1)
-        } else {
-            index.saturating_sub(1)
+        let (tokens, index) = (self.probe.tokens, self.quantity_end);
+        let counted = self.holds(DeFinishCond::CountedSpan) || self.holds(DeFinishCond::PeriodSpan);
+        match span_unit_before(tokens, index) {
+            Some(unit) if counted && unit > 0 => quantity_start(tokens, unit),
+            _ => index.saturating_sub(1),
         }
     }
 }
@@ -339,7 +384,8 @@ impl MemoSite for DeFinishSite<'_> {
     }
 
     fn judge(&self, cond: DeFinishCond) -> bool {
-        let ParticleProbe { tokens, index, head, function_end, next_verb, .. } = self.probe;
+        let ParticleProbe { tokens, head, function_end, next_verb, .. } = self.probe;
+        let index = self.quantity_end;
         let head_lemma = head.lemma_base();
         match cond {
             DeFinishCond::DokokaPlace => self.context.is_dokoka_place,
@@ -355,12 +401,12 @@ impl MemoSite for DeFinishSite<'_> {
             DeFinishCond::FractionQuantity => {
                 semantic_class::has(head_lemma, SemClass::FractionQuantityLemma)
             }
-            DeFinishCond::CountedSpan => {
-                ((is_counter_pos(head) || is_night_noun(head))
-                    && semantic_class::has(head_lemma, SemClass::DurationUnitLemma)
-                    && index >= 2
-                    && is_quantity_before_unit(&tokens[index - 2]))
-                    || (index > 0 && counted_night_ends_at(tokens, index - 1))
+            DeFinishCond::CountedSpan => span_unit_before(tokens, index)
+                .is_some_and(|unit| is_counted_duration(tokens, unit)),
+            DeFinishCond::PeriodSpan => {
+                tokens[index].is(pos::CASE_PARTICLE)
+                    && span_unit_before(tokens, index)
+                        .is_some_and(|unit| is_period_span(tokens, unit))
             }
             DeFinishCond::SingleSpan => is_quantified_span_head(head),
             DeFinishCond::SpanModified => {
@@ -413,6 +459,7 @@ fn de_finish_particle(finish: DeFinish, mid: DeMid) -> ParticleKind {
         DeFinish::Seo => ParticleKind::LikeText("서"),
         DeFinish::After => ParticleKind::LikeText(" 뒤에"),
         DeFinish::Within => ParticleKind::LikeText(" 만에"),
+        DeFinish::Omit => ParticleKind::LikeText(""),
     }
 }
 

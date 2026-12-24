@@ -912,6 +912,7 @@ fn retag_mark(mark: Mark) -> Option<RetagMark> {
         Mark::PersonHost => RetagMark::PersonHost,
         Mark::AlternationClose => RetagMark::AlternationClose,
         Mark::StatedNoun => RetagMark::StatedNoun,
+        Mark::Wondering => RetagMark::Wondering,
         Mark::MovedComma | Mark::KanaName | Mark::Collocation | Mark::Elongated
         | Mark::HouPerson | Mark::HouSide | Mark::HouUnknown
         | Mark::DropMeiwaku | Mark::DropTto | Mark::DropMergeTail => return None,
@@ -929,7 +930,7 @@ fn hou_sense_mark(marks: &[Mark]) -> Option<HouSense> {
 
 fn drop_tags(mark: Mark) -> Option<[&'static str; 2]> {
     match mark {
-        Mark::DropMeiwaku => Some(super::token_repair::DROP_MEIWAKU),
+        Mark::DropMeiwaku => Some(super::token_repair::restore_particle::DROP_RESTORED_PARTICLE),
         Mark::DropTto => Some(super::token_repair::DROP_TTO),
         Mark::DropMergeTail => Some(super::token_repair::DROP_MERGE_TAIL),
         _ => None,

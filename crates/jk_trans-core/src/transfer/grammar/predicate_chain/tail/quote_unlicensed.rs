@@ -270,7 +270,7 @@ pub fn tte_before_verb(
         return None;
     }
     if input.ctx.next.kind() == Some(BunsetsuKind::Predicate)
-        && input.next_first().is_some_and(|t| t.is(pos::NOUN))
+        && input.next_first().is_some_and(|t| t.is(pos::NOUN) && !t.is(pos::NOUN_COMMON_SURU_CAPABLE))
     {
         return Some(Proposal::done_note(
             state,

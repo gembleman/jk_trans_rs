@@ -1,0 +1,9 @@
+phase grammar
+
+use common::phrase_frames::{%KA_ASKING_WORD, %KA_WH_WORD}
+
+rule ka_joined_actions.request =
+    (!< [%KA_WH_WORD] [!p=補助記号 !%KA_WH_WORD]*)
+    (< [p=動詞 f=終止形|連体形 !l=有る|居る|出来る|成る|堪る])
+    ka:[p=助詞-副助詞|助詞-終助詞 s=か]{token(l=か_거나)}
+    (> [p=補助記号-読点]? [p=名詞|代名詞|接頭辞|接尾辞|連体詞|副詞|助詞 !p=助詞-接続助詞|助詞-終助詞|助詞-係助詞 !l=か|否|否か|如何|どう|どうか !%KA_ASKING_WORD]* [p=動詞 !%KA_ASKING_WORD]? [p=動詞 l=為る]? [p=助詞-接続助詞 s=て|で] [p=動詞 l=下さる])

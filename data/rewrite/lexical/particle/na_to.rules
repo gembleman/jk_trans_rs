@@ -1,5 +1,6 @@
 phase lexical
 
+use common::boundary::{%MIDLINE_SENTENCE_END}
 use common::nante_nya::{%NA_QUOTE_ACTIVE_HOST, %NA_QUOTE_AUX, %NA_QUOTE_HOST}
 
 rule na_to.old_verb =
@@ -31,3 +32,24 @@ rule na_to.sassoku_apology =
     (< [l=早速])
     [s=で]{blank}
     (> [l=悪い|申し訳|済まない])
+
+rule na_to.amendment_quote =
+    (< [p=補助記号-括弧閉] [p=助詞-格助詞 s=を] [p=補助記号 s=、]? [p=副詞|名詞 s=各々|それぞれ|各|おのおの]? [p=補助記号 s=、]? [p=補助記号-括弧開] [!%MIDLINE_SENTENCE_END]*120? [p=補助記号-括弧閉])
+    [p=助詞-格助詞 s=と]{token(s=へ l=へ k=ヘ)}
+    (> ([l=為る] | [p=補助記号 s=、]))
+
+rule na_to.amendment_scope =
+    (< [p=名詞-数詞] [p=名詞]?)
+    no:[p=助詞-格助詞 s=の]{blank}
+    naka:[p=名詞-普通名詞-副詞可能 l=内|中]{token(s=中 l=中 p=接尾辞-名詞的-副詞可能 k=チュウ)}
+    (> [p=補助記号 s=、]? [p=補助記号-括弧開])
+
+rule na_to.amendment_scope_replaced =
+    (< [p=名詞|接尾辞])
+    no:[p=助詞-格助詞 s=の]{blank}
+    naka:[p=名詞-普通名詞-副詞可能 l=内|中]{token(s=中 l=中 p=接尾辞-名詞的-副詞可能 k=チュウ)}
+    (> [p=補助記号 s=、]? [p=補助記号-括弧開] [!%MIDLINE_SENTENCE_END]*120? [p=補助記号-括弧閉] [p=助詞-格助詞 s=を] [p=補助記号 s=、]? [p=副詞|名詞 s=各々|それぞれ|各|おのおの]? [p=補助記号 s=、]? [p=補助記号-括弧開])
+
+rule na_to.listed_reference =
+    (< [p=名詞|接尾辞 l=各号|号|項|条|表|次|以下|下記|左記|別表] [p=助詞-格助詞 s=に])
+    [p=動詞 l=掲げる]{token(l=掲げる_열거하다)}

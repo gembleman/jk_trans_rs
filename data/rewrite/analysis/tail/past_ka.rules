@@ -1,5 +1,8 @@
 phase analysis
 
+use common::phrase_frames::{%KA_WH_WORD}
+use common::verb_senses::{%ASKING_KNOWING_LEMMA}
+
 rule past_ka.nante_iu_ka_after_ka =
     (< [p=動詞 l=言う] [p=助詞 s=か])
     nante:[p=助詞-副助詞 s=なんて]
@@ -35,3 +38,25 @@ rule past_ka.split_nante_after_ka =
     て:[p=助詞 s=て]
     (> [EOS | p=補助記号-句点])
     => なん, て => merge(s=$s p=助詞-副助詞 l=なんて t= f= k=ナンテ fresh=和)
+
+rule past_ka.copula_past_asked_before_comma =
+    (< [p=名詞|代名詞|形状詞|接尾辞|副詞|助詞-格助詞|助詞-副助詞] [p=助動詞 l=だ] [p=助動詞 l=た] [p=助詞-準体助詞 s=の])
+    [p=助詞-終助詞 l=か s=か adj]{token(p=助詞-副助詞)}
+    (> [p=補助記号-読点] [!p=補助記号]*? [%ASKING_KNOWING_LEMMA])
+    (!> [p=補助記号-読点] [l=知る|気付く|分かる])
+
+rule past_ka.copula_past_of_question_word_before_comma =
+    (< [%KA_WH_WORD] [!p=補助記号]*? [p=助動詞 l=だ] [p=助動詞 l=た] [p=助詞-準体助詞 s=の])
+    [p=助詞-終助詞 l=か s=か adj]{token(p=助詞-副助詞)}
+    (> [p=補助記号-読点] [!p=補助記号]*? [%ASKING_KNOWING_LEMMA])
+
+rule past_ka.copula_past_on_mind_before_comma =
+    (< [p=名詞|代名詞|形状詞|接尾辞|副詞|助詞-格助詞|助詞-副助詞] [p=助動詞 l=だ] [p=助動詞 l=た] [p=助詞-準体助詞 s=の])
+    [p=助詞-終助詞 l=か s=か adj]{token(p=助詞-副助詞)}
+    (> [p=補助記号-読点] [!p=補助記号]*? [l=気] [s=に] [l=成る])
+
+rule past_ka.copula_past_asked_in_series =
+    (< [p=名詞|代名詞|形状詞|接尾辞|副詞|助詞-格助詞|助詞-副助詞] [p=助動詞 l=だ] [p=助動詞 l=た] [p=助詞-準体助詞 s=の])
+    [p=助詞-終助詞 l=か s=か adj]{token(p=助詞-副助詞)}
+    (> [p=補助記号-読点] [!p=補助記号]*?
+        [p=助詞 s=か] [p=補助記号-読点] [!p=補助記号]*? [%ASKING_KNOWING_LEMMA])

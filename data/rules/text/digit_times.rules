@@ -2,38 +2,21 @@ phase text
 
 cond digit_times_free_left = !peek back([0123456789一二三四五六七八九十百千第]) !peek back([0123456789] [.,、・~〜\u{2D}]) !peek back([.~〜\u{2D}])
 
+cond digit_times_free_count = !peek back([0123456789一二三四五六七八九十百千第] [0123456789]) !peek back([0123456789] [.,、・~〜\u{2D}] [0123456789]) !peek back([.~〜\u{2D}] [0123456789])
+
 cond digit_times_degree_left = peek back within 0..=12 ("自由度") | peek back within 0..=12 ("気温") | peek back within 0..=12 ("温度") | peek back within 0..=12 ("体温") | peek back within 0..=12 ("室温") | peek back within 0..=12 ("水温") | peek back within 0..=12 ("高温") | peek back within 0..=12 ("低温") | peek back within 0..=12 ("熱が") | peek back within 0..=12 ("熱は") | peek back within 0..=12 ("熱も") | peek back within 0..=12 ("高熱") | peek back within 0..=12 ("微熱") | peek back within 0..=12 ("角度") | peek back within 0..=12 ("直角") | peek back within 0..=12 ("緯") | peek back within 0..=12 ("東経") | peek back within 0..=12 ("西経") | peek back within 0..=12 ("経度") | peek back within 0..=12 ("摂氏") | peek back within 0..=12 ("華氏") | peek back within 0..=12 ("震度") | peek back within 0..=12 ("傾") | peek back within 0..=12 ("回転") | peek back within 0..=4 ("零下") | peek back within 0..=4 ("氷点") | peek back within 0..=2 ("マイナス") | peek back within 0..=2 ("プラス")
 
-cond digit_times_degree_right = peek([0123456789] "度" [もがはをに、くぐらいほど]* "上が") | peek([0123456789] "度" [もがはをに、くぐらいほど]* "上げ") | peek([0123456789] "度" [もがはをに、くぐらいほど]* "下げ") | peek([0123456789] "度" [もがはをに、くぐらいほど]* "暖") | peek([0123456789] "度" [もがはをに、くぐらいほど]* "暑") | peek([0123456789] "度" [もがはをに、くぐらいほど]* "寒") | peek([0123456789] "度" [もがはをに、くぐらいほど]* "涼") | peek([0123456789] "度" [もがはをに、くぐらいほど]* "回し") | peek([0123456789] "度" [もがはをに、くぐらいほど]* "回す") | peek([0123456789] "度" [もがはをに、くぐらいほど]* "ずれ") | peek([0123456789] "度" [もがはをに、くぐらいほど]* "ずら") | peek([0123456789] "度" [もがはをに、くぐらいほど]* "上昇") | peek([0123456789] "度" [もがはをに、くぐらいほど]* "下が") | peek([0123456789] "度" [もがはをに、くぐらいほど]* "下降") | peek([0123456789] "度" [もがはをに、くぐらいほど]* "低") | peek([0123456789] "度" [もがはをに、くぐらいほど]* "高") | peek([0123456789] "度" [もがはをに、くぐらいほど]* "傾") | peek([0123456789] "度" [もがはをに、くぐらいほど]* "回転") | peek([0123456789] "度" [もがはをに、くぐらいほど]* "回る") | peek([0123456789] "度以") | peek([0123456789] "度" [0123456789]) | peek([0123456789] "度数") | peek([0123456789] "度合")
+cond digit_times_degree_right = peek("度" [もがはをに、くぐらいほど]* "上が") | peek("度" [もがはをに、くぐらいほど]* "上げ") | peek("度" [もがはをに、くぐらいほど]* "下げ") | peek("度" [もがはをに、くぐらいほど]* "暖") | peek("度" [もがはをに、くぐらいほど]* "暑") | peek("度" [もがはをに、くぐらいほど]* "寒") | peek("度" [もがはをに、くぐらいほど]* "涼") | peek("度" [もがはをに、くぐらいほど]* "回し") | peek("度" [もがはをに、くぐらいほど]* "回す") | peek("度" [もがはをに、くぐらいほど]* "ずれ") | peek("度" [もがはをに、くぐらいほど]* "ずら") | peek("度" [もがはをに、くぐらいほど]* "上昇") | peek("度" [もがはをに、くぐらいほど]* "下が") | peek("度" [もがはをに、くぐらいほど]* "下降") | peek("度" [もがはをに、くぐらいほど]* "低") | peek("度" [もがはをに、くぐらいほど]* "高") | peek("度" [もがはをに、くぐらいほど]* "傾") | peek("度" [もがはをに、くぐらいほど]* "回転") | peek("度" [もがはをに、くぐらいほど]* "回る") | peek("度以") | peek("度" [0123456789]) !peek("度" [0123456789] "度") | peek("度数") | peek("度合") | peek("度単位") | peek("度刻み") | peek("度の傾") | peek("度の角") | peek("度の誤差") | peek("度の差") | peek("度の勾配") | peek("度の坂") | peek("度の熱" [がをでには、]) | peek("度の上昇") | peek("度の低下") | peek("度のズレ") | peek("度のずれ")
 
 table digit_times select first log digit_times gate "度" {
-    row digit_times_ordinal_1: %digit_times_free_left "1度" peek([目め]) => "一度"
-    row digit_times_ordinal_2: %digit_times_free_left "2度" peek([目め]) => "二度"
-    row digit_times_ordinal_3: %digit_times_free_left "3度" peek([目め]) => "三度"
-    row digit_times_ordinal_4: %digit_times_free_left "4度" peek([目め]) => "四度"
-    row digit_times_ordinal_5: %digit_times_free_left "5度" peek([目め]) => "五度"
-    row digit_times_ordinal_6: %digit_times_free_left "6度" peek([目め]) => "六度"
-    row digit_times_ordinal_7: %digit_times_free_left "7度" peek([目め]) => "七度"
-    row digit_times_ordinal_8: %digit_times_free_left "8度" peek([目め]) => "八度"
-    row digit_times_ordinal_9: %digit_times_free_left "9度" peek([目め]) => "九度"
-    row digit_times_once_more_1: %digit_times_free_left !%digit_times_degree_left peek back("もう") "1度" !peek([0123456789以]) !peek("上げ") !peek("下げ") !peek("だけ" "下げ") !peek("だけ" "上げ") => "一度"
-    row digit_times_once_more_2: %digit_times_free_left !%digit_times_degree_left peek back("もう") "2度" !peek([0123456789以]) !peek("上げ") !peek("下げ") !peek("だけ" "下げ") !peek("だけ" "上げ") => "二度"
-    row digit_times_once_more_3: %digit_times_free_left !%digit_times_degree_left peek back("もう") "3度" !peek([0123456789以]) !peek("上げ") !peek("下げ") !peek("だけ" "下げ") !peek("だけ" "上げ") => "三度"
-    row digit_times_once_more_4: %digit_times_free_left !%digit_times_degree_left peek back("もう") "4度" !peek([0123456789以]) !peek("上げ") !peek("下げ") !peek("だけ" "下げ") !peek("だけ" "上げ") => "四度"
-    row digit_times_once_more_5: %digit_times_free_left !%digit_times_degree_left peek back("もう") "5度" !peek([0123456789以]) !peek("上げ") !peek("下げ") !peek("だけ" "下げ") !peek("だけ" "上げ") => "五度"
-    row digit_times_once_more_6: %digit_times_free_left !%digit_times_degree_left peek back("もう") "6度" !peek([0123456789以]) !peek("上げ") !peek("下げ") !peek("だけ" "下げ") !peek("だけ" "上げ") => "六度"
-    row digit_times_once_more_7: %digit_times_free_left !%digit_times_degree_left peek back("もう") "7度" !peek([0123456789以]) !peek("上げ") !peek("下げ") !peek("だけ" "下げ") !peek("だけ" "上げ") => "七度"
-    row digit_times_once_more_8: %digit_times_free_left !%digit_times_degree_left peek back("もう") "8度" !peek([0123456789以]) !peek("上げ") !peek("下げ") !peek("だけ" "下げ") !peek("だけ" "上げ") => "八度"
-    row digit_times_once_more_9: %digit_times_free_left !%digit_times_degree_left peek back("もう") "9度" !peek([0123456789以]) !peek("上げ") !peek("下げ") !peek("だけ" "下げ") !peek("だけ" "上げ") => "九度"
-    row digit_times_1: %digit_times_free_left !%digit_times_degree_left !%digit_times_degree_right "1度" => "一度"
-    row digit_times_2: %digit_times_free_left !%digit_times_degree_left !%digit_times_degree_right "2度" => "二度"
-    row digit_times_3: %digit_times_free_left !%digit_times_degree_left !%digit_times_degree_right "3度" => "三度"
-    row digit_times_4: %digit_times_free_left !%digit_times_degree_left !%digit_times_degree_right "4度" => "四度"
-    row digit_times_again_5: %digit_times_free_left !%digit_times_degree_left !%digit_times_degree_right "5度" peek("も") => "五度"
-    row digit_times_again_6: %digit_times_free_left !%digit_times_degree_left !%digit_times_degree_right "6度" peek("も") => "六度"
-    row digit_times_again_7: %digit_times_free_left !%digit_times_degree_left !%digit_times_degree_right "7度" peek("も") => "七度"
-    row digit_times_again_8: %digit_times_free_left !%digit_times_degree_left !%digit_times_degree_right "8度" peek("も") => "八度"
-    row digit_times_again_9: %digit_times_free_left !%digit_times_degree_left !%digit_times_degree_right "9度" peek("も") => "九度"
+    row digit_times_stop: %digit_times_free_left "2度とま" peek([らりるれろっ]) => "2回止ま"
+    row digit_times_stop_it: %digit_times_free_left "2度とめ" peek([なるたてれ]) => "2回止め"
+    row digit_times_never: %digit_times_free_left !%digit_times_degree_left "2度" peek("と") !peek("とも") !peek("と" [0123456789一二三四五]) => "二度"
+    row digit_times_once_more: %digit_times_free_left !%digit_times_degree_left peek back("もう") "1度" !peek([0123456789以]) !peek("上げ") !peek("下げ") !peek("だけ" "下げ") !peek("だけ" "上げ") => "一度"
+    row digit_times_ordinal: %digit_times_free_count peek back([123456789]) "度" peek([目め]) => "回"
+    row digit_times_more: %digit_times_free_count !%digit_times_degree_left peek back("もう" [23456789]) "度" !peek([0123456789以]) !peek("上げ") !peek("下げ") !peek("だけ" "下げ") !peek("だけ" "上げ") => "回"
+    row digit_times_times: %digit_times_free_count !%digit_times_degree_left !%digit_times_degree_right peek back([1234]) "度" => "回"
+    row digit_times_again: %digit_times_free_count !%digit_times_degree_left !%digit_times_degree_right peek back([56789]) "度" peek("も") => "回"
     row digit_times_ordinal_many: peek back([0123456789] [0123456789]) "度目" => "回目"
     row digit_times_either: peek back([123456789] [、,] [123456789]) !peek back([0123456789] [123456789] [、,] [123456789]) !%digit_times_degree_left "度" !peek([以数合0123456789]) !peek([もがはをに、くぐらいほど]* [上下高低暖暑寒涼傾]) => "回"
 }

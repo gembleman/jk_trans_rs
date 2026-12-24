@@ -1313,6 +1313,7 @@ head	base	senses	union	source
 들이다		NOM,ACC,LOC|INS;NOM,ACC,LOC;NOM,ACC,LOC|DAT;NOM,ACC,LOC,INS	NOM,ACC,LOC,DAT,INS	dict
 들이대다		NOM,LOC|DAT;NOM,ACC,LOC|DAT	NOM,ACC,LOC,DAT	dict
 들이마시다		NOM,ACC	NOM,ACC	dict
+들이밀다		NOM,ACC,LOC|INS;NOM,ACC,LOC|DAT;NOM,ACC;NOM,ACC,LOC,INS	NOM,ACC,LOC,DAT,INS	dict
 들이받다		NOM,ACC,LOC,INS;NOM,ACC	NOM,ACC,LOC,INS	dict
 들이비치다		NOM,LOC|INS;NOM,LOC,INS	NOM,LOC,INS	dict
 들이쬐다	쬐다	NOM,ACC,(LOC)	NOM,ACC,(LOC)	override
@@ -1754,7 +1755,6 @@ head	base	senses	union	source
 바라보다		NOM,ACC;NOM,ACC,INS	NOM,ACC,INS	dict
 바람맞다		NOM,DAT;NOM	NOM,DAT	dict
 바람맞히다		NOM,ACC	NOM,ACC	dict
-바람직하다		NOM	NOM	dict
 바래다		NOM;NOM,ACC;NOM,ACC,C기+를	NOM,ACC,C기+를	dict
 바래다주다		NOM,ACC	NOM,ACC	dict
 바래지다	바래다	NOM	NOM	override
@@ -1768,7 +1768,6 @@ head	base	senses	union	source
 바쁘다		NOM;NOM,C기+에	NOM,C기+에	dict
 바치다		NOM,ACC,LOC|DAT;NOM,ACC,LOC;NOM,ACC	NOM,ACC,LOC,DAT	dict
 박다		NOM,ACC,LOC;NOM,ACC;NOM,ACC,INS	NOM,ACC,LOC,INS	dict
-박두하다		NOM	NOM	dict
 박리되어가다	박리되다	NOM	NOM	derived:보조>derived
 박수치다	치다	NOM,(DAT)	NOM,(DAT)	override
 박아넣다	넣다	NOM,ACC,LOC	NOM,ACC,LOC	derived:합성동사
@@ -2411,7 +2410,6 @@ head	base	senses	union	source
 섭취하다		NOM,ACC	NOM,ACC	dict
 성공시켜가다	성공시키다	NOM,ACC	NOM,ACC	derived:보조
 성공하다		NOM,LOC	NOM,LOC	dict
-성나다		NOM	NOM	dict
 성립되다		NOM	NOM	dict
 성립시키다		NOM,ACC	NOM,ACC	dict
 성립하다		NOM	NOM	dict
@@ -2550,6 +2548,7 @@ head	base	senses	union	source
 스크롤되다	스크롤	NOM	NOM	derived:되다>noun
 슬쩍하다		NOM,ACC	NOM,ACC	dict
 슬퍼하다		NOM,ACC,LOC	NOM,ACC,LOC	dict
+슬프다		NOM	NOM	dict
 습격당하다		NOM,LOC|DAT	NOM,LOC,DAT	dict
 습격하다		NOM,ACC	NOM,ACC	dict
 습격해오다	습격하다	NOM,ACC	NOM,ACC	derived:보조
@@ -2637,7 +2636,6 @@ head	base	senses	union	source
 심각화되다	심각화	NOM	NOM	derived:되다>noun
 심난해지다	심난하다	NOM	NOM	derived:어지다>derived
 심다		NOM,ACC,LOC;NOM,ACC,LOC|DAT	NOM,ACC,LOC,DAT	dict
-심문당하다	심문하다	NOM,(DAT)	NOM,(DAT)	derived:당하다
 심문받다	심문하다	NOM,(DAT|SRC_P)	NOM,(DAT),(SRC_P)	derived:받다
 심술부리다		NOM	NOM	dict
 심어주다	심다	NOM,ACC,LOC,(DAT);NOM,ACC,LOC|DAT	NOM,ACC,LOC,DAT	derived:주다
@@ -3050,6 +3048,7 @@ head	base	senses	union	source
 요구하다		NOM,ACC,LOC|DAT,C고,C도록	NOM,ACC,LOC,DAT,C고,C도록	dict
 요동하다		NOM,ACC;NOM,(ACC)	NOM,ACC	dict
 요란하다		NOM	NOM	dict
+요망되다	요망하다	NOM;NOM,C기+를	NOM,C기+를	derived:되다
 요약하다		NOM,ACC,INS	NOM,ACC,INS	dict
 요청하다		NOM,ACC,LOC|DAT,C고,C도록	NOM,ACC,LOC,DAT,C고,C도록	dict
 욕보이다		NOM,ACC	NOM,ACC	dict
@@ -3311,6 +3310,7 @@ head	base	senses	union	source
 임명하다		NOM,ACC,LOC|INS;NOM,ACC,LOC,INS	NOM,ACC,LOC,INS	dict
 임박하다		NOM;NOM,LOC	NOM,LOC	dict
 임박해오다	임박하다	NOM;NOM,LOC	NOM,LOC	derived:보조
+임신시키다	임신하다	NOM,ACC	NOM,ACC	derived:시키다
 임신하다		NOM,ACC	NOM,ACC	dict
 임하다		NOM,ACC;NOM,ACC,INS;NOM,LOC;NOM,DAT;NOM,LOC|DAT	NOM,ACC,LOC,DAT,INS	dict
 입가심하다		NOM	NOM	dict
@@ -3983,6 +3983,7 @@ head	base	senses	union	source
 처리되다		NOM,INS,C게	NOM,INS,C게	dict
 처리하다		NOM,ACC,INS,C게	NOM,ACC,INS,C게	dict
 처바르다		NOM,ACC,LOC;NOM,ACC	NOM,ACC,LOC	dict
+처벌받다	처벌하다	NOM,(DAT|SRC_P)	NOM,(DAT),(SRC_P)	derived:받다
 처벌하다		NOM,ACC	NOM,ACC	dict
 처분되다	처분하다	NOM	NOM	derived:되다
 처분하다		NOM,ACC	NOM,ACC	dict

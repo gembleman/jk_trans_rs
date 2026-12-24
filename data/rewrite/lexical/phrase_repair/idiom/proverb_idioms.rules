@@ -72,3 +72,48 @@ rule proverb.hana_wo_motaseru =
     [p=助詞-格助詞 s=を adj]{blank}
     [p=動詞 l=持つ f=未然形 adj]{blank}
     [p=助動詞 l=せる adj]{retag(動詞-一般, "花を持たせる_공을 돌리")}
+
+rule proverb.ni_me_ga_nai =
+    (< [p=助詞-格助詞 s=に])
+    me:[p=名詞 s=目]{blank}
+    ga:[p=助詞 s=が|の adj]{blank}
+    nai:[l=無い adj]{retag(形容詞-一般, "目がない_사족을 못 쓰")}
+    (!> [s=か] [p=動詞])
+
+rule proverb.ni_wa_me_ga_nai =
+    (< [p=助詞-格助詞 s=に] [p=助詞-係助詞 s=は|も])
+    me:[p=名詞 s=目]{blank}
+    ga:[p=助詞 s=が|の adj]{blank}
+    nai:[l=無い adj]{retag(形容詞-一般, "目がない_사족을 못 쓰")}
+    (!> [s=か] [p=動詞])
+
+rule proverb.no_ue_wo_iku =
+    (< [p=代名詞|名詞-固有名詞-人名 | sc=person | p=接尾辞 s=さん|くん|君|ちゃん|様])
+    (!< [l=此れ|其れ|彼れ|此処|其処|彼処|何処])
+    no:[p=助詞-格助詞 s=の]{token(s=より p=助詞-格助詞 l=より t= f=)}
+    ue:[p=名詞 s=上 adj]{token(s=一枚上手 p=名詞-普通名詞-一般 l="一枚上手_한 수 위" t= f=)}
+    wo:[p=助詞-格助詞 s=を adj]{blank}
+    iku:[p=動詞 l=行く f=終止形 adj]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (> [EOS | p=補助記号-句点|補助記号-括弧閉|助詞-終助詞])
+
+rule proverb.ma_ga_warui =
+    (!< [s=の])
+    ma:[p=名詞 l=間 s=間]{token(s=タイミング p=名詞-普通名詞-一般 l=タイミング t= f=)}
+    (> [p=助詞 s=が|の] [l=悪い])
+
+rule proverb.no_ue_wo_itta =
+    (< [p=代名詞|名詞-固有名詞-人名 | sc=person | p=接尾辞 s=さん|くん|君|ちゃん|様])
+    (!< [l=此れ|其れ|彼れ|此処|其処|彼処|何処])
+    no:[p=助詞-格助詞 s=の]{token(s=より p=助詞-格助詞 l=より t= f=)}
+    ue:[p=名詞 s=上 adj]{token(s=一枚上手 p=名詞-普通名詞-一般 l="一枚上手_한 수 위" t= f=)}
+    wo:[p=助詞-格助詞 s=を adj]{blank}
+    iku:[p=動詞 l=行く|行う f=連用形-促音便 adj]{token(s=だっ p=助動詞 l=だ t=助動詞-ダ f=連用形-促音便)}
+    (> [p=助動詞 l=た])
+
+rule proverb.ni_me_ga_arimasen =
+    (< [p=助詞-格助詞 s=に] [p=助詞-係助詞 s=は|も]?)
+    me:[p=名詞 s=目]{blank}
+    ga:[p=助詞 s=が|の adj]{blank}
+    ari:[p=動詞 l=有る adj]{token(s=ない p=形容詞-非自立可能 l="目がない_사족을 못 쓰" t=形容詞 f=終止形-一般)}
+    masu:[p=助動詞 l=ます adj]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)}
+    n:[p=助動詞 l=ず adj]{blank}

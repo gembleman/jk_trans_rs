@@ -162,6 +162,10 @@ fn hearsay_sou(site: &MergeSite) -> Option<usize> {
     None
 }
 
+fn opens_with_hearsay_sou(tokens: &[Token], segment: &Bunsetsu) -> bool {
+    segment.content(tokens).first().is_some_and(|t| t.is_lemma(pos::NOUN_AUX_STEM, "そう-伝聞"))
+}
+
 fn quote_before_iu(site: &MergeSite) -> Option<usize> {
     let MergeSite { tokens, segments, at, first_function, .. } = *site;
     if let Some(last) = first_function.last()
@@ -169,8 +173,10 @@ fn quote_before_iu(site: &MergeSite) -> Option<usize> {
         && let Some(second) = seg_at(segments, at + 1, BunsetsuKind::Predicate)
         && let Some(iu) = only_token(tokens, &second.content)
         && iu.is_say_verb()
+        && !iu.form.is(JaForm::Continuative)
         && second.function(tokens).is_empty()
-        && (seg_at(segments, at + 2, BunsetsuKind::Nominal).is_some()
+        && (seg_at(segments, at + 2, BunsetsuKind::Nominal)
+            .is_some_and(|noun| !opens_with_hearsay_sou(tokens, noun))
             || comma_then_nominal(tokens, segments, at + 2))
     {
         return Some(2);

@@ -1,0 +1,12 @@
+phase analysis
+
+rule nomi_tai_split.mitai =
+    noun:[p=名詞-普通名詞 l=飲み$ s=飲$ !s=飲]
+    mitai:[p=形状詞-助動詞語幹 s=みたい]
+    => noun, mitai => merge(s=$s p=名詞-普通名詞-一般 l=$noun.l t= f= k=ノミタイ)
+
+rule nomi_tai_split.tai =
+    noun:[p=名詞-普通名詞 s=飲み$ !s=飲み]
+    (> [p=助動詞 l=たい])
+    anchor noun: s=*
+    => noun => split(token(s=$noun.s[:-2] p=名詞-普通名詞-一般 l=$noun.l[:-2] t= f=) + token(s=飲み p=動詞-一般 l=飲む t=五段-マ行 f=連用形-一般 k=ノミ fresh=和))

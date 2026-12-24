@@ -28,6 +28,7 @@ pub mod compound_split;
 pub mod dialect;
 pub mod elongation;
 mod honorific_split;
+mod hyphen_length;
 mod line_analyzer;
 pub mod noun_excess;
 pub mod verb_excess;
@@ -36,6 +37,7 @@ pub mod korean_place;
 pub mod kyukana;
 pub mod proper_noun;
 pub mod lisp_retry;
+mod listed_name;
 pub mod long_vowel;
 pub mod punct;
 mod quote_pair;
@@ -59,10 +61,11 @@ use censor::restore_censored_words;
 use char_view::CharView;
 use dialect::{dialect_spans, restore_te_hen, rewrite_dialect, DialectReach};
 use elongation::{
-    drop_elongation, drop_vowel_tails, has_elongation_run, has_full_elongation,
+    drop_elongation, drop_vowel_tails, has_elongation_run, has_full_elongation, rejoin_drawn_nasals,
     restore_drawn_words, restore_stretched_adjectives, ElongationMode,
 };
 use honorific_split::honorific_split_boundaries;
+use hyphen_length::{join_hyphened_words, read_hyphen_as_length};
 use stutter_split::stutter_split_boundaries;
 use lisp_retry::{has_lisp_syllable, map_lisp_edits, LispMode};
 pub use lisp_retry::{lisp_retry_plans, LispPlan};
@@ -271,6 +274,26 @@ fn push_pinned_span(
         let boundary = stretch_end + suffix_length;
         constraints.push(LatticeConstraint::Boundary(boundary, BoundaryKind::Token));
     }
+}
+
+fn is_kanji_kana_edge(text: &str, offset: usize) -> bool {
+    let before = text[..offset].chars().next_back();
+    let after = text[offset..].chars().next();
+    before.zip(after).is_some_and(|(before, after)| {
+        is_kanji(before) && is_kana(after) || is_kana(before) && is_kanji(after)
+    })
+}
+
+fn cuts_into_a_word(document: &NormalizedDocument, text: &str, span: Range<usize>) -> bool {
+    let runs = kana_script_runs(text);
+    let opens = is_kanji_kana_edge(text, span.start)
+        || runs.iter().any(|run| run.start == span.start)
+        || document.tokens.iter().any(|token| token.source_range.start == span.start);
+    let closes = is_kanji_kana_edge(text, span.end)
+        || runs.iter().any(|run| run.end == span.end)
+        || document.tokens.iter().any(|token| token.source_range.end == span.end)
+        || honorific_suffix_len(&text[span.end..]).is_some();
+    !(opens && closes)
 }
 
 fn fully_inside_longer_token(
@@ -1443,6 +1466,7 @@ fn rewrite_before_long_vowel<'a>(
 ) -> Result<RewrittenText<'a>, MecabError> {
     let AnalysisInput { text, mut log, masked, .. } = analysis_input(line);
     let text = join_spelled(text, &mut log);
+    let text = read_hyphen_as_length(text, &mut log);
     let text = text_rules::apply(TopTextTable::OLD_AUX, text, &mut log);
     let text = text_rules::apply(TopTextTable::KANA_SPELLING, text, &mut log);
     let text = text_rules::apply(TopTextTable::SOKUON_RUN, text, &mut log);
@@ -1475,6 +1499,12 @@ fn rewrite_before_long_vowel<'a>(
     })?;
     let text = latest.with_analysis(text, |text, known| {
         kyukana::restore_small_tsu(analyzer, text, known, &mut log)
+    })?;
+    let text = latest.with_analysis(text, |text, known| {
+        join_hyphened_words(analyzer, text, known, &mut log)
+    })?;
+    let text = latest.with_analysis(text, |text, known| {
+        rejoin_drawn_nasals(analyzer, text, known, &mut log)
     })?;
     let text = latest.with_analysis(text, |text, known| {
         restore_drawn_words(analyzer, text, known, &mut log)
@@ -1714,7 +1744,10 @@ fn plan_rewritten(
     let youon_len = youon.len();
     let mut constraints = youon;
     for (start, end, kind) in occurrences {
-        if fully_inside_longer_token(&preliminary.document, start, end) {
+        if fully_inside_longer_token(&preliminary.document, start, end)
+            || kind == PinnedPhraseKind::Person
+                && cuts_into_a_word(&preliminary.document, &keys, start..end)
+        {
             continue;
         }
         push_pinned_span(&mut constraints, text, start..end, end, kind);

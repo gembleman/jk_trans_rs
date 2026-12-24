@@ -683,9 +683,9 @@ fn apply_op(op: TextOp, stem: &Stem, suffix: &str) -> String {
     match op {
         TextOp::Attach => stem.attach(suffix),
         TextOp::AttachEu => stem.attach_eu(suffix),
-        TextOp::CopulaAttach => stem.copula_attach(suffix),
+        TextOp::CopulaAttach => stem.copula_attach(suffix, hangul::has_coda),
         TextOp::AForm => stem.a_form(),
-        TextOp::CauseForm => stem.cause_form(),
+        TextOp::CauseForm => stem.cause_form(hangul::has_coda),
         TextOp::DeclarativePlain => stem.declarative_plain(),
         TextOp::HaeyoAForm => stem.haeyo_a_form(),
         TextOp::Formal => stem.formal(suffix),

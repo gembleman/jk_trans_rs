@@ -3,7 +3,7 @@ phase lexical
 rule set_saying.te_topic =
     (< [p=名詞|代名詞|接尾辞 !s=シ|し])
     [p=助詞-副助詞 l=って s=て]{token(s=って)}
-    (> [l=何処|誰|何|何れ|何時|如何|幾つ|呼ぶ|言う])
+    (> [l=何処|誰|何|何れ|何時|如何|いくつ|呼ぶ|言う])
 
 rule set_saying.settled =
     [p=名詞-数詞 s=一]{token(s=一件落着 p=名詞-普通名詞-一般 l=一件落着_일단락 t= f=)}
@@ -146,7 +146,7 @@ rule set_saying.for_example_you_see =
     (> [p=補助記号])
 
 rule set_saying.just_like_home =
-    (< [l=まるで] [!p=補助記号]*4 [p=助詞-格助詞 s=と adj])
+    (< [l=丸で] [!p=補助記号]*4 [p=助詞-格助詞 s=と adj])
     [p=名詞 l=一緒]{lemma(同じ)}
     (> [EOS | p=補助記号|助動詞|助詞-終助詞])
 
@@ -258,7 +258,7 @@ rule set_saying.independently =
     [p=助動詞|助詞-格助詞 s=に adj]{blank}
 
 rule set_saying.hub_not_snake =
-    (!< [l=沖縄|毒|蛇|マングース])
+    (!< [l=沖縄|オキナワ|毒|蛇|マングース])
     [p=名詞 l=波布 s=ハブ]{lemma(ハブ-hub)}
     (!> [p=助詞]? [l=噛む|毒|酒|退治|マングース])
 

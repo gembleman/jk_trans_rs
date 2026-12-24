@@ -7,7 +7,6 @@ use crate::semantic_class::{self, SemClass};
 
 pub const DROP_MERGE_TAIL: [&str; 2] = ["merge_tail", "merge_dots"];
 pub const DROP_TTO: [&str; 2] = ["tto", "tto_dots"];
-pub const DROP_MEIWAKU: [&str; 2] = ["meiwaku", "meiwaku"];
 
 pub fn tag_dropped_mark(token: &mut Token, tags: [&'static str; 2]) {
     if MarkEvidence::of(token).punctuation_text().is_some() {

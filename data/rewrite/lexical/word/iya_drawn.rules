@@ -1,0 +1,129 @@
+phase lexical
+
+use common::drawn_shouts::{%CHANT_HEAD, %CLIPPED_IYA, %CONTRARY, %CRIED_IYA, %CRY_NEAR, %CRY_REST, %CUT_OFF_IYA, %DRAWN_IYA, %MOAN, %NASAL_REST, %PLEA_CLOSE, %PLEA_GAP, %PLEA_VERB, %REFUSED_WORD, %SHORT_IYA, %SMALL_A_IYA, %SOKUON, %VOWEL_REST, %WAVE}
+
+rule iya_drawn.chant =
+    (< [BOS | p=補助記号 | p=感動詞])
+    [%CHANT_HEAD]{retag(感動詞-一般, ていやっ_이얍)}
+    iya:[%CRIED_IYA]
+    rest:[%CRY_REST adj]*12
+    (> [p=補助記号 s=!])
+    => iya, rest => blank
+
+rule iya_drawn.coy = [p=感動詞 l=いや s=いやん|イヤン|いやんっ|いやーん]{retag(感動詞-一般, いやん_아잉)}
+
+rule iya_drawn.moaned_word = [p=感動詞 l=いや s=いやあん|いやぁん|いやあんっ|いやぁんっ]{retag(感動詞-一般, いや_싫어)}
+
+rule iya_drawn.coy_wave =
+    [%DRAWN_IYA]{retag(感動詞-一般, いやん_아잉)}
+    wave:[%WAVE adj]
+    more:[%WAVE adj]*6
+    n:[%NASAL_REST adj]
+    => wave, more, n => blank
+
+rule iya_drawn.moaned =
+    [%CRIED_IYA | %SHORT_IYA]{retag(感動詞-一般, いや_싫어)}
+    rest:[%VOWEL_REST adj]*12
+    n:[%NASAL_REST adj]
+    => rest, n => blank
+
+rule iya_drawn.cry =
+    (!< [%CHANT_HEAD])
+    [%DRAWN_IYA]{retag(感動詞-一般, いや_싫어어)}
+    vowel:[%VOWEL_REST adj]
+    rest:[%CRY_REST adj]*12
+    => vowel, rest => blank
+
+rule iya_drawn.cry_split =
+    (!< [%CHANT_HEAD])
+    [%SHORT_IYA]{retag(感動詞-一般, いや_싫어어)}
+    vowel:[%VOWEL_REST adj]
+    rest:[%CRY_REST adj]*12
+    (> [EOS | p=補助記号 | p=感動詞])
+    => vowel, rest => blank
+
+rule iya_drawn.cut_short =
+    (!< [%CHANT_HEAD])
+    [%DRAWN_IYA]{retag(感動詞-一般, いや_싫어)}
+    [%WAVE adj]*8
+    tsu:[%SOKUON adj]{blank}
+
+rule iya_drawn.clipped = (!< [%SHORT_IYA adj]) [%CLIPPED_IYA]{retag(感動詞-一般, いや_싫어)} (> [EOS | p=補助記号 !p=補助記号-読点])
+
+rule iya_drawn.shout_alone =
+    (!< [p=感動詞 l=いや adj])
+    [%DRAWN_IYA]{retag(感動詞-一般, いや_싫어)}
+    (> [%WAVE adj]*8 [p=補助記号 s=!] [p=補助記号 s=!]* [EOS | p=補助記号-括弧閉])
+
+rule iya_drawn.sigh_alone =
+    [%SMALL_A_IYA]{retag(感動詞-一般, いや_싫어)}
+    (> [p=補助記号 s=…] [p=補助記号 s=…|。|!]* [EOS | p=補助記号-括弧閉])
+
+rule iya_drawn.sigh_shouted =
+    [%SMALL_A_IYA]{retag(感動詞-一般, いや_싫어)}
+    (> [p=補助記号 s=…] [p=補助記号 s=…]*4 [p=補助記号 s=!])
+
+rule iya_drawn.sigh_moaned =
+    [%SMALL_A_IYA]{retag(感動詞-一般, いや_싫어)}
+    (> [p=補助記号 s=…|!] [p=補助記号 s=…|!]*4 [%CRY_NEAR])
+
+rule iya_drawn.refused_word =
+    [%CUT_OFF_IYA]{retag(感動詞-一般, いや_싫어)}
+    (> [p=補助記号] [%PLEA_GAP]*8 [%REFUSED_WORD] [EOS | p=補助記号 | p=助詞-終助詞 | p=助動詞 s=だ|です])
+
+rule iya_drawn.refused_word_shouted =
+    [%DRAWN_IYA]{retag(感動詞-一般, いや_싫어)}
+    (> [%WAVE adj]*8 [p=補助記号 s=!] [%PLEA_GAP]*8 [%REFUSED_WORD] [EOS | p=補助記号 | p=助詞-終助詞 | p=助動詞 s=だ|です])
+
+rule iya_drawn.told_to_stop =
+    [%CRIED_IYA]{retag(感動詞-一般, いや_싫어)}
+    (> [p=補助記号] [%PLEA_GAP]*8 [p=動詞 l=止める s=やめ|止め] [p=助詞 s=^て] [%PLEA_CLOSE])
+
+rule iya_drawn.ordered_to_stop = [%CRIED_IYA]{retag(感動詞-一般, いや_싫어)} (> [p=補助記号] [%PLEA_GAP]*8 [p=動詞 l=止める f=命令形])
+
+rule iya_drawn.asking =
+    [%DRAWN_IYA]{retag(感動詞-一般, いや_아니)}
+    (> [p=補助記号 s=ー|~|〜|、|…|‥]*8 [!p=補助記号 !s=か]*12 [p=助詞-終助詞 s=か] [EOS | p=補助記号])
+
+rule iya_drawn.asked_of =
+    [%DRAWN_IYA]{retag(感動詞-一般, いや_아니)}
+    (> [p=補助記号 s=ー|~|〜|、|…|‥]*8 [!p=補助記号 !l=呉れる]*12 [l=呉れる] [p=助詞-終助詞 s=よ])
+
+rule iya_drawn.told_not_to =
+    [%CRIED_IYA]{retag(感動詞-一般, いや_싫어)}
+    (> [p=補助記号] [%PLEA_GAP]*8 [p=動詞 f=未然形] [p=助動詞 l=ない] [p=助詞 s=^で] [%PLEA_CLOSE])
+
+rule iya_drawn.told_not_to_stuttering =
+    [%CRIED_IYA]{retag(感動詞-一般, いや_싫어)}
+    (> [p=補助記号] [p=補助記号]*4 [s=み|こ|さ|や] [p=補助記号-読点] [p=動詞 f=未然形] [p=助動詞 l=ない] [p=助詞 s=^で] [%PLEA_CLOSE])
+
+rule iya_drawn.plea =
+    [%CRIED_IYA]{retag(感動詞-一般, いや_싫어)}
+    (> [p=補助記号] [%PLEA_GAP]*8 [%PLEA_VERB] [p=助詞 s=^て|^で] [%PLEA_CLOSE])
+
+rule iya_drawn.such = [%SMALL_A_IYA]{retag(感動詞-一般, いや_싫어)} (> [p=補助記号 s=…] [p=補助記号 s=…]*4 [p=連体詞 l=こんな|そんな]) (!> [p=補助記号]*5 [l=そんな] [s=こと] [p=動詞 l=言う])
+
+rule iya_drawn.ashamed = [%SMALL_A_IYA]{retag(感動詞-一般, いや_싫어)} (> [p=補助記号 s=…] [p=補助記号 s=…]*4 [p=形容詞 l=恥ずかしい])
+
+rule iya_drawn.after_cry = (< [%CRY_NEAR] [p=補助記号]*5?) [%CUT_OFF_IYA]{retag(感動詞-一般, いや_싫어)}
+
+rule iya_drawn.after_thing =
+    (< [l=こんな|そんな] [s=の adj] [p=補助記号 s=、|…]*5?)
+    [%CUT_OFF_IYA]{retag(感動詞-一般, いや_싫어)}
+
+rule iya_drawn.tut = [%DRAWN_IYA]{retag(感動詞-一般, いや_아이참)} ne:[p=助詞-終助詞 s=ね|ねえ|ねぇ adj]{blank} (> [EOS | p=補助記号])
+
+rule iya_drawn.had_enough = (< [s=もう|もぉ|もお adj]) [%DRAWN_IYA]{retag(感動詞-一般, いや_싫어)}
+
+rule iya_drawn.told_not_to_before =
+    (< [p=助動詞 l=ない] [p=助詞 s=で adj])
+    [%DRAWN_IYA adj]{retag(感動詞-一般, いや_싫어)}
+    (> [%WAVE adj]*8 [p=補助記号 s=!])
+
+rule iya_drawn.before_moan = [%CRIED_IYA]{retag(感動詞-一般, いや_싫어)} (> [p=補助記号] [p=補助記号]*4 [%MOAN])
+
+rule iya_drawn.remark =
+    (!< [p=感動詞 l=いや adj])
+    (!< [s=い|イ] [p=補助記号]*4?)
+    [%DRAWN_IYA]{retag(感動詞-一般, いや_이야)}
+    (!> [p=補助記号]*4 [%CONTRARY])

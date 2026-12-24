@@ -22,7 +22,7 @@ rule moan.an =
 
 rule moan.an.sono_toki = sound:[p=連体詞 l=彼の k=アン]{retag(連体詞, あん_그)} (> [p=名詞 s=とき|時|中|二人|子])
 
-rule moan.ya_n_stretched = sound:[p=感動詞 l=いや s=やーん|やーんっ|いやーん|やぁーん|やあーん|やぁん|やあん]{retag(感動詞-一般, やーん)}
+rule moan.ya_n_stretched = sound:[p=感動詞 l=いや s=やーん|やーんっ|やぁーん|やあーん|やぁん|やあん]{retag(感動詞-一般, やーん)}
 
 rule moan.ya_sound =
     (< [p=感動詞 !sc=word_interjection] [p=補助記号]*)

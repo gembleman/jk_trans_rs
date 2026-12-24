@@ -701,7 +701,10 @@ fn predicate_stem(node: &PlanNode) -> Option<&Stem> {
 fn says_giving(stem: &Stem) -> bool {
     stem.layer_data().is_some_and(|data| {
         let has = |wanted: LayerOp| data.layers.iter().any(|layer| layer.op == wanted);
-        (has(LayerOp::Benefactive) || has(LayerOp::BenefactiveHonorific)) && !has(LayerOp::Receive)
+        let gives = has(LayerOp::Benefactive)
+            || has(LayerOp::BenefactiveHonorific)
+            || has(LayerOp::DemandedGiving);
+        gives && !has(LayerOp::Receive)
     })
 }
 

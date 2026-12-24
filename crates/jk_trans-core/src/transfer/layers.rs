@@ -1,5 +1,6 @@
 use jk_trans_lexicon::hada_contraction::contracted_negation;
 use crate::conjugate::{AuxLayer, Irregular, LayerData, LexAux, PassiveForm, PredKind, Stem};
+use crate::conjugate::WHOLE_LEXICAL_HONORIFICS;
 use crate::layer::{Join, Layer, LayerOp, NecessityForm, TeAuxKind};
 use crate::transfer::necessity::necessity_layer_by_pair;
 use crate::transfer::inflection::{Tense, negate_stem,quotative_declarative_plain, realize_adnominal, realize_prospective};
@@ -221,7 +222,6 @@ fn adjust(base: &Stem, new: &Layer) -> Adjust {
 }
 
 const APART_LEXICAL_HONORIFICS: [&str; 2] = ["하시", "보시"];
-const WHOLE_LEXICAL_HONORIFICS: [&str; 3] = ["드시", "주무시", "잡수시"];
 const PASS_AWAY_LEMMA: &str = "亡くなる";
 
 pub fn respect_apart(stem: &Stem) -> Option<Stem> {

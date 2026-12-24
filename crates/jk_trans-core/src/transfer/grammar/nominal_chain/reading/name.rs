@@ -4,7 +4,6 @@ use jk_trans_text::kana_char::{is_katakana_char, is_katakana_spelling};
 use jk_trans_text::kanji_char::is_unified_kanji;
 use super::*;
 use std::borrow::Cow;
-use crate::hangul::{self, cho, jong, jung};
 use crate::document_names::{NameSighting, SightingKind};
 use crate::kanji_names::{listed_form, name_without_title, reads_otherwise_before, reference_name};
 use crate::katakana_spellings::name_only_form;
@@ -418,6 +417,12 @@ fn is_korean_given_piece(token: &Token) -> bool {
         && !is_sino_reading_excluded(&token.surface, SinoExcludeScope::Fallback)
 }
 
+fn is_japanese_given_name(token: &Token) -> bool {
+    let tail = token.surface.char_indices().next_back().filter(|&(at, _)| at > 0);
+    is_given_name_piece(token)
+        && tail.is_some_and(|(at, _)| semantic_class::has(&token.surface[at..], SemClass::JapaneseGivenTail))
+}
+
 pub fn korean_split_name(tokens: &[Token], offset: usize) -> Option<(String, usize)> {
     let surname = tokens.get(offset)?;
     if !surname.is(pos::NOUN_PROPER_PERSON_SURNAME)
@@ -430,7 +435,8 @@ pub fn korean_split_name(tokens: &[Token], offset: usize) -> Option<(String, usi
     let end = offset + 1 + given.len();
     let full = joined_surface(&tokens[offset..end]);
     let called = tokens.get(end).is_some_and(calls_a_person);
-    if full.chars().count() != 1 + KOREAN_GIVEN_KANJI
+    if given.iter().any(is_japanese_given_name)
+        || full.chars().count() != 1 + KOREAN_GIVEN_KANJI
         || !(called || stands_between_non_kanji(tokens, offset, end))
     {
         return None;
@@ -461,29 +467,10 @@ fn korean_surname_reading(surname: &str) -> Option<String> {
 
 fn korean_given_reading(given: &str) -> Option<String> {
     let mut reading = String::new();
-    let mut previous = None;
-    for c in sino_name_reading(given)?.chars() {
-        let syllable = hangul::Syllable::from_char(c)?;
-        let written = if previous.is_some_and(is_open_or_nieun) && is_ryeol_or_ryul(syllable) {
-            hangul::initial_sound_syllable(syllable)
-        } else {
-            syllable
-        };
-        reading.push(written.to_char());
-        previous = Some(written);
+    for syllable in sino_name_reading(given)?.chars() {
+        push_word_syllable(&mut reading, syllable.encode_utf8(&mut [0; 4]));
     }
     Some(reading)
-}
-
-fn is_open_or_nieun(syllable: hangul::Syllable) -> bool {
-    matches!(syllable.jong, jong::NONE | jong::N)
-}
-
-fn is_ryeol_or_ryul(syllable: hangul::Syllable) -> bool {
-    matches!(
-        (syllable.cho, syllable.jung, syllable.jong),
-        (cho::R, jung::YEO, jong::L) | (cho::R, jung::YU, jong::L)
-    )
 }
 
 pub fn is_suffix_name_before_honorific(name: &str, honorific: &Token) -> bool {
@@ -681,9 +668,7 @@ pub fn unlisted_suffix_name_at(
 }
 
 fn is_split_name_piece(token: &Token) -> bool {
-    token.is(pos::NOUN)
-        && !token.is(pos::NOUN_NUMERAL)
-        && token.surface.chars().all(is_unified_kanji_or_repeat_mark)
+    !token.is(pos::NOUN_NUMERAL) && token.surface.chars().all(is_unified_kanji_or_repeat_mark)
 }
 
 pub fn listed_split_name_at(tokens: &[Token], offset: usize) -> Option<(&'static str, usize)> {
@@ -763,12 +748,8 @@ fn honorific_table_name_sightings<'t>(
 
 const LONGEST_SPLIT_SPELLING: usize = 3;
 
-fn ends_in_name_script(token: &Token) -> bool {
-    token.surface.chars().next_back().is_some_and(|c| is_katakana_char(c) || is_unified_kanji_or_repeat_mark(c))
-}
-
-fn is_kanji_surname(token: &Token) -> bool {
-    token.is(pos::NOUN_PROPER_PERSON_SURNAME) && token.surface.chars().all(is_unified_kanji_or_repeat_mark)
+fn ends_in_katakana(token: &Token) -> bool {
+    token.surface.chars().next_back().is_some_and(is_katakana_char)
 }
 
 fn starts_in_katakana(token: &Token) -> bool {
@@ -782,9 +763,7 @@ fn is_katakana_noun(token: &Token) -> bool {
 pub fn whole_katakana_word(tokens: &[Token], offset: usize) -> Option<&[Token]> {
     let rest = &tokens[offset..];
     let pieces = rest.iter().take_while(|token| is_katakana_noun(token)).count();
-    let continues_word = offset.checked_sub(1).is_some_and(|at| {
-        ends_in_name_script(&tokens[at]) && !is_kanji_surname(&tokens[at])
-    });
+    let continues_word = offset.checked_sub(1).is_some_and(|at| ends_in_katakana(&tokens[at]));
     let continued = rest.get(pieces).is_some_and(starts_in_katakana);
     let is_whole = (1..=LONGEST_SPLIT_SPELLING).contains(&pieces) && !continues_word && !continued;
     is_whole.then(|| &rest[..pieces])
@@ -895,9 +874,8 @@ pub fn hanja_reading_table() -> &'static crate::fast_hash::HashMap<char, &'stati
     static TABLE: std::sync::OnceLock<crate::fast_hash::HashMap<char, &'static str>> =
         std::sync::OnceLock::new();
     TABLE.get_or_init(|| {
-        crate::dictionary::hanja_readings(jk_trans_text::data_source::table_text(
+        crate::dictionary::hanja_readings(jk_trans_text::data_source::selected_table_text(
             jk_trans_text::data_source::file::HANJA,
-            include_str!("../../../../../../../data/hanja.tsv"),
         ))
     })
 }

@@ -7,7 +7,7 @@ class phrase_no_particle_surface = の のぉ のォ ん
 class kakari_linking_ni_lemma sense = よう ため
 class kakari_conjunction_a_surface = ながら つつ
 class kakari_conjunction_c_surface = から ので が けど けれど けれども し のに ものの
-class apology_predicate_lemma sense = 済まない 御免 申し訳無い
+class apology_predicate_lemma sense = 済まない 御免 申し訳無い 申し訳
 
 class apology_emphasis_head = まじ がち 本気 本当 素
 

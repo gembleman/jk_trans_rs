@@ -7,13 +7,13 @@ use crate::semantic_class::{self, SemClass};
 use crate::token::{CopulaForm, Token, pos};
 use std::borrow::Cow;
 
-pub const CLOSING_BRACKET_PUNCT: &str = ")]}」』】〕〉》>”’";
+pub const CLOSING_BRACKET_PUNCT: &str = ")]}」』】〕〉》≫>”’";
 
 pub fn is_opening_punctuation(surface: &str) -> bool {
     surface.chars().all(|character| {
         matches!(
             character,
-            '(' | '[' | '{' | '「' | '『' | '【' | '〔' | '〈' | '《' | '<' | '“' | '‘'
+            '(' | '[' | '{' | '「' | '『' | '【' | '〔' | '〈' | '《' | '≪' | '<' | '“' | '‘'
         )
     })
 }
@@ -28,6 +28,28 @@ pub fn is_closing_quotation(surface: &str) -> bool {
 
 pub fn is_closing_bracket_punct(surface: &str) -> bool {
     surface.chars().all(|character| CLOSING_BRACKET_PUNCT.contains(character))
+}
+
+fn ends_utterance(token: &Token) -> bool {
+    let predicate = token.is(pos::VERB) || token.is(pos::ADJECTIVE) || token.is(pos::AUX_VERB);
+    let break_mark = is_mark_punctuation(token) && !token.is(pos::COMMA) && !is_closing_bracket_punct(&token.surface);
+    predicate || break_mark || token.is(pos::FINAL_PARTICLE)
+}
+
+pub fn follows_free_aside(tokens: &[Token], index: usize) -> bool {
+    let Some(closer) = index.checked_sub(1) else { return false };
+    if !tokens[closer].surface.ends_with(')') {
+        return false;
+    }
+    let mut unopened = 0usize;
+    for at in (0..=closer).rev() {
+        let surface = &tokens[at].surface;
+        unopened = (unopened + surface.matches(')').count()).saturating_sub(surface.matches('(').count());
+        if unopened == 0 {
+            return at.checked_sub(1).is_none_or(|before| ends_utterance(&tokens[before]));
+        }
+    }
+    true
 }
 
 pub fn is_clause_final_at(tokens: &[Token], index: usize) -> bool {

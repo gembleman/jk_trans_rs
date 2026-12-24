@@ -656,6 +656,15 @@ pub static TEIRU_PRESENT_DOMINANT: TableSchema = TableSchema {
     token_keys: &["key"],
 };
 
+pub static TAME_CAUSE_VERB: TableSchema = TableSchema {
+    file: file::TAME_CAUSE_VERB,
+    columns: &["lemma", "cause", "purpose"],
+    required: 3,
+    blank: None,
+    may_be_empty: &[],
+    token_keys: &["lemma"],
+};
+
 pub static QUOTED_CLAUSE_VERB: TableSchema = TableSchema {
     file: file::QUOTED_CLAUSE_VERB,
     columns: &["lemma", "quoted", "conditional"],
@@ -701,6 +710,15 @@ pub static KATAKANA_SPELLINGS: TableSchema = TableSchema {
     token_keys: &["spelling"],
 };
 
+pub static KANA_NAMES: TableSchema = TableSchema {
+    file: file::KANA_NAMES,
+    columns: &["name", "share", "lines", "honorifics", "refused"],
+    required: 5,
+    blank: None,
+    may_be_empty: &[3, 4],
+    token_keys: &["name"],
+};
+
 pub static KANJI_NAMES: TableSchema = TableSchema {
     file: file::KANJI_NAMES,
     columns: &["spelling", "korean", "titled", "bare", "share", "lines"],
@@ -708,6 +726,15 @@ pub static KANJI_NAMES: TableSchema = TableSchema {
     blank: None,
     may_be_empty: &[],
     token_keys: &["spelling"],
+};
+
+pub static KOREAN_NAMES: TableSchema = TableSchema {
+    file: file::KOREAN_NAMES,
+    columns: &["name", "korean", "share", "lines"],
+    required: 4,
+    blank: None,
+    may_be_empty: &[],
+    token_keys: &["name"],
 };
 
 pub static KATAKANA_WORDS: TableSchema = TableSchema {

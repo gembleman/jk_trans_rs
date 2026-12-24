@@ -3,7 +3,7 @@ phase lexical
 use common::boundary::{%CONCESSIVE_CLAUSE_CLOSE, %FINITE_CLAUSE_END}
 use common::pos::{@ADNOMINAL_DEMONSTRATIVES}
 
-rule elong_lex.mark = x:[el]{token(s=$x.s|stretch p=補助記号-一般 l=$x.s|stretch t= f=)} anchor x: s=*
+rule elong_lex.mark = x:[el s:any[1:]]{token(s=$x.s|stretch p=補助記号-一般 l=$x.s|stretch t= f=)} anchor x: s=*
 
 rule elong_lex.te_te = [p=助動詞 l=てる s=て f=連用形 !fk=fused] [p=助動詞 l=てる s=て f=連用形 !fk=fused]{token(p=助詞-接続助詞 l=て t= f=)}
 

@@ -116,6 +116,16 @@ impl<'a> QuoteNextContext<'a> {
         }
     }
 
+    pub fn next_states_a_report(&self) -> bool {
+        match self.cues {
+            QuoteCues::Live(next) => {
+                next.content_first_token.is_some_and(Token::is_koto_noun)
+                    && next.function_first_token.is_none_or(|token| token.is(pos::AUX_VERB))
+            }
+            QuoteCues::Fixed(_) => false,
+        }
+    }
+
     pub fn next_is_formal_nominal_head(&self) -> bool {
         match self.cues {
             QuoteCues::Live(next) => {

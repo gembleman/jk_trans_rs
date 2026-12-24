@@ -292,6 +292,8 @@ gloss	morphs
 각양각색이다	각양각색/NNG+이/VCP+다/EF
 각오하고 덤비다	각오/NNG+하/XSV+고/EC 덤비/VV+다/EF
 각오하다	각오/NNG+하/XSV+다/EF
+각오한 바였습니다	각오/NNG+하/XSV+ㄴ/ETM 바/NNB+이/VCP+었/EP+습니다/EF
+각오한 바입니다	각오/NNG+하/XSV+ㄴ/ETM 바/NNB+이/VCP+ㅂ니다/EF
 각오해야 하다	각오/NNG+하/XSV+아야/EC 하/VX+다/EF
 각인을 찍다	각인/NNG+을/JKO 찍/VV+다/EF
 간 적은 있다	가/VV+ㄴ/ETM 적/NNB+은/JX 있/VA+다/EF
@@ -2118,6 +2120,7 @@ gloss	morphs
 꼭뒤 지르다	꼭/MAG+뒤/NNG 지르/VV+다/EF
 꼴 좋다	꼬/VV+ㅁ/ETN 좋/VA+다/EF
 꼴사납다	꼴사납/VA+다/EF
+꼴좋다	꼬/VV+ㅁ/ETN+좋/VA+다/EF
 꼼꼼하다	꼼꼼/MAG+하/XSA+다/EF
 꼼지락하다	꼼지락하/VV+다/EF
 꼼짝 못 하게 하다	꼼짝/MAG 못/MAG 하/VV+게/EC 하/VX+다/EF
@@ -2723,7 +2726,6 @@ gloss	morphs
 년이 채 안되다	년/NNB+이/JKS 채/MAG 안되/VV+다/EF
 년이나 걸리다	년/NNB+이나/JX 걸리/VV+다/EF
 년이라는 길다	년/NNB+이/VCP+라는/ETM 길/NNG+이/VCP+다/EF
-노고를 치하하다	노고/VV+를/JKO 치하/NNG+하/XSV+다/EF
 노골적으로 나타내다	노골/NNG+적/XSN+으로/JKB 나타내/VV+다/EF
 노골적으로 나타냈다	노골/NNG+적/XSN+으로/JKB 나타내/VV+었/EP+다/EF
 노골적이다	노골/NNG+적/XSN+이/VCP+다/EF
@@ -2868,6 +2870,7 @@ gloss	morphs
 눈길이 가다	눈길/NNG+이/JKS 가/VV+다/EF
 눈길이 미치다	눈길/NNG+이/JKS 미치/VV+다/EF
 눈뜨게 하다	눈뜨/VV+게/EC 하/VX+다/EF
+눈뜨다	눈뜨/VV+다/EF
 눈멀다	눈멀/VV+다/EF
 눈물겹다	눈물겹/VA+다/EF
 눈물로 뒤범벅이 되다	눈물/NNG+로/JKB 뒤범벅/NNG+이/JKC 되/VV+다/EF
@@ -3985,6 +3988,7 @@ gloss	morphs
 들이다	들이/VV+다/EF
 들이대다	들이대/VV+다/EF
 들이마시다	들이마시/VV+다/EF
+들이밀다	들이밀/VV+다/EF
 들이받아 부수다	들이받/VV+아/EC 부수/VV+다/EF
 들이비치다	들이비치/VV+다/EF
 들이쬐다	들이쬐/VV+다/EF
@@ -4174,7 +4178,6 @@ gloss	morphs
 떳떳하지 못하다	떳떳하/VA+지/EC 못하/VX+다/EF
 떼다	떼/VV+다/EF
 떼를 벗기다	떼/NNG+를/JKO 벗기/VV+다/EF
-떼를 쓰다	떼/NNG+를/JKO 쓰/VV+다/EF
 떼를 쓴다	떼/NNG+를/JKO 쓰/VV+ㄴ다/EF
 떼를 짓다	떼/NNG+를/JKO 짓/VV+다/EF
 떼어 가다	떼/VV+어/EC 가/VX+다/EF
@@ -5538,6 +5541,7 @@ gloss	morphs
 무표정하다	무/XPN+표정/NNG+하/XSA+다/EF
 무한하다	무한/NNG+하/XSA+다/EF
 무효로 하다	무효/NNG+로/JKB 하/VV+다/EF
+무효이다	무효/NNG+이/VCP+다/EF
 묵다	묵/VV+다/EF
 묵살하다	묵살/NNG+하/XSV+다/EF
 묵직하다	묵직하/VA+다/EF
@@ -5833,7 +5837,6 @@ gloss	morphs
 바짝 졸아들다	바짝/MAG 졸아들/VV+다/EF
 바치다	바치/VV+다/EF
 박다	박/VV+다/EF
-박두하다	박두/NNG+하/XSV+다/EF
 박리되어 가다	박리/NNG+되/XSV+어/EC 가/VX+다/EF
 박리하기 쉬워지다	박리/NNG+하/XSV+기/ETN 쉬워지/VV+다/EF
 박살 내다	박살/NNG 내/VV+다/EF
@@ -6998,6 +7001,7 @@ gloss	morphs
 빽빽하다	빽빽하/VA+다/EF
 뺨을 꼬집어 보다	뺨/NNG+을/JKO 꼬집/VV+어/EC 보/VX+다/EF
 뻔뻔스럽다	뻔뻔스럽/VA+다/EF
+뻔뻔하게 굴다	뻔뻔하/VA+게/EC 굴/VV+다/EF
 뻔뻔하다	뻔뻔하/VA+다/EF
 뻔하다	뻔하/VA+다/EF
 뻗다	뻗/VV+다/EF
@@ -7184,6 +7188,7 @@ gloss	morphs
 사정이 생기다	사정/NNG+이/JKS 생기/VV+다/EF
 사정이 안 좋다	사정/NNG+이/JKS 안/MAG 좋/VA+다/EF
 사정이 안좋다	사정/NNG+이/JKS 안/MAG+좋/VA+다/EF
+사족을 못 쓰다	사족/NNG+을/JKO 못/MAG 쓰/VV+다/EF
 사죄하다	사죄/NNG+하/XSV+다/EF
 사주다	사/VV+아/EC+주/VX+다/EF
 사주지 않다	사/VV+아/EC+주/VX+지/EC 않/VX+다/EF
@@ -7723,7 +7728,6 @@ gloss	morphs
 성과를 올리다	성과/NNG+를/JKO 올리/VV+다/EF
 성급하게 굴다	성급하/VA+게/EC 굴/VV+다/EF
 성급하다	성급하/VA+다/EF
-성나게 하다	성나/VV+게/EC 하/VX+다/EF
 성대하다	성대하/VA+다/EF
 성립되는가 라고 하다	성립/NNG+되/XSV+는가/EF 라고/JKQ 하/VV+다/EF
 성립되다	성립/NNG+되/XSV+다/EF
@@ -8307,6 +8311,7 @@ gloss	morphs
 슬쩍 착복하다	슬쩍/MAG 착복/NNG+하/XSV+다/EF
 슬쩍하다	슬쩍/MAG+하/XSV+다/EF
 슬퍼하다	슬퍼하/VV+다/EF
+슬프게 하다	슬프/VA+게/EC 하/VX+다/EF
 슬프다	슬프/VA+다/EF
 슬픈 듯 하다	슬프/VA+ㄴ/ETM 듯/NNB 하/VV+다/EF
 습격당하다	습격/NNG+당하/XSV+다/EF
@@ -8646,7 +8651,6 @@ gloss	morphs
 심난해지다	심난하/VA+아/EC+지/VX+다/EF
 심다	심/VV+다/EF
 심대하다	심대하/VA+다/EF
-심문당하다	심문/NNG+당하/XSV+다/EF
 심문받다	심문/NNG+받/VV+다/EF
 심보가 나쁘다	심보/NNG+가/JKS 나쁘/VA+다/EF
 심보가 더럽다	심보/NNG+가/JKS 더럽/VA+다/EF
@@ -9272,6 +9276,7 @@ gloss	morphs
 얄미울 정도로 훌륭하다	얄밉/VA+ㄹ/ETM 정도/NNG+로/JKB 훌륭하/VA+다/EF
 얄밉다	얄밉/VA+다/EF
 얄팍하다	얄팍하/VA+다/EF
+얇게 입다	얇/VA+게/EC 입/VV+다/EF
 얇게 하다	얇/VA+게/EC 하/VX+다/EF
 얇다	얇/VA+다/EF
 얌전빼다	얌전빼/VV+다/EF
@@ -10134,7 +10139,6 @@ gloss	morphs
 오한이 나다	오한/NNG+이/JKS 나/VV+다/EF
 오해받다	오해/NNG+받/XSV+다/EF
 오히려 눈에 띄었으면 하다	오히려/MAG 눈/NNG+에/JKB 띄/VV+었/EP+으면/EC 하/VX+다/EF
-오히려 뻔뻔하게 굴다	오히려/MAG 뻔뻔하/VA+게/EC 굴/VV+다/EF
 옥신각신하다	옥신각신/NNG+하/XSV+다/EF
 옥에 갇히다	옥/NNG+에/JKB 갇히/VV+다/EF
 온 것 같다	오/VV+ㄴ/ETM 것/NNB 같/VA+다/EF
@@ -10184,6 +10188,7 @@ gloss	morphs
 옳다고 하다	옳/VA+다고/EC 하/VV+다/EF
 옷깃을 여미다	옷깃/NNG+을/JKO 여미/VV+다/EF
 옷매무새가 흐트러지다	옷매무새/NNG+가/JKS 흐트러지/VV+다/EF
+옷을 껴입다	옷/NNG+을/JKO 껴입/VV+다/EF
 옷을 벗다	옷/NNG+을/JKO 벗/VV+다/EF
 옹색하다	옹색하/VA+다/EF
 옹졸하다	옹졸하/VA+다/EF
@@ -10269,6 +10274,7 @@ gloss	morphs
 요령을 알다	요령/NNG+을/JKO 알/VV+다/EF
 요령을 터득하다	요령/NNG+을/JKO 터득/NNG+하/XSV+다/EF
 요령을 파악하다	요령/NNG+을/JKO 파악/NNG+하/XSV+다/EF
+요망되다	요망/NNG+되/XSV+다/EF
 요망하다	요망/NNG+하/XSV+다/EF
 요모기다	요모기다/NNP
 요약하다	요약/NNG+하/XSV+다/EF
@@ -11149,6 +11155,7 @@ gloss	morphs
 인 체하다	이/VV+ㄴ/ETM 체하/VX+다/EF
 인간답다	인간/NNG+답/XSA+다/EF
 인간을 남겨 두다	인간/NNG+을/JKO 남기/VV+어/EC 두/VX+다/EF
+인간을 벗어나다	인간/NNG+을/JKO 벗어나/VV+다/EF
 인간적이다	인간/NNG+적/XSN+이/VCP+다/EF
 인건비에 충당하다	인건비/NNG+에/JKB 충당/NNG+하/XSV+다/EF
 인계되다	인계/NNG+되/XSV+다/EF
@@ -11382,6 +11389,7 @@ gloss	morphs
 임박하다	임박/NNG+하/XSV+다/EF
 임박해 오다	임박/NNG+하/XSV+아/EC 오/VX+다/EF
 임시방편으로 숨기다	임시방편/NNG+으로/JKB 숨기/VV+다/EF
+임신시키다	임신/NNG+시키/XSV+다/EF
 임신하다	임신/NNG+하/XSV+다/EF
 임에 틀림없다	이/VCP+ㅁ/ETN+에/JKB 틀림없/VA+다/EF
 임종을 보다	임종/NNG+을/JKO 보/VV+다/EF
@@ -11578,6 +11586,7 @@ gloss	morphs
 자백하다	자백/NNG+하/XSV+다/EF
 자본을 놀리다	자본/NNG+을/JKO 놀리/VV+다/EF
 자본을 투자하다	자본/NNG+을/JKO 투자/NNG+하/XSV+다/EF
+자부심 강하다	자부심/NNG 강하/VA+다/EF
 자부심을 느끼다	자부심/NNG+을/JKO 느끼/VV+다/EF
 자비롭다	자비/NNG+롭/XSA+다/EF
 자비심이 깊다	자비심/NNG+이/JKS 깊/VA+다/EF
@@ -11737,6 +11746,7 @@ gloss	morphs
 잘게 썰다	잘/VA+게/EC 썰/VV+다/EF
 잘게 자르다	잘/VA+게/EC 자르/VV+다/EF
 잘게 찢다	잘/VA+게/EC 찢/VV+다/EF
+잘난 척하다	잘나/VV+ㄴ/ETM 척하/VX+다/EF
 잘난 체하다	잘나/VV+ㄴ/ETM 체하/VX+다/EF
 잘난듯 하다	잘나/VV+ㄴ/ETM+듯/NNB 하/VX+다/EF
 잘난체하다	잘나/VV+ㄴ/ETM+체하/VX+다/EF
@@ -13314,7 +13324,6 @@ gloss	morphs
 창구를 사이에 두다	창구/NNG+를/JKO 사이/NNG+에/JKB 두/VV+다/EF
 창백하다	창백하/VA+다/EF
 창백해지다	창백하/VA+아/EC+지/VX+다/EF
-창을 거두다	창/NNG+을/JKO 거두/VV+다/EF
 창작을 게재하고 있다	창작/NNG+을/JKO 게재/NNG+하/XSV+고/EC 있/VX+다/EF
 창조하려고 하다	창조/NNG+하/XSV+려고/EC 하/VX+다/EF
 창피를 당하다	창피/NNG+를/JKO 당하/VV+다/EF
@@ -13334,6 +13343,7 @@ gloss	morphs
 찾아 헤매다	찾/VV+아/EC 헤매/VV+다/EF
 찾아내다	찾아내/VV+다/EF
 찾아다니다	찾아다니/VV+다/EF
+찾아보다	찾아보/VV+다/EF
 찾아뵙다	찾아뵙/VV+다/EF
 찾아오다	찾아오/VV+다/EF
 찾으러 가다	찾/VV+으러/EC 가/VV+다/EF
@@ -13386,6 +13396,7 @@ gloss	morphs
 처리하다	처리/NNG+하/XSV+다/EF
 처마를 나란히 하다	처마/NNG+를/JKO 나란히/MAG 하/VV+다/EF
 처바르다	처바르/VV+다/EF
+처벌받다	처벌/NNG+받/XSV+다/EF
 처벌하다	처벌/NNG+하/XSV+다/EF
 처분되어 있다	처분/NNG+되/XSV+어/EC 있/VX+다/EF
 처분장내에 있다	처분장/NNG+내/NNB+에/JKB 있/VA+다/EF
@@ -14816,6 +14827,7 @@ gloss	morphs
 행복하다	행복/NNG+하/XSA+다/EF
 행복하시기를 빌다	행복/NNG+하/XSA+시/EP+기/ETN+를/JKO 빌/VV+다/EF
 행복해지다	행복/NNG+하/XSA+아/EC+지/VX+다/EF
+행세를 하다	행세/NNG+를/JKO 하/VV+다/EF
 행세하다	행세/NNG+하/XSV+다/EF
 행운을 만나다	행운/NNG+을/JKO 만나/VV+다/EF
 행하다	행하/VV+다/EF
@@ -17284,7 +17296,7 @@ week초반	week/SL+초반/NNG
 계발	계발/NNG
 계분	계분/NNG
 계산	계산/NNP
-계산만	계산/NNG+만/JX
+계산만	계산만/NNP
 계선	계선/NNG
 계속 계산	계속/MAG 계산/NNG
 계속 사업 부문	계속/MAG 사업/NNG 부문/NNG
@@ -17785,7 +17797,7 @@ week초반	week/SL+초반/NNG
 공사기술	공사/NNG+기술/NNG
 공사채 투신	공사채/NNG 투신/NNG
 공산	공산/NNG
-공산권	공산권/NNG
+공산권	공산권/NNP
 공산주의	공산주의/NNG
 공산주의자 색출	공산주의자/NNG 색출/NNG
 공산주의전략전술	공산주의전략전술/NNG
@@ -18252,7 +18264,7 @@ week초반	week/SL+초반/NNG
 교환용 날	교환/NNG+용/XSN 날/NNG
 교활	교활/NNG
 교황권	교황권/NNG
-교훈	교훈/NNG
+교훈	교훈/NNP
 구 소련	구/XPN 소련/NNP
 구 일본군	구/XPN 일본군/NNG
 구간	구간/NNG
@@ -18289,7 +18301,6 @@ week초반	week/SL+초반/NNG
 구라카타건설	구라카타/NNP+건설/NNG
 구라쿠엔	구라쿠/NNP+에/JKB+ㄴ/JX
 구라타테온센	구라타테온센/NNP
-구란	구/VV+란/JX
 구련환	구련환/NNG
 구로가와기톡증권	구로가와/NNP+기톡증권/NNP
 구로다재팬	구로다재팬/NNP
@@ -20307,6 +20318,7 @@ week초반	week/SL+초반/NNG
 넘말	넘말/NNG
 넘버원	넘버원/NNG
 넘어가는 길	넘어가/VV+는/ETM 길/NNG
+넘은	넘/VV+은/ETM
 넝쿨째 굴러온 당신	넝쿨/NNG+째/XSN 구르/VV+어/EC+오/VX+ㄴ/ETM 당신/NP
 네 가지 색의 술	네/MMN 가지/NNB 색/NNG+의/JKG 술/NNG
 네 녀석들	네/NP 녀석/NNB+들/XSN
@@ -21912,6 +21924,7 @@ week초반	week/SL+초반/NNG
 데크노세븐	데크노세븐/NNG
 데흘란들	데흘란들/NNG
 덱스트린	덱스트린/NNG
+덴덴	덴덴/NNP
 덴산	덴산/NNG
 덴센	덴센/NNP
 덴카세이켄	덴카세이켄/NNP
@@ -22871,6 +22884,7 @@ week초반	week/SL+초반/NNG
 라우릴	라우릴/NNG
 라울센	라울센/NNP
 라이고지센	라이고지센/NNP
+라이라이들	라이라이들/NNP
 라이벌	라이벌/NNG
 라이브러리 루틴	라이브러리/NNP 루틴/NNP
 라이센스 생산	라이센스/NNG 생산/NNG
@@ -23045,6 +23059,7 @@ week초반	week/SL+초반/NNG
 로스쿨	로스쿨/NNG
 로시놀 재팬	로시놀/NNP 재팬/NNP
 로열	로열/NNG
+로완	로완/NNP
 로우 텐션	로우/NNP 텐션/NNG
 로우드 폴	로우드/NNP 폴/NNP
 로우리턴	로우리턴/NNG
@@ -23136,7 +23151,7 @@ week초반	week/SL+초반/NNG
 루프홀	루프홀/NNG
 룩백 옵션	룩백/NNG 옵션/NNG
 룩업테이블	룩업테이블/NNG
-룬	룬/NNG
+룬	룬/NNP
 룰	룰/NNG
 룸펜	룸펜/NNG
 류건설	류건설/NNP
@@ -23660,6 +23675,7 @@ week초반	week/SL+초반/NNG
 말들	말/NNG+들/XSN
 말라리아열	말라리아열/NNG
 말레이인	말레이인/NNP
+말로는	말/NNG+로/JKB+는/JX
 말로닐시소닌	말로닐시소닌/NNP
 말로만	말/NNG+로/JKB+만/JX
 말린 청어 알	말리/VV+ㄴ/ETM 청어/NNG 알/NNG
@@ -23915,6 +23931,7 @@ week초반	week/SL+초반/NNG
 머리말	머리말/NNG
 머리선	머리선/NNG
 머리손질	머리손질/NNG
+머리카락 다발	머리카락/NNG 다발/NNG
 머리털	머리털/NNG
 머리털의 목덜미근처를 깎는 일	머리털/NNG+의/JKG 목덜미/NNG+근처/NNG+를/JKO 깎/VV+는/ETM 일/NNG
 머리핀	머리핀/NNG
@@ -26187,6 +26204,7 @@ week초반	week/SL+초반/NNG
 보건시설	보건시설/NNG
 보건실	보건실/NNG
 보결	보결/NNG
+보고도 못 본	보/VV+고도/EC 못/MAG 보/VV+ㄴ/ETM
 보고문	보고문/NNG
 보골	보골/NNP
 보골 선언	보골/NNP 선언/NNG
@@ -27305,6 +27323,7 @@ week초반	week/SL+초반/NNG
 빨판	빨판/NNG
 빼곡한	빼곡/MAG+하/XSA+ㄴ/ETM
 빽빽한	빽빽하/VA+ㄴ/ETM
+뺀	빼/VV+ㄴ/ETM
 뺀들뺀들	뺀들뺀들/MAG
 뻑뻑한	뻑뻑하/VA+ㄴ/ETM
 뻔히 보이는	뻔히/MAG 보이/VV+는/ETM
@@ -27657,7 +27676,7 @@ week초반	week/SL+초반/NNG
 사판	사판/NNG
 사팔눈	사팔눈/NNG
 사평면	사평면/NNG
-사프란	사프란/NNG
+사프란	사프란/NNP
 사필	사필/NNG
 사할린	사할린/NNP
 사합원	사합원/NNG
@@ -28177,7 +28196,7 @@ week초반	week/SL+초반/NNG
 상환 기간	상환/NNG 기간/NNG
 상환기한	상환기한/NNG
 상환연한	상환연한/NNG
-상훈	상훈/NNG
+상훈	상훈/NNP
 새 길	새/MMA 길/NNG
 새 노선	새/MMA 노선/NNG
 새 성인	새/MMA 성인/NNG
@@ -29134,6 +29153,7 @@ week초반	week/SL+초반/NNG
 소년단	소년단/NNG
 소년십자군	소년십자군/NNG
 소년원	소년원/NNG
+소논	소논/NNP
 소논문	소/XPN+논문/NNG
 소뇬	소뇬/NNP
 소다산	소다산/NNP
@@ -29619,8 +29639,8 @@ week초반	week/SL+초반/NNG
 수사관	수사관/NNG
 수사기관	수사기관/NNG
 수사원	수사원/NNG
-수산	수산/NNG
-수산물	수산물/NNG
+수산	수산/NNP
+수산물	수산물/NNP
 수산자원	수산자원/NNG
 수산화물	수산화물/NNG
 수산화물이온	수산화물/NNG+이온/NNG
@@ -29815,7 +29835,7 @@ week초반	week/SL+초반/NNG
 수화인	수화인/NNG
 수회사건	수회사건/NNG
 수획물	수획물/NNG
-수훈	수훈/NNG
+수훈	수훈/NNP
 숙골	숙골/NNP
 숙군	숙군/NNG
 숙년	숙년/NNG
@@ -30484,6 +30504,7 @@ week초반	week/SL+초반/NNG
 시오노야 도우인	시오노야/NNP 도우인/NNP
 시오노야온	시오노야온/NNP
 시오노하온센	시오노하온센/NNP
+시오린	시오린/NNP
 시오타니운수건설	시오타니운수건설/NNP
 시오히타시온센	시/MAG+오/NNP+히/MAG+타시온센/NNP
 시온	시온/NNG
@@ -30598,6 +30619,7 @@ week초반	week/SL+초반/NNG
 시트 다발	시트/NNG 다발/NNG
 시트 파일	시트/NNG 파일/NNG
 시트론	시트론/NNG
+시트린	시트린/NNG
 시티에스다이니혼	시티에스다이니혼/NNP
 시티팔레스 호텔	시티팔레스/NNP 호텔/NNG
 시판	시판/NNG
@@ -30687,6 +30709,7 @@ week초반	week/SL+초반/NNG
 신개정판	신/XPN+개정판/NNG
 신개척자 정신	신/XPN+개척자/NNG 정신/NNG
 신건	신건/NNP
+신겐	신겐/NNP
 신경 과민	신경/NNG 과민/NNG
 신경관	신경관/NNG
 신경전	신경전/NNG
@@ -31088,6 +31111,7 @@ week초반	week/SL+초반/NNG
 십년이면 한 옛날	십/NR+년/NNB+이/VCP+면/EC 한/MMA 옛날/NNG
 십단	십단/NNG
 십단전	십단전/NNG
+십분	십/NR+분/NNB
 십선	십선/NNG
 십선지군	십선지/NNG+이/VCP+군/EF
 십수년	십수년/NNG
@@ -31188,6 +31212,7 @@ week초반	week/SL+초반/NNG
 쓰루가만	쓰루가/NNG+만/JX
 쓰루기고젠	쓰루기/NNP+고/EC+젠/MAG
 쓰루기산국정공원	쓰루기산국정공원/NNP
+쓰룬	쓰루/VV+ㄴ/ETM
 쓰바메온센	쓰바메온센/NNP
 쓰바이오오쓰카야마 고분	쓰바이오오쓰카야마/NNP 고분/NNG
 쓰바키모토서일본	쓰바키모토/NNP+서/JKB+일본/NNP
@@ -31343,6 +31368,7 @@ week초반	week/SL+초반/NNG
 아마노천	아마/NNG+노천/NNG
 아마다 구안	아마다/NNP 구안/NNP
 아마도입니다만	아마도/MAG+이/VCP+ㅂ니다/EF+만/JX
+아마도지만	아마도/MAG+이/VCP+지만/EC
 아마미온센	아마/MAG+미온센/NNP
 아마실	아마실/NNG
 아마제유전	아마/MAG+제유전/NNG
@@ -31974,6 +32000,7 @@ week초반	week/SL+초반/NNG
 애절	애절/NNG
 애조 주간	애조/NNP 주간/NNG
 애지중지 키우는 일	애지중지/MAG 키우/VV+는/ETM 일/NNG
+애찬	애찬/NNG
 애큐온	애큐온/NNP
 애타주의	애타주의/NNG
 애트로핀	애트로핀/NNG
@@ -32214,7 +32241,7 @@ week초반	week/SL+초반/NNG
 양돈	양돈/NNG
 양동 작전	양동/NNP 작전/NNG
 양력 정월	양력/NNG 정월/NNG
-양로원	양로원/NNG
+양로원	양로원/NNP
 양론	양론/NNG
 양륙된지 얼마 안된	양륙/NNG+되/XSV+ㄴ/ETM+지/NNB 얼마/NNG 안되/VV+ㄴ/ETM
 양륙지선택 화물	양륙지/NNG+선택/NNG 화물/NNG
@@ -32736,6 +32763,7 @@ week초반	week/SL+초반/NNG
 엔도 체인	엔도/NNG 체인/NNG
 엔도르핀	엔도르핀/NNG
 엔돌핀	엔돌핀/NNG
+엔렌	엔렌/NNP
 엔분	엔/VV+분/NNB
 엔슈 개발	엔슈/NNP 개발/NNG
 엔슈사키염직물	엔슈사키염/NNP+직물/NNG
@@ -35967,6 +35995,7 @@ week초반	week/SL+초반/NNG
 이염기산	이염기산/NNG
 이영진	이영진/NNP
 이오니제이션	이오니제이션/NNP
+이오린	이오린/NNP
 이오산	이오산/NNP
 이오센	이오센/NNP
 이오우다니온센	이오우다니온센/NNP
@@ -41134,6 +41163,7 @@ week초반	week/SL+초반/NNG
 층적운	층적운/NNG
 치 군	치/NNP 군/NNP
 치간	치간/NNG
+치고는	치/VV+고/EC+는/JX
 치골	치골/NNG
 치과의	치과의/NNG
 치과의원	치과의원/NNG
@@ -41269,6 +41299,7 @@ week초반	week/SL+초반/NNG
 카난	카난/NNG
 카네기 홀	카네기/NNP 홀/NNG
 카네이션	카네이션/NNG
+카넬리안	카넬리안/NNG
 카노빌	카노빌/NNG
 카논	카논/NNP
 카니발	카니발/NNG
@@ -41299,6 +41330,7 @@ week초반	week/SL+초반/NNG
 카멜레온	카멜레온/NNG
 카모군	카/VA+모/NP+군/NNB
 카미하야시촌	카미하야시촌/NNG
+카베인	카베인/NNP
 카변	카변/NNG
 카복시메틸	카복시메틸/NNG
 카본	카본/NNG
@@ -41833,6 +41865,7 @@ week초반	week/SL+초반/NNG
 클랏손	클랏손/NNG
 클래드 메탈	클래드/NNP 메탈/NNG
 클래시컬	클래시컬/NNG
+클랜	클랜/NNP
 클러스터 마스터 파일	클러스터/NNG 마스터/NNG 파일/NNG
 클러스터 케이블	클러스터/NNG 케이블/NNG
 클러스터 터미널	클러스터/NNG 터미널/NNG
@@ -43792,6 +43825,7 @@ week초반	week/SL+초반/NNG
 하쿠호우인	하쿠호우인/NNG
 하타게온센	하타/VA+게/EC+온세/VV+ㄴ/ETM
 하타오리온센	하타오리온센/NNP
+하트벨	하트벨/NNP
 하트풀	하트풀/NNG
 하평면	하평면/NNG
 하프 마라톤	하프/NNG 마라톤/NNG
@@ -44238,9 +44272,9 @@ week초반	week/SL+초반/NNG
 해사 선취 특권	해사/NNP 선취/NNG 특권/NNG
 해사 재판권	해사/NNP 재판/NNG+권/XSN
 해사고용 관리관	해사고용/NNG 관리관/NNG
-해산	해산/NNG
+해산	해산/NNP
 해산달	해산달/NNG
-해산물	해산물/NNG
+해산물	해산물/NNP
 해상국립공원	해상국립공원/NNG
 해상권	해상권/NNG
 해상발사순항미사일	해상/NNG+발사/NNG+순항/NNG+미사일/NNG
@@ -44657,7 +44691,7 @@ week초반	week/SL+초반/NNG
 협정세율	협정/NNG+세율/NNG
 협조 국가주의	협조/NNG 국가주의/NNG
 협죽도과의 상록덩쿨성식물	협죽도과/NNG+의/JKG 상록/NNG+덩쿨/NNG+성/XSN+식물/NNG
-협찬	협찬/NNG
+협찬	협찬/NNP
 형강판	형강판/NNG
 형광 물질	형광/NNG 물질/NNG
 형광방전관	형광방전관/NNG
@@ -45874,7 +45908,7 @@ TV프로	TV/NNG+프로/NNG
 교푸로	교푸로/NNG
 교훈적으로	교훈/NNG+적/XSN+으로/JKB
 구니히로	구니히로/NNP
-구로	구/VV+로/JKB
+구로	구로/NNP
 구시로	구시로/NNP
 국도, 현도 이외의 공공 도로	국도/NNG+,/SP 현/NNP+도/JX 이외/NNG+의/JKG 공공/NNG 도로/NNG
 국부발진회로	국부/NNG+발진회/NNG+로/JKB
@@ -45908,6 +45942,7 @@ TV프로	TV/NNG+프로/NNG
 그 정도로	그/MMD 정도/NNG+로/JKB
 그 후로	그/MMD 후/NNG+로/JKB
 그건 그것대로	그거/NP+ㄴ/JX 그것/NP+대로/JX
+그걸로	그거/NP+ㄹ로/JKB
 그것과는 별도로	그것/NP+과/JKB+는/JX 별도/NNG+로/JKB
 그것이야말로	그것/NP+이야말로/JX
 그까짓 걸로	그까짓/MMD 거/NNB+ㄹ로/JKB
@@ -45924,6 +45959,7 @@ TV프로	TV/NNG+프로/NNG
 근거로	근거/NNG+로/JKB
 근로	근로/NNG
 근본적으로	근본/NNG+적/XSN+으로/JKB
+글로	글/VV+로/MAG
 글자 그대로	글자/NNG 그대로/MAG
 금강로	금강로/NNP
 금방 다른 곳으로	금방/MAG 다른/MMD 곳/NNG+으로/JKB
@@ -46325,6 +46361,7 @@ TV프로	TV/NNG+프로/NNG
 볼로	보/VV+ㄹ/ETM+로/JKB
 봉영로	봉영로/NNG
 봉우재로	봉우재로/NNP
+부로	부/VX+로/JKB
 부정기적으로	부/XPN+정기/NNG+적/XSN+으로/JKB
 부정적으로	부정/NNG+적/XSN+으로/JKB
 분 간격으로	분/NNB 간격/NNG+으로/JKB
@@ -46680,6 +46717,7 @@ TV프로	TV/NNG+프로/NNG
 에로	에/VV+로/EC
 에로 그로	에로/NNG 그/NP+로/JKB
 에로에로	에로에로/NNG
+에로히무로	에로히무로/NNP
 에바시 세쓰로	에바시/NNP 세쓰로/NNP
 에스크로	에스크로/NNP
 에어로	에어로/NNG
@@ -46918,6 +46956,7 @@ TV프로	TV/NNG+프로/NNG
 위기 경로	위기/NNG 경로/NNG
 위로	위로/NNG
 위에서 밑으로	위/NNG+에서/JKB 밑/NNG+으로/JKB
+윌로	윌로/NNP
 유감으로	유감/NNG+으로/JKB
 유기적으로	유기/NNG+적/XSN+으로/JKB
 유니클로	유니클로/NNP
@@ -47051,7 +47090,7 @@ TV프로	TV/NNG+프로/NNG
 자기회로	자기/NNG+회로/NNG
 자동적으로	자동/NNG+적/XSN+으로/JKB
 자동차도로	자동차/NNG+도로/NNG
-자로	자로/NNP
+자로	자/NNB+로/JKB
 자백대로	자백/NNG+대로/JX
 자성공원로	자성공원로/NNP
 자연 발생적으로	자연/MAG 발생/NNG+적/XSN+으로/JKB
@@ -47251,6 +47290,7 @@ TV프로	TV/NNG+프로/NNG
 츠로	츠/VV+로/EC
 츠키시로	츠키시로/NNP
 츠키야시로	츠키야시로/NNG
+치로로	치로로/NNP
 치클로	치/VV+클/NNG+로/JKB
 친제이 하치로	친제이/NNP 하치로/NNP
 친해지자는 의미로	친하/VA+아/EC+지/VX+자는/ETM 의미/NNG+로/JKB
@@ -47513,6 +47553,7 @@ TV프로	TV/NNG+프로/NNG
 7인미사키	7인미사키/NNG
 H2O	H2O/NNP
 XX	XX/NNG
+ㄷ	ㄷ/NNG
 名:투성이	名:투성이/NNG
 가-득	가-득/NNG
 가~득	가~득/NNG
@@ -47608,6 +47649,7 @@ XX	XX/NNG
 각설이	각설이/NNG
 각양각색	각양각색/NNG
 각오	각오/NNG
+각오하고	각오하고/NNG
 각오하시오	각오하시오/NNG
 각자가	각자가/NNG
 각지에서	각지에서/NNG
@@ -48261,6 +48303,7 @@ XX	XX/NNG
 급경사	급경사/NNG
 급사복	급사복/NNG
 급속히	급속히/MAG
+급식기	급식기/NNG
 급정거	급정거/NNG
 급히	급히/MAG
 기가	기가/NNG
@@ -48684,6 +48727,7 @@ XX	XX/NNG
 냐하하	냐하하/NNG
 냠	냠/MAG
 냠냠	냠냠/MAG
+냥	냥/MAG
 냥냥	냥냥/MAG
 너겟	너겟/NNG
 너그럽게	너그럽게/NNG
@@ -48707,7 +48751,9 @@ XX	XX/NNG
 넝마조각	넝마조각/NNG
 네기토로동	네기토로동/NNG
 네네	네네/NNG
+네네네	네네네/NNP
 네덜란드령	네덜란드령/NNP
+네리아	네리아/NNP
 네무	네무/NNP
 네무리	네무리/NNP
 네무리노	네무리노/NNP
@@ -48722,12 +48768,14 @@ XX	XX/NNG
 네코마타	네코마타/NNG
 네코미야	네코미야/NNG
 네코야시키	네코야시키/NNG
+네쿠	네쿠/NNP
 네타바레	네타바레/NNG
 네토라레	네토라레/NNG
 네토리	네토리/NNG
 넥클리스	넥클리스/NNG
 넷	넷/NNG
 넷게임	넷게임/NNG
+넷째	넷째/NNG
 넷플릭스	넷플릭스/NNP
 년전에	년전에/NNG
 노가리앤비어	노가리앤비어/NNP
@@ -48805,6 +48853,7 @@ XX	XX/NNG
 놀랍게도	놀랍게도/NNG
 놀러	놀러/NNG
 놀숲	놀숲/NNP
+놋트로이드	놋트로이드/NNG
 농담	농담/NNG
 농담이야	농담이야/NNG
 농땡이	농땡이/NNG
@@ -48879,6 +48928,7 @@ XX	XX/NNG
 늦었으니까	늦었으니까/NNG
 니	니/NNG
 니나	니나/NNP
+니넨에구미	니넨에구미/NNG
 니노	니노/NNP
 니라사와	니라사와/NNP
 니레	니레/NNP
@@ -48892,6 +48942,7 @@ XX	XX/NNG
 니시쿠제	니시쿠제/NNG
 니오	니오/NNP
 니와야마	니와야마/NNP
+니이로쿠	니이로쿠/NNP
 니이무라	니이무라/NNG
 니이하마	니이하마/NNP
 니지마	니지마/NNP
@@ -48913,6 +48964,7 @@ XX	XX/NNG
 다녀오세요	다녀오세요/NNG
 다녀올게	다녀올게/NNG
 다녀왔어	다녀왔어/NNG
+다라라	다라라/NNG
 다르질링티	다르질링티/NNG
 다름없이	다름없이/MAG
 다마	다마/NNG
@@ -48924,6 +48976,7 @@ XX	XX/NNG
 다비치안경	다비치안경/NNP
 다산콜센터	다산콜센터/NNP
 다섯	다섯/NNG
+다섯째	다섯째/NNG
 다성	다성/NNP
 다소	다소/MAG
 다소나마	다소나마/NNG
@@ -48975,6 +49028,7 @@ XX	XX/NNG
 단단하게	단단하게/NNG
 단단히	단단히/MAG
 단독주택	단독주택/NNG
+단둘이서	단둘이서/NNG
 단링	단링/NNP
 단무지	단무지/NNP
 단번에	단번에/MAG
@@ -49072,7 +49126,7 @@ XX	XX/NNG
 대민폐	대민폐/NNG
 대바구니	대바구니/NNG
 대바늘뜨기	대바늘뜨기/NNG
-대박력	대박력/NNP
+대박력	대박력/NNG
 대벌레	대벌레/NNP
 대법원장	대법원장/NNG
 대변태	대변태/NNG
@@ -49193,6 +49247,7 @@ XX	XX/NNG
 데인저러스	데인저러스/NNG
 데자뷰	데자뷰/NNG
 데타사와	데타사와/NNP
+데테테	데테테/NNG
 데포르메	데포르메/NNG
 데헤데헤	데헤데헤/NNG
 덴도우	덴도우/NNG
@@ -49211,7 +49266,7 @@ XX	XX/NNG
 도다이지	도다이지/NNG
 도담찜닭	도담찜닭/NNP
 도대체	도대체/MAG
-도도도	도도도/NNG
+도도	도도/NNG
 도도새	도도새/NNG
 도도히	도도히/MAG
 도라야키	도라야키/NNG
@@ -49350,6 +49405,7 @@ XX	XX/NNG
 둔부	둔부/NNG
 둔촌동역	둔촌동역/NNG
 둔화세	둔화세/NNG
+둘이	둘이/NNG
 둘이서	둘이서/NNG
 둘째	둘째/NNG
 둥둥	둥둥/MAG
@@ -49486,7 +49542,6 @@ XX	XX/NNG
 떠돌이	떠돌이/NNG
 떠보기	떠보기/NNG
 떡	떡/NNG
-떡갈비	떡갈비/NNG
 떡꼬치구이	떡꼬치구이/NNG
 떡보	떡보/NNP
 떡뻥	떡뻥/NNG
@@ -49538,6 +49593,7 @@ XX	XX/NNG
 띵-동	띵/MAG+-/SP+동/MAG
 라고나	라고나/NNG
 라고우	라고우/NNP
+라라포르테	라라포르테/NNP
 라무네	라무네/NNG
 라볶이	라볶이/NNP
 라비	라비/NNP
@@ -49547,6 +49603,7 @@ XX	XX/NNG
 라우카페이	라우카페이/NNP
 라이도	라이도/NNG
 라이도우	라이도우/NNG
+라이라이	라이라이/NNP
 라이무	라이무/NNP
 라이브러리	라이브러리/NNG
 라이엇	라이엇/NNG
@@ -49563,6 +49620,7 @@ XX	XX/NNG
 라쿠사키	라쿠사키/NNG
 라쿠텐포인트	라쿠텐포인트/NNG
 라파예트	라파예트/NNP
+라피스	라피스/NNP
 락교	락교/NNG
 락티드	락티드/NNP
 란마루	란마루/NNG
@@ -49685,10 +49743,11 @@ XX	XX/NNG
 루니	루니/NNP
 루돌프	루돌프/NNG
 루루	루루/NNG
-루루카	루루카/NNG
+루루카	루루카/NNP
 루리	루리/NNG
 루리가키	루리가키/NNG
 루리루리	루리루리/NNP
+루리오	루리오/NNP
 루리카	루리카/NNG
 루리카와	루리카와/NNG
 루리코	루리코/NNP
@@ -49729,7 +49788,9 @@ XX	XX/NNG
 리듬체조	리듬체조/NNG
 리듬체조부	리듬체조부/NNG
 리루	리루/NNP
-리리	리리/NNG
+리루야	리루야/NNP
+리리	리리/NNP
+리리무	리리무/NNP
 리리코	리리코/NNP
 리마	리마/NNP
 리먼브라더스	리먼브라더스/NNG
@@ -49770,6 +49831,7 @@ XX	XX/NNG
 리코	리코/NNP
 리쿠니	리쿠니/NNP
 리쿠도	리쿠도/NNG
+리쿠사키	리쿠사키/NNP
 리쿠시마	리쿠시마/NNG
 리쿠오우	리쿠오우/NNG
 리클라이너	리클라이너/NNP
@@ -49792,6 +49854,7 @@ XX	XX/NNG
 린치	린치/NNP
 린카	린카/NNP
 린코	린코/NNP
+릴리야	릴리야/NNP
 림프구	림프구/NNG
 림프종	림프종/NNG
 립서비스	립서비스/NNG
@@ -49836,6 +49899,7 @@ XX	XX/NNG
 마로코	마로코/NNP
 마로타	마로타/NNP
 마루메	마루메/NNG
+마루와타	마루와타/NNP
 마루후지	마루후지/NNP
 마르카	마르카/NNP
 마르탱	마르탱/NNP
@@ -49929,6 +49993,7 @@ XX	XX/NNG
 마조	마조/NNG
 마조끼	마조끼/NNG
 마조리티	마조리티/NNG
+마족	마족/NNG
 마지노	마지노/NNG
 마지막에	마지막에/NNG
 마지못해	마지못해/NNG
@@ -50371,6 +50436,7 @@ XX	XX/NNG
 무사	무사/NNG
 무사시보	무사시보/NNP
 무사하셔서	무사하셔서/NNG
+무사해서	무사해서/NNG
 무사히	무사히/MAG
 무서움	무서움/NNG
 무선호출기	무선호출기/NNG
@@ -50616,6 +50682,7 @@ XX	XX/NNG
 미유	미유/NNP
 미유리	미유리/NNP
 미유키	미유키/NNP
+미이	미이/NNG
 미이나	미이나/NNG
 미이모리	미이모리/NNG
 미인계	미인계/NNG
@@ -50692,6 +50759,7 @@ XX	XX/NNG
 미코토	미코토/NNP
 미쿠	미쿠/NNP
 미쿠냥	미쿠냥/NNP
+미쿠루	미쿠루/NNP
 미쿠리	미쿠리/NNG
 미키	미키/NNG
 미키사토	미키사토/NNG
@@ -50727,6 +50795,7 @@ XX	XX/NNG
 민승	민승/NNP
 민식이법	민식이법/NNP
 민첩성	민첩성/NNG
+민코레	민코레/NNG
 민토	민토/NNP
 민폐	민폐/NNG
 민폐비	민폐비/NNG
@@ -50763,6 +50832,7 @@ XX	XX/NNG
 바람계곡	바람계곡/NNG
 바람기	바람기/NNG
 바리새파	바리새파/NNG
+바리아스	바리아스/NNP
 바보	바보/NNG
 바보놈	바보놈/NNG
 바보씨	바보씨/NNG
@@ -50793,6 +50863,8 @@ XX	XX/NNG
 바주카	바주카/NNG
 바지직	바지직/NNG
 바짝바짝하게	바짝바짝하게/NNG
+바치	바치/NNG
+바치노스케	바치노스케/NNP
 바카리	바카리/NNG
 바케네코	바케네코/NNG
 바트당	바트당/NNG
@@ -50827,6 +50899,7 @@ XX	XX/NNG
 반코츠	반코츠/NNG
 반함	반함/NNG
 반환점	반환점/NNG
+받으라고	받으라고/NNG
 받침접시	받침접시/NNG
 발가락	발가락/NNG
 발걸음	발걸음/NNG
@@ -51147,6 +51220,7 @@ XX	XX/NNG
 볼프	볼프/NNG
 봄경	봄경/NNG
 봄야채	봄야채/NNG
+봇	봇/NNG
 봉구비어	봉구비어/NNP
 봉구스밥버거	봉구스밥버거/NNP
 봉긋	봉긋/MAG
@@ -51194,6 +51268,7 @@ XX	XX/NNG
 부빗	부빗/NNP
 부사	부사/NNG
 부상병	부상병/NNG
+부슈	부슈/NNG
 부슛부슛	부슛부슛/NNG
 부스럭부스럭	부스럭부스럭/MAG
 부스스	부스스/NNG
@@ -51292,6 +51367,7 @@ XX	XX/NNG
 브라이틀링	브라이틀링/NNG
 브라탑	브라탑/NNG
 브라피	브라피/NNP
+브라함	브라함/NNP
 브레스	브레스/NNG
 브레오	브레오/NNG
 브레이브	브레이브/NNG
@@ -51325,6 +51401,7 @@ XX	XX/NNG
 비교적	비교적/NNG
 비구니	비구니/NNG
 비꼬듯이	비꼬듯이/NNG
+비나	비나/NNP
 비단털쥐	비단털쥐/NNP
 비도덕	비도덕/NNG
 비디오	비디오/NNP
@@ -51337,6 +51414,7 @@ XX	XX/NNG
 비발디	비발디/NNP
 비봉	비봉/NNP
 비비리	비비리/NNG
+비비비	비비비/NNG
 비빔국수	비빔국수/NNP
 비스듬히	비스듬히/MAG
 비슷비슷	비슷비슷/NNP
@@ -51352,6 +51430,7 @@ XX	XX/NNG
 비육	비육/NNG
 비이성적	비이성적/NNG
 비이코	비이코/NNG
+비이토	비이토/NNP
 비인간적	비인간적/NNG
 비인격자	비인격자/NNG
 비인격적	비인격적/NNG
@@ -51564,7 +51643,7 @@ XX	XX/NNG
 사유	사유/NNG
 사유리	사유리/NNP
 사유미	사유미/NNG
-사유키	사유키/NNG
+사유키	사유키/NNP
 사육주	사육주/NNG
 사이가	사이가/NNG
 사이가슈	사이가슈/NNP
@@ -51604,6 +51683,7 @@ XX	XX/NNG
 사츠키	사츠키/NNP
 사치	사치/NNG
 사치코	사치코/NNP
+사치호	사치호/NNP
 사카가미	사카가미/NNP
 사카노우에	사카노우에/NNG
 사카모토	사카모토/NNP
@@ -51641,6 +51721,7 @@ XX	XX/NNG
 사키하타	사키하타/NNG
 사타구니	사타구니/NNG
 사태	사태/NNG
+사테리트	사테리트/NNP
 사토	사토/NNP
 사토미	사토미/NNP
 사토미네	사토미네/NNG
@@ -51836,6 +51917,7 @@ XX	XX/NNG
 샤프	샤프/NNG
 샥슈카	샥슈카/NNG
 샬럿	샬럿/NNG
+샴록	샴록/NNP
 샹그릴라	샹그릴라/NNP
 섀도	섀도/NNG
 서강	서강/NNP
@@ -51956,7 +52038,7 @@ XX	XX/NNG
 세레부	세레부/NNG
 세련되게	세련되게/NNG
 세로베기	세로베기/NNG
-세리	세리/NNG
+세리	세리/NNP
 세리나	세리나/NNG
 세리스	세리스/NNG
 세리자와	세리자와/NNP
@@ -51979,6 +52061,7 @@ XX	XX/NNG
 세실리아	세실리아/NNP
 세안제	세안제/NNG
 세오리	세오리/NNG
+세와	세와/NNP
 세이나	세이나/NNP
 세이라	세이라/NNP
 세이로쿠	세이로쿠/NNG
@@ -52004,6 +52087,7 @@ XX	XX/NNG
 세컨더리	세컨더리/NNG
 세컨드	세컨드/NNG
 세컨드칩	세컨드칩/NNG
+세키토	세키토/NNP
 세토	세토/NNP
 세토우치	세토우치/NNP
 세토키	세토키/NNG
@@ -52031,6 +52115,7 @@ XX	XX/NNG
 셀프	셀프/NNG
 셉텀	셉텀/NNP
 셋	셋/NNG
+셋째	셋째/NNG
 션트	션트/NNG
 셰라	셰라/NNP
 셰리	셰리/NNP
@@ -52107,6 +52192,7 @@ XX	XX/NNG
 소카대학	소카대학/NNG
 소통장애	소통장애/NNG
 소폭	소폭/NNG
+소피야	소피야/NNP
 소행	소행/NNG
 소행성대	소행성대/NNG
 소홀히	소홀히/MAG
@@ -52407,6 +52493,7 @@ XX	XX/NNG
 스크류드라이버	스크류드라이버/NNG
 스키복	스키복/NNG
 스킨헤드	스킨헤드/NNG
+스타	스타/NNG
 스타~트	스타~트/NNG
 스타더스트	스타더스트/NNG
 스타코인노래연습장	스타코인노래연습장/NNP
@@ -52451,6 +52538,7 @@ XX	XX/NNG
 스플리터	스플리터/NNG
 스피드스케이팅	스피드스케이팅/NNG
 스피어	스피어/NNG
+스하	스하/NNG
 슥삭슥삭	슥삭슥삭/MAG
 슥삭슥삭슥삭	슥삭슥삭슥삭/MAG
 슥슥	슥슥/MAG
@@ -52786,7 +52874,6 @@ XX	XX/NNG
 쓱	쓱/MAG
 쓱싹쓱싹	쓱싹쓱싹/MAG
 쓱쓱	쓱쓱/MAG
-쓸모없음	쓸모없음/NNG
 쓸쓸히	쓸쓸히/MAG
 씀바귀	씀바귀/NNG
 씨몽키	씨몽키/NNP
@@ -52854,6 +52941,7 @@ XX	XX/NNG
 아리스	아리스/NNP
 아리스가와	아리스가와/NNP
 아리스마	아리스마/NNG
+아리스티아	아리스티아/NNP
 아리아케	아리아케/NNP
 아리카	아리카/NNP
 아리토모	아리토모/NNG
@@ -52875,6 +52963,7 @@ XX	XX/NNG
 아마사카	아마사카/NNP
 아마세	아마세/NNP
 아마야	아마야/NNP
+아마이시	아마이시/NNP
 아마이즈미	아마이즈미/NNP
 아마츠	아마츠/NNG
 아마츠메	아마츠메/NNG
@@ -52891,11 +52980,13 @@ XX	XX/NNG
 아멜리아	아멜리아/NNP
 아모아모	아모아모/NNG
 아몰퍼스	아몰퍼스/NNG
+아무	아무/NNG
 아무것도	아무것도/NNG
 아무데서나	아무데서나/NNG
 아무래도	아무래도/MAG
 아무렇게나	아무렇게나/NNG
 아무리	아무리/MAG
+아무아무아무	아무아무아무/NNG
 아무쪼록	아무쪼록/MAG
 아뮬렛	아뮬렛/NNG
 아미	아미/NNP
@@ -52971,6 +53062,7 @@ XX	XX/NNG
 아야자키	아야자키/NNP
 아야츠지	아야츠지/NNP
 아야츠키	아야츠키/NNP
+아야치	아야치/NNP
 아야카	아야카/NNP
 아야카와	아야카와/NNP
 아야카와초	아야카와초/NNG
@@ -53129,6 +53221,7 @@ XX	XX/NNG
 아프	아프/NNP
 아하하	아하하/NNG
 아홉	아홉/NNG
+아홉째	아홉째/NNG
 아휴	아휴/NNG
 악귀	악귀/NNG
 악담	악담/NNG
@@ -53183,6 +53276,7 @@ XX	XX/NNG
 알다시피	알다시피/NNG
 알렉산드라	알렉산드라/NNP
 알렉스	알렉스/NNP
+알리샤	알리샤/NNP
 알몸	알몸/NNG
 알카트라스	알카트라스/NNP
 알케미스트	알케미스트/NNP
@@ -53573,6 +53667,7 @@ XX	XX/NNG
 에리	에리/NNP
 에리나	에리나/NNP
 에리리	에리리/NNG
+에리슈카	에리슈카/NNP
 에리이	에리이/NNG
 에리카	에리카/NNP
 에리코	에리코/NNP
@@ -53667,6 +53762,7 @@ XX	XX/NNG
 여기에서도	여기에서도/NNG
 여기저기	여기저기/NNG
 여덟	여덟/NNG
+여덟째	여덟째/NNG
 여도	여도/NNG
 여동생	여동생/NNG
 여동생님	여동생님/NNG
@@ -53685,6 +53781,7 @@ XX	XX/NNG
 여복	여복/NNG
 여부	여부/NNG
 여섯	여섯/NNG
+여섯째	여섯째/NNG
 여성	여성/NNG
 여성향	여성향/NNG
 여실히	여실히/MAG
@@ -53744,7 +53841,7 @@ XX	XX/NNG
 연어구이	연어구이/NNG
 연이어서	연이어서/NNG
 연잎	연잎/NNG
-연장	연장/NNP
+연장	연장/NNG
 연정	연정/NNP
 연평도	연평도/NNP
 연포탕	연포탕/NNP
@@ -53761,6 +53858,7 @@ XX	XX/NNG
 열애	열애/NNG
 열어젖힘	열어젖힘/NNG
 열정적	열정적/NNG
+열째	열째/NNG
 염동	염동/NNG
 염동력	염동력/NNG
 염따	염따/NNP
@@ -54041,6 +54139,7 @@ XX	XX/NNG
 와쿠미	와쿠미/NNP
 와쿠이	와쿠이/NNP
 와쿠츠	와쿠츠/NNG
+와키	와키/NNP
 와타라이	와타라이/NNP
 와타루	와타루/NNP
 완강히	완강히/MAG
@@ -54145,6 +54244,7 @@ XX	XX/NNG
 요시카와	요시카와/NNP
 요시키	요시키/NNP
 요시테루	요시테루/NNP
+요시토	요시토/NNP
 요시토모	요시토모/NNP
 요시하루	요시하루/NNP
 요시후지	요시후지/NNP
@@ -54157,6 +54257,7 @@ XX	XX/NNG
 요우키	요우키/NNG
 요이노미치	요이노미치/NNG
 요이마치	요이마치/NNG
+요이치	요이치/NNP
 요조	요조/NNG
 요즈음	요즈음/NNG
 요즘	요즘/NNG
@@ -54230,6 +54331,7 @@ XX	XX/NNG
 우메지	우메지/NNP
 우미	우미/NNP
 우비	우비/NNG
+우사미	우사미/NNP
 우사밍	우사밍/NNG
 우사뿅	우사뿅/NNG
 우사하치만궁	우사하치만궁/NNG
@@ -54251,6 +54353,7 @@ XX	XX/NNG
 우웩	우웩/NNG
 우이	우이/NNP
 우이나	우이나/NNG
+우이냥	우이냥/NNP
 우이사키	우이사키/NNG
 우자쿠	우자쿠/NNP
 우재희	우재희/NNP
@@ -54442,6 +54545,7 @@ XX	XX/NNG
 유에	유에/NNP
 유엔총회	유엔총회/NNG
 유연히	유연히/MAG
+유오	유오/NNP
 유우	유우/NNG
 유우가	유우가/NNP
 유우가오	유우가오/NNG
@@ -54475,7 +54579,9 @@ XX	XX/NNG
 유이치	유이치/NNP
 유이카	유이카/NNG
 유이코	유이코/NNP
+유일하게	유일하게/NNG
 유자	유자/NNG
+유자쿠라	유자쿠라/NNP
 유즈	유즈/NNP
 유즈나	유즈나/NNG
 유즈루	유즈루/NNP
@@ -54508,6 +54614,7 @@ XX	XX/NNG
 유키미츠	유키미츠/NNG
 유키사토	유키사토/NNG
 유키아키라	유키아키라/NNG
+유키야	유키야/NNP
 유키에	유키에/NNP
 유키오	유키오/NNP
 유키와	유키와/NNG
@@ -54517,7 +54624,7 @@ XX	XX/NNG
 유키치	유키치/NNP
 유키카	유키카/NNG
 유키카게	유키카게/NNG
-유키카제	유키카제/NNG
+유키카제	유키카제/NNP
 유키코	유키코/NNP
 유키코지	유키코지/NNG
 유키타카	유키타카/NNP
@@ -54527,6 +54634,7 @@ XX	XX/NNG
 유타	유타/NNP
 유타로우	유타로우/NNG
 유태평양	유태평양/NNP
+유토	유토/NNP
 유포리아	유포리아/NNG
 유품	유품/NNG
 유하라	유하라/NNG
@@ -54624,6 +54732,7 @@ XX	XX/NNG
 의지	의지/NNG
 이가와	이가와/NNP
 이거야	이거야/NNG
+이걸로도	이걸로도/NNG
 이걸로조차	이걸로조차/NNG
 이것만으로도	이것만으로도/NNG
 이것으로부터	이것으로부터/NNG
@@ -54656,6 +54765,7 @@ XX	XX/NNG
 이디야커피	이디야커피/NNP
 이따금	이따금/MAG
 이라가	이라가/NNG
+이래도	이래도/NNG
 이래서야	이래서야/NNG
 이래저래	이래저래/MAG
 이러니저러니	이러니저러니/NNG
@@ -54744,6 +54854,7 @@ XX	XX/NNG
 이야기	이야기/NNG
 이어	이어/NNG
 이어서	이어서/NNG
+이에	이에/NNG
 이에요시	이에요시/NNP
 이에지마	이에지마/NNP
 이에히사	이에히사/NNP
@@ -54816,6 +54927,7 @@ XX	XX/NNG
 이치노세	이치노세/NNP
 이치노타니	이치노타니/NNP
 이치로우	이치로우/NNG
+이치루	이치루/NNP
 이치리노	이치리노/NNG
 이치미네	이치미네/NNP
 이치베	이치베/NNP
@@ -54912,6 +55024,7 @@ XX	XX/NNG
 인형뽑기	인형뽑기/NNG
 일거수일투족	일거수일투족/NNG
 일곱	일곱/NNG
+일곱째	일곱째/NNG
 일관되게	일관되게/NNG
 일광	일광/NNP
 일광욕	일광욕/NNP
@@ -55303,6 +55416,7 @@ XX	XX/NNG
 제세동	제세동/NNG
 제시카	제시카/NNG
 제외하고	제외하고/NNG
+제이드	제이드/NNP
 제자백가	제자백가/NNG
 제작	제작/NNP
 제조	제조/NNG
@@ -55508,6 +55622,7 @@ XX	XX/NNG
 쥰이치	쥰이치/NNP
 즈귱즈귱	즈귱즈귱/NNG
 즈릅즈릅	즈릅즈릅/NNG
+즈리	즈리/NNG
 즈붓	즈붓/NNG
 즈붓하고	즈붓하고/NNG
 즈욱즈욱	즈욱즈욱/NNG
@@ -55520,6 +55635,7 @@ XX	XX/NNG
 즉시	즉시/MAG
 즉시전력	즉시전력/NNG
 즉흥적	즉흥적/NNG
+즌도코	즌도코/NNG
 즐겁게	즐겁게/NNG
 즐겨주세요	즐겨주세요/NNG
 즐비하게	즐비하게/NNG
@@ -55775,6 +55891,7 @@ XX	XX/NNG
 처제	처제/NNG
 처키	처키/NNG
 척척	척척/MAG
+천강석	천강석/NNG
 천궁	천궁/NNP
 천룡	천룡/NNP
 천만에요	천만에요/NNG
@@ -55825,7 +55942,7 @@ XX	XX/NNG
 청천벽력	청천벽력/NNG
 청청하게	청청하게/NNG
 청초하게	청초하게/NNG
-체·게바라	체·게바라/NNG
+체·게바라	체·게바라/NNP
 체감경기	체감경기/NNG
 체결력	체결력/NNG
 체류자	체류자/NNG
@@ -55959,6 +56076,7 @@ XX	XX/NNG
 츗푸츗푸	츗푸츗푸/NNG
 츠게	츠게/NNG
 츠나요시	츠나요시/NNP
+츠네사카	츠네사카/NNP
 츠루기미네	츠루기미네/NNG
 츠루노	츠루노/NNP
 츠루미	츠루미/NNP
@@ -55967,7 +56085,7 @@ XX	XX/NNG
 츠루히메	츠루히메/NNP
 츠마키시	츠마키시/NNP
 츠모	츠모/NNG
-츠무기	츠무기/NNG
+츠무기	츠무기/NNP
 츠미	츠미/NNG
 츠미하	츠미하/NNG
 츠바메	츠바메/NNG
@@ -55977,6 +56095,7 @@ XX	XX/NNG
 츠바키하라	츠바키하라/NNP
 츠보미	츠보미/NNG
 츠시마	츠시마/NNP
+츠야	츠야/NNP
 츠와부키	츠와부키/NNG
 츠요시	츠요시/NNP
 츠유키	츠유키/NNP
@@ -56068,6 +56187,7 @@ XX	XX/NNG
 치즈루	치즈루/NNG
 치즈맛	치즈맛/NNG
 치즈미	치즈미/NNP
+치치치	치치치/NNG
 치카	치카/NNP
 치카게	치카게/NNP
 치카네	치카네/NNG
@@ -56161,6 +56281,7 @@ XX	XX/NNG
 카르보디이미드	카르보디이미드/NNP
 카르복시메틸셀룰로오스	카르복시메틸셀룰로오스/NNP
 카르파초	카르파초/NNG
+카르하	카르하/NNP
 카리가네	카리가네/NNG
 카리나	카리나/NNP
 카마수트라	카마수트라/NNG
@@ -56441,6 +56562,7 @@ XX	XX/NNG
 코노카	코노카/NNP
 코노하	코노하/NNP
 코노하라	코노하라/NNP
+코니와	코니와/NNP
 코다리찜	코다리찜/NNP
 코다마	코다마/NNP
 코다치	코다치/NNG
@@ -56604,6 +56726,7 @@ XX	XX/NNG
 쿄카이	쿄카이/NNG
 쿄코	쿄코/NNP
 쿄쿠요우	쿄쿠요우/NNG
+쿄헤이	쿄헤이/NNP
 쿠가	쿠가/NNP
 쿠기우	쿠기우/NNP
 쿠나하마	쿠나하마/NNG
@@ -56614,6 +56737,7 @@ XX	XX/NNG
 쿠도우	쿠도우/NNP
 쿠라노스케	쿠라노스케/NNP
 쿠라니시	쿠라니시/NNG
+쿠라마	쿠라마/NNP
 쿠라마데라	쿠라마데라/NNG
 쿠라모리	쿠라모리/NNP
 쿠라사토	쿠라사토/NNP
@@ -56795,7 +56919,7 @@ XX	XX/NNG
 키누하라	키누하라/NNP
 키도	키도/NNP
 키득키득	키득키득/MAG
-키라라	키라라/NNG
+키라라	키라라/NNP
 키라리	키라리/NNP
 키라링	키라링/NNG
 키라이	키라이/NNG
@@ -56815,6 +56939,7 @@ XX	XX/NNG
 키리에	키리에/NNG
 키리자키	키리자키/NNG
 키리츠쿠	키리츠쿠/NNG
+키리카	키리카/NNP
 키리카게	키리카게/NNG
 키리코	키리코/NNP
 키리토	키리토/NNG
@@ -56861,6 +56986,7 @@ XX	XX/NNG
 키즈	키즈/NNG
 키즈나	키즈나/NNG
 키지마	키지마/NNP
+키카	키카/NNP
 키카자네	키카자네/NNP
 키쿄우	키쿄우/NNG
 키쿠나가	키쿠나가/NNP
@@ -56899,6 +57025,7 @@ XX	XX/NNG
 타가야	타가야/NNP
 타가와시	타가와시/NNG
 타게히나테루	타게히나테루/NNG
+타나토스	타나토스/NNP
 타네무네	타네무네/NNP
 타네미츠	타네미츠/NNP
 타네츠나	타네츠나/NNP
@@ -56907,6 +57034,7 @@ XX	XX/NNG
 타다미치	타다미치/NNP
 타다시치	타다시치/NNP
 타다야스	타다야스/NNP
+타다오	타다오/NNP
 타다카게	타다카게/NNP
 타다카츠	타다카츠/NNP
 타다쿠니	타다쿠니/NNP
@@ -57125,6 +57253,7 @@ XX	XX/NNG
 토라키치	토라키치/NNP
 토롯코열차	토롯코열차/NNG
 토리마이	토리마이/NNP
+토리스케	토리스케/NNP
 토리우미	토리우미/NNP
 토리이	토리이/NNG
 토리키조쿠	토리키조쿠/NNP
@@ -57558,6 +57687,7 @@ XX	XX/NNG
 프롤레타리아	프롤레타리아/NNG
 프롬나드	프롬나드/NNG
 프리덤	프리덤/NNG
+프리뮬라	프리뮬라/NNP
 프리바이오틱스	프리바이오틱스/NNP
 프리징	프리징/NNG
 프리크	프리크/NNG
@@ -57630,7 +57760,7 @@ XX	XX/NNG
 핏빛	핏빛/NNG
 핏속	핏속/NNG
 핑거	핑거/NNG
-하가네잇토우	하가네잇토우/NNG
+하가네잇토우	하가네잇토우/NNP
 하가와	하가와/NNG
 하구레	하구레/NNG
 하급생	하급생/NNG
@@ -57676,6 +57806,7 @@ XX	XX/NNG
 하루니레	하루니레/NNG
 하루데라	하루데라/NNG
 하루루	하루루/NNG
+하루루코	하루루코/NNP
 하루마	하루마/NNP
 하루모토	하루모토/NNP
 하루무네	하루무네/NNP
@@ -57709,6 +57840,7 @@ XX	XX/NNG
 하마야	하마야/NNP
 하마에	하마에/NNP
 하마평	하마평/NNG
+하메도리	하메도리/NNP
 하모	하모/NNP
 하모닉	하모닉/NNG
 하무	하무/NNG
@@ -57796,6 +57928,7 @@ XX	XX/NNG
 하품	하품/NNG
 하프물범	하프물범/NNG
 하프앤하프	하프앤하프/NNG
+하하네	하하네/NNP
 하한가	하한가/NNG
 학교폭력	학교폭력/NNG
 학생회	학생회/NNG
@@ -57978,9 +58111,11 @@ XX	XX/NNG
 헤죽	헤/VV+죽/MAG
 헤즈	헤즈/NNG
 헤지거래	헤지거래/NNG
+헤키루	헤키루/NNP
 헥헥	헥헥/MAG
 헬리보어	헬리보어/NNP
 헬리아크	헬리아크/NNG
+헬미리아	헬미리아/NNP
 혀	혀/NNG
 혀뿌리	혀뿌리/NNG
 혁명수비대	혁명수비대/NNG
@@ -58079,6 +58214,7 @@ XX	XX/NNG
 혼자	혼자/NNG
 혼자라도	혼자라도/NNG
 혼자서	혼자서/NNG
+혼자서도	혼자서도/NNG
 혼잡	혼잡/NNG
 혼잡상	혼잡상/NNG
 혼잡하게	혼잡하게/NNG
@@ -58447,7 +58583,7 @@ XX	XX/NNG
 히오리	히오리/NNG
 히오우구	히오우구/NNG
 히요	히요/NNG
-히요리	히요리/NNG
+히요리	히요리/NNP
 히요링	히요링/NNP
 히요코	히요코/NNG
 히우라	히우라/NNP

@@ -16,7 +16,7 @@ table final_particle : FinalParticleRow select first {
     row start_kana: Start ; p=助詞-終助詞 l=かな ; _ ; _ ; _ => Wonder
     row start_kashira: Start ; p=助詞-終助詞 l=かしら ; _ ; _ ; _ => Kashira
     row start_jan: Start ; p=助詞-終助詞 l=じゃん ; _ ; _ ; _ => Reminder
-    row start_prohibit: Start ; p=助詞-終助詞 l=な s=な !mk=big_vowel ; _ ; VerbTerminal ; _ => Prohibitive
+    row start_prohibit: Start ; p=助詞-終助詞 l=な s=な !mk=big_vowel|wondering ; _ ; VerbTerminal ; _ => Prohibitive
     row start_sou_assertive: Start ; p=助詞-終助詞 l=さ|ぜ ; p=副詞 l=そう ; BareCopula ; _ => Assertive
     row start_sou_wa: Start ; p=助詞-終助詞 l=わ ; p=副詞 l=そう ; BareCopula ; _ => Wa
     row start_sou_zo: Start ; p=助詞-終助詞 l=ぞ ; p=副詞 l=そう ; BareCopula ; _ => Zo

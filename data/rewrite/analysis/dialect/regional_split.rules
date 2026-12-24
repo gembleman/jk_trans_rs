@@ -22,6 +22,18 @@ rule regional_split.seya =
     (> [p=補助記号 s=、|。|, | p=助詞-終助詞])
     => a => split(token(s=せ p=副詞 l=そう t= f= fresh) + token(s=や p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 fresh))
 
+rule regional_split.seya_de =
+    (< [BOS | p=補助記号])
+    a:[p=名詞-固有名詞-人名-一般 s=せや]
+    [p=助動詞|助詞-格助詞 s=で adj]{token(p=助詞-終助詞 l=よ t= f=)}
+    => a => split(token(s=せ p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-セ k=セ fresh) + token(s=や p=助動詞 l=や t=助動詞-ヤ f=終止形-一般 k=ヤ fresh))
+
+rule regional_split.seya_kate =
+    (< [BOS | p=補助記号])
+    a:[p=名詞-固有名詞-人名-一般 s=せや]
+    b:[p=名詞 l=糧 s=かて]
+    => a, b => merge(s=$s p=接続詞 l=でも t= f= k=デモ fresh=和)
+
 rule regional_split.nda_agree =
     (< [BOS])
     a:[p=感動詞-一般 s=んだ]

@@ -1,0 +1,51 @@
+phase lexical
+
+use common::drawn_shouts::{%EATEN, %FILTH, %KURAE, %KURAI_ROUGH}
+
+rule kurae_shout.this_even =
+    [p=代名詞 l=此れ]{retag(感動詞-一般, "食らえ_이거나 먹어라")}
+    de:[s=で|でも]
+    mo:[p=助詞 s=も]?
+    pause:[p=補助記号-読点]?
+    shout:[%KURAE]
+    (> [!s=ば|ない|なかっ|る])
+    => de, mo, pause, shout => blank
+
+rule kurae_shout.this_even_rough =
+    [p=代名詞 l=此れ]{retag(感動詞-一般, "食らえ_이거나 먹어라")}
+    de:[s=で|でも]
+    mo:[p=助詞 s=も]?
+    pause:[p=補助記号-読点]?
+    shout:[%KURAI_ROUGH]
+    yagare:[l=やがる f=命令形]
+    => de, mo, pause, shout, yagare => blank
+
+rule kurae_shout.filth =
+    [%FILTH]{retag(感動詞-一般, "食らえ_엿이나 먹어라")}
+    de:[s=で|でも]?
+    mo:[p=助詞 s=も]?
+    shout:[%KURAE]
+    da:[p=助動詞 l=だ s=だ]?
+    (> [EOS | p=補助記号 | p=助詞 s=って|っ|と|よ|ね|な])
+    => de, mo, shout, da => blank
+
+rule kurae_shout.take =
+    (!< [%FILTH] [p=助詞 s=を|でも])
+    (!< [%EATEN] [p=助詞 s=を|でも])
+    (!< [%KURAE] [s=や])
+    (!< [p=副詞])
+    [%KURAE f=命令形]{retag(感動詞-一般, 食らえ_받아라)}
+    (> [EOS | p=補助記号 | p=感動詞])
+
+rule kurae_shout.take_quoted =
+    (!< [%FILTH] [p=助詞 s=を|でも])
+    (!< [%EATEN] [p=助詞 s=を|でも])
+    [%KURAE f=命令形]{retag(副詞, 食らえ_받으라고)}
+    to:[p=助詞 s=と]{blank}
+    (> [l=言う|叫ぶ|怒鳴る|吠える])
+
+rule kurae_shout.take_rough =
+    (< [BOS | p=補助記号 | p=感動詞 | p=助詞 s=を])
+    (!< [%EATEN] [p=助詞 s=を])
+    [%KURAI_ROUGH]{retag(感動詞-一般, 食らえ_받아라)}
+    yagare:[l=やがる f=命令形]{blank}

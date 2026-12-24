@@ -256,6 +256,11 @@ rule comment_phrase.not_that_trailing =
     [p=助詞-係助詞 s=は adj]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
     (> [EOS | s=…|。|!|・])
 
+rule comment_phrase.not_that_thing_trailing =
+    (< [!s=そんな|こんな|あんな] [p=名詞-普通名詞 l=事|物] [p=助動詞|助詞-格助詞 s=で adj])
+    [p=助詞-係助詞 s=は adj]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    (> [EOS | s=…|。|!|・])
+
 rule comment_phrase.not_the_intent_trailing =
     (< [!s=その | BOS] [p=名詞 l=積り])
     [p=助動詞|助詞-格助詞 s=で adj]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
@@ -448,7 +453,7 @@ rule comment_phrase.claimed_final =
     (> [p=補助記号 s=っ|ッ|ー|~|〜|…|‥|……]*6? [p=補助記号 s=?|!])
 
 rule comment_phrase.claimed_final_wh =
-    (< [p=代名詞 l=何|誰|何処|何時|何れ|何方 | p=副詞 s=なぜ|何故|どう|いつ|どうして|なんで|どれだけ|どれほど | p=連体詞 l=どの|どんな] [!p=補助記号-句点]*20? [p=動詞|形容詞|助動詞 f=終止形|命令形|意志推量形] [p=助詞 s=と|って])
+    (< [p=代名詞 l=何|誰|何処|何時|何れ|何方 | p=副詞 s=なぜ|何故|どう|いつ|どうして|なんで|どれだけ|どれほど | p=連体詞 l=何の|どんな] [!p=補助記号-句点]*20? [p=動詞|形容詞|助動詞 f=終止形|命令形|意志推量形] [p=助詞 s=と|って])
     [p=動詞 l=言う s=いう]
     [p=助詞 s=の|ん adj]{token(s=こと p=名詞-普通名詞-一般 l="ことなの_거야" t= f=)}
     (> [EOS | p=補助記号 !p=補助記号-読点])
@@ -577,3 +582,9 @@ rule comment_phrase.hit_by_that =
     [p=代名詞 l=其れ s=それ]{token(s=そこ l=其処)}
     [p=助詞-格助詞 s=に adj]
     (> [p=動詞 l=当たる s=当たっ] [p=助詞-接続助詞 s=て])
+
+rule comment_phrase.paired_tame =
+    (< [p=名詞|代名詞|接尾辞 !p=名詞-普通名詞-サ変可能])
+    [p=助詞-格助詞 s=の]{token(s=を p=助詞-格助詞 l=を t= f=)}
+    [p=名詞 l=為 adj]{token(p=副詞 l="為に_위해" t= f=)}
+    (> [s=、] [p=名詞|代名詞|接尾辞|接頭辞|助詞-格助詞]*6? [p=助詞-格助詞 s=の] [p=名詞 l=為] [p=助詞-格助詞 s=に])

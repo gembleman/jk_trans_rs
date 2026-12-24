@@ -47,7 +47,11 @@ class meaning_head_noun = 事 意味 訳 積り 行為
 
 class quote_verb_perceive = 聞く 見る
 
-class quote_verb_inscribe = 書く 読む
+class quote_verb_inscribe = 書く 読む 表現
+
+class result_judging_verb = 定義 診断 推定 推測 想定 予想 分類 認定 規定 解釈 評価 表記 判定 認識 断定 特定 算出 試算 見積もる 捉える 捕らえる 受け止める
+
+class result_fixing_verb = 確認 理解 記録 指定 計算
 
 class quote_verb_factive = 知る 思い知る 分かる 気付く 悟る
 

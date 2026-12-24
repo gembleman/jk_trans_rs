@@ -158,6 +158,7 @@ impl TransferPlanner<'_> {
         self.prefix_comparative_after_hou(call, emit);
         self.absorb_degree_adverb_into_excess(call, emit);
         self.mark_absent_adverbial(call, emit);
+        self.attribute_manner_before_suru(call, emit);
         self.negate_after_nan_tomo(call, emit);
         self.ask_what_in_question(call, emit);
         self.analyze_negation_after_degree_adverb(call, emit);

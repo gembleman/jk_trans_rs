@@ -79,3 +79,22 @@ rule quote_tail.said_by_nante =
     (< [p=助詞-格助詞 s=に])
     [p=助詞-副助詞 s=なんて]{split(token(s=なん p=代名詞 l=何 t= f= k=ナン fresh) + token(s=て p=助詞-副助詞 l=って t= f= k=テ fresh))}
     (> [p=動詞 l=言う|思う f=未然形 adj] [p=助動詞 l=れる] [!(p=助動詞 l=たい)])
+
+rule quote_tail.dame_predicate =
+    (!< [l=ない|無い f=仮定形-融合])
+    (!< [l=ない|無い] [p=助詞-接続助詞])
+    (!< [p=動詞] [s=じゃ])
+    ダメ:[p=名詞-普通名詞-形状詞可能 l=駄目]{token(p=形状詞-一般)}
+    (!> [s=って] [s=ば|ばぁ|ばあ])
+    (> [p=助詞-副助詞|助動詞 s=って])
+
+rule quote_tail.iya_iu =
+    (!< [s=を] [!p=補助記号 !s=を]*)
+    iya:[p=動詞-一般 l=嫌う s=嫌っ]
+    te:[p=助詞-接続助詞 s=て adj]
+    (> [p=動詞 l=言う])
+    => iya, te => split(token(s=嫌 p=形状詞-一般 l=嫌 t= f= k=イヤ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
+
+rule quote_tail.if_speaking_of =
+    (< [p=名詞|代名詞|動詞|接尾辞|形容詞|助動詞] [p=助詞 s=って|と adj])
+    [p=感動詞 l=いや s=いやぁ|いやあ adj]{token(s=$s p=動詞-一般 l=言う t=五段-ワア行 f=仮定形-融合)}

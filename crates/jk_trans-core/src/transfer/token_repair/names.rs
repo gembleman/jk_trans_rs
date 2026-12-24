@@ -3,14 +3,16 @@ use jk_trans_text::kanji_char::is_unified_kanji;
 use crate::token::{CType, joined_surface, pos};
 use crate::ja_form::{CForm, JaForm};
 use super::*;
+use crate::kana_names::is_possible_name;
 use crate::semantic_class::{self, SemClass};
 use crate::transfer::grammar::nominal_chain::{
     NAME_RUN_MAX_TOKENS, is_name_honorific, is_suffix_name_before_honorific,
 };
 use crate::transfer::rewrite_table::CommonList;
-use jk_trans_text::kana_char::hiragana_to_katakana;
+use jk_trans_text::kana_char::{hiragana_to_katakana, is_katakana_spelling};
 
 const KANA_RUN_MAX_CHARS: usize = 8;
+const TRANSCRIBED_SYLLABLE_MAX_CHARS: usize = 3;
 const GIVEN_NAME_CHARS: std::ops::RangeInclusive<usize> = 2..=4;
 
 fn is_pet_name_suffix(word: &str) -> bool {
@@ -272,7 +274,117 @@ fn retag_suffix_name_before_honorific(tokens: &mut SlottedTokens, document: &Nor
     }
 }
 
-pub fn retag_kana_name_runs(tokens: &mut SlottedTokens, document: &NormalizedDocument) {
+fn retag_verbal_noun_read_as_name(tokens: &mut SlottedTokens, document: &NormalizedDocument) {
+    for honorific in 1..tokens.len().saturating_sub(1) {
+        let (name, tail) = (&tokens[honorific - 1], &tokens[honorific]);
+        let read_as_name = name.is(pos::NOUN_PROPER_PERSON)
+            && tail.is(pos::SUFFIX)
+            && is_possible_name(&name.surface, &tail.surface);
+        if read_as_name
+            && tokens[honorific + 1].is_suru_verb()
+            && tokens.view(document).run_is_joined(honorific - 1..honorific + 2)
+        {
+            tokens[honorific].pos = pos!("名詞-普通名詞-サ変可能");
+        }
+    }
+}
+
+fn is_middle_dot(token: &Token) -> bool {
+    matches!(token.surface.as_ref(), "·" | "・")
+}
+
+fn is_transcribed_syllable(token: &Token) -> bool {
+    is_katakana_spelling(&token.surface)
+        && token.surface.chars().count() <= TRANSCRIBED_SYLLABLE_MAX_CHARS
+}
+
+fn dotted_chain_end(tokens: &SlottedTokens, document: &NormalizedDocument, start: usize) -> usize {
+    let mut end = start + 1;
+    while end + 1 < tokens.len()
+        && is_middle_dot(&tokens[end])
+        && is_transcribed_syllable(&tokens[end + 1])
+        && !tokens.gap_before(document, end)
+        && !tokens.gap_before(document, end + 1)
+    {
+        end += 2;
+    }
+    end
+}
+
+fn continues_chain(tokens: &SlottedTokens, document: &NormalizedDocument, outside: usize, edge: usize) -> bool {
+    tokens.get(outside).is_some_and(|token| {
+        is_middle_dot(token) || is_katakana_spelling(&token.surface)
+    }) && !tokens.gap_before(document, edge)
+}
+
+fn kanji_word_chars(tokens: &SlottedTokens, end: usize) -> usize {
+    (0..end)
+        .rev()
+        .map(|index| tokens[index].surface.as_ref())
+        .take_while(|surface| surface.chars().all(is_unified_kanji))
+        .map(|surface| surface.chars().count())
+        .sum()
+}
+
+fn is_listed_name(token: &Token, dictionary: &Dictionary) -> bool {
+    token.is(pos::NOUN_PROPER)
+        && (token.lemma.as_str() != token.lemma_untagged()
+            || dictionary.has_compound_key(&token.surface))
+}
+
+fn spells_bracketed_kanji_word(tokens: &SlottedTokens, chain: std::ops::Range<usize>) -> bool {
+    let bracketed = chain.start >= 2
+        && tokens[chain.start - 1].is(pos::BRACKET_OPEN)
+        && tokens.get(chain.end).is_some_and(|token| token.is(pos::BRACKET_CLOSE));
+    let mut syllables = chain.clone().step_by(2).map(|index| &tokens[index]);
+    bracketed
+        && kanji_word_chars(tokens, chain.start - 1) == syllables.len()
+        && !syllables.all(|token| token.is(pos::NOUN_COMMON))
+}
+
+fn retag_dotted_transcription(
+    tokens: &mut SlottedTokens,
+    document: &NormalizedDocument,
+    dictionary: &Dictionary,
+) {
+    let mut start = 0;
+    while start < tokens.len() {
+        if !is_transcribed_syllable(&tokens[start]) {
+            start += 1;
+            continue;
+        }
+        let end = dotted_chain_end(tokens, document, start);
+        let whole = !start.checked_sub(1).is_some_and(|outside| continues_chain(tokens, document, outside, start))
+            && !continues_chain(tokens, document, end, end);
+        if whole && end > start + 1 && spells_bracketed_kanji_word(tokens, start..end) {
+            for index in (start..end).step_by(2) {
+                if !is_listed_name(&tokens[index], dictionary) {
+                    transcribe_syllable(&mut tokens[index]);
+                }
+            }
+        }
+        start = end;
+    }
+}
+
+fn transcribe_syllable(token: &mut Token) {
+    let katakana: String = token.surface.as_ref().into();
+    token.pos = pos!("名詞-固有名詞-人名-名");
+    token.lemma = katakana.as_str().into();
+    token.kana = katakana.as_str().into();
+    token.pron = katakana.as_str().into();
+    token.conjugation_type = CType::EMPTY;
+    token.form = CForm::EMPTY;
+    token.mark.kana_name = true;
+}
+
+pub fn retag_kana_name_runs(
+    tokens: &mut SlottedTokens,
+    document: &NormalizedDocument,
+    dictionary: &Dictionary,
+) {
+    retag_verbal_noun_read_as_name(tokens, document);
+    retag_dotted_transcription(tokens, document, dictionary);
     retag_kana_name_before_honorific(tokens, document);
     retag_suffix_name_before_honorific(tokens, document);
     retag_kanji_kun_n(tokens, document);

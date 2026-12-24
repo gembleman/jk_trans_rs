@@ -309,8 +309,16 @@ fn try_tari_toka_topic(p: &NominalTailProbe) -> Option<Proposal> {
     p.host_done(p.stem.attach(word), "", "chain.tari_toka_topic")
 }
 
+fn after_tari_hedge(tail: &[Token]) -> &[Token] {
+    match tail {
+        [to, ka, rest @ ..] if to.surface.as_ref() == "と" && ka.surface.as_ref() == "か" => rest,
+        _ => tail,
+    }
+}
+
 fn try_tari_no(p: &NominalTailProbe) -> Option<Proposal> {
-    let [tari, particle] = p.rest else { return None };
+    let [tari, hedged @ ..] = p.rest else { return None };
+    let [particle] = after_tari_hedge(hedged) else { return None };
     if p.tari_potential()
         || !tari.is_lemma(pos::PARTICLE, "たり")
         || !particle.is_surface(pos::CASE_PARTICLE, "の")

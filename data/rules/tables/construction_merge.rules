@@ -47,6 +47,8 @@ table construction_merge : ConstructionMergeRow marks select first {
     row merge_pair: Last ; HostFunction ; [(#to_ni_yotte [p=助動詞 l=ず|ない ; p=助詞 s=と] | #fused_ni_yotte [p=助動詞 l=ない f=仮定形-融合]) ; p=助詞-格助詞 s=に ; @seg(Predicate) ; p=動詞 l=因る f=連用形 !fk=fused ; @fn ; p=助詞-接続助詞 s=て ; @seg] ; _ => Merge(1)
     row merge_mono_da_truth: Last ; NextFirst ; [!@cue(TopicMarked) ; p=名詞 l=物 ; p=助動詞 l=だ|です f=終止形 ; @seg ; !@cue(QuestionAhead)] ; %VOLITIONAL_HOST => Merge(1)
     row merge_mama_after_ta: Last ; NextFirst ; [p=名詞 ss=mama_nmama_surface ; @seg] ; p=助動詞 l=た f=連体形|終止形 => Merge(1)
+    row merge_mama_after_nai: Last ; NextFirst ; [p=名詞 ss=mama_nmama_surface ; @seg] ; p=助動詞 l=ない|ぬ|ず f=連体形 => Merge(1)
+    row merge_mama_after_nai_adjective: Last ; NextFirst ; [p=名詞 ss=mama_nmama_surface ; @seg] ; p=形容詞 l=無い f=連体形 => Merge(1)
     row merge_tsumori_aspect_bare: Last ; NextFirst ; [p=名詞 l=積り ; @seg] ; (p=助動詞 l=た|てる | p=形容詞) f=連体形 => Merge(1)
     row merge_tsumori_aspect_tail: Last ; NextFirst ; [p=名詞 l=積り ; (p=助動詞 !s=で | p=助詞-終助詞) ; (p=助動詞|助詞|形容詞){0,7} ; @seg] ; (p=助動詞 l=た|てる | p=形容詞) f=連体形 => Merge(1)
     row merge_tsumori_aspect_ha_nai: Last ; NextFirst ; [p=名詞 l=積り ; p=助詞-係助詞 l=は ; @seg(Predicate) ; p=形容詞-非自立可能 l=^無い !f=語幹 ; @fn] ; (p=助動詞 l=た|てる | p=形容詞) f=連体形 => Merge(2)

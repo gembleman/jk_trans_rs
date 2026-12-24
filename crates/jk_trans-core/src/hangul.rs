@@ -1,10 +1,37 @@
-use crate::symbol_map::UNIT_READING;
+use crate::symbol_map::{ROMAN_READING, UNIT_READING};
 
 pub use jk_trans_text::hangul::*;
 
+fn compound_unit_reading(unit: &str) -> Option<&'static str> {
+    let (numerator, denominator) = unit.rsplit_once('/')?;
+    let spoken_first = UNIT_READING.get(numerator)?;
+    match denominator {
+        "h" => Some(spoken_first),
+        _ => UNIT_READING.get(denominator),
+    }
+}
+
+fn closing_sign_reading(unit: &str) -> Option<&'static str> {
+    let (at, sign) = unit.char_indices().next_back()?;
+    if sign.is_ascii_alphabetic() {
+        return None;
+    }
+    UNIT_READING.get(&unit[at..])
+}
+
+fn unit_reading(unit: &str) -> Option<&'static str> {
+    UNIT_READING
+        .get(unit)
+        .or_else(|| compound_unit_reading(unit))
+        .or_else(|| closing_sign_reading(unit))
+}
+
 pub fn coda(text: &str) -> Coda {
-    match trailing_unit(text).and_then(|unit| UNIT_READING.get(unit)) {
-        Some(reading) => coda(reading),
+    let reading = trailing_unit(text)
+        .and_then(unit_reading)
+        .or_else(|| ROMAN_READING.get(trailing_latin_letters(text)));
+    match reading {
+        Some(reading) => jk_trans_text::hangul::coda(reading),
         None => jk_trans_text::hangul::coda(text),
     }
 }

@@ -4,7 +4,9 @@ use crate::table_schema::{AFFIX_ATTACH_RATE, KO_AFFIX};
 use crate::token::{Token, pos};
 use jk_trans_lexicon::sino_headwords;
 use jk_trans_text::kana_char::{KanaScript, is_long_mark};
+use super::reading::sino_word_reading;
 use super::{NominalWord, is_kanji_char, is_name_honorific};
+use std::borrow::Cow;
 use crate::semantic_class::{self, SemClass};
 use crate::transfer::lexicon::is_arabic_digit_token;
 
@@ -188,6 +190,13 @@ impl KindTable {
     fn attaches(&self, token: &Token, host: HostClass, korean: &str) -> bool {
         self.measured_join(token, host, korean).unwrap_or_else(|| self.default_join(host, korean))
     }
+
+    fn attaches_before_counted(&self, token: &Token, korean: &str) -> bool {
+        self.decided
+            .get(token.lemma.as_ref())
+            .and_then(|pieces| pieces.get(korean)?.by_host[HostClass::Numeral as usize].decision(self.evidence_for(korean)))
+            .unwrap_or(false)
+    }
 }
 
 pub struct AffixTable {
@@ -252,11 +261,26 @@ pub struct SingleTokenWord<'a> {
     pub own_korean: String,
     pub previous: Option<&'a Token>,
     pub next: Option<&'a Token>,
+    pub after_next: Option<&'a Token>,
+}
+
+impl SingleTokenWord<'_> {
+    fn spoken_korean(&self) -> Cow<'_, str> {
+        if self.own_korean == self.token.surface.as_str() {
+            sino_word_reading(&self.own_korean).map_or(Cow::Borrowed(self.own_korean.as_str()), Cow::Owned)
+        } else {
+            Cow::Borrowed(&self.own_korean)
+        }
+    }
 }
 
 fn is_kanji_token(token: &Token) -> bool {
     let surface = token.surface.as_ref();
     !surface.is_empty() && surface.chars().all(is_kanji_char)
+}
+
+fn counts_units(token: &Token) -> bool {
+    token.is(pos::COUNTER | pos::SYMBOL_CHARACTER)
 }
 
 fn attachable_host(neighbor: Option<&Token>) -> Option<HostClass> {
@@ -310,13 +334,16 @@ pub fn tighten_affixes(words: &mut [NominalWord], singles: &[SingleTokenWord<'_>
         {
             continue;
         }
-        let korean = single.own_korean.as_str();
-        let attaches_to = |neighbor: Option<&Token>, kind: &KindTable| {
-            attachable_host(neighbor).is_some_and(|host| kind.attaches(token, host, korean))
-        };
+        let korean = &*single.spoken_korean();
+        let follows_host = attachable_host(single.previous)
+            .is_some_and(|host| table.suffixes.attaches(token, host, korean));
+        let precedes_host = attachable_host(single.next).is_some_and(|host| match host {
+            HostClass::Numeral if single.after_next.is_some_and(counts_units) => table.prefixes.attaches_before_counted(token, korean),
+            _ => table.prefixes.attaches(token, host, korean),
+        });
         if token.is(pos::SUFFIX)
             && index > 0
-            && attaches_to(single.previous, &table.suffixes)
+            && follows_host
             && is_bound_text(&words[index - 1])
         {
             words[index - 1].tight_end = true;
@@ -324,7 +351,7 @@ pub fn tighten_affixes(words: &mut [NominalWord], singles: &[SingleTokenWord<'_>
         }
         if token.is(pos::PREFIX)
             && index + 1 < words.len()
-            && attaches_to(single.next, &table.prefixes)
+            && precedes_host
             && is_bound_text(&words[index + 1])
         {
             words[index].tight_end = true;
@@ -349,7 +376,8 @@ pub fn tighten_prefix_run<'a>(
             token,
             own_korean: words[index].korean.clone(),
             previous: index.checked_sub(1).map(|before| &prefixes[before]),
-            next: prefixes.get(index + 1).or(base),
+            next: prefixes.iter().chain(base).nth(index + 1),
+            after_next: prefixes.iter().chain(base).nth(index + 2),
         })
         .collect();
     tighten_affixes(words, &singles);

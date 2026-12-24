@@ -371,6 +371,8 @@ fn mark_open_promise(facts: &PredicateFinish<'_>, stem: &Stem, inflection: &mut 
             speaker_cue_before: ctx.before.speaker_cue(),
             future_cue_before: ctx.before.future_cue(),
             habitual_before: ctx.next.sentence.habitual_before,
+            also_marked_before: ctx.before.also_marked(),
+            first_person_before: ctx.before.first_person_subject(),
             potential: stem.outer_is_potential(),
             honorific_si: is_honorific_predicate(stem, facts.content_tokens),
         })
@@ -920,8 +922,7 @@ fn condition_finds_past_fact(facts: &PredicateFinish<'_>, inflection: &Inflectio
                     MainClause::PastPlain | MainClause::PastSurprise | MainClause::PastPerceiving
                 )
         }
-        AdjacentMainClause::Action => finds_by_tara,
-        AdjacentMainClause::Finding | AdjacentMainClause::Ongoing => true,
+        AdjacentMainClause::Action | AdjacentMainClause::Finding | AdjacentMainClause::Ongoing => true,
         AdjacentMainClause::Consequent | AdjacentMainClause::Descriptive => {
             !(finds_by_tara && progressive)
         }

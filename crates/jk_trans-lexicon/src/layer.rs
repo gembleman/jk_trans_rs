@@ -73,6 +73,7 @@ pub enum LayerOp {
     Prefix,
     Phrase,
     Receive,
+    DemandedGiving,
     Unsure,
     Hope,
     Idiom,
@@ -125,6 +126,7 @@ impl LayerOp {
             | LayerOp::Prefix
             | LayerOp::Phrase
             | LayerOp::Receive
+            | LayerOp::DemandedGiving
             | LayerOp::Unsure
             | LayerOp::Hope
             | LayerOp::Condition

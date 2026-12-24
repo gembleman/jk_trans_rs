@@ -3,6 +3,7 @@ use jk_trans_core::transfer::gloss_sites::{
     GlossNode, GlossSites, NodeShape, SiteRecord, SourcePiece, SourceSpan, TokenFact, origin_coords,
 };
 use jk_trans_lexicon::lex_record::gloss_sites_recording;
+use jk_trans_core::transfer::joiners::close_joiner_gaps;
 use jk_trans_core::transfer::tracked_text::SiteId;
 use super::*;
 
@@ -393,6 +394,7 @@ struct RenderPass<'a> {
     spoken_genitive_ends: Vec<usize>,
     spelled_dots_inserted: usize,
     previous_last_token_surface: Option<&'a str>,
+    bare_word: Option<BareWord<'a>>,
     planned_nodes: usize,
     gloss_nodes: Vec<GlossNode>,
     pieces: Vec<SourcePiece>,
@@ -462,6 +464,7 @@ impl<'a> RenderPass<'a> {
             spoken_genitive_ends: Vec::new(),
             spelled_dots_inserted: 0,
             previous_last_token_surface: None,
+            bare_word: None,
             planned_nodes,
             gloss_nodes: Vec::new(),
             pieces: Vec::new(),
@@ -479,6 +482,7 @@ impl<'a> RenderPass<'a> {
         let output_start = self.renderer.text.len();
         let generator_misses_before = self.renderer.generator_misses;
         present_in_place(node.kind_mut(), probe.removed, self.line);
+        let word_node = WordNode::of(self.line.tokens(), node, self.bare_word.is_some());
         let captured = self.take_site_records(node);
         self.renderer.render(std::mem::replace(node.kind_mut(), PlanNodeKind::StutterFiller));
         let joins_surname = node.effect == NodeEffect::JoinNext;
@@ -486,6 +490,7 @@ impl<'a> RenderPass<'a> {
         if probe.writes_long_mark {
             self.renderer.write_long_mark(before);
         }
+        let before = self.say_repeated_word_once(&word_node, before);
         let retro_mark = self.renderer.retro_mark.take();
         self.place_node_site(index, node, (captured, probe.source_range), (before, retro_mark.is_none()));
         let output = match &retro_mark {
@@ -507,6 +512,28 @@ impl<'a> RenderPass<'a> {
             self.renderer.kana_tail_active = eligible;
         }
         self.previous_last_token_surface = probe.edges.map(|(_, last)| last);
+    }
+
+    fn say_repeated_word_once(&mut self, node: &WordNode<'a>, before: usize) -> usize {
+        let previous = self.bare_word.take();
+        if node.separates_name && self.renderer.text.get(before..) == Some(" ") {
+            self.bare_word = previous.map(|word| BareWord { in_split_name: true, ..word });
+            return before;
+        }
+        let mut before = before;
+        if let Some(word) = previous.filter(|word| word.is_said_by(node, &self.renderer.text))
+            && self.renderer.may_cut_from(word.text.start)
+        {
+            let cut = word.text.start..word.text.end + 1;
+            for ends in [&mut self.old_man_ends, &mut self.spoken_genitive_ends] {
+                ends.retain(|end| !cut.contains(end));
+                ends.iter_mut().filter(|end| **end >= cut.end).for_each(|end| *end -= cut.len());
+            }
+            before = before.saturating_sub(cut.len()).max(cut.start);
+            self.renderer.cut_word(cut);
+        }
+        self.bare_word = node.bare_word(&self.renderer.text);
+        before
     }
 
     fn take_site_records(&self, node: &mut PlanNode) -> CapturedSite {
@@ -609,6 +636,7 @@ impl<'a> RenderPass<'a> {
             && lexicon::is_ascii_graphic_run(previous_surface)
             && (lexicon::is_ascii_graphic_run(first_surface) || lexicon::is_unit_sign_run(first_surface))
             && !self.line.gap_before(span.start)
+            && !follows_shouted_sentence(tokens, span.start)
         {
             renderer.suppress_next_space = true;
         }
@@ -640,7 +668,7 @@ impl<'a> RenderPass<'a> {
         if probe.marks.old_man_ja {
             self.old_man_ends.push(self.renderer.text.len());
         }
-        if probe.marks.spoken_drops_genitive {
+        if probe.marks.spoken_drops_genitive && !self.renderer.genitive_is_noun_end {
             self.spoken_genitive_ends.push(self.renderer.text.len());
         }
         if joins_surname {
@@ -719,6 +747,10 @@ impl<'a> RenderPass<'a> {
         if quote_restore_missed && options.trace {
             self.recorder.trace_lines.push("#quote restore_miss".to_string());
         }
+        let source = &self.line.document().source;
+        buffer.rewrite_with(RewriteStage::Joiners, |text, sink| {
+            close_joiner_gaps(text, source, sink)
+        });
         let text = buffer.as_str();
         let (ledger_summary, punct_report) = self.recorder.reconcile_line(
             text,
@@ -768,4 +800,17 @@ impl<'a> RenderPass<'a> {
         };
         (translation, self.recorder.covered_nodes)
     }
+}
+
+fn follows_shouted_sentence(tokens: &[Token], start: usize) -> bool {
+    let starts_word = tokens
+        .get(start)
+        .is_some_and(|token| token.surface.starts_with(|c: char| c.is_ascii_alphanumeric()));
+    let is_shout = |token: &&Token| token.surface.chars().all(|c| matches!(c, '!' | '?'));
+    let marks = tokens[..start].iter().rev().take_while(is_shout).count();
+    starts_word
+        && marks > 0
+        && start
+            .checked_sub(marks + 1)
+            .is_some_and(|before| !lexicon::is_ascii_graphic_run(tokens[before].surface.as_ref()))
 }

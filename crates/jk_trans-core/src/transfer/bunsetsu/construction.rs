@@ -506,6 +506,10 @@ fn is_ability_subject_marker(tokens: &[Token], host: &Bunsetsu, koto: &Bunsetsu)
         [marker] if marker.is_surface(pos::CASE_PARTICLE, "の") => {
             host.kind == BunsetsuKind::Predicate
         }
+        [] => {
+            host.kind == BunsetsuKind::Predicate
+                && host.content(tokens).last().is_some_and(|head| head.is(pos::VERB))
+        }
         _ => false,
     }
 }

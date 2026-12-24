@@ -16,7 +16,7 @@ pub enum PunctReason {
     MergeDots,
     Tto,
     TtoDots,
-    Meiwaku,
+    RestoredParticle,
     DupPolite,
     ToiuWake,
     LoneParticle,
@@ -35,7 +35,7 @@ pub const PUNCT_REASONS: [&str; 16] = [
     "merge_dots",
     "tto",
     "tto_dots",
-    "meiwaku",
+    "restored_particle",
     "dup_polite",
     "toiu_wake",
     "lone_particle",
@@ -71,7 +71,7 @@ impl PunctReason {
             "tto_dots" => Self::TtoDots,
             "dup_polite" => Self::DupPolite,
             "toiu_wake" => Self::ToiuWake,
-            "meiwaku" => Self::Meiwaku,
+            "restored_particle" => Self::RestoredParticle,
             _ => return None,
         })
     }

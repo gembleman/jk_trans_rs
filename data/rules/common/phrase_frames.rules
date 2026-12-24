@@ -59,3 +59,12 @@ pat IIKARA_LEAD_TOKA = [p=助詞-格助詞 s=と] [p=助詞-副助詞 s=か]
 pat IIKARA_LEAD_NANTE = [p=助詞-副助詞 s=なんて|なんか|など]
 
 pat IIKARA_LEAD_THAT_KIND = [p=連体詞 s=@ADNOMINAL_DEMONSTRATIVES | p=動詞 l=言う f=連体] [p=助詞-準体助詞 s=の]
+
+cond KA_ASKING_WORD = s=テスト|チェック | l=検証|点検|試験|検査|診断|分かる|知る|考える|悩む|確かめる|迷う|教える|聞く|訊く|問う|尋ねる|決める|決まる|選ぶ|選択|判断|確認|調べる|試す|見る|見極める|覚える|忘れる|思い出す|言う|仰る|述べる|話す|話し合う|書く|伝える|答える|相談|知らせる|返事|返信|回答|連絡|報告|見守る|注目|チェック|予想|想像|指定|記入|明記|示す|考慮|判定|検討
+cond KA_WH_WORD = sc=clause_interrogative_word | l=何処|何|誰|何時|何れ|何方|如何|何故|どの|どんな|幾つ|幾ら
+
+cond POLITE_ENDING_WORD = p=助動詞 l=です|ます | p=動詞 l=下さる|御座る|為さる|頂く
+
+cond SENTENCE_STOP_MARK = p=補助記号-句点|補助記号-括弧閉
+
+cond PLAIN_SENTENCE_CLOSE = p=動詞|形容詞 f=終止形|連体形 | p=助動詞 !l=です !l=ます f=終止形|連体形 | p=助詞-終助詞

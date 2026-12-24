@@ -7,6 +7,7 @@ use crate::quote_mark::{DIRECTIONAL_LEN, QuoteSites};
 
 pub const QUOTE_PAIR_KIND: &str = "quote-pair";
 pub const SPELLED_KIND: &str = "spelled";
+pub const RUBY_READING_KIND: &str = "ruby-reading";
 pub const BRACKET_GLOSS_KIND: &str = "bracket-gloss";
 pub const CENSOR_KIND: &str = "censor";
 pub const CENSOR_PREFIX_KIND: &str = "censor-prefix";
@@ -16,8 +17,14 @@ pub fn is_censor_kind(kind: &str) -> bool {
     matches!(kind, CENSOR_KIND | CENSOR_PREFIX_KIND)
 }
 
-const PUNCT_EXEMPT_KINDS: [&str; 5] =
-    ["punct-shift", "long-vowel-wave", "reading-paren", "elongation", SPELLED_KIND];
+const PUNCT_EXEMPT_KINDS: [&str; 6] = [
+    "punct-shift",
+    "long-vowel-wave",
+    "reading-paren",
+    "elongation",
+    SPELLED_KIND,
+    RUBY_READING_KIND,
+];
 
 fn is_punct_exempt_kind(kind: &str) -> bool {
     is_censor_kind(kind) || PUNCT_EXEMPT_KINDS.contains(&kind)

@@ -11,6 +11,7 @@ use crate::hada_verb;
 use crate::own_error;
 use crate::gloss_shape::{self, GlossShape};
 use crate::kana::{is_kana_char, kana_to_hiragana};
+use crate::kana_names::is_possible_name;
 use crate::ko_gloss::KoGloss;
 use crate::semantic_class::{self, SemClass};
 use crate::token::{LexicalChoice, RetagMark, Token, e_row_end_to_u_row, joined_surface};
@@ -1024,7 +1025,13 @@ pub struct CollocationVerbKeys<'t> {
 impl<'t> CollocationVerbKeys<'t> {
     pub fn new(verb: &'t Token) -> Self {
         let lemma = verb.lemma_before_choice();
-        let orthographic = orthographic_base(&verb.surface, lemma).unwrap_or_default();
+        let orthographic = if verb.surface.chars().any(is_kanji_char) {
+            orthographic_base(&verb.surface, lemma).unwrap_or_default()
+        } else if crate::symbol_table::untagged_of(lemma) == lemma {
+            verb.orth_base.to_string()
+        } else {
+            String::new()
+        };
         Self { lemma, orthographic }
     }
 
@@ -1596,6 +1603,7 @@ pub enum LookupGuard {
     ParticleOrAuxSpan,
     VerbNotContinuative,
     LastVerbNotAllowed,
+    ListedNameWithHonorific,
     PrefixTail,
     PlacePhrase,
     PhraseNotPreferred,
@@ -1622,6 +1630,7 @@ impl LookupGuard {
             | Self::AuxNotTrailing
             | Self::VerbNotContinuative
             | Self::LastVerbNotAllowed
+            | Self::ListedNameWithHonorific
             | Self::PrefixTail
             | Self::PlacePhrase
             | Self::ContentEmptyGloss
@@ -1781,7 +1790,17 @@ const PHRASE_BRANCH_CHECKS: [GuardCheck; 2] = [
     (LookupGuard::AuxNotTrailing, |context| !aux_trailing_only(context.span, context.last)),
 ];
 
-const WORD_BRANCH_CHECKS: [GuardCheck; 5] = [
+fn is_listed_name_with_honorific(span: &[Token]) -> bool {
+    let [name, honorific] = span else { return false };
+    name.is(pos::NOUN_PROPER_PERSON)
+        && honorific.is(pos::SUFFIX)
+        && is_possible_name(&name.surface, &honorific.surface)
+}
+
+const WORD_BRANCH_CHECKS: [GuardCheck; 6] = [
+    (LookupGuard::ListedNameWithHonorific, |context| {
+        !context.is_verbal_noun() && is_listed_name_with_honorific(context.span)
+    }),
     (LookupGuard::WordEntryNotAllowed, |context| context.word_role == WordRole::Barred),
     (LookupGuard::NonNominalHead, |context| is_non_nominal_head(context.first)),
     (LookupGuard::ParticleOrAuxSpan, |context| {

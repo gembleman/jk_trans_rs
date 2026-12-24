@@ -131,6 +131,8 @@ class kata_tail_after_kanji = デシタ マシタ デス マス ダケ ナノ �
 
 class honorific_suffix = ちゃん くん さん さま 様 君 先輩 せんぱい っち きゅん ったら
 
+class listed_name_honorific = ちゃん くん さん さま 様 先輩
+
 class request_verb_prefix = くださ 下さ ちょうだい ちょーだい 頂戴
 
 class conjecture_tail_prefix = だろ でしょ っしょ

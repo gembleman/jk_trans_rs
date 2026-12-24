@@ -56,3 +56,10 @@ rule toiu_koto_closing =
     (< [s=って] [p=動詞 l=言う])
     [p=名詞 l=事 s=こと]{retag(名詞-普通名詞-一般, 事_거야)}
     (> [s=っ|ッ|ー|~|〜|…|‥]*6? [EOS | p=補助記号 s=。|!|▼|♡|♥|♪])
+
+rule knowing_person_koto =
+    (< [p=代名詞 sc=person_pronoun | p=名詞-固有名詞-人名 | sc=person | p=接尾辞 l=さん|君|ちゃん|様])
+    no:[p=助詞-格助詞 s=の]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ダ)}
+    koto:[p=名詞 l=事 s=こと]{token(s=から p=助詞-接続助詞 l=から k=カラ)}
+    da:[p=助動詞 l=だ s=だ]{blank}
+    (> [s=、] [!s=。|?|!]*30? [l=筈|違い無い | s=だろう|だろ|でしょう|でしょ|じゃろう|はず])

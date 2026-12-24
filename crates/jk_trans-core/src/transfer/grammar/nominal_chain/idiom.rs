@@ -1113,8 +1113,8 @@ fn ki_idiom_at(tokens: &[Token], ki: usize) -> Option<KiIdiom> {
                 _ => Some(KiIdiom::Bothers),
             }
         }
-        ("に", "為る") if is_ki => Some(KiIdiom::Care),
-        ("に", "為る") if is_honki => Some(KiIdiom::Take),
+        ("に", "為る" | "出来る") if is_ki => Some(KiIdiom::Care),
+        ("に", "為る" | "出来る") if is_honki => Some(KiIdiom::Take),
         ("が", "為る") if is_ki => Some(KiIdiom::Feel),
         ("が", "付く") if is_ki => {
             let is_condition = tokens.get(verb_index + 1).is_some_and(|next| {
@@ -1136,6 +1136,7 @@ fn ki_idiom_at(tokens: &[Token], ki: usize) -> Option<KiIdiom> {
             }
         }
         ("を", "付ける") if is_ki => Some(KiIdiom::Careful),
+        ("が", "付ける") if is_ki => Some(KiIdiom::Notice),
         ("を", "使う") if is_ki => Some(KiIdiom::Worry),
         ("が", "済む") if is_ki => Some(KiIdiom::Settle),
         ("が", "合う") if is_ki => Some(KiIdiom::Click),

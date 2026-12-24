@@ -193,8 +193,15 @@ fn adverb_quote_as_shaped_rewrite(
     Some((virtual_tokens, bunsetsu.clone()))
 }
 
-fn opens_prefixed_shaped(follower: &Token) -> bool {
-    follower.is_surface(pos::CASE_PARTICLE, "に") || follower.is_da_or_desu_aux()
+fn is_lone_de_particle(function: &[Token]) -> bool {
+    matches!(function, [de] if de.is_surface(pos::CASE_PARTICLE, "で"))
+}
+
+fn opens_prefixed_shaped(function: &[Token]) -> bool {
+    is_lone_de_particle(function)
+        || function.first().is_some_and(|follower| {
+            follower.is_surface(pos::CASE_PARTICLE, "に") || follower.is_da_or_desu_aux()
+        })
 }
 
 fn is_shaped_copula(follower: &Token) -> bool {
@@ -249,11 +256,15 @@ pub fn prefixed_shaped_head(content: &[Token]) -> Option<Token> {
     Some(head)
 }
 
-fn as_copula_ni(ni: &mut Token) {
-    ni.pos = pos!("助動詞");
-    ni.lemma = "だ".into();
-    ni.conjugation_type = ctype!("助動詞-ダ");
-    ni.form = CForm::CONTINUATIVE_NI;
+fn as_copula(particle: &mut Token) {
+    particle.form = if particle.surface.as_ref() == "で" {
+        CForm::CONTINUATIVE_GENERAL
+    } else {
+        CForm::CONTINUATIVE_NI
+    };
+    particle.pos = pos!("助動詞");
+    particle.lemma = "だ".into();
+    particle.conjugation_type = ctype!("助動詞-ダ");
 }
 
 fn prefixed_shaped_rewrite(
@@ -267,10 +278,13 @@ fn prefixed_shaped_rewrite(
         return None;
     }
     let follower = &tokens[function_start];
-    if !opens_prefixed_shaped(follower) {
+    if !opens_prefixed_shaped(bunsetsu.function(tokens)) {
         return None;
     }
     let owned_by_modifier = !is_shaped_copula(follower) && is_adnominally_headed(tokens, bunsetsu);
+    if owned_by_modifier && is_lone_de_particle(bunsetsu.function(tokens)) {
+        return None;
+    }
     let states_quality = follower.is_da_or_desu_aux()
         || crate::transfer::bunsetsu::has_ni_naru_at(tokens, function_start);
     let reads_hada = states_quality && !owned_by_modifier;
@@ -281,7 +295,7 @@ fn prefixed_shaped_rewrite(
     let mut virtual_tokens = tokens.to_vec();
     virtual_tokens[head_at] = prefixed_shaped_head(content)?;
     if virtual_tokens[function_start].is(pos::CASE_PARTICLE) {
-        as_copula_ni(&mut virtual_tokens[function_start]);
+        as_copula(&mut virtual_tokens[function_start]);
     }
     let mut virtual_bunsetsu = bunsetsu.clone();
     virtual_bunsetsu.span.start = head_at;
@@ -407,7 +421,44 @@ pub fn interpret_nominal_chain(
 ) -> Option<NominalChainMatch> {
     let mut chain = matched_nominal_chain(origins, tokens, bunsetsu, dictionary, quote_next, register)?;
     na_adnominal::settle_na_reference(&mut chain, tokens, bunsetsu);
+    join_coordinated_quality(&mut chain, tokens, bunsetsu, dictionary, quote_next);
     Some(chain)
+}
+
+const TEKI_READING: char = '적';
+const TEKI_CONNECTIVE: &str = "이고";
+
+fn join_coordinated_quality(
+    chain: &mut NominalChainMatch,
+    tokens: &[Token],
+    bunsetsu: &Bunsetsu,
+    dictionary: &Dictionary,
+    quote_next: QuoteNextContext<'_>,
+) {
+    let content = bunsetsu.content(tokens);
+    let coordinated = quote_next.head_attached
+        && bunsetsu.function(tokens).is_empty()
+        && tokens
+            .get(bunsetsu.span.end)
+            .is_some_and(|next| next.is_lemma(pos::CONJUNCTION, "且つ"));
+    let ([_, .., last], [word]) = (content, chain.words.as_mut_slice()) else { return };
+    if !coordinated || chain.tail != NominalTail::None || !chain.particles.is_empty() {
+        return;
+    }
+    if is_teki_token(last) {
+        if word.korean.ends_with(TEKI_READING) {
+            word.set_text(format!("{}{TEKI_CONNECTIVE}", word.korean));
+        }
+        return;
+    }
+    if prefixed_shaped_entry(dictionary, content, PrefixedHeadReading::ShapedByCopula).is_none() {
+        return;
+    }
+    let stem = prefixed_shaped_head(content)
+        .and_then(|head| content::noun_path_predicate_stem(dictionary, &head));
+    if let Some(stem) = stem {
+        word.set_text(stem.attach("고"));
+    }
 }
 
 fn matched_nominal_chain(

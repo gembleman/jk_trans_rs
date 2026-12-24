@@ -23,6 +23,7 @@ pub mod spoken_gloss;
 pub mod particle_omission;
 pub mod grammar;
 pub mod inflection;
+pub mod joiners;
 pub mod layers;
 pub mod lexical_passive;
 pub mod ability;

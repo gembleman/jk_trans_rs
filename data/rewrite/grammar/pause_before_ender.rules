@@ -61,3 +61,43 @@ rule pause_before_ender.kara =
     kara:[p=助詞 s=から]{token(p=助詞-接続助詞)}
     (> [!s=の | EOS])
     => pause, kara => order(kara, pause)
+
+rule pause_before_ender.nanda =
+    (< [p=名詞|形状詞|接尾辞|代名詞 | p=副詞 s=そう] [p=補助記号-括弧閉]?)
+    pause:[p=補助記号-読点]{blank(moved)}
+    na:[p=助動詞 l=だ s=な]
+    n:[p=助詞-準体助詞 l=の]
+    da:[p=助動詞 l=だ|です]
+    tail:[p=助詞 s=から|もの|もん|し]
+    => pause, na, n, da, tail => order(na, n, da, tail, pause)
+
+rule pause_before_ender.godan_command_na =
+    (!< [p=接頭辞 | p=連体詞 | s=の p=助詞-格助詞])
+    noun:[p=名詞-普通名詞-一般|名詞-普通名詞-サ変可能 ex=renyou_noun_verb_verbal]{token(p=動詞-一般 l=$noun.s|dict t=$noun.s|row f=命令形)}
+    na:[p=助動詞 l=だ s=な]
+    (> [p=補助記号-読点|補助記号-括弧開|補助記号-括弧閉])
+    => na => token(p=助詞-終助詞 l=なさい t= f= k=ナ)
+
+rule pause_before_ender.ichidan_command_na =
+    (!< [p=接頭辞 | p=連体詞 | s=の p=助詞-格助詞])
+    noun:[p=名詞-普通名詞-一般|名詞-普通名詞-サ変可能 ex=renyou_noun_ichidan_listed]{token(p=動詞-一般 l=$noun.sる t=下一段-ア行 f=命令形)}
+    na:[p=助動詞 l=だ s=な]
+    (> [p=補助記号-読点|補助記号-括弧開|補助記号-括弧閉])
+    => na => token(p=助詞-終助詞 l=なさい t= f= k=ナ)
+
+rule pause_before_ender.adverb_final_na =
+    (< [p=副詞 l=宜しく])
+    na:[p=助動詞 l=だ s=な]
+    (> [p=補助記号-読点|補助記号-括弧開|補助記号-括弧閉])
+    => na => token(p=助詞-終助詞 l=な t= f= k=ナ)
+
+rule pause_before_ender.adjective_ku_suru =
+    (< [p=形容詞 f=連用形 s=く$])
+    shi:[p=助詞-接続助詞 s=し]
+    (> [EOS | p=補助記号])
+    => shi => token(p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般 k=シ)
+
+rule pause_before_ender.darake_verb =
+    (< [p=助動詞 l=だ s=に])
+    darake:[p=接尾辞-形状詞的 l=だらけ]
+    => darake => token(p=動詞-一般 l=だらける t=下一段-ラ行 f=連用形-一般)

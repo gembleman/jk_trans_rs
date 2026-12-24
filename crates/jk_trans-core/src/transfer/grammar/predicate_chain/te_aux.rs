@@ -561,10 +561,16 @@ fn te_auxiliary_over(
         }
         _ => false,
     };
+    let received_benefit = input.tokens[..state.cursor].last_chunk::<2>().is_some_and(|[te, receive]| {
+        te.is_te_de()
+            && (receive.is_lemma(pos::VERB_NON_INDEPENDENT, "貰う")
+                || receive.is_lemma(pos::VERB_NON_INDEPENDENT, "頂く"))
+    });
     if op == "Completive"
-        && te_follow
-        && !rest.iter().any(is_ta_or_tara_lemma)
-        && !state.stem.has_source_lemma_suffix("忘れる")
+        && (received_benefit
+            || (te_follow
+                && !rest.iter().any(is_ta_or_tara_lemma)
+                && !state.stem.has_source_lemma_suffix("忘れる")))
     {
         return Some(AuxMatch::new(state.stem.clone(), consumed, "CompletiveDropped"));
     }
@@ -1455,10 +1461,27 @@ fn honorific_potential_arm(site: &TeAuxVerbSite) -> Option<(Stem, &'static str)>
         Some(Stem::layered_regular(stem, respaced))
     };
     let honorific_base = benefactive.as_ref().unwrap_or(stem);
-    Some((
-        potential_stem(&Stem::layered_regular(honorific_base, Layer::honorific(Join::Eu, "으시"))),
-        "BenefactiveHonorificPotential",
-    ))
+    let honored = Stem::layered_regular(honorific_base, Layer::honorific(Join::Eu, "으시"));
+    if closes_on_past_statement(site.after) {
+        return Some((honored, "BenefactiveHonorific"));
+    }
+    Some((potential_stem(&honored), "BenefactiveHonorificPotential"))
+}
+
+fn closes_on_past_statement(after: &[Token]) -> bool {
+    let polite = usize::from(after.first().is_some_and(Token::is_masu));
+    let [ta, rest @ ..] = after.get(polite..).unwrap_or_default() else {
+        return false;
+    };
+    ta.is_ta_aux()
+        && ta.form.is_plain(JaForm::Terminal)
+        && rest
+            .iter()
+            .find(|token| !matches!(token.surface.as_ref(), "ね" | "よ" | "な"))
+            .is_none_or(|token| {
+                matches!(token.surface.as_ref(), "」" | "』")
+                    || (token.is_sentence_break_mark() && !token.is_question_mark())
+            })
 }
 
 fn honorific_noun_arm(site: &TeAuxVerbSite) -> Option<(Stem, &'static str)> {

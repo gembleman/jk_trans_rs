@@ -1,5 +1,34 @@
 phase lexical
 
+rule nani_yori.relief_buji =
+    [p=名詞 l=無事]{token(p=形状詞-一般)}
+    [p=助詞-格助詞 s=で]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    (> [p=代名詞 l=何] [p=助詞-格助詞 l=より] [p=助動詞 l=だ|です|じゃ | s=じゃ | p=助詞-終助詞 | p=補助記号 | EOS])
+
+rule nani_yori.relief_after_de =
+    (!< [p=接頭辞 l=御] [l=無事] [p=助動詞 l=だ])
+    (!< [p=代名詞] [s=で])
+    (< [p=助動詞 l=だ s=で | p=助詞-格助詞 s=で])
+    nani:[p=代名詞 l=何]{token(s=よかっ p=形容詞-非自立可能 l=良い t=形容詞 f=連用形-促音便)}
+    yori:[p=助詞-格助詞 l=より]{token(s=た p=助動詞 l=た t=助動詞-タ f=終止形-一般)}
+    da:[s=だ|じゃ]?
+    deshi:[p=助動詞 l=です s=でし]?
+    past:[p=助動詞 l=た s=た]?
+    (> [p=助動詞 l=です s=です]? [p=助詞-終助詞]*2? [EOS | p=補助記号])
+    => da, deshi, past => blank
+
+rule nani_yori.relief_after_te =
+    (< [p=助詞-接続助詞 l=て])
+    nani:[p=代名詞 l=何]{token(s=よかっ p=形容詞-非自立可能 l=良い t=形容詞 f=連用形-促音便)}
+    yori:[p=助詞-格助詞 l=より]{token(s=た p=助動詞 l=た t=助動詞-タ f=終止形-一般)}
+    (> [p=助詞-終助詞]*2? [EOS | p=補助記号])
+
+rule nani_yori.relief_gobuji =
+    (< [p=接頭辞 l=御] [l=無事] [p=助動詞 l=だ])
+    nani:[p=代名詞 l=何]{blank}
+    yori:[p=助詞-格助詞 l=より]{token(p=名詞-普通名詞-一般 l=何より_다행 t= f=)}
+    (> [EOS | p=補助記号])
+
 rule nani_yori.predicate =
     nani:[p=代名詞 l=何]{blank}
     yori:[p=助詞-格助詞 l=より]{token(p=名詞-普通名詞-一般 l=何より_다행 t= f=)}

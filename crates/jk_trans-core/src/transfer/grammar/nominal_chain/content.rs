@@ -188,7 +188,7 @@ impl ShapedCall<'_> {
     }
 }
 
-fn noun_path_predicate_stem(dictionary: &Dictionary, head: &Token) -> Option<Stem> {
+pub(super) fn noun_path_predicate_stem(dictionary: &Dictionary, head: &Token) -> Option<Stem> {
     let entry = realize_content_word(dictionary, head)
         .or_else(|| lookup_gap_word(dictionary, head))?;
     if !entry.shape.has(GlossShape::PREDICATE) {

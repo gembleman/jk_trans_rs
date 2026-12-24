@@ -2,11 +2,12 @@ phase analysis
 
 rust MergeLickOnomatopoeia
 mod tara_relabel, split_merge::kko_stem
-mod split_merge::motte_split, split_merge::te_takai_split
+mod split_merge::motte_split, split_merge::te_takai_split, split_merge::nomi_tai_split
+mod split_merge::nomi_tai_joined
 mod split_merge::oru_split
 mod elongation_mark
 mod hou_sense
-mod split_merge::konai_split, split_merge::misjoined, split_merge::digit_people, split_merge::mo_aru_split
+mod split_merge::konai_split, split_merge::misjoined, split_merge::digit_people, split_merge::counted_verb, split_merge::dewa_nakunaru, split_merge::mo_aru_split
 mod reading_lemma
 mod dialect::west_word, dialect::west_word_late, dialect::west_aux, dialect::west_tail
 mod idiom::apology
@@ -71,8 +72,9 @@ mod token_merge
 stable token_merge::nasai_pause
 mod tail::mitai_tail, dialect::hakata_wo, tail::ri_stray, dialect::hen_stem
 mod dialect::regional_split, dialect::dialect_aux, tail::ga_adnominal, classical::classical_aux
-mod imperative::te_yo, dialect::dialect_residue, split_merge::kuna_naru_split, split_merge::honorific_ha_nareru_split, dialect::dialect_conj
+mod imperative::te_yo, dialect::dialect_residue, split_merge::kuna_naru_split, split_merge::ni_wa_nareru_split, dialect::dialect_conj
 mod tail::adj_gozaimasu, tail::kare_pair, tail::toi_pair, tail::kari_shi, suffix::meku, suffix::suffix_predicate
+mod suffix::gimi_mark
 mod suffix::kaneru_hard, suffix::suffix_host, suffix::degree_sign, suffix::verb_stem_suffix
 mod tail::past_pair select longest
 mod tte::tte_koto, idiom::greeting_nominal, split_merge::shitaku_split, tail::tai_tail
@@ -84,7 +86,7 @@ mod suffix::excess_object
 rust ReadNounExcess
 mod classical::classical_forms, compound::kuru_compound, split_merge::colloquial_fusion
 mod compound::merge_compound_verbs, compound::verb_noun_suru, compound::kaku_noun_split
-mod compound::kaku_causative, compound::kiru_causative, tail::te_mo_inai_voice, classical::classical_verb
+mod compound::causative_verb, compound::kaku_causative, compound::kiru_causative, tail::te_mo_inai_voice, classical::classical_verb
 mod idiom::counter_choice, idiom::numeral_form, idiom::ippon_torareru
 mod split_merge::tomo_kagiranai_split, split_merge::tomo_kagiranai_merge, idiom::ni_purpose
 mod split_merge::nakunai_split, compound::tonari_compound, compound::gender_person, compound::person_plural, split_merge::hitori_split, dialect::kyushu_split, dialect::east_split
@@ -105,3 +107,4 @@ mod tail::particle_split
 mod tail::bracket_kamo
 mod tail::comma_quote, tail::lone_particle
 mod tte::to_demo_iu
+mod tail::tono_koto

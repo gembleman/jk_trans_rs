@@ -221,6 +221,7 @@ fn benefactive_is_imperative(probe: &WithoutDoingProbe, aux: &Token, rest: &[Tok
     let is_request_verb = |t: &Token| crate::transfer::rewrite_table::CommonList::RequestBenefactiveVerbs.contains(t.lemma_before_choice());
     aux.is_lemma(pos::VERB, "頂く")
         || aux.form.is(JaForm::Imperative)
+        || rest.first().is_some_and(|t| t.lemma_untagged() == "給う" && t.form.is(JaForm::Imperative))
         || (aux.form.is(JaForm::Volitional)
             && !rest.is_empty()
             && rest.iter().all(|t| t.is_final_particle_of(SemClass::NeYoLemma)))

@@ -517,7 +517,7 @@ pub fn apply_tame_head(
     dictionary: &Dictionary,
     next: &NextContext<'_>,
 ) {
-    if role == TameRole::Cause
+    if matches!(role, TameRole::Cause | TameRole::Purpose)
         && is_na_tame_head(tokens, bunsetsu)
         && let NominalTail::Predicate(_, inflection) = &mut chain.tail
         && inflection.ending.same_shape(FrameEnding::ADNOMINAL)
@@ -525,7 +525,7 @@ pub fn apply_tame_head(
         inflection.replace_ending(FrameEnding::NOMINALIZED);
         return;
     }
-    if role == TameRole::Cause
+    if matches!(role, TameRole::Cause | TameRole::Purpose)
         && is_dearu_tame_head(tokens, bunsetsu)
         && let Some(inflection) = chain.tail.inflection_mut()
     {
@@ -793,6 +793,42 @@ pub fn unit_attaches_to_digits(tokens: &[Token], offset: usize) -> bool {
         && (is_arabic_digit_token(&tokens[offset - 1]) || unit_attaches_to_digits(tokens, offset - 1))
 }
 
+fn names_listable_thing(token: &Token) -> bool {
+    !token.is(pos::NOUN_COMMON_ADVERBIAL_CAPABLE)
+        && !token.is(pos::NOUN_COMMON_ADJECTIVAL_CAPABLE)
+        && !token.is(pos::NOUN_COMMON_SURU_ADJECTIVAL_CAPABLE)
+        && !token.is_lemma(pos::NOUN, "気")
+}
+
+fn closes_listed_noun(token: &Token) -> bool {
+    token.is(pos::CASE_PARTICLE)
+        || token.is(pos::BINDING_PARTICLE)
+        || token.is_surface(pos::ADVERBIAL_PARTICLE, "まで")
+        || token.is(pos::SUPPLEMENTARY_SYMBOL)
+}
+
+fn lists_next_noun(tokens: &[Token], bunsetsu: &Bunsetsu) -> bool {
+    let first_item_is_noun = bunsetsu.content(tokens).last().is_some_and(|item| {
+        (item.is(pos::NOUN) || item.is(pos::PRONOUN) || item.is(pos::SUFFIX_NOMINAL))
+            && names_listable_thing(item)
+    });
+    let rest = tokens.get(bunsetsu.function.end..).unwrap_or_default();
+    let next_noun_len = rest
+        .iter()
+        .take_while(|token| {
+            (token.is(pos::NOUN) || token.is(pos::SUFFIX_NOMINAL)) && names_listable_thing(token)
+        })
+        .count();
+    first_item_is_noun
+        && rest.first().is_some_and(|head| head.is(pos::NOUN))
+        && next_noun_len > 0
+        && rest.get(next_noun_len).is_none_or(closes_listed_noun)
+}
+
+fn opens_with_mind_noun(tokens: &[Token], bunsetsu: &Bunsetsu) -> bool {
+    tokens.get(bunsetsu.function.end).is_some_and(|head| head.is_lemma(pos::NOUN, "気"))
+}
+
 pub fn apply_toka(
     tokens: &[Token],
     bunsetsu: &Bunsetsu,
@@ -825,6 +861,10 @@ pub fn apply_toka(
             } else {
                 match next.kind() {
                     Some(BunsetsuKind::Predicate) => P::LikeText(" 같은 거"),
+                    Some(BunsetsuKind::Nominal) if opens_with_mind_noun(tokens, bunsetsu) => {
+                        P::LikeText(" 같은 거")
+                    }
+                    Some(BunsetsuKind::Nominal) if lists_next_noun(tokens, bunsetsu) => P::OrSome,
                     Some(BunsetsuKind::Nominal) if next.next_is_object() => P::LikeText(" 같은 거"),
                     Some(BunsetsuKind::Nominal) => P::LikeText(" 같은"),
                     _ => return,

@@ -1,0 +1,6 @@
+phase analysis
+
+rule nomi_tai_joined.split =
+    noun:[p=名詞-普通名詞 s=飲みたい$ !s=飲みたい]
+    anchor noun: s=*
+    => noun => split(token(s=$noun.s[:-4] p=名詞-普通名詞-一般 l=$noun.l[:-2] t= f=) + token(s=飲み p=動詞-一般 l=飲む t=五段-マ行 f=連用形-一般 k=ノミ fresh=和) + token(s=たい p=助動詞 l=たい t=助動詞-タイ f=終止形-一般 k=タイ fresh=和))

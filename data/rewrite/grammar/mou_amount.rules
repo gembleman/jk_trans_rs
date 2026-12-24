@@ -30,3 +30,60 @@ rule mou_amount.one_word =
     tail:[p=助詞-副助詞|助詞-係助詞]*
     (!> [s=で])
     => mou, amount, dake, tail => order(amount, dake, tail, mou)
+
+rule mou_amount.coming =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_더)}
+    number:[p=名詞-数詞]
+    digits:[p=名詞-数詞]*
+    counter:[p=名詞|接尾辞 ex=counting_unit !s=目|時|月|歳|才]
+    tail:[p=助詞-副助詞 l=だけ|ほど|くらい|ぐらい|位|程 | p=助詞-格助詞 s=を]*
+    (> [p=名詞|副詞|形状詞|代名詞 !s=前|後|あと|目|過ぎ|以上 | p=補助記号 s=、|, | s=に|へ|を]*? [p=動詞 !l=経つ|立つ|過ぎる|成る|居る|有る|残る|超える|越える])
+    (!> [!(p=補助記号 !s=、|,)]*? [p=助動詞 l=た !s=たら|だら])
+    (!> [!(p=補助記号 !s=、|,)]*? [p=動詞 l=居る|てる|経つ|過ぎる|成る|残る|有る|超える|越える | p=助動詞 l=てる|とる|ない|ず|ぬ|ん])
+    (!> [!(p=補助記号 !s=、|,)]*? [p=副詞 l=もっと|更に])
+    => mou, number, digits, counter, tail => order(number, digits, counter, tail, mou)
+
+rule mou_amount.coming_word =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_더)}
+    amount:[p=名詞 l=一人|独り|二人]
+    tail:[p=助詞-副助詞 l=だけ|ほど|くらい|ぐらい|位|程 | p=助詞-格助詞 s=を]*
+    (> [p=名詞|副詞|形状詞|代名詞 !s=前|後|あと|目|過ぎ|以上 | p=補助記号 s=、|, | s=に|へ|を]*? [p=動詞 !l=経つ|立つ|過ぎる|成る|居る|有る|残る|超える|越える])
+    (!> [!(p=補助記号 !s=、|,)]*? [p=助動詞 l=た !s=たら|だら])
+    (!> [!(p=補助記号 !s=、|,)]*? [p=動詞 l=居る|てる|経つ|過ぎる|成る|残る|有る|超える|越える | p=助動詞 l=てる|とる|ない|ず|ぬ|ん])
+    (!> [!(p=補助記号 !s=、|,)]*? [p=副詞 l=もっと|更に])
+    => mou, amount, tail => order(amount, tail, mou)
+
+rule mou_amount.portion_nap =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_더)}
+    nap:[p=名詞 k=ヒトネムリ]{retag(名詞-普通名詞-一般, 一眠り_한숨)}
+    suru:[p=動詞 l=為る]{lemma(寝る)}
+    => mou, nap, suru => order(nap, mou, suru)
+
+rule mou_amount.nap_verb =
+    nap:[p=名詞 k=ヒトネムリ]{retag(名詞-普通名詞-一般, 一眠り_한숨)}
+    suru:[p=動詞 l=為る]{lemma(寝る)}
+
+rule mou_amount.portion_suru =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_또)}
+    portion:[p=名詞 k=^ヒト !l=一人|独り|一昔|一息 !k=ヒトネムリ]
+    (> [p=動詞 l=為る])
+
+rule mou_amount.portion_word =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_더)}
+    portion:[p=名詞 k=^ヒト !l=一人|独り|一昔|一息]
+    tail:[p=助詞-副助詞 l=だけ|ほど|くらい|ぐらい|位|程 | p=助詞-格助詞 s=を]*
+    (> [p=動詞 !l=為る | p=助詞-終助詞 | p=補助記号 | EOS])
+    (!> [!(p=補助記号 !s=、|,)]*? [p=助動詞 l=た !s=たら|だら])
+    => mou, portion, tail => order(portion, tail, mou)
+
+rule mou_amount.portion_match =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_더)}
+    number:[p=名詞-数詞 s=一|ひと|1]
+    portion:[p=名詞-普通名詞-サ変可能|名詞-普通名詞-サ変形状詞可能 !l=安心|昔]
+    (> [p=動詞 | p=助詞-終助詞 | p=補助記号 | EOS])
+    (!> [!(p=補助記号 !s=、|,)]*? [p=助動詞 l=た !s=たら|だら])
+    => mou, number, portion => order(number, portion, mou)
+
+rule mou_amount.portion_strain =
+    mou:[p=副詞 s=もう k=モウ]{blank}
+    (> [p=名詞-数詞 s=一|ひと|1] [l=踏ん張り])

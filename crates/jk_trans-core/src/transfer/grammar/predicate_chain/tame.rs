@@ -6,13 +6,28 @@ use super::dake_tail::{
 use super::pattern::is_ka_any;
 use super::te_aux::{is_change_or_passive_before_tame, is_negation_morpheme};
 use super::*;
+use crate::data_table::DataTable;
+use crate::fast_hash::HashSet;
 use crate::noun_class::{self, NounClass};
 use crate::noun_facet;
+use crate::table_schema::TAME_CAUSE_VERB;
+use crate::teiru_aspect::lexical_key;
 use crate::transfer::grammar::nominal_chain::{HeadSem, head_sem, is_dearu_pair};
 pub use jk_trans_rules_ir::generate_schema::TameReading;
 
 const PERSON_FACET: &str = "person";
 const BECOME_LEMMA: &str = "成る";
+const DOING_LEMMAS: [&str; 2] = ["為る", "出来る"];
+const CAUSE_VERB_COLUMN: usize = 0;
+
+fn load_cause_verbs() -> Result<HashSet<&'static str>, String> {
+    TAME_CAUSE_VERB
+        .read_rows(TAME_CAUSE_VERB.text())?
+        .map(|row| Ok(row?.cell(CAUSE_VERB_COLUMN)))
+        .collect()
+}
+
+pub static CAUSE_VERBS: DataTable<HashSet<&'static str>> = DataTable::new(load_cause_verbs);
 
 #[derive(Clone, Copy)]
 enum TameTail {
@@ -103,12 +118,30 @@ fn closing_host_reads_cause(state: &ChainState, input: &ChainInput<'_>) -> bool 
             && !becomes_an_agent(state, input))
 }
 
+fn verb_gives_a_cause(state: &ChainState, input: &ChainInput<'_>) -> bool {
+    let mut before = input.tokens[..state.cursor].iter().rev().chain(input.content.iter().rev());
+    let Some(verb) = before.next() else { return false };
+    let named = if DOING_LEMMAS.contains(&verb.lemma_untagged()) {
+        before.next().filter(|noun| noun.is(pos::NOUN))
+    } else {
+        Some(verb)
+    };
+    named.is_some_and(|word| CAUSE_VERBS.get().contains(lexical_key(word)))
+        && !becomes_an_agent(state, input)
+}
+
 pub fn tame_reading(state: &ChainState, input: &ChainInput<'_>, tail: &[Token]) -> TameReading {
-    let reads_purpose = if has_dative_ni_clue(tail) {
+    let reads_purpose = if let [ni, ha, ..] = tail
+        && ni.is_ni_case_particle()
+        && ha.is_ha_particle()
+    {
+        state.tense.reading() != Tense::Past
+    } else if has_dative_ni_clue(tail) {
         agentive_host(state, input)
     } else {
         host_reads_purpose(state, input)
-            && !(tail.is_empty() && closing_host_reads_cause(state, input))
+            && !(tail.is_empty()
+                && (closing_host_reads_cause(state, input) || verb_gives_a_cause(state, input)))
     };
     if reads_purpose { TameReading::Purpose } else { TameReading::Cause }
 }

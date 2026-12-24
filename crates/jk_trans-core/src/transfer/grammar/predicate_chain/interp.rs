@@ -1575,6 +1575,7 @@ impl Run<'_, '_> {
             }
             chain::Flag::AdnominalHeadProspective => {
                 self.input.adnominal_head_first().is_some_and(super::closing::is_prospective_head_noun)
+                    || super::closing::is_intended_ki(self.input, self.input.adnominal_head_first())
             }
             chain::Flag::AdnominalHeadTime => {
                 self.input.adnominal_head_first().is_some_and(super::closing::is_time_head_noun)

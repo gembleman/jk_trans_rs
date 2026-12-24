@@ -1,9 +1,25 @@
 use std::borrow::Cow;
+use std::ops::Range;
 use unicode_normalization::char::canonical_combining_class;
 use unicode_normalization::{IsNormalized, UnicodeNormalization, is_nfkc_quick};
 
+use crate::kana_char::{is_kana_or_long_vowel_mark, is_katakana_char};
+use crate::kanji_char::is_ideograph_or_repeat_mark;
 use crate::kyujitai;
-use crate::rewrite::RewriteLog;
+use crate::rewrite::{RUBY_READING_KIND, RewriteLog};
+
+const RUBY_OPEN: char = '《';
+const RUBY_CLOSE: char = '》';
+const RUBY_BASE_BAR: char = '|';
+const HYPHEN: char = '-';
+const DRAWN_MARK: char = 'ー';
+const ARROW_HEAD: char = '>';
+const NAME_DOT: char = '・';
+const WORD_NEVER_STARTS_WITH: &str = "ンッァィゥェォャュョ";
+const PARTICLE_AFTER_NOUN: &str = "をにはがのでともやへ";
+const SMALL_HIRAGANA: &str = "ぁぃぅぇぉゃゅょ";
+const TITLE_AFTER_NAME: &str = "君様氏";
+const LONGEST_SENTENCE_TAIL: usize = 2;
 
 fn is_protected(character: char) -> bool {
     matches!(
@@ -20,12 +36,88 @@ fn is_protected(character: char) -> bool {
 
 pub fn normalize_input<'a>(line: &'a str, log: &mut RewriteLog) -> Cow<'a, str> {
     let compatible = normalize_nfkc(line, Some(&mut *log));
-    let quoted = corner_quotes(compatible, log);
-    let base = kyujitai::modernize(quoted, Some(&mut *log));
+    let unvaried = drop_ideograph_selectors(compatible, log);
+    let unread = drop_ruby_readings(unvaried, log);
+    let quoted = corner_quotes(unread, log);
+    let drawn = hyphen_long_marks(quoted, log);
+    let base = kyujitai::modernize(drawn, Some(&mut *log));
     if base.contains("な~い") || base.contains("な〜い") {
         return Cow::Owned(move_tilde_after_nai(&base, log));
     }
     base
+}
+
+fn is_variation_selector(character: char) -> bool {
+    matches!(character, '\u{FE00}'..='\u{FE0F}' | '\u{E0100}'..='\u{E01EF}')
+}
+
+fn drop_ideograph_selectors<'a>(text: Cow<'a, str>, log: &mut RewriteLog) -> Cow<'a, str> {
+    if !text.contains(is_variation_selector) {
+        return text;
+    }
+    let mut after_ideograph = false;
+    let mut selectors = Vec::new();
+    for (at, character) in text.char_indices() {
+        if after_ideograph && is_variation_selector(character) {
+            selectors.push(at..at + character.len_utf8());
+        } else {
+            after_ideograph = is_ideograph_or_repeat_mark(character);
+        }
+    }
+    delete_spans(text, &selectors, "variation-selector", log)
+}
+
+fn ruby_reading_spans(text: &str) -> Vec<Range<usize>> {
+    let mut spans = Vec::new();
+    for (open, _) in text.match_indices(RUBY_OPEN) {
+        let Some(body) = text[open..].strip_prefix(RUBY_OPEN) else { continue };
+        let Some(length) = body.find(RUBY_CLOSE) else { break };
+        let reading = &body[..length];
+        let is_reading_letter = |c: char| matches!(c, 'ぁ'..='ゖ' | 'ー');
+        let head = &text[..open];
+        if reading.is_empty()
+            || !reading.chars().all(is_reading_letter)
+            || !head.ends_with(is_ideograph_or_repeat_mark)
+        {
+            continue;
+        }
+        let before_base = head.trim_end_matches(|c| {
+            is_ideograph_or_repeat_mark(c) || is_kana_or_long_vowel_mark(c)
+        });
+        if let Some(unbarred) = before_base.strip_suffix(RUBY_BASE_BAR) {
+            spans.push(unbarred.len()..before_base.len());
+        }
+        spans.push(open..open + RUBY_OPEN.len_utf8() + length + RUBY_CLOSE.len_utf8());
+    }
+    spans
+}
+
+fn drop_ruby_readings<'a>(text: Cow<'a, str>, log: &mut RewriteLog) -> Cow<'a, str> {
+    if !text.contains(RUBY_OPEN) {
+        return text;
+    }
+    let spans = ruby_reading_spans(&text);
+    delete_spans(text, &spans, RUBY_READING_KIND, log)
+}
+
+fn delete_spans<'a>(
+    text: Cow<'a, str>,
+    spans: &[Range<usize>],
+    kind: &'static str,
+    log: &mut RewriteLog,
+) -> Cow<'a, str> {
+    if spans.is_empty() {
+        return text;
+    }
+    let mut result = String::with_capacity(text.len());
+    let mut copied = 0;
+    for span in spans {
+        result.push_str(&text[copied..span.start]);
+        log.record(kind, result.len(), result.len() + span.len(), 0);
+        copied = span.end;
+    }
+    result.push_str(&text[copied..]);
+    Cow::Owned(result)
 }
 
 fn corner_quote(character: char) -> Option<char> {
@@ -48,6 +140,90 @@ fn corner_quotes<'a>(text: Cow<'a, str>, log: &mut RewriteLog) -> Cow<'a, str> {
         }
         result.push(corner.unwrap_or(character));
     }
+    Cow::Owned(result)
+}
+
+fn joins_katakana_words(before: &str, after: &str) -> bool {
+    let left = before.trim_end_matches(is_katakana_char);
+    let right = after.trim_start_matches(is_katakana_char);
+    let is_letter = before[left.len()..].chars().count() == 1
+        || after[..after.len() - right.len()].chars().count() == 1;
+    let is_name = left.ends_with(NAME_DOT) || right.starts_with(NAME_DOT);
+    is_name || !(is_letter || after.starts_with(|c| WORD_NEVER_STARTS_WITH.contains(c)))
+}
+
+fn ends_with_sentence_tail(after: &str) -> bool {
+    let rest = after.trim_start_matches(is_kana_or_long_vowel_mark);
+    after[..after.len() - rest.len()].chars().count() <= LONGEST_SENTENCE_TAIL
+        && !rest.starts_with(char::is_alphanumeric)
+}
+
+fn holds_opening_hyphen(before: &str) -> bool {
+    before.match_indices(HYPHEN).any(|(at, _)| {
+        !before[..at].ends_with(|c: char| c.is_alphanumeric() || c == DRAWN_MARK || c == HYPHEN)
+    })
+}
+
+fn is_open_syllable(before: &str) -> bool {
+    let mut letters = before.chars().rev();
+    letters.next().is_some_and(|last| {
+        SMALL_HIRAGANA.contains(last)
+            || !is_katakana_char(last)
+                && !PARTICLE_AFTER_NOUN.contains(last)
+                && !letters.next().is_some_and(char::is_alphanumeric)
+    })
+}
+
+fn draws_after_kana(before: &str, after: &str) -> bool {
+    let Some(last) = before.chars().next_back().filter(|&c| is_kana_or_long_vowel_mark(c)) else {
+        return false;
+    };
+    if last == DRAWN_MARK || holds_opening_hyphen(before) {
+        return false;
+    }
+    let Some(next) = after.trim_start().chars().next() else {
+        return true;
+    };
+    if after.starts_with(char::is_whitespace) && next.is_alphanumeric() {
+        return false;
+    }
+    if next.is_alphabetic() && !next.is_ascii() && is_open_syllable(before) {
+        return true;
+    }
+    if is_katakana_char(last) && TITLE_AFTER_NAME.contains(next) {
+        return true;
+    }
+    if !is_kana_or_long_vowel_mark(next) {
+        return !next.is_alphanumeric() && next != ARROW_HEAD;
+    }
+    match (is_katakana_char(last), is_katakana_char(next)) {
+        (true, true) => !joins_katakana_words(before, after),
+        (true, false) => PARTICLE_AFTER_NOUN.contains(next),
+        (false, true) => false,
+        (false, false) => ends_with_sentence_tail(after),
+    }
+}
+
+fn hyphen_long_marks<'a>(text: Cow<'a, str>, log: &mut RewriteLog) -> Cow<'a, str> {
+    if !text.contains(HYPHEN) {
+        return text;
+    }
+    let mut result = String::with_capacity(text.len());
+    let mut rest = text.as_ref();
+    while let Some(at) = rest.find(HYPHEN) {
+        result.push_str(&rest[..at]);
+        let after = rest[at..].trim_start_matches(HYPHEN);
+        let count = rest.len() - at - after.len();
+        if count == 1 && draws_after_kana(&result, after) {
+            let start = result.len();
+            log.record("hyphen-long", start, start + HYPHEN.len_utf8(), DRAWN_MARK.len_utf8());
+            result.push(DRAWN_MARK);
+        } else {
+            result.push_str(&rest[at..at + count]);
+        }
+        rest = after;
+    }
+    result.push_str(rest);
     Cow::Owned(result)
 }
 
@@ -135,7 +311,7 @@ fn cluster_len(rest: &str) -> usize {
 type ChangedRun = Option<ChangedSpan>;
 
 struct ChangedSpan {
-    input: std::ops::Range<usize>,
+    input: Range<usize>,
     output_start: usize,
 }
 

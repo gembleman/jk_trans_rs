@@ -213,6 +213,10 @@ fn square(rest: &str) -> Option<Candidate<'_>> {
     if rest.starts_with(RESET_STYLE_TAG) {
         return Some(Candidate::close(Syntax::Square, RESET_STYLE_TAG.len(), STYLE_NAME));
     }
+    if let Some(length_after_name) = attributed_tag_end(tail) {
+        let end = 1 + length + length_after_name;
+        return Some(Candidate::open(Syntax::Square, end, name, Standing::Alone));
+    }
     if !tail.starts_with([']', ' ', '=', ':']) {
         return None;
     }
@@ -224,6 +228,51 @@ fn square(rest: &str) -> Option<Candidate<'_>> {
     Some(Candidate::open(Syntax::Square, 1 + length + stop + 1, name, standing))
 }
 
+fn attributed_tag_end(tail: &str) -> Option<usize> {
+    let mut rest = tail;
+    let mut attributes = 0;
+    loop {
+        let spaced = rest.trim_start_matches([' ', '\t']);
+        if attributes > 0 && spaced.starts_with(']') {
+            return Some(tail.len() - spaced.len() + 1);
+        }
+        if spaced.len() == rest.len() {
+            return None;
+        }
+        rest = after_attribute(spaced)?;
+        attributes += 1;
+    }
+}
+
+fn after_attribute(text: &str) -> Option<&str> {
+    if !text.starts_with(|first: char| first.is_ascii_alphabetic() || first == '_') {
+        return None;
+    }
+    let value = text[name_length(text)..].strip_prefix('=')?;
+    match value.chars().next()? {
+        quote @ ('"' | '\'') => value[1..].split_once(quote).map(|(_, after)| after),
+        _ => {
+            let length = value.find([' ', '\t', '[', ']']).unwrap_or(value.len());
+            (length > 0).then(|| &value[length..])
+        }
+    }
+}
+
+fn paired_brace_tag(inner: &str, end: usize) -> Option<Candidate<'_>> {
+    let closing = inner.strip_prefix('/');
+    let named = closing.unwrap_or(inner);
+    let length = named.bytes().take_while(u8::is_ascii_alphabetic).count();
+    let (name, value) = named.split_at(length);
+    if name.is_empty() {
+        return None;
+    }
+    if closing.is_some() {
+        return value.is_empty().then(|| Candidate::close(Syntax::Brace, end, name));
+    }
+    (value.is_empty() || value.starts_with('='))
+        .then(|| Candidate::open(Syntax::Brace, end, name, Standing::WhenPaired))
+}
+
 fn brace(rest: &str) -> Option<Candidate<'_>> {
     let body = &rest[1..];
     let stop = body.find(['{', '}'])?;
@@ -232,6 +281,11 @@ fn brace(rest: &str) -> Option<Candidate<'_>> {
     }
     let inner = &body[..stop];
     let end = stop + 2;
+    if !rest[end..].starts_with('}')
+        && let Some(tag) = paired_brace_tag(inner, end)
+    {
+        return Some(tag);
+    }
     let (head, payload) = inner.split_once('#')?;
     if head.is_empty() || !head.bytes().all(|byte| byte.is_ascii_alphabetic() || byte == b'_') {
         return None;

@@ -377,3 +377,12 @@ rule phrase.no_tame_wo_omou = (< [p=名詞|代名詞|接尾辞]) [p=助詞-格�
     [p=名詞 l=為 adj]{blank} (> [s=を p=助詞-格助詞 adj] [p=動詞 l=思う|考える])
 rule phrase.masaka_to_wa_omou = [p=副詞 l=まさか|よもや] [s=と adj]{blank} [s=は adj]{blank}
     [p=動詞 l=思う adj]{retag(形容詞-一般, 思う_싶다)} (!> [l=たい|られる|れる])
+
+rule everyday.kidoru_noticed =
+    [p=動詞 l=気取る]{lemma(気取る_눈치채다)}
+    (> [p=助動詞 l=れる|られる])
+
+rule everyday.kidoru_role =
+    [p=助詞-格助詞 s=を]{blank}
+    [p=動詞 l=気取る]{lemma("気取る_행세를 하다")}
+    (!> [p=助動詞 l=れる|られる])

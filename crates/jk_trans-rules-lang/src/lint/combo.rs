@@ -95,7 +95,7 @@ impl<'v> Combo<'v> {
     fn block_presence(&mut self, lits: Vec<(i32, bool)>) {
         let mut parts = Vec::new();
         for (pos, present) in lits {
-            self.atoms.push(RawAtom { pos, field: PRESENCE, pats: Rc::default(), test: None });
+            self.atoms.push(RawAtom { pos, field: PRESENCE, pats: Arc::default(), test: None });
             let atom = F::A(self.atoms.len() - 1);
             parts.push(if present { atom } else { F::Not(Box::new(atom)) });
         }

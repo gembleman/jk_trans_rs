@@ -96,10 +96,10 @@ rule adverb_shita.to_modifier =
     => adv, to, suru, ta => merge(s=$s p=連体詞 l=$adv.lbした t= f= k=$k fresh=和)
 
 rule adverb_shita.demonstrative =
-    adv:[p=副詞 l=こう|そう]
+    adv:[p=副詞 l=こう|そう|ああ]
     suru:[p=動詞 l=為る s=し adj]
     ta:[p=助動詞 l=た s=た adj]
-    (> [p=名詞|代名詞 !s=方|ほう|場合|後|あと|時|とき|まま|つもり|はず|わけ|ところ|理由|せい|おかげ|お陰|だけ|途端|瞬間|人|奴|やつ|者|中|なか])
+    (> [p=接頭辞 l=御 | p=名詞|代名詞 !s=方|ほう|場合|後|あと|時|とき|まま|つもり|はず|わけ|ところ|理由|せい|おかげ|お陰|だけ|途端|瞬間|人|奴|やつ|者|中|なか])
     => adv, suru, ta => merge(s=$s p=連体詞 l=$adv.lbした t= f= k=$k fresh=和)
 
 rule adverb_shita.meanwhile =

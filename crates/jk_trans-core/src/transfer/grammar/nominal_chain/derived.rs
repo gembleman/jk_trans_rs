@@ -866,7 +866,7 @@ fn kara_existence_negation(
             Stem::regular(format!("{}이", join_nominal_words(&words)?), PredKind::Copula)
         }
     };
-    let noun = if asked { format!("{} 그런 거", base.cause_form()) } else { format!("{} 때문", base.attach("기")) };
+    let noun = if asked { format!("{} 그런 거", base.cause_form(crate::hangul::has_coda)) } else { format!("{} 때문", base.attach("기")) };
     Some(NominalChainMatch {
         words: vec![NominalWord::plain(noun, "chain.kara_existence_negation")],
         tail: NominalTail::Copula(inflection),

@@ -1,0 +1,33 @@
+phase lexical
+
+use common::people::{%RIDDEN}
+
+rule pair_nouns.only_two_topic =
+    futari:[p=名詞 l=二人]{retag(名詞-普通名詞-副詞可能, 二人_단둘이서)}
+    kiri:[p=助詞-副助詞 l=きり]{blank}
+    ja:[s=じゃ]{token(s=は p=助詞-係助詞 l=は t= f=)}
+    (> [!p=補助記号|助詞-終助詞 !l=無い|有る|ない !os=ない|なかっ|なく|なけれ|ねえ|ねぇ|ねー|なきゃ])
+
+rule pair_nouns.riding_two =
+    riders:[p=名詞 l=二人乗り]{retag(副詞, 二人乗り_둘이)}
+    suru:[p=動詞 l=為る]{lemma(乗る)}
+    (!> [l=れる|られる])
+
+rule pair_nouns.digits_only_topic =
+    (< [p=名詞-数詞])
+    person:[p=接尾辞 s=人 adj]
+    kiri:[p=助詞-副助詞 l=きり]
+    ja:[s=じゃ]{token(s=は p=助詞-係助詞 l=は t= f=)}
+    (> [!p=補助記号|助詞-終助詞 !l=無い|有る|ない !os=ない|なかっ|なく|なけれ|ねえ|ねぇ|ねー|なきゃ])
+
+rule pair_nouns.riding_digits =
+    (< [p=名詞-数詞 !s=二])
+    riders:[l=人乗り adj]{lemma(人乗り-명이서)}
+    suru:[p=動詞 l=為る]{lemma(乗る)}
+    (!> [l=れる|られる])
+
+rule pair_nouns.seats_two = [p=名詞 l=二人乗り]{retag(名詞-普通名詞-一般, 二人乗り_2인승)} (> [p=助詞 s=の] [%RIDDEN])
+
+rule pair_nouns.seats_two_joined = [p=名詞 l=二人乗り]{retag(名詞-普通名詞-一般, 二人乗り_2인승)} (> [%RIDDEN adj])
+
+rule pair_nouns.alone_trip = [p=名詞 l=一人]{retag(名詞-普通名詞-副詞可能, 一人_혼자)} (> [p=名詞 s=旅|旅行 adj])

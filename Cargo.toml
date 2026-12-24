@@ -25,8 +25,10 @@ jk_trans-dict-build = { path = "crates/jk_trans-dict-build" }
 jk_trans-lexicon = { path = "crates/jk_trans-lexicon" }
 jk_trans-rules-ir = { path = "crates/jk_trans-rules-ir" }
 jk_trans-text = { path = "crates/jk_trans-text" }
+lzma-rust2 = { version = "0.25", default-features = false, features = ["std", "optimization", "xz"] }
 rayon = "1.12.0"
 strum = { version = "0.28", features = ["derive"] }
+tempfile = "3"
 
 [lib]
 name = "jk_trans"

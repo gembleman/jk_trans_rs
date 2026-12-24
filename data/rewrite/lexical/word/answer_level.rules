@@ -1,0 +1,49 @@
+phase lexical
+
+use common::phrase_frames::{%PLAIN_SENTENCE_CLOSE, %POLITE_ENDING_WORD, %SENTENCE_STOP_MARK}
+
+rule answer_level.reluctant =
+    (< [BOS | p=補助記号])
+    [p=感動詞 l=ええ s=えぇ]{retag(感動詞-一般, ええ_에)}
+    (> [p=補助記号 s=…])
+
+rule answer_level.reluctant_question =
+    (< [BOS | p=補助記号])
+    [p=感動詞 l=ええ s=ええ]{retag(感動詞-一般, ええ_에)}
+    (> [p=補助記号 s=…] [!%POLITE_ENDING_WORD !%SENTENCE_STOP_MARK]*40? [p=補助記号 s=?])
+    (!> [!p=空白]*40? [%POLITE_ENDING_WORD])
+
+rule answer_level.yes_plain =
+    (< [BOS | p=補助記号])
+    [p=感動詞 l=ええ s=ええ]{retag(感動詞-一般, ええ_응)}
+    (> [p=補助記号 s=、|…|。] [!%POLITE_ENDING_WORD !%SENTENCE_STOP_MARK]*40? [%PLAIN_SENTENCE_CLOSE] [p=補助記号 !s=、]*3? [EOS | %SENTENCE_STOP_MARK])
+    (!> [!p=空白]*40? [p=助動詞 l=です|ます])
+
+rule answer_level.yes_plain_small_kana =
+    (< [BOS | p=補助記号])
+    [p=感動詞 l=ええ s=えぇ]{retag(感動詞-一般, ええ_응)}
+    (> [p=補助記号 s=、|。] [!%POLITE_ENDING_WORD !%SENTENCE_STOP_MARK]*40? [%PLAIN_SENTENCE_CLOSE] [p=補助記号 !s=、]*3? [EOS | %SENTENCE_STOP_MARK])
+    (!> [!p=空白]*40? [p=助動詞 l=です|ます])
+
+rule answer_level.no_plain =
+    (< [BOS | p=補助記号])
+    [p=感動詞 l=いいえ|いえ s=いいえ|いえ]{retag(感動詞-一般, いいえ_아니)}
+    (> [p=補助記号 s=、|…|。] [!%POLITE_ENDING_WORD !%SENTENCE_STOP_MARK]*40? [%PLAIN_SENTENCE_CLOSE] [p=補助記号 !s=、]*3? [EOS | %SENTENCE_STOP_MARK])
+    (!> [!p=空白]*40? [p=助動詞 l=です|ます])
+
+rule answer_level.i_see_polite =
+    (< [BOS | p=補助記号])
+    [l=成る程 p=副詞|感動詞]{retag(感動詞-一般, なるほど_그렇군요)}
+    (> [p=補助記号 s=、|…|。] [!%SENTENCE_STOP_MARK]*40? [%POLITE_ENDING_WORD] [EOS | !s=って])
+
+rule answer_level.yes_plain_hearsay =
+    (< [BOS | p=補助記号])
+    [p=感動詞 l=ええ s=ええ|えぇ]{retag(感動詞-一般, ええ_응)}
+    (> [p=補助記号 s=、|…|。] [!%POLITE_ENDING_WORD !%SENTENCE_STOP_MARK]*40? [p=助詞-準体助詞 s=ん] [p=助動詞 l=です adj] [p=助詞 s=って adj])
+    (!> [!p=空白]*40? [%POLITE_ENDING_WORD] [EOS | !s=って])
+
+rule answer_level.no_plain_hearsay =
+    (< [BOS | p=補助記号])
+    [p=感動詞 l=いいえ|いえ s=いいえ|いえ]{retag(感動詞-一般, いいえ_아니)}
+    (> [p=補助記号 s=、|…|。] [!%POLITE_ENDING_WORD !%SENTENCE_STOP_MARK]*40? [p=助詞-準体助詞 s=ん] [p=助動詞 l=です adj] [p=助詞 s=って adj])
+    (!> [!p=空白]*40? [%POLITE_ENDING_WORD] [EOS | !s=って])

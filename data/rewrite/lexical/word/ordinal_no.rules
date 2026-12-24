@@ -1,0 +1,7 @@
+phase lexical
+
+rule ordinal_no.banme =
+    (!< [p=接頭辞 s=第] [p=名詞-数詞] [p=補助記号])
+    dai:[p=接頭辞 s=第]{token(s=$count.s p=名詞-数詞 l=$count.l k=$count.k)}
+    count:[p=名詞-数詞 s=四|五|六|七|八|九|十]{token(s=番目の p=名詞-普通名詞-助数詞可能 l=番目 t= f= k=バンメノ)}
+    [p=助詞-格助詞 s=の]{blank}

@@ -2,18 +2,26 @@ use std::ops::Range;
 
 use jk_trans_rules_ir::char_class::is_kana;
 use jk_trans_text::kana_char::is_katakana_char;
+use jk_trans_text::kanji_char::is_unified_kanji_or_repeat_mark;
 
 use crate::dictionary::{Dictionary, PinnedPhraseKind, PinnedPhraseTrie};
 use crate::ja_form::CForm;
+use crate::kana_names::is_name_before_honorific;
 use crate::mecab::{BoundaryKind, CostedDocument, LatticeConstraint, MecabAnalyzer, MecabError};
 use crate::token::{ctype, pos, PosClass, Token};
 use crate::transfer::grammar::nominal_chain::is_word_compound_pieces;
 use crate::transfer::normalize::{NormalizedDocument, NormalizedToken};
 
+use super::elongation::PROLONGED_SOUND_MARK;
+use super::listed_name::{
+    cuts_read_words, is_common_word, is_marked_name_before_adverb, is_one_token, is_word_with_honorific,
+};
 use super::{PHRASE_FEATURE_PERSON, honorific_suffix_len};
+use crate::semantic_class::{self, SemClass};
 
 const MIN_NAME_CHARS: usize = 2;
 const MIN_WORD_CHARS: usize = 2;
+const MAX_LISTED_NAME_CHARS: usize = 5;
 const MIN_SPLIT_PIECES: usize = 2;
 const PERSON_NAME_POS: &str = "名詞-固有名詞-人名";
 
@@ -87,16 +95,26 @@ enum Fusion {
     CannotEndSentence,
     ValidPredicate,
     SplitKatakanaRun,
+    ListedName,
+    ListedNameAfterWord,
+}
+
+impl Fusion {
+    fn pins_listed_name(self) -> bool {
+        matches!(self, Fusion::ListedName | Fusion::ListedNameAfterWord)
+    }
 }
 
 fn honorific_sites(text: &str) -> Vec<HonorificSite> {
     let mut sites = Vec::new();
     let mut kana_run = CharRun::default();
     let mut katakana_run = CharRun::default();
+    let mut stretched_run = CharRun::default();
     for (at, character) in text.char_indices() {
         let kana_run_start = kana_run.name_start();
         let katakana_run_start = katakana_run.name_start();
-        if (kana_run_start.is_some() || katakana_run_start.is_some())
+        let after_name = kana_run_start.is_some() || katakana_run_start.is_some() || stretched_run.name_start().is_some();
+        if after_name
             && let Some(length) = honorific_suffix_len(&text[at..])
         {
             let honorific = at..at + length;
@@ -104,6 +122,7 @@ fn honorific_sites(text: &str) -> Vec<HonorificSite> {
         }
         kana_run.advance(at, is_kana(character));
         katakana_run.advance(at, is_katakana_char(character));
+        stretched_run.advance(at, is_kana(character) || character == PROLONGED_SOUND_MARK);
     }
     sites
 }
@@ -112,7 +131,7 @@ fn ranges_overlap(first: &Range<usize>, second: &Range<usize>) -> bool {
     first.start < second.end && second.start < first.end
 }
 
-fn continues_predicate(token: &Token) -> bool {
+pub(super) fn continues_predicate(token: &Token) -> bool {
     token.is(pos::AUX_VERB) || token.is(pos::NOMINALIZING_PARTICLE) || token.is(pos::FINAL_PARTICLE)
 }
 
@@ -265,7 +284,80 @@ fn split_run_span(
     })
 }
 
-fn fused_spans(
+fn continues_word(character: char) -> bool {
+    is_kana(character) || character == PROLONGED_SOUND_MARK || is_unified_kanji_or_repeat_mark(character)
+}
+
+fn follows_word(text: &str, start: usize) -> bool {
+    text[..start].chars().next_back().is_some_and(continues_word)
+}
+
+fn listed_name_starts(text: &str, end: usize) -> Vec<usize> {
+    let written = text[..end].char_indices().rev();
+    let mut starts: Vec<usize> = written
+        .take_while(|&(_, character)| is_kana(character) || character == PROLONGED_SOUND_MARK)
+        .take(MAX_LISTED_NAME_CHARS)
+        .map(|(start, _)| start)
+        .filter(|&start| is_name_before_honorific(&text[start..end]))
+        .collect();
+    starts.reverse();
+    starts
+}
+
+fn is_read_as_name(document: &NormalizedDocument, span: &HonorificSpan) -> bool {
+    let holds = |range: &Range<usize>, class: PosClass| {
+        document.tokens.iter().any(|item| item.source_range == *range && item.token.is(class))
+    };
+    holds(&span.name, pos::NOUN_PROPER_PERSON) && holds(&span.honorific, pos::SUFFIX)
+}
+
+fn is_negated_verb(document: &NormalizedDocument, honorific: &Range<usize>) -> bool {
+    let Some(head) = document.tokens.iter().position(|item| {
+        item.source_range.start < honorific.start && honorific.start < item.source_range.end
+    }) else {
+        return false;
+    };
+    let [verb, negation, following, ..] = &document.tokens[head..] else { return false };
+    negation.source_range.end == honorific.end
+        && is_split_hatsuon_negation(&verb.token, std::slice::from_ref(negation))
+        && continues_predicate(&following.token)
+}
+
+fn splits_longer_word(original: &NormalizedDocument, trial: &NormalizedDocument, honorific: &Range<usize>) -> bool {
+    let starts_longer_word = original
+        .tokens
+        .iter()
+        .any(|item| item.source_range.start == honorific.start && item.source_range.end > honorific.end);
+    let rest_is_particle = trial
+        .tokens
+        .iter()
+        .any(|item| item.source_range.start == honorific.end && item.token.is(pos::PARTICLE));
+    starts_longer_word && !rest_is_particle
+}
+
+fn listed_name_spans(text: &str, document: &NormalizedDocument, honorific: &Range<usize>) -> Vec<HonorificSpan> {
+    if !semantic_class::starts_with_class(&text[honorific.start..], SemClass::ListedNameHonorific)
+        || is_negated_verb(document, honorific)
+    {
+        return Vec::new();
+    }
+    let mut spans = Vec::new();
+    for start in listed_name_starts(text, honorific.start) {
+        let name = start..honorific.start;
+        if is_common_word(text, document, &name, honorific) {
+            continue;
+        }
+        let is_word = is_word_with_honorific(document, &name, honorific);
+        let fusion = if is_word || !follows_word(text, start) { Fusion::ListedName } else { Fusion::ListedNameAfterWord };
+        spans.push(HonorificSpan { name, honorific: honorific.clone(), fusion });
+        if is_word {
+            break;
+        }
+    }
+    spans
+}
+
+fn name_spans(
     dictionary: &Dictionary,
     text: &str,
     document: &NormalizedDocument,
@@ -274,9 +366,18 @@ fn fused_spans(
     sites
         .iter()
         .enumerate()
-        .filter_map(|(index, site)| match classify_fusion(document, &site.honorific) {
-            Some(fused) => predicate_span(text, document, &sites[..index], site, &fused),
-            None => split_run_span(dictionary, document, site),
+        .flat_map(|(index, site)| {
+            let mut spans = listed_name_spans(text, document, &site.honorific);
+            if let Some(read) = spans.iter().position(|span| is_read_as_name(document, span)) {
+                spans.truncate(read);
+                spans.retain(|span| !follows_word(text, span.name.start));
+                return spans;
+            }
+            spans.extend(match classify_fusion(document, &site.honorific) {
+                Some(fused) => predicate_span(text, document, &sites[..index], site, &fused),
+                None => split_run_span(dictionary, document, site),
+            });
+            spans
         })
         .collect()
 }
@@ -302,15 +403,18 @@ fn is_known_entry(dictionary: &Dictionary, run: &str) -> bool {
 
 fn is_withheld(dictionary: &Dictionary, span: &HonorificSpan, name: &str) -> bool {
     match span.fusion {
-        Fusion::CannotEndSentence => false,
+        Fusion::CannotEndSentence | Fusion::ListedName | Fusion::ListedNameAfterWord => false,
         Fusion::ValidPredicate => !names_a_person(dictionary, name),
         Fusion::SplitKatakanaRun => is_known_entry(dictionary, name),
     }
 }
 
 fn split_boundaries(text: &str, span: &HonorificSpan) -> Vec<LatticeConstraint> {
+    let honorific_end = (span.fusion.pins_listed_name() && span.honorific.end < text.len())
+        .then_some(span.honorific.end);
     let token_starts = [span.name.start, span.honorific.start]
         .into_iter()
+        .chain(honorific_end)
         .filter(|&position| position > 0)
         .map(|position| LatticeConstraint::Boundary(position, BoundaryKind::Token));
     let run_inside = text[span.name.clone()]
@@ -323,8 +427,44 @@ fn split_boundaries(text: &str, span: &HonorificSpan) -> Vec<LatticeConstraint> 
         end: span.name.end,
         feature: PHRASE_FEATURE_PERSON,
     };
-    let pinned_name = (span.fusion == Fusion::SplitKatakanaRun).then_some(name_is_person);
+    let pinned_name = (span.fusion == Fusion::SplitKatakanaRun || span.fusion.pins_listed_name()).then_some(name_is_person);
     token_starts.chain(run_inside).chain(pinned_name).collect()
+}
+
+const HELD_WORDS_BEFORE_NAME: usize = 2;
+
+fn held_words_before(original: &NormalizedDocument, name_start: usize, settled_end: usize) -> Vec<Range<usize>> {
+    let Some(last) = original.tokens.iter().position(|item| item.source_range.end == name_start) else {
+        return Vec::new();
+    };
+    original.tokens[..=last]
+        .iter()
+        .rev()
+        .take(HELD_WORDS_BEFORE_NAME)
+        .map(|item| item.source_range.clone())
+        .take_while(|range| range.start >= settled_end)
+        .collect()
+}
+
+fn word_boundaries(text: &str, words: &[Range<usize>]) -> Vec<LatticeConstraint> {
+    words
+        .iter()
+        .flat_map(|range| {
+            text[range.clone()].char_indices().map(move |(offset, _)| {
+                let kind = if offset == 0 { BoundaryKind::Token } else { BoundaryKind::Inside };
+                (range.start + offset, kind)
+            })
+        })
+        .filter(|&(position, _)| position > 0)
+        .map(|(position, kind)| LatticeConstraint::Boundary(position, kind))
+        .collect()
+}
+
+fn keeps_words(original: &NormalizedDocument, trial: &NormalizedDocument, words: &[Range<usize>]) -> bool {
+    let class_of = |document: &NormalizedDocument, range: &Range<usize>| {
+        document.tokens.iter().find(|item| item.source_range == *range).map(|item| item.token.pos)
+    };
+    words.iter().all(|range| class_of(original, range) == class_of(trial, range))
 }
 
 fn is_adopted(trial: &NormalizedDocument, span: &HonorificSpan) -> bool {
@@ -337,7 +477,9 @@ fn is_adopted(trial: &NormalizedDocument, span: &HonorificSpan) -> bool {
             && item.source_range.end <= span.honorific.start
             && item.token.is_predicate_word()
     });
-    honorific_is_suffix && !name_has_predicate
+    let follows_particle = span.fusion != Fusion::ListedNameAfterWord
+        || trial.tokens.iter().any(|item| item.source_range.end == span.name.start && item.token.is(pos::PARTICLE));
+    honorific_is_suffix && !name_has_predicate && follows_particle
 }
 
 fn trial_analysis(
@@ -365,18 +507,42 @@ pub(super) fn honorific_split_boundaries(
     };
     let mut adopted: Vec<LatticeConstraint> = Vec::new();
     let mut latest: Option<CostedDocument> = None;
-    for span in fused_spans(dictionary, text, &original.document, &sites) {
+    let mut settled: Option<Range<usize>> = None;
+    for span in name_spans(dictionary, text, &original.document, &sites) {
         let name = &text[span.name.clone()];
+        if settled.as_ref().is_some_and(|honorific| ranges_overlap(honorific, &span.honorific) || ranges_overlap(honorific, &span.name)) {
+            continue;
+        }
         if is_withheld(dictionary, &span, name) {
             continue;
         }
-        let boundaries = split_boundaries(text, &span);
-        let constraints: Vec<LatticeConstraint> =
-            base.iter().chain(&adopted).chain(&boundaries).cloned().collect();
-        let Some(trial) = trial_analysis(analyzer, text, &constraints) else {
+        let split = split_boundaries(text, &span);
+        let attempt = |boundaries: Vec<LatticeConstraint>| {
+            let constraints: Vec<LatticeConstraint> =
+                base.iter().chain(&adopted).chain(&boundaries).cloned().collect();
+            trial_analysis(analyzer, text, &constraints).map(|trial| (trial, boundaries))
+        };
+        let settled_end = settled.as_ref().map_or(0, |honorific| honorific.end);
+        let held = if span.fusion.pins_listed_name() {
+            held_words_before(&original.document, span.name.start, settled_end)
+        } else {
+            Vec::new()
+        };
+        let with_held = (!held.is_empty())
+            .then(|| attempt(split.iter().cloned().chain(word_boundaries(text, &held)).collect()))
+            .flatten()
+            .filter(|(trial, _)| keeps_words(&original.document, &trial.document, &held));
+        let Some((trial, boundaries)) = with_held.or_else(|| attempt(split)) else {
             continue;
         };
-        if is_adopted(&trial.document, &span) {
+        let cuts_word = span.fusion.pins_listed_name()
+            && (!is_one_token(&trial.document, &span.name)
+                || splits_longer_word(&original.document, &trial.document, &span.honorific)
+                || is_marked_name_before_adverb(text, &original.document, &span.name, &span.honorific)
+                || (follows_word(text, span.name.start)
+                    && cuts_read_words(&original.document, &trial.document, &span.name, &span.honorific)));
+        if !cuts_word && is_adopted(&trial.document, &span) {
+            settled = Some(span.honorific.clone());
             adopted.extend(boundaries);
             latest = Some(trial);
         }

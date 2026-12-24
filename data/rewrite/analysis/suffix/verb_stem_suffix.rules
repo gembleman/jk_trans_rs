@@ -60,3 +60,24 @@ rule verb_stem_suffix.rise_masu =
     noun:[p=名詞-普通名詞-サ変可能 s=上がり$|下がり$ s:any[4:]]{token(p=動詞-一般 l=$noun.lする t=サ行変格 f=連用形-一般)}
     (> [p=助動詞 l=ます])
     anchor noun: s=*
+
+rule verb_stem_suffix.kimi_degree_verb =
+    verb:[p=動詞|助動詞 !l=だ|です]{token(f=連用形-一般)}
+    (> [l=気味_程度])
+    anchor verb: s=*
+
+rule verb_stem_suffix.kimi_degree_ri_noun =
+    noun:[p=名詞-普通名詞-一般 s=り$]{token(p=動詞-一般 l=$noun.s[:-1]る t=五段-ラ行 f=連用形-一般)}
+    (> [l=気味_程度])
+    anchor noun: s=*
+
+rule verb_stem_suffix.kimi_degree_re_noun =
+    noun:[p=名詞-普通名詞-一般 s=れ$]{token(p=動詞-一般 l=$noun.sる t=下一段-ラ行 f=連用形-一般)}
+    (> [l=気味_程度])
+    anchor noun: s=*
+
+rule verb_stem_suffix.kimi_degree_adnominal =
+    kimi:[l=気味_程度]
+    no:[s=の|な]
+    anchor kimi: s=*
+    => kimi, no => merge(s=$s p=助動詞 l=た t=助動詞-タ f=連体形-一般 k=タ fresh)

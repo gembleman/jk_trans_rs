@@ -35,6 +35,17 @@ fn is_ja_aux(t: &Token) -> bool {
         && t.surface.as_ref() == "じゃ"
 }
 
+fn ends_in_imperative(verb_onward: &[Token]) -> bool {
+    verb_onward
+        .iter()
+        .enumerate()
+        .take_while(|(offset, t)| {
+            *offset == 0 || t.is(pos::AUX_VERB) || t.is_te_de() || t.is(pos::VERB_NON_INDEPENDENT)
+        })
+        .last()
+        .is_some_and(|(_, last)| last.form.is(JaForm::Imperative))
+}
+
 fn request_verb_follows(tokens: &[Token], span_end: usize) -> bool {
     let mut at = span_end;
     if tokens.get(at).is_some_and(|t| t.is(pos::COMMA)) {
@@ -43,7 +54,7 @@ fn request_verb_follows(tokens: &[Token], span_end: usize) -> bool {
     tokens.get(at).is_some_and(|v| {
         v.is(pos::VERB)
             && (semantic_class::has_sym(v.lemma.sym(), SemClass::KurauVerb)
-                || v.form.is(JaForm::Imperative)
+                || ends_in_imperative(&tokens[at..])
                 || (tokens.get(at + 1).is_some_and(|t| t.is_te_de())
                     && tokens.get(at + 2).is_none_or(|t| {
                         (is_punctuation(t) && !t.is(pos::COMMA))

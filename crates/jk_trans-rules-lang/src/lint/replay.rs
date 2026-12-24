@@ -69,7 +69,7 @@ pub enum Replayed {
     Tried(Stats),
 }
 
-pub trait Replayer {
+pub trait Replayer: Sync {
     fn confirm(&self, model: &Model<'_>, target: &Target) -> Replayed;
 }
 

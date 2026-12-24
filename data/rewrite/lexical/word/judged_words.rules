@@ -5,7 +5,7 @@ rule judged.kudaranai =
     [p=助動詞 l=ない adj]{token(p=形容詞-一般 l="下らない_시시하다" t=形容詞)}
 
 rule judged.hokori_takaki =
-    [p=名詞 l=誇り]{retag(連体詞, 誇り高き_자랑스러운)}
+    [s=誇り]{retag(連体詞, 誇り高き_자랑스러운)}
     [s=高 adj]{blank}
     [s=き adj]{blank}
 
@@ -256,9 +256,13 @@ rule judged.yoku_pause =
     (> [p=補助記号 s=、])
 
 rule judged.person_no_moto =
-    (< [nc=person !l=名 | p=代名詞|接尾辞-名詞的 | l=皆|皆さん|みんな] [s=の])
+    (< [nc=person !l=名 | p=代名詞|接尾辞-名詞的|名詞-固有名詞-人名 | l=皆|皆さん|みんな|自分] [s=の])
     [p=名詞 l=下|元|許 s=もと|元|許 adj]{lemma(もと_곁)}
-    (> [p=助詞-格助詞 s=に|へ|から])
+    (> [p=助詞-格助詞 s=に|へ|から|を])
+
+rule judged.awaken_to_matter =
+    (< [p=名詞|接尾辞-名詞的 nc=abstract|emotion|ability|formal|activity !nc=time !l=痛み] [p=助詞-格助詞 s=に])
+    [p=動詞 l=目覚める adj]{lemma(目覚める_눈뜨다)}
 
 rule judged.dou_kou_suru =
     [p=副詞 l=どうこう]{blank}
@@ -276,8 +280,22 @@ rule judged.magire_mo_nai =
     [p=名詞 l=紛れ]{retag(連体詞, 紛れもない_틀림없는)}
     [s=も adj]{blank}
     [p=形容詞 l=無い f=連体形 adj]{blank}
-    (> [p=名詞])
+    (> [p=名詞|代名詞|連体詞|接頭辞])
 
+rule judged.magire_mo_nai_pause =
+    [p=名詞 l=紛れ]{retag(副詞, 紛れもなく_틀림없이)}
+    [s=も adj]{blank}
+    [p=形容詞 l=無い f=終止形 adj]{blank}
+    (> [s=、])
+rule judged.magou_koto_naku =
+    [l=紛う]{retag(副詞, 紛れもなく_틀림없이)}
+    [s=こと|事|かた|方 adj]{blank}
+    [p=形容詞 l=無い f=連用形 adj]{blank}
+
+rule judged.magou_koto_naki =
+    [l=紛う]{retag(連体詞, 紛れもない_틀림없는)}
+    [s=こと|事|かた|方 adj]{blank}
+    [p=形容詞 l=無い f=連体形 adj]{blank}
 rule judged.setsu_ni =
     [l=切 s=切]{retag(副詞, 切に_간절히)}
     [s=に adj]{blank}
@@ -461,7 +479,8 @@ rule judged.koto_alias =
     (> [p=名詞-固有名詞])
 
 rule judged.maitta_yare =
-    (< [BOS | p=補助記号|感動詞] [p=補助記号]?)
+    (< [BOS | p=補助記号|感動詞|代名詞|助詞-係助詞] [p=補助記号]?)
+    (!< [nc=person] [s=は|も])
     [p=動詞 l=参る s=参っ]{blank}
     [p=助動詞 s=た adj]{token(s=困る p=形容詞-一般 l=参った_곤란하다 t=形容詞 f=終止形-一般)}
     (> [p=助詞-終助詞|補助記号 | EOS])

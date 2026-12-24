@@ -1,0 +1,79 @@
+phase lexical
+
+rule counter_words.storied_before_noun =
+    (< [p=名詞 l=階|層])
+    tate:[p=接尾辞 l=建て]{blank}
+    no:[p=助詞-格助詞 s=の]?{blank}
+    (> [p=名詞 !p=名詞-数詞 !l=内|中|内部 | p=接頭辞 | p=形状詞 | p=形容詞 | p=連体詞])
+
+rule counter_words.buri_before_noun =
+    (< [p=名詞-数詞] [p=名詞-普通名詞-助数詞可能|接尾辞-名詞的-助数詞] [l=半]?)
+    buri:[p=接尾辞-名詞的-一般|名詞-普通名詞 s=ぶり|振り]{retag(接尾辞-名詞的-一般, 振り_만의)}
+    (> [p=名詞-普通名詞-一般|名詞-固有名詞])
+
+rule counter_words.span_buri_noun_ni =
+    (< [p=名詞-数詞] [p=名詞-普通名詞-助数詞可能|接尾辞-名詞的-助数詞])
+    buri:[p=名詞-普通名詞 s=ぶり|振り]{retag(副詞, 振りに_만에)}
+    ni:[p=助詞-格助詞 s=に adj]{blank}
+
+rule counter_words.span_buri_noun =
+    (< [p=名詞-数詞] [p=名詞-普通名詞-助数詞可能|接尾辞-名詞的-助数詞])
+    buri:[p=名詞-普通名詞 s=ぶり|振り]{retag(接尾辞-名詞的-一般, 振り_만)}
+
+rule counter_words.half_span_buri_ni =
+    (< [p=名詞-数詞] [p=名詞-普通名詞-助数詞可能|接尾辞-名詞的-助数詞] [l=半])
+    buri:[p=接尾辞-名詞的-一般|名詞-普通名詞 s=ぶり|振り]{retag(副詞, 振りに_만에)}
+    ni:[p=助詞-格助詞 s=に adj]{blank}
+
+rule counter_words.half_span_buri =
+    (< [p=名詞-数詞] [p=名詞-普通名詞-助数詞可能|接尾辞-名詞的-助数詞] [l=半])
+    buri:[p=接尾辞-名詞的-一般|名詞-普通名詞 s=ぶり|振り]{retag(接尾辞-名詞的-一般, 振り_만)}
+
+rule counter_words.named_day_buri_ni =
+    (< [p=名詞-数詞] [p=名詞] [p=名詞-普通名詞-助数詞可能|接尾辞-名詞的-助数詞 s=日])
+    buri:[p=接尾辞-名詞的-一般|名詞-普通名詞 s=ぶり|振り]{retag(副詞, 振りに_만에)}
+    ni:[p=助詞-格助詞 s=に adj]{blank}
+
+rule counter_words.named_day_buri =
+    (< [p=名詞-数詞] [p=名詞] [p=名詞-普通名詞-助数詞可能|接尾辞-名詞的-助数詞 s=日])
+    buri:[p=接尾辞-名詞的-一般|名詞-普通名詞 s=ぶり|振り]{retag(接尾辞-名詞的-一般, 振り_만)}
+
+rule counter_words.wari_about =
+    (< [p=名詞-普通名詞-助数詞可能 l=割])
+    [p=接尾辞-名詞的-一般|名詞-普通名詞-助数詞可能 s=方|がた]{retag(接尾辞-名詞的-一般, 方_정도)}
+
+rule counter_words.wari_off =
+    (< [p=名詞-普通名詞-助数詞可能 l=割])
+    [p=名詞-普通名詞 s=引き|引|びき]{retag(名詞-普通名詞-サ変可能, 引き_할인)}
+
+rule counter_words.whole_day_after_cue =
+    (< [l=今日|丸|丸々|まるまる|もう|あと|良い|素敵|とある] [p=助詞-係助詞 s=も]?)
+    one:[p=名詞-数詞 s=1]{blank}
+    day:[p=名詞-普通名詞-助数詞可能|接尾辞-名詞的-助数詞 s=日]{lemma(日_하루)}
+    (!> [p=助動詞 l=だ|です] [EOS | p=補助記号|助詞-終助詞])
+    (!> [p=接尾辞-名詞的-一般 s=目|付|付け])
+
+rule counter_words.whole_day_before_cue =
+    (!< [p=名詞-数詞 | l=月|毎月|来月|今月|先月|翌月])
+    (!< [l=月|毎月|来月|今月|先月|翌月] [s=の])
+    one:[p=名詞-数詞 s=1]{blank}
+    day:[p=名詞-普通名詞-助数詞可能|接尾辞-名詞的-助数詞 s=日]{lemma(日_하루)}
+    (> [p=名詞-数詞 | l=毎|平均|当たり|以内 | s=だけ|しか|ずつ|ごろごろ|でも | l=遅れ | s=に|あたり|当り] [p=名詞-数詞|接頭辞]?)
+    (!> [s=に] [!p=名詞-数詞 !l=約])
+    (!> [p=名詞-数詞]*5? [p=名詞-数詞] [s=時])
+
+rule counter_words.month_start =
+    (< [p=名詞-数詞] [p=名詞-普通名詞-助数詞可能 s=月])
+    [p=名詞-普通名詞 s=頭]{retag(名詞-普通名詞-一般, 頭_초)}
+
+rule counter_words.after_span_elapses =
+    (< [p=名詞-普通名詞-助数詞可能|接尾辞-名詞的-助数詞 l=分|日|日-期間|時間|週間|年|箇月] [s=も])
+    [p=動詞 l=為る s=すれ]{token(s=経て p=動詞-一般 l=経つ t=五段-タ行 f=仮定形-一般)}
+    (> [p=助詞-接続助詞 s=ば])
+
+rule counter_words.tenths =
+    (!< [p=名詞-数詞])
+    [p=名詞-数詞 s=十]{lemma(十_십분)}
+    [s=分 adj]{blank}
+    (> [p=助詞-格助詞 s=の] [p=名詞-数詞 s=一|二|三|四|五|六|七|八|九])
+    (!> [p=助詞-格助詞 s=の] [p=名詞-数詞] [p=名詞-数詞])

@@ -39,6 +39,7 @@ mod dialect::regional_aspect, dialect::regional_conj, dialect::regional_final, p
 mod dialect::dialect_aux, classical::classical_forms, classical::classical_aux
 mod predicate::retag_tail, predicate::adj_gozaimasu, dialect::dialect_residue
 mod predicate::adj_stem_repair
+mod word::kurae_shout
 rust NanteKotoNai
 mod particle::nante select longest
 mod particle::equal_degree select longest
@@ -55,7 +56,7 @@ mod word::yokatta_dake, word::hidden_sense
 mod phrase_repair::spoken_frames
 mod phrase_repair::spoken_stacks
 mod phrase_repair::spoken_turns
-mod te_form::de_shite, word::iyaiya, word::aruiwa
+mod te_form::de_shite, word::iyaiya, word::iya_drawn, word::plain_tail, word::answer_level, word::pair_nouns, word::aruiwa
 mod word::kagiri select longest
 mod word::itari select longest
 mod word::kiri select longest
@@ -65,7 +66,7 @@ mod idiom::kega_suru select longest
 mod idiom::wari_ni select longest
 mod particle::noun_ka_douka select longest
 mod idiom::tochu_de, word::yara, particle::no_de_instrumental, word::desho_emphatic
-mod contraction::cha_prohib, contraction::kara_ja_topic, word::vocative, word::kana_ikeru, contraction::cha_clipped, contraction::kocchaa
+mod contraction::cha_prohib, contraction::kara_ja_topic, word::vocative, word::yo_call, word::kana_ikeru, contraction::cha_clipped, contraction::kocchaa
 mod particle::na_to select longest
 mod word::hai_fill, nya, word::seoul, predicate::desire_tail
 mod idiom::omatase select longest
@@ -75,6 +76,7 @@ mod dialect::akan_n select longest
 mod predicate::neg_mu select longest
 mod word::nasai_misc, word::tail_forms, particle::question, predicate::re_stem, particle::toha_no
 mod particle::kata_tail_particle select longest
+mod word::counter_words
 mod particle::kata_particle, particle::postposition, idiom::tokoro_scene, predicate::mitai_tail
 mod word::butsu, idiom::iza_tte, word::kudasare, contraction::nanzaa, contraction::sonja, word::muku
 mod te_form::tcha_pair, predicate::tagari_noun, predicate::tte_koto_end, particle::ne_quote, predicate::morai_tagaru
@@ -97,3 +99,4 @@ mod word::naka_amid
 mod word::sumu_without
 mod word::to_naru_report
 mod predicate::explanatory_comma
+mod word::ordinal_no

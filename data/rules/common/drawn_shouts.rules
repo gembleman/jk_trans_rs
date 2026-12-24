@@ -1,0 +1,47 @@
+phase common
+
+cond DRAWN_IYA = p=感動詞 l=いや !s=いや|イヤ (s=^いや s[2:]:"ぁあー" | s=^イヤ s[2:]:"ァアー") | p=感動詞 l=いや_늘임
+
+cond SMALL_A_IYA = p=感動詞 l=いや s=いやぁ|イヤァ
+
+cond SHORT_IYA = p=感動詞 l=いや s=いや|イヤ
+
+cond CLIPPED_IYA = p=感動詞 l=いや s=^いや|^イヤ s=っ$|ッ$
+
+cond CUT_OFF_IYA = %SMALL_A_IYA | %CLIPPED_IYA
+
+cond CRIED_IYA = %DRAWN_IYA | %CLIPPED_IYA
+
+cond WAVE = p=補助記号 s=~|〜|ー
+
+cond SOKUON = p=補助記号 s=っ|ッ
+
+cond VOWEL_REST = p=補助記号 s=ぁ|ァ | p=感動詞 s:"ぁあァアーっッ"
+
+cond CRY_REST = %VOWEL_REST | %SOKUON | %WAVE
+
+cond NASAL_REST = p=感動詞|補助記号|助詞|助動詞|連体詞 s~ん|ン s:"ぁあァアーんンっッ"
+
+cond CHANT_HEAD = s=そ|そい|わっしょ|て|って
+
+cond PLEA_GAP = p=補助記号|空白|感動詞 | s=もう|もぉ|もお|お|願い|お願い | !p=動詞|助動詞 s=今|いま|は|み|や|だ|こ|た|ゆ
+
+cond CRY_NEAR = p=感動詞 s=ひっ|ひぃ|ひいっ|んっ|んんっ|あんっ|あぁっ|やっ|やぁ|やぁっ|やぁん|いやっ|いやぁ
+
+cond MOAN = p=感動詞 s=んんっ|んっ|あッ|あんっ|はぅ|はぅっ|ひっ|ひぃ|ひぃっ|ああっ|ああぁ|ああぁっ|あぁっ|あぁんっ|あぁん
+
+cond CONTRARY = p=接続詞 s=でも|だけど|だって|だから|けど|そうだけど | p=代名詞 s=それ | l=そんな|違う | p=副詞 s=全然|別に|そう|それほど|そんなに | p=感動詞|名詞|形状詞 s=大丈夫|なんでも | s=それで|なん|今日
+
+cond REFUSED_WORD = p=名詞|形状詞 l=駄目 | p=形状詞 l=嫌
+
+cond PLEA_VERB = p=動詞 l=離す|放す|話す|許す|助ける|離れる|抜く s=離し|放し|はなし|許し|ゆるし|助け|たすけ|離れ|抜い
+
+cond PLEA_CLOSE = EOS | p=補助記号 | p=助詞-終助詞 | l=下さる|呉れる
+
+cond KURAE = p=動詞 s=くらえ|食らえ|喰らえ|クラエ
+
+cond KURAI_ROUGH = s=くらい|食らい|喰らい
+
+cond FILTH = s=クソ|くそ|糞
+
+cond EATEN = p=名詞 s=飯|めし|メシ|肉|酒|餌|魚|パン|饅頭

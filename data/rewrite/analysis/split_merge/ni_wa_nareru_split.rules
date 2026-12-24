@@ -1,17 +1,21 @@
 phase analysis
 
-rule honorific_ha_nareru_split.cont =
-    (< [p=接頭辞 l=御] [p=動詞|名詞] [p=助詞-格助詞 s=に])
+rule ni_wa_nareru_split.cont =
+    (< [p=助詞-格助詞 s=に | p=助動詞 l=だ s=に])
     [p=動詞-一般 l=離れる s=はなれ f=連用形 !fk=fused]{split(token(s=は p=助詞-係助詞 l=は t= f= k=ハ fresh=和) + token(s=なれ p=動詞-非自立可能 l=成る t=下一段-ラ行 f=連用形-一般 k=ナレ fresh=和))}
 
-rule honorific_ha_nareru_split.irrealis =
-    (< [p=接頭辞 l=御] [p=動詞|名詞] [p=助詞-格助詞 s=に])
+rule ni_wa_nareru_split.irrealis =
+    (< [p=助詞-格助詞 s=に | p=助動詞 l=だ s=に])
     [p=動詞-一般 l=離れる s=はなれ f=未然形 !fk=fused]{split(token(s=は p=助詞-係助詞 l=は t= f= k=ハ fresh=和) + token(s=なれ p=動詞-非自立可能 l=成る t=下一段-ラ行 f=未然形-一般 k=ナレ fresh=和))}
 
-rule honorific_ha_nareru_split.terminal =
-    (< [p=接頭辞 l=御] [p=動詞|名詞] [p=助詞-格助詞 s=に])
+rule ni_wa_nareru_split.terminal =
+    (< [p=助詞-格助詞 s=に | p=助動詞 l=だ s=に])
     [p=動詞-一般 l=離れる s=はなれる f=終止形 !fk=fused]{split(token(s=は p=助詞-係助詞 l=は t= f= k=ハ fresh=和) + token(s=なれる p=動詞-非自立可能 l=成る t=下一段-ラ行 f=終止形-一般 k=ナレル fresh=和))}
 
-rule honorific_ha_nareru_split.adnominal =
-    (< [p=接頭辞 l=御] [p=動詞|名詞] [p=助詞-格助詞 s=に])
+rule ni_wa_nareru_split.adnominal =
+    (< [p=助詞-格助詞 s=に | p=助動詞 l=だ s=に])
     [p=動詞-一般 l=離れる s=はなれる f=連体形 !fk=fused]{split(token(s=は p=助詞-係助詞 l=は t= f= k=ハ fresh=和) + token(s=なれる p=動詞-非自立可能 l=成る t=下一段-ラ行 f=連体形-一般 k=ナレル fresh=和))}
+
+rule ni_wa_nareru_split.conditional =
+    (< [p=助詞-格助詞 s=に | p=助動詞 l=だ s=に])
+    [p=動詞-一般 l=離れる s=はなれれ f=仮定形 !fk=fused]{split(token(s=は p=助詞-係助詞 l=は t= f= k=ハ fresh=和) + token(s=なれれ p=動詞-非自立可能 l=成る t=下一段-ラ行 f=仮定形-一般 k=ナレレ fresh=和))}

@@ -6,6 +6,7 @@ use crate::transfer::context::punct::{
     CLOSING_QUOTE_MARKS, OPENING_QUOTE_MARKS, is_closing_quote_surface, is_opening_quote_surface,
 };
 use crate::transfer::rewrite_table::CommonList;
+use jk_trans_text::kana_char::{is_long_mark, is_small_vowel};
 use super::*;
 
 const PLACEHOLDER_EDGE: &str = "~";
@@ -84,9 +85,40 @@ fn closes_placeholder(line: &[&Token], index: usize) -> bool {
     word_len > 0 && index > word_len && line[index - word_len - 1].surface.as_ref() == PLACEHOLDER_EDGE
 }
 
+fn closes_sentence_at(line: &[&Token], index: usize) -> bool {
+    index + 1 >= line.len() || is_auxiliary_symbol_at(line, index + 1)
+}
+
+fn is_drawing_mark(character: char) -> bool {
+    is_long_mark(character) || is_small_vowel(character)
+}
+
+fn ends_drawn(written: &str) -> bool {
+    let stem = written.trim_end_matches(is_drawing_mark);
+    stem.len() < written.len() && stem.chars().next_back().is_none_or(|last| matches!(last, 'ぁ'..='ゖ'))
+}
+
+fn drawn_endings(compact: Line, line: &[&Token], position_of: &[usize]) -> Vec<bool> {
+    let mut drawn = vec![false; line.len()];
+    for (index, token) in compact.tokens().iter().enumerate() {
+        let ends_speech = token.is(pos::VERB)
+            || token.is(pos::ADJECTIVE)
+            || token.is(pos::AUX_VERB)
+            || token.is(pos::PARTICLE);
+        let position = position_of[index];
+        drawn[position] = ends_speech
+            && closes_sentence_at(line, position)
+            && compact.source_text(index).is_some_and(ends_drawn);
+    }
+    drawn
+}
+
 fn is_strong_mark_at(line: &[&Token], index: usize) -> bool {
     let token = line[index];
-    if is_dialogue_marker_at(line, index) || is_second_person_pronoun(token) || is_imperative_token(token) {
+    if is_dialogue_marker_at(line, index)
+        || is_second_person_pronoun(token)
+        || is_imperative_token(token)
+    {
         return true;
     }
     if !is_dialogue_elongation(token) || closes_placeholder(line, index) {
@@ -171,11 +203,11 @@ struct TokenSpeech {
 }
 
 impl TokenSpeech {
-    fn at(line: &[&Token], index: usize, polite_line: bool) -> Self {
+    fn at(line: &[&Token], drawn: &[bool], index: usize, polite_line: bool) -> Self {
         let interjection = counts_as_interjection(line, index);
         Self {
             interjection,
-            strong: !interjection && is_strong_mark_at(line, index),
+            strong: !interjection && (drawn[index] || is_strong_mark_at(line, index)),
             polite: polite_line && is_polite_token(line[index]),
             content: !is_auxiliary_symbol_at(line, index),
         }
@@ -247,7 +279,7 @@ struct LineSpeech {
     sentences: SentenceSlots,
 }
 
-fn scan_speech(line: &[&Token], quotes: &QuoteGroups) -> LineSpeech {
+fn scan_speech(line: &[&Token], drawn: &[bool], quotes: &QuoteGroups) -> LineSpeech {
     let polite_line = line.iter().any(|token| is_polite_token(token));
     let mut groups = vec![SpeechScan::default(); quotes.count];
     let mut sentences = SentenceSlots::default();
@@ -257,7 +289,7 @@ fn scan_speech(line: &[&Token], quotes: &QuoteGroups) -> LineSpeech {
     }
     for (index, token) in line.iter().enumerate() {
         let group = quotes.group_of[index];
-        let speech = TokenSpeech::at(line, index, polite_line);
+        let speech = TokenSpeech::at(line, drawn, index, polite_line);
         groups[group].add(speech);
         if polite_line {
             sentences.add(group, token, speech);
@@ -276,7 +308,8 @@ pub(super) fn plan_dialogue_flags(compact: Line, nodes: &[PlanNode]) -> Vec<Node
     let slotted = compact.origins().slotted_line(compact.tokens());
     let line = &slotted.tokens[..];
     let quotes = quote_groups(line);
-    let LineSpeech { groups, sentences } = scan_speech(line, &quotes);
+    let drawn = drawn_endings(compact, line, &slotted.position_of);
+    let LineSpeech { groups, sentences } = scan_speech(line, &drawn, &quotes);
     nodes
         .iter()
         .map(|node| match &node.origin {

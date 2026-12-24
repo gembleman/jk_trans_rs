@@ -35,7 +35,8 @@ pub use suru_passive_value::check as check_suru_passive;
 use compound_prefix::compound_prefix_stem;
 use humble_offer::humble_offer_stem;
 use nominalized_verb::{
-    is_hada_adjective_gloss, lacks_hada_verb, nominalized_verb_stem, with_hada_suffix,
+    clause_gloss_stem, is_hada_adjective_gloss, lacks_hada_verb, nominalized_verb_stem,
+    with_hada_suffix,
 };
 use paths::predicate_stem_paths;
 use sahen_active_site::{PredicateClause, listed_active_stem};
@@ -753,7 +754,18 @@ fn sahen_lexical_verb_stem(
     sahen_dictionary_verb_stem(dictionary, host, noun_text, voice).or_else(|| {
         let noun = host.bare().last().filter(|_| voice == VoiceTail::Absent)?;
         nominalized_verb_stem(dictionary, noun, noun_text)
+            .or_else(|| recovered_gloss_stem(noun, noun_text))
     })
+}
+
+fn recovered_gloss_stem(noun: &Token, noun_text: &str) -> Option<Stem> {
+    if !noun.is(pos::NOUN) {
+        return None;
+    }
+    let predicate = crate::gloss_predicate::recovered(noun_text)
+        .filter(|predicate| !crate::gloss_shape::is_noun_copula(&predicate.dictionary_form))?;
+    let stem = Stem::from_dictionary_form(&predicate.dictionary_form, predicate.kind)?;
+    Some(stem.with_source(noun.lemma.clone(), LexVia::Dictionary))
 }
 
 fn adverb_led_verb_stem(
@@ -862,6 +874,15 @@ pub fn sahen_verb_stem(
             listed_active_stem(site, noun_tokens, content_tokens.last()?, &noun_text)
     {
         return Some(verb);
+    }
+    let object_in_sentence =
+        matches!(role, StemRole::Predicate(site) if site.ctx.scope.object_before);
+    if voice == VoiceTail::Absent
+        && (kind == PredKind::Existence || verb_suffix == ACTIVE_SURU_SUFFIX)
+        && let Some(verb) = clause_gloss_stem(&noun_text, object_in_sentence)
+    {
+        let potential = kind == PredKind::Existence;
+        return Some(if potential { sahen_potential_stem(&verb) } else { verb });
     }
     let is_dekiru = kind == PredKind::Existence;
     let kind = if verb_suffix == ACTIVE_SURU_SUFFIX
@@ -1154,8 +1175,9 @@ pub fn honorific_noun_stem(
 
 pub fn honorific_si_base_stem(dictionary: &Dictionary, verb: &Token) -> Option<Stem> {
     let entry = realize_content_word(dictionary, verb)?;
-    let already_honorific_si = semantic_class::has(verb.lemma.as_ref(), SemClass::HonorificLexemeVerb)
-        && entry.shape.has(GlossShape::HONORIFIC_SI);
+    let already_honorific_si = entry.korean == crate::gloss_choice::HONORIFIC_DYING
+        || semantic_class::has(verb.lemma.as_ref(), SemClass::HonorificLexemeVerb)
+            && entry.shape.has(GlossShape::HONORIFIC_SI);
     honorific_si_entry_stem(entry, verb, already_honorific_si)
 }
 

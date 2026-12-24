@@ -15,7 +15,7 @@ guards function_scan on FunctionScan {
     final_ne_sa when particle_count >= 1 and tail_len == 1 and lemma in tail_ne_sa
     case_question when particle_count >= 1 and scan_offset >= 1 and prev_surface in tail_case_before_ka and surface in particle_ka
     comma_sa when particle_count == 0 and scan_offset == 0 and tail_len == 1 and lemma in tail_sa and comma
-    quote_no_tail when scan_offset == 0 and tail_len == 3
+    quote_no_tail when scan_offset == 0 and tail_len >= 2 and tail_len <= 3
     quote_ba when scan_offset == 0 and tail_len == 2 and tail1_surface in tail_ba
     marked_tsuu when scan_offset >= 1 and tail_len == 1 and next_is_formal_nominal
     head_tsuu when scan_offset == 0 and tail_len == 1

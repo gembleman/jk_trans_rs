@@ -5,7 +5,8 @@ use grammar::nominal_chain::{ChainEffect, NominalWord, ParticleKind};
 use crate::transfer::rule_log::{self, RuleEvent};
 use crate::hada_verb;
 use crate::kana::is_reduplicated_kana;
-use jk_trans_text::hangul::{self, jong};
+use crate::noun_class::{NounClass, has_facet_sense};
+use crate::hangul::{self, jong};
 use jk_trans_text::kanji_char::is_unified_kanji;
 use crate::token::{joined_surface, pos};
 
@@ -19,6 +20,13 @@ const FAR_DEMONSTRATIVE: char = '저';
 const MIN_ROOT_SYLLABLES: usize = 2;
 const HADA_SYLLABLES: [char; 7] = ['하', '한', '할', '함', '합', '해', '했'];
 const PREFIXES_BEFORE_VERB: [&str; 3] = ["너무 ", "안 ", "못 "];
+const EPITHET_HEAD: &str = " 놈";
+
+fn epithet_modifier(korean: &str) -> Option<&str> {
+    let modifier = korean.strip_suffix(EPITHET_HEAD)?;
+    let last = hangul::last_syllable(modifier)?;
+    matches!(last.jong, jong::N | jong::L).then_some(modifier)
+}
 
 impl ShadeEnding {
     fn of(shade: ir::FinalShade, register: inflection::Register, asking: bool) -> Option<ShadeEnding> {
@@ -85,7 +93,7 @@ struct PartMarks {
 const FIRST_PART: u32 = SiteId::WHOLE_NODE + 1;
 
 impl ChainNoun {
-    fn joined(empty: TrackedText, words: &[NominalWord], node: u32) -> Self {
+    fn joined(empty: TrackedText, words: &[NominalWord], node: u32, tokens: &[Token]) -> Self {
         let parts = empty
             .is_collecting()
             .then(|| PartMarks { node, unit_start: None, reads: Vec::new() });
@@ -97,8 +105,12 @@ impl ChainNoun {
             spaced_first: false,
             tight_end: false,
         };
-        for word in words {
-            if !word.korean.is_empty() {
+        for (at, word) in words.iter().enumerate() {
+            let attached = noun.tight_end && word.tight_start;
+            let korean = if attached { word.korean.as_str() } else { without_repeated_end(words, at, tokens) };
+            if korean.len() < word.korean.len() && !korean.is_empty() {
+                noun.push_word(&NominalWord { korean: korean.into(), ..word.clone() });
+            } else if !korean.is_empty() {
                 noun.push_word(word);
             }
             noun.end_part(word);
@@ -312,10 +324,38 @@ impl PlanRenderer<'_> {
         }
     }
 
-    pub(super) fn render_nominal_chain(&mut self, chain: NominalChainMatch, suppress_space: bool) {
+    fn drop_epithet_head_before_person(&self, chain: &mut NominalChainMatch) {
+        if chain.rendered_particles() != [ParticleKind::Genitive]
+            || !matches!(chain.tail, NominalTail::None)
+        {
+            return;
+        }
+        let (start, end) = self.node_span;
+        let [.., described, _] = self.tokens.get(start..end).unwrap_or_default() else { return };
+        if described.is(pos::PRONOUN)
+            || end >= self.tokens.len()
+            || !has_facet_sense(self.tokens, end, NounClass::Person)
+        {
+            return;
+        }
+        let Some(word) = chain.words.last_mut() else { return };
+        let Some(modifier) = epithet_modifier(&word.korean).map(str::to_owned) else { return };
+        word.set_text(modifier);
+        word.realized_particles = None;
+        chain.particles.clear();
+    }
+
+    pub(super) fn render_nominal_chain(
+        &mut self,
+        mut chain: NominalChainMatch,
+        suppress_space: bool,
+    ) {
         debug_assert!(!chain.rule_id.is_empty());
+        self.drop_epithet_head_before_person(&mut chain);
         self.log_chain_words(&chain);
-        let mut noun = ChainNoun::joined(self.text.empty_like(0), &chain.words, self.node_number);
+        let (start, end) = self.node_span;
+        let tokens = self.tokens.get(start..end).unwrap_or(&[]);
+        let mut noun = ChainNoun::joined(self.text.empty_like(0), &chain.words, self.node_number, tokens);
         if let Some(parts) = noun.parts.take() {
             self.part_reads = parts.reads;
             if self.part_reads.is_empty() && !matches!(chain.tail, NominalTail::Predicate(..)) {
@@ -395,7 +435,11 @@ impl PlanRenderer<'_> {
             }
             None => (noun.text, noun.end),
         };
+        let host_len = host.len();
         let bare = self.fold_after_numeral(host, host_end, particles);
+        self.genitive_is_noun_end = chain.particles.last() == Some(&ParticleKind::Genitive)
+            && bare.len() == host_len
+            && !chain.words.last().is_some_and(|word| word.adnominal_gloss);
         let Some(phrase) =
             self.with_copula_or_append_miss(bare, chain, noun.has_word, suppress_space)
         else {
@@ -405,7 +449,7 @@ impl PlanRenderer<'_> {
             Some(fake_noun) => self.attach_to_symbol(phrase, fake_noun),
             None => {
                 self.append_tracked_word(phrase, noun.spaced_first, suppress_space);
-                if chain.particles.last() == Some(&ParticleKind::Genitive) {
+                if chain.particles.last() == Some(&ParticleKind::Genitive) && !self.genitive_is_noun_end {
                     self.mark_genitive_end();
                 }
             }
@@ -425,7 +469,9 @@ impl PlanRenderer<'_> {
         let inflection = &self.rendered_inflection(inflection, None);
         let register = self.register_for(inflection);
         let hints = copula_hints(chain, has_word, self.node_span.0);
-        let Some(realized) = inflection::realize_copula(&phrase, inflection, register, hints) else {
+        let numeral = self.numeral_heard_in(&phrase);
+        let host = format!("{numeral}{}", phrase.as_str());
+        let Some(realized) = inflection::realize_copula(&host, inflection, register, hints) else {
             self.append_generator_miss(inflection, suppress_space);
             return None;
         };
@@ -437,9 +483,18 @@ impl PlanRenderer<'_> {
         {
             asked = format!("{host}요");
         }
+        if let Some(rest) = asked.strip_prefix(&numeral) {
+            asked = rest.to_owned();
+        }
         let kept = common_prefix_length(&phrase, &asked);
         phrase.replace_from(kept, Producer::Copula, asked);
         Some(phrase)
+    }
+
+    fn numeral_heard_in(&self, noun: &str) -> String {
+        let numeral = crate::hangul::trailing_numeral(&self.text);
+        let heard = hangul::coda(&format!("{numeral}{noun}")) != hangul::coda(noun);
+        if heard { numeral.to_owned() } else { String::new() }
     }
 
     fn append_generator_miss(&mut self, inflection: &inflection::Inflection, suppress_space: bool) {
@@ -463,7 +518,6 @@ fn common_prefix_length(before: &str, after: &str) -> usize {
 
 fn symbol_stand_in(effect: ChainEffect, before: &str) -> Option<&'static str> {
     match effect {
-        ChainEffect::SymbolCopula if before.ends_with(['%', '％']) => Some("값"),
         ChainEffect::BracketNegCopula | ChainEffect::SymbolCopula if !hangul::has_coda(before) => {
             Some("소")
         }

@@ -113,15 +113,20 @@ pub fn seeming_adverbial_claim(state: &ChainState, input: &ChainInput<'_>) -> Pr
         return carried_quote_proposal(state, input, stem, consumed, quote_len, carried);
     }
     let consumed = consumed + quote_len;
-    if state.cursor + consumed != input.tokens.len() {
+    let ending = match &input.tokens[state.cursor + consumed..] {
+        [] => Some(FrameEnding::ADVERBIAL),
+        [particle] if quote_len == 0 => adverbial_particle_ending(particle),
+        _ => None,
+    };
+    let Some(ending) = ending else {
         return Proposal::fail();
-    }
+    };
     Proposal::Done(
         stem,
         state
-            .inflection(FrameEnding::ADVERBIAL, "chain.seeming_adverbial")
+            .inflection(ending, "chain.seeming_adverbial")
             .with_polarity(Polarity::Affirmative)
             .with_tense(Tense::NonPast),
-        vec![Note::new(state.cursor, state.cursor + consumed, "SeemingAdverbial")],
+        vec![Note::new(state.cursor, input.tokens.len(), "SeemingAdverbial")],
     )
 }

@@ -367,7 +367,7 @@ codec_enum! {
         14 => DropMeiwaku, 15 => DropTto, 16 => DropMergeTail, 17 => KanaName,
         18 => CauseTe, 19 => Collocation, 20 => ElongationTilde, 21 => HouPerson, 22 => HouSide,
         23 => HouUnknown, 24 => Literary, 25 => PostpositionFrame, 26 => ShopHost,
-        27 => PersonHost, 28 => AlternationClose, 29 => StatedNoun
+        27 => PersonHost, 28 => AlternationClose, 29 => StatedNoun, 30 => Wondering
     }
     PredicateIR {
         0 => Compare { key, values },

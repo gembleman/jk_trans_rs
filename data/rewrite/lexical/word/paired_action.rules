@@ -74,7 +74,7 @@ rule paired_action.enter_exit_reverse_adnominal =
 
 rule paired_action.up_down_forward =
     (!< [p=助詞-副助詞 s=たり|つ])
-    first:[p=動詞 l=上がる|登る]{token(s=上がったり下がったり p=副詞 l="上がったり下がったり_오르락내리락" t= f=)}
+    first:[p=動詞 l=上がる|上る]{token(s=上がったり下がったり p=副詞 l="上がったり下がったり_오르락내리락" t= f=)}
     [p=助詞-副助詞 s=たり|つ]{blank}
     [p=動詞 l=下がる]{blank}
     [p=助詞-副助詞 s=たり|つ]{blank}
@@ -83,7 +83,7 @@ rule paired_action.up_down_forward =
 
 rule paired_action.up_down_forward_adnominal =
     (!< [p=助詞-副助詞 s=たり|つ])
-    first:[p=動詞 l=上がる|登る]{token(s=上がったり下がったり p=連体詞 l="上がったり下がったり_오르락내리락하는" t= f=)}
+    first:[p=動詞 l=上がる|上る]{token(s=上がったり下がったり p=連体詞 l="上がったり下がったり_오르락내리락하는" t= f=)}
     [p=助詞-副助詞 s=たり|つ]{blank}
     [p=動詞 l=下がる]{blank}
     [p=助詞-副助詞 s=たり|つ]{blank}
@@ -94,7 +94,7 @@ rule paired_action.up_down_reverse =
     (!< [p=助詞-副助詞 s=たり|つ])
     first:[p=動詞 l=下がる]{token(s=上がったり下がったり p=副詞 l="上がったり下がったり_오르락내리락" t= f=)}
     [p=助詞-副助詞 s=たり|つ]{blank}
-    [p=動詞 l=上がる|登る]{blank}
+    [p=動詞 l=上がる|上る]{blank}
     [p=助詞-副助詞 s=たり|つ]{blank}
     (!> [p=動詞] [p=助詞-副助詞 s=たり|つ])
     (!> [p=助詞-格助詞 s=の])
@@ -103,7 +103,7 @@ rule paired_action.up_down_reverse_adnominal =
     (!< [p=助詞-副助詞 s=たり|つ])
     first:[p=動詞 l=下がる]{token(s=上がったり下がったり p=連体詞 l="上がったり下がったり_오르락내리락하는" t= f=)}
     [p=助詞-副助詞 s=たり|つ]{blank}
-    [p=動詞 l=上がる|登る]{blank}
+    [p=動詞 l=上がる|上る]{blank}
     [p=助詞-副助詞 s=たり|つ]{blank}
     [p=助詞-格助詞 s=の]{blank}
     (> [p=名詞])

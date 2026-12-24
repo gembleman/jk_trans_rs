@@ -607,11 +607,18 @@ fn adjust_volitional_propositive(m: &FinalMoodProbe, mood: FrameEnding) -> Frame
                 || previous.is(pos::AUX_VERB)
                     && !semantic_class::has_exact_lemma(previous, SemClass::FinalCopulaPoliteLemma))
     };
+    let guesses = input.tokens[..state.cursor].last().or(input.content.last()).is_some_and(|verb| {
+        verb.lemma_base() == "有る"
+            || input.tokens[state.cursor].lemma.as_ref() == "な"
+                && verb.lemma_base() != "成る"
+                && semantic_class::has(verb.lemma_base(), SemClass::Nonvolitional)
+    });
     let zo_after_benefactive = state.cursor > 0
         && input.tokens[state.cursor].lemma.as_ref() == "ぞ"
         && is_benefactive_aux_verb(&input.tokens[state.cursor - 1]);
     let hit = volitional_head
         && !zo_after_benefactive
+        && !guesses
         && m.consumed == 1
         && !input.ctx.next.is_question_punct()
         && semantic_class::has_exact_lemma(

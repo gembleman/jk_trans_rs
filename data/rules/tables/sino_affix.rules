@@ -140,6 +140,16 @@ table loan_prefix : LoanPrefixRow select unique {
     row loan_prefix_003: "低" => Word("저")
     row loan_prefix_004: "超" => Word("초")
     row loan_prefix_005: "反" => Word("반")
+    row loan_prefix_006: "抗" => Word("항")
+    row loan_prefix_007: "脱" => Word("탈")
+}
+
+shape PrefixedHeadRow(
+    key hanja: Whole
+) -> Realization
+
+table prefixed_head : PrefixedHeadRow select unique {
+    row prefixed_head_001: "抗薬" => Word("제")
 }
 
 shape LoanSuffixRow(

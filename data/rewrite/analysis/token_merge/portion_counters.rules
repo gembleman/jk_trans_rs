@@ -1,5 +1,11 @@
 phase analysis
 
+use common::food::{%TASTE_FOOD_NOUN}
+
+rule portion.episode =
+    (< [p=名詞-数詞])
+    [p=名詞 s=話 l=話 adj]{token(p=接尾辞-名詞的-一般 l=話 t= f= k=ワ)}
+
 rule portion.ninmae =
     (< [p=名詞-数詞])
     人:[p=接尾辞 s=人]
@@ -18,6 +24,27 @@ rule portion.won_bun =
     ウォン:[p=名詞-普通名詞-助数詞可能 l=ウォン k=ウォン]
     分:[p=名詞 s=分 adj]
     => ウォン, 分 => merge(s=$s p=名詞-普通名詞-助数詞可能 l=ウォン分 t= f= k=ウォンブン fresh)
+
+rule portion.shares_of_many =
+    (< [p=名詞-数詞 s=万$|億$|兆$])
+    人:[p=接尾辞 s=人]
+    分:[p=名詞 s=分 adj]
+    (!> [p=助詞 s=の] [%TASTE_FOOD_NOUN])
+    (!> [p=助詞 s=の] [p=名詞 s=食事|料理|食料|食糧|弁当|米|水|カレー|鍋|材料])
+    => 人, 分 => merge(s=$s p=名詞-普通名詞-助数詞可能 l=人分_명분 t= f= k=ニンブン fresh)
+
+rule portion.shares_not_food =
+    (< [p=名詞-数詞])
+    人:[p=接尾辞 s=人]
+    分:[p=名詞 s=分 adj]
+    (> [p=助詞 s=の] [p=名詞 s=席|座席|データ|スペース|名前|部屋|チケット|ベッド|布団|椅子|荷物|仕事|給料|命|魂|力|血|費用|料金|情報|場所|衣装|服|人件費|働き|切符])
+    => 人, 分 => merge(s=$s p=名詞-普通名詞-助数詞可能 l=人分_명분 t= f= k=ニンブン fresh)
+
+rule portion.shares_of_room =
+    (< [p=名詞 s=席|座席|スペース|部屋|部屋代|ベッド|布団|椅子|荷物|チケット|体重|料金|給料] [p=助詞 s=が|は|も|を] [p=名詞-数詞]*3 [p=名詞-数詞])
+    人:[p=接尾辞 s=人]
+    分:[p=名詞 s=分 adj]
+    => 人, 分 => merge(s=$s p=名詞-普通名詞-助数詞可能 l=人分_명분 t= f= k=ニンブン fresh)
 
 rule portion.ninbun =
     (< [p=名詞-数詞])

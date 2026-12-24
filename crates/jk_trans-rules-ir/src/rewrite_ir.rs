@@ -230,6 +230,7 @@ pub enum MarkKind {
     PersonHost,
     AlternationClose,
     StatedNoun,
+    Wondering,
 }
 
 impl MarkKind {

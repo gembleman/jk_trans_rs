@@ -182,20 +182,24 @@ fn make_past(token: &mut Token) {
     token.form = CForm::TERMINAL_GENERAL;
 }
 
+fn cut_after_first_char(surface: &str) -> Option<usize> {
+    surface.char_indices().nth(1).map(|(offset, _)| offset)
+}
+
 fn polite_past(copula: NormalizedToken) -> Vec<NormalizedToken> {
-    let Some(first) = copula.token.surface.chars().next() else {
+    let Some(cut) = cut_after_first_char(&copula.token.surface) else {
         return vec![copula];
     };
-    let middle = copula.source_range.start + first.len_utf8();
+    let middle = copula.source_range.start + cut;
     let mut polite = copula.clone();
     polite.source_range.end = middle;
-    polite.token.surface = copula.token.surface[..first.len_utf8()].into();
+    polite.token.surface = copula.token.surface[..cut].into();
     polite.token.lemma = POLITE_AUX.into();
     polite.token.conjugation_type = ctype!("助動詞-マス");
     polite.token.form = CForm::CONTINUATIVE_GENERAL;
     let mut past = copula;
     past.source_range.start = middle;
-    past.token.surface = past.token.surface[first.len_utf8()..].into();
+    past.token.surface = past.token.surface[cut..].into();
     make_past(&mut past.token);
     vec![polite, past]
 }
@@ -245,15 +249,15 @@ fn write_excess(excess: NormalizedToken, reading: ExcessReading, result: &mut Ve
         ExcessReading::Denied | ExcessReading::PolitelyDenied => ("じゃ", "ジャ", CForm::CONTINUATIVE_FUSION),
         ExcessReading::Copula(surface, kana, form) => (surface, kana, form),
     };
-    let Some(first) = excess.token.surface.chars().next() else {
-        result.push(excess);
+    let Some(cut) = cut_after_first_char(&excess.token.surface) else {
+        result.push(pending_adverb(excess));
         return;
     };
-    let middle = excess.source_range.start + first.len_utf8();
+    let middle = excess.source_range.start + cut;
     let mut copula = excess.clone();
     copula.source_range.end = middle;
     copula.token = Token {
-        surface: excess.token.surface[..first.len_utf8()].into(),
+        surface: excess.token.surface[..cut].into(),
         lemma: "だ".into(),
         pos: pos!("助動詞"),
         conjugation_type: ctype!("助動詞-ダ"),
@@ -267,7 +271,7 @@ fn write_excess(excess: NormalizedToken, reading: ExcessReading, result: &mut Ve
     };
     let mut rest = excess;
     rest.source_range.start = middle;
-    rest.token.surface = rest.token.surface[first.len_utf8()..].into();
+    rest.token.surface = rest.token.surface[cut..].into();
     result.push(copula);
     result.push(pending_adverb(rest));
 }

@@ -381,7 +381,9 @@ pub fn adnominal_kind_before_wake(
     head_content_first_token: Option<&Token>,
     predicate_is_verb: bool,
 ) -> (FrameEnding, &'static str) {
-    if predicate_is_verb && is_verbal_prospective_head(head_content_first_token) {
+    if predicate_is_verb && is_verbal_prospective_head(head_content_first_token)
+        || is_intended_ki(input, head_content_first_token)
+    {
         return (
             FrameEnding::ADNOMINAL_PROSPECTIVE,
             "chain.bare_adnominal_prospective",
@@ -394,6 +396,23 @@ pub fn adnominal_kind_before_wake(
         );
     }
     adnominal_kind_before(head_content_first_token)
+}
+
+pub fn is_intended_ki(input: &ChainInput<'_>, head_content_first_token: Option<&Token>) -> bool {
+    let next = &input.ctx.next;
+    let left_open = input.next_function_first().is_some_and(|particle| particle.is_surface(pos::CASE_PARTICLE, "が"))
+        && next.next_next_kind != Some(BunsetsuKind::Predicate);
+    let names_ki = |token: Option<&Token>| token.is_some_and(|token| token.is_lemma_untagged(pos::NOUN, "気"));
+    names_ki(head_content_first_token)
+        && names_ki(input.next_first())
+        && !left_open
+        && te_aux::progressive_prefix_len(input.tokens, 0).is_none()
+        && input.content.last().is_some_and(|head| {
+            head.is(pos::VERB) && !head.has_exist_lemma() && head.lemma_untagged() != "言う"
+        })
+        && !next
+            .next_next_content_first_token
+            .is_some_and(|token| token.is(pos::VERB) && token.lemma_untagged() == "為る")
 }
 
 pub fn is_wake_nai_prospective(

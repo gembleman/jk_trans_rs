@@ -3,4 +3,34 @@ phase grammar
 rule he_no_taisuru.noun =
     he:[p=助詞-格助詞 l=へ s=へ]{token(s=に l=に k=ニ)}
     no:[p=助詞-格助詞 l=の s=の]{token(s=対する p=動詞-一般 l=対する t=サ行変格 f=連体形-一般 k=タイスル)}
-    (> [p=名詞 sc=taisuru_genitive_noun])
+    (> [p=名詞 sc=taisuru_genitive_noun | p=名詞 l=衝動|償い|裏切り|侮辱|嫌がらせ|復讐|欲情|気遣い|思いやり|態度|トラウマ])
+
+rule he_no_taisuru.person =
+    (< [sc=first_person_pronoun_lemma|omae_pronoun_lemma|name_honorific_suffix|sama_dono_title | p=代名詞 l=彼|彼女|誰])
+    he:[p=助詞-格助詞 l=へ s=へ]{token(s=に l=に k=ニ)}
+    (> [p=助詞-格助詞 l=の s=の] [!sc=motion_verb])
+
+rule he_no_taisuru.toward_person =
+    (!< [l=此方|其方|彼方|何処])
+    (< [nc=person | p=名詞-固有名詞-人名 | p=代名詞 l=私|俺|僕|彼|彼女|彼奴|此奴|其奴|貴方|お前|君|皆|誰|自分 | p=接尾辞-名詞的-一般 l=さん|達|様|ちゃん|君|者])
+    he:[p=助詞-格助詞 l=へ s=へ adj]{token(s=に l=に k=ニ)}
+    (> [p=助詞-格助詞 s=の adj] [p=連体詞|形容詞|接頭辞]? [p=名詞 !l=道|道のり|近道|階段|扉|門|入口|一歩|第一歩|成長|変化|変身|進化|脱皮|移行|転換|昇格|昇進|旅|旅立ち|一|第一|復帰|復職|就任|転身|転向|出世|仲間入り|回帰|進級|切り替え|変更|路線|ステップ|ステップ-step])
+
+rule he_no_taisuru.address_person =
+    (< [nc=person | p=名詞-固有名詞-人名 | p=代名詞 l=私|俺|僕|彼|彼女|彼奴|此奴|其奴|貴方|お前|君|皆|誰|自分 | p=接尾辞-名詞的-一般 l=さん|達|様|ちゃん|君|者])
+    [p=助詞-格助詞 l=に s=に adj]
+    no:[p=助詞-格助詞 l=の s=の]{token(p=連体詞 l=の_하는 t= f=)}
+    (> [p=接頭辞]? [p=名詞 l=報告|挨拶|返事|電話|連絡|相談|指示|説明|お願い|アドバイス-advice])
+    (!> [p=接頭辞]? [p=名詞] [l=先])
+    (!> [p=接頭辞]? [p=名詞] [s=に] [p=動詞 l=来る|行く|伺う|参る|向かう])
+
+rule he_no_taisuru.interview_person =
+    (< [nc=person | p=名詞-固有名詞-人名 | p=代名詞 l=私|俺|僕|彼|彼女|彼奴|此奴|其奴|貴方|お前|君|皆|誰|自分 | p=接尾辞-名詞的-一般 l=さん|達|様|ちゃん|君|者])
+    he:[p=助詞-格助詞 l=へ|に s=へ|に adj]{token(s=と p=助詞-格助詞 l=と k=ト)}
+    (> [p=助詞-格助詞 s=の] [p=接頭辞]? [p=名詞 l=インタビュー|インタビュー-interview])
+
+rule he_no_taisuru.errand_person =
+    (< [nc=person | p=名詞-固有名詞-人名 | p=代名詞 l=私|俺|僕|彼|彼女|彼奴|此奴|其奴|貴方|お前|君|皆|誰|自分 | p=接尾辞-名詞的-一般 l=さん|達|様|ちゃん|君|者])
+    [p=助詞-格助詞 l=に s=に adj]
+    no:[p=助詞-格助詞 l=の s=の]{blank}
+    (> [p=接頭辞]? [p=名詞 l=報告|挨拶|返事|電話|連絡|相談|説明|お願い] [s=に] [p=動詞 l=来る|行く|伺う|参る|向かう])

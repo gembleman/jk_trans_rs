@@ -59,7 +59,7 @@ class de_outcome_verb = なる 成る 覚える 習う 学ぶ 身につく 身�
 
 class de_activity_venue_noun = 練習 稽古 訓練 特訓 演習 活動 会話 プロジェクト トレーニング 打ち合わせ
 
-class de_concessive_cue = どんな どんなに どれだけ どれほど いかなる 如何なる たとえ 例え いくら
+class de_concessive_cue = どんな どんなに いかに 如何に どれだけ どれほど いかなる 如何なる たとえ 例え いくら
 
 class de_state_predicate = 困る
 
@@ -71,6 +71,8 @@ class de_means_noun = オンライン ネット インターネット 電話 郵
     手段 手法 条件 状態 鍵 手 力
 
 class case_naru_exempt = 気 最近
+
+class naru_complement_verb = 成る 化する
 
 class case_ni_exempt = 目 相談 調子 気 次 半 久々 振り 最後
 
@@ -155,7 +157,7 @@ class ni_recipient_verb sense = 配る 送る 見せる 売る 譲る 与える 
     頼む 打ち明ける 言い渡す 示す 投げる 向ける 回す 着せる
 
 class ni_result_verb = 推す 分類 区分 分割 分ける 分かれる 変換 変更 変わる 変える 変化 転換 転じる 改称 改名 切り替える 切り替わる 選ぶ 選出 選定 指定 認定 任命 委嘱
-    指名 命名 決定 昇格 昇進 設定 翻訳 訳す 定める 区切る 就任 当選 抜擢 起用 登用 推挙 推薦 転ずる
+    指名 命名 決定 昇格 昇進 設定 翻訳 訳す 定める 区切る 就任 当選 抜擢 起用 登用 推挙 推薦 転ずる 置き換える 置き換わる 差し替える 言い換える
 
 class ni_become_verb = 変わる 変える 化ける 育つ 成長 変化 変身 変貌 生まれ変わる 転じる 転ずる 変換 変更 転換 切り替える 切り替わる
 

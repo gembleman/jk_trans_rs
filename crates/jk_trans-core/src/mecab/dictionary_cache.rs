@@ -5,7 +5,6 @@ use std::fs;
 use std::hash::{Hash, Hasher};
 use std::io;
 use std::path::{Path, PathBuf};
-use std::process;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::MecabError;
@@ -37,17 +36,13 @@ fn is_transport(path: &Path) -> bool {
     path.extension() == Some(OsStr::new(TRANSPORT_EXTENSION))
 }
 
-fn folder_is_writable(dictionary: &Path) -> bool {
-    let Some(folder) = dictionary.parent() else {
-        return false;
-    };
-    let probe = folder.join(format!("{PROBE_PREFIX}{}", process::id()));
-    let created = fs::File::create(&probe).is_ok();
-    let _ = fs::remove_file(&probe);
-    created
+pub fn folder_is_writable(file: &Path) -> bool {
+    file.parent().is_some_and(|folder| {
+        tempfile::Builder::new().prefix(PROBE_PREFIX).tempfile_in(folder).is_ok()
+    })
 }
 
-fn user_cache_directory() -> Option<PathBuf> {
+pub fn user_cache_directory() -> Option<PathBuf> {
     let base = if cfg!(windows) {
         env::var_os("LOCALAPPDATA").map(PathBuf::from)
     } else {

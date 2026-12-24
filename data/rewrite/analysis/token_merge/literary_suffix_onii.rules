@@ -65,7 +65,7 @@ rule rusee.merge =
     => る, せ, え => merge(s=$s p=形容詞-一般 l=煩い t=形容詞 f=終止形-一般 k=ルセエ fresh=和)
 
 rule iya.wave =
-    いや:[p=感動詞 s=いや〜]{split(token(s=いや p=感動詞-一般 l=いや t= f= k=イヤ fresh) + token(s=〜 p=補助記号-一般 l=〜 t= f= k= fresh))}
+    いや:[p=感動詞 s=いや〜]{split(token(s=いや p=感動詞-一般 l=いや_늘임 t= f= k=イヤ fresh) + token(s=〜 p=補助記号-一般 l=〜 t= f= k= fresh))}
 
 rule osaraba.merge = お:[p=接頭辞 l=御 k=オ] さらば:[p=感動詞 l=さらば k=サラバ adj] => お, さらば => merge(s=$s p=感動詞-一般 l=さらば t= f= k=オサラバ fresh)
 
@@ -173,3 +173,18 @@ rule shiwayose.chau = [p=名詞 l=皺寄せ k=シワヨセ]{token(p=動詞-一�
 rule shiwayose.te =
     shiwa:[p=名詞 l=皺寄せ k=シワヨセ]{token(p=動詞-一般 l=皺寄せる t=下一段-サ行 f=連用形-一般 k=シワヨセ fresh=和)}
     te:[p=助詞-副助詞 l=って s=て adj]{retag(助詞-接続助詞, て)}
+
+rule interjection.clipped_iya =
+    iya:[p=感動詞 l=いや s=いや|イヤ]
+    tsu:[p=補助記号 s=ッ|っ adj]
+    => iya, tsu => merge(s=$s p=感動詞-一般 l=いや t= f= k=イヤッ fresh)
+
+rule interjection.long_iya =
+    [p=感動詞 l=いや s=いやー]{split(token(s=いや p=感動詞-一般 l=いや_늘임 t= f= k=イヤ fresh) + token(s=ー p=補助記号-一般 l=ー t= f= k=ー fresh))}
+
+rule interjection.long_iya_katakana =
+    [p=感動詞 l=いや s=イヤー]{split(token(s=イヤ p=感動詞-一般 l=いや_늘임 t= f= k=イヤ fresh) + token(s=ー p=補助記号-一般 l=ー t= f= k=ー fresh))}
+
+rule interjection.waved_iya =
+    [p=感動詞 l=いや s=いや|イヤ]{token(p=感動詞-一般 l=いや_늘임 t= f=)}
+    (> [p=補助記号 s=~|〜 adj])

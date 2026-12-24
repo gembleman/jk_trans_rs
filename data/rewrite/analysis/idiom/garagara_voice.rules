@@ -5,3 +5,11 @@ rule garagara_voice.suru =
     がらがら:[p=副詞|形状詞 l=がらがら]
     する:[p=動詞-非自立可能 l=為る adj]
     => がらがら, する => merge(する s=$s p=動詞-一般 l="がらがらする_걸걸하다")
+
+rule garagara_voice.choked =
+    (!< [p=助詞 s=の | p=動詞|助動詞|形容詞 f=連体形-一般])
+    koe:[p=名詞 l=声 s=声]
+    o:[p=助詞-格助詞 s=を]
+    tsu:[p=動詞 l=詰まる f=未然形-一般 s=詰まら|つまら]
+    se:[p=助動詞 l=せる]
+    => koe, o, tsu, se => merge(s=$s p=動詞-一般 l=詰まらせる_목메다 t=下一段-サ行 f=$se.f k=ツマラセ)

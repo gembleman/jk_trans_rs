@@ -231,21 +231,26 @@ pub(super) fn shadow_pass(
     summary: &mut Summary,
 ) {
     let rows = &analysis.rows;
-    for group in &analysis.groups {
-        for (position, &i) in group.iter().enumerate() {
-            if analysis.contradictory(i) {
-                continue;
-            }
-            let slots = act_slots(&rows[i]);
-            let rivals = if origin.is_longest(rows[i].band) { order::longest_beaters(rows, group, i) } else { group[..position].to_vec() };
-            let mut found = Findings::default();
-            for &a in &slots {
-                ActCheck::new(analysis, replayer, i, a).run(&rivals, &mut found);
-            }
-            found.settle_repeat_overlap();
-            let report = ShadowReport::new(rows, origin, i, &slots);
-            emit_shadow(&report, &found, show_useful, out, summary);
+    let checked: Vec<(&[usize], usize)> = analysis
+        .groups
+        .iter()
+        .flat_map(|group| (0..group.len()).map(move |position| (group.as_slice(), position)))
+        .filter(|&(group, position)| !analysis.contradictory(group[position]))
+        .collect();
+    let verdicts = parallel::map_in_order(&checked, |&(group, position)| {
+        let i = group[position];
+        let slots = act_slots(&rows[i]);
+        let rivals = if origin.is_longest(rows[i].band) { order::longest_beaters(rows, group, i) } else { group[..position].to_vec() };
+        let mut found = Findings::default();
+        for &a in &slots {
+            ActCheck::new(analysis, replayer, i, a).run(&rivals, &mut found);
         }
+        found.settle_repeat_overlap();
+        (i, slots, found)
+    });
+    for (i, slots, found) in &verdicts {
+        let report = ShadowReport::new(rows, origin, *i, slots);
+        emit_shadow(&report, found, show_useful, out, summary);
     }
 }
 

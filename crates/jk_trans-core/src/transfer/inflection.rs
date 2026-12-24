@@ -711,7 +711,7 @@ const NOT_BE_STEM: &str = "아니";
 pub fn quotative_declarative_plain(stem: &Stem, tense: Tense) -> String {
     let at = at_tense(stem, tense);
     if tense == Tense::NonPast && at.korean_kind() == PredKind::Copula && !outer_is_past(&at) {
-        return at.copula_attach(QUOTED_COPULA_ENDING);
+        return at.copula_attach(QUOTED_COPULA_ENDING, hangul::has_coda);
     }
     if tense == Tense::NonPast && at.text.ends_with(NOT_BE_STEM) {
         return at.attach(QUOTED_COPULA_ENDING);

@@ -448,3 +448,24 @@ fn frame_of_governing_verb(host: YouHost, governor: Governor) -> Option<Adverbia
 fn makes_stative_adverb(host: YouHost) -> bool {
     host.content == HostContent::Stative && !host.potential && !host.negative
 }
+
+pub fn adverbial_particle_ending(particle: &Token) -> Option<FrameEnding> {
+    if particle.is(pos::BINDING_PARTICLE) {
+        return match particle.lemma.as_ref() {
+            "は" => Some(FrameEnding::ADVERBIAL_TOPIC),
+            "も" => Some(FrameEnding::ADVERBIAL_ALSO),
+            _ => None,
+        };
+    }
+    if !particle.is(pos::ADVERBIAL_PARTICLE) {
+        return None;
+    }
+    Some(match particle.lemma.as_ref() {
+        "だけ" | "のみ" | "ばかり" => FrameEnding::ADVERBIAL_ONLY,
+        "しか" => FrameEnding::ADVERBIAL_ONLY_NEGATIVE,
+        "まで" => FrameEnding::ADVERBIAL_UNTIL,
+        "さえ" | "すら" => FrameEnding::ADVERBIAL_EVEN,
+        "でも" => FrameEnding::ADVERBIAL_AT_LEAST,
+        _ => return None,
+    })
+}

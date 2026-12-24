@@ -1,6 +1,6 @@
 phase common
 
-list TOKORO_SCENE_SEEN = 見る|見かける|見える|見せる|見つかる|見守る|眺める|覗く|発見|目撃|想像|撮影|確認|観察|拝見|聞く|聞こえる
+list TOKORO_SCENE_SEEN = 見る|見掛ける|見える|見せる|見付かる|見守る|眺める|覗く|発見|目撃|想像|撮影|確認|観察|拝見|聞く|聞こえる
 
 list TOKORO_SCENE_TIME = 襲う|邪魔|台無し|救う|助ける|捕まえる|捕まる|仕留める|狙う|襲撃|急襲|奇襲|逮捕
 
@@ -44,4 +44,4 @@ pat NEAR_MISS_MOU_SUKOSHI_DE_CUE = [s=少し|ちょっと] [p=助詞-格助詞 s
 
 list NEAR_MISS_ADJECTIVES = 危ない|危うい
 
-list NEAR_MISS_VERBS = 死ぬ|忘れる|殺す|潰す|失う|逃す|落ちる|転ぶ|轢く|間違える|見過ごす|見逃す
+list NEAR_MISS_VERBS = 死ぬ|忘れる|殺す|潰す|失う|逃す|落ちる|転ぶ|挽く|間違える|見過ごす|見逃す

@@ -27,6 +27,7 @@ const SECTION_COUNT: usize = 3;
 const HEADER_BYTES: usize = MAGIC.len() + FOLD_HASH_BYTES + SECTION_COUNT * LENGTH_BYTES;
 const KEY_FOLD_ALGORITHM_VERSION: u32 = 1;
 const FOLD_INPUT_SEPARATOR: &str = "\0";
+const COMMENT_MARK: char = '#';
 const HEAD_BYTES: usize = std::mem::size_of::<u32>();
 const LONG_MARK: char = 'ー';
 const JAPANESE_READING_FLAG: u8 = 1;
@@ -125,7 +126,7 @@ pub fn fold_table_hash() -> Result<u64, String> {
         digest.push_str(FOLD_INPUT_SEPARATOR);
         digest.push_str(table.file);
         digest.push_str(FOLD_INPUT_SEPARATOR);
-        digest.push_str(table.text());
+        digest.extend(table.text().split_inclusive('\n').filter(|line| !line.starts_with(COMMENT_MARK)));
     }
     Ok(hash_text(&digest))
 }

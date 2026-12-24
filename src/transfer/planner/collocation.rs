@@ -53,7 +53,7 @@ impl TransferPlanner<'_> {
         let voice = collocation_voice_of(segment.function(tokens));
         let mut nearer_particles = Vec::new();
         dependents.iter().find_map(|&(span, nominal)| {
-            let CollocationArgument { particle, noun_tokens, focus } =
+            let CollocationArgument { particle, noun_tokens, focus, .. } =
                 collocation_argument(&tokens[span.start..span.end], verb)?;
             let between = tokens.get(span.end..segment.span.start).unwrap_or_default();
             let described = describes_noun(segment.function(tokens), &tokens[..span.start])
@@ -178,8 +178,9 @@ impl TransferPlanner<'_> {
             .flatten()
             .map(|word| format!("{} ", word.korean.trim()))
             .collect();
-        let CollocationArgument { particle, noun_tokens, focus } =
-            collocation_argument(&tokens[span.start..span.end], verb)?;
+        let argument = &tokens[span.start..span.end];
+        let CollocationArgument { particle, noun_tokens, focus, keeps_particle } =
+            even_copula_argument(argument, &nominal.particles).or_else(|| collocation_argument(argument, verb))?;
         if skipped > 0 && grammar::nominal_chain::is_tame_content(noun_tokens) {
             return None;
         }
@@ -209,6 +210,12 @@ impl TransferPlanner<'_> {
         }
         let derived_base = self
             .lexical_potential_base(tokens, segment, verb, skipped)
+            .or_else(|| {
+                let does_the_deed = nominal.particles.contains(&grammar::nominal_chain::ParticleKind::Subject);
+                let came_about = segment.function(tokens).first().is_some_and(Token::is_ta_aux)
+                    && !self.object_argument_before_collocation_noun(skipped);
+                (particle == "に" && !does_the_deed && !came_about).then(|| verb.suru_of_dekiru()).flatten()
+            })
             .map(|base| (base, VerbReading::GodanPotential))
             .or_else(|| {
                 short_causative_base(self.dictionary, verb, segment.function(tokens))
@@ -222,7 +229,7 @@ impl TransferPlanner<'_> {
                 )
                 .map(|lemma| (lemma, VerbReading::LongCausative))
             });
-        let CollocationLookup { hit, row_key, adverbial_words, reading, remarked_head, by_class } =
+        let lookup = |retry| {
             self.collocation_hit_after_adverbial_nouns(
                 noun_tokens,
                 particle,
@@ -230,7 +237,14 @@ impl TransferPlanner<'_> {
                 derived_base.as_ref().map(|(base, reading)| (base.as_str(), *reading)),
                 retry,
                 CollocationKeys::WordsThenClass,
-            )?;
+            )
+        };
+        let own_row = keeps_particle
+            .then(|| lookup(CollocationRetry { particles: &[], ..retry }))
+            .flatten();
+        let keeps_particle = keeps_particle && own_row.is_none();
+        let CollocationLookup { hit, row_key, adverbial_words, reading, remarked_head, by_class } =
+            own_row.or_else(|| lookup(retry))?;
         let quantity_gap = nodes[noun_index + 1..].iter().any(|node| {
             matches!(&node.origin, PlanOrigin::Tokens(gap) if is_counted_quantity(&tokens[gap.start..gap.end]))
         });
@@ -249,9 +263,12 @@ impl TransferPlanner<'_> {
                 .aligned_object()
                 .and_then(|object| SplitNoun::of(object, &hit, nominal, span.start, &row_key, marked))
                 .filter(|_| splittable && adverbial_words.is_empty())
-                .map(|split| split.with_focus(focus))
+                .map(|split| SplitNoun { keeps_particle, ..split.with_focus(focus) })
                 .map_or(CollocationNoun::Merged { start: span.start }, CollocationNoun::Split)
         };
+        if keeps_particle && !matches!(noun, CollocationNoun::Split(_)) {
+            return None;
+        }
         let trace_line =
             self.options.trace.then(|| collocation_trace_line(&row_key, &hit, <&str>::from(&noun)));
         let phrase_head = match noun {
@@ -736,6 +753,7 @@ pub(super) struct SplitNoun {
     row_case: grammar::nominal_chain::ParticleKind,
     marked: bool,
     focus: Option<TopicMarker>,
+    keeps_particle: bool,
     pub(super) row_key: String,
     pub(super) via: crate::conjugate::LexVia,
 }
@@ -763,6 +781,7 @@ impl SplitNoun {
             },
             marked,
             focus: None,
+            keeps_particle: false,
             row_key: row_key.to_owned(),
             via: collocation_via(hit),
         })
@@ -782,6 +801,9 @@ impl SplitNoun {
         &self,
         current: &[grammar::nominal_chain::ParticleKind],
     ) -> Option<Vec<grammar::nominal_chain::ParticleKind>> {
+        if self.keeps_particle {
+            return None;
+        }
         if let Some(focus) = self.focus {
             return Some(vec![focus.particle_kind()]);
         }
@@ -870,7 +892,9 @@ fn collocation_retry_particles(
                 ..CollocationRetry::NONE
             }
         }
-        _ if semantic_class::has(particle, SemClass::MoWaSurface) && !object_before => {
+        _ if semantic_class::has_any(particle, &[SemClass::MoWaSurface, SemClass::CollocationFocusParticle])
+            && !object_before =>
+        {
             let noun_is_place = collocation_noun_is_place(noun_tokens);
             CollocationRetry {
                 particles: &["を", "が"],
@@ -1021,22 +1045,42 @@ struct CollocationArgument<'t> {
     particle: &'t str,
     noun_tokens: &'t [Token],
     focus: Option<TopicMarker>,
+    keeps_particle: bool,
+}
+
+fn is_kept_focus_particle(token: &Token) -> bool {
+    token.is(pos::ADVERBIAL_PARTICLE) && semantic_class::has(&token.surface, SemClass::CollocationFocusParticle)
+}
+
+fn before_topic_of_focus(argument: &[Token]) -> &[Token] {
+    match argument {
+        [focused @ .., topic]
+            if topic.is(pos::BINDING_PARTICLE)
+                && topic.surface.as_ref() == "は"
+                && focused.last().is_some_and(is_kept_focus_particle) =>
+        {
+            focused
+        }
+        _ => argument,
+    }
 }
 
 fn collocation_argument<'t>(
     argument: &'t [Token],
     verb: &Token,
 ) -> Option<CollocationArgument<'t>> {
+    let argument = before_topic_of_focus(argument);
     if let Some((last, case_marked)) = argument.split_last()
         && let Some(focus) = TopicMarker::of_focus_particle(last)
         && let Some((particle, noun_tokens)) = collocation_particle(case_marked, verb)
         && noun_tokens.len() < case_marked.len()
         && noun_tokens.last().is_some_and(|noun| noun.is(pos::NOUN))
     {
-        return Some(CollocationArgument { particle, noun_tokens, focus: Some(focus) });
+        return Some(CollocationArgument { particle, noun_tokens, focus: Some(focus), keeps_particle: false });
     }
     let (particle, noun_tokens) = collocation_particle(argument, verb)?;
-    Some(CollocationArgument { particle, noun_tokens, focus: None })
+    let keeps_particle = argument.last().is_some_and(is_kept_focus_particle);
+    Some(CollocationArgument { particle, noun_tokens, focus: None, keeps_particle })
 }
 
 fn collocation_particle<'t>(
@@ -1051,7 +1095,7 @@ fn collocation_particle<'t>(
         (last, rest)
             if last.is_da_aux()
                 && last.surface.as_ref() == "に"
-                && (verb.lemma_base() == "成る"
+                && (matches!(verb.lemma_base(), "成る" | "出来る")
                     || (verb.lemma_base() == "為る" && verb.surface.as_ref() != "さ")) =>
         {
             Some(("に", rest))
@@ -1059,6 +1103,24 @@ fn collocation_particle<'t>(
         (last, _) if last.is(pos::PARTICLE) => None,
         _ => Some((BARE_NOUN, argument)),
     }
+}
+
+const EVEN_COPULA: &str = "でも";
+
+fn even_copula_argument<'t>(
+    argument: &'t [Token],
+    particles: &[grammar::nominal_chain::ParticleKind],
+) -> Option<CollocationArgument<'t>> {
+    let [noun_tokens @ .., copula, additive] = argument else { return None };
+    let ends_in_even = matches!(particles, [grammar::nominal_chain::ParticleKind::EvenCopula])
+        && copula.surface.as_ref() == "で"
+        && additive.surface.as_ref() == "も";
+    (ends_in_even && noun_tokens.last().is_some_and(|noun| noun.is(pos::NOUN))).then_some(CollocationArgument {
+        particle: EVEN_COPULA,
+        noun_tokens,
+        focus: None,
+        keeps_particle: true,
+    })
 }
 
 fn is_counted_quantity(words: &[Token]) -> bool {

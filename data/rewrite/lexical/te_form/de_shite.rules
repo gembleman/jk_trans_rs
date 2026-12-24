@@ -24,6 +24,14 @@ rule de_shite =
     [p=動詞 l=呉れる|上げる|差し上げる|貰う|居る|仕舞う | p=形容詞 l=欲しい]
     => mark host de_suru
 
+rule de_shite.yarareru =
+    host:[p=名詞|代名詞|接尾辞-名詞的 !l=無し]{token(k="デ#為る")}
+    deshi:[p=助動詞 l=です s=でし f=連用形 !fk=fused]{token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般)}
+    [p=助詞-接続助詞 s=て]
+    [p=動詞 l=遣る f=未然形]
+    [p=助動詞 l=れる|られる]
+    => mark host de_suru
+
 rule nan_demo =
     (< [!l=幾ら|何ぼ])
     na:[p=助動詞 l=だ s=な]{blank}

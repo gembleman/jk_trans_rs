@@ -1,0 +1,62 @@
+phase analysis
+
+rule causative_verb.owaru =
+    v:[p=動詞 l=終わる f=未然形 !fk=fused]
+    seru:[p=助動詞 l=せる !fk=fused adj]
+    (!> [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=頂く|貰う])
+    (!> [p=助動詞 l=られる] [p=助動詞 l=ます|た])
+    => v, seru => merge(s=$s p=動詞-一般 l=$v.l[:-1]らせる t=下一段-サ行 f=$seru.f k=$k fresh=和)
+
+rule causative_verb.ru =
+    v:[p=動詞 l=怒る|蘇る|座る|凍る|生き返る f=未然形 !fk=fused]
+    seru:[p=助動詞 l=せる !fk=fused adj]
+    (!> [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=頂く|貰う])
+    (!> [p=助詞-接続助詞 s=て|で] [p=補助記号-句点|助詞-終助詞 | p=動詞-非自立可能 l=下さる|呉れる f=命令形 | EOS])
+    (!> [p=助動詞 l=られる] [!(p=助動詞 l=ない|ぬ)])
+    => v, seru => merge(s=$s p=動詞-一般 l=$v.l[:-1]らせる t=下一段-サ行 f=$seru.f k=$k fresh=和)
+
+rule causative_verb.kaeru =
+    v:[p=動詞 l=返る s=帰ら f=未然形 !fk=fused]
+    seru:[p=助動詞 l=せる !fk=fused adj]
+    (!> [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=頂く|貰う])
+    (!> [p=助詞-接続助詞 s=て|で] [p=補助記号-句点|助詞-終助詞 | p=動詞-非自立可能 l=下さる|呉れる f=命令形 | EOS])
+    (!> [p=助動詞 l=られる] [!(p=助動詞 l=ない|ぬ)])
+    => v, seru => merge(s=$s p=動詞-一般 l=帰らせる t=下一段-サ行 f=$seru.f k=$k fresh=和)
+
+rule causative_verb.gu =
+    v:[p=動詞 l=脱ぐ f=未然形 !fk=fused]
+    seru:[p=助動詞 l=せる !fk=fused adj]
+    (!> [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=頂く|貰う])
+    (!> [p=助動詞 l=られる] [!(p=助動詞 l=ない|ぬ)])
+    => v, seru => merge(s=$s p=動詞-一般 l=$v.l[:-1]がせる t=下一段-サ行 f=$seru.f k=$k fresh=和)
+
+rule causative_verb.mu =
+    (!< [p=名詞-普通名詞-サ変可能] [p=助詞 s=を])
+    v:[p=動詞 l=悲しむ|楽しむ|孕む f=未然形 !fk=fused]
+    seru:[p=助動詞 l=せる !fk=fused adj]
+    (!> [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=頂く|貰う])
+    (!> [p=助詞-接続助詞 s=て|で] [p=補助記号-句点|助詞-終助詞 | EOS])
+    (!> [p=助動詞 l=られる] [!(p=助動詞 l=ない|ぬ)])
+    => v, seru => merge(s=$s p=動詞-一般 l=$v.l[:-1]ませる t=下一段-サ行 f=$seru.f k=$k fresh=和)
+
+rule causative_verb.ku =
+    v:[p=動詞 l=落ち着く f=未然形 !fk=fused]
+    seru:[p=助動詞 l=せる !fk=fused adj]
+    (!> [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=頂く|貰う])
+    (!> [p=助動詞 l=られる] [!(p=助動詞 l=ない|ぬ)])
+    => v, seru => merge(s=$s p=動詞-一般 l=$v.l[:-1]かせる t=下一段-サ行 f=$seru.f k=$k fresh=和)
+
+rule causative_verb.ichidan =
+    v:[p=動詞 l=着る|着替える f=未然形|連用形 !fk=fused]
+    seru:[p=助動詞 l=させる !fk=fused adj]
+    (!> [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=頂く|貰う])
+    (!> [p=助詞-接続助詞 s=て|で] [p=補助記号-句点|助詞-終助詞 | p=動詞-非自立可能 l=下さる|呉れる f=命令形 | EOS])
+    (!> [p=助動詞 l=られる] [!(p=助動詞 l=ない|ぬ)])
+    => v, seru => merge(s=$s p=動詞-一般 l=$v.l[:-1]させる t=下一段-サ行 f=$seru.f k=$k fresh=和)
+
+rule causative_verb.suru =
+    v:[p=動詞 l=がっかりする f=未然形 !fk=fused]
+    seru:[p=助動詞 l=せる !fk=fused adj]
+    (!> [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=頂く|貰う])
+    (!> [p=助動詞 l=られる] [!(p=助動詞 l=ない|ぬ)])
+    => v, seru => merge(s=$s p=動詞-一般 l=がっかりさせる t=下一段-サ行 f=$seru.f k=$k fresh=和)

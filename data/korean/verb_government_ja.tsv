@@ -5611,7 +5611,7 @@ ja_lemma	head	slots	source	senses	ni
 のぞかせる	내비치다	NOM,ACC,LOC|DAT,C음+을	single	NOM;NOM,ACC,LOC|DAT;NOM,ACC,LOC|DAT,C음+을	
 のぞき込む	보다	NOM,ACC	judged	NOM,ACC;NOM,ACC,COM;NOM,ACC,INS,C게,C고;NOM,ACC,(COM);NOM,ACC,INS	
 のぞく	엿보이다	NOM,DAT|SRC|SRC_P	single	NOM,DAT;NOM;NOM,DAT|SRC|SRC_P;NOM,SRC|SRC_P	
-のぞまれる	바람직하다	NOM	single	NOM	
+のぞまれる	요망되다	NOM,C기+를	single	NOM;NOM,C기+를	
 のぞむ	바라다	NOM,ACC,C기+를	single	NOM,ACC;NOM,ACC,C기+를	
 のたうち回る	몸부림치다	NOM,LOC,C려고	single	NOM;NOM,LOC,C려고	
 のたうつ	몸부림치다	NOM,LOC,C려고	single	NOM;NOM,LOC,C려고	
@@ -7493,6 +7493,7 @@ ja_lemma	head	slots	source	senses	ni
 人間を置き去りにする	남겨두다	NOM,ACC,LOC|DAT,(INS)	single	NOM,ACC;NOM,ACC,LOC;NOM,ACC,LOC|DAT;NOM,ACC,LOC|DAT,(INS);NOM,ACC,LOC|DAT,INS	
 人間嫌いになってしまう	되다	NOM,C게	judged	NOM;NOM,INS;NOM,DAT,(COM);NOM,C게;NOM,C게|C도록,C기+로;NOM,C어야;NOM,C면;NOM,C어도,C어서는,T:안_되다;NOM,DAT;NOM,C기+로,C도록;NOM,ACC,INS;NOM,ACC	
 人間違えする	보다	NOM,ACC	judged	NOM,ACC	
+人間離れする	벗어나다	NOM,(ACC|LOC|SRC),(ACC|SRC|SRC_T)	union	NOM,ACC|SRC|SRC_T;NOM,ACC|LOC|SRC;NOM,ACC,SRC;NOM,(ACC|LOC|SRC),(ACC|SRC|SRC_T)	
 仄めかす	암시하다	NOM,ACC,C음+을	single	NOM,ACC;NOM,ACC,C음+을	
 仄めく	어른거리다	NOM	single	NOM	
 仇する	공격하다	NOM,ACC,C고	single	NOM,ACC;NOM,ACC,C고	
@@ -9150,6 +9151,7 @@ ja_lemma	head	slots	source	senses	ni
 参り行く	가다	NOM,ACC|LOC|DAT|INS	single	NOM,ACC|LOC|DAT|INS;NOM,ACC|LOC;NOM,LOC|INS;NOM,LOC|DAT|INS;NOM,LOC|DAT;NOM|LOC;NOM,LOC;NOM,ACC;NOM,ACC,LOC|INS;NOM;NOM,ACC,LOC|DAT,INS;NOM,ACC,LOC;NOM,LOC|DAT,INS;NOM,INS;NOM,(ACC)	
 参る	가다	NOM,ACC|LOC|DAT|INS	single	NOM,ACC|LOC|DAT|INS;NOM,ACC|LOC;NOM,LOC|INS;NOM,LOC|DAT|INS;NOM,LOC|DAT;NOM|LOC;NOM,LOC;NOM,ACC;NOM,ACC,LOC|INS;NOM;NOM,ACC,LOC|DAT,INS;NOM,ACC,LOC;NOM,LOC|DAT,INS;NOM,INS;NOM,(ACC)	
 参る_오다	오다	NOM,ACC|LOC|DAT|INS	judged	NOM,ACC|LOC|DAT|INS;NOM,LOC|DAT|INS;NOM,LOC|INS;NOM,LOC|DAT;NOM;NOM,LOC;NOM,LOC|UNTIL;NOM,INS;NOM,SRC|SRC_P|SRC_T;NOM,ACC;NOM,ACC,LOC|DAT|INS;NOM,ACC,LOC|DAT,INS;NOM,LOC|DAT,INS;NOM,SRC|SRC_P	
+参る_지치다	지치다	NOM,(ACC),(LOC|DAT)	union	NOM;NOM,LOC|DAT;NOM,ACC;NOM,(ACC),(LOC|DAT)	
 参上いたす	방문하다	NOM,ACC|LOC	single	NOM,ACC|LOC;NOM,ACC,LOC	
 参上する	뵙다	NOM,ACC	single	NOM,ACC	
 参上致す	참석하다	NOM,LOC	single	NOM,LOC	
@@ -9456,10 +9458,13 @@ ja_lemma	head	slots	source	senses	ni
 受けやすくなる	쉬워지다	NOM	single	NOM	
 受けられなくなる	되다	NOM,C게	judged	NOM;NOM,INS;NOM,DAT,(COM);NOM,C게;NOM,C게|C도록,C기+로;NOM,C어야;NOM,C면;NOM,C어도,C어서는,T:안_되다;NOM,DAT;NOM,C기+로,C도록;NOM,ACC,INS;NOM,ACC	
 受ける	받다	NOM,ACC,(SRC|SRC_P|SRC_T)	judged	NOM,ACC,SRC|SRC_P|SRC_T;NOM,ACC;NOM,ACC,LOC;NOM,LOC|DAT;NOM,LOC|DAT|SRC;NOM;NOM,ACC,SRC|SRC_P;NOM,LOC|DAT,SRC;NOM,ACC,(SRC|SRC_P|SRC_T)	
+受ける_인기를 끌	끌다	NOM,ACC,SRC	single	NOM,ACC;NOM,ACC,SRC	
 受け付ける	받아들이다	NOM,ACC	judged	NOM,ACC,SRC|SRC_P|SRC_T;NOM,ACC;NOM,ACC,INS;NOM,ACC,SRC|SRC_P	
 受け入れなくなる	되다	NOM,C게	judged	NOM;NOM,INS;NOM,DAT,(COM);NOM,C게;NOM,C게|C도록,C기+로;NOM,C어야;NOM,C면;NOM,C어도,C어서는,T:안_되다;NOM,DAT;NOM,C기+로,C도록;NOM,ACC,INS;NOM,ACC	
 受け入れられる	받아들여지다	NOM,(DAT)	override	NOM,(DAT)	
 受け入れる	받아들이다	NOM,ACC	judged	NOM,ACC,SRC|SRC_P|SRC_T;NOM,ACC;NOM,ACC,INS;NOM,ACC,SRC|SRC_P	
+受け入れる_뜻	받아들이다	NOM,ACC,(INS),(SRC|SRC_P|SRC_T)	union	NOM,ACC,SRC|SRC_P|SRC_T;NOM,ACC;NOM,ACC,INS;NOM,ACC,SRC|SRC_P;NOM,ACC,(INS),(SRC|SRC_P|SRC_T)	
+受け入れる_뜻れる	받아들여지다	NOM,(DAT)	override	NOM,(DAT)	
 受け取られる	수취되다	NOM	derived	NOM	
 受け取る	받다	NOM,ACC,SRC|SRC_P|SRC_T	judged	NOM,ACC,SRC|SRC_P|SRC_T;NOM,ACC;NOM,ACC,LOC;NOM,LOC|DAT;NOM,LOC|DAT|SRC;NOM;NOM,ACC,SRC|SRC_P;NOM,LOC|DAT,SRC	
 受け取れる	받아들이다	NOM,ACC	judged	NOM,ACC,SRC|SRC_P|SRC_T;NOM,ACC;NOM,ACC,INS;NOM,ACC,SRC|SRC_P	
@@ -10016,10 +10021,11 @@ ja_lemma	head	slots	source	senses	ni
 問い返す	되묻다	NOM,ACC,LOC|DAT,Cㄴ지+를,C고	single	NOM,ACC,DAT,C고;NOM,LOC;NOM,ACC,LOC;NOM,ACC,LOC|DAT,Cㄴ지+를,C고	
 問う	묻다	NOM,ACC,LOC|DAT,C고	judged	NOM,LOC;NOM,ACC,LOC;NOM,ACC,LOC,INS;NOM,ACC,LOC|DAT,C고;NOM,ACC,LOC|DAT;NOM,ACC,LOC|DAT,Cㄴ지+를,C고;NOM,ACC	
 問われている	추궁당하다	NOM,(DAT),(C고)	override	NOM,(DAT),(C고)	
-問われる	심문당하다	NOM,(DAT)	derived	NOM,(DAT)	
+問われる	추궁받다	NOM,ACC,(DAT|SRC_P),(C고)	override	NOM,ACC,(DAT|SRC_P),(C고)	
 問われる_문제 되다	되다	NOM,(ACC),(DAT),(INS),(COM),(C게|C도록),(C기+로),(C면),(C어도),(C어서는),(C어야),(T:안_되다)	union	NOM;NOM,INS;NOM,DAT,(COM);NOM,C게;NOM,C게|C도록,C기+로;NOM,C어야;NOM,C면;NOM,C어도,C어서는,T:안_되다;NOM,DAT;NOM,C기+로,C도록;NOM,ACC,INS;NOM,ACC;NOM,(ACC),(DAT),(INS),(COM),(C게|C도록),(C기+로),(C면),(C어도),(C어서는),(C어야),(T:안_되다)	
 問われる_시험받다	시험받다	NOM,(DAT|SRC_P)	derived	NOM,(DAT|SRC_P)	
 問われる_질문받다	질문받다	NOM,ACC,(DAT|SRC_P)	override	NOM,ACC,(DAT|SRC_P)	
+問われる_처벌받다	처벌받다	NOM,(DAT|SRC_P)	derived	NOM,(DAT|SRC_P)	
 問掛ける	묻다	NOM,ACC,LOC|DAT,C고	judged	NOM,LOC;NOM,ACC,LOC;NOM,ACC,LOC,INS;NOM,ACC,LOC|DAT,C고;NOM,ACC,LOC|DAT;NOM,ACC,LOC|DAT,Cㄴ지+를,C고;NOM,ACC	
 問擬する	묻다	NOM,ACC,LOC|DAT	judged	NOM,LOC;NOM,ACC,LOC;NOM,ACC,LOC,INS;NOM,ACC,LOC|DAT,C고;NOM,ACC,LOC|DAT;NOM,ACC,LOC|DAT,Cㄴ지+를,C고;NOM,ACC	
 問詰める	힐문하다	NOM,ACC,DAT,C고	single	NOM,ACC,DAT,C고	
@@ -10764,6 +10770,7 @@ ja_lemma	head	slots	source	senses	ni
 子守をする	보다	NOM,ACC	judged	NOM,ACC;NOM,ACC,COM;NOM,ACC,INS,C게,C고;NOM,ACC,(COM);NOM,ACC,INS	
 孔をあける	뚫다	NOM,ACC,LOC	single	NOM,ACC,LOC;NOM,ACC	
 孔を開ける	뚫다	NOM,ACC,LOC	single	NOM,ACC,LOC;NOM,ACC	
+孕ませる	임신시키다	NOM,ACC	derived	NOM,ACC	
 孕む	임신하다	NOM,ACC	single	NOM,ACC	
 字が化ける	깨지다	NOM,LOC|DAT	single	NOM;NOM,LOC|DAT	
 存じあげる	알다	NOM,ACC	judged	NOM,ACC	
@@ -11110,6 +11117,7 @@ ja_lemma	head	slots	source	senses	ni
 尽き果てる	다하다	NOM,ACC	single	NOM;NOM,ACC;NOM,(ACC)	
 尽くされる	다하여지다	NOM	derived	NOM	
 尽くす	다하다	NOM,ACC	single	NOM;NOM,ACC;NOM,(ACC)	
+尽くす_헌신하	헌신하다	NOM,LOC|DAT	single	NOM,LOC|DAT	
 尽す	다하다	NOM,ACC	single	NOM;NOM,ACC;NOM,(ACC)	
 尽力いたす	진력하다	NOM,LOC,C기+에,C려고	single	NOM,LOC;NOM,LOC,C기+에,C려고	
 尽力する	노력하다	NOM,LOC,C려고	single	NOM,LOC,C려고	
@@ -11285,7 +11293,7 @@ ja_lemma	head	slots	source	senses	ni
 差し越す	보내오다	NOM,ACC,LOC|DAT|INS	single	NOM,ACC,LOC|DAT|INS;NOM,ACC,DAT;NOM,ACC,LOC|DAT,INS	
 差し込まれる	삽입되다	NOM,LOC	single	NOM,LOC	
 差し込む	꽂다	NOM,ACC,LOC	judged	NOM,ACC,LOC;NOM,ACC,LOC|DAT	
-差し迫る	박두하다	NOM	single	NOM	
+差し迫る	임박하다	NOM,LOC	single	NOM;NOM,LOC	
 差し送る	보내다	NOM,ACC,LOC|DAT|INS	single	NOM,ACC,LOC|DAT|INS;NOM,ACC,DAT;NOM,ACC;NOM,ACC,LOC;NOM,ACC,LOC|DAT,INS	
 差し違える	바꾸어넣다	NOM,ACC	judged	NOM,ACC	
 差し遣わす	보내다	NOM,ACC,LOC|DAT|INS	single	NOM,ACC,LOC|DAT|INS;NOM,ACC,DAT;NOM,ACC;NOM,ACC,LOC;NOM,ACC,LOC|DAT,INS	
@@ -11401,7 +11409,7 @@ ja_lemma	head	slots	source	senses	ni
 帰ってもらう	돌아가다	NOM,LOC|DAT|INS	judged	NOM;NOM,LOC|DAT|INS;NOM,INS;NOM,ACC;NOM,LOC|DAT,INS	
 帰って来ている	돌아오다	NOM,LOC|DAT|INS	judged	NOM,LOC|DAT|INS;NOM,INS;NOM;NOM,ACC;NOM,LOC|DAT,INS	
 帰って行く	돌아가다	NOM,LOC|DAT|INS	judged	NOM;NOM,LOC|DAT|INS;NOM,INS;NOM,ACC;NOM,LOC|DAT,INS	
-帰らせる	보내다	NOM,ACC,LOC|DAT|INS	single	NOM,ACC,LOC|DAT|INS;NOM,ACC,DAT;NOM,ACC;NOM,ACC,LOC;NOM,ACC,LOC|DAT,INS	
+帰らせる	돌려보내다	NOM,ACC,LOC|DAT|INS	single	NOM,ACC,LOC|DAT|INS;NOM,ACC,LOC|DAT,INS	
 帰り着く	돌아오다	NOM,LOC|DAT|INS	judged	NOM,LOC|DAT|INS;NOM,INS;NOM;NOM,ACC;NOM,LOC|DAT,INS	
 帰る	돌아가다	NOM,LOC|DAT|INS	judged	NOM;NOM,LOC|DAT|INS;NOM,INS;NOM,ACC;NOM,LOC|DAT,INS	
 帰る_돌아오다	돌아오다	NOM,LOC|DAT|INS	judged	NOM,LOC|DAT|INS;NOM,INS;NOM;NOM,ACC;NOM,LOC|DAT,INS	
@@ -11530,6 +11538,7 @@ ja_lemma	head	slots	source	senses	ni
 座に色気を添える	돋우다	NOM,ACC	single	NOM,ACC	
 座に色気を添える_좌흥을 돋우다	돋우다	NOM,ACC	single	NOM,ACC	
 座らされる	앉혀지다	NOM	derived	NOM	
+座らせる	앉히다	NOM,ACC,(LOC),(DAT),(INS)	union	NOM,ACC,LOC;NOM,ACC,LOC,INS;NOM,ACC,DAT;NOM,ACC,(LOC),(DAT),(INS)	
 座りこむ	앉다	NOM,LOC|INS	single	NOM,LOC;NOM,LOC|INS;NOM;NOM,LOC,INS	
 座りつづける	앉다	NOM,LOC|INS	single	NOM,LOC;NOM,LOC|INS;NOM;NOM,LOC,INS	
 座り続ける	앉다	NOM,LOC|INS	single	NOM,LOC;NOM,LOC|INS;NOM;NOM,LOC,INS	
@@ -11842,6 +11851,7 @@ ja_lemma	head	slots	source	senses	ni
 当たる_부딪히다	부딪히다	NOM,LOC|DAT,(COM)	single	NOM,LOC|DAT,(COM);NOM,LOC|COM;NOM,LOC,COM	
 当たる_쐬	쐬다	NOM,ACC,LOC|DAT	single	NOM,ACC;NOM,ACC,LOC|DAT;NOM,LOC|DAT	
 当たる_쬐다	쬐다	NOM,LOC|DAT,(ACC)	single	NOM,LOC;NOM,ACC,LOC;NOM,LOC|DAT,(ACC)	
+当たる_찾아보다	찾아보다	NOM,ACC	single	NOM,ACC	
 当たる_해당하다	해당하다	NOM,LOC|DAT	single	NOM,LOC|DAT	
 当っている	맞다	NOM	judged	NOM;NOM,LOC|DAT;NOM,(COM);NOM,LOC|DAT,(COM);NOM,ACC;NOM,ACC,DAT;NOM,ACC,INS;NOM,ACC,LOC;NOM,LOC,(ACC)	
 当てがはずれる	어긋나다	NOM,LOC,COM	single	NOM;NOM,LOC,COM;COM,(COM);NOM,(COM)	
@@ -12183,7 +12193,7 @@ ja_lemma	head	slots	source	senses	ni
 念頭に置く	두다	NOM,ACC,LOC|DAT	judged	NOM,ACC,LOC;NOM,ACC,LOC|DAT;NOM,ACC,LOC,INS;NOM,ACC;NOM,ACC,INS;NOM,ACC,LOC|DAT,(COM);NOM,ACC,INS,C게;NOM,ACC,Cㄴ지+를	
 念願が叶う	이루어지다	NOM,INS	single	NOM;NOM,INS	
 怒っていらっしゃる	화내다	NOM	single	NOM	
-怒らす	성나다	NOM	single	NOM	
+怒らす	화나다	NOM	single	NOM	
 怒らせる	화나다	NOM	single	NOM	
 怒られる	혼나다	NOM,LOC|DAT,C느라고,C어서	single	NOM,LOC|DAT,C느라고,C어서;NOM,DAT;NOM,LOC|DAT	
 怒りがもえたつ	치밀다	NOM	judged	NOM,INS;NOM;NOM,ACC	
@@ -12445,6 +12455,7 @@ ja_lemma	head	slots	source	senses	ni
 悪臭を放つ	풍기다	NOM,ACC	single	NOM,ACC;NOM,(ACC)	
 悪貨は良貨を駆逐する	구축하다	NOM,ACC	single	NOM,ACC	
 悪貨は良貨を駆逐する_악화는 양화를 구축하다	구축하다	NOM,ACC	single	NOM,ACC	
+悲しませる	슬프다	NOM	single	NOM	
 悲しむ	슬퍼하다	NOM,ACC,LOC	single	NOM,ACC,LOC	
 悲鳴をあげる	지르다	NOM,ACC,LOC	single	NOM,ACC;NOM,ACC,LOC	
 悶々とする	괴로워하다	NOM,ACC,LOC,INS,C기+를	single	NOM,ACC|LOC|INS;NOM,ACC,LOC,INS,C기+를	
@@ -13134,6 +13145,7 @@ ja_lemma	head	slots	source	senses	ni
 折る_꺾다	꺾다	NOM,ACC,INS	single	NOM,ACC;NOM,ACC,INS	
 折る_접다	접다	NOM,ACC	single	NOM,ACC	
 折れる	부러지다	NOM	single	NOM	
+折れる_부러지다	부러지다	NOM	single	NOM	
 折れ合う	타협하다	NOM,ACC,(COM)	single	NOM,ACC,(COM)	
 折れ曲がる	꺽여지다	NOM	default	NOM	
 折れ込む	들어가다	NOM,LOC|INS	judged	NOM,LOC|INS;NOM,ACC|LOC;NOM,LOC;NOM;NOM,LOC,INS;NOM,ACC,LOC;NOM,ACC	
@@ -13252,6 +13264,8 @@ ja_lemma	head	slots	source	senses	ni
 押し上げる	끌어올리다	NOM,ACC,INS	single	NOM,ACC,INS;NOM,ACC	
 押し下げる	내리다	NOM,ACC	judged	NOM;NOM,LOC;NOM,ACC|SRC;NOM,ACC;NOM,ACC,SRC;NOM,ACC,LOC;NOM,(ACC);NOM,LOC,(ACC);NOM,LOC|DAT,(ACC)	
 押し付ける	강요하다	NOM,ACC,LOC|DAT,C고,C기+를,C도록	single	NOM,ACC,DAT,C고;NOM,ACC,LOC|DAT,C고,C기+를,C도록	
+押し付ける_들이밀	들이밀다	NOM,ACC,(LOC|DAT),(LOC|INS)	union	NOM,ACC,LOC|INS;NOM,ACC,LOC|DAT;NOM,ACC;NOM,ACC,LOC,INS;NOM,ACC,(LOC|DAT),(LOC|INS)	
+押し付ける_밀어붙이	밀어붙이다	NOM,ACC,LOC|INS	single	NOM,ACC,LOC|INS;NOM,ACC;NOM,ACC,LOC,INS	
 押し伏せる	쓰러뜨리다	NOM,ACC,LOC	single	NOM,ACC,LOC;NOM,ACC	
 押し倒す	넘어뜨리다	NOM,ACC,LOC|INS	single	NOM,ACC,LOC|INS;NOM,ACC;NOM,ACC,LOC,INS	
 押し入る	침입하다	NOM,ACC|LOC|DAT|INS	single	NOM,ACC|LOC|DAT|INS;NOM,ACC,LOC|DAT,INS;NOM,LOC	
@@ -13510,6 +13524,7 @@ ja_lemma	head	slots	source	senses	ni
 振り分けられる	배분되다	NOM,LOC|DAT	single	NOM,LOC|DAT	
 振り分ける	배분하다	NOM,ACC,LOC|DAT	single	NOM,ACC,LOC|DAT	
 振り切る	뿌리치다	NOM,ACC	single	NOM,ACC	
+振り切る_뿌리치	뿌리치다	NOM,ACC	single	NOM,ACC	
 振り合う	흔들다	NOM,ACC	single	NOM,ACC	
 振り向く	뒤돌아보다	NOM,ACC	single	NOM,ACC	
 振り向ける	돌리다	NOM,ACC,LOC|DAT|INS	single	NOM,ACC;NOM,ACC,LOC|DAT|INS;NOM,ACC,INS;NOM,LOC|DAT;NOM,ACC,LOC|DAT,INS	
@@ -14579,7 +14594,7 @@ ja_lemma	head	slots	source	senses	ni
 有頂天になる	양양해지다	NOM	derived	NOM	
 服する	복종하다	NOM,LOC|DAT	single	NOM,LOC|DAT	
 服従する	복종하다	NOM,LOC|DAT	single	NOM,LOC|DAT	
-望まれる	바람직하다	NOM	single	NOM	
+望まれる	요망되다	NOM,C기+를	single	NOM;NOM,C기+를	
 望み見る	바라보다	NOM,ACC,INS	single	NOM,ACC;NOM,ACC,INS	
 望む	바라다	NOM,ACC,C기+를	single	NOM,ACC;NOM,ACC,C기+를	
 望む_바라보다	바라보다	NOM,ACC,INS	single	NOM,ACC;NOM,ACC,INS	
@@ -15114,7 +15129,9 @@ ja_lemma	head	slots	source	senses	ni
 気付く	깨닫다	NOM,ACC,C음+을	single	NOM,ACC;NOM,ACC,C음+을	ACC
 気休めに言う	하다	NOM,ACC	judged	NOM,ACC;NOM,ACC,C게;NOM,ACC,INS;NOM,ACC,C고;NOM,INS;NOM,C고;NOM,LOC|DAT,C게;NOM,C게;NOM;NOM,ACC,INS,C기+로	
 気分を紛らわせる	달래다	NOM,ACC	single	NOM,ACC	
-気取る	뽐내다	NOM,ACC,C고	single	NOM;NOM,ACC,C고	
+気取る	척하다	NOM,ACC	override	NOM,ACC	
+気取る_눈치채다	눈치채다	NOM,ACC	single	NOM,ACC	
+気取る_행세를 하다	하다	NOM,(ACC),(LOC|DAT),(INS),(C게),(C고),(C기+로)	union	NOM,ACC;NOM,ACC,C게;NOM,ACC,INS;NOM,ACC,C고;NOM,INS;NOM,C고;NOM,LOC|DAT,C게;NOM,C게;NOM;NOM,ACC,INS,C기+로;NOM,(ACC),(LOC|DAT),(INS),(C게),(C고),(C기+로)	
 気合が合う	맞다	NOM,(COM)	judged	NOM;NOM,LOC|DAT;NOM,(COM);NOM,LOC|DAT,(COM);NOM,ACC;NOM,ACC,DAT;NOM,ACC,INS;NOM,ACC,LOC;NOM,LOC,(ACC)	
 気合入る	들어가다	NOM	judged	NOM,LOC|INS;NOM,ACC|LOC;NOM,LOC;NOM;NOM,LOC,INS;NOM,ACC,LOC;NOM,ACC	
 気圧される	압도되다	NOM,LOC|DAT	single	NOM,LOC|DAT	
@@ -15480,6 +15497,7 @@ ja_lemma	head	slots	source	senses	ni
 浮べる	떠올리다	NOM,ACC,LOC	single	NOM,ACC,LOC	
 浮れ出る	흥겨워지다	NOM	derived	NOM	
 浮上がる	떠오르다	NOM,LOC|INS	single	NOM,LOC|INS;NOM,LOC;NOM,INS	
+浮世離れする	동떨어지다	NOM,(COM)	single	NOM,(COM)	
 浮名を流す	퍼뜨리다	NOM,ACC,LOC|DAT	single	NOM,ACC,LOC|DAT	
 浮彫りとする	부각시키다	NOM,ACC,INS	single	NOM,ACC;NOM,ACC,INS	
 浮気される	피우다	NOM,ACC	single	NOM,ACC	
@@ -16659,6 +16677,7 @@ ja_lemma	head	slots	source	senses	ni
 目視する	보다	NOM,ACC	judged	NOM,ACC;NOM,ACC,COM;NOM,ACC,INS,C게,C고;NOM,ACC,(COM);NOM,ACC,INS	
 目覚めさす	눈뜨다	NOM,LOC	single	NOM;NOM,LOC	
 目覚める	깨다	NOM,(ACC|SRC)	judged	NOM|SRC;NOM;NOM,ACC|SRC;NOM,SRC;NOM,ACC;NOM,SRC,(ACC);NOM,ACC,DAT;NOM,(ACC|SRC)	
+目覚める_눈뜨다	눈뜨다	NOM,LOC	single	NOM;NOM,LOC	
 目論む	꾀하다	NOM,ACC	single	NOM,ACC	
 目鼻が付く	잡히다	NOM	judged	NOM,LOC;NOM,LOC|DAT;NOM;NOM,ACC,LOC|DAT;NOM,ACC,LOC|DAT,INS;NOM,INS,C게;NOM,LOC,INS;NOM,LOC|DAT,INS,(ACC);NOM,LOC|DAT,(ACC);NOM,INS	
 目鼻を付ける	내다	NOM,ACC	judged	NOM,ACC,LOC|INS;NOM,ACC,LOC;NOM,ACC,LOC|DAT;NOM,ACC;NOM,ACC,DAT|SRC;NOM,ACC,LOC,INS;NOM,ACC,SRC|SRC_P	
@@ -16785,6 +16804,7 @@ ja_lemma	head	slots	source	senses	ni
 着ける	대다	NOM,ACC,LOC	judged	NOM,LOC;NOM,LOC|DAT;NOM,ACC,LOC|DAT;NOM,ACC,LOC;NOM,ACC,LOC,INS;NOM,ACC,LOC|DAT,INS,(COM);NOM,ACC,LOC|DAT,(COM);NOM,ACC,LOC|DAT,C고;NOM,ACC,LOC|DAT,INS;NOM,ACC,LOC|DAT,Cㄴ지+를,C고	
 着こなす	입다	NOM,ACC	single	NOM,ACC	
 着こむ	껴입다	NOM,ACC	single	NOM,ACC	
+着させる	입히다	NOM,ACC,LOC|DAT	single	NOM,ACC,LOC|DAT;NOM,ACC,LOC	
 着する	착용하다	NOM,ACC	single	NOM,ACC	
 着せられる	착용하다	NOM,ACC	single	NOM,ACC	
 着せる	입히다	NOM,ACC,LOC|DAT	single	NOM,ACC,LOC|DAT;NOM,ACC,LOC	
@@ -16800,6 +16820,7 @@ ja_lemma	head	slots	source	senses	ni
 着手する	착수하다	NOM,ACC|LOC	single	NOM,ACC|LOC;NOM,ACC;NOM,ACC,LOC;NOM,LOC	
 着手することとする	하다	NOM,C기로	judged	NOM,ACC;NOM,ACC,C게;NOM,ACC,INS;NOM,ACC,C고;NOM,INS;NOM,C고;NOM,LOC|DAT,C게;NOM,C게;NOM;NOM,ACC,INS,C기+로;NOM,C기로	
 着換える	갈아입다	NOM,ACC,(INS)	single	NOM,ACC,(INS);NOM,ACC,INS	
+着替えさせる	갈아입히다	NOM,ACC,DAT,INS,(INS)	single	NOM,ACC,DAT,INS,(INS);NOM,ACC,DAT,INS	
 着替えてもらう	갈아입다	NOM,ACC,(INS)	single	NOM,ACC,(INS);NOM,ACC,INS	
 着替える	갈아입다	NOM,ACC,(INS)	single	NOM,ACC,(INS);NOM,ACC,INS	
 着水する	착수하다	NOM,ACC|LOC	single	NOM,ACC|LOC;NOM,ACC;NOM,ACC,LOC;NOM,LOC	
@@ -18169,6 +18190,7 @@ ja_lemma	head	slots	source	senses	ni
 脱がされる	탈의하다	NOM,ACC	single	NOM,ACC	
 脱がされる_벗겨지	벗겨지다	NOM	single	NOM	
 脱がす	벗기다	NOM,ACC	single	NOM,ACC	
+脱がせる	벗기다	NOM,ACC	single	NOM,ACC	
 脱ぎ去る	벗어던지다	NOM,ACC	single	NOM,ACC	
 脱ぎ捨てる	던지다	NOM,ACC,LOC|DAT|INS	single	NOM,ACC,LOC|DAT|INS;NOM,ACC,LOC|DAT;NOM,ACC,LOC;NOM,ACC;NOM,ACC,LOC|DAT,INS	
 脱ぐ	벗다	NOM,ACC	single	NOM,ACC	
@@ -18501,6 +18523,7 @@ ja_lemma	head	slots	source	senses	ni
 落ち延びる	달아나다	NOM,INS,SRC	single	NOM,INS;NOM,INS,SRC;NOM	
 落ち掛かる	떨어지다	NOM,LOC|INS	judged	NOM,LOC|INS;NOM,LOC;NOM,LOC|DAT;NOM,LOC|DAT,CMP;NOM,LOC|SRC;NOM,SRC|SRC_P;NOM,(COM);NOM,SRC,(COM);NOM;NOM,LOC,INS;NOM,LOC,SRC	
 落ち易くなる	쉬워지다	NOM	single	NOM	
+落ち着かせる	진정시키다	NOM,ACC	single	NOM,ACC	
 落ち着き払う	보이다	NOM,INS,C게	judged	NOM;NOM,INS,C게;NOM,ACC,DAT	
 落ち着く	침착하다	NOM	single	NOM	
 落ち着く_가라앉다	진정되다	NOM	single	NOM	
@@ -19388,6 +19411,7 @@ ja_lemma	head	slots	source	senses	ni
 試験を振る	포기하다	NOM,ACC	single	NOM,ACC	
 詫びする	사과하다	NOM,ACC,LOC|DAT,C고,C음+을	single	NOM,ACC,LOC|DAT,C고,C음+을	
 詫びる	사과하다	NOM,ACC,LOC|DAT,C고,C음+을	single	NOM,ACC,LOC|DAT,C고,C음+을	
+詰まらせる_목메다	메다	NOM,ACC,LOC	single	NOM,ACC,LOC;NOM,ACC	
 詰まりが生じてしまう	차버리다	NOM,LOC,INS	judged	NOM,LOC,INS;NOM,LOC;NOM;NOM,ACC;NOM,ACC,LOC	
 詰まりを生じさせる	차다	NOM,ACC	judged	NOM,LOC,INS;NOM,LOC;NOM;NOM,ACC;NOM,ACC,LOC	
 詰まる	차다	NOM,LOC,INS	judged	NOM,LOC,INS;NOM,LOC;NOM;NOM,ACC;NOM,ACC,LOC	
@@ -20220,6 +20244,7 @@ ja_lemma	head	slots	source	senses	ni
 転する	바꾸다	NOM,ACC	judged	NOM,ACC,INS;NOM,ACC,(COM);NOM,ACC	
 転ばす	쓰러뜨리다	NOM,ACC,LOC	single	NOM,ACC,LOC;NOM,ACC	
 転ぶ	넘어지다	NOM	judged	NOM,LOC|INS;NOM;NOM,LOC,INS;NOM,INS	
+転ぶ_구르	구르다	NOM,(ACC|LOC),(ACC|SRC),(INS)	union	NOM;NOM,ACC|LOC;NOM,ACC|SRC;NOM,ACC;NOM,INS;NOM,ACC,LOC;NOM,ACC,SRC;NOM,(ACC|LOC),(ACC|SRC),(INS)	
 転倒すする	엎어지다	NOM,LOC|INS	single	NOM,LOC|INS;NOM;NOM,LOC,INS	
 転化する	바뀌다	NOM,INS	judged	NOM,INS;NOM,(COM);NOM	
 転売してしまう	전매해버리다	NOM,ACC	derived	NOM,ACC	
@@ -20803,6 +20828,7 @@ ja_lemma	head	slots	source	senses	ni
 適用する	적용하다	NOM,ACC,LOC|DAT	single	NOM,ACC,LOC|DAT	
 適視する	적시하다	NOM,ACC	single	NOM,ACC	
 遭う	당하다	NOM,ACC|LOC|DAT	single	NOM,LOC|DAT;NOM,ACC|LOC;NOM,ACC|LOC|DAT;NOM,ACC,DAT;NOM,ACC;NOM,LOC;NOM,ACC,LOC;NOM,ACC,LOC|DAT	
+遭う_당하	당하다	NOM,ACC|LOC|DAT	single	NOM,LOC|DAT;NOM,ACC|LOC;NOM,ACC|LOC|DAT;NOM,ACC,DAT;NOM,ACC;NOM,LOC;NOM,ACC,LOC;NOM,ACC,LOC|DAT	
 遭える	만나다	NOM,ACC,(COM)	single	NOM,(COM);NOM,ACC,(COM);NOM,ACC,COM;NOM,ACC	
 遭わせる	당하다	NOM,ACC|LOC|DAT	single	NOM,LOC|DAT;NOM,ACC|LOC;NOM,ACC|LOC|DAT;NOM,ACC,DAT;NOM,ACC;NOM,LOC;NOM,ACC,LOC;NOM,ACC,LOC|DAT	
 遭遇する	조우하다	NOM,ACC,(COM)	single	NOM,ACC,(COM)	

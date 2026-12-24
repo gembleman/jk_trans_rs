@@ -49,11 +49,11 @@ struct RefusingNoun {
     next: RefusingNext,
 }
 
-fn is_hangul_syllable(character: char) -> bool {
+pub(super) fn is_hangul_syllable(character: char) -> bool {
     hangul::Syllable::from_char(character).is_some()
 }
 
-fn is_hangul_text(text: &str) -> bool {
+pub(super) fn is_hangul_text(text: &str) -> bool {
     !text.is_empty() && text.chars().all(is_hangul_syllable)
 }
 
@@ -145,6 +145,7 @@ impl<'a> PlanRenderer<'a> {
             generator_misses: 0,
             mark_join: MarkJoin::Spaced,
             genitive_end: None,
+            genitive_is_noun_end: false,
             long_marks: 0,
             loanword_dots: 0,
             gap_start: None,
@@ -368,7 +369,7 @@ impl PlanRenderer<'_> {
         if !blank_after_closing {
             self.previous = Previous::Punctuation { opening };
         }
-        if is_middle_dot || self.mark_join == MarkJoin::RangeWave {
+        if is_middle_dot || matches!(self.mark_join, MarkJoin::RangeWave | MarkJoin::SourceTouching) {
             self.suppress_next_space = true;
         }
     }

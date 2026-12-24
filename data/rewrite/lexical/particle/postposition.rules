@@ -327,7 +327,7 @@ rule postposition.yori_clock_unit =
 rule postposition.no_ni_kiga_tsuku =
     (< [p=助詞-準体助詞 s=の])
     [p=助詞-格助詞 s=に adj]{token(s=を l=を)}
-    (> [p=名詞 l=気] [p=助詞 s=が|も|は]? [p=動詞 l=付く])
+    (> [p=名詞 l=気] [p=助詞 s=が|も|は]? [p=動詞 l=付く|付ける])
 
 rule postposition.no_ni_kizuku =
     (< [p=助詞-準体助詞 s=の])
@@ -336,7 +336,7 @@ rule postposition.no_ni_kizuku =
 
 rule postposition.to_iwareru_quote =
     [p=助詞-接続助詞 s=と]{retag(助詞-格助詞, と)}
-    (> [p=副詞 l=良く|何時も|時々|度々]? [p=動詞 l=言う f=未然形] [p=助動詞 l=れる])
+    (> [p=副詞 l=良く|いつも|時々|度々]? [p=動詞 l=言う f=未然形] [p=助動詞 l=れる])
 
 rule postposition.than_without_focus =
     (< [!l=何|誰|何処|何時|何れ|何方|どれ|どちら])
@@ -400,3 +400,19 @@ rule postposition.nanode_before_request =
     [p=助詞-準体助詞 s=の|ん]{token(s=から p=助詞-接続助詞 l=から t= f= k=カラ)}
     [p=助動詞 l=だ s=で f=連用形]{blank}
     (> [!p=補助記号-句点|補助記号-括弧開|補助記号-括弧閉|助詞-係助詞 !l=有る|無い|ない] [!p=補助記号-句点|補助記号-括弧開|補助記号-括弧閉]*20? [l=下さる f=命令形 | p=助動詞 l=ます f=意志推量形 | l=為さる f=命令形 | p=動詞 f=命令形])
+
+rule postposition.duration_de =
+    (< [p=名詞 l=年間|日間|分間|秒間])
+    [p=助詞-格助詞 l=で s=で]{blank}
+    (!> [p=助詞-係助詞 s=も])
+    (!> [p=助詞-係助詞 s=は] [p=動詞|形容詞 l=有る|無い])
+
+rule postposition.duration_suffix_de =
+    (< [p=名詞-数詞] [p=名詞 l=年|箇月|週|日] [p=接尾辞 l=間])
+    [p=助詞-格助詞 l=で s=で]{blank}
+    (!> [p=助詞-係助詞 s=も])
+    (!> [p=助詞-係助詞 s=は] [p=動詞|形容詞 l=有る|無い])
+
+rule postposition.period_end_from =
+    [p=接尾辞-名詞的-副詞可能 s=末]{token(p=名詞-普通名詞-副詞可能 l=末_말)}
+    (> [p=助詞-格助詞 s=から])

@@ -7,8 +7,56 @@ rule jibun_pronoun.possessive =
     (> [p=名詞 !s=こと|事|ため|為])
     (!> [p=名詞 l=所 s=ところ|所|とこ] [p=助詞-格助詞 s=に|へ])
 
+rule jibun_pronoun.self_reaction_verb =
+    (!< [p=助詞|助動詞 s=って|と])
+    [p=名詞-普通名詞-一般 l=自分 k=ジブン]{blank}
+    de:[p=助詞-格助詞 s=で]{token(s=自ら p=副詞 l=自ら)}
+    (> [p=助詞-係助詞 s=も] [p=副詞|名詞|代名詞|助詞 | p=形容詞 f=連用]*?
+       [p=動詞|名詞|形状詞 sc=emotion_cognition_lemma|pquote_emotion_lemma|quote_verb_factive|pc_is_spontaneous_na
+        | p=動詞 l=思う|信ずる|笑う])
+
+rule jibun_pronoun.self_reaction_quoted =
+    (!< [p=助詞|助動詞 s=って|と])
+    [p=名詞-普通名詞-一般 l=自分 k=ジブン]{blank}
+    de:[p=助詞-格助詞 s=で]{token(s=自ら p=副詞 l=自ら)}
+    (> [p=助詞-係助詞 s=も] [p=副詞|名詞|代名詞|助詞 | p=形容詞 f=連用]*?
+       [p=形容詞|形状詞 !l=良い|無い] [p=助詞-格助詞 s=と])
+
+rule jibun_pronoun.self_reaction_adjective =
+    (!< [p=助詞|助動詞 s=って|と])
+    [p=名詞-普通名詞-一般 l=自分 k=ジブン]{blank}
+    de:[p=助詞-格助詞 s=で]{token(s=自ら p=副詞 l=自ら)}
+    (> [p=助詞-係助詞 s=も] [p=副詞|名詞|代名詞|助詞 | p=形容詞 f=連用]*?
+       [p=形容詞 !l=良い|無い f=終止])
+
+rule jibun_pronoun.self_reaction_degree =
+    (!< [p=助詞|助動詞 s=って|と])
+    [p=名詞-普通名詞-一般 l=自分 k=ジブン]{blank}
+    de:[p=助詞-格助詞 s=で]{token(s=自ら p=副詞 l=自ら)}
+    (> [p=助詞-係助詞 s=も] [p=副詞|名詞|代名詞|助詞 | p=形容詞 f=連用]*?
+       [p=形状詞|名詞-普通名詞-形状詞可能] [p=助動詞]? [p=助詞-副助詞 s=くらい|ぐらい|ほど])
+
 rule jibun_pronoun.contrast =
     [p=接頭辞 l=御]?{blank}
     [p=名詞-普通名詞-一般 l=自分 k=ジブン]{blank}
     de:[p=助詞-格助詞 s=で]{token(s=自分で p=名詞-普通名詞-一般 l=自分_자기 t= f=)}
     (> [p=助詞-係助詞 l=は|も] [!l=ない|無い|だ])
+
+rule jibun_pronoun.self_address =
+    (!< [p=代名詞 !l=私|俺|僕|儂|我 | p=名詞-固有名詞-人名 | p=接尾辞 l=さん|ちゃん|君|様]
+        [p=助詞 s=は|が|も] [!p=補助記号-句点]*?)
+    [p=名詞-普通名詞-一般 l=自分 k=ジブン]{token(s=스스로 p=名詞-普通名詞-一般 l=自分_스스로 t= f=)}
+    [p=助詞-格助詞 s=に]
+    (> [p=助詞-係助詞 s=は|も]? [p=副詞 l=そう|こう]?
+       [p=動詞 l=言い聞かせる|問い掛ける|語り掛ける|問う|誓う])
+    (!> [p=助詞-係助詞|副詞]* [p=動詞] [p=助詞-接続助詞 s=て|で] [l=呉れる|下さる])
+
+rule jibun_pronoun.self_address_say =
+    (!< [p=代名詞 !l=私|俺|僕|儂|我 | p=名詞-固有名詞-人名 | p=接尾辞 l=さん|ちゃん|君|様]
+        [p=助詞 s=は|が|も] [!p=補助記号-句点]*?)
+    (< [p=副詞 l=そう|こう | p=助詞-格助詞 s=と])
+    (!< [p=名詞|代名詞|接尾辞] [p=助詞 s=と])
+    [p=名詞-普通名詞-一般 l=自分 k=ジブン]{token(s=스스로 p=名詞-普通名詞-一般 l=自分_스스로 t= f=)}
+    [p=助詞-格助詞 s=に]
+    (> [p=動詞 l=言う])
+    (!> [l=言う] [l=れる])

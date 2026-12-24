@@ -47,6 +47,7 @@ pub(super) fn next_context<'a>(
         bare_te_before_verb,
         object_idiom: false,
         dictionary: None,
+        bracket_opens_head: false,
         next_next_kind: next_next.map(|segment| segment.kind),
         next_next_content_first_token: next_next
             .and_then(|segment| next_content_first_token(tokens, origins, segment)),
@@ -99,7 +100,7 @@ fn quoted_clause_modifies(tokens: &[Token], closer: usize, noun: &Bunsetsu) -> b
         && !is_title_of(&tokens[..opener], &tokens[opener], head)
 }
 
-fn is_whole_utterance(quoted: &[Token]) -> bool {
+pub(super) fn is_whole_utterance(quoted: &[Token]) -> bool {
     quoted.last().is_some_and(|last| last.is_masu() || last.is_desu_aux())
         || quoted.iter().any(|token| {
             token.is(pos::FINAL_PARTICLE)
@@ -209,7 +210,7 @@ impl grammar::NextContext<'_> {
     }
 
     pub fn is_bracket_boundary(&self) -> bool {
-        self.lazy.get(BoolFact::AT_BRACKET_BOUNDARY)
+        !self.bracket_opens_head && self.lazy.get(BoolFact::AT_BRACKET_BOUNDARY)
     }
 }
 

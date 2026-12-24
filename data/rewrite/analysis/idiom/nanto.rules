@@ -42,7 +42,7 @@ rule nanto.surprise =
     なん:[p=代名詞 s=なん]
     と:[p=助詞-格助詞 s=と adj]
     (> [p=連体詞 | p=補助記号-括弧開])
-    (!> [p=連体詞] [p=名詞] [s=を] [l=混ぜる|混ぜ合わせる|合わせる|組み合わせる|比べる|取り替える|交換])
+    (!> [p=連体詞] [p=名詞] [s=を] [l=交ぜる|混ぜ合わせる|合わせる|組み合わせる|比べる|取り替える|交換])
     => なん, と => merge(s=$s p=副詞 l="なんと_놀랍게도" t= f= k=ナント fresh)
 
 rule nanto.surprise_role =
@@ -103,3 +103,15 @@ rule nanto.shouted =
     と:[p=助詞-格助詞 s=と adj]
     (> [p=補助記号-一般 s=っ|ー|〜] [p=補助記号])
     => なん, と => merge(s=$s p=副詞 l="なんと_놀랍게도" t= f= k=ナント fresh)
+
+rule nanto.nante_koto_cut =
+    (< [p=代名詞 l=何])
+    てこ:[p=副詞 s=てこ]
+    (> [p=助詞-格助詞 s=と] [p=動詞 l=言う])
+    => てこ => split(token(s=て p=助動詞 l=つう t=五段-ワア行 f=連体形-一般 k=テ fresh) + token(s=こ p=名詞-普通名詞-一般 l=事 t= f= k=コ fresh))
+
+rule nanto.particle_reading_opening =
+    (< [BOS | p=補助記号])
+    nanto:[p=助詞-副助詞 s=なんと]
+    (> [p=補助記号-読点 | p=名詞-固有名詞 | p=接頭辞 s=第])
+    => nanto => token(p=副詞 l=なんと_놀랍게도 t= f=)

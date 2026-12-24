@@ -12,6 +12,40 @@ rule link.ni_mo_kakawarazu_at_the_end =
     [p=助動詞 l=ず s=ず f=終止形 adj]{token(f=連用形-一般)}
     (> [EOS | p=補助記号])
 
+rule link.ni_mo_kakawarazu_opening =
+    (< [BOS | p=接続詞 | p=補助記号-読点|補助記号-句点|補助記号-括弧開])
+    [p=助詞-格助詞 s=に]{retag(副詞, "にもかかわらず_그럼에도 불구하고")}
+    [p=助詞-係助詞 s=も adj]{blank}
+    [p=動詞 l=関わる|拘る f=未然形 adj]{blank}
+    [p=助動詞 l=ず s=ず adj]{blank}
+
+rule link.copula_ni_mo_kakawarazu =
+    (< [p=名詞|形状詞|代名詞|接尾辞])
+    [p=助動詞 l=だ s=に]{token(p=助詞-格助詞 l=に t= f=)}
+    (> [p=助詞-係助詞 s=も] [p=動詞 l=関わる|拘る f=未然形] [p=助動詞 l=ず])
+
+rule link.kore_ni_sakidachi =
+    [p=代名詞 l=此れ]{retag(副詞, "これに先立ち_이에 앞서")}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [s=先立ち|先立っ|先立って|さきだち|さきだっ|さきだって adj]{blank}
+    [p=助詞-接続助詞 s=て adj]?{blank}
+    (!> [p=助動詞|助詞-接続助詞|動詞])
+
+rule link.sore_ni_sakidachi =
+    [p=代名詞 l=其れ]{retag(副詞, "それに先立ち_그에 앞서")}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [s=先立ち|先立っ|先立って|さきだち|さきだっ|さきだって adj]{blank}
+    [p=助詞-接続助詞 s=て adj]?{blank}
+    (!> [p=助動詞|助詞-接続助詞|動詞])
+
+rule link.sore_ni_sakidatte =
+    [s=それに先立って p=副詞]{retag(副詞, "それに先立ち_그에 앞서")}
+
+rule link.ni_sakidachi =
+    (< [p=助詞-格助詞 s=に])
+    [p=動詞 l=先立つ f=連用形 !fk=fused]{retag(副詞, 先立ち_앞서)}
+    (!> [p=助動詞|助詞-接続助詞|動詞])
+
 rule link.sore_ni_called =
     [p=代名詞 l=其れ]{retag(副詞, その上)}
     [p=助詞-格助詞 s=に adj]{blank}

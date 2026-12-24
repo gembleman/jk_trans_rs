@@ -32,6 +32,7 @@ const PREDICATE_FORM: u8 = 2;
 const TAKES_COPULA: u8 = 16;
 const TAKES_PARTICLE: u8 = 32;
 const TAKES_TOPIC: u8 = 64;
+const STEM_ONLY_FORM: u8 = 128;
 const HADA: &str = "하다";
 const DOEDA: &str = "되다";
 
@@ -118,6 +119,7 @@ pub struct OwnErrorDecision {
     keep_share: Probability,
     best_share: Probability,
     verdict: OwnErrorVerdict,
+    hosts_stem: bool,
 }
 
 struct WordRow {
@@ -570,6 +572,14 @@ impl CandidateRow {
         self.forms & bit != 0
     }
 
+    fn attached(mut self, hosts_stem: bool) -> Self {
+        let bare_noun = self.forms & PREDICATE_FORM == 0 || self.predicate.is_some();
+        if !hosts_stem && bare_noun && self.forms & STEM_ONLY_FORM != 0 {
+            self.noun = None;
+        }
+        self
+    }
+
     fn form_replacing(&self, key: &KeyRow, entry: &EntryRef<'_>) -> Option<&'static str> {
         match entry.korean.strip_prefix(key.lemma)? {
             "" if reads_as_predicate(entry.korean, entry.ko) => self.predicate.or(self.hada),
@@ -648,8 +658,9 @@ impl Choice<'_, '_> {
             return self.unasked(at, word, Unasked::GlossWithoutKey, korean);
         };
         let key = self.model.key(key_index);
-        let form_of =
-            |candidate| self.model.candidate(candidate).form_replacing(&key, &entry);
+        let hosts_stem = self.sentence.hosts_stem(at);
+        let row_of = |candidate| self.model.candidate(candidate).attached(hosts_stem);
+        let form_of = |candidate| row_of(candidate).form_replacing(&key, &entry);
         if !key.candidates.clone().any(|candidate| form_of(candidate).is_some()) {
             return self.unasked(at, word, Unasked::NoUsableForm, korean);
         }
@@ -677,7 +688,7 @@ impl Choice<'_, '_> {
         let verdict = if best_share - shares[0] < f64::from(self.model.margin) {
             OwnErrorVerdict::BelowMargin
         } else {
-            self.checked(at, word, &key, &self.model.candidate(candidate), &entry)
+            self.checked(at, word, &key, &row_of(candidate), &entry)
         };
         let decision = OwnErrorDecision {
             word: word.index as u32,
@@ -686,6 +697,7 @@ impl Choice<'_, '_> {
             keep_share: Probability::of(shares[0]),
             best_share: Probability::of(best_share),
             verdict,
+            hosts_stem,
         };
         pattern_trace::record(|record| {
             record.phase(Phase::Interpret).event("own_error").number("at", at);
@@ -752,7 +764,8 @@ impl Choice<'_, '_> {
 
     fn accept(&mut self, at: usize, decision: &OwnErrorDecision) {
         let key = self.model.key(decision.key as usize);
-        let candidate = self.model.candidate(decision.candidate as usize);
+        let candidate =
+            self.model.candidate(decision.candidate as usize).attached(decision.hosts_stem);
         let word = self.model.word_row(decision.word as usize);
         let claim = self.claim(&word, &key, &candidate);
         self.claims.push(claim);
@@ -895,7 +908,8 @@ fn chosen_switch(token: &Token) -> Option<(KeyRow, CandidateRow)> {
     let names_word =
         model.word_text(decision.word as usize) == gloss_choice::word_lemma(&lemma);
     (decision.verdict == OwnErrorVerdict::Switch && names_word).then(|| {
-        (model.key(decision.key as usize), model.candidate(decision.candidate as usize))
+        let candidate = model.candidate(decision.candidate as usize);
+        (model.key(decision.key as usize), candidate.attached(decision.hosts_stem))
     })
 }
 

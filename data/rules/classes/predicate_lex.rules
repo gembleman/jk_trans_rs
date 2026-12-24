@@ -125,7 +125,7 @@ class honorific_noun_aux_verb sense = 下さる 頂く
 
 class makuru_aux_verb sense = 捲る
 
-class compound_aux_plain sense = 始める 続ける 過ぎる 切る 終わる 終える 直す 合う 得る 出来る 出す 忘れる 抜く 間違う 間違える 為さる 捲る 足りる
+class compound_aux_plain sense = 始める 続ける 過ぎる 切る 終わる 終える 直す 合う 得る 出来る 出す 忘れる 抜く 間違う 間違える 為さる 捲る 足りる 返す
 
 class compound_aux_dict_only sense = 熟す 熟する 渡る 成る 得る
 
@@ -162,7 +162,7 @@ class imperative_exempt_lemma sense = 有る 於く 為さる 下さる ます
 
 class kure_morai_lemma sense = 呉れる 貰う
 
-class gloss_protected_korean = 있다 없다 아니다 않다 모르다 못하다
+class gloss_protected_korean = 있다 없다 아니다 않다 모르다 못하다 무명 연상
 class rule_decided_korean = 미안하다
 class performative_noun = 断言 宣言 感謝 約束 保証 警告 命令 質問 提案 歓迎 謝罪 誓約 紹介 案内
 class performative_verb = 言う 誓う 頼む 認める

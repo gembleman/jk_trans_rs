@@ -15,7 +15,12 @@ rule verb_sense.umareru_inanimate_topic =
 
 rule verb_sense.sugosu_wo =
     [p=動詞 l=過ごす !t=下一段]{lemma(過ごす_보내)}
+    (!> [l=易い|難い])
     (dep [!s=を]*? [p=助詞-格助詞 s=を])
+
+rule verb_sense.sugosu_time_topic =
+    [p=動詞 l=過ごす !t=下一段]{lemma(過ごす_보내)}
+    (dep [!p=補助記号]*? [p=名詞 nc=time !s=今 | p=名詞 wc=1.16|1.3320 !s=今] [p=助詞-係助詞 s=は|も])
 
 rule verb_sense.kiku_ask_person_dative =
     [p=動詞 l=聞く|訊く t=五段 f=終止形|連体形|仮定形|意志推量形|命令形]{lemma(聞く_물어보다)}
@@ -76,3 +81,11 @@ rule verb_sense.kiku_ask_after_unknown_nested =
     (!dep [!p=補助記号]*? [p=助詞-格助詞 s=と|って])
     (> [p=助詞-接続助詞 s=て|で])
     (!> [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=呉れる|くれる|貰う|もらう] [p=助動詞 l=た|ない])
+
+rule verb_sense.uketoru_taken_badly =
+    (< [p=形容詞 l=悪い f=連用形])
+    [p=動詞 l=受け取る]{lemma(受け入れる)}
+
+rule verb_sense.uketoru_taken_passive =
+    [p=動詞 l=受け入れる t=五段-ラ行 f=未然形]{lemma(受け入れる_뜻)}
+    (> [p=助動詞 l=れる])

@@ -47,6 +47,7 @@ class ellipsis_triple_period_mark = … ‥ "..."
 class closing_quote_bracket_mark = ")" 」 』 ”
 class closing_or_percent_mark = ")" 」 』 ” "%" 》 〉 】 〕 "]"
 class opening_bracket_mark = 「 『 "(" 【 〈 《
+class bracket_remark = 笑 笑い 爆 爆笑 苦笑 汗 泣 泣き 涙 怒 照れ 完 終
 class clause_end_mark = 、 。 "!" "?" … "," "." ♪ "~" 〜
 class word_joining_mark = ・ · "="
 class negative_aux_lemma = ない ず ぬ
@@ -82,6 +83,7 @@ class hitori_futari_word = ひとり ふたり お一人 お二人
 class ari_gozai_surface = あり ござい
 class nu_n_aux_surface = ん ぬ
 class honorific_suru_verb = 為さる 致す
+class stem_host_verb = 為る 出来る 為さる 致す
 class negai_verb_lemma = 願う 下さる
 class negai_request_surface = お願い ください 下さい
 class wh_person_what_lemma = 誰 何 何方
@@ -100,7 +102,7 @@ class de_remaining_prefix = あと 後 残り
 class distance_unit_lemma = メートル キロ キロメートル マイル
 class call_counted_noun = 電話
 class floor_counter_lemma = 階
-class counted_unit_noun = 種類 世代 世紀 層 項 章 科目 瓶 席 文字 句 便 列 流派 段階 箇所 チーム ピース
+class counted_unit_noun = 種類 世代 世紀 層 項 章 科目 瓶 席 文字 句 便 列 流派 段階 箇所 チーム ピース コース セット ターン ブロック ラウンド ゲーム レベル カップ ケース コイン シーズン ステージ パターン クラス エリア フロア
 class digit_attached_noun = 種類 世代 世紀 層 項 章 科目 瓶 席 文字 句 便 列 段階 箇所 チーム ピース 四半期 年度 学期 世帯 等級 次元 車線 番地 師団 銘柄 コース セット
 class merged_sino_counter = 曲 句 筆 幕 行 手 節 周 体 戦 席 字 場 画 撃 世 門 色 室 貫 献 問 ヶ月 ヵ月 か月 カ月 ケ月 箇月
 class merged_native_counter = 口 言
@@ -110,6 +112,18 @@ class de_stretch_noun = 最後 最初 残り 最終 ラスト
 class de_ordinal_suffix = 目
 class de_lodging_unit = 泊
 class de_instant_noun = 一瞬 瞬間 瞬時 刹那 寸前 間際
+
+class de_span_tail = くらい ぐらい 位 ほど 程 程度 半 余り
+
+class de_period_unit = 年間 月間 日間 分間 秒間
+
+class de_counted_noun = 世帯
+
+class de_place_unit = 階 箇所 ヶ所 カ所 か所 ヵ所 所 国 カ国 ヶ国 か国 ヵ国 地域 都市 市 県 区 町 村 州 省 部屋 室 号室 席 番線 丁目 番地 面 校 店 店舗 軒 館 組 ページ 頁 章 節 項 条 話 巻 段 列 号 戦 試合 局 大会 会場 地点 拠点 駅 便
+
+class from_sequence_unit = 週 週間 ヶ月 か月 カ月 箇月 世紀 歳 才 年代 年度 期 番 話 章 節 ページ 頁 条 巻 号 回目 年間 日間
+
+class to_amount_cost_verb = 掛かる 持つ 保つ 経つ 立つ
 class de_boundary_time_noun = 今日 本日 今年 今回 今月 今週 今夜 今晩 今宵 今期
 class de_limit_noun = 以内 以下 以上 未満
 class susumeru_verb = 勧める 薦める 願う
@@ -137,6 +151,8 @@ class chinese_surname = 関 張 馬 周 黄 孔 郭 陸 甘 韓 呉 許 華 楽 
 class chinese_double_surname : chinese_surname = 公孫 皇甫 太史 夏侯 諸葛 司馬
 class chinese_exclusive_surname : chinese_surname = 孫 劉 曹 項 袁 董 呂 趙 荀 魏 程 徐 貂 姜 鄧 龐 盧 賈 凌 于
 class korean_surname = 金 李 朴 崔 鄭 姜 趙 尹 張 呉 韓 申 徐 権 黄 安 宋 柳 洪 沈 閔 蔡 裵 盧 兪
+
+class japanese_given_tail = 二 郎
 class hall_name = 万魔殿 封魔殿 宝殿 神楽殿 観音殿 祭殿
 class name_honorific_suffix = くん ちゃん たん っち きゅん
 class respectful_name_suffix : name_honorific_suffix = さん 先輩 先生
@@ -145,7 +161,7 @@ class person_noun_respectful_suffix : name_honorific_suffix = 君
 class era_unit = 年間 元年
 class era_year_counter = 年
 class sore_ni_light_verb = 為る 成る
-class sore_ni_dative_verb = 気付く 決める 決まる 似る 乗る 答える 応える 従う 慣れる 対する 関する 頼る 合う 勝つ 負ける 驚く 逆らう 反する 至る 違う 合わせる 比べる 加える 添える 因る 依る 応じる 触れる 興味 賛成 反対 反応 対応 参加 期待 集中 満足 納得 同意 感謝 応ずる
+class sore_ni_dative_verb = 気付く 決める 決まる 似る 乗る 答える 応える 従う 慣れる 対する 関する 頼る 合う 勝つ 負ける 驚く 逆らう 反する 至る 違う 合わせる 比べる 加える 添える 因る 依る 応じる 触れる 興味 賛成 反対 反応 対応 参加 期待 集中 満足 納得 同意 感謝 応ずる 勝る 劣る 優る 劣らない
 class spatial_verb = 有る 在る 居る 見える 続く 広がる 進む 出る 出す 倒れる 立つ 座る 置く 並ぶ 踏み出す 押す 引く 飛び出す 傾く 落ちる 現れる 立ち塞がる 屈む 崩れる 駆け出す 乗り出す 躍り出る 詰める 差し出す 突き出す 垂れる 垂らす 下がる 下げる 迫る 現われる
 class tori_as_head = いつも 普段 平素 平常 通常 思惑 約束 予定 予想 予測 期待 望み 希望 思い 計画 作戦 言葉 記憶 理論 指示 命令 注文 予告 事実 文字 台本 筋書き 想像 規則 規定 手順 マニュアル お望み お約束 いつもの その この あの 例年 従来 従前 以前 前回
 class causal_de_aux_shaped_lemma = 好き 大好き 嫌い 大嫌い 不安 心配 夢中 平気 退屈 残念 キライ スキ ダイスキ ダイキライ
@@ -217,7 +233,7 @@ class ppanashi_result_state_lemma = 引き篭もる 引き籠もる 引きこも
 class ppanashi_intransitive_lemma = 行く 来る 居る 有る 走る 歩く 泣く 笑う 話す 喋る 寝る 動く 流れる 鳴る 降る 勝つ 負ける 疲れる 飛ぶ 死ぬ 成る 狂う
 class buru_hit_object = 尻 お尻 ケツ けつ しり 頬 ほほ 頭 顔 手 腹 腰 胸 乳 股 肩 足 ちんぽ チンポ ちんこ チンコ まんこ マンコ おまんこ
 
-class time_like_noun_korean = 경우 외
+class time_like_noun_korean = 경우 외 전 저번 요전 지난번 "얼마 전"
 class time_ending_korean = 때 무렵 즈음 쯤 순간 동안 게 처럼 같이 일찍
 class duration_time_korean = 기간 반달 하룻밤 하루 일생 평생 한평생 종일 "하루 종일" 밤새 "오랜 세월"
 

@@ -38,7 +38,8 @@ pub fn neighbor_context<'a>(
         .zip(segments.get(index))
         .and_then(|(last, current)| adverbial_before(tokens, current, last))
         .map(|adverbial| adverbial.token);
-    let bracket_head =bracketed_adnominal_head(tokens, segments, index);
+    let bracket_head = bracketed_adnominal_head(tokens, segments, index);
+    next.bracket_opens_head = bracket_head.is_some();
     next.site.head_is_nominal =
         next.next_is_nominal()
             || noun_phrase_follows(tokens, segments, index)

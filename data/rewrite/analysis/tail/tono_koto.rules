@@ -1,0 +1,17 @@
+phase analysis
+
+rule tono_koto_hearsay =
+    [p=名詞|接尾辞 !nf=person !l=事|達|等 | p=形状詞]
+    と:[s=と p=助詞-格助詞]
+    の:[s=の p=助詞]
+    こと:[s=こと|事 p=名詞]
+    (> [EOS | p=補助記号-句点 | p=補助記号-括弧閉 | p=助動詞 l=です | p=助動詞 l=だ f=終止形])
+    => の, こと => merge(s=$s p=動詞-一般 l=言う t=五段-ワア行 f=終止形-一般 k= fresh)
+
+rule tono_koto_hearsay_past =
+    [p=名詞|接尾辞 !nf=person !l=事|達|等 | p=形状詞]
+    と:[s=と p=助詞-格助詞]
+    の:[s=の p=助詞]
+    こと:[s=こと|事 p=名詞]
+    (> [p=助動詞 l=だ f=連用形-促音便] [p=助動詞 l=た] [EOS | p=補助記号-句点 | p=補助記号-括弧閉])
+    => の, こと => merge(s=$s p=動詞-一般 l=言う t=五段-ワア行 f=終止形-一般 k= fresh)

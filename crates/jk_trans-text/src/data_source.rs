@@ -41,12 +41,6 @@ macro_rules! runtime_files {
     };
     (
         @collect [$($runtime:ident,)*] [$($model:ident,)*]
-        runtime $name:ident; $($rest:tt)*
-    ) => {
-        runtime_files! { @collect [$($runtime,)* $name,] [$($model,)*] $($rest)* }
-    };
-    (
-        @collect [$($runtime:ident,)*] [$($model:ident,)*]
         embedded $name:ident; $($rest:tt)*
     ) => {
         runtime_files! { @collect [$($runtime,)*] [$($model,)*] $($rest)* }
@@ -181,10 +175,6 @@ pub fn interned(text: String) -> &'static str {
     let text: &'static str = text.leak();
     texts.insert(text);
     text
-}
-
-pub fn table_text(relative: &'static str, embedded: &'static str) -> &'static str {
-    override_text(relative).unwrap_or(embedded)
 }
 
 pub fn selected_table_text(relative: &'static str) -> &'static str {

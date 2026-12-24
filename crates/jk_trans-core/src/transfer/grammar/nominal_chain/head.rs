@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::cell::{Cell, OnceCell};
 
 use super::*;
@@ -171,6 +172,7 @@ impl MemoSite for FromSite<'_> {
             FromCond::CommonNounOrSuffix => head.is(pos::NOUN_COMMON) || head.is(pos::SUFFIX),
             FromCond::DativePersonal => is_dative_personal(head),
             FromCond::QuantityHead => is_from_quantity_head(tokens, index, head),
+            FromCond::AmountRange => is_amount_range(tokens, index, head),
             FromCond::CountedOrdinal => is_counted_ordinal(tokens, index, head),
             FromCond::PhysicalPlace => is_physical_place_head(head),
             FromCond::Pronoun => head.is(pos::PRONOUN),
@@ -248,6 +250,7 @@ impl MemoSite for DeKindSite<'_> {
             DeCond::MeansOrStateHead => is_means_or_state_head(head),
             DeCond::Classified => !self.reading().is_empty() || self.holds(DeCond::VenueActivity),
             DeCond::Place => self.reading().holds(NounClass::Place),
+            DeCond::CountedTally => is_counted_tally(tokens, index, head),
             DeCond::Vehicle => self.reading().holds(NounClass::Vehicle),
             DeCond::Container => self.reading().holds(NounClass::Container),
             DeCond::ActivityOrEvent => self.reading().holds_any(&[NounClass::Activity, NounClass::Event]),
@@ -313,6 +316,55 @@ fn is_bare_counter_noun(tokens: &[Token], index: usize, head: &Token) -> bool {
 
 fn is_from_quantity_head(tokens: &[Token], index: usize, head: &Token) -> bool {
     is_time_or_number_head(head) && !is_bare_counter_noun(tokens, index, head)
+}
+
+pub fn is_amount_head(head: &Token) -> bool {
+    head.is(pos::NOUN_NUMERAL) || is_counter_pos(head)
+}
+
+fn is_time_or_sequence_unit(unit: &Token) -> bool {
+    let lemma = unit.lemma_base();
+    [SemClass::TimeUnitLemma, SemClass::FromTimeSpanLemma, SemClass::FromSequenceUnit]
+        .into_iter()
+        .any(|class| semantic_class::has(lemma, class))
+}
+
+fn is_amount_range(tokens: &[Token], index: usize, head: &Token) -> bool {
+    let counted = head.is(pos::NOUN_NUMERAL)
+        || is_counter_pos(head)
+            && index
+                .checked_sub(2)
+                .and_then(|at| tokens.get(at))
+                .is_some_and(|token| token.is(pos::NOUN_NUMERAL));
+    if !counted || is_time_or_sequence_unit(head) || is_clock_reading(&tokens[..index]) {
+        return false;
+    }
+    let counts_people = matches!(head.surface.as_ref(), "人" | "名");
+    let after = tokens.get(index + 1..).unwrap_or_default();
+    let mut amount = after.iter().skip_while(|t| t.is(pos::PREFIX));
+    if !amount.next().is_some_and(|t| t.is(pos::NOUN_NUMERAL)) {
+        return false;
+    }
+    amount
+        .find(|t| !t.is(pos::NOUN_NUMERAL))
+        .map_or(!counts_people, |unit| {
+            !is_time_or_sequence_unit(unit) && (!counts_people || unit.surface == head.surface)
+        })
+}
+
+fn is_clock_reading(before: &[Token]) -> bool {
+    before
+        .iter()
+        .rfind(|token| !token.is(pos::NOUN_NUMERAL))
+        .is_some_and(|token| token.surface.as_ref() == ":")
+}
+
+fn is_counted_tally(tokens: &[Token], index: usize, head: &Token) -> bool {
+    let lemma = head.lemma_base();
+    index >= 2
+        && tokens[index - 2].is(pos::NOUN_NUMERAL)
+        && (is_counter_pos(head) || semantic_class::has(lemma, SemClass::DeCountedNoun))
+        && !semantic_class::has(lemma, SemClass::DePlaceUnit)
 }
 
 fn is_counted_person(tokens: &[Token], index: usize, head: &Token) -> bool {
@@ -1049,7 +1101,16 @@ impl KuraiShape {
             _ => false,
         };
         let plain = matches!(function, [kurai, de] if is_kurai(kurai) && de.is_de_copula_or_case());
-        (topic || plain).then_some(Self { topic, evaluative, trails_off })
+        let span_to_predicate = plain
+            && !evaluative
+            && !trails_off
+            && matches!(bunsetsu.content(tokens), [.., number, unit]
+                if number.is(pos::NOUN_NUMERAL)
+                    && semantic_class::has(unit.lemma_base(), SemClass::DurationUnitLemma))
+            && tokens.get(bunsetsu.span.end).is_some_and(|next| {
+                next.is(pos::VERB) || next.is(pos::NOUN_COMMON_SURU_CAPABLE)
+            });
+        (topic || (plain && !span_to_predicate)).then_some(Self { topic, evaluative, trails_off })
     }
 
     fn suffix_text(self) -> &'static str {
@@ -1109,7 +1170,7 @@ fn kiri_de_alone_or_pair(content: &[Token], function: &[Token]) -> Option<Nomina
         matches!(content, [number, person]
             if number.is(pos::NOUN_NUMERAL)
                 && person.surface.as_ref() == "人"
-                && headcount(number.surface.as_ref()) == Some(count))
+                && native_headcount(number.surface.as_ref()) == Some(count))
     };
     let alone = matches!(content, [one]
         if one.is(pos::NOUN) && semantic_class::has_sym(one.lemma.sym(), SemClass::HitoriLemma))
@@ -1119,6 +1180,14 @@ fn kiri_de_alone_or_pair(content: &[Token], function: &[Token]) -> Option<Nomina
     }
     if number_person(2) {
         return Some(NominalChainMatch::fixed("단둘이서", "lex.futari_kiri_de"));
+    }
+    if let [number, person] = content
+        && number.is(pos::NOUN_NUMERAL)
+        && person.surface.as_ref() == "人"
+        && is_digit_number(number.surface.as_ref())
+    {
+        let korean = format!("{}명이서만", number.surface);
+        return Some(NominalChainMatch::fixed(korean, "lex.digit_kiri_de"));
     }
     None
 }
@@ -1169,7 +1238,7 @@ pub fn kurai_kiri_de_fixed(
     kiri_de_alone_or_pair(content, function).or_else(|| sore_kkiri_match(content, function))
 }
 
-pub fn futari_kiri_korean(tokens: &[Token], bunsetsu: &Bunsetsu) -> Option<&'static str> {
+pub fn futari_kiri_korean(tokens: &[Token], bunsetsu: &Bunsetsu) -> Option<Cow<'static, str>> {
     let all = &tokens[bunsetsu.content.start..bunsetsu.function.end];
     if !all.iter().skip(1).take(2).any(|token| token.is(pos::ADVERBIAL_PARTICLE)) {
         return None;
@@ -1187,9 +1256,11 @@ pub fn futari_kiri_korean(tokens: &[Token], bunsetsu: &Bunsetsu) -> Option<&'sta
         && kiri.lemma.as_ref() == "きり"
         && no.is_no_case_particle()
     {
-        return match headcount(number.surface.as_ref()) {
-            Some(2) => Some(genitive_or_stay("단둘만의", "단둘이 있을")),
-            Some(1) => Some(genitive_or_stay("혼자만의", "혼자 있을")),
+        let count = number.surface.as_ref();
+        return match native_headcount(count) {
+            Some(2) => Some(genitive_or_stay("단둘만의", "단둘이 있을").into()),
+            Some(1) => Some(genitive_or_stay("혼자만의", "혼자 있을").into()),
+            _ if before_time_head && is_digit_number(count) => Some(format!("{count}명만 있을").into()),
             _ => None,
         };
     }
@@ -1200,7 +1271,7 @@ pub fn futari_kiri_korean(tokens: &[Token], bunsetsu: &Bunsetsu) -> Option<&'sta
         && kiri.lemma.as_ref() == "きり"
         && no.is_no_case_particle()
     {
-        return Some(genitive_or_stay("혼자만의", "혼자 있을"));
+        return Some(genitive_or_stay("혼자만의", "혼자 있을").into());
     }
     let [futari, kiri, rest @ ..] = all else {
         return None;
@@ -1210,7 +1281,7 @@ pub fn futari_kiri_korean(tokens: &[Token], bunsetsu: &Bunsetsu) -> Option<&'sta
         && kiri.is_lemma(pos::ADVERBIAL_PARTICLE, "だけ")
         && matches!(rest, [de] if is_de(de))
     {
-        return Some("둘이서만");
+        return Some("둘이서만".into());
     }
     if !is_futari_token(futari)
         || !(kiri.is(pos::ADVERBIAL_PARTICLE) && kiri.lemma.as_ref() == "きり")
@@ -1218,7 +1289,7 @@ pub fn futari_kiri_korean(tokens: &[Token], bunsetsu: &Bunsetsu) -> Option<&'sta
     {
         return None;
     }
-    match rest {
+    let korean = match rest {
         [] => Some("단둘"),
         [de] if is_de(de) => Some("단둘이"),
         [de, ha] if is_de(de) && ha.is_lemma(pos::BINDING_PARTICLE, "は") => Some("단둘이서는"),
@@ -1238,7 +1309,8 @@ pub fn futari_kiri_korean(tokens: &[Token], bunsetsu: &Bunsetsu) -> Option<&'sta
         }
         [ni] if ni.is_surface(pos::CASE_PARTICLE, "に") => Some("단둘이"),
         _ => None,
-    }
+    };
+    korean.map(Cow::Borrowed)
 }
 
 pub fn koso_idiom(tokens: &[Token], bunsetsu: &Bunsetsu) -> Option<&'static str> {
@@ -1423,9 +1495,7 @@ pub fn noun_de_idiom(tokens: &[Token], bunsetsu: &Bunsetsu) -> Option<String> {
         && only.is_lemma(pos::ADVERBIAL_PARTICLE, "だけ")
         && de.is_surface(pos::CASE_PARTICLE, "で")
     {
-        return headcount_de_korean(bunsetsu.content(tokens))
-            .filter(|korean| korean != "혼자")
-            .map(|korean| format!("{korean}만"));
+        return headcount_de(bunsetsu.content(tokens))?.only();
     }
     if let [de, focus] = bunsetsu.function(tokens)
         && de.is_surface(pos::CASE_PARTICLE, "で")
@@ -1433,23 +1503,17 @@ pub fn noun_de_idiom(tokens: &[Token], bunsetsu: &Bunsetsu) -> Option<String> {
             .get(bunsetsu.function.end)
             .is_some_and(|next| semantic_class::has_exact_lemma(next, SemClass::HeadNaiAruLemma))
     {
-        let together_suffix = match focus.surface.as_ref() {
-            "の" if focus.is_no_case_particle() => Some("의"),
-            "なら" => Some("라면"),
-            _ => None,
-        };
-        if let Some(suffix) = together_suffix {
-            let korean = headcount_de_korean(bunsetsu.content(tokens))?;
-            let alone_mark = if korean == "혼자" { "서" } else { "" };
-            return Some(format!("{korean}{alone_mark}{suffix}"));
+        let count = headcount_de(bunsetsu.content(tokens))?;
+        match focus.surface.as_ref() {
+            "の" if focus.is_no_case_particle() => return Some(count.genitive()),
+            "なら" => return Some(count.conditional()),
+            _ => {}
         }
-        if !focus.is(pos::BINDING_PARTICLE) {
+        if !focus.is(pos::BINDING_PARTICLE) || matches!(count, HeadcountDe::Alone) {
             return None;
         }
         let suffix = idiom_value(Idiom::NounDe, KeyKind::Surface, focus.surface.as_ref())?.korean;
-        return headcount_de_korean(bunsetsu.content(tokens))
-            .filter(|korean| korean != "혼자")
-            .map(|korean| format!("{korean}{suffix}"));
+        return Some(format!("{}{suffix}", count.korean()));
     }
     let [de] = bunsetsu.function(tokens) else {
         return None;
@@ -1475,7 +1539,7 @@ pub fn noun_de_idiom(tokens: &[Token], bunsetsu: &Bunsetsu) -> Option<String> {
         return None;
     }
     let rest = tokens.get(bunsetsu.function.end..).unwrap_or_default();
-    case_de_idiom(content, rest).map(str::to_string).or_else(|| headcount_de_korean(content))
+    case_de_idiom(content, rest).map(str::to_string).or_else(|| headcount_de(content).map(|count| count.korean()))
 }
 
 pub fn compound_headcount_de(
@@ -1504,7 +1568,7 @@ pub fn compound_headcount_de(
         } else if span == 1 && is_totality_noun(&content[split], SemClass::DeAllSubjectNoun) {
             all_subject_de_idiom(tokens.get(bunsetsu.function.end..).unwrap_or_default()).to_string()
         } else {
-            headcount_de_korean(&content[split..])?
+            headcount_de(&content[split..])?.korean()
         };
         Some((split, korean))
     })?;
@@ -1526,7 +1590,7 @@ fn approximate_headcount_de(dictionary: &Dictionary, content: &[Token]) -> Optio
     if !first.is(pos::NOUN_NUMERAL)
         || person.surface.as_ref() != "人"
         || joined_surface(content).contains(['千', '万', '億'])
-        || headcount_de_korean(content).is_some()
+        || headcount_de(content).is_some()
     {
         return None;
     }
@@ -1535,9 +1599,44 @@ fn approximate_headcount_de(dictionary: &Dictionary, content: &[Token]) -> Optio
         .then(|| format!("{}이서", counted.korean))
 }
 
-fn headcount_de_korean(content: &[Token]) -> Option<String> {
+enum HeadcountDe {
+    Alone,
+    Together(String),
+}
+
+impl HeadcountDe {
+    fn korean(&self) -> String {
+        match self {
+            Self::Alone => "혼자".to_string(),
+            Self::Together(korean) => korean.clone(),
+        }
+    }
+
+    fn only(&self) -> Option<String> {
+        match self {
+            Self::Alone => None,
+            Self::Together(korean) => Some(format!("{korean}만")),
+        }
+    }
+
+    fn genitive(&self) -> String {
+        match self {
+            Self::Alone => "혼자서의".to_string(),
+            Self::Together(korean) => format!("{korean}의"),
+        }
+    }
+
+    fn conditional(&self) -> String {
+        match self {
+            Self::Alone => "혼자서라면".to_string(),
+            Self::Together(korean) => format!("{korean}라면"),
+        }
+    }
+}
+
+fn headcount_de(content: &[Token]) -> Option<HeadcountDe> {
     if matches!(content, [futari] if is_futari_token(futari)) {
-        return Some("둘이서".to_string());
+        return Some(HeadcountDe::Together("둘이서".to_string()));
     }
     let counter_shaped = match content {
         [single] => single.is(pos::NOUN_COMMON_ADVERBIAL_CAPABLE),
@@ -1550,14 +1649,17 @@ fn headcount_de_korean(content: &[Token]) -> Option<String> {
     let surface = joined_surface(content);
     let prefix = surface.strip_suffix('人')?;
     if matches!(content, [numeral, _] if numeral.is_lemma(pos::NOUN_NUMERAL, "何")) {
-        return Some("몇 명이서".to_string());
+        return Some(HeadcountDe::Together("몇 명이서".to_string()));
     }
-    Some(match headcount(prefix)? {
-        1 => "혼자".to_string(),
-        2 => "둘이서".to_string(),
-        3 => "셋이서".to_string(),
-        n => format!("{n}명이서"),
-    })
+    let together = match native_headcount(prefix) {
+        Some(1) => return Some(HeadcountDe::Alone),
+        Some(2) => "둘이서".to_string(),
+        Some(3) => "셋이서".to_string(),
+        Some(n) => format!("{n}명이서"),
+        None if is_digit_number(prefix) => format!("{prefix}명이서"),
+        None => return None,
+    };
+    Some(HeadcountDe::Together(together))
 }
 
 const KANJI_TEN: char = '十';
@@ -1573,20 +1675,16 @@ fn single_kanji_headcount(prefix: &str) -> Option<u32> {
     kanji_digit_value(kanji).filter(|&digit| digit > 0)
 }
 
-pub fn headcount(prefix: &str) -> Option<u32> {
-    let single = single_kanji_headcount(prefix);
-    if single.is_some() {
-        return single;
+fn native_headcount(prefix: &str) -> Option<u32> {
+    match prefix {
+        "1" => Some(1),
+        "2" => Some(2),
+        _ => single_kanji_headcount(prefix),
     }
-    let mut value: u32 = 0;
-    for c in prefix.chars() {
-        let digit = match c {
-            '0'..='9' => c as u32 - '0' as u32,
-            _ => return None,
-        };
-        value = value.checked_mul(10)?.checked_add(digit)?;
-    }
-    (!prefix.is_empty()).then_some(value)
+}
+
+fn is_digit_number(text: &str) -> bool {
+    !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit())
 }
 
 fn answers_in_kind(tokens: &[Token], index: usize, head: &Token) -> bool {
@@ -2335,7 +2433,7 @@ fn bracketed_content_head<'a>(tokens: &'a [Token], de: usize, head: &'a Token) -
     }
 }
 
-fn concessive_de_mo(tokens: &[Token], de: usize) -> bool {
+pub fn concessive_de_mo(tokens: &[Token], de: usize) -> bool {
     existence_follows_de_mo(tokens, de)
         || concessive_cue_before(tokens, de)
         || de_mo_enumerated(tokens, de)

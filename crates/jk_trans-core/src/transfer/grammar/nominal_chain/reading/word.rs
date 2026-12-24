@@ -1,6 +1,7 @@
 use jk_trans_text::kanji_char::is_unified_kanji_or_repeat_mark;
 use jk_trans_text::kanji_char::is_unified_kanji;
 use super::*;
+use crate::katakana_spellings;
 
 fn dictionary_word(
     token: &Token,
@@ -84,7 +85,10 @@ fn kana_name_reading(token: &Token) -> Option<String> {
     if !token.mark.kana_name {
         return None;
     }
-    crate::kana::transliterate_name(&token.surface, &token.pron)
+    katakana_spellings::reference_form(&token.surface)
+        .or_else(|| katakana_spellings::name_only_form(&token.surface))
+        .map(str::to_owned)
+        .or_else(|| crate::kana::transliterate_name(&token.surface, &token.pron))
 }
 
 fn interjection_wet_sound_reading(token: &Token) -> Option<String> {

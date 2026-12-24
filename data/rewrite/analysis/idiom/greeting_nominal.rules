@@ -67,6 +67,14 @@ rule greeting_nominal.okaerinasai =
     (> [p=助詞 s=は|も|の|を])
     => お, 帰り, なさい => merge(s=$s p=名詞-普通名詞-一般 l="お帰りなさい_어서 오세요" t= f= k=$k fresh)
 
+rule greeting_nominal.okaeri =
+    (< [BOS | p=補助記号])
+    お:[p=接頭辞 l=御 s=お]
+    帰り:[p=名詞-普通名詞-一般|動詞-一般 l=帰り|返る|帰る s=帰り adj]
+    (> [EOS | p=補助記号])
+    (!> [p=補助記号]* [l=為さる])
+    => お, 帰り => merge(s=$s p=感動詞-一般 l=おかえり_어서와 t= f= k=オカエリ)
+
 rule greeting_nominal.doitashimashite_de_ii =
     どう:[p=副詞 s=どう]
     いたし:[p=動詞-非自立可能 l=致す k=イタシ adj]
@@ -108,3 +116,12 @@ rule greeting_nominal.omatase_nano =
     head:[%GREETING_OMATASE]
     tail:[%NANO_JAN | %NANO_DA_YO | %NANO_DA | %NANO_NO]
     => head, tail => merge(s=$s p=名詞-普通名詞-一般 l="お待たせ_기다리게 했죠" t= f= k=$k fresh)
+
+rule greeting_nominal.gokigen_cheerful =
+    (< [!s=の])
+    go:[p=接頭辞 s=ご|御]
+    kigen:[p=名詞 l=機嫌]
+    (> [p=助動詞 l=だ|です | p=助詞-格助詞 s=で|に])
+    (!> [p=助詞-格助詞 s=で|に] [p=助詞-係助詞 s=も])
+    (!> [p=助詞-格助詞 s=に] [p=動詞 l=障る|触る|触れる])
+    => go, kigen => merge(s=$s p=形状詞-一般 l="ご機嫌_기분 좋" t= f= k=ゴキゲン fresh)

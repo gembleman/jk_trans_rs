@@ -124,6 +124,12 @@ rule nde.negation.causative =
     (> [p=形容詞 l=良い | p=助詞-係助詞 s=も | p=補助記号 | EOS])
     (!> [p=助詞-係助詞 l=は] [p=形容詞 l=無い])
 
+rule nde.negation.garu =
+    (< [p=接尾辞-動詞的 l=がる f=未然形 | p=助動詞 l=たがる f=未然形])
+    ん:[p=助詞-準体助詞 s=ん adj]{token(p=助動詞 l=ず t=助動詞-ヌ f=終止形-撥音便 k=ン)}
+    で:[p=助動詞 l=だ s=で f=連用形 !fk=fused adj]{token(p=助詞-接続助詞 l=て t= f= k=テ fresh)}
+    (!> [p=助詞-係助詞 l=は] [p=形容詞 l=無い])
+
 rule monono.conjunction =
     (< [p=動詞 f=連体形 | p=形容詞 f=連体形 | p=助動詞 l=た|ない|ます|ず|たい|れる|られる|せる|させる f=連体形])
     もの:[p=名詞 s=もの]
@@ -419,7 +425,7 @@ rule lit.tsuzuite =
     (< [BOS | p=補助記号 | p=助詞-格助詞 s=に])
     続い:[p=動詞 l=続く k=ツヅイ f=連用形-イ音便]
     て:[p=助詞-接続助詞 s=て adj]
-    (> [p=補助記号-読点|名詞|代名詞|副詞|連体詞|接頭辞|助詞-係助詞])
+    (> [EOS | p=補助記号|名詞|代名詞|副詞|連体詞|接頭辞|助詞-係助詞])
     => 続い, て => merge(s=$s p=副詞 l=続いて_이어서 t= f= k=ツヅイテ fresh=和)
 
 rule lit.tsuzuki_ni =
@@ -877,6 +883,22 @@ rule de_identity.case_to_copula =
     で:[p=助詞-格助詞 s=で adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
     (> [p=補助記号-読点])
     (!> [p=補助記号-読点] [s=初めて|はじめて|最初])
+
+rule de_identity.contrast_predicate =
+    (< [p=動詞|助動詞 f=連体形] [p=名詞 !nc=place !nc=time !s=中|上|下|前|後|所|場|際|時|まま | p=名詞 l=立場|身分])
+    で:[p=助詞-格助詞 s=で adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    (> [p=補助記号-読点] [!p=補助記号|助詞-係助詞 !s=が|を]*6? [p=名詞 !s=もの|こと|事|話|わけ|訳] [s=で] [s=は] [l=無い|有る])
+
+rule de_identity.contrast_predicate_ja =
+    (< [p=動詞|助動詞 f=連体形] [p=名詞 !nc=place !nc=time !s=中|上|下|前|後|所|場|際|時|まま | p=名詞 l=立場|身分])
+    で:[p=助詞-格助詞 s=で adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    (> [p=補助記号-読点] [!p=補助記号|助詞-係助詞 !s=が|を]*6? [p=名詞 !s=もの|こと|事|話|わけ|訳] [s=じゃ] [l=無い])
+
+rule de_identity.colour_of_topic =
+    (< [p=助詞-係助詞 s=は] [!p=補助記号|動詞|助詞-格助詞]*3? [p=名詞|接尾辞 s[-1:]:"色製"])
+    で:[p=助詞-格助詞 s=で adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    (> [p=補助記号-読点])
+    (!> [p=補助記号-読点] [!p=補助記号]*? [s[-1:]:"色"] [s=で])
 
 rule core.na_before_explanation =
     (< [p=名詞|代名詞|接尾辞-名詞的])

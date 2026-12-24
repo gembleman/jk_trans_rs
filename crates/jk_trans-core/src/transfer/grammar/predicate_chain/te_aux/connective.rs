@@ -821,13 +821,19 @@ fn tari_alternative(probe: &ConnProbe) -> Found {
         [de] if de.surface.as_ref() == "で" && tail_ends(1) => (ir::ALTERNATIVE_AND, 2),
         [to] if tail_ends(1) && to.is_enumeration_to() => (ir::relation(Rel::Alternative), 2),
         [tte] if tte.is_surface(pos::ADVERBIAL_PARTICLE, "って") && tail_ends(1) => (ir::ALTERNATIVE_QUOTE, 2),
+        [to, ka, de]
+            if to.surface.as_ref() == "と" && ka.surface.as_ref() == "か" && de.surface.as_ref() == "で" =>
+        {
+            (ir::ALTERNATIVE_AND, 4)
+        }
         [to, ka, rest @ ..]
             if to.surface.as_ref() == "と"
                 && ka.surface.as_ref() == "か"
                 && (input.closes_or_comma() || !rest.is_empty())
                 && (rest.is_empty() && input.ctx.next.is_final() || trailing_final_particles_only(rest)) =>
         {
-            (ir::ALTERNATIVE_TOKA, after.len() + 1)
+            let ends = input.ctx.next.is_final();
+            (if ends { ir::ALTERNATIVE_TOKA } else { ir::relation(Rel::Alternative) }, after.len() + 1)
         }
         [to, ka, ..] if to.surface.as_ref() == "と" && ka.surface.as_ref() == "か" => {
             (ir::relation(Rel::Alternative), 3)

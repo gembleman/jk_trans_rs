@@ -66,3 +66,6 @@
 !/data/korean/adverb_verb.tsv
 !/data/game_dialogue.tsv
 !/data/game_words.tsv
+!/data/analysis/kana_names.tsv
+!/data/analysis/korean_names.tsv
+!/data/korean/tame_cause_verb.tsv

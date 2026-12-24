@@ -1,3 +1,4 @@
+use crate::transfer::grammar::adverbial_frame::adverbial_particle_ending;
 use crate::data_table::{self, DataTable, Row};
 use crate::table_schema::{DEFAULT_SURFACE, NA_NO_CLAUSE_PARTICLE};
 use super::*;
@@ -1503,20 +1504,6 @@ fn first_na_adnominal(input: &CopulaInput<'_>, m: &mut CopulaState) -> FirstResu
     Ok(rule_id)
 }
 
-fn adverbial_focus_ending(particle: &Token) -> Option<FrameEnding> {
-    if !particle.is(pos::ADVERBIAL_PARTICLE) {
-        return None;
-    }
-    Some(match particle.lemma.as_ref() {
-        "だけ" | "のみ" | "ばかり" => FrameEnding::ADVERBIAL_ONLY,
-        "しか" => FrameEnding::ADVERBIAL_ONLY_NEGATIVE,
-        "まで" => FrameEnding::ADVERBIAL_UNTIL,
-        "さえ" | "すら" => FrameEnding::ADVERBIAL_EVEN,
-        "でも" => FrameEnding::ADVERBIAL_AT_LEAST,
-        _ => return None,
-    })
-}
-
 fn first_ni(input: &CopulaInput<'_>, m: &mut CopulaState) -> FirstResult {
     let CopulaInput { slice, .. } = *input;
     let rule_id = if slice.len() == 2 && slice[1].is_lemma(pos::BINDING_PARTICLE, "は") {
@@ -1528,7 +1515,7 @@ fn first_ni(input: &CopulaInput<'_>, m: &mut CopulaState) -> FirstResult {
         m.ending = Some(FrameEnding::ADVERBIAL_ALSO.with_manner());
         "chain.ni_adverbial_also"
     } else if let [_, focus] = slice
-        && let Some(ending) = adverbial_focus_ending(focus)
+        && let Some(ending) = adverbial_particle_ending(focus)
     {
         m.cursor = 2;
         m.ending = Some(ending.with_manner());

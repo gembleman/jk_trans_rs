@@ -8,7 +8,7 @@ shape DesireTailRow(
 table desire_tail : DesireTailRow select first {
     row want_tai: Want ; Tai => Tail(Go, "고 싶")
     row want_tagaru: Want ; Tagaru => Tail(Go, "고 싶어 하")
-    row hope_te_hoshikunaru: Hope ; TeHoshikunaru => Tail(A, " 줬으면 싶")
+    row hope_te_hoshikunaru: Hope ; TeHoshikunaru => Tail(A, " 줬으면 하")
     row hope_te_hoshii: Hope ; TeHoshii => Tail(A, " 줬으면 하")
     row hope_itadaki_tai: Hope ; ItadakiTai => Tail(Eu, "으면 하")
     row hope_te_hoshigaru: Hope ; TeHoshigaru => Tail(A, " 주길 바라")

@@ -35,6 +35,16 @@ rule hitori.own_time =
     no:[p=助詞-格助詞 s=の]{blank}
     (> [p=名詞 s=時間])
 
+rule hitori.manner_adjective =
+    (< [!s=の|もう|あと|後|か])
+    hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_혼자)}
+    (> [p=形容詞 f=連用形-一般 !l=多い|少ない|新しい|無い])
+
+rule hitori.manner_adjectival =
+    (< [!s=の|もう|あと|後|か])
+    hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_혼자)}
+    (> [p=形状詞 !l=余分|僅か|余計] [p=助動詞 l=だ s=に])
+
 rule hitori.honored_copula =
     (!< [s=の] [p=接頭辞 l=御])
     (!< [p=名詞|接尾辞 s=数|人数|定員|者|最後|残り] [p=助詞 s=を|が|は|も] [p=接頭辞 l=御])
@@ -120,3 +130,8 @@ rule hitori_gurashi.past =
     noun:[p=名詞 l=独り暮らし k=ヒトリグラシ]{blank}
     copula:[p=助動詞 l=だ s=だっ]{token(s=暮らし p=動詞-一般 l="一人暮らし_혼자 살다" t=五段-サ行 f=連用形-一般)}
     (> [p=助動詞 l=た])
+
+rule hitori.manner_seeming =
+    (< [!s=の|もう|あと|後|か])
+    hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_혼자)}
+    (> [p=形容詞 f=語幹-一般] [s=そう] [p=助動詞 l=だ s=に])

@@ -12,9 +12,9 @@ use crate::transfer::table_eval;
 use crate::transfer::table_eval::handle::{ShapeColumn, TableRef};
 use crate::transfer::table_eval::static_tables::{
     BOUND_SUFFIX_REF, EXTENT_HEAD_REF, EXTENT_PREFIX_REF, FORMER_PREFIX_REF, LOAN_PREFIX_REF, LOAN_SUFFIX_REF, ORDINAL_BARE_REF,
-    ORDINAL_PREFIX_REF, ORDINAL_UNIT_REF, PLACE_SUFFIX_REF, QUANTITY_SUFFIX_REF, SINO_PREFIX_REF, SINO_SUFFIX_REF,
+    ORDINAL_PREFIX_REF, ORDINAL_UNIT_REF, PLACE_SUFFIX_REF, PREFIXED_HEAD_REF, QUANTITY_SUFFIX_REF, SINO_PREFIX_REF, SINO_SUFFIX_REF,
     BoundSuffixRow, ExtentHeadRow, ExtentPrefixRow, FormerPrefixRow, LoanPrefixRow, LoanSuffixRow, OrdinalBareRow, OrdinalPrefixRow,
-    OrdinalUnitRow, PlaceSuffixRow, QuantitySuffixRow, SinoPrefixRow, SinoSuffixRow as SinoSuffixShape,
+    OrdinalUnitRow, PlaceSuffixRow, PrefixedHeadRow, QuantitySuffixRow, SinoPrefixRow, SinoSuffixRow as SinoSuffixShape,
 };
 use jk_trans_lexicon::sino_headwords;
 use jk_trans_rules_ir::affix_data::{SinoSuffix, SuffixShape};
@@ -64,6 +64,7 @@ struct AffixTables {
     extent_head: PairTable,
     extent_prefix: PairTable,
     quantity_suffix: PairTable,
+    prefixed_head: PairTable,
     ordinal: OrdinalTable,
 }
 
@@ -113,6 +114,7 @@ fn load_affixes() -> AffixTables {
         extent_head: pair_rows(EXTENT_HEAD_REF, ExtentHeadRow::HEAD),
         extent_prefix: pair_rows(EXTENT_PREFIX_REF, ExtentPrefixRow::SUFFIX),
         quantity_suffix: pair_rows(QUANTITY_SUFFIX_REF, QuantitySuffixRow::HANJA),
+        prefixed_head: pair_rows(PREFIXED_HEAD_REF, PrefixedHeadRow::HANJA),
         ordinal: OrdinalTable {
             prefix: pair_rows(ORDINAL_PREFIX_REF, OrdinalPrefixRow::HANJA),
             ordinal: pair_rows(ORDINAL_UNIT_REF, OrdinalUnitRow::HANJA),
@@ -165,6 +167,10 @@ fn extent_prefix_table() -> &'static PairTable {
 
 fn quantity_suffix_table() -> &'static PairTable {
     &affixes().quantity_suffix
+}
+
+fn prefixed_head_table() -> &'static PairTable {
+    &affixes().prefixed_head
 }
 
 fn ordinal_table() -> &'static OrdinalTable {
@@ -285,31 +291,54 @@ pub fn sino_prefixed_word(
 ) -> Option<(NominalWord, usize)> {
     let prefix = &content_tokens[offset];
     let stem = content_tokens.get(offset + 1)?;
-    if !prefix.is(pos::PREFIX) || !stem.is(pos::NOUN_COMMON) {
+    let stacked = stem.is(pos::PREFIX);
+    if !prefix.is(pos::PREFIX) || !(stacked || stem.is(pos::NOUN_COMMON)) {
         return None;
     }
     if is_katakana_spelling(stem.surface.as_ref()) {
         return loan_prefixed_word(dictionary, prefix, stem);
     }
     let reading = sino_prefix_table().get(prefix.surface.as_ref())?;
-    if !is_sino_stem_token(stem) {
-        return None;
-    }
     let stem_match = match_compound_noun(dictionary, content_tokens, offset + 1, site);
     let (mut word, stem_tokens) = match stem_match {
         Some((word, consumed)) => (word, consumed),
-        None => (default_word(dictionary, stem), 1),
+        None if !stacked => (default_word(dictionary, stem), 1),
+        None => return None,
     };
     let stem_surface = joined_surface(&content_tokens[offset + 1..offset + 1 + stem_tokens]);
-    let stem_reading = sino_word_reading(&stem_surface)?;
-    if word.unknown
-        || word.korean.is_empty()
-        || (!word.korean.ends_with(&stem_reading) && !is_loose_sino_stem(stem, &word.korean))
-    {
+    let stem_composes = (stacked || is_sino_stem_token(stem))
+        && !word.unknown
+        && !word.korean.is_empty()
+        && sino_word_reading(&stem_surface).is_some_and(|stem_reading| {
+            word.korean.ends_with(&stem_reading) || is_loose_sino_stem(stem, &word.korean)
+        });
+    word.insert_text(0, reading);
+    let span = &content_tokens[offset..=offset + stem_tokens];
+    match quality_noun_of_whole_word(dictionary, span, &word.korean) {
+        Some(quality) => {
+            word.set_text(quality);
+            word.unknown = false;
+        }
+        None if !stem_composes => return None,
+        None => {}
+    }
+    Some((word, stem_tokens + 1))
+}
+
+const HADA_ENDING: &str = "하다";
+const HADA_NOMINAL: &str = "함";
+
+fn quality_noun_of_whole_word(
+    dictionary: &Dictionary,
+    span: &[Token],
+    composed: &str,
+) -> Option<String> {
+    let entry = prefixed_shaped_entry(dictionary, span, PrefixedHeadReading::ByTags)?;
+    if entry.korean.starts_with(composed) {
         return None;
     }
-    word.insert_text(0, reading);
-    Some((word, stem_tokens + 1))
+    let root = entry.korean.strip_suffix(HADA_ENDING)?;
+    Some(format!("{root}{HADA_NOMINAL}"))
 }
 
 pub fn former_prefix_reading(
@@ -437,6 +466,26 @@ fn noun_form<'a>(row: &SinoSuffixRow<'a>, stem: &str) -> Option<&'a str> {
 pub fn sino_suffix_text(token: &Token, stem: &str) -> Option<&'static str> {
     let row = sino_suffix_table().get(token.surface.as_ref())?;
     if is_sino_suffix_token(token) { noun_form(row, stem) } else { None }
+}
+
+pub fn merge_prefixed_head(previous: &mut NominalWord, compound: &[Token]) -> bool {
+    let Some((head, stem)) = compound.split_last() else {
+        return false;
+    };
+    if !is_sino_suffix_token(head) || previous.unknown || previous.tight_end {
+        return false;
+    }
+    let drug_head = stem.iter().find_map(|token| {
+        let prefix = token.surface.chars().next()?;
+        let prefix_reading = sino_prefix_table().get(prefix.to_string().as_str())?;
+        let key = format!("{prefix}{}", head.surface.as_ref());
+        previous.korean.starts_with(prefix_reading).then(|| prefixed_head_table().get(key.as_str()))?
+    });
+    let Some(reading) = drug_head else {
+        return false;
+    };
+    previous.push_text(reading);
+    true
 }
 
 pub fn merge_sino_suffix(

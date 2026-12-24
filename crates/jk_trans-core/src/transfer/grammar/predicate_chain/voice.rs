@@ -5,6 +5,7 @@ use crate::transfer::grammar::nominal_chain::head::{has_person_tail_evidence, is
 use crate::transfer::idiom_value::{Idiom, IdiomRow, KeyKind, idiom_value};
 use crate::transfer::lexical_passive::lexical_passive_of;
 use crate::hada_verb;
+use crate::conjugate::Negator;
 use crate::sahen_passive::{SahenPassive, SahenPassiveForm};
 use crate::noun_class::NounClass;
 use crate::transfer::bunsetsu::sahen_host_passive_form;
@@ -1167,6 +1168,9 @@ pub fn compelled_become_stem(
     obligation_tail: Option<&[Token]>,
 ) -> Stem {
     use crate::semantic_class::{SemClass, has};
+    if has(verb_lemma, SemClass::CompulsionHeardVerb) && obligation_tail.is_some_and(denies_hearing) {
+        return stem.clone().negated_by(Negator::Mot);
+    }
     let neutral = has(verb_lemma, SemClass::CompulsionNeutralVerb);
     let uncompelled = neutral || has(verb_lemma, SemClass::Nonvolitional) || has_causative_spelling(verb_lemma);
     if !uncompelled && obligation_tail.is_some_and(|tail| compelled_obligation_applies(ctx, form, tail)) {
@@ -1178,6 +1182,23 @@ pub fn compelled_become_stem(
         passive.text.insert_str(0, COMPELLED_ADVERB);
     }
     passive
+}
+
+fn denies_hearing(after_passive: &[Token]) -> bool {
+    let aspect_free = match after_passive {
+        [te, iru, rest @ ..] if te.is(pos::CONJUNCTIVE_PARTICLE) && iru.is(pos::VERB) => rest,
+        [teru, rest @ ..] if teru.is_lemma(pos::AUX_VERB, "てる") => rest,
+        rest => rest,
+    };
+    let polite = usize::from(aspect_free.first().is_some_and(Token::is_masu));
+    let [negation, rest @ ..] = aspect_free.get(polite..).unwrap_or_default() else {
+        return false;
+    };
+    let denies = negation.is_lemma(pos::AUX_VERB, "ず")
+        || negation.is_lemma(pos::AUX_VERB, "ぬ")
+        || (negation.is_lemma(pos::AUX_VERB, "ない")
+            && matches!(negation.surface.as_ref(), "ない" | "なかっ" | "なく"));
+    denies && rest.first().is_none_or(|next| next.surface.as_ref() != "と")
 }
 
 fn needs_final_clause(ending: CompelledEnding) -> bool {
@@ -1814,6 +1835,12 @@ pub fn rareru_is_passive_by_verb(input: &ChainInput<'_>, state: &ChainState) -> 
     }
 }
 
+fn follows_bare_said_thing(input: &ChainInput<'_>) -> bool {
+    input.prev_last().is_some_and(|noun| {
+        noun.is(pos::NOUN) && semantic_class::has_sym(noun.surface.sym(), SemClass::VoiceFormalNounSurface)
+    })
+}
+
 pub fn say_passive_stem(input: &ChainInput<'_>, state: &ChainState) -> Option<(&'static str, &'static str)> {
     if !input.head_single_token.is_some_and(|head| head.lemma.as_ref() == "言う") {
         return None;
@@ -1840,7 +1867,7 @@ pub fn say_passive_stem(input: &ChainInput<'_>, state: &ChainState) -> Option<(&
         token.is(pos::PARTICLE)
             && semantic_class::has_sym(token.surface.sym(), SemClass::ToTteSurface)
     });
-    if !quote_before && governs_object_argument(input) {
+    if !quote_before && (governs_object_argument(input) || follows_bare_said_thing(input)) {
         return None;
     }
     if conditional {
@@ -2293,12 +2320,22 @@ fn koto_connective_absence(span: &KotoSpan, stem: &Stem) -> AuxMatch {
     AuxMatch::new(Stem::layered_regular(stem, layer), span.len, "NoOccasion")
 }
 
+fn koto_connective_negation(span: &KotoSpan, stem: &Stem) -> AuxMatch {
+    let unknown = super::te_aux::UnknownStem::Moreu;
+    let negated = super::te_aux::lexical_negation_stem(stem, unknown)
+        .unwrap_or_else(|| negate_stem_layered(stem));
+    AuxMatch::new(negated, span.len, "NoOccasion")
+}
+
 fn koto_no_occasion(span: &KotoSpan, stem: &Stem, cues: &KotoCues) -> Option<AuxMatch> {
     if cues.host_negated && matches!(span.particle, "は" | "も") {
         return Some(koto_double_negation(span, stem));
     }
     if connects_without_naru(span) && matches!(span.particle, "も" | "") {
         return Some(koto_connective_absence(span, stem));
+    }
+    if connects_without_naru(span) && span.particle == "は" && !cues.advice {
+        return Some(koto_connective_negation(span, stem));
     }
     let seeming = span.existence.form.is(JaForm::Stem)
         && span

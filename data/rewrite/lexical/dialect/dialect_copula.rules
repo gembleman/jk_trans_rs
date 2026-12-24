@@ -207,3 +207,14 @@ rule dialect_copula.ya_nai_de_final =
     (< [p=助動詞 l=や|だ s=や|じゃ] [p=形容詞-非自立可能 l=無い | p=助動詞 l=ない])
     [p=助詞-接続助詞 s=で]{token(s=よ p=助詞-終助詞 l=よ)}
     (> [EOS | p=補助記号])
+
+rule dialect_copula.yarou_insult = (< [l=馬鹿]) x:[p=動詞 l=遣る s=やろう]{token(p=名詞-普通名詞-一般 l=野郎 t= f=)}
+
+rule dialect_copula.yaro_predicate =
+    (< [p=形容詞|動詞|助動詞 f=終止形|連体形 | p=形状詞 | p=名詞-普通名詞-形状詞可能 | p=助詞-準体助詞])
+    x:[p=動詞 l=遣る s=やろう f=意志推量形]{token(s=だろう p=助動詞 l=だ t=助動詞-ダ)}
+
+rule dialect_copula.yaro_demonstrative =
+    (< [p=副詞 s=そう|どう])
+    x:[p=動詞 l=遣る s=やろう f=意志推量形]{token(s=だろう p=助動詞 l=だ t=助動詞-ダ)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 s=な|ね|なあ|わ | p=助詞-接続助詞 l=けれど])

@@ -1,10 +1,11 @@
 use super::site::SiteCtx;
 use super::*;
 use crate::symbol_map::GARU_PASSIVE_RECEIVING;
-use crate::transfer::grammar::{WonderedClause, has_clause_interrogative_before};
+use crate::transfer::grammar::{WonderedClause, WonderedFavour, has_clause_interrogative_before};
 
 const GARU_SPAN: usize = 1;
 const GARU_PASSIVE_SPAN: usize = 2;
+const HONORIFIC_FAVOUR_LEMMAS: [&str; 2] = ["頂く", "下さる"];
 
 pub mod bakari_only;
 pub mod darou_confirm;
@@ -261,7 +262,18 @@ fn wondered_clause(state: &ChainState, input: &ChainInput<'_>) -> WonderedClause
         potential: segment.is_some_and(|(tokens, span)| {
             tokens[span.start..span.end].iter().any(Token::marks_potential)
         }),
+        favour: segment.and_then(|(tokens, span)| wondered_favour(&tokens[span.start..span.end])),
     }
+}
+
+fn wondered_favour(clause: &[Token]) -> Option<WonderedFavour> {
+    let asked = clause
+        .iter()
+        .rev()
+        .find(|token| token.is(pos::VERB) || token.is(pos::VERB_NON_INDEPENDENT))
+        .filter(|verb| semantic_class::has_sym(verb.lemma.untagged_sym(), SemClass::TeBenefactiveAuxLemma))?;
+    let honorific = HONORIFIC_FAVOUR_LEMMAS.contains(&asked.lemma_untagged());
+    Some(if honorific { WonderedFavour::Honorific } else { WonderedFavour::Plain })
 }
 
 pub fn wonder_idiom_conn(state: &ChainState, input: &ChainInput<'_>) -> Option<FrameEnding> {
@@ -325,10 +337,13 @@ pub fn is_stative_adnominal_host(state: &ChainState, input: &ChainInput<'_>) -> 
 fn is_kure_question_request(aux: &Token, rest: &[Token], input: &ChainInput<'_>) -> bool {
     let is_question_final_lemma = |t: &Token| t.is_final_particle_of(SemClass::KaKashiraLemma);
     semantic_class::has_sym(aux.lemma.sym(), SemClass::PcTokenPredHit4)
-        && (aux.form.function.ends_clause() || aux.form.is_plain(JaForm::Irrealis))
+        && (aux.form.function.ends_clause()
+            || aux.form.is_plain(JaForm::Irrealis)
+            || rest.first().is_some_and(|t| t.is(pos::AUX_VERB) && t.lemma.as_ref() == "ます"))
         && input.ctx.next.is_final()
-        && rest.iter().all(|t| {
+        && rest.iter().enumerate().all(|(index, t)| {
             is_question_final_lemma(t)
+                || (t.is_surface(pos::FINAL_PARTICLE, "な") && index > 0 && is_question_final_lemma(&rest[index - 1]))
                 || (t.is(pos::AUX_VERB)
                     && semantic_class::has_exact_lemma(t, SemClass::MoodNaiMasuZuLemma))
         })
