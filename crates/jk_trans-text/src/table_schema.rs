@@ -537,7 +537,7 @@ pub static SAHEN_PASSIVE_FORMS: TableSchema = TableSchema {
         "corpus_form",
         "form_count",
         "human_count",
-        "gemini_count",
+        "machine_count",
         "focus_lines",
         "focus_form",
         "focus_count",
@@ -559,7 +559,7 @@ pub static ADNOMINAL_NOUNS: TableSchema = TableSchema {
 
 pub static HEAD_NOUN_TENSE: TableSchema = TableSchema {
     file: file::HEAD_NOUN_TENSE,
-    columns: &["noun", "gloss", "prosp_human", "neun_human", "prosp_gemini", "neun_gemini"],
+    columns: &["noun", "gloss", "prosp_human", "neun_human", "prosp_machine", "neun_machine"],
     required: 6,
     blank: None,
     may_be_empty: &[],
@@ -827,7 +827,7 @@ pub static HADA_CONTRACTION: TableSchema = TableSchema {
 
 pub static NEGATION_POTENTIAL: TableSchema = TableSchema {
     file: file::NEGATION_POTENTIAL,
-    columns: &["lemma", "tense", "human_mot", "human_anh", "gemini_mot", "gemini_anh"],
+    columns: &["lemma", "tense", "human_mot", "human_anh", "machine_mot", "machine_anh"],
     required: 6,
     blank: None,
     may_be_empty: &[],
