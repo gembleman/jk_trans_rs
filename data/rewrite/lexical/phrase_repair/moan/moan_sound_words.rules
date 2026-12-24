@@ -1,0 +1,45 @@
+phase lexical
+
+rule moan.sound_word.isolated =
+    (< [BOS | p=補助記号 | p=感動詞 | p=副詞])
+    sound:[p=名詞|名詞-数詞|助動詞|形状詞|形容詞|動詞 l=河豚|波布|ハム-ham|今日|こく|樟|へん|数珠|侠|"ファン-fan(熱狂者)"|憂い|組む|麦|剥ぐ|六|愚図る|供奉 s=ふぐ|はぶ|はむ|けふ|こく|くす|クス|ひん|じゅず|きゃん|ふぁん|うく|ぐむ|むぎ|はぐ|ろっ|ぐずっ|ぐぶ]
+    (> [EOS | p=補助記号 | p=感動詞 | p=副詞 | s=^ん|^ン|^ぅ|^ず])
+    => sound => retag(感動詞-一般, $sound.s)
+
+rule moan.sound_word.chuu =
+    (< [BOS | p=補助記号 | p=感動詞 | p=副詞])
+    sound:[p=副詞 l=ちゅう s=ちゅう|ちゅうっ]{retag(感動詞-一般, ちゅう_츄우)}
+    (> [EOS | p=補助記号 | p=感動詞 | p=副詞])
+
+rule moan.small_tsu_gasp = (< [p=補助記号 s=ッ|っ]) gasp:[p=補助記号|名詞 s=ツ|つ]{token(p=感動詞-一般 l=んっ t= f=)}
+
+rule moan.sound_word.goku = sound:[p=副詞 l=極く k=ゴク]{retag(感動詞-一般, ごく)} (> [EOS | p=補助記号 | p=感動詞 | p=副詞 l=ごく])
+
+rule moan.an =
+    sound:[p=名詞|動詞|連体詞 l=餡|有る|彼の s=あん]{retag(感動詞-一般, あん)}
+    tail:[p=助詞|助動詞 l=の|ず s=ん|ン|んん|ンン adj]?{retag(感動詞-一般, ん)}
+    (> [EOS | p=補助記号 | p=感動詞 | s=^ん|^ン|^ぅ|^ぁ|^っ | s=イイ | p=副詞 s=ふ|ふっ|ちゅ|ちゅっ])
+
+rule moan.an.sono_toki = sound:[p=連体詞 l=彼の k=アン]{retag(連体詞, あん_그)} (> [p=名詞 s=とき|時|中|二人|子])
+
+rule moan.ya_n_stretched = sound:[p=感動詞 l=いや s=やーん|やーんっ|いやーん|やぁーん|やあーん|やぁん|やあん]{retag(感動詞-一般, やーん)}
+
+rule moan.ya_sound =
+    (< [p=感動詞 !sc=word_interjection] [p=補助記号]*)
+    sound:[p=感動詞 l=いや s=や]{retag(感動詞-一般, や_야)}
+    (> [p=補助記号]* [EOS | p=感動詞 !sc=word_interjection])
+
+rule moan.yatsu_sound =
+    (< [p=感動詞 !sc=word_interjection] [p=補助記号]*)
+    sound:[p=感動詞 l=いや s=やっ]{retag(感動詞-一般, やっ_얏)}
+    (> [p=補助記号]* [EOS | p=感動詞 !sc=word_interjection])
+
+rule moan.sound_word.nku =
+    (< [BOS | p=補助記号 | p=感動詞 | p=副詞 | p=助動詞 s=んく])
+    sound:[p=助動詞 l=ず s=んく]{retag(感動詞-一般, んく)}
+    (> [EOS | p=補助記号 s=、|…|!|?|。|▼|♡|~ | p=感動詞 | p=副詞 | s=^ん|^ン])
+
+rule counting.juu =
+    (< [BOS | p=補助記号])
+    juu:[p=副詞 l=じゅう k=ジュウ|ジュウー]{retag(名詞-数詞, 十)}
+    (> [p=補助記号 s=、|ー]*4 [p=名詞-数詞|名詞-固有名詞 s=きゅう|はち|いち|なな|ろく|ご|よん|さん|に|し])

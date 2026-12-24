@@ -1,0 +1,5 @@
+phase common
+
+cond ABSTRACT_UE_HOST = p=名詞 wc=1.3|1.4590 !nc=place|animal|food|body
+
+cond ABSTRACT_UE_SUFFIX = p=接尾辞-名詞的-一般 l=上

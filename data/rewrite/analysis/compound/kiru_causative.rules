@@ -1,0 +1,6 @@
+phase analysis
+
+rule kiru_causative.cut_object =
+    (< [p=名詞 wc=1.41|1.54|1.55|1.56] [p=助詞-格助詞 s=を])
+    ki:[p=動詞 l=切らす s=^切らせ]
+    => ki => split(token(s=切ら p=動詞-非自立可能 l=切る t=五段-ラ行 f=未然形-一般 k=キラ fresh=和) + token(s=$ki.s[2:] p=助動詞 l=せる t=下一段-サ行 f=$ki.f k=$ki.k[2:] fresh=和))

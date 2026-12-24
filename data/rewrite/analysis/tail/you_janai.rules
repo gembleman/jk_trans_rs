@@ -1,0 +1,20 @@
+phase analysis
+
+rule you_janai.ichidan_volitional =
+    v:[p=動詞 t=^下一段|^上一段 f=連用形]
+    you:[p=形状詞-助動詞語幹 l=様 k=ヨウ]
+    (> [p=助動詞 l=だ s=じゃ|ぢゃ] [l=無い])
+    => v, you => merge(v s=$s f=意志推量形 k=$k)
+
+rule you_janai.ichidan_volitional_ka =
+    v:[p=動詞 t=^下一段|^上一段 f=連用形]
+    you:[p=形状詞-助動詞語幹|接尾辞-名詞的 l=様 s=よう|よー k=ヨウ|ヨー]
+    (> [p=助詞-終助詞|助詞-副助詞 l=か])
+    => v, you => merge(v s=$s f=意志推量形 k=$k)
+
+rule you_janai.ichidan_volitional_ga =
+    v:[p=動詞 t=^下一段|^上一段 f=連用形]
+    you:[p=接尾辞-名詞的 l=様 s=よう k=ヨウ]
+    ga:[p=助詞-格助詞 s=が adj]{token(p=助詞-接続助詞 l=が)}
+    (> [p=動詞|副詞|代名詞|補助記号 !l=有る|出来る|見付かる|分かる])
+    => v, you => merge(v s=$s f=意志推量形 k=$k)

@@ -1,0 +1,29 @@
+phase tables
+
+shape NounClauseFollowRow(
+    choose token: Token
+) -> FollowFrame
+
+table noun_clause_follow : NounClauseFollowRow select first {
+    row follow_wa: p=助詞-係助詞 l=は => Focus(Topic)
+    row follow_mo: p=助詞-係助詞 s=も => Focus(Also)
+    row follow_ga: p=助詞-格助詞 s=が => Focus(Subject)
+    row follow_wo: p=助詞-格助詞 s=を => Focus(Object)
+    row follow_to: p=助詞-格助詞 s=と => Focus(With)
+    row follow_ni: p=助詞-格助詞 s=に => Focus(Dative)
+    row follow_de: p=助詞-格助詞 s=で => Focus(Means)
+    row follow_kara: p=助詞-格助詞 s=から => Fixed("부터", Attach)
+    row follow_yori: p=助詞-格助詞 s=より => Fixed("보다", Attach)
+    row follow_made_case: p=助詞-格助詞 s=まで => Focus(Until)
+    row follow_made_adverbial: p=助詞-副助詞 s=まで => Focus(Until)
+    row follow_dake: p=助詞-副助詞 s=だけ => Focus(Only)
+    row follow_bakari: p=助詞-副助詞 s=ばかり => Focus(Only)
+    row follow_bakkari: p=助詞-副助詞 s=ばっかり => Focus(Only)
+    row follow_shika: p=助詞-副助詞 s=しか => Focus(Bakke)
+    row follow_kurai: p=助詞-副助詞 s=くらい => Fixed("정도", Word)
+    row follow_gurai: p=助詞-副助詞 s=ぐらい => Fixed("정도", Word)
+    row follow_hodo: p=助詞-副助詞 s=ほど => Fixed("정도", Word)
+    row follow_sura: p=助詞-副助詞 s=すら|さえ => Fixed("조차", Attach)
+    row follow_nado: p=助詞-副助詞 s=など|なぞ|なんぞ => Fixed("따위", Word)
+    row follow_no: p=助詞-格助詞 s=の => Fixed("의", Attach)
+}

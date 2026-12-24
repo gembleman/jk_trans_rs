@@ -1,0 +1,58 @@
+phase tables
+
+shape CopulaCauseRow(
+    key window: Tokens(prefix),
+    choose after: Token? = after(window),
+    choose when: Facts(CopulaCauseCond)
+) -> CauseSense
+
+table copula_cause : CopulaCauseRow select first {
+    row cc_and_desu: [p=助動詞 lx=です s=だ|です ; p=助詞-接続助詞 s=し] ; _ ; AfterShiFinalOnly => Found(And, Polite)
+    row cc_and_da: [p=助動詞 lx=だ s=だ|です ; p=助詞-接続助詞 s=し] ; _ ; AfterShiFinalOnly => Found(And, Plain)
+    row cc_na_no: [p=助動詞 l=だ s=な ; p=助詞 s=の] ; EOS ; _ => Found(MoodAssertive, Plain)
+    row cc_whether_dots: [p=助動詞 l=だ s=な ; p=助詞 s=の ; p=助詞 s=か !s~〜] ; EOS ; NoKaDotsEmbedded => Found(Whether, Plain)
+    row cc_whether_ask: [p=助動詞 l=だ s=な ; p=助詞 s=の ; p=助詞 s=か !s~〜] ; EOS ; SentenceFinal | Question => Found(WhetherAsk, Plain)
+    row cc_whether: [p=助動詞 l=だ s=な ; p=助詞 s=の ; p=助詞 s=か !s~〜] ; EOS ; _ => Found(Whether, Plain)
+    row cc_why_wonder: [p=助動詞 l=だ s=な ; p=助詞 s=の ; p=助詞 s=か !s~〜 ; p=助詞-終助詞 l=な !s~〜] ; EOS ; _ => Found(WhyWonder, Plain)
+    row cc_whether_also: [p=助動詞 l=だ s=な ; p=助詞 s=の ; p=助詞 s=か !s~〜 ; p=助詞-係助詞 s=も] ; EOS ; _ => Found(WhetherAlso, Plain)
+    row cc_whether_reject: [p=助動詞 l=だ s=な ; p=助詞 s=の ; p=助詞 s=か !s~〜] ; _ ; _ => Reject
+    row cc_koso_final: [p=助詞-係助詞 s=こそ] ; EOS ; SentenceFinal => Found(Final, Plain)
+    row cc_koso: [p=助詞-係助詞 s=こそ] ; EOS ; _ => Found(Koso, Plain)
+    row cc_certain_ni: [p=助詞-格助詞 s=に] ; EOS ; NextKimatteru => Found(Certain, Plain)
+    row cc_certain_ni_da: [p=助動詞 l=だ s=に] ; EOS ; NextKimatteru => Found(Certain, Plain)
+    row cc_maliya: [p=助詞 s=の] ; EOS ; SentenceFinal => Found(Maliya, Plain)
+    row cc_to_rago: [p=助詞-格助詞 s=と] ; EOS ; !HeadNominal LicensesTteQuote => Found(ToRago, Plain)
+    row cc_to_hago: [p=助詞-格助詞 s=と] ; EOS ; !HeadNominal !LicensesTteQuote => Found(ToHago, Plain)
+    row cc_final_aru: [p=助動詞 l=だ s=で ; p=動詞-非自立可能 l=有る k=アル] ; EOS ; _ => Found(Final, Plain)
+    row cc_and_ate: [p=助動詞 l=だ s=で ; p=動詞-非自立可能 l=有る s=あっ ; p=助詞-接続助詞 s=て] ; EOS ; _ => Found(And, Plain)
+    row cc_maybe: [p=助詞-終助詞 l=か] ; EOS ; !SentenceFinal => Found(Maybe, Plain)
+    row cc_wonder_ka: [p=助詞-終助詞 l=か] ; EOS ; _ => Found(Wonder, Plain)
+    row cc_wonder_kashira: [p=助詞-終助詞 s=かしら] ; EOS ; _ => Found(Wonder, Plain)
+    row cc_wonder_ka_na: [p=助詞-終助詞 l=か ; p=助詞-終助詞 l=な !s~〜] ; EOS ; _ => Found(Wonder, Plain)
+    row cc_dr_daro: [p=助動詞 lx=だ|です s=だろ] ; EOS ; VolitionalDa SentenceFinal | VolitionalDa Comma => Found(MoodGuessConfirm, Plain)
+    row cc_dr_darou: [p=助動詞 lx=だ|です s=だろう] ; EOS ; VolitionalDa SentenceFinal Question | VolitionalDa Comma Question => Found(MoodGuessConfirm, Plain)
+    row cc_jan: [p=助詞-終助詞 l=じゃん] ; EOS ; SentenceFinal => Found(MoodReminder, Plain)
+    row cc_dr_desho: [p=助動詞 lx=だ|です s=でしょ] ; EOS ; VolitionalDa SentenceFinal Remind | VolitionalDa Comma Remind => Found(MoodReminder, Plain)
+    row cc_dr_deshou: [p=助動詞 lx=だ|です s=でしょう] ; EOS ; VolitionalDa SentenceFinal Question Remind | VolitionalDa Comma Question Remind => Found(MoodReminder, Polite)
+    row cc_dr_guess_polite: [p=助動詞 lx=です] ; EOS ; VolitionalDa SentenceFinal | VolitionalDa Comma => Found(Guess, Polite)
+    row cc_dr_guess_plain: [p=助動詞 lx=だ] ; EOS ; VolitionalDa SentenceFinal | VolitionalDa Comma => Found(Guess, Plain)
+    row cc_dr_ka_polite: [p=助動詞 lx=です ; p=助詞-終助詞 l=か !s~〜] ; EOS ; VolitionalDa => Found(MoodWonder, Polite)
+    row cc_dr_ka_plain: [p=助動詞 lx=だ ; p=助詞-終助詞 l=か !s~〜] ; EOS ; VolitionalDa => Found(MoodWonder, Plain)
+    row cc_dr_ne_na_polite: [p=助動詞 lx=です ; p=助詞-終助詞 lx=ね|な !s~〜] ; EOS ; VolitionalDa => Found(Guess, Polite)
+    row cc_dr_ne_na_plain: [p=助動詞 lx=だ ; p=助詞-終助詞 lx=ね|な !s~〜] ; EOS ; VolitionalDa => Found(Guess, Plain)
+    row cc_dr_ga_polite: [p=助動詞 lx=です ; p=助詞-接続助詞 s=が] ; EOS ; VolitionalDa SentenceFinal Remind => Found(MoodReminder, Polite)
+    row cc_dr_ga_plain: [p=助動詞 lx=だ ; p=助詞-接続助詞 s=が] ; EOS ; VolitionalDa SentenceFinal Remind => Found(MoodReminder, Plain)
+    row cc_bare_final_polite: [p=助動詞 lx=です s=だ|です] ; EOS ; _ => Found(Final, Polite)
+    row cc_bare_final_plain: [p=助動詞 lx=だ s=だ|です] ; EOS ; _ => Found(BareFinal, Plain)
+    row cc_bare_yo_polite: [p=助動詞 lx=です s=だ|です ; p=助詞-終助詞 l=よ] ; EOS ; _ => Found(MoodAssertive, Polite)
+    row cc_bare_yo_plain: [p=助動詞 lx=だ s=だ|です ; p=助詞-終助詞 lx=よ|ぞ|ぜ] ; EOS ; _ => Found(MoodAssertive, Plain)
+    row cc_bare_ne_polite: [p=助動詞 lx=です s=だ|です ; p=助詞-終助詞 lx=ね|な] ; EOS ; _ => Found(MoodExclamative, Polite)
+    row cc_bare_ne_plain: [p=助動詞 lx=だ s=だ|です ; p=助詞-終助詞 lx=ね|な] ; EOS ; _ => Found(MoodExclamative, Plain)
+    row cc_bare_yone_polite: [p=助動詞 lx=です s=だ|です ; p=助詞-終助詞 l=よ ; p=助詞-終助詞 lx=ね|な] ; EOS ; _ => Found(MoodConfirm, Polite)
+    row cc_bare_yone_plain: [p=助動詞 lx=だ s=だ|です ; p=助詞-終助詞 l=よ ; p=助詞-終助詞 lx=ね|な] ; EOS ; _ => Found(MoodConfirm, Plain)
+    row cc_bare_ka_polite: [p=助動詞 lx=です s=だ|です ; p=助詞-終助詞 l=か] ; EOS ; _ => Found(MoodQuestion, Polite)
+    row cc_bare_ga_polite: [p=助動詞 lx=です s=だ|です ; p=助詞-接続助詞 s=が] ; EOS ; _ => Found(But, Polite)
+    row cc_bare_to_plain: [p=助動詞 lx=だ s=だ|です ; p=助詞-格助詞|助詞-接続助詞 s=と] ; EOS ; LicensesTteQuote | QuoteAfterBreak | SentenceFinal => Found(Quote, Plain)
+    row cc_bare_tte_plain: [p=助動詞 lx=だ s=だ|です ; p=助詞 s=って] ; EOS ; LicensesTteQuote | QuoteAfterBreak | SentenceFinal => Found(Quote, Plain)
+    row cc_bare_reject: [p=助動詞 lx=だ|です s=だ|です] ; _ ; _ => Reject
+}

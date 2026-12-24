@@ -1,0 +1,46 @@
+phase analysis
+
+rule adverb_predicate.sou_denied =
+    (< [BOS | p=補助記号])
+    [p=副詞 l=そう]{retag(代名詞, そう_그것)}
+    [p=助動詞|接続詞 s=じゃ|じゃあ|ぢゃ adj]
+    [p=形容詞 l=無い f=終止形|連体形 adj]
+    (> [EOS | p=補助記号 !s=?])
+
+rule adverb_predicate.sou_denied_final =
+    (< [BOS | p=補助記号])
+    [p=副詞 l=そう]{retag(代名詞, そう_그것)}
+    [p=助動詞|接続詞 s=じゃ|じゃあ|ぢゃ adj]
+    [p=形容詞 l=無い f=終止形|連体形 adj]
+    (> [p=助詞-終助詞|助詞-準体助詞 l=よ|の|わ|ぞ|さ|ん adj] [EOS | p=補助記号 !s=? | p=助動詞 l=だ|です | p=助詞-終助詞 l=よ])
+
+rule adverb_predicate.mattaku_agreed =
+    (< [BOS | p=補助記号])
+    [p=副詞 l=全く]{retag(副詞, 全く_정말)}
+    (> [p=助動詞 l=だ|です | p=助詞-終助詞 l=よ])
+
+rule adverb_predicate.tamatama_de =
+    [p=副詞 l=偶々]
+    [p=助詞-格助詞 s=で adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    (> [EOS | p=補助記号])
+
+rule adverb_predicate.sou_dakedo =
+    (< [BOS | p=補助記号])
+    そ:[p=副詞 l=そう]
+    の:[s=な adj]? ん:[s=ん adj]?
+    だ:[p=助動詞 l=だ f=終止形 adj]
+    け:[p=助詞-接続助詞 l=けれど|けど adj]
+    も:[s=も adj]?
+    (!> [p=補助記号-一般]* [s=?])
+    => そ, の, ん, だ, け, も => merge(s=$s p=接続詞 l=そうだけど_그렇긴한데 t= f= k= fresh)
+
+rule adverb_predicate.sou_desukedo =
+    (< [BOS | p=補助記号])
+    そ:[p=副詞 l=そう]
+    の:[s=な adj]? ん:[s=ん adj]?
+    だ:[p=助動詞 l=です f=終止形 adj]
+    け:[p=助詞-接続助詞 l=けれど|けど adj]
+    も:[s=も adj]?
+    (!> [p=補助記号-一般]* [s=?])
+    (!> [p=補助記号 !s=、|,] [p=補助記号 !s=、|,]* [s=何|なに|それ] [s=が|か])
+    => そ, の, ん, だ, け, も => merge(s=$s p=接続詞 l=そうですけど_그렇긴한데요 t= f= k= fresh)

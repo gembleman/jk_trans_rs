@@ -1,0 +1,32 @@
+phase grammar
+
+rule retag_classical_ri.adnominal =
+    head:[p=動詞 t=五段-カ行$|五段-ガ行$|五段-サ行$|五段-タ行$|五段-ナ行$|五段-バ行$|五段-マ行$|五段-ラ行$|五段-ワア行$ f=未然形|仮定形|命令形 !fk=fused ex=classical_ri_phrase_absent]
+    ru:[p=助動詞 l=り s=る f=連体形 adj]
+    (> [(p=名詞 !p=名詞-助動詞語幹) | p=接頭辞|代名詞|連体詞|助詞-準体助詞 | (p=助詞-格助詞 s=の)])
+    => head if t=五段-カ行$ => token(s=$head.sる t=下一段-カ行 f=連体形-一般)
+       head if t=五段-ガ行$ => token(s=$head.sる t=下一段-ガ行 f=連体形-一般)
+       head if t=五段-サ行$ => token(s=$head.sる t=下一段-サ行 f=連体形-一般)
+       head if t=五段-タ行$ => token(s=$head.sる t=下一段-タ行 f=連体形-一般)
+       head if t=五段-ナ行$ => token(s=$head.sる t=下一段-ナ行 f=連体形-一般)
+       head if t=五段-バ行$ => token(s=$head.sる t=下一段-バ行 f=連体形-一般)
+       head if t=五段-マ行$ => token(s=$head.sる t=下一段-マ行 f=連体形-一般)
+       head if t=五段-ラ行$ => token(s=$head.sる t=下一段-ラ行 f=連体形-一般)
+       head if t=五段-ワア行$ => token(s=$head.sる t=下一段-ア行 f=連体形-一般)
+       ru => blank(ru moved)
+       head, ru => order(ru, head)
+
+rule retag_classical_ri.terminal join =
+    head:[p=動詞 t=五段-カ行$|五段-ガ行$|五段-サ行$|五段-タ行$|五段-ナ行$|五段-バ行$|五段-マ行$|五段-ラ行$|五段-ワア行$ f=未然形|仮定形|命令形 !fk=fused ex=classical_ri_phrase_absent]
+    ru:[p=助動詞 l=り s=る f=連体形 adj]
+    => head if t=五段-カ行$ => token(s=$head.sる t=下一段-カ行 f=終止形-一般)
+       head if t=五段-ガ行$ => token(s=$head.sる t=下一段-ガ行 f=終止形-一般)
+       head if t=五段-サ行$ => token(s=$head.sる t=下一段-サ行 f=終止形-一般)
+       head if t=五段-タ行$ => token(s=$head.sる t=下一段-タ行 f=終止形-一般)
+       head if t=五段-ナ行$ => token(s=$head.sる t=下一段-ナ行 f=終止形-一般)
+       head if t=五段-バ行$ => token(s=$head.sる t=下一段-バ行 f=終止形-一般)
+       head if t=五段-マ行$ => token(s=$head.sる t=下一段-マ行 f=終止形-一般)
+       head if t=五段-ラ行$ => token(s=$head.sる t=下一段-ラ行 f=終止形-一般)
+       head if t=五段-ワア行$ => token(s=$head.sる t=下一段-ア行 f=終止形-一般)
+       ru => blank(ru moved)
+       head, ru => order(ru, head)

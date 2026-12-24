@@ -1,0 +1,63 @@
+phase lexical
+
+use common::weather::{@WEATHER_BECOME_NOUNS, @WEATHER_PREDICATE_NOUNS}
+
+rule weather_predicate.polite_past =
+    (< [p=名詞-普通名詞-副詞可能 | s=外|そと] [s=は|も])
+    noun:[p=名詞-普通名詞 s=@WEATHER_PREDICATE_NOUNS]{token(p=動詞-一般 l=$noun.s"_날씨" t=五段-ラ行 f=連用形-一般)}
+    copula:[p=助動詞 l=です s=でし]{token(s=まし p=助動詞 l=ます t=助動詞-マス f=連用形-一般)}
+    (> [p=助動詞 l=た])
+
+rule weather_predicate.polite =
+    (< [p=名詞-普通名詞-副詞可能 | s=外|そと] [s=は|も])
+    noun:[p=名詞-普通名詞 s=@WEATHER_PREDICATE_NOUNS]{token(p=動詞-一般 l=$noun.s"_날씨" t=五段-ラ行 f=連用形-一般)}
+    copula:[p=助動詞 l=です s=です]{token(s=ます p=助動詞 l=ます t=助動詞-マス f=終止形-一般)}
+
+rule weather_predicate.plain_past =
+    (< [p=名詞-普通名詞-副詞可能 | s=外|そと] [s=は|も])
+    noun:[p=名詞-普通名詞 s=@WEATHER_PREDICATE_NOUNS]{blank}
+    copula:[p=助動詞 l=だ s=だっ]{token(s=$noun.s"っ" p=動詞-一般 l=$noun.s"_날씨" t=五段-ラ行 f=連用形-促音便)}
+    (> [p=助動詞 l=た])
+
+rule weather_predicate.plain =
+    (< [p=名詞-普通名詞-副詞可能 | s=外|そと] [s=は|も])
+    noun:[p=名詞-普通名詞 s=@WEATHER_PREDICATE_NOUNS]{token(p=動詞-一般 l=$noun.s"_날씨" t=五段-ラ行 f=終止形-一般)}
+    copula:[p=助動詞 l=だ s=だ]{blank}
+    (> [p=補助記号 | p=助詞-終助詞])
+
+rule weather_predicate.cond_tara =
+    noun:[p=名詞-普通名詞 s=@WEATHER_PREDICATE_NOUNS]{blank}
+    copula:[p=助動詞 l=だ s=だっ]{token(s=$noun.s"っ" p=動詞-一般 l=$noun.s"_날씨" t=五段-ラ行 f=連用形-促音便)}
+    (> [p=助動詞 l=たら f=仮定形 !fk=fused])
+
+rule weather_predicate.cond_nara =
+    noun:[p=名詞-普通名詞 s=@WEATHER_PREDICATE_NOUNS]{token(p=動詞-一般 l=$noun.s"_날씨" t=五段-ラ行 f=終止形-一般)}
+    [p=助動詞 l=だ s=なら f=仮定形 !fk=fused]
+
+rule weather_predicate.guess =
+    (< [p=名詞-普通名詞-副詞可能 | s=外|そと] [s=は|も])
+    noun:[p=名詞-普通名詞 s=@WEATHER_PREDICATE_NOUNS]{token(p=動詞-一般 l=$noun.s"_날씨" t=五段-ラ行 f=終止形-一般)}
+    (> [p=助動詞 s=でしょう|だろう|でしょ|だろ])
+
+rule weather_predicate.cause_kara =
+    noun:[p=名詞-普通名詞 s=@WEATHER_PREDICATE_NOUNS]{blank}
+    [p=助動詞 l=だ s=だ]{token(s=$noun.s"だ" p=動詞-一般 l=$noun.s"_날씨" t=五段-ラ行 f=終止形-一般)}
+    (> [p=助詞-接続助詞 s=から])
+    (!> [p=助詞-接続助詞 s=から] [s=って] [p=名詞 l=訳|事])
+
+rule weather_predicate.cause_node =
+    noun:[p=名詞-普通名詞 s=@WEATHER_PREDICATE_NOUNS]{blank}
+    [p=助動詞 l=だ s=な]{token(s=$noun.s"な" p=動詞-一般 l=$noun.s"_날씨" t=五段-ラ行 f=終止形-一般)}
+    [p=助詞-準体助詞 s=の]{token(s=ので p=助詞-接続助詞 l=ので t= f=)}
+    [p=助動詞 l=だ s=で]{blank}
+    (!> [p=助詞-係助詞 s=は|も])
+
+rule weather_predicate.case_noun =
+    noun:[p=名詞-普通名詞 s=@WEATHER_PREDICATE_NOUNS]{blank}
+    [p=助詞-格助詞 s=の]{token(s=$noun.s"の" p=動詞-一般 l=$noun.s"_날씨" t=五段-ラ行 f=連体形-一般)}
+    (> [p=名詞-普通名詞 l=場合 k=バアイ])
+
+rule weather_predicate.become =
+    noun:[p=名詞-普通名詞 s=@WEATHER_BECOME_NOUNS]{blank}
+    [p=助詞-格助詞 s=に]{blank}
+    become:[p=動詞-非自立可能 l=成る]{token(s=$noun.s"にな" p=動詞-一般 l=$noun.s"_날씨" t=五段-ラ行 f=$become.f)}

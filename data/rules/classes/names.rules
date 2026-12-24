@@ -1,0 +1,7 @@
+phase common
+
+class name_tail = チーム アナウンサー リポーター リサーチセンター シェフ キャスター コーチ
+
+class name_title = 氏 PD 議員 院長 代表 副社長 社長 会長 教授 監督 先生 長官 市長 部長 課長 博士 記者 被告 検事 判事 選手 総裁 大統領 さん 段
+
+class name_surname_join = キム イ パク チョ チェ カン ユン

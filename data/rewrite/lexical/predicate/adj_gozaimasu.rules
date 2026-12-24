@@ -1,0 +1,18 @@
+phase lexical
+
+rule adj_gozaimasu.dictionary_form =
+    a:[p=形容詞 !l=めでたい|有り難い|有難い|早い f=連用形 !fk=fused]{token(s=$a.l t=形容詞 f=終止形-一般)}
+    ご:[p=助動詞 l=です s=ございます adj]{token(s=です)}
+
+rule adj_gozaimasu.ni_gozaimashita =
+    (< [p=名詞 wc=1.20|1.21|1.22|1.23|1.24|1.3 !p=名詞-固有名詞 !p=名詞-数詞 !sc=sem_place_ext | p=名詞 wc=1.1 !wc=1.17|1.18 !l=中|先|前|後ろ|後|上|下|横|脇|奥|隣|所|側|傍|近く|方|辺|内|外|間|裏|表 | p=接尾辞-名詞的 s=様|さま | p=形状詞|副詞])
+    [p=助詞-格助詞|助動詞 s=に adj]{blank}
+    [p=動詞 l=御座る s=ござい adj]{blank}
+    [p=助動詞 l=ます s=まし adj]{token(s=でし p=助動詞 l=です t=助動詞-デス f=連用形-一般 k=デシ no_orth)}
+    (> [p=助動詞 l=た])
+
+rule adj_gozaimasu.ni_gozaimasu =
+    (< [p=名詞|形状詞|接尾辞|副詞 !p=名詞-数詞 !p=名詞-固有名詞-地名 !sc=sem_place_ext !l=真|誠|中|先|前|後ろ|後|上|下|横|脇|奥|隣|所|側|傍|近く|方|辺|内|外|間|店|冷凍庫|裏|表])
+    [p=助詞-格助詞|助動詞 s=に adj]{blank}
+    [p=動詞 l=御座る s=ござい adj]{blank}
+    [p=助動詞 l=ます s=ます|まする adj]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般 k=デス no_orth)}

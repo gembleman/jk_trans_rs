@@ -1,0 +1,23 @@
+phase common
+
+mod people, case, voice, quote, misc, names, aspect, te_cause, de_manner_head
+mod compound_verb
+
+mod nc1
+
+mod nc3
+mod nu4
+mod nominal_lex
+mod sem_place
+mod predicate_lex
+mod grammar_cue
+mod quote_cue
+mod te_connective
+mod bunsetsu
+mod orphan
+mod copula
+mod pattern
+mod planner
+mod repair
+mod context
+mod phrase

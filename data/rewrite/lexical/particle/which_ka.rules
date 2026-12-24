@@ -1,0 +1,66 @@
+phase lexical
+
+use common::people::{%PERSON_WLSP}
+
+rule which_ka.equated =
+    (< [p=名詞|代名詞|接尾辞 !%PERSON_WLSP] [p=助詞-格助詞 s=が] [p=代名詞 l=何])
+    ka:[p=助詞-副助詞|助詞-終助詞 s=か adj]{token(s=か p=助詞-副助詞 l=か t= f=)}
+    (> [p=助詞-係助詞|助詞-格助詞 s=は|を|も] [p=副詞]? [p=動詞 l=分かる|知る|忘れる|覚える|思い出す|教える|聞く|考える])
+    => mark ka indirect_question
+
+rule which_ka.equated_person =
+    (< [p=名詞|代名詞|接尾辞] [p=助詞-格助詞 s=が] [p=代名詞 l=誰|何処|何時|何れ|何方])
+    ka:[p=助詞-副助詞|助詞-終助詞 s=か adj]{token(s=か p=助詞-副助詞 l=か t= f=)}
+    (> [p=助詞-係助詞|助詞-格助詞 s=は|を|も]? [p=副詞]? [p=動詞 l=分かる|知る|忘れる|覚える|思い出す|教える])
+    => mark ka indirect_question
+
+rule which_ka.unknown =
+    (< [p=代名詞 l=誰|何処|何時|何れ|何方])
+    ka:[p=助詞-副助詞|助詞-終助詞 s=か adj]{token(s=か p=助詞-副助詞 l=か t= f=)}
+    (> [p=助詞-係助詞 s=は|も]? [p=副詞]? [p=動詞 l=分かる|知る] [p=助動詞 l=ます]? [p=助動詞 l=ない|ず|ぬ])
+    (!> [p=助詞-係助詞]? [p=副詞]? [p=動詞] [p=助動詞] [p=名詞|代名詞 !l=侭])
+    => mark ka indirect_question
+
+rule which_ka.uncertain =
+    (< [p=代名詞 l=誰|何|何処|何時|何れ|何方])
+    ka:[p=助詞-副助詞|助詞-終助詞 s=か adj]{token(s=か p=助詞-副助詞 l=か t= f=)}
+    (> [p=助詞-係助詞|助詞-格助詞 s=は|も|が] [l=不確か|不明|謎|曖昧])
+    => mark ka indirect_question
+
+rule which_ka.what_unknown =
+    (< [p=代名詞 l=何])
+    ka:[p=助詞-副助詞|助詞-終助詞 s=か adj]{token(s=か p=助詞-副助詞 l=か t= f=)}
+    (> [p=助詞-係助詞 s=は|も]? [p=副詞]? [p=動詞 l=分かる] [p=助動詞 l=ます]? [p=助動詞 l=ない|ず|ぬ])
+    (!> [p=助詞-係助詞]? [p=副詞]? [p=動詞] [p=助動詞] [p=名詞|代名詞 !l=侭 | s=?])
+    => mark ka indirect_question
+
+rule which_ka.what_topic_unknown =
+    (< [p=代名詞 l=何])
+    ka:[p=助詞-副助詞|助詞-終助詞 s=か adj]{token(s=か p=助詞-副助詞 l=か t= f=)}
+    (> [p=助詞-係助詞 s=は] [p=副詞]? [p=動詞 l=知る f=未然形] [p=助動詞 l=ない|ず|ぬ])
+    => mark ka indirect_question
+
+rule which_ka.forgotten_place =
+    (< [p=代名詞 l=何処|何時])
+    ka:[p=助詞-副助詞|助詞-終助詞 s=か adj]{token(s=か p=助詞-副助詞 l=か t= f=)}
+    (> [p=助詞-係助詞 s=は]? [p=動詞 l=忘れる f=連用形] [p=助動詞 l=た])
+    => mark ka indirect_question
+
+rule which_ka.counted =
+    (< [p=代名詞|名詞-数詞 l=何|幾] [p=名詞|接尾辞]? [p=名詞|接尾辞 !l=人|度|回])
+    ka:[p=助詞-副助詞|助詞-終助詞 s=か adj]{token(s=か p=助詞-副助詞 l=か t= f=)}
+    (> [p=助詞-係助詞 s=は|も]? [p=副詞]? [p=動詞 l=忘れる|覚える|思い出す])
+    => mark ka indirect_question
+
+rule which_ka.demonstrated =
+    (< [p=代名詞 l=此れ|其れ|彼れ|あれ|此奴|其奴|彼奴] [p=助詞-格助詞 s=が] [p=代名詞 l=何])
+    ka:[p=助詞-副助詞|助詞-終助詞 s=か adj]{token(s=か p=助詞-副助詞 l=か t= f=)}
+    (> [p=副詞]? [p=動詞 l=分かる])
+    => mark ka indirect_question
+
+rule which_ka.located =
+    (< [p=代名詞 l=何処|何時|何れ])
+    ka:[p=助詞-副助詞|助詞-終助詞 s=か adj]{token(s=か p=助詞-副助詞 l=か t= f=)}
+    (> [p=助詞-係助詞 s=は]? [p=動詞 l=分かる])
+    (!> [p=助詞-係助詞]? [p=動詞] [p=助動詞]? [p=名詞|代名詞])
+    => mark ka indirect_question

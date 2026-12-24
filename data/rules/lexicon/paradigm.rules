@@ -1,0 +1,88 @@
+phase tables
+
+shape ParadigmSuffixRow(
+    key stem: Suffix
+) -> Realization
+
+table paradigm_suffix : ParadigmSuffixRow select first {
+    row paradigm_suffix_01: "돕" => Word("b_irregular_verb")
+    row paradigm_suffix_02: "눕" => Word("b_irregular_verb")
+    row paradigm_suffix_03: "줍" => Word("b_irregular_verb")
+    row paradigm_suffix_04: "굽" => Word("b_irregular_verb")
+    row paradigm_suffix_05: "깁" => Word("b_irregular_verb")
+    row paradigm_suffix_38: "여쭙" => Word("b_irregular_verb")
+    row paradigm_suffix_06: "좁" => Word("b_regular_adjective")
+    row paradigm_suffix_37: "수줍" => Word("b_regular_adjective")
+    row paradigm_suffix_07: "듣" => Word("d_irregular")
+    row paradigm_suffix_08: "걷" => Word("d_irregular")
+    row paradigm_suffix_09: "묻" => Word("d_irregular")
+    row paradigm_suffix_10: "싣" => Word("d_irregular")
+    row paradigm_suffix_11: "깨닫" => Word("d_irregular")
+    row paradigm_suffix_39: "일컫" => Word("d_irregular")
+    row paradigm_suffix_12: "붇" => Word("d_irregular")
+    row paradigm_suffix_13: "낫" => Word("s_irregular")
+    row paradigm_suffix_14: "짓" => Word("s_irregular")
+    row paradigm_suffix_15: "붓" => Word("s_irregular")
+    row paradigm_suffix_16: "긋" => Word("s_irregular")
+    row paradigm_suffix_17: "잇" => Word("s_irregular")
+    row paradigm_suffix_18: "젓" => Word("s_irregular")
+    row paradigm_suffix_19: "따르" => Word("reu_regular")
+    row paradigm_suffix_20: "치르" => Word("reu_regular")
+    row paradigm_suffix_21: "들르" => Word("reu_regular")
+    row paradigm_suffix_22: "다다르" => Word("reu_regular")
+    row paradigm_suffix_23: "우러르" => Word("reu_regular")
+    row paradigm_suffix_24: "좋" => Word("h_regular_adjective")
+    row paradigm_suffix_25: "이렇" => Word("heo_demonstrative")
+    row paradigm_suffix_26: "그렇" => Word("heo_demonstrative")
+    row paradigm_suffix_27: "저렇" => Word("heo_demonstrative")
+    row paradigm_suffix_28: "어떻" => Word("heo_demonstrative")
+    row paradigm_suffix_29: "아무렇" => Word("heo_demonstrative")
+    row paradigm_suffix_30: "본뜨" => Word("harmony_breaking")
+    row paradigm_suffix_31: "푸르" => Word("reo_irregular")
+    row paradigm_suffix_32: "돕" => Word("b_wa_vowel")
+    row paradigm_suffix_33: "곱" => Word("b_wa_vowel")
+    row paradigm_suffix_34: "뵙" => Word("boep")
+    row paradigm_suffix_35: "하시" => Word("honorific_si_stem")
+    row paradigm_suffix_36: "어떠시" => Word("honorific_si_stem")
+    row paradigm_suffix_honorific_sleep: "주무시" => Word("honorific_si_stem")
+    row paradigm_suffix_honorific_eat: "드시" => Word("honorific_si_stem")
+    row paradigm_suffix_honorific_dine: "잡수시" => Word("honorific_si_stem")
+}
+
+shape ParadigmWholeRow(
+    key stem: Whole
+) -> Realization
+
+table paradigm_whole : ParadigmWholeRow select first {
+    row paradigm_whole_01: "이러" => Word("reu_demonstrative")
+    row paradigm_whole_02: "그러" => Word("reu_demonstrative")
+    row paradigm_whole_03: "저러" => Word("reu_demonstrative")
+}
+
+shape ParadigmLastWordRow(
+    key stem: LastWord
+) -> Realization
+
+table paradigm_last_word : ParadigmLastWordRow select first {
+    row paradigm_last_word_01: "비" => Word("i_no_contraction")
+    row paradigm_last_word_02: "피" => Word("i_no_contraction")
+    row paradigm_last_word_03: "기" => Word("i_no_contraction")
+    row paradigm_last_word_04: "관하" => Word("adnominal_only")
+    row paradigm_last_word_05: "이르" => Word("reu_ambiguous")
+    row paradigm_last_word_06: "누르" => Word("reu_ambiguous")
+}
+
+shape ParadigmSupplementRow(
+    key stem: LastWord,
+    key usage: Whole
+) -> Realization
+
+table paradigm_supplement : ParadigmSupplementRow select first {
+    row paradigm_supplement_01: "데리" ; "고"|"러" => Word("데리")
+    row paradigm_supplement_02: "데리" ; "finite" => Word("데리고 가")
+    row paradigm_supplement_03: "데리" ; "adnominal" => Word("데리고 있")
+    row paradigm_supplement_04: "오래" ; "adverbial" => Word("오래")
+    row paradigm_supplement_05: "오래" ; "finite" => Word("길")
+    row paradigm_supplement_06: "오래" ; "ㄴ" => Word("오래")
+    row paradigm_supplement_07: "오래" ; "a_form" => Word("길")
+}

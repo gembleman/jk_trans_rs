@@ -1,0 +1,10 @@
+phase lexical
+
+rule double_neg.benefactive_naku =
+    (< [p=動詞 f=連用形])
+    [p=形容詞-非自立可能 l=無い s=なく f=連用形]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+    (> [p=助詞-係助詞 s=も|は] [p=形容詞 l=無い | p=動詞 l=有る])
+
+rule double_neg.yoku_wa_nai =
+    [p=副詞 l=良く s=よく]{token(p=形容詞-非自立可能 l=良い t=形容詞 f=連用形-一般)}
+    (> [p=助詞-係助詞 s=は|も] [p=形容詞 l=無い])

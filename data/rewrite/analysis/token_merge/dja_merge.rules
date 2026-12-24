@@ -1,0 +1,6 @@
+phase analysis
+
+rule dja_merge.long_a =
+    ぢゃ:[p=接続詞 l=で s=ぢゃ]
+    あ:[p=感動詞-フィラー|感動詞-一般|補助記号-一般 s=あ|ぁ|あー adj]
+    => ぢゃ, あ => merge(ぢゃ s=$s)

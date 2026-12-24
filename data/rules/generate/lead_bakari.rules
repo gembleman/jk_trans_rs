@@ -1,0 +1,12 @@
+phase generate
+
+table lead_bakari : predicate(rest: Frames) -> Lead {
+    rule generate.bakari.reminder = rest[Modal(Reminder)] => "막{space}" ++ attach(past(stem), "잖아")
+
+    rule generate.bakari.reminder_polite = rest[Polite Modal(Reminder)] => "막{space}" ++ attach(past(stem), "잖아요")
+
+    rule generate.bakari.wonder = rest[Modal(Wonder)] => "막{space}" ++ attach(past(stem), "나")
+
+    rule generate.bakari.lead
+        => call rust lead_at_tense(literal("막") ++ space, Tense.Past, rest)
+}

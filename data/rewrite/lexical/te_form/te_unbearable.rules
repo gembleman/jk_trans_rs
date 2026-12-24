@@ -1,0 +1,32 @@
+phase lexical
+
+use common::unbearable_tail::{
+    %UNBEARABLE_SHIKATA_ADJ,
+    %UNBEARABLE_SHIKATA_GA_NAI,
+    %UNBEARABLE_SHIKATA_GA_NAKUNARU,
+    %UNBEARABLE_TAMARU,
+}
+
+rule te_unbearable.predicate =
+    [p=動詞|形容詞|助動詞|接尾辞-形容詞的 f=連用形 !fk=fused]
+    te:[p=助詞-接続助詞 s=て|で adj]{lemma("=")}
+    (> (%UNBEARABLE_TAMARU | %UNBEARABLE_SHIKATA_ADJ | %UNBEARABLE_SHIKATA_GA_NAI | %UNBEARABLE_SHIKATA_GA_NAKUNARU))
+    => mark te cause_te
+
+rule te_unbearable.nominal =
+    [p=名詞|形状詞]
+    de:[p=助動詞 l=だ s=で f=連用形 adj]{lemma("=")}
+    (> (%UNBEARABLE_TAMARU | %UNBEARABLE_SHIKATA_ADJ | %UNBEARABLE_SHIKATA_GA_NAI | %UNBEARABLE_SHIKATA_GA_NAKUNARU))
+    => mark de cause_te
+
+rule te_unbearable.case_de =
+    [p=名詞|形状詞]
+    de:[p=助詞-格助詞 s=で adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    (> (%UNBEARABLE_TAMARU | %UNBEARABLE_SHIKATA_ADJ | %UNBEARABLE_SHIKATA_GA_NAI | %UNBEARABLE_SHIKATA_GA_NAKUNARU))
+    => mark de cause_te
+
+rule te_sugiru.cause =
+    [p=動詞|形容詞 f=連用形 !fk=fused | p=形状詞]
+    sugi:[p=接尾辞-形状詞的 l=過ぎ s=過ぎ|すぎ|スギ | p=動詞-非自立可能 l=過ぎる f=連用形]
+    te:[p=助詞-接続助詞 s=て adj]{lemma("=")}
+    => mark te cause_te

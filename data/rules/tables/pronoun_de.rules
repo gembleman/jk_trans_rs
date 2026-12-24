@@ -1,0 +1,61 @@
+phase tables
+
+use common::pos::{@JA_CONTRACTED_SURFACES}
+
+shape PronounDeRow(
+    choose head: Token,
+    choose tail: Tokens(whole),
+    choose fact: Facts(PronounDeCond),
+    choose quote: Facts(QuoteNextCond)
+) -> Realization
+
+table pronoun_de : PronounDeRow select first {
+    row kore_de_mo_request: lx=此れ ss=kore_are_pronoun_surface ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 s=も] ; RequestFollows ; _ => Word("이거라도")
+    row kare_de_concessive: lx=彼れ ss=kore_are_pronoun_surface ; [p=助詞-格助詞 s=で] ; AreConcessive ; _ => Word("저래 봬도")
+    row kore_de_mo_predicate: lx=此れ ss=kore_are_pronoun_surface ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 s=も] ; PredicateFollows ; _ => Word("이래 봬도")
+    row kore_de_mo_sa_predicate: lx=此れ ss=kore_are_pronoun_surface ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 s=も ; p=助詞-終助詞 ss=final_sa_variant_surface] ; PredicateFollows ; _ => Word("이래 봬도")
+    row kare_de_mo_are_predicate: lx=彼れ s=あれ ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 s=も] ; PredicateFollows ; _ => Word("저래 봬도")
+    row kare_de_mo_after_wa_predicate: lx=彼れ ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 s=も] ; AfterWa PredicateFollows ; _ => Word("저래 봬도")
+    row kare_de_mo_plain: lx=彼れ ss=kore_are_pronoun_surface ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 s=も] ; !AfterWa ; _ => Word("저거라도")
+    row kore_de_mo: lx=此れ ss=kore_are_pronoun_surface ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 s=も] ; _ ; _ => Word("이걸로도")
+    row dore_de_mo: lx=何れ ss=kore_are_pronoun_surface ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 s=も] ; _ ; _ => Word("어느 것이든")
+    row sore_de_ne_lead: lx=其れ ; [p=助詞-格助詞 s=で ; p=助詞-終助詞 ss=final_ne_sa_na_yo_variant_surface] ; SentenceLead ; _ => Word("그래서 말이야")
+    row sore_de_ne_comma: lx=其れ ; [p=助詞-格助詞 s=で ; p=助詞-終助詞 ss=final_ne_sa_na_yo_variant_surface] ; _ ; IsComma => Word("그래서 말이야")
+    row sore_de_ka: lx=其れ ; [p=助詞-格助詞 s=で ; p=助詞-終助詞 s=か] ; ClauseEndsAfter ; _ => Word("그래서구나")
+    row kare_de: lx=彼れ ss=kore_are_pronoun_surface ; [p=助詞-格助詞 s=で] ; _ ; _ => Word("저걸로")
+    row kore_de_desu_ka: lx=此れ ss=kore_are_pronoun_surface ; [p=助詞-格助詞 s=で ; p=助動詞 l=です ; p=助詞-終助詞 s=か] ; _ ; _ => Word("이걸로요")
+    row kare_de_desu_ka: lx=彼れ ss=kore_are_pronoun_surface ; [p=助詞-格助詞 s=で ; p=助動詞 l=です ; p=助詞-終助詞 s=か] ; _ ; _ => Word("저걸로요")
+    row nani_de_mo_da: lx=何 ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 s=も ; p=助動詞 lx=だ s=だ f=終止形|連体形] ; _ ; _ => Word("뭐든지야")
+    row nani_de_mo_ha: lx=何 ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 s=も ; p=助詞-係助詞 l=は] ; _ ; _ => Word("뭐든지는")
+    row watashi_de_mo_humble: sc=first_person_variant_lemma ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 s=も] ; Humble ; _ => Word("저라도")
+    row watashi_de_mo: sc=first_person_variant_lemma ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 s=も] ; !Humble ; _ => Word("나라도")
+    row watashi_de_humble: sc=first_person_variant_lemma ; [p=助詞-格助詞 s=で] ; Humble ; _ => Word("저로")
+    row watashi_de: sc=first_person_variant_lemma ; [p=助詞-格助詞 s=で] ; !Humble ; _ => Word("나로")
+    row kore_kara: lx=此れ ; [p=助詞-格助詞 s=から] ; _ ; _ => Word("이제부터")
+    row kore_kara_no: lx=此れ ; [p=助詞-格助詞 s=から ; p=助詞-格助詞 s=の] ; _ ; _ => Word("이제부터의")
+    row kore_kara_ha: lx=此れ ; [p=助詞-格助詞 s=から ; p=助詞-係助詞 l=は] ; _ ; _ => Word("이제부터는")
+    row kore_kara_mo: lx=此れ ; [p=助詞-格助詞 s=から ; p=助詞-係助詞 s=も] ; _ ; _ => Word("이제부터도")
+    row sore_kara_copula: lx=其れ ; [p=助詞-格助詞 s=から] ; CopulaFollows ; _ => Word("그다음부터")
+    row sore_kara_conjunctive: lx=其れ ; [p=助詞-格助詞 s=から] ; SoreConjunctive ; _ => Word("그리고")
+    row sore_kara_nominal: lx=其れ ; [p=助詞-格助詞 s=から] ; _ ; NextIsNominal => Word("그로부터")
+    row nani_de_ya_nen: lx=何 ; [p=助詞-格助詞 s=で ; p=助動詞 l=や ; p=助詞-終助詞 s=ねん] ; _ ; _ => Word("왜 그래")
+    row sore_de: lx=其れ ; [p=助詞-格助詞 s=で] ; _ ; _ => Word("그래서")
+    row sore_ja_evaluative: lx=其れ ; [p=助詞-格助詞 l=で s=@JA_CONTRACTED_SURFACES] ; _ ; NextIsEvaluative => Word("그래서는")
+    row sore_ja_ne_kana: lx=其れ ; [p=助詞-格助詞 l=で s=@JA_CONTRACTED_SURFACES ; p=助詞-終助詞 s=ね k=ネェ] ; NonSymbolFollows ; !IsComma => Word("그럼 말이야")
+    row sore_ja_ne_final: lx=其れ ; [p=助詞-格助詞 l=で s=@JA_CONTRACTED_SURFACES ; p=助詞-終助詞 ss=final_ne_variant_surface] ; _ ; IsFinal => Word("그럼 안녕")
+    row sore_ja_ne_bare: lx=其れ ; [p=助詞-格助詞 l=で s=@JA_CONTRACTED_SURFACES ; p=助詞-終助詞 ss=final_ne_variant_surface] ; _ ; EndsBare => Word("그럼 안녕")
+    row sore_ja_ne_comma: lx=其れ ; [p=助詞-格助詞 l=で s=@JA_CONTRACTED_SURFACES ; p=助詞-終助詞 ss=final_ne_variant_surface] ; _ ; IsComma => Word("그럼")
+    row sore_ja: lx=其れ ; [p=助詞-格助詞 l=で s=@JA_CONTRACTED_SURFACES] ; _ ; _ => Word("그럼")
+    row kare_ja: lx=彼れ ; [p=助詞-格助詞 l=で s=@JA_CONTRACTED_SURFACES] ; _ ; _ => Word("그럼")
+    row kore_ja: lx=此れ ; [p=助詞-格助詞 l=で s=@JA_CONTRACTED_SURFACES] ; _ ; _ => Word("이래서는")
+    row sore_de_ha: lx=其れ ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 l=は] ; _ ; _ => Word("그럼")
+    row sore_de_mo: lx=其れ ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 s=も] ; _ ; _ => Word("그래도")
+    row kore_de: lx=此れ ; [p=助詞-格助詞 s=で] ; _ ; _ => Word("이걸로")
+    row kore_de_ha: lx=此れ ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 l=は] ; _ ; _ => Word("이래서는")
+    row kore_nite: lx=此れ ; [p=助詞-格助詞 l=にて] ; _ ; _ => Word("이만")
+    row doko_de_da_mo: lx=何処 ; [p=助詞-格助詞 s=で ; p=助動詞 l=だ ; p=助詞-係助詞 s=も] ; _ ; _ => Word("어디서든")
+    row doko_de_mo: lx=何処 ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 s=も] ; _ ; _ => Word("어디서든")
+    row nani_de_mo: lx=何 ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 s=も] ; _ ; _ => Word("뭐든지")
+    row itsu_de_mo: lx=何時 ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 s=も] ; _ ; _ => Word("언제든지")
+    row dare_de_mo: lx=誰 ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 s=も] ; _ ; _ => Word("누구든지")
+}

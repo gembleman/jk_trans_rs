@@ -1,0 +1,106 @@
+phase grammar
+
+use common::forms::{%STEM_CONTINUATIVE}
+use common::phrase_frames::{%PLAIN_PREDICATE_END, %PLAIN_PREDICATE_END_NOT_DESU}
+
+rule filler_o = [p=感動詞-フィラー l=おー k=オ]{token(s=お p=接頭辞 l=御 t= f=)} [p=動詞 %STEM_CONTINUATIVE adj] [p=動詞 l=為る|致す f=連用形 adj]
+
+rule filler_o_shame = [p=感動詞-フィラー l=おー s=お k=オ]{blank} [p=副詞 l=恥ずかしながら adj]
+
+rule stretched_juubun =
+    [p=副詞 l=じゅう s=^じゅー]{blank}
+    [p=名詞 l=分 s=ぶん adj]{token(p=形状詞-一般 l=十分 t= f= k=ジュウブン)}
+
+rule ka_no.noun =
+    [%PLAIN_PREDICATE_END]
+    [s=か p=助詞-副助詞 !mk=indirect_question adj | s=か p=助詞-終助詞 !mk=indirect_question adj]{retag(助詞-終助詞, "=")}
+    [s=の p=助詞-格助詞 adj]{token(s=って p=助動詞 l=つう t=五段-ワア行 f=連体形-一般)}
+    (> [p=名詞 !p=名詞-助動詞語幹])
+
+rule ka_no.you =
+    before:[%PLAIN_PREDICATE_END]
+    ka:[s=か adj (p=助詞-副助詞 | p=助詞-終助詞)]{token(s=よう p=形状詞-助動詞語幹 l=様 t= f=)}
+    no:[p=助詞-格助詞 s=の adj]{blank(no moved)}
+    goku:[p=助動詞 l=ごとし f=連用形 adj]{blank(goku moved)}
+    copula:[p=助動詞 !s=に]
+    run:[adj (p=助動詞 | p=助詞-終助詞)]*
+    => no, goku, copula, run => order(copula, run, no, goku)
+
+rule ka_no.you_de_aru =
+    [p=助動詞 l=だ s=で]
+    [p=動詞-非自立可能 l=有る f=終止形 adj]{token(f=連体形-一般)}
+    ka:[s=か p=助詞-副助詞 adj]{blank(ka moved)}
+    no:[s=の p=助詞-格助詞 adj]{blank(no moved)}
+    you:[p=形状詞-助動詞語幹 l=様]{token(s=よう)}
+    copula:[p=助動詞 l=だ]
+    run:[adj (p=助動詞 | p=助詞-終助詞)]*
+    => ka, no, you, copula, run => order(you, copula, run, ka, no)
+
+rule ka_no.you_copula_ta =
+    [p=助動詞 l=だ]
+    [p=動詞-非自立可能 l=有る s=あっ adj]?
+    [p=助動詞 l=た f=終止形 adj]{token(f=連体形-一般)}
+    ka:[s=か p=助詞-副助詞 adj]{blank(ka moved)}
+    no:[s=の p=助詞-格助詞 adj]{blank(no moved)}
+    you:[p=形状詞-助動詞語幹 l=様]{token(s=よう)}
+    copula:[p=助動詞 l=だ]
+    run:[adj (p=助動詞 | p=助詞-終助詞)]*
+    => ka, no, you, copula, run => order(you, copula, run, ka, no)
+
+rule dake.pause_comma =
+    before:[%PLAIN_PREDICATE_END_NOT_DESU]
+    pause:[p=補助記号-読点 adj]{blank(pause moved)}
+    dake:[p=助詞-副助詞 s=だけ adj]
+    run:[adj (p=助動詞 | p=助詞)]*
+    (> [EOS | p=補助記号 | s=っ|ッ|ー|ぇ])
+    => pause, dake, run => order(dake, run, pause)
+
+rule dake.pause_comma.no =
+    before:[%PLAIN_PREDICATE_END_NOT_DESU]
+    pause:[p=補助記号-読点 adj]{blank(pause moved)}
+    dake:[p=助詞-副助詞 s=だけ adj]
+    no:[p=助詞-格助詞 s=の adj]
+    (> [p=名詞])
+    => pause, dake, no => order(dake, no, pause)
+
+rule dake.pause_ellipsis_double =
+    before:[%PLAIN_PREDICATE_END_NOT_DESU]
+    pause:[p=補助記号 s=…|‥ adj]
+    pause_more:[p=補助記号 s=…|‥ adj]
+    dake:[p=助詞-副助詞 s=だけ adj]
+    first:[(p=助動詞 | p=助詞) adj]
+    run:[adj (p=助動詞 | p=助詞)]*
+    (> [EOS | p=補助記号 | s=っ|ッ|ー])
+    => pause, pause_more, dake, first, run => order(dake, first, run, pause, pause_more)
+
+rule to.dake_quote =
+    (< [BOS | p=補助記号 | p=感動詞 | p=助動詞 l=ます|です|た f=終止形-一般 | l=宜しく|御免|さようなら | p=助詞-接続助詞 l=から])
+    to:[p=助詞-格助詞|助詞-接続助詞 s=と]{token(s=と p=副詞 l=とだけ_라고만 t= f= k=ト)}
+    dake:[p=助詞-副助詞 s=だけ adj]{blank(dake moved)}
+    verb:[p=動詞 adj]
+    run:[adj (p=助動詞 | p=助詞 | p=動詞)]*
+    (> [EOS | p=補助記号])
+    => to, verb, run, dake => order(to, verb, run, dake)
+
+rule tte.before_dake =
+    (< [p=名詞 | p=形状詞 !l=好き | p=助動詞 l=だ])
+    [p=助動詞 l=つう s=って]{token(s=って p=助詞-副助詞 l=って t= f= k=ッテ)}
+    (> [p=助詞-副助詞 s=だけ])
+
+rule dake.bare_noun =
+    (< [BOS | p=補助記号-句点] [s=…|‥]*)
+    [p=助詞-副助詞 s=だけ]{token(s=だけ p=名詞-普通名詞-一般 l=だけ_뿐 t= f= k=ダケ)}
+    (> [s=って|が|で])
+
+rule ka_no.koto join =
+    before:[%PLAIN_PREDICATE_END]{token(f=連体形-一般)}
+    ka:[s=か adj (p=助詞-副助詞 | p=助詞-終助詞)]{token(s=こと p=名詞-普通名詞-一般 l=事 t= f= k=コト)}
+    [p=助詞-格助詞 s=の adj]
+    [p=助動詞 l=ごとし f=連体形 adj]
+
+rule ka_no.koto_renyou join =
+    before:[%PLAIN_PREDICATE_END]{token(f=連体形-一般)}
+    ka:[s=か adj (p=助詞-副助詞 | p=助詞-終助詞)]{token(s=こと p=名詞-普通名詞-一般 l=事 t= f= k=コト)}
+    [p=助詞-格助詞 s=の adj]
+    [p=助動詞 l=ごとし f=連用形 adj]
+    (> [!(p=助動詞 !s=に)])

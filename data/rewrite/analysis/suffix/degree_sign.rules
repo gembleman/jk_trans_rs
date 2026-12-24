@@ -1,0 +1,7 @@
+phase analysis
+
+rule degree_sign.symbol = [p=名詞 s=℃|℉]{token(p=記号-文字)}
+
+rule degree_sign.after_numeral =
+    (< [p=名詞-数詞])
+    [p=補助記号-一般 s=°|㎟|㎠|㎡|㎢|㎣|㎤|㎥|㎦ adj]{token(p=記号-文字)}

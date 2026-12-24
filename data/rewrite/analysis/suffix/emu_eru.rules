@@ -1,0 +1,17 @@
+phase analysis
+
+rule emu_eru.pause_mase =
+    (< [p=助動詞 l=ず s=ざる] [p=助詞-格助詞 s=を])
+    x:[p=動詞-非自立可能 l=得る s=…えませ f=連用形 !fk=fused]{split(token(s=…え p=動詞-非自立可能 l=得る t=下一段-ア行 f=連用形-一般) + token(s=ませ p=助動詞 l=ます t=助動詞-マス f=未然形-一般))}
+
+rule emu_eru.filler_sou_after_ari =
+    a:[s=あり|有り p=名詞|動詞] e:[s=え p=感動詞] x:[s=そう|そー p=副詞]
+    => a => token(p=動詞-非自立可能 l=有る t=五段-ラ行 f=連用形-一般)
+       e => token(p=動詞-非自立可能 l=得る t=下一段-ア行 f=連用形-一般)
+       x => token(p=形状詞-助動詞語幹 l=そう-様態)
+
+rule emu_eru.filler_after_ari =
+    a:[s=あり|有り p=名詞|動詞] e:[s=え p=感動詞]
+    (> [s=得る p=動詞])
+    => a => token(p=動詞-非自立可能 l=有る t=五段-ラ行 f=連用形-一般)
+       e => token(p=動詞-非自立可能 l=得る t=下一段-ア行 f=連用形-一般)

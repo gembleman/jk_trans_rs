@@ -1,0 +1,11 @@
+phase generate
+
+table copula_by_register : ending() -> Text {
+    rule generate.copula_by_register.declarative
+        => select register {
+            Plain => "이다"
+            Casual => "이야"
+            Haeyo => "이에요"
+            Hapsyo => "입니다"
+        }
+}

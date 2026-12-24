@@ -1,0 +1,15 @@
+phase common
+
+cond TIME_POINT_NOUN = p=名詞 wc=1.1641.02|1.1643.05|1.1643.06|1.1622.07
+
+cond YORI_ADVERBIAL_START_HOST = p=名詞 wc=1.1642.07.01|1.1641.01.01 | p=代名詞 wc=1.1010.01
+
+cond TIME_UNIT_COUNTER = p=名詞 sc=time_unit_lemma
+
+cond YORI_DEGREE_CUE = p=助詞-係助詞 | p=副詞 l=もっと
+
+pat YORI_COMPARISON_CUE = [%YORI_DEGREE_CUE | p=名詞 l=前|後|以前|以後|以降 | p=名詞 wc=1.1641|1.1642|1.1643]
+
+pat YORI_GRADABLE_AHEAD = [!p=補助記号-句点|補助記号-読点]*8? [p=形容詞|形状詞|名詞-普通名詞-形状詞可能 | sc=proportional_scale]
+
+pat YORI_TOPIC_NOUN_AHEAD = [!p=補助記号-句点]*8? [p=名詞 l=方|ほう]

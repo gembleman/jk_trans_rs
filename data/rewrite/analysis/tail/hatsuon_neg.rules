@@ -1,0 +1,205 @@
+phase analysis
+
+use common::hatsuon::{
+    @HATSUON_NEGATING_BEFORE_NO,
+    @HATSUON_PASSIVE_AUXILIARY,
+    @HATSUON_STATIVE,
+    %FUSED_WA_SURU,
+    %FUSED_WA_VERB,
+    %HATSUON_ASKING_TAIL,
+    %HATSUON_GODAN_RA_RENYOU,
+    %HATSUON_GODAN_RA_VERB,
+    %HATSUON_ICHIDAN_VERB,
+    %HATSUON_IMPERATIVE_N_TAIL,
+    %HATSUON_NASAI,
+    %HATSUON_NA_AFTER,
+    %HATSUON_NEGATIVE_TAIL,
+    %HATSUON_NE_NEGATIVE,
+    %HATSUON_NONVOLITIONAL,
+    %HATSUON_NO_TAIL,
+    %HATSUON_POTENTIAL,
+    %HATSUON_POTENTIAL_AUX,
+    %HATSUON_RERU_AUX,
+    %HATSUON_SCOLD_CLOSE,
+    %HATSUON_SCOLD_KA,
+    %HATSUON_SEN_AUX,
+    %HATSUON_SURU_VERB,
+    %HATSUON_TAIL_OK,
+    %HATSUON_TON_AUX,
+    %HATSUON_TON_TAIL,
+    %HATSUON_VOICE_AUX,
+    %HATSUON_YARO,
+}
+use common::spellings::{@NA_LONG_SPELLINGS}
+
+rule hatsuon_neg.plain =
+    v:[%HATSUON_ICHIDAN_VERB k=ン$]
+    (> r:[%HATSUON_TAIL_OK | %HATSUON_YARO])
+    (!> [s=と] [s=^な])
+    (!> [s=わ] [s=い])
+    anchor v: s=*
+    where !(v: l=る$ !l=@HATSUON_STATIVE && +1: s=ぞ)
+    => v if r: %HATSUON_YARO => split(token(s=$v.s[:-1] f=未然形-一般 k=$v.k[:-1] inherit) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ f=連体形-撥音便 k=ン fresh))
+       v => split(token(s=$v.s[:-1] f=未然形-一般 k=$v.k[:-1] inherit) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ k=ン fresh))
+
+rule hatsuon_neg.godan_imperative =
+    v:[p=動詞|助動詞 t=^五段 f=命令形 !s=い$]
+    n:[s=ん p=助詞-終助詞|助動詞]
+    (> [%HATSUON_IMPERATIVE_N_TAIL])
+    => v if v: t=五段-ワア行 => token(t=下一段-ア行 f=未然形-一般)
+       v if v: t=五段-カ行 => token(t=下一段-カ行 f=未然形-一般)
+       v if v: t=五段-ガ行 => token(t=下一段-ガ行 f=未然形-一般)
+       v if v: t=五段-サ行 => token(t=下一段-サ行 f=未然形-一般)
+       v if v: t=五段-タ行 => token(t=下一段-タ行 f=未然形-一般)
+       v if v: t=五段-ナ行 => token(t=下一段-ナ行 f=未然形-一般)
+       v if v: t=五段-バ行 => token(t=下一段-バ行 f=未然形-一般)
+       v if v: t=五段-マ行 => token(t=下一段-マ行 f=未然形-一般)
+       v if v: t=五段-ラ行 => token(t=下一段-ラ行 f=未然形-一般)
+       n => token(p=助動詞 l=ず t=助動詞-ヌ f=終止形-撥音便)
+
+rule hatsuon_neg.nonvolitional =
+    v:[%HATSUON_NONVOLITIONAL]
+    (> [%HATSUON_NEGATIVE_TAIL | %HATSUON_ASKING_TAIL])
+    (!> [s=と] [s=^な])
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-1] f=未然形-一般 k=$v.k[:-1] inherit) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ k=ン fresh))
+
+rule hatsuon_neg.nonvolitional_aux =
+    (< [p=動詞|助動詞])
+    v:[%HATSUON_POTENTIAL_AUX]
+    (> [%HATSUON_NEGATIVE_TAIL | %HATSUON_ASKING_TAIL])
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-1] f=未然形-一般 k=$v.k[:-1] inherit) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ k=ン fresh))
+
+rule hatsuon_neg.kuru =
+    v:[%HATSUON_ICHIDAN_VERB t=カ行変格]
+    (> [%HATSUON_NEGATIVE_TAIL])
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-1] f=未然形-一般 k=$v.k[:-1] inherit) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ k=ン fresh))
+
+rule hatsuon_neg.negating_no =
+    v:[%HATSUON_ICHIDAN_VERB l=@HATSUON_NEGATING_BEFORE_NO]
+    (> [%HATSUON_NO_TAIL])
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-1] f=未然形-一般 k=$v.k[:-1] inherit) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ f=連体形-撥音便 k=ン fresh))
+
+rule hatsuon_neg.potential_no_after_negative_condition =
+    (< [p=助動詞 l=ない] [p=助詞-接続助詞 s=と])
+    v:[%HATSUON_POTENTIAL]
+    (> [%HATSUON_NO_TAIL])
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-1] f=未然形-一般 k=$v.k[:-1] inherit) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ f=連体形-撥音便 k=ン fresh))
+
+rule hatsuon_neg.potential_conditional_to =
+    v:[%HATSUON_NONVOLITIONAL]
+    (> [p=助詞-格助詞 s=と] [p=補助記号])
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-1] f=未然形-一般 k=$v.k[:-1] inherit) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ k=ン fresh))
+
+rule hatsuon_neg.potential_no =
+    v:[%HATSUON_POTENTIAL]
+    (> [%HATSUON_NO_TAIL])
+    (!> [s=の] [p=助動詞 l=だ|です|じゃ])
+    anchor v: s=*
+    => v => token(f=連体?連体形-一般:終止形-一般)
+
+rule hatsuon_neg.explain =
+    v:[%HATSUON_ICHIDAN_VERB k=ン$]
+    (> [p=助詞-準体助詞 s=の] [p=助動詞 l=だ|です|じゃ])
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-1] f=未然形-一般 k=$v.k[:-1] inherit) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ f=連体形-撥音便 k=ン fresh))
+
+rule hatsuon_neg.question =
+    v:[%HATSUON_ICHIDAN_VERB k=ン$]
+    (> [p=助詞-終助詞 s=か] [s=?])
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-1] f=未然形-一般 k=$v.k[:-1] inherit) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ k=ン fresh))
+
+rule hatsuon_neg.scold =
+    v:[%HATSUON_ICHIDAN_VERB k=ン$]
+    (> [%HATSUON_SCOLD_KA] [%HATSUON_SCOLD_CLOSE])
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-1] f=未然形-一般 k=$v.k[:-1] inherit) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ f=終止形-撥音便 k=ン fresh))
+
+rule hatsuon_neg.mu_as_zu =
+    (< [p=動詞|助動詞 f=未然形 !sc=nonvolitional|negative_question_verb])
+    v:[p=助動詞 l=む s=ん f=連体形-撥音便|終止形-撥音便]{token(l=ず t=助動詞-ヌ f=終止形-撥音便)}
+    (> [%HATSUON_SCOLD_KA] [%HATSUON_SCOLD_CLOSE])
+    anchor v: s=*
+
+rule hatsuon_neg.scold_ka_final =
+    (< [p=動詞 !sc=nonvolitional|negative_question_verb] [p=助動詞 l=ず|ない|む s=ん])
+    ka:[p=助詞-副助詞 l=か]{token(p=助詞-終助詞)}
+    (> [%HATSUON_SCOLD_CLOSE])
+    anchor ka: s=*
+
+rule hatsuon_neg.topic_zo =
+    (< [p=助詞-係助詞 l=は|も])
+    v:[%HATSUON_ICHIDAN_VERB k=ン$]
+    (> [s=ぞ])
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-1] f=未然形-一般 k=$v.k[:-1] inherit) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ k=ン fresh))
+
+rule hatsuon_neg.na =
+    v:[%HATSUON_ICHIDAN_VERB k=ン$]
+    (> r:[s=な|@NA_LONG_SPELLINGS] [%HATSUON_NA_AFTER])
+    anchor v: s=*
+    => v if r: s=な => split(token(s=$v.s[:-1] f=未然形-一般 k=$v.k[:-1] inherit) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ f=終止形-撥音便 k=ン fresh))
+       v => split(token(s=$v.s[:-1] f=未然形-一般 k=$v.k[:-1] inherit) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ k=ン fresh))
+
+rule hatsuon_neg.godan_ne =
+    v:[%HATSUON_GODAN_RA_VERB]
+    (> [%HATSUON_NE_NEGATIVE])
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-1] f=未然形-一般 inherit) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ f=連体形-撥音便 k=ン fresh))
+
+rule hatsuon_neg.reru_ne =
+    (< [p=動詞])
+    v:[%HATSUON_RERU_AUX]
+    (> [%HATSUON_NE_NEGATIVE])
+    anchor v: s=*
+    => v => split(token(s=ら f=未然形-一般 inherit) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ f=連体形-撥音便 k=ン fresh))
+
+rule hatsuon_neg.obligation =
+    v:[%HATSUON_ICHIDAN_VERB k=ン$]
+    (> [s=と] [s=なら])
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-1] f=未然形-一般 k=$v.k[:-1] inherit) + token(s=ん p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般 k=ン fresh))
+
+rule hatsuon_neg.fused_wa =
+    v:[%FUSED_WA_VERB]
+    (> [%FUSED_WA_SURU])
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-1] f=連用形-一般 inherit) + token(s=ゃ p=助詞-係助詞 l=は t= f= k=ハ fresh))
+
+rule hatsuon_neg.fused_nakya = v:[p=助動詞 l=ず s=んきゃ f=仮定形-融合]{token(l=ない t=助動詞-ナイ)} anchor v: s=*
+
+rule hatsuon_neg.suru_na =
+    v:[%HATSUON_SURU_VERB]
+    (> [s=な|@NA_LONG_SPELLINGS] [%HATSUON_NA_AFTER])
+    anchor v: s=*
+    => v => token(f=終止形-一般)
+
+rule hatsuon_neg.sen_aux =
+    (< [!(p=動詞|助動詞 f=未然形)])
+    v:[%HATSUON_SEN_AUX]
+    (> [!p=接尾辞])
+    anchor v: s=*
+    => v => split(token(s=せ p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-セ k=セ fresh) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ f=$v.f k=ン fresh))
+
+rule hatsuon_neg.progressive_ton =
+    v:[%HATSUON_TON_AUX]
+    (> [%HATSUON_TON_TAIL])
+    anchor v: s=*
+    => v => split(token(s=と f=連体形-一般 k=ト inherit) + token(s=ん p=助詞-準体助詞 l=の t= f= k=ン fresh))
+
+rule hatsuon_neg.nasai = v:[%HATSUON_GODAN_RA_RENYOU] (> [%HATSUON_NASAI]) anchor v: s=* => v => token(f=連用形-一般)
+
+rule hatsuon_neg.voice_aux =
+    (< [p=動詞|助動詞])
+    v:[%HATSUON_VOICE_AUX]
+    (> r:[%HATSUON_NEGATIVE_TAIL | %HATSUON_ASKING_TAIL | %HATSUON_YARO])
+    (!> [s=と] [s=^な])
+    anchor v: s=*
+    where !(v: l=@HATSUON_PASSIVE_AUXILIARY && +1: s=ぞ|、)
+    => v => split(token(s=$v.s[:-1] f=未然形-一般 k=$v.k[:-1] inherit) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ k=ン fresh))

@@ -1,0 +1,19 @@
+phase common
+
+class go_malgo_verbal_aux = ます ない た たい てる ず です
+
+class go_malgo_polite_aux = ます です
+
+class cha_auxiliary_surface = ちゃ じゃ
+
+list TO_CONDITION_SURFACE = と
+
+class to_condition_surface = @TO_CONDITION_SURFACE
+
+class ba_to_condition_surface = ば @TO_CONDITION_SURFACE
+
+class nagara_innate_lemma sense = 生まれる 産まれる
+
+class tari_ha_does_lemma = 為る 出来る
+
+class te_de_surface = て で

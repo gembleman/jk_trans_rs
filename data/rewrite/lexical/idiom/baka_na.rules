@@ -1,0 +1,17 @@
+phase lexical
+
+use common::boundary::{%SENTENCE_OR_COMMA_BOUNDARY}
+
+rule baka_na.sonna =
+    sonna:[p=連体詞 l=そんな]{blank}
+    baka:[p=名詞-普通名詞-形状詞可能 l=馬鹿|阿呆]{blank}
+    na:[p=助動詞 l=だ s=な]{token(p=感動詞-一般 l="馬鹿な_말도 안 돼" t= f=)}
+    [p=補助記号 s=っ|ッ]?{blank}
+    (> [EOS | p=補助記号 !s=?])
+
+rule baka_na.alone =
+    (< [%SENTENCE_OR_COMMA_BOUNDARY])
+    baka:[p=名詞-普通名詞-形状詞可能 l=馬鹿|阿呆]{blank}
+    na:[p=助動詞 l=だ s=な]{token(p=感動詞-一般 l="馬鹿な_말도 안 돼" t= f=)}
+    [p=補助記号 s=っ|ッ]?{blank}
+    (> [EOS | p=補助記号 !s=?])

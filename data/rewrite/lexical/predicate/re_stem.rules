@@ -1,0 +1,7 @@
+phase lexical
+
+use common::cha::{%CHA_FUSED, %RE_STEM_NOUN}
+
+rule re_stem.verb = [%RE_STEM_NOUN]{token(p=動詞-一般 l=$sる t=下一段-ラ行 f=連用形-一般)} cha:[%CHA_FUSED]
+
+rule re_stem.cha = (< [%RE_STEM_NOUN]) [%CHA_FUSED]{token(s=ちゃう l=ちゃう t=五段-ワア行 f=終止形-一般)}

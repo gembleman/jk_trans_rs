@@ -1,0 +1,19 @@
+phase generate
+
+table focus_after : ending(base: Text, particle: Particle) -> Text entry {
+    rule generate.focus_after.topic = where particle: Topic => "{base:은/는}"
+
+    rule generate.focus_after.subject = where particle: Subject => "{base:이/가}"
+
+    rule generate.focus_after.object = where particle: Object => "{base:을/를}"
+
+    rule generate.focus_after.with = where particle: With => "{base:과/와}"
+
+    rule generate.focus_after.means = where particle: Means => "{base:으로/로}"
+
+    rule generate.focus_after.even_rado = where particle: EvenRado => "{base:이라도/라도}"
+
+    rule generate.focus_after.koso = where particle: Koso => "야"
+
+    rule generate.focus_after.fixed => emit call particle_text(particle=particle)?
+}

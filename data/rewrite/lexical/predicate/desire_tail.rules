@@ -1,0 +1,18 @@
+phase lexical
+
+use common::forms::{%STEM_CONTINUATIVE}
+
+rule desire_tail.nanka_tai =
+    (< [p=助動詞 l=たい f=連用形 !fk=fused])
+    なんか:[p=助詞-副助詞 s=なんか|なんて|なんざ]{token(s=は p=助詞-係助詞 l=は)}
+    (> [p=形容詞 l=無い])
+
+rule desire_tail.tai_te_cause = [p=助動詞 l=たい f=連用形 !fk=fused] te:[p=助詞-接続助詞 s=て|で adj]{lemma("=")} => mark te cause_te
+
+rule desire_tail.cha_aa = (< [p=動詞|助動詞|形容詞]) ちゃあ:[p=助詞-接続助詞 s=ちゃあ l=て]{token(s=ちゃ)}
+
+rule desire_tail.naku_ha_aux =
+    (< [p=形容詞 %STEM_CONTINUATIVE])
+    なく:[p=形容詞-非自立可能 l=無い k=ナク f=連用形 !fk=fused]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+    [p=助詞-係助詞 l=は]
+    (> [p=形容詞-非自立可能 l=無い])

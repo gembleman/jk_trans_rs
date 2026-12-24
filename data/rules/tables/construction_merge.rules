@@ -1,0 +1,77 @@
+phase tables
+
+use common::cha::{%TE_WA_FUSED}
+use common::forms::{%STEM_CONTINUATIVE, %VOLITIONAL_HOST, %VOLITIONAL_STEM}
+use common::pos::{@PASSIVE_AUX}
+use common::verb_senses::{@BENEFACTIVE_VERBS}
+
+shape ConstructionMergeRow(
+    choose slot: MergeSlot,
+    choose start: MergeStart,
+    key run: Tokens(prefix),
+    choose host: Token
+) -> ConstructionMerge
+
+table construction_merge : ConstructionMergeRow marks select first {
+    row merge_appearance_sou: AppearanceSou ; HostContent ; [(p=接頭辞){0,1} ; p=形状詞|名詞-普通名詞 ; @fn ; @seg(Nominal) ; p=形状詞-助動詞語幹 l=そう-様態 ; @fn] ; _ => Merge(1)
+    row merge_copula_eru_nominal: CopulaEruNominal ; HostFunction ; [p=助動詞 l=だ s=で ; p=動詞-非自立可能 l=有る %STEM_CONTINUATIVE ; @seg(Predicate) ; p=動詞 l=得る ; @fn] ; _ => Merge(1, CopulaEru)
+    row merge_copula_eru_to: CopulaEruNominal ; HostLastTwo ; [p=名詞 ; p=助詞-格助詞 s=と ; @seg(Predicate) ; (#aru_ba [p=動詞-非自立可能 l=有る f=仮定形|未然形 ; @fn ; p=助詞-接続助詞 s=ば] | #atte [p=動詞-非自立可能 l=有る f=連用形 ; @fn ; p=助詞-接続助詞 (s=て|で | l=て s:any[:2])])] ; _ => Merge(1, CopulaEru)
+    row merge_copula_eru_independent: CopulaEruIndependent ; HostContent ; [p=助動詞 l=だ s=で ; @fn ; p=動詞-非自立可能 l=有る %STEM_CONTINUATIVE ; @seg(Predicate) ; p=動詞 l=得る ; @fn] ; _ => Merge(1, CopulaEru)
+    row merge_gachi_ni_naru: Gachi ; HostContent ; [p=動詞 %STEM_CONTINUATIVE ; @fn ; @seg(Independent) ; p=接尾辞-形状詞的 l=勝ち ; p=助動詞 l=だ s=に ; @seg(Predicate) ; p=動詞 l=成る ; @fn] ; _ => Merge(2)
+    row merge_gachi_renyou: Gachi ; HostContent ; [p=動詞 %STEM_CONTINUATIVE ; @fn ; @seg(Independent) ; p=接尾辞-形状詞的 l=勝ち ; @fn] ; _ => Merge(1)
+    row merge_gachi_passive: Gachi ; HostContent ; [(p=名詞-普通名詞-サ変可能){0,1} ; p=動詞 f=未然形 !fk=fused ; @fn ; p=助動詞 l=@PASSIVE_AUX{1,255} ; @seg(Independent) ; p=接尾辞-形状詞的 l=勝ち ; @fn] ; f=連用形 !fk=fused => Merge(1)
+    row merge_gachi_suru: Gachi ; HostContent ; [p=名詞-普通名詞-サ変可能 ; p=動詞-非自立可能 l=為る f=連用形 !fk=fused ; @fn ; @seg(Independent) ; p=接尾辞-形状詞的 l=勝ち ; @fn] ; _ => Merge(1)
+    row merge_yoi_easy: YoiEasy ; HostContent ; [p=動詞 %STEM_CONTINUATIVE ; @fn ; @seg(Predicate) ; p=形容詞-非自立可能 l=良い ; @fn] ; _ => Merge(1)
+    row merge_ki_ga_suru: KiGaSuru ; HostLast ; [f=連体形|終止形 (p=動詞|形容詞 | p=助動詞 !l=だ|です) ; @seg(Nominal) ; p=名詞-普通名詞-一般 l=気 ; @fn ; p=助詞-格助詞 s=が ; @seg(Predicate) ; p=動詞-非自立可能 l=為る ; @fn] ; _ => Merge(2)
+    row merge_te_aux_nasai: TeAuxNasai ; HostLastTwo ; [p=助詞-接続助詞 (s=て|で | l=て s:any[:2]) ; p=動詞-非自立可能 %STEM_CONTINUATIVE ; @seg(Predicate) ; p=動詞-非自立可能 l=為さる f=命令形 ; @fn] ; _ => Merge(1)
+    row merge_te_permission_yoroshii: TeAuxNasai ; HostLast ; [p=助詞-接続助詞 (s=て|で | l=て s:any[:2]) ; @seg(Predicate) ; p=形容詞-一般 l=宜しい ; @fn ; (l=の|ん){0,1} ; (p=助動詞){0,2} ; peek p=助詞 l=か|かしら] ; _ => Merge(1)
+    row merge_te_permission_yoroshii_conditional: TeAuxNasai ; HostLast ; [p=助詞-接続助詞 (s=て|で | l=て s:any[:2]) ; @seg(Predicate) ; p=形容詞-一般 l=宜しい f=仮定形|連用形-促音便 ; @fn ; (p=助詞-接続助詞 s=ば | p=助動詞 l=たら f=仮定形 !fk=fused)] ; _ => Merge(1)
+    row merge_te_mo_permission_yoroshii: TeAuxNasai ; HostLastTwo ; [p=助詞-接続助詞 (s=て|で | l=て s:any[:2]) ; p=助詞-係助詞 s=も ; @seg(Predicate) ; (#conditional [p=形容詞-一般 l=宜しい f=仮定形|連用形-促音便 ; @fn ; (p=助詞-接続助詞 s=ば | p=助動詞 l=たら f=仮定形 !fk=fused)] | #fused [p=形容詞-一般 l=宜しい f=仮定形 fk=fused ; @fn])] ; _ => Merge(1)
+    row merge_te_permission_yoroshii_fused: TeAuxNasai ; HostLast ; [p=助詞-接続助詞 (s=て|で | l=て s:any[:2]) ; @seg(Predicate) ; p=形容詞-一般 l=宜しい f=仮定形 fk=fused ; @fn] ; _ => Merge(1)
+    row merge_shaped_you_ni: ShapedYouNi ; HostContent ; [p=形状詞-一般|名詞-普通名詞-形状詞可能|名詞-普通名詞-サ変形状詞可能 ; @fn ; p=助動詞 l=だ f=連体形|終止形 !fk=fused ; @seg(Nominal) ; p=形状詞-助動詞語幹 l=様 ; @fn ; p=助動詞 l=だ f=連用形-ニ$ ; (#plain [(p=助詞-格助詞 l=と){0,1} ; (p=助詞-係助詞 l=は|も){0,1}] | #quote_follow [(p=助詞-格助詞 l=と | p=助詞-副助詞 s=って) ; (p=動詞 l=言う f=連体形 | p=助詞-格助詞 l=の | p=助詞-副助詞 l=か)] | #tte_adnominal [p=助動詞 l=つう s=って f=連体形]) ; @seg] ; _ => Merge(1, ShapedYouNi)
+    row merge_copula_you_ni: ShapedYouNi ; HostFunction ; [(p=助動詞 l=だ (%STEM_CONTINUATIVE | f=連用形-融合) | p=助詞-格助詞 l=で) ; (p=助詞-係助詞 l=は){0,1} ; (p=動詞-非自立可能 l=有る f=連体形 | p=動詞-非自立可能 l=有る %STEM_CONTINUATIVE | p=形容詞-非自立可能 l=無い f=連体形) ; (p=助動詞 l=ます f=連体形|未然形){0,1} ; (p=助動詞 l=ず){0,1} ; @seg(Nominal) ; p=形状詞-助動詞語幹 l=様 ; @fn ; p=助動詞 l=だ f=連用形-ニ$ ; (#plain [(p=助詞-格助詞 l=と){0,1}] | #quote_follow [(p=助詞-格助詞 l=と | p=助詞-副助詞 s=って) ; (p=動詞 l=言う f=連体形 | p=助詞-格助詞 l=の | p=助詞-副助詞 l=か)] | #tte_adnominal [p=助動詞 l=つう s=って f=連体形]) ; @seg] ; _ => Merge(1, ShapedYouNi)
+    row merge_hearsay_sou_na_no: HearsaySouNaNo ; HostLast ; [f=連体形|終止形 ; !@fn ; @seg(Nominal) ; p=名詞-助動詞語幹 l=そう-伝聞 ; @fn ; p=助動詞 l=だ s=な ; p=助詞-準体助詞] ; _ => Merge(1)
+    row merge_nagara_ni_shite: NagaraNiShite ; HostFunction ; [p=助詞-接続助詞 s=ながら ; p=助詞-格助詞 s=に ; @seg(Predicate) ; p=動詞 l=為る f=連用形 !fk=fused ; @fn ; p=助詞-接続助詞 s=て ; @seg] ; _ => Merge(1)
+    row merge_mono_da_reason: Last ; NextFirst ; [l=物 p=名詞 ; p=助動詞 l=だ|です ; p=助詞-接続助詞 s=から] ; l=た p=助動詞 => Keep
+    row merge_mono_da_recollection: Last ; NextFirst ; [@cue(Recollection) ; !@cue(ThingTopic) ; l=物 p=名詞 ; p=助動詞 l=だ|です (f=終止形 | s=だっ|でし)] ; l=た p=助動詞 => Merge(1)
+    row merge_koto_instruction: Last ; NextFirst ; [!@cue(DefinitionTopic) ; p=名詞 l=事 ; @seg(Symbol) ; peek p=補助記号 s=。|!|―|――] ; %VOLITIONAL_HOST => Merge(1)
+    row merge_koto_advice: Last ; NextFirst ; [!@cue(DefinitionTopic) ; @cue(ConditionBefore) ; p=名詞 l=事 ; p=助動詞 l=だ|です f=終止形 ; (p=助詞-終助詞 ss=final_ne_yo_na_zo){0,2} ; @seg ; !@cue(QuestionAhead)] ; %VOLITIONAL_HOST => Merge(1)
+    row merge_koto: Last ; HostLastTwo ; [%VOLITIONAL_STEM ; p=助動詞 l=ない f=連体形|終止形 ; @seg ; !@cue(DefinitionTopic) ; (#instruction_nai [p=名詞 l=事 ; @seg(Symbol) ; peek p=補助記号 s=。|!|―|――] | #advice_nai [@cue(ConditionBefore) ; p=名詞 l=事 ; p=助動詞 l=だ|です f=終止形 ; (p=助詞-終助詞 ss=final_ne_yo_na_zo){0,2} ; @seg ; !@cue(QuestionAhead)])] ; _ => Merge(1)
+    row merge_koto_darou_guess: Last ; NextFirst ; [p=名詞 l=事 ; p=助動詞 l=だ|です s=だろう|でしょう ; (p=助詞-終助詞 l=ね|な|よ){0,1} ; @seg ; !@cue(QuestionAhead)] ; f=連体形 (p=動詞 !l=言う | p=形容詞 | p=助動詞 !l=だ|です) => Merge(1)
+    row merge_toiu_koto_hearsay: Last ; NextFirst ; [@cue(HearsaySource) ; p=名詞 l=事 ; p=助動詞 l=だ|です f=終止形 ; (p=助詞-終助詞 ss=final_ne_yo_na_zo){0,2} ; @seg ; !@cue(QuestionAhead)] ; p=動詞 l=言う f=連体形|終止形 => Merge(1)
+    row merge_noto_koto_hearsay: Last ; NextFirst ; [@cue(HearsaySource) ; p=名詞 l=事 ; p=助動詞 l=だ|です f=終止形 ; (p=助詞-終助詞 ss=final_ne_yo_na_zo){0,2} ; @seg ; !@cue(QuestionAhead)] ; p=助詞-格助詞 s=の => Merge(1)
+    row block_nai_koto_ni_ha_naru: Last ; NextFirst ; [p=名詞 l=事 ; p=助詞-格助詞 s=に ; p=助詞-係助詞 l=は ; @seg ; l=成る] ; p=助動詞 l=ない f=連体形 => Keep
+    row merge_nai_koto_ni_ha: Last ; NextFirst ; [p=名詞 l=事 ; p=助詞-格助詞 s=に ; p=助詞-係助詞 l=は ; @seg] ; p=助動詞 l=ない f=連体形 => Merge(1)
+    row merge_koto_ni_yoru: Last ; HostLast ; [f=連体形|終止形 (p=動詞|形容詞 | p=助動詞 !l=だ|です) ; @seg(Nominal) ; p=名詞 l=事 ; @fn ; p=助詞-格助詞 s=に ; p=動詞 l=因る (f=連用形 !fk=fused | f=連体形) ; (p=助詞-接続助詞 s=て){0,1} ; @seg] ; _ => Merge(1)
+    row merge_bare_pair_kakawarazu: Last ; HostLast ; [p=動詞 f=連体形|終止形 ; @seg(Predicate) ; (p=名詞-普通名詞-サ変可能){0,1} ; p=動詞 f=未然形 ; @fn ; p=助動詞 l=ない ; p=助詞-格助詞 s=に ; @seg] ; p=動詞 l=関わる|拘る => Merge(1)
+    row merge_pair: Last ; HostFunction ; [(#to_ni_yotte [p=助動詞 l=ず|ない ; p=助詞 s=と] | #fused_ni_yotte [p=助動詞 l=ない f=仮定形-融合]) ; p=助詞-格助詞 s=に ; @seg(Predicate) ; p=動詞 l=因る f=連用形 !fk=fused ; @fn ; p=助詞-接続助詞 s=て ; @seg] ; _ => Merge(1)
+    row merge_mono_da_truth: Last ; NextFirst ; [!@cue(TopicMarked) ; p=名詞 l=物 ; p=助動詞 l=だ|です f=終止形 ; @seg ; !@cue(QuestionAhead)] ; %VOLITIONAL_HOST => Merge(1)
+    row merge_mama_after_ta: Last ; NextFirst ; [p=名詞 ss=mama_nmama_surface ; @seg] ; p=助動詞 l=た f=連体形|終止形 => Merge(1)
+    row merge_tsumori_aspect_bare: Last ; NextFirst ; [p=名詞 l=積り ; @seg] ; (p=助動詞 l=た|てる | p=形容詞) f=連体形 => Merge(1)
+    row merge_tsumori_aspect_tail: Last ; NextFirst ; [p=名詞 l=積り ; (p=助動詞 !s=で | p=助詞-終助詞) ; (p=助動詞|助詞|形容詞){0,7} ; @seg] ; (p=助動詞 l=た|てる | p=形容詞) f=連体形 => Merge(1)
+    row merge_tsumori_aspect_ha_nai: Last ; NextFirst ; [p=名詞 l=積り ; p=助詞-係助詞 l=は ; @seg(Predicate) ; p=形容詞-非自立可能 l=^無い !f=語幹 ; @fn] ; (p=助動詞 l=た|てる | p=形容詞) f=連体形 => Merge(2)
+    row merge_tsumori_te_iru: Last ; HostLastTwo ; [p=助詞-接続助詞 s=て|で ; p=動詞-非自立可能 l=居る f=連体形 ; @seg ; p=名詞 l=積り ; (#bare [] | #tail [(p=助動詞 !s=で | p=助詞-終助詞) ; (p=助動詞|助詞|形容詞){0,7}]) ; @seg] ; _ => Merge(1)
+    row merge_tsumori_te_iru_ha_nai: Last ; HostLastTwo ; [p=助詞-接続助詞 s=て|で ; p=動詞-非自立可能 l=居る f=連体形 ; @seg ; p=名詞 l=積り ; p=助詞-係助詞 l=は ; @seg(Predicate) ; p=形容詞-非自立可能 l=^無い !f=語幹 ; @fn] ; _ => Merge(2)
+    row merge_dake_atte: DakeAtte ; HostLast ; [p=助詞-副助詞 l=だけ ; !@fn ; @seg(Predicate) ; p=動詞-非自立可能 l=有る s=あっ ; @fn ; p=助詞-接続助詞 s=て ; @seg] ; _ => Merge(1)
+    row merge_yamu_wo_eru: YamuWoEru ; HostContent ; [p=動詞 l=止む ; @fn ; p=助詞-格助詞 s=を ; @seg(Predicate) ; p=動詞-非自立可能 l=得る ; @fn] ; _ => Merge(1, YamuWoEru)
+    row merge_appearance_bare: AppearanceAfterFunction ; HostLast ; [s:any ; @fn ; @seg(Nominal) ; p=形状詞-助動詞語幹 l=そう-様態 ; @fn] ; _ => Merge(1)
+    row merge_appearance_chau: AppearanceAfterFunction ; HostFunction ; [p=助動詞 l=ちゃう|じゃう ; @seg(Nominal) ; p=形状詞-助動詞語幹 l=そう-様態 ; @fn] ; _ => Merge(1)
+    row merge_appearance_stem: AppearanceAfterFunction ; HostLast ; [f=連用形|語幹 ; !@fn ; @seg(Nominal) ; p=形状詞-助動詞語幹 l=そう-様態 ; @fn] ; _ => Merge(1)
+    row merge_mitai_you: MitaiYou ; NextFirst ; [@seg(Nominal) ; p=形状詞-助動詞語幹 l=みたい|様 ; @fn] ; _ => Merge(1)
+    row merge_zaru_wo_eru: ZaruWoEru ; HostLastTwo ; [p=助動詞 s=ざる l=ず ; !@fn ; p=助詞-格助詞 s=を ; !@fn ; @seg(Predicate) ; p=動詞 l=得る ; @fn] ; _ => Merge(1, Zaru)
+    row merge_naku_mo: NakuMoBeforeNai ; HostFunction ; [(#plain [] | #passive [p=助動詞 l=られる|れる] | #te [!(p=助詞-接続助詞 (s=て|で | l=て s:any[:2])){0,255} ; p=助詞-接続助詞 (s=て|で | l=て s:any[:2]) ; !(p=助動詞 l=ない){0,255}]) ; p=助動詞 l=ない f=連用形 !fk=fused ; p=助詞-係助詞 l=も|は ; @seg(Predicate) ; (#stem [p=形容詞-非自立可能 l=^無い f=終止形|連体形 ; @fn] | #sokuon [p=形容詞-非自立可能 l=^無い f=連用形-促音便$ ; @fn ; p=助動詞 l=た] | #aru [l=有る %STEM_CONTINUATIVE ; @fn ; p=助動詞 l=ます ; p=助動詞 l=ず])] ; _ => Merge(1)
+    row merge_naku_mo_ha: NakuMoBeforeNai ; HostLastTwo ; [p=助動詞 l=ない f=連用形 !fk=fused ; !@fn ; p=助詞-係助詞 l=は ; @seg(Predicate) ; (#stem [p=形容詞-非自立可能 l=^無い f=終止形|連体形 ; @fn] | #sokuon [p=形容詞-非自立可能 l=^無い f=連用形-促音便$ ; @fn ; p=助動詞 l=た] | #aru [l=有る %STEM_CONTINUATIVE ; @fn ; p=助動詞 l=ます ; p=助動詞 l=ず])] ; _ => Merge(1)
+    row merge_hoka_nai: HokaBeforeNai ; HostLast ; [f=連体形|終止形 (p=動詞|形容詞 | p=助動詞 !l=だ|です) ; @seg(Nominal) ; p=名詞 l=他 ; @fn ; (p=助詞-係助詞 l=は){0,1} ; @seg(Predicate) ; (#stem [p=形容詞-非自立可能 l=^無い !f=語幹 ; @fn] | #aru [l=有る %STEM_CONTINUATIVE ; @fn ; p=助動詞 l=ます ; p=助動詞 l=ず])] ; _ => Merge(2)
+    row merge_yori_hoka_nai: HokaBeforeNai ; HostLastTwo ; [f=連体形|終止形 (p=動詞|形容詞 | p=助動詞 !l=だ|です) ; p=助詞 s=より ; @seg(Nominal) ; p=名詞 l=他 ; @fn ; (p=助詞-係助詞 l=は){0,1} ; @seg(Predicate) ; (#stem [p=形容詞-非自立可能 l=^無い !f=語幹 ; @fn] | #aru [l=有る %STEM_CONTINUATIVE ; @fn ; p=助動詞 l=ます ; p=助動詞 l=ず])] ; _ => Merge(2)
+    row merge_honorific: Honorific ; HostContent ; [!l=頂く{0,255} ; l=頂く ; !(p=助動詞 l=たい){0,255} ; p=助動詞 l=たい ; !@fn ; (p=助詞-終助詞 s=な){0,1} ; p=助詞 s=と ; !@fn ; @seg(Predicate) ; l=思う ; @fn] ; _ => Merge(1)
+    row merge_prohibition_te_ha: ProhibitionBeforeDame ; HostFunction ; [p=助詞-接続助詞 (s=て|で | l=て s:any[:2]) ; p=助詞-係助詞 l=は ; @seg(Nominal) ; (l=駄目 | p=形状詞 l=嫌)] ; _ => Merge(1)
+    row merge_prohibition_cha_dame: ProhibitionBeforeDame ; HostFunction ; [%TE_WA_FUSED ; @seg(Nominal) ; l=駄目] ; _ => Merge(1, absorbs(COND, PROHIBIT))
+    row merge_prohibition_cha_iya: ProhibitionBeforeDame ; HostFunction ; [%TE_WA_FUSED ; @seg(Nominal) ; p=形状詞 l=嫌] ; _ => Merge(1)
+    row merge_obligation_mai: NecessityBeforeMai ; HostLastTwo ; [(#neba [p=助動詞 l=ず s=ね ; !@fn ; p=助詞-接続助詞 s=ば] | #nakereba [(p=助動詞 l=ない | p=形容詞-非自立可能 l=無い) f=仮定形 ; !@fn ; p=助詞-接続助詞 s=ば] | #nakucha [(p=助動詞 l=ない | p=形容詞-非自立可能 l=無い) f=連用形 ; !@fn ; %TE_WA_FUSED] | #te_ha [p=助詞-接続助詞 (s=て|で | l=て s:any[:2]) ; !@fn ; p=助詞-係助詞 l=は]) ; @seg(Predicate) ; p=動詞-非自立可能 l=成る ; @fn ; (p=助動詞 l=ます){0,1} ; p=助動詞 l=まい] ; _ => Merge(1)
+    row merge_obligation_nakya_mai: NecessityBeforeMai ; HostLast ; [(p=助動詞 l=ない | p=形容詞-非自立可能 l=無い) f=仮定形 fk=fused ; @seg(Predicate) ; p=動詞-非自立可能 l=成る ; @fn ; (p=助動詞 l=ます){0,1} ; p=助動詞 l=まい] ; _ => Merge(1)
+    row merge_compound_tail_ni_tsurete_bare: CompoundTail ; HostLastTwo ; [f=連体形|終止形 ; p=助詞-格助詞 s=に ; !@fn ; @seg(Predicate) ; p=動詞 l=連れる|従う f=連用形 ; @fn ; @seg] ; _ => Merge(1, CompoundTail, EVER_MORE)
+    row merge_compound_tail_ni_tsurete_te: CompoundTail ; HostLastTwo ; [f=連体形|終止形 ; p=助詞-格助詞 s=に ; !@fn ; @seg(Predicate) ; p=動詞 l=連れる|従う f=連用形 ; @fn ; p=助詞-接続助詞 s=て ; @seg] ; _ => Merge(1, CompoundTail, EVER_MORE)
+    row merge_compound_tail_to_tomo_ni: CompoundTail ; HostLastTwo ; [f=連体形|終止形 ; p=助詞-格助詞|助詞-接続助詞 s=と ; !@fn ; @seg(Nominal) ; p=名詞 l=共 ; @fn ; p=助詞-格助詞 s=に ; @seg] ; _ => Merge(1, CompoundTail, ALONG_WITH)
+    row merge_compound_tail_ni: CompoundTail ; HostLastTwo ; [f=連体形|終止形 ; p=助詞-格助詞|助動詞 s=に ; !@fn ; @seg(Predicate) ; (#shite_mo [p=動詞 l=為る f=連用形 !fk=fused ; @fn ; p=助詞-接続助詞 s=て ; p=助詞-係助詞 s=も] | #shita_tte [p=動詞 l=為る f=連用形 !fk=fused ; @fn ; p=助詞-接続助詞 s=たって] | #shiro [p=動詞 l=為る f=命令形 ; @fn]) ; @seg] ; _ => Merge(1, CompoundTail, EVEN_VOLITIONAL)
+    row merge_obligation_conditional_good: Last ; HostLastTwo ; [@cue(OpenQuestion) ; p=動詞 !l=@BENEFACTIVE_VERBS ; (#ba [p=助詞-接続助詞 s=ば ; @seg(Predicate) ; p=形容詞-非自立可能 lx=良い_되다] | #tara [p=助動詞 l=たら f=仮定形 !fk=fused ; @seg(Predicate) ; p=形容詞-非自立可能 lx=良い]) ; @fn ; (#ka [peek p=助詞 l=か] | #no_ka [peek l=の|ん ; peek p=助詞 l=か] | #no_question [peek l=の|ん ; peek p=補助記号 s=?] | #n_darou [peek l=の|ん ; peek p=助動詞 l=だ s=だろう|だろ] | #n_da [peek l=の|ん ; peek p=助動詞 l=だ s=だ] | #question [peek p=補助記号 s=?])] ; _ => Merge(1, absorbs(COND, OBLIGE))
+}

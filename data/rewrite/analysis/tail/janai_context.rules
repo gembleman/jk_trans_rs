@@ -1,0 +1,54 @@
+phase analysis
+
+use common::boundary::{%LINE_BOUNDARY}
+
+rule janai.soyu_koto =
+    そ:[p=副詞 s=そ|こ|あ]
+    ゆこ:[p=動詞-非自立可能 l=行く k=ユコ adj]
+    と:[p=助詞-格助詞 s=と adj]
+    => そ, ゆこ, と => merge(s=$s p=名詞-普通名詞-一般 l=そういうこと t= f= k=ソユコト fresh)
+
+rule janai.te_n_filler =
+    て:[p=助詞-接続助詞 s=て]{token(p=助動詞 l=てる t=下一段-タ行 f=連体形-省略)}
+    ん:[p=感動詞-フィラー s=ん adj]{token(p=助詞-準体助詞 l=の t= f=)}
+    じゃ:[p=助動詞|接続詞 s=じゃ|じゃあ adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-融合)}
+    [p=形容詞 l=無い adj]
+
+rule janai.sentence_initial = (< [%LINE_BOUNDARY]) じゃ:[p=接続詞 s=じゃ|じゃあ|ぢゃ|ぢゃあ]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-融合)} [p=形容詞 l=無い adj]
+
+rule janai.sentence_initial_comma = (< [p=補助記号 s=、|,]) じゃ:[p=接続詞 s=じゃ|じゃあ|ぢゃ|ぢゃあ]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-融合)} [p=形容詞 l=無い adj] (> [p=助動詞]* [EOS | p=助詞-終助詞 | p=補助記号 !p=補助記号-読点 !p=補助記号-括弧開])
+
+rule janai.sentence_initial_comma_te = (< [p=補助記号 s=、|,]) じゃ:[p=接続詞 s=じゃ|じゃあ|ぢゃ|ぢゃあ]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-融合)} [p=形容詞 l=無い f=連用形 adj] (> [p=助詞-接続助詞 s=て]? [EOS | p=補助記号-読点])
+
+rule janai.ja_conjunction =
+    (< [!BOS !p=補助記号])
+    じゃ:[p=接続詞 s=じゃ|じゃあ|ぢゃ|ぢゃあ adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-融合)}
+    [p=形容詞 l=無い adj]
+
+rule janai.sou_ja_nakute =
+    [p=副詞 l=そう]{retag(代名詞, そう_그것)}
+    [p=助動詞|接続詞 s=じゃ|じゃあ|ぢゃ adj]
+    [p=形容詞 l=無い f=連用形 adj]
+    [p=助詞-接続助詞 l=て adj]
+    (!> [p=助詞-係助詞 | p=助詞-副助詞 l=も|は])
+
+rule janai.sou_ja_naku =
+    [p=副詞 l=そう]{retag(代名詞, そう_그것)}
+    [p=助動詞|接続詞 s=じゃ|じゃあ|ぢゃ adj]
+    [p=形容詞 l=無い f=連用形 adj]
+    (> [EOS | p=補助記号])
+
+rule janai.sou_dewa_nakute =
+    [p=副詞 l=そう]{retag(代名詞, そう_그것)}
+    [s=で adj]
+    [p=助詞-係助詞 s=は adj]
+    [p=形容詞 l=無い f=連用形 adj]
+    [p=助詞-接続助詞 l=て adj]
+    (!> [p=助詞-係助詞 | p=助詞-副助詞 l=も|は])
+
+rule janai.sou_dewa_naku =
+    [p=副詞 l=そう]{retag(代名詞, そう_그것)}
+    [s=で adj]
+    [p=助詞-係助詞 s=は adj]
+    [p=形容詞 l=無い f=連用形 adj]
+    (> [EOS | p=補助記号])

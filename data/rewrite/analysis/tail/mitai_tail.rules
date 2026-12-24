@@ -1,0 +1,46 @@
+phase analysis
+
+rule mitai.yasumi.join =
+    休:[p=名詞-普通名詞-一般 l=休 s=休]
+    みたい:[p=形状詞-助動詞語幹 l=みたい s=みたい adj]
+    => 休, みたい => split(token(s=休み p=動詞-一般 l=休む t=五段-マ行 f=連用形-一般 k=ヤスミ fresh) + token(s=たい p=助動詞 l=たい t=助動詞-タイ f=連体形-一般 k=タイ fresh))
+
+rule mitai.nomi.join =
+    (< [p=助詞-格助詞 s=が|を | s=いっぱい|沢山|たくさん|一杯])
+    の:[p=助詞-格助詞 s=の]
+    みたい:[p=形状詞-助動詞語幹 l=みたい s=みたい adj]
+    (> [!(p=助動詞 l=だ s=な|に)])
+    => の, みたい => split(token(s=のみ p=動詞-一般 l=飲む t=五段-マ行 f=連用形-一般 k=ノミ fresh) + token(s=たい p=助動詞 l=たい t=助動詞-タイ f=連体形-一般 k=タイ fresh))
+
+rule mitai.after_range =
+    (< [p=助詞-格助詞|助詞-接続助詞 s=から | p=助詞-副助詞 l=まで|だけ|のみ|くらい|ほど])
+    (!< [l=最初|最後|始め|初め|途中|頭] [p=助詞 s=から|まで])
+    (!< [p=助詞-格助詞 s=を|が] [!p=補助記号]*12?)
+    (!< [p=代名詞 sc=first_person_pronoun_lemma] [!p=補助記号]*12?)
+    (!< [l=映画|テレビ|動画|番組|アニメ|ドラマ|試合|ライブ|花火] [!p=補助記号]*12?)
+    mi:[p=動詞-非自立可能 l=見る s=み f=連用形]
+    tai:[p=助動詞 l=たい s=たい f=終止形|連体形 adj]
+    (> [EOS | p=補助記号])
+    => mi, tai => merge(s=$s p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ fresh)
+
+rule mitai.this_only =
+    only:[p=副詞 l=此れだけ]
+    (> [s=の]? [p=形状詞-助動詞語幹 l=みたい|様 | p=助動詞 l=らしい])
+    => only => split(token(s=$only.s[:-2] p=代名詞 l=此れ t= f= k=コレ fresh) + token(s=$only.s[-2:] p=助詞-副助詞 l=だけ t= f= k=ダケ fresh))
+
+rule mitai.that_only =
+    only:[p=副詞 l=其れだけ]
+    (> [s=の]? [p=形状詞-助動詞語幹 l=みたい|様 | p=助動詞 l=らしい])
+    => only => split(token(s=$only.s[:-2] p=代名詞 l=其れ t= f= k=ソレ fresh) + token(s=$only.s[-2:] p=助詞-副助詞 l=だけ t= f= k=ダケ fresh))
+
+rule mitai.yonder_only =
+    only:[p=副詞 l=彼れだけ]
+    (> [s=の]? [p=形状詞-助動詞語幹 l=みたい|様 | p=助動詞 l=らしい])
+    => only => split(token(s=$only.s[:-2] p=代名詞 l=彼れ t= f= k=アレ fresh) + token(s=$only.s[-2:] p=助詞-副助詞 l=だけ t= f= k=ダケ fresh))
+
+rule mitai.guessed_you =
+    (< [p=助詞 s=から | p=助詞-副助詞 l=まで|だけ|のみ|くらい|ほど])
+    no:[p=助詞 s=の]
+    you:[p=形状詞-助動詞語幹 l=様 s=よう adj]
+    (> [p=助動詞 l=だ|です])
+    => no, you => merge(s=$s p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ fresh)

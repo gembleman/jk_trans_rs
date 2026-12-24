@@ -1,0 +1,35 @@
+phase analysis
+
+use common::marks::{@MIDDLE_DOTS}
+use common::people::{@BIG_KANA_HIRA, @BIG_KANA_KATA, @KANA_NAME_HONORIFICS}
+
+rule bigkana.tsu_after_digit = (< [p=名詞-数詞 | s:digit] [s:space]*) [p=記号|補助記号 s=つ|ツ]{lemma("=")}
+
+rule bigkana.i_ku = [p=記号|補助記号 s=イ]{lemma("=")} (> [s=゙]* [s=^く|^ぐ])
+
+rule bigkana.kata =
+    big:[p=記号|補助記号 s=@BIG_KANA_KATA]{token(p=名詞-普通名詞-一般)}
+    (!> [adj p=名詞|助詞|記号|補助記号 s:kata|"ー"])
+    (!> [adj p=名詞|助詞|記号|補助記号 !s:any])
+    (!> [adj s[:1]:ascii|"ー"])
+    (!> [adj s=@MIDDLE_DOTS])
+    where !(big: adj && -1: p=名詞|助詞|記号|補助記号 s:kata|"ー") && !(big: adj && -1: p=名詞|助詞|記号|補助記号 !s:any) && !(big: s=ハ|イ && +1: adj s[:1]:"ぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶー") && !(big: s=ノ|ハ|ヲ|ガ|ニ|デ|ト|ヘ adj && -1: s:any !s:nohan) && !(big: adj && -1: p=動詞|助動詞|形容詞) && !(big: adj && -1: s[-1:]:hira && +1: adj s[:1]:hira) && !(big: adj && -1: s[-1:]:"ぁぃぅぇぉァィゥェォー") && !(big: adj && -1: mk=elongated) && !(big: adj && -1: s=@MIDDLE_DOTS) && !(big: adj && -1: s=< && +1: adj s=>) && !(big: s=ツ && -3: s=ッ|っ && -2: s=…|. && -1: s=…|.)
+    => mark big kana_name
+
+rule bigkana.edge_end =
+    stem:[p=名詞 s:kata]
+    edge:[p=記号|補助記号 s=ハ|ト|ニ|ツ adj]
+    => stem, edge => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k= fresh)
+
+rule bigkana.edge_start =
+    edge:[p=記号|補助記号 s=ハ|ト|ニ|ツ]
+    stem:[p=名詞 s:kata adj]
+    => edge, stem => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k= fresh)
+
+rule bigkana.hira =
+    big:[p=記号|補助記号 s=@BIG_KANA_HIRA]{token(p=名詞-普通名詞-一般)}
+    (!> [adj s:hira]*2? [adj s=@KANA_NAME_HONORIFICS])
+    (!> [adj p=助動詞])
+    (!> [adj s=@MIDDLE_DOTS])
+    where !(big: adj && -1: s[-1:]:"ぁぃぅぇぉァィゥェォー") && !(big: adj && -1: mk=elongated) && !(big: adj && -1: s=@MIDDLE_DOTS) && !(big: adj && -1: s=< && +1: adj s=>)
+    => mark big kana_name

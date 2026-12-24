@@ -1,0 +1,38 @@
+phase tables
+
+shape GlossRoleRow(
+    key form: Whole,
+    key tag: Whole
+) -> Realization
+
+table gloss_role : GlossRoleRow select first {
+    row gloss_role_01: "하" ; "VV" => Word("root_ha")
+    row gloss_role_02: "하" ; "VX" => Word("root_ha")
+    row gloss_role_03: "하" ; "VA" => Word("root_ha")
+    row gloss_role_04: "하" ; "XSV" => Word("root_ha")
+    row gloss_role_05: "하" ; "XSA" => Word("root_ha")
+    row gloss_role_06: "되" ; "VV" => Word("root_doe")
+    row gloss_role_07: "되" ; "XSV" => Word("root_doe")
+    row gloss_role_08: "있" ; "VA" => Word("root_iss")
+    row gloss_role_09: "있" ; "VV" => Word("root_iss")
+    row gloss_role_10: "있" ; "VX" => Word("root_iss")
+    row gloss_role_29: "재밌" ; "VA" => Word("root_iss")
+    row gloss_role_11: "없" ; "VA" => Word("root_eops")
+    row gloss_role_12: "없" ; "VV" => Word("root_eops")
+    row gloss_role_13: "없" ; "VX" => Word("root_eops")
+    row gloss_role_14: "계시" ; "VV" => Word("root_gyesi")
+    row gloss_role_15: "계시" ; "VX" => Word("root_gyesi")
+    row gloss_role_16: "이" ; "VCP" => Word("root_copula")
+    row gloss_role_17: "아니" ; "VCN" => Word("root_copula_neg")
+    row gloss_role_18: "시" ; "EP" => Word("honorific")
+    row gloss_role_19: "으시" ; "EP" => Word("honorific")
+    row gloss_role_20: "ㅅ" ; "EP" => Word("honorific")
+    row gloss_role_21: "았" ; "EP" => Word("past")
+    row gloss_role_22: "었" ; "EP" => Word("past")
+    row gloss_role_23: "였" ; "EP" => Word("past")
+    row gloss_role_24: "앗" ; "EP" => Word("past")
+    row gloss_role_25: "엇" ; "EP" => Word("past")
+    row gloss_role_26: "ㅆ" ; "EP" => Word("past")
+    row gloss_role_27: "았었" ; "EP" => Word("past")
+    row gloss_role_28: "었었" ; "EP" => Word("past")
+}

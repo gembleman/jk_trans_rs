@@ -1,0 +1,27 @@
+phase analysis
+
+rule excess_host.long_time =
+    stem:[p=形容詞-一般 l=久しい f=語幹]
+    buri:[p=接尾辞|名詞|動詞 s=ぶり|振り adj]
+    (> [p=動詞|接尾辞 l=過ぎる|過ぎ])
+    => stem, buri => merge(s=$s p=名詞-普通名詞-形状詞可能 l=久し振り t= f= k=ヒサシブリ)
+
+rule excess_host.long_time_read_as_name =
+    hisa:[p=名詞-固有名詞 s=久]
+    shiburi:[p=動詞-一般 l=渋る s=しぶり adj]
+    => hisa, shiburi => merge(s=$s p=名詞-普通名詞-形状詞可能 l=久し振り t= f= k=ヒサシブリ)
+
+rule excess_host.riddle = [p=形容詞-一般 l=謎い s=謎]{retag(名詞-普通名詞-一般, 謎)}
+
+rule excess_host.ecchi =
+    e:[p=感動詞 s=えっ]
+    chi:[s=ち adj]
+    => e, chi => merge(s=$s p=名詞-普通名詞-サ変形状詞可能 l=エッチ-H t= f= k=エッチ)
+
+rule excess_host.before_te =
+    [p=動詞|接尾辞 l=過ぎる|過ぎ|過ぎ-時間 s=すぎ|過ぎ]{token(p=動詞-非自立可能 l=過ぎる t=上一段-ガ行 f=連用形-一般)}
+    [p=助動詞|助詞 l=つう|って|て s=て adj]{token(p=助詞-接続助詞 l=て t= f=)}
+
+rule excess_host.nominal =
+    (< [p=接尾辞-形状詞的|形状詞-一般 | p=名詞-普通名詞-一般|名詞-普通名詞-形状詞可能|名詞-普通名詞-サ変形状詞可能 !wc=1.16])
+    [p=接尾辞-名詞的-副詞可能 l=過ぎ-時間]{retag(接尾辞-形状詞的, 過ぎ)}

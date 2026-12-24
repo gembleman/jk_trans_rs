@@ -1,0 +1,62 @@
+phase tables
+
+shape OrphanParticleRow(
+    choose particle: Token,
+    choose slot: OrphanSlot,
+    choose head: OrphanHead,
+    choose after_time_word: Truth,
+    choose after_interrogative: Truth,
+    choose place: OrphanPlace,
+    choose suffix: OrphanSuffix,
+    choose next: Token,
+    choose facts: Facts(OrphanNextCond)
+) -> OrphanOutcome
+
+table orphan_particle : OrphanParticleRow select first {
+    row defer_he_before_unknown: s=へ p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; NextUnknown => Defer
+    row defer_to_before_unknown_or_quote_verb: s=と p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; NextUnknown | QuoteVerbFollows => Defer
+    row defer_to_before_ka_mo_wa: s=と p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; ss=ka_mo_wa_surface ; _ => Defer
+    row defer_to_after_wave_mark: s=と p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; BridgeMark ; _ ; WaveMarkBefore => Defer
+    row defer_to_after_closing_quote: s=と p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; ClosingQuote ; _ ; _ => Defer
+    row defer_kara_before_aux: s=から p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; p=助動詞 !s=で ; _ => Defer
+    row defer_kara_before_ka: s=から p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; ss=wonder_ka_text ; _ => Defer
+    row defer_kara_after_strict_symbol: s=から p=助詞-格助詞 ; Late ; _ ; _ ; _ ; StrictSymbol ; _ ; _ ; _ => Defer
+    row defer_no_before_aux_or_you: s=の p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; p=助動詞 | lb=様 ; _ => Defer
+    row defer_no_after_exclamation: s=の p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; Exclamation ; _ ; _ => Defer
+    row defer_ni_before_i: s=に p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; s=い ; _ => Defer
+    row defer_ni_before_naru: s=に p=助詞-格助詞 ; Late ; _ ; _ ; _ ; Comma|RelaxedSymbol ; _ ; lb=成る ; _ => Defer
+    row defer_koso_before_ga: s=こそ p=助詞-係助詞 ; Late ; _ ; _ ; _ ; StrictSymbol|RelaxedSymbol ; _ ; s=が ; NextUnknown => Defer
+    row defer_made_before_ni: s=まで p=助詞-副助詞 ; Late ; _ ; _ ; _ ; StrictSymbol|RelaxedSymbol ; _ ; s=に ; NextUnknown => Defer
+    row defer_wo_before_to: s=を p=助詞-格助詞 ; Late ; _ ; _ ; _ ; StrictSymbol|RelaxedSymbol ; _ ; s=と ; NextUnknown => Defer
+    row defer_wa_before_issu: s=は p=助詞-係助詞 ; Late ; _ ; _ ; _ ; _ ; AngleNoun ; s=いっす lb=逸する ; _ => Defer
+    row defer_nado_after_comma: s=など p=助詞-副助詞 ; Late ; _ ; _ ; _ ; Comma ; _ ; _ ; _ => Defer
+    row early_no: s=の ; Early ; Noun / Adnominal ; _ ; _ ; _ ; _ ; _ ; _ => Attached("의", "의") / Word("거")
+    row early_wa: s=は ; Early ; Noun / Adnominal ; _ ; _ ; _ ; _ ; _ ; _ => Attached("은", "는") / Word("건")
+    row early_ga: s=が ; Early ; Noun / Adnominal ; _ ; _ ; _ ; _ ; _ ; _ => Attached("이", "가") / Word("게")
+    row early_wo: s=を ; Early ; Noun / Adnominal ; _ ; _ ; _ ; _ ; _ ; _ => Attached("을", "를") / Word("걸")
+    row early_mo: s=も ; Early ; Noun / Adnominal ; _ ; _ ; _ ; _ ; _ ; _ => Attached("도", "도") / Word("것도")
+    row early_ni: s=に ; Early ; Noun / Adnominal ; _ ; _ ; _ ; _ ; _ ; _ => Attached("에", "에") / Word("데")
+    row early_de: s=で ; Early ; Adnominal ; _ ; _ ; _ ; _ ; _ ; _ => Word("거로")
+    row ni: s=に p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("에", "에")
+    row wo: s=を p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("을", "를")
+    row ga: s=が p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("이", "가")
+    row no: s=の p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("의", "의")
+    row he: s=へ p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("으로", "로")
+    row to: s=と p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("과", "와")
+    row kara_after_time_word: s=から p=助詞-格助詞 ; Late ; _ ; Holds ; _ ; _ ; _ ; _ ; _ => Attached("부터", "부터")
+    row kara: s=から p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("에서", "에서")
+    row yori: s=より p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("보다", "보다")
+    row ni_okeru: s=における p=助詞-格助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("에서의", "에서의")
+    row made: s=まで p=助詞-副助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("까지", "까지")
+    row wa: s=は p=助詞-係助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("은", "는")
+    row mo: s=も p=助詞-係助詞 ; Late ; _ ; _ ; Fails ; _ ; _ ; _ ; _ => Attached("도", "도")
+    row koso: s=こそ p=助詞-係助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("이야말로", "야말로")
+    row dake: s=だけ p=助詞-副助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("만", "만")
+    row shika: s=しか p=助詞-副助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("밖에", "밖에")
+    row bakari: s=ばかり p=助詞-副助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("만", "만")
+    row bakkari: s=ばっかり p=助詞-副助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("만", "만")
+    row sura: s=すら p=助詞-副助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("조차", "조차")
+    row shimo: s=しも p=助詞-副助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("이나", "나")
+    row sae: s=さえ p=助詞-副助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Attached("조차", "조차")
+    row nado: s=など p=助詞-副助詞 ; Late ; _ ; _ ; _ ; _ ; _ ; _ ; _ => Word("등")
+}

@@ -1,0 +1,7 @@
+phase lexical
+
+rule morai_tagaru.hoshigaru =
+    (< [p=助詞-接続助詞 s=て|で])
+    もらい:[p=動詞-非自立可能 l=貰う k=モライ f=連用形 !fk=fused]
+    たがる:[p=助動詞 l=たがる adj]{token(p=接尾辞-動詞的 l=がる t=五段-ラ行)}
+    => もらい => token(p=形容詞-非自立可能 l=欲しい t=形容詞 f=語幹-一般)

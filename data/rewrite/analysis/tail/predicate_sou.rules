@@ -1,0 +1,47 @@
+phase analysis
+
+rule predicate_sou.tai_stem =
+    [p=動詞 f=連用形-一般 t=五段-カ行|五段-ガ行|五段-タ行|五段-ナ行|五段-バ行|五段-マ行|五段-ラ行|五段-ワア行]
+    [p=助動詞 l=た s=た]{token(l=たい t=助動詞-タイ f=語幹-一般 k=タ)}
+    [p=名詞-助動詞語幹|形状詞-助動詞語幹 l=そう-伝聞|そう-様態]{token(p=形状詞-助動詞語幹 l=そう-様態)}
+
+rule predicate_sou.hearsay_after_finite =
+    (< [p=動詞|形容詞|助動詞 f=終止形|連体形])
+    [p=形状詞-助動詞語幹 l=そう-様態 s=そう|そー]{token(p=名詞-助動詞語幹 l=そう-伝聞)}
+    (> [p=助動詞 l=だ|です s=だ|だっ|です|でし|で|だろ|でしょ|っす])
+
+rule predicate_sou.hearsay_before_explanation =
+    (< [p=動詞|形容詞|助動詞 f=終止形|連体形])
+    [p=形状詞-助動詞語幹 l=そう-様態 s=そう|そー]{token(p=名詞-助動詞語幹 l=そう-伝聞)}
+    (> [p=助動詞 l=だ s=な] [p=助詞-準体助詞])
+
+rule predicate_sou.nasa_after_irrealis =
+    (< [p=動詞|助動詞 f=未然形|連用形-一般])
+    [p=形容詞-非自立可能 l=無い s=なさ f=語幹-サ]{token(p=助動詞 l=ない t=助動詞-ナイ f=語幹-サ)}
+    (> [p=形状詞-助動詞語幹 l=そう-様態])
+
+rule predicate_sou.nasa_after_te =
+    (< [p=助詞-接続助詞 l=て])
+    [p=形容詞-非自立可能 l=無い s=なさ f=語幹-サ]{token(p=助動詞 l=ない t=助動詞-ナイ f=語幹-サ)}
+    (> [p=形状詞-助動詞語幹 l=そう-様態])
+
+rule predicate_sou.appearance_after_te =
+    (< [p=動詞|助動詞 f=連用形-一般|連用形-促音便|連用形-イ音便|連用形-撥音便])
+    [p=助詞-接続助詞 l=て]{token(p=助動詞 l=てる t=下一段-タ行 f=連用形-一般)}
+    [p=副詞 l=そう s=そう]{token(p=形状詞-助動詞語幹 l=そう-様態)}
+    (> [p=助動詞 l=だ|です])
+
+rule predicate_sou.appearance_after_renyou =
+    (< [p=動詞|助動詞 f=連用形-一般])
+    [p=副詞 l=そう s=そう]{token(p=形状詞-助動詞語幹 l=そう-様態)}
+    (> [p=助動詞 l=だ|です])
+
+rule predicate_sou.appearance_after_adjectival =
+    [p=形状詞|名詞-普通名詞-形状詞可能 | p=副詞 l=大変 | p=名詞-普通名詞-一般 l=余裕]{token(p=形状詞-一般)}
+    [p=副詞 l=そう s=そう adj]{token(p=形状詞-助動詞語幹 l=そう-様態)}
+    (> [p=助動詞 l=だ|です adj])
+
+rule predicate_sou.heavy_spelled_as_soda =
+    omoi:[p=名詞-普通名詞-一般 l=重曹 s=重そう]
+    (> [p=助動詞 l=だ|です])
+    => omoi => split(token(s=重 p=形容詞-一般 l=重い t=形容詞 f=語幹-一般) + token(s=そう p=形状詞-助動詞語幹 l=そう-様態 t= f=))

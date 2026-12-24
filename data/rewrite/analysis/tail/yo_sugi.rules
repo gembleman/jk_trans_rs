@@ -1,0 +1,13 @@
+phase analysis
+
+rule yo_sugi.repeat =
+    (< [BOS | p=記号 | p=補助記号 | s=っ$|ッ$])
+    よ:[s=よ !p=形容詞]{token(p=形容詞-非自立可能 l=良い t=形容詞 f=語幹-一般 k=ヨ)}
+    すぎよ:[p=動詞 l=過ぎる s=すぎよ f=命令形 !fk=fused]
+    [p=動詞 l=過ぎる s=^すぎ adj]
+    => すぎよ => split(token(s=すぎ p=動詞-非自立可能 l=過ぎる t=上一段-ガ行 f=連用形-一般 k=スギ fresh) + token(s=よ p=形容詞-非自立可能 l=良い t=形容詞 f=語幹-一般 k=ヨ fresh))
+
+rule yo_sugi.break =
+    (< [BOS | p=記号 | p=補助記号 | s=っ$|ッ$])
+    よ:[s=よ !p=形容詞]{token(p=形容詞-非自立可能 l=良い t=形容詞 f=語幹-一般 k=ヨ)}
+    [p=動詞 l=過ぎる s=^すぎ adj]

@@ -1,0 +1,48 @@
+phase grammar
+
+rule katakana_iku.ku =
+    イ:[p=記号 s=イ]{token(s=イく p=動詞-非自立可能 l=行く t=五段-カ行 f=終止形-一般 k=イク)}
+    く:[adj (s=く | s=^く s[1:]:"ぅうっッー")]{blank}
+
+rule katakana_iku.gu join =
+    イ:[p=記号 s=イ]{token(s=イぐ p=動詞-非自立可能 l=行く t=五段-カ行 f=終止形-一般 k=イク)}
+    ぐ:[adj (s=ぐ | s=^ぐ s[1:]:"ぅうっッー")]{blank}
+
+rule katakana_iku.it =
+    (< [BOS | !s[-1:]:kata|"ー" | s=イク|イッ])
+    [p=動詞 l=要る k=イッ f=連用形-促音便]{token(l=行く t=五段-カ行 k=イッ no_orth)}
+    (> [EOS | !(adj s[:1]:kata|"ー")])
+
+rule katakana_iku.ik_tsu =
+    (< [BOS | !s[-1:]:kata|"ー" | s=イク|イッ])
+    [p=名詞-数詞 l=幾 k=イク]{token(p=動詞-一般 l=行く t=五段-カ行 f=終止形-一般 k=イク no_orth)}
+    [p=接尾辞 s=ッ adj]{blank}
+    (> [EOS | p=補助記号 | p=感動詞 | p=副詞 s[:1]:"ぅうゥー" | p=助詞-終助詞 | p=助詞-準体助詞 | p=助詞-接続助詞 | s=イク|イッ])
+
+rule katakana_iku.ik =
+    (< [BOS | !s[-1:]:kata|"ー" | s=イク|イッ])
+    [p=名詞-数詞 l=幾 k=イク]{token(p=動詞-一般 l=行く t=五段-カ行 f=終止形-一般 k=イク no_orth)}
+    (> [EOS | p=補助記号 | p=感動詞 | p=副詞 s[:1]:"ぅうゥー" | p=助詞-終助詞 | p=助詞-準体助詞 | s=の p=助詞-格助詞 | p=助詞-接続助詞 | s=まで|なんて|って|なら|だけ|ぐらい | p=名詞 s=時|とき|ところ|とこ|瞬間|前|寸|こと | s=イク|イッ])
+    (!> [s=の] [s=って])
+
+rule katakana_iku.iki =
+    (< [BOS | !s[-1:]:kata|"ー" | s=イク|イッ])
+    [p=動詞-一般|名詞-普通名詞-一般|名詞-普通名詞-形状詞可能|名詞-固有名詞-人名-一般 s=イキ]{token(p=動詞-一般 l=行く t=五段-カ行 f=連用形-一般 k=イキ no_orth)}
+    (> [EOS | p=補助記号 | s[:1]:hira | p=動詞|接尾辞-動詞的|形容詞 s[:1]:han])
+    (!> [p=名詞])
+    (!> [s=の|っぷり|ぷり|^が])
+
+rule katakana_iku.ige =
+    (< [BOS | !s[-1:]:kata|"ー" | s=イク|イッ])
+    [p=名詞-固有名詞-人名-一般 l=イグ k=イグ]{token(p=動詞-一般 l=行く t=五段-カ行 f=終止形-一般 k=イグ no_orth)}
+    (> [EOS | !(adj s[:1]:kata|"ー")])
+
+rule katakana_iku.ike_imperative =
+    (< [BOS | !s[-1:]:kata|"ー" | s=イク|イッ])
+    [p=名詞-普通名詞-一般 l=池 s=イケ]{token(p=動詞-非自立可能 l=行く t=下一段-カ行 f=命令形 k=イケ no_orth)}
+    (> [EOS | p=補助記号 | p=助詞 s=って|と])
+
+rule katakana_iku.ike_renyou =
+    (< [BOS | !s[-1:]:kata|"ー" | s=イク|イッ])
+    [p=名詞-普通名詞-一般 l=池 k=イケ]{token(p=動詞-非自立可能 l=行く t=下一段-カ行 f=連用形-一般 k=イケ no_orth)}
+    (> [s=^そ])

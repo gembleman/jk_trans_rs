@@ -1,0 +1,46 @@
+phase analysis
+
+rule moan.mugu =
+    む:[p=名詞-数詞 l=六 k=ム]
+    ぐ:[p=名詞-普通名詞-助数詞可能 l=具 k=グ adj]
+    => む, ぐ => merge(s=$s p=感動詞-一般 l=むぐ t= f= k=ムグ fresh=和)
+
+rule moan.gokyu =
+    ご:[p=接頭辞 l=御 k=ゴ]
+    きゅ:[p=名詞-普通名詞-一般|感動詞-一般 s=きゅ adj]
+    => ご, きゅ => merge(s=$s p=感動詞-一般 l=ごきゅ t= f= k=ゴキュ fresh=和)
+
+rule moan.jubo = じゅ:[p=副詞 l=じゅっ k=ジュ] ぼ:[p=名詞-普通名詞-一般 l=穂 k=ボ adj] => じゅ, ぼ => merge(s=$s p=感動詞-一般 l=じゅぼ t= f= k=ジュボ fresh=和)
+
+rule moan.chupon = ちゅ:[p=副詞 l=ちゅっ k=チュ] ぽん:[p=副詞 l=ぽん k=ポン|ポンッ adj] => ちゅ, ぽん => merge(s=$s p=副詞 l=ちゅぽん t= f= k=チュポン fresh=和)
+
+rule moan.kuu_uun =
+    くぅ:[p=感動詞-一般 l=くう k=クゥ|クウ]
+    ううん:[p=感動詞-一般 l=ううん k=ウウン adj]
+    => くぅ, ううん => merge(s=$s p=感動詞-一般 l=くぅううん t= f= k=クウウウン fresh=和)
+
+rule moan.chuu =
+    ちゅ:[p=副詞 l=ちゅっ k=チュ]
+    う:[p=感動詞-フィラー l=うー k=ウ adj]
+    (> [EOS | p=補助記号 | p=感動詞 | p=副詞])
+    => ちゅ, う => merge(s=$s p=感動詞-一般 l=ちゅう_츄우 t= f= k=チュウ fresh=和)
+
+rule moan.peroreyo =
+    ぺろ:[p=副詞 l=ぺろ k=ペロ]
+    れろ:[p=助動詞 l=れる s=れろ|れる|れりょ adj]
+    => ぺろ, れろ => merge(s=$s p=感動詞-一般 l=ぺろれろ t= f= k=ペロレロ fresh=和)
+
+rule moan.ya_n =
+    や:[p=感動詞-一般 l=いや s=や]
+    ん:[p=感動詞-一般 s=ん|んっ|んん|んんっ adj]
+    => や, ん => merge(s=$s p=感動詞-一般 l=やーん t= f= k=ヤン fresh=和)
+
+rule moan.ya_a_geki =
+    や:[p=感動詞-一般 l=いや s=や]
+    あ:[p=感動詞-一般 l=あっ k=アッ|ア adj]
+    => や, あ => merge(s=$s p=感動詞-一般 l=やあっ t= f= k=ヤア fresh=和)
+
+rule moan.ya_a_long =
+    や:[p=感動詞-一般 l=いや s=や]
+    あ:[p=感動詞-一般 l=ああ s=ああ|あぁ|ああっ|あぁっ adj]
+    => や, あ => merge(s=$s p=感動詞-一般 l=やああ t= f= k=ヤア fresh=和)

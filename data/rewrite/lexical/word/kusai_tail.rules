@@ -1,0 +1,26 @@
+phase lexical
+
+rule kusai_tail.te =
+    (< [p=名詞|代名詞|接尾辞-名詞的 !wc=1.4|1.5 !l=田舎|辛気|胡散])
+    k:[p=接尾辞-形容詞的 l=臭い f=連用形-一般]
+    te:[s=て adj]
+    => k => token(s=みたい p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ)
+       te => token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ)
+
+rule kusai_tail.person_te =
+    (< [p=名詞 wc=1.20|1.21|1.22|1.23|1.24 !p=名詞-固有名詞])
+    k:[p=形容詞-一般 l=臭い f=連用形-一般 adj]
+    te:[s=て adj]
+    => k => token(s=みたい p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ)
+       te => token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ)
+
+rule kusai_tail.nai =
+    (< [p=形状詞-助動詞語幹 l=みたい s=くさ|臭])
+    [p=助動詞 l=だ s=く adj]{token(s=じゃ)}
+    (> [l=無い])
+
+rule kusai_tail.nai_wa =
+    (< [p=形状詞-助動詞語幹 l=みたい s=くさ|臭])
+    [p=助動詞 l=だ s=く adj]{token(s=じゃ)}
+    [p=助詞-係助詞 s=は|も adj]{blank}
+    (> [l=無い])

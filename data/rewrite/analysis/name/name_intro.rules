@@ -1,0 +1,19 @@
+phase analysis
+
+rule name_intro.split_self =
+    (< [BOS | s=は|、 | p=名詞-固有名詞-人名 | p=代名詞])
+    first:[p=名詞|副詞 s:hira]
+    last:[p=助詞-終助詞 s:hira adj]
+    to:[s=と|って adj]
+    (> [l=申す] [l=ます f=終止形|連用形])
+    anchor to: s=と|って
+    => first, last => merge(s=$s p=副詞 l=$s t= f= k=$k fresh)
+
+rule name_intro.split_after_surname =
+    (< [p=名詞-固有名詞-人名-姓])
+    first:[p=名詞|副詞 s:hira adj]
+    last:[p=助詞-終助詞 s:hira adj]
+    to:[s=と|って adj]
+    (> [l=言う|申す])
+    anchor to: s=と|って
+    => first, last => merge(s=$s p=名詞-固有名詞-人名-名 l=$k t= f= k=$k fresh)

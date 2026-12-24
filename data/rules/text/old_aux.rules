@@ -1,0 +1,25 @@
+phase text
+
+table old_aux select first log old_aux gate "せう" "ず" {
+    row old_aux_mashou: "ませう" => "ましょう"
+    row old_aux_deshou: "でせう" => "でしょう"
+    row old_aux_sa_ni_arazunba: !peek back((alnum - [はばも])) "さにあらずんば" => "そうでなければ"
+    row old_aux_sa_ni_arazu_comma: !peek back((alnum - [はばも])) "さにあらず" peek("、") => "そうではなく"
+    row old_aux_sa_ni_arazu: !peek back((alnum - [はばも])) "さにあらず" => "そうではない"
+    row old_aux_ni_arazunba: !peek back([こそどあ] "こ") !peek back("此処") !peek back([近遠多] "く") "にあらずんば" => "でなければ"
+    row old_aux_ni_arazutomo: !peek back([こそどあ] "こ") !peek back("此処") !peek back([近遠多] "く") "にあらずとも" => "でなくとも"
+    row old_aux_verb_ni_arazu_comma: peek back([るふすむぶぐぬう]) "に" [は]? "あらず" peek("、") => "のではなく"
+    row old_aux_verb_ni_arazu: peek back([るふすむぶぐぬう]) "に" [は]? "あらず" => "のではない"
+    row old_aux_ku_ni_arazu_comma: !peek back([近遠多] "く") peek back("く") "に" [は]? "あらず" peek("、") => "のではなく"
+    row old_aux_ku_ni_arazu: !peek back([近遠多] "く") peek back("く") "に" [は]? "あらず" => "のではない"
+    row old_aux_ni_arazu_comma: !peek back([こそどあ] "こ") !peek back("此処") !peek back([近遠多] "く") "に" [は]? "あらず" peek("、") => "ではなく"
+    row old_aux_ni_arazu: !peek back([こそどあ] "こ") !peek back("此処") !peek back([近遠多] "く") "に" [は]? "あらず" => "ではない"
+    row old_aux_ni_hizunba: !peek back([こそどあ] "こ") !peek back("此処") !peek back([近遠多] "く") "に非ずんば" => "でなければ"
+    row old_aux_ni_hizutomo: !peek back([こそどあ] "こ") !peek back("此処") !peek back([近遠多] "く") "に非ずとも" => "でなくとも"
+    row old_aux_verb_ni_hizu_comma: peek back([るふすむぶぐぬう]) "に" [は]? "非ず" peek("、") => "のではなく"
+    row old_aux_verb_ni_hizu: peek back([るふすむぶぐぬう]) "に" [は]? "非ず" => "のではない"
+    row old_aux_ku_ni_hizu_comma: !peek back([近遠多] "く") peek back("く") "に" [は]? "非ず" peek("、") => "のではなく"
+    row old_aux_ku_ni_hizu: !peek back([近遠多] "く") peek back("く") "に" [は]? "非ず" => "のではない"
+    row old_aux_ni_hizu_comma: !peek back([こそどあ] "こ") !peek back("此処") !peek back([近遠多] "く") "に" [は]? "非ず" peek("、") => "ではなく"
+    row old_aux_ni_hizu: !peek back([こそどあ] "こ") !peek back("此処") !peek back([近遠多] "く") "に" [は]? "非ず" => "ではない"
+}

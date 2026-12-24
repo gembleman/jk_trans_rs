@@ -1,0 +1,400 @@
+phase lexical
+
+use common::mae_sense::{%MAE_EVENT_ACTION_NOUN, %MAE_NOT_PLACE_CLASS, %MAE_SPATIAL_VERB_TAIL}
+use common::verb_senses::{
+    @FORMER_COMPANION_NOUNS,
+    @ILLNESS_TENDENCY_NOUNS,
+    @NATURAL_EVENT_CAUSE_NOUNS,
+    @OTHERS_OWNED_NOUNS,
+    @PERFORMANCE_CUE_NOUNS,
+}
+
+rule noun_sense.surname_from_nature =
+    (!< [p=名詞|接頭辞|形状詞])
+    name:[p=名詞-普通名詞-一般|名詞-固有名詞-人名 wc=1.5 !wc=1.57 s:kanji k:any]{token(s=$name.k p=名詞-固有名詞-人名-姓 l=$name.k)}
+    house:[s=家 p=接尾辞-名詞的|名詞-普通名詞 adj]{token(s=家門 p=名詞-普通名詞-一般 l=家門)}
+
+rule noun_sense.clan_house =
+    (< [p=名詞-固有名詞-人名 | p=名詞-固有名詞-地名 s=九条])
+    [s=家 p=接尾辞-名詞的|名詞-普通名詞 adj]{token(s=家門 p=名詞-普通名詞-一般 l=家門)}
+    (!> [p=助詞-格助詞 s=に|へ|で|まで] [p=動詞 l=行く|来る|帰る|泊まる|着く|遊ぶ|寄る|向かう|集まる])
+
+rule noun_sense.kuni_hometown_family =
+    (!< [s=我が|わが|我|わ])
+    kuni:[p=名詞 s=国]{retag(名詞-普通名詞-一般, 国_고향)}
+    (> [p=助詞-格助詞 s=の] [p=名詞 s=家族|両親|親|父|母|父親|母親|兄|姉|弟|妹|祖父|祖母|友達|友人|親戚|家])
+
+rule noun_sense.tame_cause =
+    (< [p=名詞 s=@NATURAL_EVENT_CAUSE_NOUNS])
+    no:[p=助詞-格助詞 s=の]{blank}
+    tame:[p=名詞 s=ため|為]{retag(名詞-普通名詞-一般, ため_때문)}
+    (> [p=助詞-格助詞 s=に])
+
+rule noun_sense.yue_cause_after_no =
+    (< [p=名詞|接尾辞-名詞的|代名詞])
+    no:[p=助詞-格助詞 s=の]{blank}
+    yue:[p=名詞-普通名詞-副詞可能 l=故]{retag(名詞-普通名詞-一般, 故_때문)}
+
+rule noun_sense.uchi_span_after_clause =
+    (< [p=動詞|形容詞|助動詞 f=連体形 !(p=助動詞 l=ない|ぬ|ず|ん)])
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 k=ウチ]{retag(名詞-普通名詞-副詞可能, 内_동안)}
+    (> [p=助詞 s=は|に|も])
+    (!> [s=に] [s=は|も|など|なんて]? [p=動詞 l=入る] [p=助動詞 l=ない|ます|ず])
+
+rule noun_sense.uchi_span_after_no =
+    (< [p=名詞|接尾辞-名詞的|代名詞] [p=助詞-格助詞 s=の])
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{retag(名詞-普通名詞-副詞可能, 内_안)}
+    (> [p=助詞-格助詞 s=に])
+
+rule noun_sense.gohan_mae =
+    (< [p=名詞 l=御飯$|飯$ nc=food])
+    no:[p=助詞-格助詞 s=の]?{blank}
+    mae:[p=名詞 s=前]{retag(名詞-普通名詞-副詞可能, "前_먹기 전")}
+    (> [!s=へ|で])
+
+rule noun_sense.mae_after_time_event =
+    (< [p=名詞 (nc=time|event|activity | nf=time) !nc=person|animal|place|body|material|medium|tool|device|vehicle|food|container|garment|footwear] [p=名詞-普通名詞-副詞可能 l=以上|以内|余り]? [p=助詞 s=か|も|ぐらい|くらい|ほど|の]*2)
+    mae:[p=名詞-普通名詞-副詞可能 l=前]{retag(名詞-普通名詞-副詞可能, 前_전)}
+    (> [!s=へ])
+
+rule noun_sense.mae_after_event_concrete =
+    (< [p=名詞 nc=time|event|activity nc=place|body|material|medium|tool|device|vehicle|food|container|garment|footwear !nc=person|animal %MAE_NOT_PLACE_CLASS] [p=助詞 s=ぐらい|くらい|ほど|の]?)
+    mae:[p=名詞-普通名詞-副詞可能 l=前]{retag(名詞-普通名詞-副詞可能, 前_전)}
+    (> [!s=へ|で])
+
+rule noun_sense.mae_after_suru_noun =
+    (< [%MAE_EVENT_ACTION_NOUN] [p=助詞-格助詞 s=の])
+    mae:[p=名詞-普通名詞-副詞可能 l=前]{retag(名詞-普通名詞-副詞可能, 前_전)}
+    (> [!s=へ|で])
+
+rule noun_sense.mae_after_action_compound =
+    (< [%MAE_EVENT_ACTION_NOUN])
+    mae:[p=名詞-普通名詞-副詞可能 l=前]{retag(名詞-普通名詞-副詞可能, 前_전)}
+    (> [!s=へ|で])
+
+rule noun_sense.mae_after_event_class =
+    (< [sc=sem_event_ext] [p=助詞-格助詞 s=の]?)
+    mae:[p=名詞-普通名詞-副詞可能 l=前]{retag(名詞-普通名詞-副詞可能, 前_전)}
+    (> [!s=へ|で])
+
+rule noun_sense.mae_after_event_suffix =
+    (< [scs=de_event_suffix !nc=person|animal] [p=助詞-格助詞 s=の]?)
+    mae:[p=名詞-普通名詞-副詞可能 l=前]{retag(名詞-普通名詞-副詞可能, 前_전)}
+    (> [!s=へ|で])
+
+rule noun_sense.mae_clause_head_comparison =
+    (< [BOS | p=補助記号 | p=副詞 | p=接続詞 | p=感動詞])
+    mae:[p=名詞-普通名詞-副詞可能 l=前]{retag(名詞-普通名詞-副詞可能, 前_전)}
+    (> [p=助詞 s=より|まで | p=形状詞-助動詞語幹 s=みたい])
+    (!> %MAE_SPATIAL_VERB_TAIL)
+
+rule noun_sense.mae_clause_head_last_occasion =
+    (!< [p=名詞|代名詞|接尾辞 | p=助詞-格助詞 s=の])
+    mae:[p=名詞-普通名詞-副詞可能 l=前]{retag(名詞-普通名詞-副詞可能, 前_지난번)}
+    no:[p=助詞-格助詞 s=の]{blank}
+    toki:[p=名詞-普通名詞-副詞可能 l=時]{blank}
+
+rule noun_sense.mae_clause_head_previous =
+    (< [BOS | p=補助記号 | p=副詞 | p=接続詞 | p=感動詞])
+    mae:[p=名詞-普通名詞-副詞可能 l=前]{retag(名詞-普通名詞-副詞可能, 前_전)}
+    (> [p=助詞-格助詞 s=の] [s=@FORMER_COMPANION_NOUNS | p=名詞 nc=time])
+
+rule noun_sense.kimi_illness =
+    (< [p=名詞 s=@ILLNESS_TENDENCY_NOUNS])
+    kimi:[p=名詞 s=気味]{retag(名詞-普通名詞-一般, 気味_기운)}
+
+rule noun_sense.donata_who =
+    (!> [s=か])
+    donata:[p=代名詞 l=何方 k=ドナタ]{retag(代名詞, "何方_어느 분")}
+
+rule noun_sense.betsu_pronoun =
+    betsu:[p=名詞 s=別]{retag(連体詞, 別の_다른)}
+    no:[p=助詞-準体助詞 s=の]{token(s=もの p=名詞-普通名詞-一般 l=物_것 t= f=)}
+    (> [p=助詞-格助詞 s=に|が|を|は|も|で])
+
+rule noun_sense.itsumo_usual =
+    [p=代名詞 l=何時]{token(s=普段 p=名詞-普通名詞-副詞可能 l=普段 t= f=)}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (> [s=の|は adj] [!s=こと|事|通り|とおり|ごとく])
+
+rule noun_sense.itsumo_compared =
+    [p=代名詞 l=何時]{token(s=普段 p=名詞-普通名詞-副詞可能 l=普段 t= f=)}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (> [p=助詞-格助詞 s=と adj] [!l=言う])
+
+rule noun_sense.igai_besides =
+    [p=名詞 s=以外]{retag(名詞-普通名詞-一般, 以外_외)}
+    (> [s=は|に|も|で adj])
+
+rule noun_sense.ordinal_subject_de =
+    (< [BOS | p=助詞-係助詞 l=は|も])
+    kai:[p=名詞 s=今回|今度]
+    de:[p=助詞-格助詞 s=で]{token(s=が p=助詞-格助詞 l=が t= f=)}
+    (> [p=名詞-数詞] [p=名詞|接尾辞 s=回|度] [p=接尾辞|名詞 s=目] [p=助動詞 l=です|だ])
+
+rule noun_sense.muki_audience =
+    (< [p=名詞 sc=person | p=接尾辞 s=者|人|員])
+    muki:[p=接尾辞 s=向き]{token(s=向け p=接尾辞-名詞的-一般 l=向け t= f=)}
+
+rule noun_sense.uketsuke_desk =
+    uketsuke:[p=名詞-普通名詞 l=受け付け k=ウケツケ]{retag(名詞-普通名詞-一般, 受付_접수처)}
+    (> [p=助詞 s=で|に|へ|まで|から])
+
+rule noun_sense.biru_building =
+    biru:[p=名詞-普通名詞-一般 l=ビル-building s=ビル]{retag(名詞-普通名詞-一般, ビル_빌딩)}
+    (> [EOS | p=助詞 | p=接尾辞 | p=補助記号])
+
+rule noun_sense.kinjo_near =
+    kinjo:[p=名詞-普通名詞-一般 l=近所 k=キンジョ]{retag(名詞-普通名詞-一般, 近所_근처)}
+    (> [p=助詞-格助詞 s=に|で|へ|から|まで])
+
+rule noun_sense.hyou_chart_after_noun =
+    (< [p=名詞-普通名詞 !p=名詞-普通名詞-副詞可能])
+    hyou:[p=名詞-普通名詞-一般 l=表 adj]{retag(接尾辞-名詞的-一般, 表_표)}
+
+rule noun_sense.hyou_chart_numbered =
+    hyou:[p=名詞-普通名詞-一般 l=表]{retag(名詞-普通名詞-一般, 表_표)}
+    (> [p=名詞-数詞 adj])
+
+rule noun_sense.hyou_chart_no_toori =
+    hyou:[p=名詞-普通名詞-一般 l=表]{retag(名詞-普通名詞-一般, 表_표)}
+    (> [p=助詞-格助詞 s=の adj]? [p=名詞-普通名詞-助数詞可能 l=通り adj] [!(p=助詞-格助詞 s=を|が|で|へ|から|まで)])
+
+rule noun_sense.ichimen_compound_adnominal =
+    (< [p=名詞 !p=名詞-数詞 !l=辺り|周り|周囲|新聞|紙|同])
+    ichimen:[p=名詞-普通名詞-副詞可能 l=一面 k=イチメン]{retag(連体詞, 一面の_가득한)}
+    no:[p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞])
+
+rule noun_sense.ichimen_compound_ni =
+    (< [p=名詞 !p=名詞-数詞 !l=辺り|周り|周囲|新聞|紙|同])
+    ichimen:[p=名詞-普通名詞-副詞可能 l=一面 k=イチメン]{retag(副詞, 一面に_가득)}
+    ni:[p=助詞-格助詞 s=に]{blank}
+    (!> [p=助詞-係助詞 | p=助詞-副助詞])
+
+rule noun_sense.ichimen_all_over =
+    (!< [p=助詞-格助詞 s=の | p=助詞-準体助詞 | p=動詞 | p=形容詞 | p=形状詞 | p=助動詞 | p=連体詞 | p=接頭辞 | p=名詞 !l=辺り|周り|周囲])
+    ichimen:[p=名詞-普通名詞-副詞可能 l=一面 k=イチメン]{retag(名詞-普通名詞-副詞可能, 一面_온통)}
+    no:[p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞 !l=真理|真実|事実|理])
+
+rule noun_sense.ichimen_all_over_spread =
+    (!< [p=助詞-格助詞 s=の | p=助詞-準体助詞 | p=動詞 | p=形容詞 | p=形状詞 | p=助動詞 | p=連体詞 | p=接頭辞 | p=名詞 !l=辺り|周り|周囲])
+    ichimen:[p=名詞-普通名詞-副詞可能 l=一面 k=イチメン]{retag(副詞, 一面に_온통)}
+    ni:[p=助詞-格助詞 s=に]{blank}
+    (> [p=動詞 l=広がる|覆う|咲く|積もる|降り積もる|敷く|敷き詰める|散らばる|散る|染まる|這う|生える|立ち込める|輝く|広げる|連なる])
+
+rule noun_sense.ichimen_all_over_color =
+    (!< [p=助詞-格助詞 s=の | p=助詞-準体助詞 | p=動詞 | p=形容詞 | p=形状詞 | p=助動詞 | p=連体詞 | p=接頭辞 | p=名詞 !l=辺り|周り|周囲])
+    ichimen:[p=名詞-普通名詞-副詞可能 l=一面 k=イチメン]{retag(名詞-普通名詞-副詞可能, 一面_온통)}
+    (> [p=形状詞 l=真っ白|真っ赤|真っ暗|真っ黒|真っ青 | p=接頭辞 l=真 k=マッ | p=名詞 l=真っ暗闇|銀世界|雪景色|花畑])
+
+rule noun_sense.hajimete_first =
+    hajimete:[p=副詞 l=初めて k=ハジメテ]{retag(連体詞, 初めての_첫)}
+    no:[p=助詞-格助詞 s=の]{blank}
+    (> [p=接頭辞]? [p=名詞 !s=もの|物|こと|事|ん])
+
+rule noun_sense.saisho_first =
+    saisho:[p=名詞 l=最初]{retag(連体詞, 最初の_첫)}
+    no:[p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞 !p=名詞-数詞 !p=名詞-普通名詞-副詞可能 !s=もの|物|こと|事|ん|方])
+
+rule noun_sense.yuiitsu_first =
+    yuiitsu:[p=名詞 l=唯一]{retag(連体詞, 唯一の_유일한)}
+    no:[p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞 !p=名詞-数詞 !p=名詞-普通名詞-副詞可能 !s=もの|物|こと|事|ん|方])
+
+rule noun_sense.chuu_state_adnominal =
+    (< [p=名詞-普通名詞-サ変可能] [p=接尾辞 s=中])
+    no:[p=助詞-格助詞 s=の]{token(p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)}
+    (> [p=名詞 !s=ため|為|せい|おかげ|間])
+
+rule noun_sense.chuu_ni_ha =
+    (< [p=名詞-普通名詞-サ変可能])
+    chuu:[p=接尾辞 s=中]{retag(名詞-普通名詞-副詞可能, 中_중에)}
+    (> [p=助詞-係助詞 l=は|も])
+
+rule noun_sense.tagai_doubled =
+    [p=接頭辞 s=お|御]?{blank}
+    [p=名詞 l=互い k=タガイ]{blank}
+    [p=助詞-格助詞 s=に]{blank}
+    (> [p=動詞 l=合う$ !l=似合う|間に合う|知り合う|出会う|巡り合う|巡りあう])
+
+rule noun_sense.tagai_doubled_suru =
+    [p=接頭辞 s=お|御]?{blank}
+    [p=名詞 l=互い k=タガイ]{blank}
+    [p=助詞-格助詞 s=に]{blank}
+    (> [p=名詞-普通名詞-サ変可能] [p=動詞 l=為る] [p=動詞 l=合う])
+
+rule noun_sense.muke_target_ni =
+    (< [p=接尾辞 s=向け])
+    ni:[p=助詞-格助詞 s=に]{token(s=で p=助詞-格助詞 l=で t= f=)}
+
+rule noun_sense.hou_person =
+    (< [p=助詞-格助詞 s=が|を] [p=動詞 l=有る|居る|いらっしゃる|おる])
+    hou:[p=名詞 s=方]{retag(名詞-普通名詞-一般, 方_분)}
+    (> [p=助詞 s=は|も|に|へ|を])
+
+rule noun_sense.made_destination =
+    (< [p=名詞 s=アドレス|住所|宛先|窓口|受付|事務所|カウンター|フロント])
+    made:[p=助詞-副助詞 s=まで]{token(s=へ p=助詞-格助詞 l=へ t= f=)}
+    (> [p=接頭辞 s=お|御]? [p=動詞 l=送る|届ける|持つ|来る|連絡する|問い合わせる])
+
+rule noun_sense.made_destination_dozo =
+    (< [p=名詞 s=窓口|受付|カウンター|フロント])
+    made:[p=助詞-副助詞 s=まで]{token(s=へ p=助詞-格助詞 l=へ t= f=)}
+    (> [p=副詞 l=どうぞ k=ドウゾ])
+
+rule noun_sense.noni_contrast =
+    (< [p=動詞|助動詞 f=連体形])
+    no:[p=助詞-準体助詞 s=の]{retag(名詞-普通名詞-一般, の_데)}
+    ni:[p=助詞-格助詞 s=に]{blank}
+    (!> [p=助詞-係助詞|助詞-副助詞])
+    (> [p=動詞 l=対する|比べる])
+
+rule noun_sense.noni_useful =
+    (< [p=動詞|助動詞 f=連体形])
+    no:[p=助詞-準体助詞 s=の]{retag(名詞-普通名詞-一般, の_데)}
+    ni:[p=助詞-格助詞 s=に]{blank}
+    (!> [p=助詞-係助詞|助詞-副助詞])
+    (> [p=名詞|形状詞 l=便利|必要|大切|大事|有効|重要|最適])
+
+rule noun_sense.class_school_everyone_together =
+    (!< [p=名詞|接頭辞])
+    class:[p=名詞-普通名詞-一般 l=クラス-class k=クラス]{retag(名詞-普通名詞-一般, クラス_반)}
+    no:[p=助詞-格助詞 s=の]{retag(名詞-普通名詞-一般, 友達_친구들)}
+    [p=名詞 s=みんな|皆]
+    [p=助詞-格助詞 s=で]
+
+rule noun_sense.hito_other =
+    (< [BOS | p=助詞 !s=の | p=補助記号 | p=副詞 | p=接続詞])
+    hito:[p=名詞 s=人]{retag(連体詞, 人の_남의)}
+    no:[p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞 s=@OTHERS_OWNED_NOUNS])
+
+rule noun_sense.mukashi_former =
+    mukashi:[p=名詞 l=昔 k=ムカシ]{retag(連体詞, 昔の_옛)}
+    no:[p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞 s=@FORMER_COMPANION_NOUNS])
+
+rule noun_sense.stage_performance =
+    podium:[p=名詞-普通名詞-一般 l=ステージ-stage k=ステージ]{retag(名詞-普通名詞-一般, ステージ_무대)}
+    (> [p=助詞-格助詞 s=に|で|から|へ] [p=動詞 l=現れる|現われる|立つ|上がる|登る|出る|登場する|降りる|下りる|歌う|踊る])
+
+rule noun_sense.hall_performance =
+    (< [p=名詞 s=@PERFORMANCE_CUE_NOUNS] [!p=補助記号-句点]*12?)
+    hall:[p=名詞-普通名詞-一般 l=会場 k=カイジョウ]{retag(名詞-普通名詞-一般, 会場_공연장)}
+    (> [p=助詞-格助詞 s=から|に|で|の|を|が])
+
+rule noun_sense.genki_polite_past =
+    [p=接頭辞 s=お|御]{blank}
+    noun:[p=名詞 l=元気 k=ゲンキ]{token(p=動詞-一般 l="お元気_잘 지내시" t=五段-ラ行 f=連用形-一般)}
+    copula:[p=助動詞 l=です s=でし]{token(s=まし p=助動詞 l=ます t=助動詞-マス f=連用形-一般)}
+    (> [p=助動詞 l=た])
+
+rule noun_sense.genki_ni_suru_well =
+    (!< [p=助詞-格助詞 s=を])
+    [p=名詞 l=元気 k=ゲンキ]{blank}
+    [p=助動詞 l=だ s=に]{blank}
+    [p=動詞 l=為る]{token(p=動詞-一般 l="元気_잘 지내" t=サ行変格)}
+    (> [p=助動詞 l=てる|とる | p=助詞-接続助詞 s=て])
+    (!> [p=助詞-接続助詞 s=て] [!l=居る])
+
+rule noun_sense.genki_well_question =
+    (!< [p=接頭辞 s=お|御])
+    (!< [p=副詞 l=何故] [!p=補助記号-句点]*12?)
+    (!< [p=代名詞 l=何] [p=助詞-格助詞 s=で] [!p=補助記号-句点]*12?)
+    (!< [p=副詞 l=どう] [l=為る] [p=助詞-接続助詞 s=て] [!p=補助記号-句点]*12?)
+    (!< [p=副詞|連体詞] [p=補助記号-読点]?)
+    (!< [p=形状詞|副詞] [s=に] [p=補助記号-読点]?)
+    [p=名詞 l=元気 k=ゲンキ]{retag(形状詞-一般, "元気_잘 지내")}
+    (> [p=助動詞 l=だ|です|た | p=助詞 s=の|ん]*4 [p=助詞-終助詞 s=か|かい | p=補助記号-句点 s=?])
+    (!> [p=助動詞 l=だ|です|た | p=助詞 s=の|ん]*4 [p=助詞-終助詞 s=か|かい] [p=助詞-終助詞 s=い]? [!EOS !p=補助記号])
+
+rule noun_sense.oki_skip =
+    (< [p=名詞-数詞 s=一] [p=名詞 s=日])
+    oki:[p=接尾辞 s=おき|置き]{retag(接尾辞-名詞的-一般, おき_걸러)}
+    ni:[p=助詞-格助詞 s=に]{blank}
+
+rule noun_sense.dono_kurai_copula =
+    dono:[p=連体詞 l=何の k=ドノ]{blank}
+    kurai:[p=名詞 s=くらい|ぐらい]{retag(名詞-普通名詞-副詞可能, "どのくらい_어느 정도")}
+    (> [p=助動詞 s=です|だ])
+
+rule noun_sense.dentou_teki_culture =
+    [p=名詞-普通名詞-一般 l=伝統 k=デントウ]
+    [p=接尾辞-形状詞的 s=的]{blank}
+    [p=助動詞 l=だ s=な]{blank}
+    (> [p=名詞 s=料理|文化|行事|祭り|祭|工芸|芸能|衣装|建築|音楽|習慣|菓子|お菓子|楽器|遊び|技術|食べ物|食文化|スポーツ|儀式|舞踊|踊り|着物|工芸品|産業])
+
+rule noun_sense.ni_taishite_person =
+    (< [p=名詞 sc=person | p=代名詞 sc=person_pronoun | p=名詞 sc=datte_person | p=接尾辞 s=様|さん|君|ちゃん|氏])
+    [p=助詞-格助詞 s=に]
+    [p=動詞 l=対する k=タイシ f=連用形]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    (> [!p=助動詞|助詞-係助詞|助詞-副助詞])
+
+rule noun_sense.choshi_voice_tone =
+    (< [p=名詞 s=声|音|話|言葉|会話|文章] [p=助詞-格助詞 s=の])
+    choshi:[p=名詞 s=調子]{retag(名詞-普通名詞-一般, トーン)}
+    (> [p=助詞-格助詞 s=が|は|も|を] [p=名詞|代名詞|助詞-格助詞]*4? [p=動詞 l=変わる|変える|違う|伝える|伝わる|表わす|示す|落とす|上げる|下げる|強める|和らげる])
+
+rule noun_sense.aki_spacing_between =
+    (< [p=名詞 s=間|上下|左右|前後|行|字|文字|列] [p=助詞-格助詞 s=の])
+    aki:[p=名詞 l=明き k=アキ]{retag(名詞-普通名詞-一般, 間隔)}
+
+rule noun_sense.aida_between_pair =
+    (< [p=助詞-格助詞 s=と] [p=名詞|接頭辞|代名詞 !l=いつ|何時|何|どこ|何処] [p=名詞|接尾辞|代名詞]*3?)
+    no:[p=助詞-格助詞 s=の]{blank}
+    aida:[p=名詞-普通名詞-副詞可能 l=間 s=間|あいだ]
+    (> [p=助詞-格助詞 s=に|で|を|が|は|も|の])
+
+rule noun_sense.tori_airflow =
+    (< [p=名詞 s=煙突|ダクト|空気|風] [p=助詞 s=の|は|が])
+    tori:[p=名詞 s=通り]{token(s=通風 p=名詞-普通名詞-一般 l=通風)}
+    (> [p=助詞-格助詞 s=が] [p=形容詞 l=悪い|良い|いい|よい])
+
+rule noun_sense.signal_color_light =
+    (< [p=名詞 s=信号|信号機] [p=助詞 s=が|は|の|も])
+    ao:[p=名詞 s=青]{retag(名詞-普通名詞-一般, 青_파란불)}
+    (> [p=助詞-格助詞 s=に|で|だ])
+
+rule noun_sense.signal_color_red =
+    (< [p=名詞 s=信号|信号機] [p=助詞 s=が|は|の|も])
+    aka:[p=名詞 s=赤]{retag(名詞-普通名詞-一般, 赤_빨간불)}
+    (> [p=助詞-格助詞 s=に|で|だ])
+
+rule noun_sense.signal_color_yellow =
+    (< [p=名詞 s=信号|信号機] [p=助詞 s=が|は|の|も])
+    ki:[p=名詞 s=黄色|黄]{retag(名詞-普通名詞-一般, 黄色_노란불)}
+    (> [p=助詞-格助詞 s=に|で|だ])
+
+rule noun_sense.ashi_foot_rest =
+    (< [p=名詞 !nc=person|animal !sc=person] [p=助詞-格助詞 s=に])
+    ashi:[p=名詞 s=足]{retag(名詞-普通名詞-一般, 足_발)}
+    (> [p=助詞-格助詞 s=を] [p=動詞 l=掛ける])
+
+rule noun_sense.shimatsu_state_after_clause =
+    (< [p=動詞|形容詞|助動詞 f=連体形])
+    shimatsu:[p=名詞 l=始末]{retag(名詞-普通名詞-一般, 始末_지경)}
+    (!> [p=動詞 | p=接尾辞 | p=名詞])
+    (!> [p=助詞-格助詞 s=を] [p=動詞 l=付ける])
+
+rule noun_sense.shimatsu_state_after_demonstrative =
+    (< [p=連体詞 s=この|その|あの|こんな|そんな|あんな])
+    shimatsu:[p=名詞 l=始末]{retag(名詞-普通名詞-一般, 始末_꼴)}
+    (!> [p=動詞 | p=接尾辞 | p=名詞])
+    (!> [p=助詞-格助詞 s=を] [p=動詞 l=付ける])
+
+rule noun_sense.juu_whole_extent =
+    (< [p=名詞 nc=place|body|group !nc=time])
+    juu:[p=接尾辞-名詞的-副詞可能 l=中 k=ジュウ]{retag(接尾辞-名詞的-副詞可能, 中_전체)}
+
+rule noun_sense.juu_throughout_aida =
+    (< [p=名詞-普通名詞-副詞可能 l=間 k=アイダ])
+    juu:[p=接尾辞-名詞的-副詞可能 l=中 k=ジュウ]{retag(接尾辞-名詞的-副詞可能, 中_내내)}
+
+rule noun_sense.sora_empty_container =
+    sora:[p=名詞 l=空]{retag(連体詞, 空の_빈)}
+    no:[p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞 nc=container])

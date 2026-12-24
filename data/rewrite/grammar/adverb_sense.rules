@@ -1,0 +1,118 @@
+phase grammar
+
+use common::concession::{
+    %CONCESSION_CONJ_TE_MO,
+    %CONCESSION_DO_DOMO,
+    %CONCESSION_KARA_TTE,
+    %CONCESSION_NOUN_DA_TTE,
+    %CONCESSION_NOUN_DE_MO,
+    %CONCESSION_TATTE,
+    %CONCESSION_TOKORO_DE,
+    %CONCESSION_TO_WA_IU,
+    %CONCESSION_VOLITIONAL_LINKER,
+    %CONCESSION_VOLITIONAL_TO,
+    %CONCESSION_YOUGA,
+}
+use common::pos::{@NEGATIVE_AUX}
+
+rule adverb_sense.ikura_concession =
+    [p=副詞 l=幾ら]{lemma(幾ら_아무리)}
+    (> [!p=補助記号-句点]*? [%CONCESSION_TATTE | %CONCESSION_CONJ_TE_MO | %CONCESSION_KARA_TTE | %CONCESSION_DO_DOMO | %CONCESSION_VOLITIONAL_TO | %CONCESSION_VOLITIONAL_LINKER | %CONCESSION_TO_WA_IU | %CONCESSION_TOKORO_DE | %CONCESSION_YOUGA])
+
+rule adverb_sense.ikura_noun_concession =
+    [p=副詞 l=幾ら]{lemma(幾ら_아무리)}
+    (> [!p=助詞 !p=補助記号 | p=助詞-格助詞 s=の|が|から]*? [%CONCESSION_NOUN_DE_MO | %CONCESSION_NOUN_DA_TTE])
+
+rule adverb_sense.ikura_ta_tte =
+    [p=副詞 l=幾ら]{lemma(幾ら_아무리)}
+    (> [!p=補助記号-句点]*? [p=動詞|形容詞|助動詞|助詞-接続助詞] [p=助動詞 l=た] [p=助詞-副助詞 s=って])
+    (!> [!p=補助記号-句点]*? [p=助動詞 l=た] [p=助詞-副助詞 s=って] [l=^言う])
+
+rule adverb_sense.wh_made_mo =
+    [p=代名詞 sc=wh_lemma_pronoun !l=何処]
+    [p=助詞-副助詞 s=まで adj]
+    [p=助詞-係助詞 s=も adj]{token(p=助詞-副助詞)}
+
+rule adverb_sense.doko_made_mo_endless =
+    [p=代名詞 l=何処]{retag(副詞, 延々と)}
+    [p=助詞-副助詞 s=まで adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (!> [!p=補助記号-句点|動詞|形容詞|形状詞|助動詞]*? [p=動詞 f=意志推量形|命令形])
+    (!> [!p=補助記号-句点|動詞|形容詞|形状詞|助動詞]*? [p=動詞] [p=助動詞 l=たい])
+    (!> [!p=補助記号-句点|動詞|形容詞|形状詞|助動詞]*? [p=動詞] [p=助詞-接続助詞 s=て] [!p=補助記号-句点]*2? [p=動詞 l=遣る|下さる])
+    (!> [!p=補助記号-句点|形容詞|形状詞|助動詞]*2? [p=動詞 sc=goal_motion_verb] [p=助動詞 l=ます])
+
+rule adverb_sense.doko_made_mo_volitional =
+    [p=代名詞 l=何処]{retag(副詞, 最後まで)}
+    [p=助詞-副助詞 s=まで adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (> [!p=補助記号-句点|動詞|形容詞|形状詞|助動詞]*? [p=動詞 f=意志推量形|命令形])
+
+rule adverb_sense.doko_made_mo_tai =
+    [p=代名詞 l=何処]{retag(副詞, 最後まで)}
+    [p=助詞-副助詞 s=まで adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (> [!p=補助記号-句点|動詞|形容詞|形状詞|助動詞]*? [p=動詞] [p=助動詞 l=たい])
+
+rule adverb_sense.doko_made_mo_te_request =
+    [p=代名詞 l=何処]{retag(副詞, 最後まで)}
+    [p=助詞-副助詞 s=まで adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (> [!p=補助記号-句点|動詞|形容詞|形状詞|助動詞]*? [p=動詞] [p=助詞-接続助詞 s=て] [!p=補助記号-句点]*2? [p=動詞 l=遣る|下さる])
+
+rule adverb_sense.doko_made_mo_motion_masu =
+    [p=代名詞 l=何処]{retag(副詞, 最後まで)}
+    [p=助詞-副助詞 s=まで adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (> [!p=補助記号-句点|形容詞|形状詞|助動詞]*2? [p=動詞 sc=goal_motion_verb] [p=助動詞 l=ます])
+
+rule adverb_sense.nantomo_degree =
+    [p=代名詞 s=なん|何]{retag(副詞, 本当に)}
+    [p=助詞-格助詞 s=と adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (> [p=形容詞 !l=無い | p=形状詞|名詞-普通名詞-形状詞可能|名詞-普通名詞-サ変形状詞可能])
+
+rule adverb_sense.dounimo_negated =
+    [p=副詞 l=どう s=どう]{retag(副詞, 到底)}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (!> [p=副詞 l=こう])
+    (> [!p=補助記号|助詞-接続助詞]*6? [p=助動詞 l=@NEGATIVE_AUX | p=助動詞 s=ん | p=形容詞 l=無い])
+
+rule adverb_sense.dounimo_plain =
+    [p=副詞 l=どう s=どう]{retag(副詞, どうしても)}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (!> [p=副詞 l=こう])
+    (!> [!p=補助記号|助詞-接続助詞]*6? [p=助動詞 l=@NEGATIVE_AUX | p=助動詞 s=ん | p=形容詞 l=無い])
+
+rule adverb_sense.mattaku_negated =
+    [p=副詞 l=全く]{lemma(全く_전혀)}
+    (> [!p=補助記号|助詞-接続助詞]*6? [p=助動詞 l=@NEGATIVE_AUX | p=助動詞 s=ん | p=形容詞 l=無い])
+
+rule adverb_sense.oyoso_numeral =
+    [p=副詞 l=凡そ|大凡]{retag(接頭辞, 約)}
+    (> [p=名詞-数詞])
+
+rule adverb_sense.tatta_numeral =
+    [p=副詞 l=唯 s=たった]{retag(副詞, たった_단)}
+    [p=助詞-格助詞 s=の adj]?{blank}
+    (> [p=名詞-数詞 | ss=hitori_futari_surface])
+
+rule adverb_sense.doushitemo_cannot =
+    [p=副詞 l=どう s=どう]{retag(副詞, 到底)}
+    [p=動詞-非自立可能 l=為る s=し adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (> [!p=補助記号|助詞-接続助詞]*6? [p=助動詞 l=れる|られる | p=動詞 sc=ga_potential_verb]
+       [p=助動詞 l=ます]?
+       [p=助動詞 l=@NEGATIVE_AUX | p=助動詞 s=ん | p=形容詞 l=無い])
+
+rule adverb_sense.doushite_how_known =
+    [p=副詞 l=どう s=どう]{retag(副詞, どうやって)}
+    [p=動詞-非自立可能 l=為る s=し adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    (!> [p=助詞 adj])
+    (> [!p=補助記号 !l=か]*12? [p=動詞 l=分かる|知る | p=動詞 l=存ずる | l=存知])
+    (!> [!p=補助記号 !l=か]*12? [p=動詞 l=分かる|知る | p=動詞 l=存ずる | l=存知] [!p=補助記号]*4? [p=助動詞 l=@NEGATIVE_AUX | p=助動詞 s=ん | p=助動詞 l=たい|たがる | p=形容詞 l=無い])
+    (!> [!p=補助記号 !l=か]*12? [p=動詞 l=分かる|知る | p=動詞 l=存ずる | l=存知] [p=助詞-接続助詞|助動詞|動詞-非自立可能]*4? [p=名詞-普通名詞-一般 !l=訳|事])

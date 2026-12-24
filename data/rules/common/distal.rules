@@ -1,0 +1,9 @@
+phase common
+
+list DISTAL_REMEMBERED_CUES = 覚える|思い出す|忘れる|昔|昨日|一昨日|先日|以前|先程|約束
+
+cond DISTAL_SHOWING_WORD = p=動詞 l=見る f=命令形 | p=動詞 l=見える|指差す|指し示す | p=感動詞 l=ほら | p=名詞 l=向こう | l=御覧
+
+pat DISTAL_SHOWN_WORD = [%DISTAL_SHOWING_WORD]
+pat DISTAL_SHOWN_SEEING = [p=動詞 l=見る] [p=助詞-接続助詞 s=て]
+pat DISTAL_SHOWN_ASKING = [p=代名詞 l=誰|何者] [!p=助詞-係助詞|助詞-副助詞|助詞-格助詞]

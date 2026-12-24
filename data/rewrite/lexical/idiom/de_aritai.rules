@@ -1,0 +1,6 @@
+phase lexical
+
+rule de_aritai.wish =
+    (< [p=助動詞 l=だ s=で])
+    [p=動詞-非自立可能 l=有る s=あり|有り]{blank}
+    tai:[p=助動詞 l=たい]{token(s=$tai.s p=形容詞-一般 l="ありたい_싶다" t=形容詞 f=$tai.f)}

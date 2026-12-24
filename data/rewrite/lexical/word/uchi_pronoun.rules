@@ -1,0 +1,41 @@
+phase lexical
+
+rule uchi_pronoun.possessive =
+    (< [!(p=助詞-格助詞 s=の)])
+    uchi:[p=名詞-普通名詞-一般 l=家 s=うち]{retag(連体詞, うちの_우리)}
+    no:[p=助詞-格助詞 s=の adj]{blank}
+    (> [p=名詞 !s=中|外|前|裏|隣|近く|周り|庭|一つ|ひとつ])
+
+rule uchi_pronoun.possessive_inner_reading =
+    (< [!(p=助詞-格助詞 s=の) !p=連体詞|名詞-数詞 !(p=動詞|形容詞|助動詞 f=連体形)])
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 k=ウチ]{retag(連体詞, うちの_우리)}
+    no:[p=助詞-格助詞 s=の adj]{blank}
+    (> [p=名詞 !s=中|外|前|裏|隣|近く|周り|庭|一つ|ひとつ])
+
+rule uchi_pronoun.katakana_self =
+    [p=名詞-普通名詞-一般 l=家 s=ウチ]{token(s=私 p=代名詞 l=私 t= f=)}
+    (!> [p=接尾辞 s=ら])
+
+rule uchi_pronoun.household_topic =
+    (< [!(p=助詞-格助詞 s=の) !p=連体詞|名詞-数詞 !(p=動詞|形容詞|助動詞 f=連体形) !p=接頭辞])
+    [p=名詞 l=内|家 s=うち]{token(p=代名詞 l=我ら_우리 t= f=)}
+    (> [p=助詞-係助詞 l=は])
+
+rule uchi_pronoun.household_predicate =
+    (< [p=名詞|代名詞 s=うち] [p=助詞-係助詞 l=は])
+    [p=名詞 l=内|家 s=うち]{token(p=代名詞 l=我ら_우리 t= f=)}
+    (> [EOS | p=補助記号 | p=助動詞 | p=助詞-終助詞])
+
+rule uchi_pronoun.subject_self =
+    [p=名詞-普通名詞-一般 l=家 s=うち]{token(s=私 p=代名詞 l=私 t= f=)}
+    (> [p=助詞-係助詞 l=は|も | p=助詞-格助詞 s=が | p=補助記号 s=、|,])
+
+rule uchi_pronoun.subject_self_inner_reading =
+    (< [!(p=助詞-格助詞 s=の) !p=連体詞|名詞-数詞 !(p=動詞|形容詞|助動詞 f=連体形) !p=接頭辞])
+    [p=名詞-普通名詞-副詞可能 l=内 k=ウチ]{token(s=私 p=代名詞 l=私 t= f=)}
+    (> [p=助詞-係助詞 l=は|も | p=助詞-格助詞 s=が | p=補助記号 s=、|,])
+
+rule uchi_pronoun.home_case =
+    (< [!(p=助詞-格助詞 s=の) !p=連体詞|名詞-数詞 !(p=動詞|形容詞|助動詞 f=連体形) !p=接頭辞])
+    [p=名詞-普通名詞-副詞可能 l=内 k=ウチ]{retag(名詞-普通名詞-一般, 内_우리집)}
+    (> [p=助詞-格助詞 s=で|から | p=助詞-副助詞 s=まで])

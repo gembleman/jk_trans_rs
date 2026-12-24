@@ -1,0 +1,36 @@
+phase common
+
+cond SAN_SUFFIX = p=接尾辞 l=さん
+
+cond IWA = p=動詞 l=言う s=言わ
+
+cond NON_MODIFIER = BOS | p=補助記号 | p=感動詞 | p=接続詞 | p=副詞 | p=助詞 !p=助詞-格助詞 | p=助詞 !s=の
+
+cond TOME = p=名詞 l=止め s=止め|やめ|ヤメ|とめ !k=トドメ
+
+cond ARIGATOU = p=感動詞 l=有り難う k=アリガトウ|アリガト|アリガトー
+
+pat O_TEYAWARAKA_NI = [p=接頭辞 l=御 k=オ] [p=形状詞 l=手柔らか k=テヤワラカ] [is=ni]
+
+pat AKE_MASHI_TE_O_MEDETO =
+    [p=動詞 l=開ける|明ける s=あけ|明け|開け]
+    [p=助動詞 l=ます s=まし]
+    [p=助詞-接続助詞 s=て]
+    [p=接頭辞 l=御 k=オ]
+    [p=形容詞 l=めでたい k=メデトウ]
+
+pat O_ME_DE_TO = [p=接頭辞 l=御 k=オ] [p=名詞 s=め l=目] [p=助動詞|助詞-格助詞 s=で] [s=と|とー|とぉ | p=動詞 l=取る s=とっ]
+
+pat O_MEDE_TO = [p=接頭辞 l=御 k=オ] [p=動詞 l=愛でる k=メデ] [p=助詞 s=と]
+
+pat SA_N_NE = [p=動詞 l=為る s=さ] [p=助動詞 s=ん] [p=助詞-終助詞 s=ね]?
+
+pat SA_NN = [p=助詞-終助詞 s=さ] [p=感動詞 s=^ん]
+
+pat GOZAI_MASU = [p=動詞 l=御座る] [p=助動詞 l=ます f=終止形]
+
+pat HITO_NO_KOTO_IE = [p=名詞 s=人|他人] [p=助詞-格助詞 s=の] [p=名詞 s=こと|事] [p=助詞 s=は|も|が|を]? [p=動詞 l=言う s=^言え]
+
+list GREETING_INTERJECTIONS = こんにちは|こんばんは|おはよう|おはよ|初めまして|はじめまして|こんにちわ|こんばんわ|こんにちはー|こんばんはー|こんにちわー|こんばんわー|こんちわ|こんちは|こんちゃ|おはよー
+
+list GREETING_PHRASE_KOREAN = 수고하셨습니다|수고하세요|수고했어|"내일 봐"|"오래 기다렸지"|다녀올게

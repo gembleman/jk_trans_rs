@@ -1,0 +1,48 @@
+phase tables
+
+use common::table_tail::{
+    @NT_NEGATION,
+    @NT_PARTICLE,
+    %NT_NOT_NEGATED,
+    %NT_NOT_NEGATED_OR_PARTICLE,
+    %NT_NOT_NEGATED_OR_PARTICLE_GA,
+}
+
+shape NominalTailRow(
+    key tail: SurfaceRun,
+    choose host: NominalHost,
+    require closing: Closing = after(tail),
+    require next: Token? = after(tail)
+) -> TailRealization
+
+table nominal_tail : NominalTailRow select best(longest(tail)) {
+    row degree_de: "で" ; Degree ; _ ; %NT_NOT_NEGATED_OR_PARTICLE => Attach("으로", "로")
+    row degree_demo: "でも" ; Degree ; _ ; %NT_NOT_NEGATED => Attach("으로도", "로도")
+    row degree_dewa: "では" ; Degree ; _ ; %NT_NOT_NEGATED => Attach("으로는", "로는")
+    row degree_deno: "での" ; Degree ; _ ; _ => Attach("으로의", "로의")
+    row degree_deshika: "でしか" ; Degree ; _ ; _ => Attach("으로밖에", "로밖에")
+    row degree_desae: "でさえ" ; Degree ; _ ; _ => Attach("으로조차", "로조차")
+    row degree_dedake: "でだけ" ; Degree ; _ ; _ => Attach("으로만", "로만")
+    row kurai_ja: "じゃ" ; Kurai ; _ ; !s=@NT_NEGATION|ん => Attach("으로는", "로는")
+    row kurai_jaa: "じゃあ" ; Kurai ; _ ; !s=@NT_NEGATION|ん => Attach("으로는", "로는")
+    row degree_da: "だ" ; Degree ; Boundary ; _ => Attach("이다", "다")
+    row degree_desu: "です" ; Degree ; Boundary ; _ => Attach("이에요", "예요")
+    row degree_datta: "だった" ; Degree ; Boundary ; _ => Attach("이었다", "였다")
+    row degree_deshita: "でした" ; Degree ; Boundary ; _ => Attach("이었어요", "였어요")
+    row place_de: "で" ; Place ; _ ; %NT_NOT_NEGATED_OR_PARTICLE_GA => Attach("에서", "에서")
+    row place_demo: "でも" ; Place ; _ ; %NT_NOT_NEGATED => Attach("에서도", "에서도")
+    row place_dewa: "では" ; Place ; _ ; %NT_NOT_NEGATED => Attach("에서는", "에서는")
+    row place_deno: "での" ; Place ; _ ; _ => Attach("에서의", "에서의")
+    row place_deshika: "でしか" ; Place ; _ ; _ => Attach("에서밖에", "에서밖에")
+    row place_dedake: "でだけ" ; Place ; _ ; _ => Attach("에서만", "에서만")
+    row place_desae: "でさえ" ; Place ; _ ; _ => Attach("에서조차", "에서조차")
+    row tokoro_de: "で" ; Tokoro ; _ ; %NT_NOT_NEGATED_OR_PARTICLE_GA => Attach("에서", "에서")
+    row tokoro_demo: "でも" ; Tokoro ; _ ; %NT_NOT_NEGATED => Attach("에서도", "에서도")
+    row tokoro_adnominal_demo: "でも" ; TokoroAdn ; _ ; %NT_NOT_NEGATED => Attach("에서도", "에서도")
+    row tokoro_dewa: "では" ; Tokoro ; _ ; %NT_NOT_NEGATED => Attach("에서는", "에서는")
+    row tokoro_deno: "での" ; Tokoro ; _ ; _ => Attach("에서의", "에서의")
+    row tokoro_deshika: "でしか" ; Tokoro ; _ ; _ => Attach("에서밖에", "에서밖에")
+    row what_de: "で" ; What ; _ ; !s=い|@NT_PARTICLE|が|を => Replace("왜")
+    row what_demo: "でも" ; What ; _ ; %NT_NOT_NEGATED => Attach("든지", "든지")
+    row pause_de: "で" ; Pause ; _ ; s=いい|良い|よい|構わ|かまわ => Attach("이면", "면")
+}

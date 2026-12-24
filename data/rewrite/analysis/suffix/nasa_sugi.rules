@@ -1,0 +1,61 @@
+phase analysis
+
+rule nasa_sugi.excess_joined =
+    (< [p=形容詞 f=語幹-一般 s=な$] [p=接尾辞-名詞的 s=さ])
+    su:[p=助動詞 l=だ s=す]
+    gi:[p=接尾辞-形状詞的 l=過ぎ s=ぎ adj]
+    => su, gi => merge(s=$s p=動詞-非自立可能 l=過ぎる t=上一段-ガ行 f=連用形-一般)
+
+rule nasa_sugi.no_luck =
+    (< [p=名詞 l=運])
+    [p=助動詞 l=ない f=語幹-サ]{token(p=形容詞-非自立可能 l=無い t=形容詞)}
+    (> [l=過ぎる|過ぎ])
+
+rule nasa_sugi.state_negation =
+    (< [p=動詞|助動詞 f=未然形])
+    [p=形容詞 l=無い f=語幹-サ s=なさ]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+    (> [l=過ぎる|過ぎ])
+
+rule nasa_sugi.verb =
+    [p=動詞 f=連用形-一般 t=下一段|上一段]{token(f=未然形-一般)}
+    [p=形容詞 l=無い f=語幹-サ s=なさ adj]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+    (> [l=過ぎる|過ぎ])
+
+rule nasa_sugi.passive =
+    [p=助動詞 l=れる|られる f=連用形-一般]{token(f=未然形-一般)}
+    [p=形容詞 l=無い f=語幹-サ s=なさ adj]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+    (> [l=過ぎる|過ぎ])
+
+rule nasa_sugi.verb_stem =
+    [p=動詞 f=連用形-一般 t=下一段|上一段|サ行変格]{token(f=未然形-一般)}
+    [p=助動詞 l=ない f=語幹-サ s=なさ|な adj]
+    (> [l=過ぎる|過ぎ])
+
+rule nasa_sugi.unable =
+    [p=名詞 l=出来 s=出来|でき]{token(p=動詞-非自立可能 l=出来る t=上一段-カ行 f=未然形-一般)}
+    [p=形容詞 l=無い f=語幹-サ s=なさ adj]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+    (> [l=過ぎる|過ぎ])
+
+rule nasa_sugi.adjective_negation =
+    (< [p=形容詞 f=連用形-一般 s=く$])
+    [p=形容詞 l=無い f=語幹-サ s=なさ]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+    (> [l=過ぎる|過ぎ])
+
+rule nasa_sugi.excess_of_adjective =
+    (< [p=形容詞 f=連用形-一般 s=く$] [p=形容詞 l=無い f=語幹-サ s=なさ])
+    [p=接尾辞-形状詞的 l=過ぎ]{token(p=動詞-非自立可能 l=過ぎる t=上一段-ガ行 f=連用形-一般)}
+
+rule nasa_sugi.excess_before_na =
+    (< [p=助動詞 l=ない f=語幹-サ])
+    sugi:[p=接尾辞-形状詞的 l=過ぎ]
+    na:[p=助動詞 l=だ s=な adj]
+    => sugi, na => merge(s=$s p=動詞-非自立可能 l=過ぎる t=上一段-ガ行 f=連体形-一般)
+
+rule nasa_sugi.excess_before_copula =
+    (< [p=助動詞 l=ない f=語幹-サ])
+    [p=接尾辞-形状詞的 l=過ぎ]{token(p=動詞-非自立可能 l=過ぎる t=上一段-ガ行 f=終止形-一般)}
+    (> [p=助動詞 l=です])
+
+rule nasa_sugi.excess =
+    (< [p=助動詞 l=ない f=語幹-サ])
+    [p=接尾辞-形状詞的 l=過ぎ]{token(p=動詞-非自立可能 l=過ぎる t=上一段-ガ行 f=連用形-一般)}

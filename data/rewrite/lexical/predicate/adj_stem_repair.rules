@@ -1,0 +1,21 @@
+phase lexical
+
+use common::boundary::{%CLAUSE_END}
+
+rule adj_stem_repair.ikaga = [p=形容詞-一般 l=厳つい k=イカカ]{token(s=いかが p=形状詞-一般 l=如何 t= f= k=イカガ)}
+
+rule adj_stem_repair.tsurenai =
+    (!< [p=助詞-格助詞 s=を] [!%CLAUSE_END !f=終止形|連体形]*10?)
+    a:[p=動詞-一般 l=連れる f=未然形 fk=plain s=つれ|連れ|ツレ]{blank}
+    b:[p=助動詞 l=ない f=終止形|連体形 fk=plain adj]{token(s=$a.s$b.s p=形容詞-一般 l=つれない t=形容詞 f=$b.f k=$a.k$b.k)}
+    (!> [p=助詞-接続助詞 s=で])
+
+rule adj_stem_repair.tsurenai_kana_inflected =
+    (!< [p=助詞-格助詞 s=を] [!%CLAUSE_END !f=終止形|連体形]*10?)
+    a:[p=動詞-一般 l=連れる f=未然形 fk=plain s=つれ|ツレ]{blank}
+    b:[p=助動詞 l=ない f=連用形 fk=plain adj]{token(s=$a.s$b.s p=形容詞-一般 l=つれない t=形容詞 f=$b.f k=$a.k$b.k)}
+
+rule adj_stem_repair.ku_adverb_negated =
+    a:[p=副詞 ex=ku_adverb_adjective_listed]{token(p=形容詞-一般 l=$a.l[:-1]い t=形容詞 f=連用形-一般)}
+    (> [p=形容詞-非自立可能 l=無い])
+    anchor a: s=*

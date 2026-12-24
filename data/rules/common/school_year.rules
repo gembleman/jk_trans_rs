@@ -1,0 +1,9 @@
+phase common
+
+list SCHOOL_YEAR_NUMBER = 1|2|3|4|5|6|一|二|三|四|五|六
+
+list SCHOOL_BEFORE_YEAR = 学園|学院|高校|高等学校|中学|中学校|小学|小学校|大学|高等部|中等部|初等部|高等科|短大
+
+list SCHOOL_YEAR_NOUN = 時|頃|教室|クラス|廊下|階|授業|学期|代表|生徒|担任|転入生|転校生|女子|男子|フロア|教科書
+
+cond YEAR_IS_COUNTED = p=名詞-数詞 | l=第|約|此の|後|もう|昭和|平成|令和|大正|明治

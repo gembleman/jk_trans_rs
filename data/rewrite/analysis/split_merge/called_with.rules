@@ -1,0 +1,35 @@
+phase analysis
+
+rule called_with.brother =
+    (< [BOS | p=補助記号|助詞|接続詞|接頭辞])
+    kin:[p=副詞|感動詞|助詞-終助詞 os=にー|にい|にぃ]{token(p=名詞-普通名詞-一般 l=兄 t= f=)}
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+
+rule called_with.sister =
+    (< [BOS | p=補助記号|助詞|接続詞|接頭辞])
+    kin:[p=副詞|感動詞|助詞-終助詞 os=ねー|ねえ|ねぇ]{token(p=名詞-普通名詞-一般 l=姉 t= f=)}
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+
+rule called_with.dad =
+    (< [BOS | p=補助記号|助詞|接続詞|接頭辞])
+    kin:[p=副詞|感動詞|助詞-終助詞 os=とー|とう]{token(p=名詞-普通名詞-一般 l=父 t= f=)}
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+
+rule called_with.mother =
+    (< [BOS | p=補助記号|助詞|接続詞|接頭辞])
+    kin:[p=副詞|感動詞|助詞-終助詞 os=かー|かあ|かぁ]{token(p=名詞-普通名詞-一般 l=母 t= f=)}
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+
+rule called_with.split =
+    (< [BOS | p=補助記号|助詞|接続詞|名詞|感動詞])
+    name:[p=感動詞|副詞|名詞-固有名詞-人名 s:hira|"ー"[2:4] s=ー$|っ$]{token(p=名詞-固有名詞-人名-名 l=$name.s|kata t= f= k=$name.s|kata)}
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+
+rule called_with.father =
+    father:[p=名詞 s=とう l=疾う]{lemma("父")}
+    [p=接尾辞 l=ちゃん|さん adj]
+
+rule called_with.acting_group =
+    act:[p=動詞-一般 f=連用形-一般 !fk=fused]{token(f=連体形-一般)}
+    [p=名詞 s=組|班 adj]
+    (> [EOS | p=補助記号|助詞|助動詞 !s=を])

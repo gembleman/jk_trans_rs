@@ -1,0 +1,36 @@
+phase lexical
+
+rule slur.small_tsu = (< [p=補助記号-一般 s:small !s=っ|ッ]) tsu:[p=補助記号-一般 s=つ]{token(s=っ)}
+
+rule slur.tappuri =
+    ta:[p=助動詞 l=た s=たぁ|たあ|たー]{token(s=たっぷり p=副詞 l=たっぷり t= f=)}
+    tsu:[p=補助記号-一般 s=っ]
+    puri:[p=名詞 l=振り k=プリ]
+    => tsu, puri => blank
+
+rule slur.takusan =
+    ta:[p=助動詞 l=た s=たぁ|たあ|たー]{token(s=たくさん p=副詞 l=沢山 t= f=)}
+    tsu:[p=補助記号-一般 s=っ]
+    kusa:[p=接尾辞 s=くさ]
+    n:[p=感動詞 s=ん]
+    => tsu, kusa, n => blank
+
+rule slur.dji_cha_end =
+    (< [p=動詞 | p=名詞])
+    dji:[s=ぢゃ]{token(s=ちゃう p=助動詞 l=ちゃう t=五段-ワア行 f=終止形-一般 k=チャウ)}
+    (> [p=補助記号 s=ぅ|…])
+
+rule slur.dji_chau = (< [p=動詞 | p=名詞]) dji:[s=ぢゃ]{token(s=ちゃう p=助動詞 l=ちゃう t=五段-ワア行 f=終止形-一般 k=チャウ)} u:[p=感動詞 s=う]{blank}
+
+rule slur.gozaru =
+    (< [!s=で])
+    go:[s=ご]{token(s=ござる p=動詞-一般 l=御座る t=五段-ラ行 f=終止形-一般 k=ゴザル)}
+    ja:[s=じゃ]
+    ru:[p=助動詞 s=る]
+    => ja, ru => blank
+
+rule slur.yoku_fu = (< [s=気持ち]) yofu:[s=よふ]{token(s=よく p=形容詞-非自立可能 l=良い t=形容詞 f=連用形-一般 k=ヨク)}
+
+rule slur.kimochi_hii = (< [s=気持ち]) hii:[s=ひい]{token(s=いい p=形容詞-非自立可能 l=良い t=形容詞 f=終止形-一般 k=イイ)}
+
+rule slur.kawaii = stem:[s=かわ]{blank} hii:[p=接頭辞|感動詞|副詞 s=ひい]{token(s=可愛い p=形容詞-一般 l=可愛い t=形容詞 f=連体形-一般 k=カワイイ)}

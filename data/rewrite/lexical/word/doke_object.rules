@@ -1,0 +1,28 @@
+phase lexical
+
+use common::pos::{@VOICE_AUX}
+
+rule doke_object.irrealis =
+    (< [p=名詞|助詞|副詞|代名詞 !s=ん])
+    [p=助動詞 l=とく s=どけ]{token(p=動詞-一般 l=退ける t=下一段-カ行 f=未然形-一般 k=ドケ)}
+    (> [p=助動詞 l=ない|ず|@VOICE_AUX])
+
+rule doke_object.godan_irrealis =
+    (< [p=名詞|助詞|副詞|代名詞 !s=ん])
+    [p=助動詞 l=とく s=どか]{token(p=動詞-一般 l=退く t=五段-カ行 f=未然形-一般 k=ドカ)}
+    (> [p=助動詞 l=ない|ず|@VOICE_AUX])
+
+rule doke_object.godan_conditional =
+    (< [p=名詞|助詞|副詞|代名詞 !s=ん])
+    [p=助動詞 l=とく s=どけ]{token(p=動詞-一般 l=退く t=五段-カ行 f=仮定形-一般 k=ドケ)}
+    (> [p=助詞-接続助詞 s=ば])
+
+rule doke_object.godan_imperative =
+    (< [p=名詞|助詞|副詞|代名詞 !s=ん])
+    [p=助動詞 l=とく s=どけ]{token(p=動詞-一般 l=退く t=五段-カ行 f=命令形 k=ドケ)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | p=助詞-格助詞 s=と | p=助詞-副助詞 s=って|て|と])
+
+rule doke_object.continuative =
+    (< [p=名詞|助詞|副詞|代名詞 !s=ん])
+    [p=助動詞 l=とく s=どけ]{token(p=動詞-一般 l=退ける t=下一段-カ行 f=連用形-一般 k=ドケ)}
+    (> [p=助動詞 | p=助詞-接続助詞 | p=助詞-係助詞 | p=助詞-副助詞 l=たり])

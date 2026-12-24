@@ -1,0 +1,10 @@
+phase lexical
+
+rule chimau.imperative =
+    (< [!(p=助動詞 l=ず)])
+    [p=助動詞 l=ちまう s=ちまい|じまい f=連用形 !fk=fused]{token(s=ちゃえ l=ちゃう f=命令形)}
+    (> [p=助詞-終助詞 s=な])
+
+rule chimau.chi = (< [!(p=助動詞 l=ず)]) x:[p=助動詞 l=ちまう s=^ちま s:any[3:]]{token(s=ちゃ$x.s[2:] l=ちゃう)} (> [!(p=助動詞 s=る)])
+
+rule chimau.ji = (< [!(p=助動詞 l=ず)]) x:[p=助動詞 l=ちまう s=^じま s:any[3:]]{token(s=じゃ$x.s[2:] l=ちゃう)} (> [!(p=助動詞 s=る)])

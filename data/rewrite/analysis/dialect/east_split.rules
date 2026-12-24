@@ -1,0 +1,6 @@
+phase analysis
+
+rule east_split.sa_gyo =
+    a:[p=名詞 s=さ行]
+    (> [p=名詞 s=ぐ])
+    => a => split(token(s=さ p=助詞-終助詞 l=さ t= f= k=サ fresh=和) + token(s=行 p=名詞-普通名詞-一般 l=行 t= f= k=ギョウ fresh=漢))

@@ -1,0 +1,304 @@
+phase context
+
+extern guard clause_boundary(tok: Tok) -> bool pure
+extern guard sentence_end(tok: Tok) -> bool pure
+extern guard dative_personal(tok: Tok) -> bool pure
+extern guard person_noun(tok: Tok) -> bool pure
+extern guard directed_object_noun(tok: Tok) -> bool pure
+extern guard rareru_condition_marker(tok: Tok) -> bool pure
+extern guard rareru_means_demonstrative(tok: Tok) -> bool pure
+extern guard rareru_colloquial_quote(tok: Tok) -> bool pure
+extern guard honored_title(tok: Tok) -> bool pure
+extern guard first_person_subject(tok: Tok) -> bool pure
+extern guard person_head(tok: Tok) -> bool pure
+extern guard invitation_cue(tok: Tok) -> bool pure
+
+extern fact belittle_agent_walk(seg: Seg) -> bool pure
+extern fact thing_marked_sentence_walk(seg: Seg) -> bool pure
+extern fact agent_then_object_walk(seg: Seg) -> bool pure
+extern fact achievement_walk(seg: Seg) -> bool pure
+extern fact after_ba_walk(seg: Seg) -> bool pure
+extern fact view_object_walk(seg: Seg) -> bool pure
+extern fact meiwaku_before_walk(seg: Seg) -> bool pure
+extern fact first_person_subject_walk(seg: Seg) -> bool pure
+
+fact before_belittle_agent : bool @seg = belittle_agent_walk(self)
+fact before_thing_marked_sentence : bool @seg = thing_marked_sentence_walk(self)
+fact before_agent_then_object : bool @seg = agent_then_object_walk(self)
+fact before_achievement : bool @seg = achievement_walk(self)
+fact before_after_ba : bool @seg = after_ba_walk(self)
+fact before_view_object : bool @seg = view_object_walk(self)
+fact before_meiwaku : bool @seg = meiwaku_before_walk(self)
+fact before_first_person_subject : bool @seg = first_person_subject_walk(self)
+
+scan before_object : bool @seg = back over tok from self limit 16 tok
+    stop guard(clause_boundary)
+    find latest [p=助詞-格助詞 s=を]
+
+scan before_thing_marked : bool @seg = back over tok from self limit 16 tok
+    stop guard(clause_boundary)
+    find latest [p=名詞|接尾辞-名詞的] & !guard(dative_personal) [p=助詞-格助詞 s=が | p=助詞-係助詞 l=も|は]
+
+scan before_thing_ga_mo : bool @seg = back over tok from self limit 16 tok
+    stop guard(clause_boundary)
+    find latest [p=名詞|接尾辞-名詞的] & !guard(dative_personal) [p=助詞-格助詞 s=が | p=助詞-係助詞 s=も]
+
+scan before_thing_ga : bool @seg = back over tok from self limit 16 tok
+    stop guard(clause_boundary)
+    find latest [p=名詞|代名詞|接尾辞-名詞的] & !guard(dative_personal) [p=助詞-格助詞 s=が] | [p=代名詞 l=何] [p=助詞-副助詞 s=か]
+
+scan before_thing_marked_across_comma : bool @seg = back over tok from self limit 16 tok
+    stop guard(sentence_end)
+    find latest [p=名詞|代名詞|接尾辞-名詞的] & !guard(dative_personal) [p=助詞-格助詞 s=が] | [p=代名詞 l=何] [p=助詞-副助詞 s=か]
+
+scan before_thing_ni : bool @seg = back over tok from self limit 16 tok
+    stop guard(clause_boundary) | [p=助詞-接続助詞 s=て|で]
+    find latest [p=名詞|代名詞|接尾辞-名詞的 !nc=time|formal|adverbial] & !guard(dative_personal) [p=助詞-格助詞 s=に]
+
+scan habitual_cue_before : bool @seg = back over tok from self limit 16 tok
+    stop guard(sentence_end) | [p=助詞-接続助詞 !s=て|で] | [p=動詞|形容詞|助動詞 f=終止形|連体形]
+    find latest [ss=habitual_setting !ss=non_recurring_setting]
+
+fact before_habitual : bool @seg =
+    habitual_cue_before || self.content any [ss=habitual_setting !ss=non_recurring_setting]
+
+scan iterative_cue_before : bool @seg = back over tok from self limit 16 tok
+    stop guard(sentence_end) | [p=助詞-接続助詞 !s=て|で] | [p=動詞|形容詞|助動詞 f=終止形|連体形]
+    find latest [ss=gradual_change_adverb | sc=iterative_adverb] | [p=助詞-副助詞 s=ずつ]
+
+fact before_iterative_or_gradual : bool @seg =
+    iterative_cue_before || self.content any [ss=gradual_change_adverb | sc=iterative_adverb]
+
+scan habitual_cue_in_clause : bool @seg = back over tok from self limit 16 tok
+    stop guard(sentence_end) | [p=助詞-接続助詞] | [p=動詞|形容詞|助動詞 f=終止形|連体形]
+    find latest [ss=habitual_setting !ss=non_recurring_setting]
+
+fact before_habitual_in_clause : bool @seg =
+    habitual_cue_in_clause || self.content any [ss=habitual_setting !ss=non_recurring_setting]
+
+scan habitual_cue_in_comma_clause : bool @seg = back over tok from self limit 16 tok
+    stop guard(sentence_end) | [p=助詞-接続助詞 !s=て|で] | [p=動詞|形容詞|助動詞 f=終止形|連体形] | [p=動詞|形容詞|助動詞|形状詞 f=連用形 !f=連用形-ニ] ^[p=補助記号-読点] | [ss=tokoro_now_adverb_surface]
+    find latest [ss=habitual_setting !ss=non_recurring_setting]
+
+fact before_habitual_in_comma_clause : bool @seg =
+    habitual_cue_in_comma_clause || self.content any [ss=habitual_setting !ss=non_recurring_setting]
+
+scan iterative_cue_in_clause : bool @seg = back over tok from self limit 16 tok
+    stop guard(sentence_end) | [p=助詞-接続助詞] | [p=動詞|形容詞|助動詞 f=終止形|連体形]
+    find latest [ss=gradual_change_adverb | sc=iterative_adverb] | [p=助詞-副助詞 s=ずつ]
+
+fact before_iterative_or_gradual_in_clause : bool @seg =
+    iterative_cue_in_clause || self.content any [ss=gradual_change_adverb | sc=iterative_adverb]
+
+scan not_yet_cue_in_clause : bool @seg = back over tok from self limit 16 tok
+    stop guard(sentence_end) | [p=助詞-接続助詞] | [p=動詞|形容詞|助動詞 f=終止形|連体形]
+    find latest [sc=not_yet_adverb]
+
+fact before_not_yet_in_clause : bool @seg =
+    not_yet_cue_in_clause || self.content any [sc=not_yet_adverb]
+
+scan completed_cue_in_clause : bool @seg = back over tok from self limit 16 tok
+    stop guard(sentence_end) | [p=助詞-接続助詞] | [p=動詞|形容詞|助動詞 f=終止形|連体形]
+    find latest [%PAST_TIME_LEMMAS]
+
+fact before_completed_in_clause : bool @seg =
+    completed_cue_in_clause || self.content any [%PAST_TIME_LEMMAS]
+
+scan so_far_cue_in_clause : bool @seg = back over tok from self limit 16 tok
+    stop guard(sentence_end) | [p=助詞-接続助詞] | [p=動詞|形容詞|助動詞 f=終止形|連体形]
+    find latest [l=既に|もう|過去] | [l=此れ|今] [p=助詞-副助詞 s=まで]
+
+scan occasion_count_in_clause : bool @seg = back over tok from self limit 16 tok
+    stop guard(sentence_end) | [p=助詞-接続助詞] | [p=動詞|形容詞|助動詞 f=終止形|連体形|意志推量形] | [l=回|度] [l=目]
+    find latest [p=名詞-数詞] [l=回|度]
+
+fact before_counted_experience_in_clause : bool @seg =
+    so_far_cue_in_clause && occasion_count_in_clause
+
+scan before_directed_object : bool @seg = back over tok from self limit 16 tok
+    stop guard(clause_boundary)
+    find latest guard(directed_object_noun) [p=助詞-格助詞 s=を]
+
+scan before_path_source : bool @seg = back over tok from self limit 16 tok
+    stop guard(clause_boundary)
+    find latest [p=助詞-格助詞 s=から|へ]
+
+scan before_person_de : bool @seg = back over tok from self limit 16 tok
+    stop guard(clause_boundary)
+    find latest guard(dative_personal) [p=助詞-格助詞 s=で]
+
+scan before_blame_object : bool @seg = back over tok from self limit 16 tok
+    stop guard(clause_boundary)
+    find latest [s=ミス|責任|失敗|過ち|罪] [p=助詞-格助詞 s=を]
+
+scan before_hito_topic : bool @seg = back over tok from self limit 16 tok
+    stop guard(clause_boundary)
+    find latest [s=人] [p=助詞-係助詞 l=は]
+
+scan before_simile_adverb : bool @seg = back over tok from self
+    stop guard(clause_boundary)
+    find latest [p=副詞 ss=otail_simile_surface]
+
+scan before_who : bool @seg = back over tok from self limit 6 tok
+    find latest [p=代名詞 l=誰] [s=か]
+
+scan recipient_before_host : bool @next = back over tok from prev limit 12 tok
+    stop guard(clause_boundary)
+    find latest guard(dative_personal) [p=助詞-格助詞 s=に]
+
+scan before_agent_near : bool @seg = back over tok from self limit 8 tok
+    find latest guard(person_noun) [p=助詞-格助詞 s=から|に]
+
+scan before_potential_frame_sentence : bool @seg = back over tok from self limit 16 tok
+    stop guard(sentence_end)
+    find latest guard(rareru_condition_marker) | guard(rareru_means_demonstrative) ^[p=助詞-格助詞 s=で]
+
+scan condition_cue_in_sentence : bool @seg = back over tok from self
+    stop guard(sentence_end) | [s=「|『]
+    find latest [p=助詞-接続助詞 s=ば|と | p=助動詞 f=仮定形 | f=仮定形 fk=fused | p=副詞 l=もう少しで]
+
+fact before_condition_cue : bool @seg = condition_cue_in_sentence
+
+scan situation_cue_in_sentence : bool @seg = back over tok from self
+    stop guard(sentence_end) | [s=「|『]
+    find latest [p=副詞 sc=confirming_adverb_lemma]
+        | [p=名詞 nc=time !nc=setting | p=名詞 nf=time !nc=setting] [p=助詞-係助詞 l=は]
+        | [p=名詞 nc=time !nc=setting | p=名詞 nf=time !nc=setting] [p=助詞-格助詞 s=に] [p=助詞-係助詞 l=は]
+
+scan proviso_cue_in_sentence : bool @seg = back over tok from self
+    stop guard(sentence_end) | [s=「|『]
+    find latest [p=接続詞|副詞 sc=proviso_cue_lemma]
+
+scan yara_pair_before : bool @seg = back over tok from self
+    stop guard(sentence_end) | [s=「|『]
+    find latest [p=助詞-副助詞 s=やら]
+
+scan yara_pair_ahead : bool @seg = ahead over seg from next limit 8 seg
+    stop symbol_sentence_end(self)
+    find first self.function any [p=助詞-副助詞 s=やら]
+
+scan before_colloquial_quote_near : bool @seg = back over tok from self limit 4 tok
+    find latest guard(rareru_colloquial_quote)
+
+scan before_demonstrative : bool @seg = back over tok from self limit 16 tok
+    stop guard(clause_boundary)
+    find latest [p=連体詞 s=こんな|そんな|あんな]
+
+scan before_honored_subject : bool @seg = back over tok from self limit 16 tok
+    stop guard(sentence_end) | [p=助詞-接続助詞 !s=て|で] | [p=動詞|形容詞|助動詞 f=終止形|連体形] | [s=「|『|」|』]
+    find latest guard(honored_title) [p=助詞 s=が|は|も] | [s=みな|皆] [s=さん] [p=助詞 s=が|は|も]
+
+scan before_first_person_ga : bool @seg = back over tok from self
+    stop guard(sentence_end)
+    find latest guard(first_person_subject) [p=助詞-格助詞 s=が | p=助詞-係助詞 l=は]
+
+scan before_first_person_ga_in_clause : bool @seg = back over tok from self
+    stop guard(clause_boundary) | [s=「|『]
+    find latest guard(first_person_subject) [p=助詞-格助詞 s=が | p=助詞-係助詞 l=は]
+
+scan before_other_topic : bool @seg = back over tok from self
+    stop guard(sentence_end) | [s=「|『]
+    find latest !guard(first_person_subject) & [p=名詞|代名詞|接尾辞 !l=事|話|続き|此れ|其れ] [p=助詞-係助詞 l=は] | guard(first_person_subject) [p=助詞-格助詞 s=に|を|の|へ]
+
+scan before_other_doer : bool @seg = back over tok from self
+    stop guard(sentence_end) | [s=「|『] | [p=助詞-接続助詞 !s=て|で|ながら|つつ] | [p=助動詞|動詞|形容詞 f=仮定形]
+    find latest !guard(first_person_subject) & [p=名詞|代名詞|接尾辞] [p=助詞-格助詞 s=が] | [l=此れ|其れ] [p=助詞-係助詞 l=は]
+
+fact before_other_subject : bool @seg = before_other_topic || before_other_doer
+
+scan before_uninvitable_subject : bool @seg = back over deps from self
+    find first self.kind == Nominal
+        && (self.function == [p=助詞-格助詞 s=が | p=助詞-係助詞 l=は] && (self.content.last: [p=代名詞 sc=first_person_pronoun_lemma]
+            || self.content any [p=名詞 sc=person | p=名詞-固有名詞-人名 | p=代名詞 !sc=non_person_pronoun !sc=second_person_pronoun !sc=first_person_pronoun_lemma !sc=first_person_plural_lemma])
+            || self.function == [p=助詞-格助詞 s=が] && self.content any [p=名詞|代名詞 !sc=second_person_pronoun]
+            || self.content any [p=名詞 l=納得|合点|得心])
+    stop self.kind == Nominal && self.function == [p=助詞-格助詞 s=が | p=助詞-係助詞 l=は]
+
+scan third_person_subject_dep : bool @seg = back over deps from self
+    find first self.kind == Nominal && self.function == [p=助詞-格助詞 s=が | p=助詞-係助詞 l=は]
+        && self.content any [p=名詞 sc=person | p=名詞-固有名詞-人名 | p=代名詞 !sc=non_person_pronoun !sc=deictic_thing_pronoun !sc=deictic_place_pronoun_near !sc=second_person_pronoun !sc=first_person_pronoun_lemma !sc=first_person_plural_lemma !sc=deictic_direction_pronoun]
+    stop self.kind == Nominal && self.function == [p=助詞-格助詞 s=が | p=助詞-係助詞 l=は]
+
+scan third_person_also_dep : bool @seg = back over deps from self
+    find first self.kind == Nominal && self.function == [p=助詞-係助詞 l=も]
+        && self.content any [p=名詞 sc=person !l=皆 | p=名詞-固有名詞-人名 | p=代名詞 !sc=non_person_pronoun !sc=deictic_thing_pronoun !sc=deictic_place_pronoun_near !sc=second_person_pronoun !sc=first_person_pronoun_lemma !sc=first_person_plural_lemma !sc=deictic_direction_pronoun]
+    stop self.kind == Nominal && self.function == [p=助詞-格助詞 s=が | p=助詞-係助詞 l=は]
+
+scan third_person_topic_dep : bool @seg = back over deps from self
+    find first self.kind == Nominal && self.function == [p=助詞-係助詞 l=は]
+        && self.content any [p=名詞 sc=person | p=名詞-固有名詞-人名 | p=代名詞 !sc=non_person_pronoun !sc=deictic_thing_pronoun !sc=deictic_place_pronoun_near !sc=second_person_pronoun !sc=first_person_pronoun_lemma !sc=first_person_plural_lemma !sc=deictic_direction_pronoun]
+    stop self.kind == Nominal && self.function == [p=助詞-格助詞 s=が | p=助詞-係助詞 l=は]
+
+scan other_knower_dep : bool @seg = back over deps from self
+    find first self.kind == Nominal
+        && (self.function == [p=助詞-格助詞 s=が] || self.function == [p=助詞-係助詞 l=は]
+            || self.function == [p=助詞-格助詞 s=に] [p=助詞-係助詞 l=は|も])
+        && self.content any [p=名詞 sc=person | p=名詞-固有名詞-人名 | p=代名詞 !sc=non_person_pronoun !sc=deictic_thing_pronoun !sc=deictic_place_pronoun_near !sc=first_person_pronoun_lemma !sc=first_person_plural_lemma !sc=deictic_direction_pronoun]
+    stop self.kind == Nominal && self.function == [p=助詞-格助詞 s=が | p=助詞-係助詞 l=は]
+
+scan second_person_argument : bool @seg = back over deps from self
+    find first self.kind == Nominal && self.content any [p=代名詞 sc=second_person_pronoun]
+
+fact predicate_embeds_concession : bool @seg = self.span any [p=助詞-係助詞 s=も]
+
+fact goes_somewhere : bool @seg = self.content any [p=動詞 sc=ni_goal_motion_verb]
+
+fact before_third_person_subject : bool @seg =
+    (third_person_subject_dep || third_person_also_dep && goes_somewhere) && !second_person_argument && !predicate_embeds_concession
+
+fact before_second_person_argument : bool @seg = second_person_argument
+
+fact before_other_knower : bool @seg = other_knower_dep
+
+fact before_third_person_topic : bool @seg = third_person_topic_dep && !second_person_argument
+
+scan before_speaker_cue : bool @seg = back over tok from self
+    stop guard(sentence_end) | [s=「|『]
+    find latest guard(first_person_subject) | [s=じゃあ|じゃ|それじゃ|それじゃあ|では|さて|ちょっと|お風呂|風呂|トイレ|シャワー|お手洗い]
+
+scan before_future_cue : bool @seg = back over tok from self
+    stop guard(sentence_end) | [s=「|『]
+    find latest [p=副詞|名詞 s=今度|また|のちほど|後ほど|今から|いまから|後で|あとで|すぐ|今すぐ] | [s=今|いま|後|あと] [s=から|で]
+
+scan before_guess_cue : bool @seg = back over tok from self
+    stop guard(clause_boundary) | [s=「|『] | [p=助詞-格助詞 s=と]
+    find latest [s=きっと|たぶん|多分|おそらく|恐らく|必ずや|まもなく|もうすぐ|今頃|いまごろ] | [s=いずれ|そのうち p=副詞] | [s=もう] [s=すぐ] | [s=近い] [s=うち] | [s=その] [s=うち] [p=補助記号-読点|動詞|副詞|代名詞|名詞-普通名詞|名詞-固有名詞|助詞-格助詞] | [s=間] [s=も] [s=なく]
+
+scan before_joint_action : bool @seg = back over tok from self
+    stop guard(sentence_end) | [s=「|『]
+    find latest [l=一緒] [s=に] | [l=皆|二人] [s=で] | [p=代名詞 l=私|俺|僕|我] [l=達|等] [s=で] | [p=名詞-数詞] [l=人] [s=で]
+
+scan before_second_person_receiver : bool @seg = back over deps from self
+    find first self.kind == Nominal && self.function == [p=助詞-格助詞 s=に]
+        && self.content any [p=代名詞 sc=second_person_pronoun]
+
+scan before_invitation_cue : bool @seg = back over tok from self
+    stop guard(sentence_end) | [s=「|『]
+    find latest guard(invitation_cue)
+
+scan before_person_subject : bool @seg = back over tok from self
+    stop guard(sentence_end) | [s=「|『]
+    find latest !guard(first_person_subject) & guard(person_head) [p=助詞-格助詞 s=が | p=助詞-係助詞 l=は]
+
+scan before_beneficiary_subject : bool @seg = back over tok from self
+    stop guard(sentence_end) | [s=「|『] | [p=助詞-接続助詞 !s=て|で] | [p=動詞|助動詞 f=終止形|連体形]
+    find latest guard(person_head) [p=助詞-格助詞 s=が | p=助詞-係助詞 l=は|も] | [p=名詞-固有名詞-人名] [p=助詞-格助詞 s=が | p=助詞-係助詞 l=は|も]
+
+scan sentence_asks : bool @next = ahead over seg from self limit 8 seg
+    find first self.kind == Symbol && symbol_has_question(self)
+    stop symbol_sentence_end(self)
+    stop self.kind == Symbol && at_comma
+
+scan worry_scan : bool @next = ahead over seg from self limit 4 seg
+    skip at_comma
+    skip self.kind == Adverbial
+    find first self.content.first: [l=心配|不安|気掛かり|自信|疑問]
+    stop true
+
+fact worry_ahead : bool @next = worry_scan
+
+scan quote_after_comma_or_bracket : bool @next = ahead over seg from self limit 8 seg
+    skip at_comma
+    skip at_closing_bracket_only
+    find first span_starts_with_quote_particle(self)
+    stop true

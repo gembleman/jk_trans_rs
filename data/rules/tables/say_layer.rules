@@ -1,0 +1,34 @@
+phase tables
+
+shape SayLayerRow(
+    key layer: Whole
+) -> Truth
+
+table say_layer : SayLayerRow select first {
+    row sl_potential: "Potential" => Holds
+    row sl_obligation: "Obligation" => Holds
+    row sl_condition: "Condition" => Holds
+    row sl_permission: "Permission" => Holds
+    row sl_negate: "Negate" => Holds
+    row sl_appearance: "Appearance" => Holds
+    row sl_progressive: "Progressive" => Holds
+    row sl_past: "Past" => Holds
+    row sl_try: "Try" => Holds
+    row sl_preparative: "Preparative" => Holds
+    row sl_unsure: "Unsure" => Holds
+    row sl_guess: "Guess" => Holds
+    row sl_benefactive: "Benefactive" | "BenefactiveHonorific" => Fails
+    row sl_completive: "Completive" => Fails
+    row sl_causative: "Causative" | "CausativeLexical" => Fails
+    row sl_hard: "Hard" => Fails
+    row sl_come: "Come" | "Go" => Fails
+    row sl_receive: "Receive" => Fails
+    row sl_hope: "Hope" => Fails
+    row sl_gyeot: "Gyeot" => Fails
+    row sl_phrase: "Phrase" => Fails
+    row sl_want: "Want" | "Desire" => Fails
+}
+
+table say_layer_connective : SayLayerRow select first {
+    row slc_phrase: "Phrase" => Holds
+}

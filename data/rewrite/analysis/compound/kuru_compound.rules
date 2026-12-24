@@ -1,0 +1,35 @@
+phase analysis
+
+rule kuru_compound.ki =
+    v:[p=動詞-一般 t=カ行変格|文語カ行変格 l=来る$ !l=迫り来る l[-3:-2]:"ぎきしちにいびみり" s=来$]
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-2] p=動詞-一般 l=$v.l[:-2]|udan t= f=連用形-一般 k=$v.k[:-2] fresh=和) + token(s=$v.s[-2:-1] p=助詞-接続助詞 l=て t= f= k=$v.k[-2:-1] fresh=和) + token(s=$v.s[-1:] p=動詞-非自立可能 l=来る t=カ行変格 f=$v.f k=$v.k[-1:] fresh=和))
+
+rule kuru_compound.koi =
+    v:[p=動詞-一般 t=カ行変格|文語カ行変格 l=来る$ !l=迫り来る l[-3:-2]:"ぎきしちにいびみり" s=来い$|来れ$|来よ$|来る$]
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-3] p=動詞-一般 l=$v.l[:-2]|udan t= f=連用形-一般 k=$v.k[:-3] fresh=和) + token(s=$v.s[-3:-2] p=助詞-接続助詞 l=て t= f= k=$v.k[-3:-2] fresh=和) + token(s=$v.s[-2:] p=動詞-非自立可能 l=来る t=カ行変格 f=$v.f k=$v.k[-2:] fresh=和))
+
+rule kuru_compound.koyou =
+    v:[p=動詞-一般 t=カ行変格|文語カ行変格 l=来る$ !l=迫り来る l[-3:-2]:"ぎきしちにいびみり" s=来よう$]
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-4] p=動詞-一般 l=$v.l[:-2]|udan t= f=連用形-一般 k=$v.k[:-4] fresh=和) + token(s=$v.s[-4:-3] p=助詞-接続助詞 l=て t= f= k=$v.k[-4:-3] fresh=和) + token(s=$v.s[-3:] p=動詞-非自立可能 l=来る t=カ行変格 f=$v.f k=$v.k[-3:] fresh=和))
+
+rule kuru_compound.ichidan_ki =
+    v:[p=動詞-一般 t=カ行変格|文語カ行変格 l=来る$ !l=迫り来る l:any[3:] s[-2:-1]:hira s=来$]
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-2] p=動詞-一般 l=$v.l[:-2]る t= f=連用形-一般 k=$v.k[:-2] fresh=和) + token(s=$v.s[-2:-1] p=助詞-接続助詞 l=て t= f= k=$v.k[-2:-1] fresh=和) + token(s=$v.s[-1:] p=動詞-非自立可能 l=来る t=カ行変格 f=$v.f k=$v.k[-1:] fresh=和))
+
+rule kuru_compound.ichidan_koi =
+    v:[p=動詞-一般 t=カ行変格|文語カ行変格 l=来る$ !l=迫り来る l:any[3:] s[-3:-2]:hira s=来い$|来れ$|来よ$|来る$]
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-3] p=動詞-一般 l=$v.l[:-2]る t= f=連用形-一般 k=$v.k[:-3] fresh=和) + token(s=$v.s[-3:-2] p=助詞-接続助詞 l=て t= f= k=$v.k[-3:-2] fresh=和) + token(s=$v.s[-2:] p=動詞-非自立可能 l=来る t=カ行変格 f=$v.f k=$v.k[-2:] fresh=和))
+
+rule kuru_compound.kanji_ki =
+    v:[p=動詞-一般 t=カ行変格|文語カ行変格 l=来る$ !l=迫り来る l:any[3:] s[-2:-1]:han s=来$]
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-1] p=動詞-一般 l=$v.l[:-2]る t= f=連用形-一般 k=$v.k[:-1] fresh=和) + token(s=$v.s[-1:] p=動詞-非自立可能 l=来る t=カ行変格 f=$v.f k=$v.k[-1:] fresh=和))
+
+rule kuru_compound.causative_read_as_kitasu =
+    [p=動詞-一般 l=来す s=来さ f=未然形-一般]{token(p=動詞-非自立可能 l=来る t=カ行変格 f=未然形-一般)}
+    [p=助動詞 l=せる]{token(l=させる)}

@@ -1,0 +1,16 @@
+phase analysis
+
+use common::people::{@PERSON_HONORIFIC_SUFFIXES}
+
+rule kana_name_na.honorific =
+    stem:[p=動詞|名詞 s:hira]
+    na:[p=形容詞-非自立可能|助動詞 l=無い|ない s=な f=語幹]
+    (> [p=接尾辞-名詞的-一般 s=@PERSON_HONORIFIC_SUFFIXES adj])
+    => stem, na => merge(s=$s p=名詞-固有名詞-人名-名 l=$s t= f= k= fresh)
+
+rule kana_name_na.clause_initial_no =
+    (< [BOS | p=補助記号])
+    no:[p=助詞-格助詞 s=の]
+    stem:[p=名詞-普通名詞-一般 s:hira adj]
+    (> [p=接尾辞-名詞的-一般 s=ちゃん|君|くん|様 adj])
+    => no, stem => merge(s=$s p=名詞-固有名詞-人名-名 l=$s t= f= k= fresh)

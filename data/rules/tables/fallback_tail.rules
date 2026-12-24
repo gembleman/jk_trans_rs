@@ -1,0 +1,36 @@
+phase tables
+
+use common::table_tail::{@FT_AUX_LEMMA, %FT_CONT_ANY, %FT_CONT_VERB, %FT_FIN_ANY}
+
+shape FallbackTailRow(
+    key tail: Tokens(prefix),
+    choose head: Token,
+    require closing: Closing = after(tail),
+    require next: Token? = after(tail)
+) -> FallbackTail
+
+table fallback_tail : FallbackTailRow gaps select best(longest(tail)) {
+    row polite_neg: [s=ませ p=助動詞 ; adj s=ん p=助動詞] ; %FT_CONT_VERB ; Boundary ; _ => Fallback(Declarative, NonPast, Neg, Polite, Bare)
+    row past_polite: [s=まし p=助動詞 ; adj s=た p=助動詞] ; %FT_CONT_VERB ; Boundary ; _ => Fallback(Declarative, Past, Aff, Polite, Bare)
+    row polite: [s=ます p=助動詞] ; %FT_CONT_VERB ; Boundary ; _ => Fallback(Declarative, NonPast, Aff, Polite, Bare)
+    row past_final: [s=た p=助動詞 f=終止形] ; %FT_CONT_ANY ; Boundary ; _ => Fallback(Declarative, Past, Aff, Plain, Bare)
+    row conditional_ba: [s=ば p=助詞-接続助詞] ; p=動詞|形容詞 f=仮定形 !lb=@FT_AUX_LEMMA ; _ ; !s=こそ => Fallback(Relation(Condition), NonPast, Aff, Plain, Bare)
+    row conditional_tara: [s=たら p=助動詞] ; %FT_CONT_ANY ; _ ; !s=か|かぁ|かあ => Fallback(Relation(Condition), NonPast, Aff, Plain, Bare)
+    row reason_kara: [s=から p=助詞-接続助詞] ; %FT_FIN_ANY ; _ ; _ => Fallback(Relation(Reason), NonPast, Aff, Plain, Bare)
+    row concessive_kedo: [s=けど p=助詞-接続助詞] ; %FT_FIN_ANY ; _ ; _ => Fallback(Relation(Concessive), NonPast, Aff, Plain, Bare)
+    row while_nagara: [s=ながら p=助詞-接続助詞] ; %FT_CONT_VERB ; _ ; _ => Fallback(Relation(While), NonPast, Aff, Plain, Bare)
+    row negative_nai: [s=ない p=助動詞] ; p=動詞 f=未然形 !lb=@FT_AUX_LEMMA ; Boundary ; _ => Fallback(Declarative, NonPast, Neg, Plain, Bare)
+    row even_domo: [s=ど p=助詞-接続助詞 ; adj s=も p=助詞-係助詞] ; p=動詞 f=仮定形 ; _ ; _ => Fallback(Relation(Even), NonPast, Aff, Plain, Bare)
+    row even_do: [s=ど p=助詞-接続助詞] ; p=動詞 f=仮定形 ; _ ; _ => Fallback(Relation(Even), NonPast, Aff, Plain, Bare)
+    row alternative_tari: [s=たり p=助詞-副助詞] ; p=動詞|形容詞 f=連用形 !lb=遣る|足る ; _ ; !s=ませ|ない|なかっ => Fallback(Relation(Alternative), NonPast, Aff, Plain, Bare)
+    row without_zu_ni: [s=ず p=助動詞 ; adj s=に p=助詞-格助詞] ; p=動詞 f=未然形 ; _ ; !s=は|も => Fallback(WithoutDoing, NonPast, Aff, Plain, Bare)
+    row propose_mashou: [s=ましょう p=助動詞] ; p=動詞 f=連用形 !lb=御座る|居る|下さる|有る ; _ ; !s=が|とも|ども|けど|ば => Fallback(Propositive, NonPast, Aff, Polite, Bare)
+    row background_nen_kedo: [s=ね p=助詞-終助詞 ; adj s=ん p=助動詞 ; adj s=けど p=助詞-接続助詞] ; p=動詞|形容詞 f=終止形|連体形 ; _ ; _ => Fallback(Relation(Background), NonPast, Aff, Plain, Bare)
+    row condition_ja: [s=じゃ p=助動詞] ; p=動詞 f=未然形-撥音便|連用形-撥音便 ; _ ; !s=ない|ねえ|ねぇ|ねー|ね|なく|なかっ => Fallback(Relation(Condition), NonPast, Aff, Plain, Bare)
+    row completive_cha_ta: [s=ちゃ p=助詞-接続助詞 ; adj s=た p=助動詞] ; p=動詞 f=連用形 ; _ ; _ => Fallback(Declarative, Past, Aff, Plain, Completive)
+    row toka_split: [s=と p=助詞-格助詞 ; adj s=か p=助詞-副助詞] ; %FT_FIN_ANY ; _ ; !s=って|は => Fallback(Toka, NonPast, Aff, Plain, Bare)
+    row toka_single: [s=とか p=助詞-副助詞] ; %FT_FIN_ANY ; _ ; !s=って|は => Fallback(Toka, NonPast, Aff, Plain, Bare)
+    row imperative_yagare: [s=やがれ p=助動詞] ; p=動詞 f=連用形 ; _ ; _ => Fallback(Imperative, NonPast, Aff, Plain, Bare)
+    row adnominal_taru: [s=たる p=助動詞] ; p=動詞 f=連用形 ; _ ; !p=助詞-接続助詞|助詞-終助詞|助詞-格助詞|助動詞 => Fallback(Adnominal, Past, Aff, Plain, Bare)
+    row progressive_teru: [s=てる p=助動詞] ; p=動詞 f=連用形 ; Boundary|Joined ; !p=名詞|代名詞|連体詞|接尾辞|形状詞 => Fallback(Declarative, NonPast, Aff, Plain, Progressive)
+}

@@ -1,0 +1,5 @@
+phase common
+
+list TARI_NOUNS = 堂々|安穏|崢嶸|殺伐|蜿蜒|閑散
+
+list TARI_NOUN_PAIRS = 戦々恐々

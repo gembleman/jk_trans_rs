@@ -1,0 +1,42 @@
+phase analysis
+
+use common::forms::{%STEM_CONTINUATIVE}
+
+rule tai_sou.ni =
+    prev:[p=動詞 %STEM_CONTINUATIVE]
+    ta:[p=助動詞 l=た s=た f=連体形]{token(l=たい t=助動詞-タイ f=語幹-一般 k=タ)}
+    sou:[p=名詞-助動詞語幹|形状詞-助動詞語幹 l=そう-伝聞|そう-様態]{token(p=形状詞-助動詞語幹 l=そう-様態)}
+    ni:[p=助詞-格助詞|助動詞 s=に]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ)}
+
+rule tai_sou.na =
+    prev:[p=動詞 %STEM_CONTINUATIVE]
+    ta:[p=助動詞 l=た s=た f=連体形]{token(l=たい t=助動詞-タイ f=語幹-一般 k=タ)}
+    sou:[p=名詞-助動詞語幹|形状詞-助動詞語幹 l=そう-伝聞|そう-様態]{token(p=形状詞-助動詞語幹 l=そう-様態)}
+    (> [p=助動詞 l=だ s=な] [p=名詞])
+
+rule tai_sou.negated_wish_rough =
+    (< [p=動詞 t=^五段 !t=五段-サ行 %STEM_CONTINUATIVE])
+    ta:[p=助動詞 l=た s=た]
+    ka:[p=助詞 l=か s=か adj]
+    [p=助詞|感動詞 l=ね adj]{token(p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    => ta, ka => merge(s=$s p=助動詞 l=たい t=助動詞-タイ f=連用形-一般 k=タク)
+
+rule tai_sou.negated_wish_rough_going_on =
+    (< [p=動詞 %STEM_CONTINUATIVE])
+    ta:[p=助動詞 l=た s=た]
+    ka:[p=助詞 l=か s=か adj]
+    [p=助詞|感動詞 l=ね adj]{token(p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    (> [s=よ|けど|し|から|わ | p=助詞-準体助詞 s=ん | p=助動詞 l=だ s=ん])
+    => ta, ka => merge(s=$s p=助動詞 l=たい t=助動詞-タイ f=連用形-一般 k=タク)
+
+rule tai_sou.negated_wish =
+    (< [p=動詞|助動詞 %STEM_CONTINUATIVE])
+    ta:[p=助動詞 l=た s=た]
+    ka:[p=助詞 l=か s=か adj]
+    (> [p=形容詞|助動詞 l=無い|ない])
+    => ta, ka => merge(s=$s p=助動詞 l=たい t=助動詞-タイ f=連用形-一般 k=タク)
+
+rule tai_sou.negated_wish_as_noun =
+    (< [p=動詞|助動詞 %STEM_CONTINUATIVE])
+    [p=名詞 l=高 s=たか adj]{token(p=助動詞 l=たい t=助動詞-タイ f=連用形-一般 k=タク)}
+    (> [p=形容詞|助動詞 l=無い|ない])

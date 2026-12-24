@@ -1,0 +1,19 @@
+phase analysis
+
+use common::boundary::{%HOSTLESS_BOUNDARY}
+
+rule elongation_mark.nasal_tail =
+    (!< [%HOSTLESS_BOUNDARY])
+    x:[p=助詞-終助詞 l=な|ね|よ|わ s[-1:]:"ぁぃぅぇぉー"]
+    n:[p=感動詞 s=ん adj]
+    (> [EOS | p=補助記号])
+    => x, n => merge(x s=$s)
+
+rule elongation_mark.particle =
+    x:[p=助詞 l=か|な|ね|よ s[:1]:hira !$s==$l $s|elbase==$l]{token(s=$x.s)}
+    => mark x elongated
+
+rule elongation_mark.ka_adverb =
+    (< [p=副詞|名詞|代名詞|形状詞|助詞|動詞|形容詞|助動詞|連体詞 !p=助詞-終助詞 !s=が|を !s[-1:]:"ー"])
+    x:[p=副詞 l=かあ s=かー]{token(p=助詞-終助詞 l=か t= f= k=カ)}
+    => mark x elongated

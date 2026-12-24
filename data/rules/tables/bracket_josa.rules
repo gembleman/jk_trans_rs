@@ -1,0 +1,13 @@
+phase tables
+
+shape BracketJosaRow(
+    choose tail: Tokens(whole)
+) -> Realization
+
+table bracket_josa : BracketJosaRow select first {
+    row bracket_to_yara_wo: [p=助詞-格助詞 s=と ; s=やら ; p=助詞-格助詞 s=を] => Attached("이라는 걸", "라는 걸")
+    row bracket_to_yara: [p=助詞-格助詞 s=と ; s=やら] => Attached("이라는", "라는")
+    row bracket_to_no: [p=助詞-格助詞 s=と ; p=助詞-格助詞 s=の] => Attached("이라는", "라는")
+    row bracket_toiu: [p=助詞-格助詞 s=という] => Attached("이라는", "라는")
+    row bracket_kamo: [p=助詞-副助詞 l=か ; p=助詞-係助詞 s=も] => Attached("일지도", "일지도")
+}

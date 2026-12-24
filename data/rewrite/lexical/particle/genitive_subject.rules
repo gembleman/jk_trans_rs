@@ -1,0 +1,11 @@
+phase lexical
+
+rule genitive_subject.can =
+    (< [p=名詞|代名詞])
+    [p=助詞-格助詞 s=の adj]{token(s=が p=助詞-格助詞 l=が)}
+    (> [p=動詞 l=出来る f=連体形] [p=名詞|代名詞])
+
+rule genitive_subject.cannot =
+    (< [p=名詞|代名詞])
+    [p=助詞-格助詞 s=の adj]{token(s=が p=助詞-格助詞 l=が)}
+    (> [p=動詞 l=出来る f=未然形] [p=助動詞 l=ない f=連体形] [p=名詞|代名詞])

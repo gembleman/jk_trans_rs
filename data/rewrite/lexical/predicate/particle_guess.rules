@@ -1,0 +1,76 @@
+phase lexical
+
+rule particle_guess.reason_seems =
+    (< [p=動詞|形容詞|助動詞])
+    [p=助詞-接続助詞 s=から]{token(s=ので l=ので k=ノデ)}
+    [p=助動詞 l=らしい f=終止形|連体形]{token(s=らしい p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ)}
+
+rule particle_guess.reason_looks =
+    (< [p=動詞|形容詞|助動詞])
+    [p=助詞-接続助詞 s=から]{token(s=ので l=ので k=ノデ)}
+    (> [p=形状詞-助動詞語幹 l=みたい])
+
+rule particle_guess.measure_seems =
+    (< [p=名詞|代名詞|副詞|接尾辞-名詞的|記号-文字] [p=助詞-格助詞 s=から | p=助詞-副助詞 l=まで|だけ|のみ|くらい|ほど])
+    [p=助動詞 l=らしい f=終止形|連体形]{token(s=らしい p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ)}
+
+rule particle_guess.now_on =
+    [p=代名詞 l=此れ|これ]{token(s=今 p=名詞-普通名詞-副詞可能 l=今 t= f= k=イマ)}
+    [p=助詞-格助詞 s=から]
+    (> [p=形状詞-助動詞語幹 l=みたい | p=助動詞 l=らしい])
+
+rule particle_guess.after_doing =
+    [p=助詞-接続助詞 l=て s=て]{token(s=た p=助動詞 l=た t=助動詞-タ f=連体形-一般 k=タ)}
+    [p=助詞 s=から]{token(s=後 p=名詞-普通名詞-副詞可能 l=後 t= f= k=アト)}
+    (> [p=形状詞-助動詞語幹 l=みたい | p=助動詞 l=らしい])
+    (!> [l=みたい] [s=の|ん])
+
+rule particle_guess.after_doing_voiced =
+    [p=助詞-接続助詞 l=て s=で]{token(s=だ p=助動詞 l=た t=助動詞-タ f=連体形-一般 k=ダ)}
+    [p=助詞 s=から]{token(s=後 p=名詞-普通名詞-副詞可能 l=後 t= f= k=アト)}
+    (> [p=形状詞-助動詞語幹 l=みたい | p=助動詞 l=らしい])
+    (!> [l=みたい] [s=の|ん])
+
+rule particle_guess.measure_seems_and =
+    (< [p=名詞|代名詞|副詞|接尾辞-名詞的|記号-文字] [p=助詞-格助詞 s=から | p=助詞-副助詞 l=まで|だけ|のみ|くらい|ほど])
+    [p=助動詞 l=らしい s=らしく f=連用形]{token(s=らしい p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ)}
+    [p=助詞-接続助詞 l=て]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ)}
+
+rule particle_guess.reason_seems_kansai =
+    (< [p=動詞|形容詞|助動詞])
+    [p=助詞-接続助詞 s=から]{token(s=ので l=ので k=ノデ)}
+    [p=助動詞 l=らしい f=終止形|連体形]{token(s=らしい p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ)}
+    [s=で]{token(s=よ p=助詞-終助詞 l=よ t= f= k=ヨ)}
+    (> [EOS | p=補助記号])
+
+rule particle_guess.reason_seems_and =
+    (< [p=動詞|形容詞|助動詞])
+    [p=助詞-接続助詞 s=から]{token(s=ので l=ので k=ノデ)}
+    [p=助動詞 l=らしい s=らしく f=連用形]{token(s=らしい p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ)}
+    [p=助詞-接続助詞 l=て]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ)}
+
+rule particle_guess.same_extent =
+    (< [l=同じ])
+    [p=助詞-副助詞 l=くらい|ほど]{token(s=程度 p=名詞-普通名詞-一般 l=程度 k=テイド)}
+    (> [p=形状詞-助動詞語幹 l=みたい | p=助動詞 l=らしい])
+    (!> [l=みたい] [s=な|に] [!s=の|ん])
+
+rule particle_guess.deed_measure_seems =
+    (< [p=動詞|形容詞|助動詞] [p=助詞-副助詞 l=だけ|くらい|ほど])
+    [p=助動詞 l=らしい f=終止形|連体形]{token(s=らしい p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ)}
+
+rule particle_guess.this_far =
+    [p=代名詞 l=此れ s=これ]{token(s=ここ p=代名詞 l=此処 k=ココ)}
+    [p=助詞-副助詞 s=まで]
+    (> [p=形状詞-助動詞語幹 l=みたい | p=助動詞 l=らしい])
+    (!> [l=みたい] [s=な|に] [!s=の|ん])
+
+rule particle_guess.to_the_end =
+    [p=名詞 l=最後 k=サイゴ]{token(l="最後まで_끝까지")}
+    [p=助詞-副助詞 s=まで adj]{blank}
+    (> [p=形状詞-助動詞語幹 l=みたい])
+
+rule particle_guess.to_the_end_seems =
+    [p=名詞 l=最後 k=サイゴ]{token(l="最後まで_끝까지")}
+    [p=助詞-副助詞 s=まで adj]{blank}
+    [p=助動詞 l=らしい f=終止形|連体形]{token(s=らしい p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ)}

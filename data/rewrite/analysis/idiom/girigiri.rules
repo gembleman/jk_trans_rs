@@ -1,0 +1,19 @@
+phase analysis
+
+rule girigiri.no =
+    ぎり:[p=副詞 l=ぎりぎり]
+    の:[p=助詞-格助詞 s=の adj]
+    (> [p=名詞 | p=代名詞 | p=接尾辞-名詞的])
+    => ぎり, の => merge(s=$s p=連体詞 l=ぎりぎりの_아슬아슬한 t= f=)
+
+rule girigiri.made_after =
+    (< [p=名詞 | p=動詞 | p=助動詞])
+    ぎり:[p=副詞 l=ぎりぎり]
+    まで:[p=助詞-副助詞 s=まで adj]
+    => ぎり, まで => merge(s=$s p=副詞 l=ぎりぎりまで_직전까지 t= f=)
+
+rule girigiri.made = ぎり:[p=副詞 l=ぎりぎり] まで:[p=助詞-副助詞 s=まで adj] => ぎり, まで => merge(s=$s p=副詞 l=ぎりぎりまで_한계까지 t= f=)
+
+rule girigiri.de = ぎり:[p=副詞 l=ぎりぎり] で:[p=助詞-格助詞 s=で adj] (> [!s=も]) => ぎり, で => merge(s=$s p=副詞 l=ぎりぎりで_아슬아슬하게 t= f=)
+
+rule girigiri.ni_naru = [p=副詞 l=ぎりぎり]{token(p=名詞-普通名詞-一般 l=ぎりぎり_막판 t= f=)} (> [s=に] [l=成る])

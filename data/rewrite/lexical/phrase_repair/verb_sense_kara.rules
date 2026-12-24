@@ -1,0 +1,11 @@
+phase lexical
+
+rule verb_sense_kara.osu_infer_conjunction =
+    (< [p=名詞|代名詞] [p=助詞-格助詞 s=から])
+    [p=動詞 l=押す s=推し|推す|推せ]{lemma(推す_미루어보)}
+    (> [p=助詞 s=て|と|ば])
+
+rule verb_sense_kara.osu_infer_tokoro =
+    (< [p=名詞|代名詞] [p=助詞-格助詞 s=から])
+    [p=動詞 l=押す s=推し|推す|推せ]{lemma(推す_미루어보)}
+    (> [p=助動詞 l=た] [p=名詞 s=ところ|所])

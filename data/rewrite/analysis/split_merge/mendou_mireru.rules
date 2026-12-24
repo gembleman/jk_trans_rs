@@ -1,0 +1,17 @@
+phase analysis
+
+rule mendou_mireru.whole =
+    (< [p=名詞|形状詞 l=面倒] [p=助詞 s=を|も|は|が|くらい|ぐらい])
+    [p=動詞 l=見る s=見れる t=下一段-ラ行 f=終止形-一般]{split(token(s=見 p=動詞-非自立可能 l=見る t=上一段-マ行 f=未然形-一般 k=ミ fresh=和) + token(s=れる p=助動詞 l=られる t=助動詞-レル f=終止形-一般 k=レル fresh=和))}
+
+rule mendou_mireru.adnominal =
+    (< [p=名詞|形状詞 l=面倒] [p=助詞 s=を|も|は|が|くらい|ぐらい])
+    [p=動詞 l=見る s=見れる t=下一段-ラ行 f=連体形-一般]{split(token(s=見 p=動詞-非自立可能 l=見る t=上一段-マ行 f=未然形-一般 k=ミ fresh=和) + token(s=れる p=助動詞 l=られる t=助動詞-レル f=連体形-一般 k=レル fresh=和))}
+
+rule mendou_mireru.irrealis =
+    (< [p=名詞|形状詞 l=面倒] [p=助詞 s=を|も|は|が|くらい|ぐらい])
+    [p=動詞 l=見る s=見れ t=下一段-ラ行 f=未然形-一般]{split(token(s=見 p=動詞-非自立可能 l=見る t=上一段-マ行 f=未然形-一般 k=ミ fresh=和) + token(s=れ p=助動詞 l=られる t=助動詞-レル f=未然形-一般 k=レ fresh=和))}
+
+rule mendou_mireru.continuative =
+    (< [p=名詞|形状詞 l=面倒] [p=助詞 s=を|も|は|が|くらい|ぐらい])
+    [p=動詞 l=見る s=見れ t=下一段-ラ行 f=連用形-一般]{split(token(s=見 p=動詞-非自立可能 l=見る t=上一段-マ行 f=未然形-一般 k=ミ fresh=和) + token(s=れ p=助動詞 l=られる t=助動詞-レル f=連用形-一般 k=レ fresh=和))}

@@ -1,0 +1,199 @@
+phase lexical
+
+use common::boundary::{%CLAUSE_END, %UTTERANCE_END}
+use common::people::{@PERSON_HONORIFIC_SUFFIXES, %PERSON_WLSP}
+use common::spellings::{@STOMACH_WORDS, @THROAT_WORDS}
+
+rule yoru.ta =
+    (< [p=動詞 f=連用形])
+    [p=助動詞 l=よる s=よっ adj]{token(s=た p=助動詞 l=た t=助動詞-タ f=連用形-一般)}
+    [p=助動詞 l=た]{token(s=た p=助動詞 l=た t=助動詞-タ f=終止形-一般)}
+
+rule janai.nee =
+    (< [!(p=名詞-助動詞語幹 l=そう-伝聞)])
+    [p=助動詞 l=だ s=じゃ|では]
+    ねー:[p=形容詞-非自立可能 l=無い s=ねー|ねぇ|ねえ|ねぇー|ねえー adj]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ナイ)}
+    (> [p=助詞-終助詞 s=か])
+
+rule janai.nee_prolonged =
+    (< [!(p=名詞-助動詞語幹 l=そう-伝聞)])
+    [p=助動詞 l=だ s=じゃ|では]
+    ね:[p=形容詞-非自立可能 l=無い s=ね]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ナイ)}
+    [p=形容詞 l=良い s=ええ adj]{blank}
+    (> [p=助詞-終助詞 s=か])
+
+rule nai.re = [p=助動詞 l=ない f=終止形] れ:[p=助動詞 l=れる s=れ f=連用形 adj]{token(s=で p=助詞-接続助詞 l=て t= f=)} (> [%UTTERANCE_END])
+
+rule mesu.sa = [p=動詞 l=召さる s=召さ]{lemma(召す)}
+
+rule kashira.sfp = (!< [s=の | p=補助記号-括弧開]) [p=助詞-副助詞 s=かしら]{retag(助詞-終助詞, かしら)} (> [EOS | p=補助記号 | p=助詞-終助詞])
+
+rule kashira.indefinite_sfp = (< [p=代名詞 l=何|誰|何処|何方|彼れ]) [p=助詞-副助詞 s=かしら]{retag(助詞-終助詞, かしら)} (> [p=代名詞 | p=連体詞 s=この|その|あの])
+
+rule furu.kubi.yoko =
+    首:[p=名詞 s=首]{retag(名詞-普通名詞-一般, 首_고개)}
+    [p=助詞-格助詞 s=を]
+    横:[p=名詞 l=横 k=ヨコ]
+    に:[p=助詞-格助詞 s=に]
+    振る:[p=動詞 l=振る]{retag(動詞-一般, 振る_가로젓다)}
+    (> [!(p=助動詞 l=れる)])
+    => 横, に => blank
+
+rule furu.kubi.tate =
+    首:[p=名詞 s=首]{retag(名詞-普通名詞-一般, 首_고개)}
+    [p=助詞-格助詞 s=を]
+    縦:[p=名詞 l=縦 k=タテ]
+    に:[p=助詞-格助詞 s=に]
+    振る:[p=動詞 l=振る]{retag(動詞-一般, 振る_끄덕이다)}
+    (> [!(p=助動詞 l=れる)])
+    => 縦, に => blank
+
+rule furu.wakime =
+    脇目:[p=名詞 s=脇目|脇見|わき目|わき見]
+    も:[p=助詞-係助詞|助詞-格助詞 s=も|を]
+    振る:[p=動詞 l=振る]{retag(動詞-一般, 振る_한눈팔다)}
+    => 脇目, も => blank
+
+rule furu.ni.person =
+    [p=名詞|代名詞 %PERSON_WLSP | p=名詞 l=幼馴染み k=オサナナジミ | p=名詞-固有名詞-人名 | p=接尾辞 s=@PERSON_HONORIFIC_SUFFIXES|先輩|先生]
+    [p=助詞-格助詞 s=に]
+    振る:[p=動詞 l=振る]{retag(動詞-一般, 振る_넘기다)}
+    (> [!(p=助動詞 l=れる|せる)])
+
+rule furu.wo.person =
+    [p=名詞|代名詞 %PERSON_WLSP | p=名詞 l=幼馴染み k=オサナナジミ | p=名詞-固有名詞-人名 | p=接尾辞 s=@PERSON_HONORIFIC_SUFFIXES|先輩|先生]
+    [p=助詞-格助詞 s=を]
+    振る:[p=動詞 l=振る]{retag(動詞-一般, 振る_차다)}
+    (> [!(p=助動詞 l=れる|せる)])
+
+rule furu.kata.pass = [p=動詞 l=振る s=^フ]{token(s=ふら p=動詞-一般 l=振る)} [p=助動詞 l=れる]
+
+rule tadaima.kaeru = [s=ただいま|只今|唯今]{retag(副詞, ただいま_지금)} [p=動詞 l=返る|帰る s=^帰]{retag(動詞-一般, 帰る_돌아오다)}
+
+rule tadaima.mairu =
+    [s=ただいま|只今|唯今]{retag(副詞, ただいま_지금)}
+    [p=動詞 l=参る f=連用形]{retag(動詞-一般, 参る_오다)}
+    [p=助動詞 l=ます f=連用形]
+    [p=助動詞 l=た]
+
+rule tadaima.adv =
+    [s=ただいま|只今|唯今]{retag(副詞, ただいま_지금)}
+    [(p=動詞 | p=形状詞 | p=形容詞 | p=副詞 | p=名詞-数詞 | p=名詞-普通名詞) !l=母|父|兄|姉|弟|妹|先輩|先生]
+
+rule sugoi.na.adv = [p=形容詞 l=凄い f=連体形]{token(s=$s p=形容詞-一般 l=凄い t=形容詞 f=連用形-一般)} [p=形状詞]
+rule sugoi.adj.adv = [p=形容詞 l=凄い f=連体形]{token(s=$s p=形容詞-一般 l=凄い t=形容詞 f=連用形-一般)} [p=形容詞 f=連体形|終止形 !s=い|いっ|いぃ|いー] (!> [s=っ])
+
+rule hara.state.ta =
+    (< [!s=の])
+    [s=@STOMACH_WORDS]{blank}
+    [p=助詞-格助詞 s=が]?{blank}
+    [p=動詞 l=空く|減る f=連用 adj]{blank}
+    [p=助動詞 l=た f=終止|連体]{token(s=空い p=形容詞-一般 l=腹が空く_배고프다 t=形容詞 f=終止形-一般)}
+    (> [%CLAUSE_END])
+
+rule hara.state.chatta =
+    (< [!s=の])
+    [s=@STOMACH_WORDS]{blank}
+    [p=助詞-格助詞 s=が]?{blank}
+    [p=動詞 l=空く|減る f=連用 adj]{blank}
+    [p=助動詞 l=ちゃう f=連用 adj]{blank}
+    [p=助動詞 l=た f=終止|連体]{token(s=空い p=形容詞-一般 l=腹が空く_배고프다 t=形容詞 f=終止形-一般)}
+    (> [%CLAUSE_END])
+
+rule hara.state.mashita =
+    (< [!s=の])
+    [s=@STOMACH_WORDS]{blank}
+    [p=助詞-格助詞 s=が]?{blank}
+    [p=動詞 l=空く|減る f=連用 adj]{blank}
+    [p=助動詞 l=ます f=連用]{token(s=空い p=形容詞-一般 l=腹が空く_배고프다 t=形容詞 f=終止形-一般)}
+    [p=助動詞 l=た f=終止|連体]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)}
+    (> [%CLAUSE_END])
+
+rule hara.state.adn =
+    (< [!s=の])
+    [s=@STOMACH_WORDS]{blank}
+    [p=助詞-格助詞 s=が]?{blank}
+    [p=動詞 l=空く|減る f=連用 adj]{blank}
+    [p=助動詞 l=た f=連体]{token(s=空い p=形容詞-一般 l=腹が空く_배고프다 t=形容詞 f=連体形-一般)}
+    (> [p=名詞])
+
+rule hara.state.not =
+    (< [!s=の])
+    [s=@STOMACH_WORDS]{blank}
+    [p=助詞-格助詞 s=が]?{blank}
+    [p=動詞 l=空く|減る f=連用 adj]{blank}
+    [p=助動詞 l=てる s=て | p=助詞-接続助詞 s=て]{token(s=空い p=形容詞-一般 l=腹が空く_배고프다 t=形容詞 f=連用形-一般)}
+    [p=助動詞 l=ない f=終止 | p=形容詞-非自立可能 l=無い f=終止]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    (> [%CLAUSE_END])
+
+rule hara.state.masen =
+    (< [!s=の])
+    [s=@STOMACH_WORDS]{blank}
+    [p=助詞-格助詞 s=が]?{blank}
+    [p=動詞 l=空く|減る f=連用 adj]{blank}
+    [p=助動詞 l=てる s=て | p=助詞-接続助詞 s=て]{token(s=空い p=形容詞-一般 l=腹が空く_배고프다 t=形容詞 f=連用形-一般)}
+    [p=助動詞 l=ます s=ませ]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    [p=助動詞 s=ん]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)}
+    (> [%CLAUSE_END])
+
+rule nodo.state.ta =
+    (< [!s=の])
+    [s=@THROAT_WORDS]{blank}
+    [p=助詞-格助詞 s=が]?{blank}
+    [p=動詞 l=乾く|渇く f=連用 adj]{blank}
+    [p=助動詞 l=た f=終止|連体]{token(s=渇い p=形容詞-一般 l=喉が渇く_목마르다 t=形容詞 f=終止形-一般)}
+    (> [%CLAUSE_END])
+
+rule nodo.state.mashita =
+    (< [!s=の])
+    [s=@THROAT_WORDS]{blank}
+    [p=助詞-格助詞 s=が]?{blank}
+    [p=動詞 l=乾く|渇く f=連用 adj]{blank}
+    [p=助動詞 l=ます f=連用]{token(s=渇い p=形容詞-一般 l=喉が渇く_목마르다 t=形容詞 f=終止形-一般)}
+    [p=助動詞 l=た f=終止|連体]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)}
+    (> [%CLAUSE_END])
+
+rule nodo.state.not =
+    (< [!s=の])
+    [s=@THROAT_WORDS]{blank}
+    [p=助詞-格助詞 s=が]?{blank}
+    [p=動詞 l=乾く|渇く f=連用 adj]{blank}
+    [p=助動詞 l=てる s=て | p=助詞-接続助詞 s=て]{token(s=渇い p=形容詞-一般 l=喉が渇く_목마르다 t=形容詞 f=連用形-一般)}
+    [p=助動詞 l=ない f=終止 | p=形容詞-非自立可能 l=無い f=終止]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    (> [%CLAUSE_END])
+
+rule hara.keep.ta =
+    [s=@STOMACH_WORDS]
+    [p=助詞-格助詞|助詞-係助詞 s=が|も|は]
+    [p=動詞 l=空く|減る f=連用 adj]{blank}
+    [p=助動詞 l=た f=終止|連体]{token(s=空い p=形容詞-一般 l=空く_고프다 t=形容詞 f=終止形-一般)}
+    (> [%CLAUSE_END])
+
+rule yoku.kuru.ta = [p=副詞 l=良く]{retag(副詞, 良く_잘)} [p=動詞 l=来る f=連用] [p=助動詞 l=た f=終止]
+
+rule yoku.kuru.mashita = [p=副詞 l=良く]{retag(副詞, 良く_잘)} [p=動詞 l=来る f=連用] [p=助動詞 l=ます f=連用] [p=助動詞 l=た f=終止]
+
+rule yoku.kuru.kureta =
+    [p=副詞 l=良く]{retag(副詞, 良く_잘)}
+    [p=動詞 l=来る f=連用]
+    [p=助詞-接続助詞 s=て]
+    [p=動詞 l=呉れる|下さる f=連用]
+    [p=助動詞 l=た f=終止]
+
+rule yoku.kuru.kuremashita =
+    [p=副詞 l=良く]{retag(副詞, 良く_잘)}
+    [p=動詞 l=来る f=連用]
+    [p=助詞-接続助詞 s=て]
+    [p=動詞 l=呉れる|下さる f=連用]
+    [p=助動詞 l=ます f=連用]
+    [p=助動詞 l=た f=終止]
+
+rule yoku.nemuru = [p=副詞 l=良く k=ヨク]{retag(副詞, 良く_푹)} [p=動詞 l=眠る s=眠れ|眠れる] (> [!s=た|だ|まし])
+
+rule yoku.dekita = [p=副詞 l=良く]{blank} [p=動詞 l=出来る f=連用]{retag(動詞-一般, 出来る_잘하다)} [p=助動詞 l=た f=終止]
+
+rule yoku.dekimashita = [p=副詞 l=良く]{blank} [p=動詞 l=出来る f=連用]{retag(動詞-一般, 出来る_잘하다)} [p=助動詞 l=ます f=連用] [p=助動詞 l=た f=終止]
+
+rule fu.kanou.ni.chikai = [p=形状詞 s=不可能]{retag(名詞-普通名詞-一般, 不可能_불가능)} [p=助動詞 l=だ s=に]{retag(助詞-格助詞, に)} (> [p=形容詞 l=近い])
+
+rule fu.kimi.ni = [p=形状詞 s=不気味] [p=助詞-格助詞 s=に]{token(s=に p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ)}

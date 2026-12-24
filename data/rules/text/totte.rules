@@ -1,0 +1,6 @@
+phase text
+
+table stretched_totte select first log tilde-word gate "っても" "ッテモ" {
+    row stretched_totte_hira: !peek back([をにつ]) "と" [ー]+ "っても" => "とっても"
+    row stretched_totte_kata: !peek back([をにつ]) "ト" [ー]+ "ッテモ" => "トッテモ"
+}

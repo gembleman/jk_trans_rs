@@ -1,0 +1,17 @@
+phase tables
+
+shape NecessityTailRow(
+    choose necessity: Necessity,
+    choose form: NecessityForm
+) -> FixedTail
+
+table necessity_tail : NecessityTailRow select first {
+    row must_plain: Must ; Nakereba|Nakute|Naito|Nakya|Beki => Tail(A, "야 하")
+    row must_shared: Must ; Shared => Tail(A, "야겠")
+    row must_beki_neg_past: Must ; BekiNegPast => Tail(Go, "지 말았어야 하")
+    row must_de_nakereba: Must ; DeNakereba => Tail(Copula, "이어야 하")
+    row must_dame_condition: Must ; DameCondition => Tail(Go, "지 않으면 안 되")
+    row must_not_beki_dewa_nai: MustNot ; BekiDewaNai => Tail(A, "서는 안 되")
+    row must_not_bekarazu: MustNot ; Bekarazu => Tail(A, "서는 안 되")
+    row must_not_tewa: MustNot ; Tewa => Tail(Eu, "면 안 되")
+}

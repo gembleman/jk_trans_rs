@@ -1,0 +1,10 @@
+phase grammar
+
+rule restore_verb_sou_mo.tail =
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎしちにびみり" ex=renyou_noun_verb_listed]
+    sou:[p=副詞 l=そう k=ソウ]
+    [p=助詞-係助詞 s=も]
+    [p=形容詞-非自立可能 l=無い]
+    anchor sou
+    => noun => token(p=動詞-一般 l=$noun.s|dict t=$noun.s|row f=連用形-一般)
+       sou => token(p=形状詞-助動詞語幹 l=そう-様態)

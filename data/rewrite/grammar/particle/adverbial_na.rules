@@ -1,0 +1,5 @@
+phase grammar
+
+rule adverbial_na.genitive = [p=助詞-副助詞 l=くらい|ほど|程]
+    [p=助動詞 l=だ f=連体形 s=な adj]{token(s=の p=助詞-格助詞 l=の t= f= k=ノ no_orth)}
+    (> [p=名詞|形容詞|形状詞|接頭辞|連体詞 !l=の])

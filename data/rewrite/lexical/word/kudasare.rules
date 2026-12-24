@@ -1,0 +1,3 @@
+phase lexical
+
+rule kudasare.imperative = [p=動詞-非自立可能 l=下される s=くだされ|くだされっ]{token(l=下さる t=五段-ラ行 f=命令形)}

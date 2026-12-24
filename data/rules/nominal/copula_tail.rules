@@ -1,0 +1,47 @@
+phase nominal
+
+guards copula_past_explanation on CopulaTail {
+    hazu_adnominal when tail_len == 0 and next_is_hazu and not comma
+    nominal_head_adnominal when affirmative and not polite and not terminal and not de_wa_aru_tag and not preceded_by_locative and tail_len == 0 and next_is_nominal and not comma
+    negative_adnominal when negative and tail_len == 0 and next_is_nominal and not comma
+    de_wa_aru_explanation when de_wa_aru_tag and tail0_surface in tail_nominalizer
+    embedded_question when past and affirmative and terminal and not function_word_content and not preceded_by_locative and not bare_copula
+    no_ka_tail when past and affirmative and terminal and not function_word_content and not preceded_by_locative and not bare_copula and not polite and tail0_surface in tail_nominalizer
+    past_explanation when past and terminal and tail0_surface in tail_nominalizer
+    past_darou when past and terminal and tail_len >= 1
+    past_reminder when past and affirmative and terminal and not function_word_content and not preceded_by_locative and not bare_copula and not polite and tail_len >= 2
+}
+
+guards copula_special on CopulaTail {
+    negative_tail when negative and not function_word_content and not preceded_by_locative
+    dake_only when not function_word_content and not preceded_by_locative and not bare_copula and past and affirmative and not polite and cursor >= 1 and tail_len == 1 and tail0_surface in tail_dake and sentence_final_or_comma
+    to_de_mo when not function_word_content and not preceded_by_locative and not bare_copula and cursor >= 1 and affirmative and tail_len == 3 and tail0_surface in particle_to and tail1_surface in particle_de and tail2_surface in tail_mo
+    to_no when not function_word_content and not preceded_by_locative and not bare_copula and cursor >= 1 and affirmative and not polite and tail_len == 2 and tail0_surface in particle_to and tail1_surface in particle_no
+    nado_to when not function_word_content and not preceded_by_locative and not bare_copula and cursor >= 1 and affirmative and not polite and non_past and tail_len >= 2 and tail0_lemma in tail_nado and tail1_surface in particle_to
+    nante_tail when not function_word_content and not preceded_by_locative and not bare_copula and cursor >= 1 and affirmative and not polite and not nante_quote
+    nante_variants when not function_word_content and not preceded_by_locative and not bare_copula and cursor >= 1 and not polite
+    cause_tail when not function_word_content and not preceded_by_locative and not bare_copula and cursor >= 1 and affirmative
+    tail_connective when not function_word_content and not preceded_by_locative and tail_len >= 1
+}
+
+guards negative_arm on NegativeArm {
+    negative_darou when tail_len >= 1
+    wonder_volitional when tail_len >= 2 and tail_len <= 3 and tail0_lemma in particle_ka and tail1_surface in particle_to
+    wonder_wish when tail_len == 2 and tail0_lemma in particle_ka and tail1_surface in particle_to
+    desu_ka_ne when tail_len == 3 and tail0_lemma in tail_desu and tail1_lemma in particle_ka and tail2_lemma in tail_ne
+    ka_ne when tail_len == 2 and tail0_lemma in particle_ka and tail1_lemma in tail_ne
+    dokoro_ka when tail_len == 2 and tail0_lemma in tail_dokoro and tail1_lemma in particle_ka
+    ka_reminder when tail_len == 1 and tail0_lemma in particle_ka
+    desu_ka_reminder when tail_len == 2 and tail0_lemma in tail_desu and tail1_lemma in particle_ka
+    polite_desu when tail_len >= 1
+    explanation_no when tail_len >= 1 and tail0_surface in tail_nominalizer
+}
+
+guards explanation_no_arm on ExplanationNoArm {
+    not_that_volitional when tail_len >= 1
+    ka_mo_shireru when tail_len == 2 and next_is_shireru and tail0_lemma in particle_ka and tail1_surface in tail_mo
+    ka_yo when tail_len == 2 and sentence_final_or_comma and tail0_lemma in particle_ka and tail1_surface in tail_yo
+    isnt_copula when tail_len == 1 and sentence_final and not question_punct and tail0_lemma in particle_ka
+    ka_final_mood when tail_len >= 1 and tail0_lemma in particle_ka
+    no_final_mood when sentence_final and tail_len >= 1 and no_surface in particle_no
+}

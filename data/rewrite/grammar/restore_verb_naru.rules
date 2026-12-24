@@ -1,0 +1,7 @@
+phase grammar
+
+rule restore_verb_naru.verb =
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎしちにびみりえけげせぜてでねべめれ" !s:nohan ex=naru_compound_listed]
+    naru:[p=動詞-非自立可能 l=成る f=連用形]
+    anchor naru
+    => noun => token(p=動詞-一般 l=$noun.sる t=下一段-タ行 f=連用形-一般)

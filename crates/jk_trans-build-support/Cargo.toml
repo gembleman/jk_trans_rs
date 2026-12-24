@@ -1,0 +1,10 @@
+[package]
+name = "jk_trans-build-support"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+jk_trans-text = { path = "../jk_trans-text" }

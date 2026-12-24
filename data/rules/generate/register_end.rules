@@ -1,0 +1,46 @@
+phase generate
+
+table cannot_bear_end : ending() -> Text {
+    rule generate.cannot_bear_end.end
+        => select register {
+            Plain => "없다"
+            Casual => "없어"
+            Haeyo => "없어요"
+            Hapsyo => "없습니다"
+        }
+}
+
+table wish_be_end : ending() -> Text {
+    rule generate.wish_be_end.end
+        => select register {
+            Plain => if past() { "었다" } else { "다" }
+            Casual => if past() { "었어" } else { "어" }
+            Haeyo => if past() { "었어요" } else { "어요" }
+            Hapsyo => if past() { "었습니다" } else { "습니다" }
+        }
+}
+
+table wonder_wish_end : ending() -> Text {
+    rule generate.wonder_wish_end.end
+        => select register {
+            Plain|Casual|Haeyo => "어요"
+            Hapsyo => "습니다"
+        }
+}
+
+table wonder_head_tail : ending(head: Text) -> Text {
+    rule generate.wonder_head_tail.geon =
+        where head: "건"
+        => select register {
+            Plain|Casual => "건가"
+            Haeyo => "건가요"
+            Hapsyo => "것입니까"
+        }
+
+    rule generate.wonder_head_tail.geol
+        => select register {
+            Plain|Casual => "걸까"
+            Haeyo => "걸까요"
+            Hapsyo => "것일까요"
+        }
+}

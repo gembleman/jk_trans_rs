@@ -1,0 +1,115 @@
+phase generate
+
+table lead_adnominal : predicate(kind: AdnTense, rest: Frames) -> Lead {
+    rule generate.adnominal.geol
+        = rest[Head("걸") tail..]
+        where kind: Tensed
+        => "{neun_form()?}걸"
+        leave(tail)
+
+    rule generate.adnominal.ge_kosu
+        = rest[Head("게") tail..]
+        where kind: Tensed && typed.split_next: Kosu
+        => "{adnominal(stem, tense)}{space}게"
+        leave(tail)
+
+    rule generate.adnominal.ge
+        = rest[Head("게") tail..]
+        where kind: Tensed
+        => "{adnominal(stem, Tense.NonPast)}{space}게"
+        leave(tail)
+
+    rule generate.adnominal.jul_past_action
+        = rest[Head("줄") tail..]
+        where kind: Tensed && past() && stem.kind: Action
+        => attach_eu(stem, "ㄴ") ++ "{space}줄"
+        leave(tail)
+
+    rule generate.adnominal.jul
+        = rest[Head("줄") tail..]
+        where kind: Tensed
+        => attach_eu(folded, "ㄹ") ++ "{space}줄"
+        leave(tail)
+
+    rule generate.adnominal.geot_wonder_quote_adnominal
+        = rest[Head("것") Copula Modal(Wonder) Quote(_) Adnominal(Tensed) tail..]
+        where kind: Tensed
+        => "{adnominal(stem, tense)} 걸까 하는"
+        leave(tail)
+
+    rule generate.adnominal.geot_wonder_quote
+        = rest[Head("것") Copula Modal(Wonder) Quote(_) tail..]
+        where kind: Tensed
+        => "{adnominal(stem, tense)} 걸까 하고"
+        leave(tail)
+
+    rule generate.adnominal.geot_ppun_not_only
+        = rest[Head("것") Head("뿐") Copula Negate Relation(Replace)]
+        where kind: Tensed
+        => "{adnominal(stem, tense)} 것뿐 아니라"
+
+    rule generate.adnominal.noun_clause
+        = rest[head @ Head("것"|"거") tail..]
+        where kind: Tensed
+        => call rust noun_clause_or_head_tail(adnominal(stem, tense), head.text, tail)
+
+    rule generate.adnominal.prospective_degree_topic
+        = rest[Head("정도") Focus(Topic)]
+        where kind: Prospective && !typed.fold_tense && past()
+        => "{adnominal(stem, tense)} 만큼은"
+
+    rule generate.adnominal.prospective_geot_subject
+        = rest[Head("것") Focus(Subject)]
+        where kind: Prospective
+        => attach_eu(if typed.fold_tense { folded } else { stem }, "ㄹ") ++ " 게"
+
+    rule generate.adnominal.head_tensed
+        = rest[head @ Head(_) tail..]
+        where kind: Tensed
+        => call rust head_tail(adnominal(stem, tense), head.text, tail)
+
+    rule generate.adnominal.head_past
+        = rest[head @ Head(_) tail..]
+        where kind: Past
+        => call rust head_tail(adnominal(stem, Tense.Past), head.text, tail)
+
+    rule generate.adnominal.head_realis_action
+        = rest[head @ Head(_) tail..]
+        where kind: Realis && stem.korean_kind: Action
+        => call rust head_tail(adnominal(stem, Tense.Past), head.text, tail)
+
+    rule generate.adnominal.head_realis
+        = rest[head @ Head(_) tail..]
+        where kind: Realis
+        => call rust head_tail(adnominal(stem, Tense.NonPast), head.text, tail)
+
+    rule generate.adnominal.head_prospective
+        = rest[head @ Head(_) tail..]
+        where kind: Prospective
+        => call rust head_tail(attach_eu(if typed.fold_tense { folded } else { stem }, "ㄹ"), head.text, tail)
+
+    rule generate.adnominal.tensed =
+        where kind: Tensed
+        => adnominal(stem, tense)
+        leave(rest)
+
+    rule generate.adnominal.past =
+        where kind: Past
+        => adnominal(stem, Tense.Past)
+        leave(rest)
+
+    rule generate.adnominal.realis_action =
+        where kind: Realis && stem.korean_kind: Action
+        => adnominal(stem, Tense.Past)
+        leave(rest)
+
+    rule generate.adnominal.realis =
+        where kind: Realis
+        => adnominal(stem, Tense.NonPast)
+        leave(rest)
+
+    rule generate.adnominal.prospective =
+        where kind: Prospective
+        => attach_eu(if typed.fold_tense { folded } else { stem }, "ㄹ")
+        leave(rest)
+}

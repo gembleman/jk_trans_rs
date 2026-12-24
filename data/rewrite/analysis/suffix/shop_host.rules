@@ -1,0 +1,17 @@
+phase analysis
+
+rule shop_host.one_token =
+    (< [p=名詞-普通名詞 nf=shop !nf=person])
+    san:[p=接尾辞-名詞的 l=さん adj]{token(s=$s)}
+    => mark san shop_host
+
+rule shop_host.joined_row =
+    [p=接尾辞-名詞的 l=屋 nj=shop !nj=person adj]
+    san:[p=接尾辞-名詞的 l=さん adj]{token(s=$s)}
+    => mark san shop_host
+
+rule shop_host.goods_without_row =
+    (< [p=名詞-普通名詞 nf=goods !nf=person])
+    [p=接尾辞-名詞的 l=屋 !nj=listed adj]
+    san:[p=接尾辞-名詞的 l=さん adj]{token(s=$s)}
+    => mark san shop_host

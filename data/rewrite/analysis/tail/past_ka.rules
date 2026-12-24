@@ -1,0 +1,37 @@
+phase analysis
+
+rule past_ka.nante_iu_ka_after_ka =
+    (< [p=動詞 l=言う] [p=助詞 s=か])
+    nante:[p=助詞-副助詞 s=なんて]
+    iu:[p=動詞 l=言う s=いう|言う]
+    ka:[p=助詞 s=か]
+    => nante, iu, ka => merge(s=$s p=副詞 l=何て言うか t= f= k=ナンテイウカ fresh=和)
+
+rule past_ka.embedded_before_particle =
+    (< [p=動詞|形容詞|助動詞 f=終止形|連体形 !fk=fused])
+    [p=助詞-終助詞 l=か s=か adj]{token(p=助詞-副助詞)}
+    (> [p=助詞-副助詞 s=など|なんて|なんか|なんざ|なんぞ|だけ|まで|さえ|すら|しか])
+
+rule past_ka.nazo_after_ka =
+    (< [p=動詞|形容詞|助動詞 f=終止形|連体形 !fk=fused] [p=助詞 s=か])
+    nazo:[p=名詞 s=なぞ adj]{token(p=助詞-副助詞 l=なんぞ)}
+    (> [!p=助動詞 !p=助詞-格助詞])
+    anchor nazo: s=なぞ
+
+rule past_ka.copula_before_pause =
+    (< [!p=助詞-準体助詞 !l=何] [p=助動詞 l=だ s=だ f=終止形])
+    ka:[p=助詞-副助詞 s=か adj]{token(p=助詞-終助詞)}
+    (> [EOS | p=補助記号 !p=補助記号-読点])
+    anchor ka: s=か
+
+rule past_ka.embedded_before_comma =
+    (< [s=何|なに|なん|誰|だれ|どこ|いつ|どう|どれ|どの|どんな|どういう|どちら|どっち|なぜ|何故|なんで|どうして|いくら|どれほど|どれだけ|いかが] [!s=。|、|!|?]*? [!l=です !l=ます] [p=助動詞 l=た f=終止形])
+    [p=助詞-終助詞 l=か s=か adj]{token(p=助詞-副助詞)}
+    (> [p=補助記号-読点] [!p=補助記号]*? [p=動詞|形容詞])
+
+rule past_ka.split_nante_after_ka =
+    (< [p=助詞 s=か])
+    なん:[p=代名詞 l=何 s=なん]
+    て:[p=助詞 s=て]
+    (> [EOS | p=補助記号-句点])
+    => なん, て => merge(s=$s p=助詞-副助詞 l=なんて t= f= k=ナンテ fresh=和)

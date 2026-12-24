@@ -1,0 +1,16 @@
+phase analysis
+
+rule totte_mo.hitotsu_two_tokens =
+    ひと:[p=名詞-数詞 s=ひと|一]
+    つ:[p=接尾辞 s=つ adj]
+    とっ:[p=動詞 l=取る s=とっ adj]
+    て:[p=助詞-接続助詞 s=て adj]
+    も:[p=助詞-係助詞 s=も adj]
+    => ひと, つ, とっ, て, も => merge(s=$s p=副詞 l=一つとっても t= f= k=ヒトツトッテモ fresh)
+
+rule totte_mo.adv =
+    (< [BOS | p=補助記号 | p=名詞 | p=代名詞 | p=副詞 | p=感動詞 | p=助詞 !s=に|を])
+    とっ:[p=動詞 l=取る s=とっ]
+    て:[p=助詞-接続助詞 s=て adj]
+    も:[p=助詞-係助詞 s=も adj]
+    => とっ, て, も => merge(s=とっても p=副詞 l=迚も t= f= k=トッテモ fresh)

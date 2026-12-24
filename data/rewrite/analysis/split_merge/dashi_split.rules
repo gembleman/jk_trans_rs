@@ -1,0 +1,10 @@
+phase analysis
+
+rule dashi_split.after_time_noun =
+    (< [p=名詞-普通名詞-副詞可能])
+    [p=名詞 l=出し s=だし]{split(token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ダ fresh) + token(s=し p=助詞-接続助詞 l=し t= f= k=シ fresh))}
+
+rule dashi_split.after_rest_day =
+    休み:[p=動詞 l=休む s=休み f=連用形]{token(p=名詞-普通名詞-副詞可能 l=休み t= f=)}
+    [p=動詞-非自立可能 l=出す s=だし adj]{split(token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ダ fresh) + token(s=し p=助詞-接続助詞 l=し t= f= k=シ fresh))}
+    anchor 休み: s=*

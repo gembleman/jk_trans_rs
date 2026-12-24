@@ -1,0 +1,7 @@
+phase analysis
+
+rule tatta_adverb.one =
+    tatt:[p=助動詞 l=たる s=たっ]
+    ta:[p=助動詞 l=た s=た adj]
+    (> [p=名詞 s=一人|1人|一つ|一度|一回|一日|一言|一枚|一本 | p=名詞-数詞])
+    => tatt, ta => merge(s=$s p=副詞 l=たった_단 t= f= k=タッタ fresh=和)

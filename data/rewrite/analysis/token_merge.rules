@@ -1,0 +1,7 @@
+phase analysis
+
+mod de_te_ta_merge, nai_split_chigau, nan_desu_deru, elongated_forms, literary_suffix_onii
+mod cut_verbs, slang_ru_verbs, cut_words, adverb_particle, adverb_shita, adverb_state, adverb_suru, honorific::chodai_suru
+mod ordinal_ban_me, ni_okeru, adnominal_senses, portion_counters, person_koto, tokoro_near_miss
+mod moan_sound_merges, game_kana_merges, clipped_tails, honorific::ikaga_honorific
+mod honorific::suru_honorific, tari_noun, dja_merge, ikue_nimo, place_juu_merge

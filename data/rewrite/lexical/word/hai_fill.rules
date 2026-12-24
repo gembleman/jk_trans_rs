@@ -1,0 +1,26 @@
+phase lexical
+
+use common::pos::{@VOICE_AUX}
+
+rule hai_fill.ha_to_hai = (< [p=助動詞 l=ます f=終止形]) [p=助詞-係助詞 l=は]{token(s=はい p=感動詞-一般 l=はい)} い:[p=感動詞 l=いー k=イ]
+
+rule hai_fill.absorb_i = [p=助動詞 l=ます] [p=助詞-係助詞 l=は] い:[p=感動詞 l=いー k=イ]{token(s=" " p=空白)}
+
+rule chuusho_prefix = [p=接頭辞] [p=接頭辞]{token(p=名詞-普通名詞-一般)} 点:[s=・]
+
+rule iku_chau = [p=動詞 l=要る k=イッ]{token(l=行く t=五段-カ行)} [p=助動詞 l=ちゃう]
+
+rule zu_neba =
+    (< [p=動詞 f=未然形 | p=助動詞 l=@VOICE_AUX f=未然形|連用形])
+    [p=助動詞 l=ず s=ね f=仮定形 !fk=fused]{token(l=ない t=助動詞-ナイ)}
+    (> [p=助詞-接続助詞 s=ば])
+
+rule no_question_comma =
+    (< [p=動詞 f=終止形 !fk=fused])
+    [p=助詞-格助詞 s=の]{token(p=助詞-準体助詞)}
+    (> [s=、|, !p=補助記号-句点] [!p=補助記号-句点]* [p=補助記号-句点 s=?])
+
+rule nya_adverb =
+    (< [p=動詞|形容詞 f=終止形|連体形 | p=名詞 | p=代名詞 | p=助動詞 l=だ f=終止形])
+    [p=助詞-格助詞 s=にゃ]{token(p=副詞 l=にゃ t= f=)}
+    (> [EOS | p=補助記号-句点])

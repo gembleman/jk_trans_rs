@@ -1,0 +1,150 @@
+phase generate
+
+table not_that_body : predicate(rest: Frames) -> Lead entry {
+    rule generate.not_that_body.past_polite
+        = rest[Past Polite tail..]
+        => call not_that_core(after_past=true, polite=true, rest=tail)?
+
+    rule generate.not_that_body.past
+        = rest[Past tail..]
+        => call not_that_core(after_past=true, polite=false, rest=tail)?
+
+    rule generate.not_that_body.polite
+        = rest[Polite tail..]
+        => call not_that_core(after_past=false, polite=true, rest=tail)?
+
+    rule generate.not_that_body.bare => call not_that_core(after_past=false, polite=false, rest=rest)?
+}
+
+table not_that_core : predicate(after_past: Bool, polite: Bool, rest: Frames) -> Lead {
+    rule generate.not_that_core.unmarked_past_hapsyo
+        = rest[Final(Unmarked)]
+        where after_past && polite && register: Hapsyo
+        => "아니었습니다"
+
+    rule generate.not_that_core.unmarked_hapsyo = rest[Final(Unmarked)] where polite && register: Hapsyo => "아닙니다"
+
+    rule generate.not_that_core.unmarked_past_polite = rest[Final(Unmarked)] where after_past && polite => "아니었어요"
+
+    rule generate.not_that_core.unmarked_polite = rest[Final(Unmarked)] where polite => "아니에요"
+
+    rule generate.not_that_core.unmarked_past_literary
+        = rest[Final(Unmarked)]
+        where after_past && typed.literary
+        => "아니었다"
+
+    rule generate.not_that_core.unmarked_past = rest[Final(Unmarked)] where after_past => "아니었어"
+
+    rule generate.not_that_core.unmarked_literary = rest[Final(Unmarked)] where typed.literary => "아니다"
+
+    rule generate.not_that_core.unmarked = rest[Final(Unmarked)] => "아니야"
+
+    rule generate.not_that_core.question_hapsyo
+        = rest[Final(Question)]
+        where polite && register: Hapsyo
+        => if after_past { "아니었습니까" } else { "아닙니까" }
+
+    rule generate.not_that_core.question_rhetorical
+        = rest[Final(Question)]
+        where typed.rhetorical
+        => if polite { "아닌가요" } else { "아닌가" }
+
+    rule generate.not_that_core.declarative_hapsyo = rest[Final(Declarative)] where polite && register: Hapsyo => "아닙니다"
+
+    rule generate.not_that_core.declarative = rest[Final(Declarative)] => if polite { "아니에요" } else { "아니야" }
+
+    rule generate.not_that_core.casual_polite
+        = rest[Final(Question|Assertive)]
+        where typed.casual_final && polite
+        => "아니에요"
+
+    rule generate.not_that_core.question_past_polite
+        = rest[Final(Question|Assertive)]
+        where after_past && polite
+        => "아니었어요"
+
+    rule generate.not_that_core.question_past = rest[Final(Question|Assertive)] where after_past => "아니었어"
+
+    rule generate.not_that_core.question_polite = rest[Final(Question|Assertive)] where polite => "아니에요"
+
+    rule generate.not_that_core.question_assertive = rest[Final(Question|Assertive)] => "아니야"
+
+    rule generate.not_that_core.confirm_casual = rest[Final(Confirm)] where typed.casual_final && !polite => "아니지"
+
+    rule generate.not_that_core.confirm = rest[Final(Confirm)] => "아니죠"
+
+    rule generate.not_that_core.exclamative
+        = rest[Final(Exclamative)]
+        where typed.casual_final
+        => if polite { "아니네요" } else { "아니네" }
+
+    rule generate.not_that_core.wonder
+        = rest[Modal(Wonder)]
+        => if after_past { "아니었을까" } else { "아닐까" } ++ if polite { "요" } else { "" }
+
+    rule generate.not_that_core.recall
+        = rest[Modal(Recall)]
+        => if after_past { "아니었던가" } else { "아니던가" } ++ if polite { "요" } else { "" }
+
+    rule generate.not_that_core.wonder_quote_past = rest[Modal(Wonder) Quote(_)] where after_past => "아니었나 하고"
+
+    rule generate.not_that_core.wonder_attach = rest[Modal(Wonder) word @ Fixed{_,Attach}] => "아닐까{word.text}"
+
+    rule generate.not_that_core.guess = rest[Modal(Guess)] => "아니겠" ++ if polite { "죠" } else { "지" }
+
+    rule generate.not_that_core.possible_shireru
+        = rest[Modal(Possible)]
+        where typed.split_next: Shireru
+        => attach_eu(negated_copula, "ㄹ지도")
+
+    rule generate.not_that_core.possible_polite
+        = rest[Modal(Possible)]
+        where polite
+        => attach_eu(negated_copula, "ㄹ지도") ++ " 몰라요"
+
+    rule generate.not_that_core.possible = rest[Modal(Possible)] => attach_eu(negated_copula, "ㄹ지도") ++ " 몰라"
+
+    rule generate.not_that_core.replace = rest[Relation(Replace)] => "아니라"
+
+    rule generate.not_that_core.sequence = rest[Relation(Sequence)] => "아니라서"
+
+    rule generate.not_that_core.background = rest[Relation(Background)] => if after_past { "아니었는데" } else { "아닌데" }
+
+    rule generate.not_that_core.condition = rest[Relation(Condition)] => "아니면"
+
+    rule generate.not_that_core.protest = rest[Fixed{"란 말이야",_}] => "아니란 말이야"
+
+    rule generate.not_that_core.quote = rest[Quote(_)] => if after_past { "아니었다고" } else { "아니라고" }
+
+    rule generate.not_that_core.quote_adnominal
+        = rest[Quote(_) Adnominal(Tensed)]
+        => if after_past { "아니었다는" } else { "아니라는" }
+
+    rule generate.not_that_core.adnominal = rest[Adnominal(Tensed)] => if after_past { "아니었던" } else { "아닌" }
+
+    rule generate.not_that_core.and_concessive_casual
+        = rest[Relation(And|Concessive)]
+        where typed.casual_final
+        => call rust negated_copula_assembly(Tense.NonPast, Register.Plain, rest)
+
+    rule generate.not_that_core.quote_topic_casual = rest[Quote(_) Focus(Topic)] where typed.casual_final => "아니라고는"
+
+    rule generate.not_that_core.quote_also_casual = rest[Quote(_) Focus(Also)] where typed.casual_final => "아니라고도"
+
+    rule generate.not_that_core.guess_wonder_open
+        = rest[Modal(Guess|Wonder) tail..]
+        => call rust negated_copula_assembly(Tense.NonPast, Register.Plain, rest)
+
+    rule generate.not_that_core.reason_geodeun
+        = rest[Relation(Reason) Fixed{"거든",_}]
+        => if after_past { "아니었거든" } else { "아니거든" } ++ if polite { "요" } else { "" }
+
+    rule generate.not_that_core.reason_embedded
+        = rest([Relation(Reason)] | [EmbeddedQuestion])
+        => call rust negated_copula_assembly(Tense.NonPast, Register.Plain, rest)
+}
+
+table not_that_text : predicate(modifier: Text, head: Text, rest: Frames) -> Lead {
+    rule generate.not_that_text.body
+        => call rust not_that(modifier ++ space ++ if head == "것" { literal("것이") } else { head } ++ space, rest)
+}

@@ -1,0 +1,6 @@
+phase lexical
+
+rule tcha_pair.repeat =
+    first:[p=動詞|形容詞|助動詞 f=終止形 !fk=fused]
+    [p=助動詞 l=つう s=っちゃ|っちゃあ f=仮定形-融合]{token(s=は p=助詞-係助詞 l=は t= f= k=ハ)}
+    (> [p=動詞|形容詞])

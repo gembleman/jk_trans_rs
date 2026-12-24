@@ -1,0 +1,11 @@
+phase analysis
+
+rule ri_stray.sokuon_ru =
+    verb:[p=動詞 t=^五段|^上一段|^下一段|^カ行変格 f=連用形-促音便]
+    ru:[p=助動詞 t=文語助動詞-リ$ s=る adj]
+    => verb, ru => merge(verb s=$s f=連体形-一般 k=$k fresh)
+
+rule ri_stray.double_ru =
+    verb:[p=動詞 t=^五段|^上一段|^下一段|^カ行変格 f=終止形|連体形 !fk=fused !s:hira]
+    ru:[p=助動詞 t=文語助動詞-リ$ s=る adj]
+    => verb, ru => merge(verb s=$s f=連体形-一般 k=$k fresh)

@@ -1,0 +1,66 @@
+phase tables
+
+shape PoliteTailRow(
+    key text: Whole,
+    choose lead: Token,
+    choose host: Token,
+    choose fact: Facts(PoliteTailCond)
+) -> PoliteTail
+
+table orphan_polite_tail : PoliteTailRow select first {
+    row pop_nano_kara: "です"|"ですよ"|"ですわ"|"ですぞ"|"ですか"|"ですね" ; p=助動詞 lx=です | p=助動詞 lx=ます ; s=から p=助詞 ; Nano => Polite("요", Attached)
+    row pop_nano_noun: "です"|"ですよ"|"ですわ"|"ですぞ"|"ですか" ; p=助動詞 lx=です | p=助動詞 lx=ます ; !s=そう ; Nano NounHost => Polite("인 거예요", Attached)
+    row pop_nano_adverb: "です"|"ですよ"|"ですわ"|"ですぞ"|"ですか" ; p=助動詞 lx=です | p=助動詞 lx=ます ; !s=そう p=副詞 ; Nano => Polite("인 거예요", Attached)
+    row pop_nano_other: "です"|"ですよ"|"ですわ"|"ですぞ"|"ですか" ; p=助動詞 lx=です | p=助動詞 lx=ます ; _ ; Nano => Polite("그런 거예요", Detached)
+    row pop_nano_ne_noun: "ですね" ; p=助動詞 lx=です | p=助動詞 lx=ます ; !s=そう ; Nano NounHost => Polite("인 거군요", Attached)
+    row pop_nano_ne_adverb: "ですね" ; p=助動詞 lx=です | p=助動詞 lx=ます ; !s=そう p=副詞 ; Nano => Polite("인 거군요", Attached)
+    row pop_nano_ne_other: "ですね" ; p=助動詞 lx=です | p=助動詞 lx=ます ; _ ; Nano => Polite("그런 거군요", Detached)
+    row pop_bare_question: "ですか"|"ですかな" ; p=助動詞 lx=です | p=助動詞 lx=ます ; _ ; !Nano NounHost !YoKeepingHost => Polite("인가요", Host)
+    row pop_adverb: "です"|"ですよ"|"ですわ"|"ですぞ"|"ですか"|"ですかな" ; p=助動詞 lx=です | p=助動詞 lx=ます ; p=副詞 | p=助動詞 lx=だ s=に ; !Nano => Polite("요", Joined)
+    row pop_plain: "です"|"ですよ"|"ですわ"|"ですわよ"|"ですぞ"|"ます"|"ますよ"|"ますね"|"ですの"|"ですか"|"ですかな"|"ますか"|"ました"|"ましたよ"|"ましたね"|"ましたか"|"ません"|"ませんよ"|"ませんね"|"ませんか"|"ませんでした"|"でした"|"ますわ"|"ましたわ"|"ませんわ"|"ですな"|"ますな" ; p=助動詞 lx=です | p=助動詞 lx=ます ; _ ; !Nano => Polite("요", Host)
+    row pop_ne_filler_question: "ですね" ; p=助動詞 lx=です | p=助動詞 lx=ます ; _ ; !Nano FillerAno Question => Polite("죠", Attached)
+    row pop_ne_filler: "ですね" ; p=助動詞 lx=です | p=助動詞 lx=ます ; _ ; !Nano FillerAno => Polite("요", Attached)
+    row pop_ne_question: "ですね" ; p=助動詞 lx=です | p=助動詞 lx=ます ; _ ; !Nano Question => Polite("죠", Host)
+    row pop_ne_adverb: "ですね" ; p=助動詞 lx=です | p=助動詞 lx=ます ; p=副詞 | p=助動詞 lx=だ s=に ; !Nano => Polite("요", Joined)
+    row pop_ne_noun: "ですね" ; p=助動詞 lx=です | p=助動詞 lx=ます ; _ ; !Nano NounHost => Polite("네요", Host)
+    row pop_ne_plain: "ですね" ; p=助動詞 lx=です | p=助動詞 lx=ます ; _ ; !Nano => Polite("요", Host)
+    row pop_yone_deshou: "ですよね"|"でしょ"|"でしょう"|"でしょうね" ; p=助動詞 lx=です | p=助動詞 lx=ます ; _ ; !Nano => Polite("죠", Host)
+    row pop_deshou_ka_adverb: "でしょうか"|"ですかね" ; p=助動詞 lx=です | p=助動詞 lx=ます ; p=副詞 | p=助動詞 lx=だ s=に ; !Nano => Polite("그럴까요", Detached)
+    row pop_deshou_ka: "でしょうか"|"ですかね" ; p=助動詞 lx=です | p=助動詞 lx=ます ; _ ; !Nano => Polite("까요", Host)
+    row pop_mon: "ですもん"|"ですもんね" ; p=助動詞 lx=です | p=助動詞 lx=ます ; _ ; !Nano => Polite("거든요", Host)
+    row pop_tte: "ですって" ; p=助動詞 lx=です | p=助動詞 lx=ます ; _ ; !Nano => Polite("래요", Host)
+    row pop_shi: "ですし" ; p=助動詞 lx=です | p=助動詞 lx=ます ; _ ; !Nano => Polite("고요", Host)
+}
+
+shape FillerDesuNeRow(
+    key filler: Whole,
+    choose fact: Facts(FillerDesuNeCond)
+) -> Realization
+
+table filler_desu_ne : FillerDesuNeRow select first {
+    row fdn_ano: "あの"|"あのう"|"あのー"|"あのぅ" ; ShapeAtStart => Word("저기요")
+    row fdn_etto: "えっと"|"えーと"|"ええと"|"えーっと"|"えっとー"|"その"|"そのう" ; ShapeAtStart => Word("그게요")
+}
+
+shape StutterDesuRow(
+    key text: Whole
+) -> Realization
+
+table orphan_stutter_desu : StutterDesuRow select first {
+    row sd_yo_ne: "ですよね" => Word("그렇죠")
+    row sd_ne: "ですね" => Word("그렇네요")
+    row sd_yo: "ですよ" => Word("그래요")
+    row sd_plain: "です" => Word("그렇습니다")
+    row sd_question: "ですか" => Word("그렇습니까")
+}
+
+shape BakariJosaRow(
+    choose josa: Token,
+    choose fact: Facts(OrphanSiteCond)
+) -> Realization
+
+table orphan_bakari_josa : BakariJosaRow select first {
+    row bkj_bare: EOS ; _ => Word("만")
+    row bkj_wa: _ ; WaParticle => Word("만은")
+    row bkj_wo: s=を p=助詞-格助詞 ; _ => Word("만을")
+}

@@ -1,0 +1,21 @@
+phase tables
+
+shape DeMoPronounRow(
+    key lemma: Whole,
+    choose role: DeMoRole
+) -> Realization
+
+table de_mo_pronoun : DeMoPronounRow select first {
+    row dmp_negative_nani: "何" ; Negative => Word("아무것도")
+    row dmp_negative_doko: "何処" ; Negative => Word("어디도")
+    row dmp_negative_itsu: "何時" ; Negative => Word("언제도")
+    row dmp_negative_dare: "誰" ; Negative => Word("누구도")
+    row dmp_negative_dochira: "何方" ; Negative => Word("어느 쪽도")
+    row dmp_negative_dore: "何れ" ; Negative => Word("어느 것도")
+    row dmp_choice_nani: "何" ; Choice => Word("뭐든")
+    row dmp_choice_doko: "何処" ; Choice => Word("어디든")
+    row dmp_choice_itsu: "何時" ; Choice => Word("언제든")
+    row dmp_choice_dare: "誰" ; Choice => Word("누구든")
+    row dmp_choice_dochira: "何方" ; Choice => Word("어느 쪽이든")
+    row dmp_choice_dore: "何れ" ; Choice => Word("어느 것이든")
+}

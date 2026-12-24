@@ -1,0 +1,61 @@
+phase common
+
+use common::nante_nya::{@NA_QUOTE_STATIVE}
+
+list PT_NO_NI_BLOCK = 関わら|拘わら|拘ら
+
+cond PT_ADN = p=動詞|形容詞|助動詞 f=連体形
+
+cond PT_FIN = p=動詞|形容詞 f=終止形|連体形
+
+cond PT_VERB_FIN = p=動詞 f=終止形|連体形
+
+cond PT_COPULA = p=助動詞 lb=だ f=終止形
+
+list FT_AUX_LEMMA = 有る|無い|仕舞う
+
+cond FT_CONT_VERB = p=動詞 f=連用形 !lb=@FT_AUX_LEMMA
+
+cond FT_CONT_ANY = p=動詞|形容詞 f=連用形 !lb=@FT_AUX_LEMMA
+
+cond FT_FIN_ANY = p=動詞|形容詞 f=終止形 !lb=@FT_AUX_LEMMA
+
+list NT_NEGATION = ない|なく|なかっ|なかろ|なけれ|なきゃ|なけりゃ|なくちゃ|ねえ|ねぇ|ねー|ぬ|無い|無く|無かっ|ありません|ありませ|なさ|ある|あり|あっ|ござい|あれ
+
+list NT_PARTICLE = の|も|は|か|こそ|さえ|しか|だけ|って|と
+
+cond NT_NOT_NEGATED = !s=@NT_NEGATION
+
+cond NT_NOT_NEGATED_OR_PARTICLE = !s=@NT_NEGATION|@NT_PARTICLE
+
+cond NT_NOT_NEGATED_OR_PARTICLE_GA = !s=@NT_NEGATION|@NT_PARTICLE|が
+
+list CT_QUOTE_FEEL = 思う|思える|考える|感ずる|感心|気づく|気付く|悟る|分かる|驚く|呟く|笑う|嘆く|苦笑|呆れる|頷く
+
+cond CT_VERB_RENYOU = f=連用形 p=動詞
+
+cond CT_VERB_FIN = f=終止形 p=動詞
+
+cond CT_VERB_MIZEN = f=未然形 p=動詞
+
+cond CT_NAI_FIN = f=終止形 p=助動詞 l=ない
+
+cond CT_NN_FIN = f=終止形 p=助動詞 l=ず|ない s=ん
+
+cond CT_VERB_FIN_ADN = f=終止形|連体形 p=動詞
+
+cond CT_PRED_FIN_ADN = f=終止形|連体形 p=形容詞|動詞
+
+cond CT_FIN_ADN_RENYOU = f=終止形|連体形|連用形
+
+cond CT_STATE_VERB_FIN = f=終止形 p=動詞 l=@NA_QUOTE_STATIVE|思う|感ずる|遣る
+
+cond CT_VERB_OR_AUX_FIN = f=終止形 p=動詞 | f=終止形 p=助動詞 l=れる|られる|せる|させる|てる
+
+cond CT_VERB_OR_CAUSE_FIN = f=終止形 p=動詞 | f=終止形 p=助動詞 l=れる|せる|させる
+
+cond CT_VERB_OR_AUX_FIN_ADN = f=終止形|連体形 p=動詞 | f=終止形|連体形 p=助動詞 l=れる|られる|せる|させる|てる
+
+cond CT_QUESTION_HOST = f=終止形|連体形 p=動詞|形容詞|助動詞
+
+cond CT_COPULA_HOST = f=終止形|連体形 p=動詞|形容詞|助動詞 !l=言う

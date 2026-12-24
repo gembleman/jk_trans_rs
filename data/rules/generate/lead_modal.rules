@@ -1,0 +1,111 @@
+phase generate
+
+table lead_modal : predicate(modal: ModalKind, rest: Frames) -> Lead {
+    rule generate.modal.guess_concessive
+        = rest[Relation(Concessive) tail..]
+        where modal: Guess
+        => attach(folded, "겠지만")
+        leave(tail)
+
+    rule generate.modal.guess_reason
+        = rest[Relation(Reason) tail..]
+        where modal: Guess
+        => attach_eu(folded, "ㄹ 테니까")
+        leave(tail)
+
+    rule generate.modal.guess_and
+        = rest[Relation(And) tail..]
+        where modal: Guess
+        => attach_eu(folded, "ㄹ 테고")
+        leave(tail)
+
+    rule generate.modal.guess_either
+        = rest[Relation(Either) tail..]
+        where modal: Guess
+        => attach(folded, "든")
+        leave(tail)
+
+    rule generate.modal.guess_background_quote
+        = rest[Relation(Background) Quote(_) tail..]
+        where modal: Guess
+        => attach_eu(folded, "ㄹ") ++ "{space}텐데 하고"
+        leave(tail)
+
+    rule generate.modal.guess_background
+        = rest[Relation(Background) tail..]
+        where modal: Guess
+        => attach_eu(folded, "ㄹ 텐데")
+        leave(tail)
+
+    rule generate.modal.guess_quote_noun_head
+        = rest[Quote(_) Adnominal(Tensed) tail..]
+        where modal: Guess && typed.split_next: NounHead
+        => attach_eu(folded, "ㄹ") ++ "{space}거라는"
+        leave(tail)
+
+    rule generate.modal.guess_quote_adnominal
+        = rest[Quote(_) Adnominal(Tensed) tail..]
+        where modal: Guess
+        => attach(folded, "겠지") ++ "{space}하는"
+        leave(tail)
+
+    rule generate.modal.guess_quote_verb
+        = rest[Quote(_) tail..]
+        where modal: Guess && typed.split_next: QuoteVerb
+        => attach(folded, "겠지") ++ "{space}하고"
+        leave(tail)
+
+    rule generate.modal.guess_quote
+        = rest[Quote(_) tail..]
+        where modal: Guess
+        => attach_eu(folded, "ㄹ") ++ "{space}거라고"
+        leave(tail)
+
+    rule generate.modal.wonder_quote_adnominal
+        = rest[Quote(_) Adnominal(Tensed) tail..]
+        where modal: Wonder
+        => if typed.na_form { call wondering_na(stem=folded)? } else { call wonder_ka(stem=folded)? } ++ "{space}하는"
+        leave(tail)
+
+    rule generate.modal.wonder_quote_omou
+        = rest[Quote(_) tail..]
+        where modal: Wonder && typed.split_next: OmouChoice
+        => if typed.na_form { call wondering_na(stem=folded)? } else { call wonder_ka(stem=folded)? }
+        leave(tail)
+
+    rule generate.modal.wonder_quote
+        = rest[Quote(_) tail..]
+        where modal: Wonder
+        => if typed.na_form { call wondering_na(stem=folded)? } else { call wonder_ka(stem=folded)? } ++ "{space}하고"
+        leave(tail)
+
+    rule generate.modal.reminder_quote_adnominal
+        = rest[Quote(_) Adnominal(Tensed) tail..]
+        where modal: Reminder
+        => attach(folded, "잖아라는")
+        leave(tail)
+
+    rule generate.modal.reminder_quote
+        = rest[Quote(_) tail..]
+        where modal: Reminder
+        => attach(folded, "잖아") ++ "{space}하고"
+        leave(tail)
+
+    rule generate.modal.exclaim_quote_neun
+        = rest[Quote(_) tail..]
+        where modal: Exclaim && !past() && stem.korean_kind: Action|Existence && !folded.outer_is_existence_aux
+        => attach(folded, "는구나") ++ "{space}하고"
+        leave(tail)
+
+    rule generate.modal.exclaim_quote
+        = rest[Quote(_) tail..]
+        where modal: Exclaim
+        => attach(folded, "구나") ++ "{space}하고"
+        leave(tail)
+
+    rule generate.modal.surprise_quote
+        = rest[Quote(_) tail..]
+        where modal: Surprise
+        => "{quotative_declarative_plain(stem, tense)}니, 하고"
+        leave(tail)
+}

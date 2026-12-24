@@ -1,0 +1,26 @@
+phase grammar
+
+use common::boundary::{%HOSTLESS_BOUNDARY}
+use common::pos::{%COPULA_DE}
+
+rule demo.mo =
+    (< [p=感動詞|接続詞])
+    [%COPULA_DE]{blank(moved)}
+    [p=助詞-係助詞 s=も | p=感動詞 s=もぉ|もー|もお]{token(s=でもぉ p=接続詞 l=でもぉ t= f=)}
+
+rule demo.mo.spaced join =
+    (< [p=助詞-終助詞 | p=助詞-接続助詞 | p=助動詞 f=終止])
+    [%COPULA_DE !adj | p=助詞-接続助詞 s=で !adj]{token(s=でもぉ p=接続詞 l=でもぉ t= f=)}
+    [p=助詞-係助詞 s=も]{blank(moved)}
+
+rule demo.dewa join =
+    (< [%HOSTLESS_BOUNDARY])
+    [%COPULA_DE]{blank(moved)}
+    [p=助詞-係助詞 l=は]{token(s=では p=接続詞 l=では t= f=)}
+    (> [p=動詞 !l=有る|居る|成る | p=副詞 | p=感動詞 | p=代名詞 | p=連体詞])
+
+rule demo.datte join =
+    (< [p=感動詞])
+    [p=助動詞 l=だ s=だ]{blank(moved)}
+    [p=助詞-副助詞 s=って | p=助動詞 l=つう]{token(s=だってぇ p=接続詞 l=だってぇ t= f=)}
+    (> [!s=ば|の|って !p=名詞])

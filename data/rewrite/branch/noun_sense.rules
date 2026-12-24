@@ -1,0 +1,35 @@
+phase branch
+
+use common::people::{%PERSON_WLSP}
+use common::verb_senses::{%EDGE_HOST_NOUN}
+
+rule noun_sense.class_school_demonstrative =
+    class:[p=名詞-普通名詞-一般 l=クラス-class k=クラス]{retag(名詞-普通名詞-一般, クラス_반)}
+    (!> [p=助詞-格助詞 s=の])
+    (dep [s=この|その|同じ])
+    (head (dep [!p=補助記号]*? [p=名詞|代名詞 %PERSON_WLSP] [p=助詞-格助詞|助詞-係助詞 s=が|は|も|を|に|には|では|でも|と]))
+
+rule noun_sense.class_school_demonstrative_predicate =
+    class:[p=名詞-普通名詞-一般 l=クラス-class k=クラス]{retag(名詞-普通名詞-一般, クラス_반)}
+    (!> [p=助詞-格助詞 s=の])
+    (dep [s=この|その|同じ])
+    (head [p=接頭辞]? [p=名詞|代名詞 %PERSON_WLSP])
+
+rule noun_sense.class_school_members =
+    (!< [p=名詞|接頭辞])
+    class:[p=名詞-普通名詞-一般 l=クラス-class k=クラス]{retag(名詞-普通名詞-一般, クラス_반)}
+    no:[p=助詞-格助詞 s=の]{blank}
+    (head [p=接頭辞]? [p=名詞|代名詞 %PERSON_WLSP])
+
+rule noun_sense.kaeri_way_back =
+    kaeri:[p=名詞-普通名詞-一般 l=帰り]{retag(名詞-普通名詞-一般, 帰り_귀갓길)}
+    (> [p=助詞-格助詞 s=に])
+
+rule noun_sense.keitai_phone =
+    keitai:[p=名詞-普通名詞-サ変可能 l=携帯]{retag(名詞-普通名詞-サ変可能, 携帯_휴대폰)}
+    (!> [p=名詞|接尾辞])
+    (!> [p=動詞 l=為る|出来る])
+
+rule noun_sense.en_edge_after_no =
+    (< [p=名詞 %EDGE_HOST_NOUN] [p=助詞-格助詞 s=の])
+    [p=名詞-普通名詞-一般 l=縁]{retag(名詞-普通名詞-一般, 縁_가장자리)}

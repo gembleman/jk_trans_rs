@@ -1,0 +1,20 @@
+phase analysis
+
+use common::people::{@PERSON_HONORIFIC_SUFFIXES}
+
+rule kana_name_split.two =
+    (< [BOS | p=補助記号 | p=助詞])
+    a:[s:hira !p=接頭辞 !p=助詞 !p=助動詞 !p=感動詞 !p=連体詞 !p=代名詞 !p=副詞 !p=接続詞 !f=連体形 !f=終止形]
+    b:[s:hira !p=助詞-格助詞 !p=助詞-係助詞 !p=名詞-普通名詞 !p=助動詞 !p=代名詞 !s=@PERSON_HONORIFIC_SUFFIXES adj]
+    (> [p=接尾辞-名詞的-一般 s=@PERSON_HONORIFIC_SUFFIXES adj])
+    anchor a: s=*
+    => a, b => merge(s=$s p=名詞-固有名詞-人名-名 l=$s t= f= k= fresh)
+
+rule kana_name_split.three =
+    (< [BOS | p=補助記号 | p=助詞])
+    a:[s:hira !p=接頭辞 !p=助詞 !p=助動詞 !p=感動詞 !p=連体詞 !p=代名詞 !p=副詞 !p=接続詞 !f=連体形 !f=終止形]
+    b:[s:hira !p=助動詞 !p=代名詞 !s=@PERSON_HONORIFIC_SUFFIXES adj]
+    c:[s:hira !p=助詞-格助詞 !p=助詞-係助詞 !p=名詞-普通名詞 !p=助動詞 !p=代名詞 !s=@PERSON_HONORIFIC_SUFFIXES adj]
+    (> [p=接尾辞-名詞的-一般 s=@PERSON_HONORIFIC_SUFFIXES adj])
+    anchor a: s=*
+    => a, b, c => merge(s=$s p=名詞-固有名詞-人名-名 l=$s t= f= k= fresh)

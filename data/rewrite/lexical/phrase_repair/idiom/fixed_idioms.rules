@@ -1,0 +1,130 @@
+phase lexical
+
+rule idiom.wa_motoyori_comma =
+    (< [p=助詞-係助詞 s=は])
+    もとより:[p=副詞 l=固より]{lemma(もちろん)}
+    (> [s=、])
+
+rule idiom.tomokaku_toshite =
+    (< [p=副詞 l=兎も角])
+    と:[p=助詞-格助詞 s=と adj]{blank}
+    し:[p=動詞 l=為る s=し adj]{blank}
+    て:[p=助詞-接続助詞 s=て adj]{blank}
+    (> [!(p=助詞-係助詞 s=も)])
+
+rule idiom.amaku_miru = 甘く:[p=形容詞 l=甘い s=甘く f=連用形]{blank} 見る:[p=動詞 l=見る]{lemma(甘く見る_얕보다)}
+
+rule idiom.sore_ni_kurabete =
+    それ:[p=代名詞 l=其れ k=ソレ]{retag(副詞, "それに比べて_그에 비해")}
+    に:[p=助詞-格助詞 s=に adj]{blank}
+    比べ:[p=動詞 l=比べる k=クラベ f=連用形 adj]{blank}
+    て:[p=助詞-接続助詞 s=て adj]{blank}
+    (> [!(p=助詞 s=の|は|も|が)])
+
+rule idiom.kurabete =
+    (< [p=助詞-格助詞 s=に])
+    比べ:[p=動詞 l=比べる k=クラベ f=連用形]{retag(副詞, 比べて_비해)}
+    て:[p=助詞-接続助詞 s=て adj]{blank}
+    (> [!(p=助詞 s=の|は|も|が)])
+
+rule idiom.no_ni_taishite =
+    (< [p=助詞-準体助詞 s=の] [p=助詞-格助詞 s=に])
+    対し:[p=動詞 l=対する k=タイシ f=連用形]{retag(副詞, 比べて_비해)}
+    て:[p=助詞-接続助詞 s=て adj]{blank}
+    (> [!(p=助詞 s=の|は|も|が)])
+
+rule idiom.hizuke = (< [p=名詞 s=日]) 付:[p=接尾辞 s=付]{retag(接尾辞-名詞的-一般, 付_자)}
+
+rule idiom.sugoku_adverb = すごく:[p=形容詞 l=凄い k=スゴク|スッゴク f=連用形]{retag(副詞, すごく_엄청나게)}
+    (> ([p=補助記号 s=、|,] | [p=形容詞 !l=無い] | [p=形状詞|副詞|代名詞|連体詞|接頭辞|名詞] | [p=動詞 !(l=成る|為る|見える|思える|聞こえる)]))
+
+rule idiom.mou_hitotsu_dake =
+    [p=名詞 l=もう一つ]{retag(副詞, "もう一つ_하나만 더")}
+    だけ:[p=助詞-副助詞 l=だけ adj]{blank}
+    (!> [p=助詞|助動詞])
+
+rule idiom.junntai_no = [p=名詞 s=次|前|別|他|以前] [p=助詞-格助詞 s=の]{token(p=助詞-準体助詞 l=の)} (> [p=助詞 s=は|が|も|を])
+
+rule idiom.ichiban_no = 一番:[p=副詞|名詞 s=一番]{retag(連体詞, 一番の_최고의)} の:[p=助詞-格助詞 s=の adj]{blank} (> [p=名詞])
+
+rule idiom.ichiban_no_split =
+    一:[p=名詞-数詞 s=一]{retag(連体詞, 一番の_최고의)}
+    番:[p=名詞-普通名詞-助数詞可能 s=番 adj]{blank}
+    の:[p=助詞-格助詞 s=の adj]{blank}
+    (> [p=名詞])
+
+rule idiom.mitanai = 満た:[p=動詞 l=満つ s=満た f=未然形]{lemma(満た_미치다)} (> [p=助動詞 l=ない|ず])
+
+rule idiom.wo_riyuu_ni =
+    [p=助詞-格助詞 s=を]
+    [p=名詞 l=理由 k=リユウ]
+    ni:[p=助詞-格助詞 s=に]{token(s=へ l=へ)}
+    => mark ni postposition_frame
+
+rule idiom.nita_you_na =
+    似:[p=動詞 l=似る s=似]{retag(連体詞, 似たような_비슷한)}
+    た:[p=助動詞 l=た s=た adj]{blank}
+    よう:[p=形状詞-助動詞語幹 l=様 k=ヨウ adj]{blank}
+    な:[p=助動詞 l=だ s=な f=連体形 !fk=fused adj]{blank}
+    (> [p=名詞])
+
+rule idiom.nita_you_na_no =
+    似:[p=動詞 l=似る s=似]{retag(連体詞, 似たような_비슷한)}
+    た:[p=助動詞 l=た s=た adj]{blank}
+    よう:[p=形状詞-助動詞語幹 l=様 k=ヨウ adj]{blank}
+    な:[p=助動詞 l=だ s=な f=連体形 !fk=fused adj]{blank}
+    (> [p=助詞-準体助詞 s=の] [p=動詞])
+
+rule idiom.yakudatazu =
+    役:[p=名詞 s=役]{token(s=役立たず p=名詞-普通名詞-一般 l=役立たず t= f=)}
+    立た:[p=動詞 l=立つ s=立た f=未然形 adj]{blank}
+    ず:[p=助動詞 l=ず adj]{blank}
+    (> [p=助動詞 s=っす | p=助詞 s=なんて])
+
+rule idiom.yakudatazu_na_no =
+    役:[p=名詞 s=役]{token(s=役立たず p=名詞-普通名詞-一般 l=役立たず t= f=)}
+    立た:[p=動詞 l=立つ s=立た f=未然形 adj]{blank}
+    ず:[p=助動詞 l=ず adj]{blank}
+    (> [p=助動詞 s=な] [p=助詞-準体助詞 s=の])
+
+rule idiom.yakudatazu_domo =
+    役:[p=名詞 s=役]{token(s=役立たず p=名詞-普通名詞-一般 l=役立たず t= f=)}
+    立た:[p=動詞 l=立つ s=立た f=未然形 adj]{blank}
+    ず:[p=助動詞 l=ず adj]{blank}
+    ど:[p=助詞-接続助詞 s=ど adj]{token(s=ども p=接尾辞-名詞的-一般 l=達 t= f=)}
+    も:[p=助詞-係助詞 s=も adj]{blank}
+
+rule idiom.adjective_nari =
+    [p=形容詞 | p=助動詞 l=無い|ない]{token(f=連体形-一般)}
+    なり:[p=助詞-接続助詞|助詞-副助詞|助動詞 s=なり adj]
+    particle:[p=助詞-格助詞 s=に|の adj]{blank}
+    => なり if particle: s=に => token(s=なりに p=名詞-普通名詞-副詞可能 l=なりに_나름대로 t= f=)
+       なり if particle: s=の => token(s=なりの p=名詞-普通名詞-一般 l=なりの_나름의 t= f=)
+
+rule idiom.adjectival_noun_nari =
+    [p=形状詞]
+    なり:[p=助詞-接続助詞|助詞-副助詞|助動詞 s=なり adj]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)}
+    particle:[p=助詞-格助詞 s=に|の adj]
+    => particle if s=に => token(s=なりに p=名詞-普通名詞-副詞可能 l=なりに_나름대로 t= f=)
+       particle if s=の => token(s=なりの p=名詞-普通名詞-一般 l=なりの_나름의 t= f=)
+
+rule idiom.moushiwake_past_name =
+    [p=名詞 l=申し訳 k=モウシワケ]
+    [p=動詞 l=有る]
+    [p=助動詞 l=ます]
+    [p=助動詞 s=ん]
+    [p=助動詞 l=です s=でし]
+    [p=助動詞 l=た f=連体形 !fk=fused]{token(f=終止形-一般)}
+    (> [p=名詞])
+
+rule idiom.osawagase_verb_suru =
+    お:[p=接頭辞 l=御 k=オ]{blank}
+    騒が:[p=動詞 l=騒ぐ s=騒が f=未然形 adj]{blank}
+    せ:[p=助動詞 l=せる s=せ adj]{blank}
+    する:[p=動詞 l=為る|致す adj]{token(p=動詞-一般 l="お騒がせする_폐를 끼치다" t=サ行変格)}
+
+rule idiom.osawagase_verb_na =
+    お:[p=接頭辞 l=御 k=オ]{blank}
+    騒が:[p=動詞 l=騒ぐ s=騒が f=未然形 adj]{token(p=形状詞-一般 l=お騒がせ_소란스러운 t= f=)}
+    せ:[p=助動詞 l=せる s=せ adj]{blank}
+    な:[p=助動詞 l=だ s=な f=連体形 !fk=fused adj]{blank}

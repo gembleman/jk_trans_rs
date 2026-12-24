@@ -1,0 +1,24 @@
+phase tables
+
+use common::pos::{%NOMINAL_HOST}
+
+shape DeMoHeadRow(
+    choose function: DeMoShape,
+    choose head: Token,
+    choose fact: Facts(DeMoHeadCond)
+) -> DeMoHeadKind
+
+table de_mo_head : DeMoHeadRow select first {
+    row dmh_sura_noun: NominalSura ; p=名詞|接尾辞 ; _ => Other
+    row dmh_sura_pronoun: NominalSura ; p=代名詞 ; PersonalHead => Other
+    row dmh_demonstrative: AdverbialMo ; p=副詞 ; SingleContent SooKooAaSurface => Demonstrative
+    row dmh_fixed_wh: NominalMo ; p=代名詞 sc=wh_lemma_pronoun ; SingleContent => Fixed
+    row dmh_fixed_wh_side: NominalMo ; p=代名詞 lx=何方|何れ ; SingleContent => Fixed
+    row dmh_pronoun_even: NominalMo ; p=代名詞 ; PersonalPronounHead => Even
+    row dmh_noun_place: NominalMo ; %NOMINAL_HOST ; !WakeNoun AlsoAtPlace => Other
+    row dmh_noun_time: NominalMo ; %NOMINAL_HOST lx=場合|今 ; _ => Other
+    row dmh_noun_season: NominalMo ; %NOMINAL_HOST ; !WakeNoun SeasonDaypart => Other
+    row dmh_noun_koto_lemma: NominalMo ; %NOMINAL_HOST sc=koto_mono_lemma_noun ; !WakeNoun => EvenExistential
+    row dmh_noun_koto_surface: NominalMo ; %NOMINAL_HOST ; !WakeNoun KotoMonoSurface => EvenExistential
+    row dmh_noun_even: NominalMo ; %NOMINAL_HOST ; !WakeNoun => Even
+}

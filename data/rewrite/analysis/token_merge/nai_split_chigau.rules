@@ -1,0 +1,163 @@
+phase analysis
+
+use common::spellings::{@YUU_SPELLINGS}
+use common::verb_senses::{@DEICTIC_ADVERB_SURFACES}
+
+rule ki.nanige = 何:[l=何] 気:[p=接尾辞-形状詞的 s=気 adj] 無い:[p=形容詞 l=無い adj] => 何, 気, 無い => merge(s=$s p=形容詞-一般 l=何気ない)
+
+rule ki.ni.suru =
+    [p=接尾辞-形状詞的 s=気]{retag(名詞-普通名詞-一般, 気)}
+    [p=助動詞 l=だ s=に | p=助詞-格助詞 s=に]{retag(助詞-格助詞, に)}
+    [p=動詞 l=為る|成る adj]
+
+rule chigau.kunai =
+    [p=名詞 l=違 k=イ]{token(p=動詞-一般 l=違う t=五段-ワア行 f=未然形-一般)}
+    [p=助動詞 s=くない adj]{token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+
+rule chigau.kute =
+    違:[p=名詞 l=違 k=イ]
+    く:[p=接尾辞 s=く adj]
+    [p=助詞-接続助詞 s=て adj]
+    => 違, く => merge(s=$s p=動詞-一般 l=違う t=五段-ワア行 f=連用形-促音便 k=チガッ fresh)
+
+rule chigau.kunaku =
+    (< [!s=間])
+    [p=名詞 l=違 k=イ]{token(p=動詞-一般 l=違う t=五段-ワア行 f=未然形-一般)}
+    [p=助動詞 l=くない s=くなく|くなかっ|くなけれ adj]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+
+rule chigau.ku.nai =
+    違:[p=名詞 l=違 k=イ]
+    く:[p=動詞|感動詞 s=く adj]
+    (> [p=助動詞 l=ない adj | p=形容詞 l=無い adj | p=助詞-副助詞 s=なんか adj])
+    => 違, く => merge(s=$s p=動詞-一般 l=違う t=五段-ワア行 f=未然形-一般 k=チガワ fresh)
+
+rule chigau.xya.u =
+    違:[p=名詞 l=違 k=イ]
+    ゃ:[p=助動詞 s=ゃ adj]
+    う:[p=感動詞-フィラー l=うー k=ウ adj]
+    ね:[p=助詞-終助詞 s=ね adj]{token(l=ねん)}
+    んで:[p=接続詞 l=で k=ンデ adj]{token(p=助詞-終助詞 l=で)}
+    => 違, ゃ, う => merge(s=$s p=動詞-一般 l=違う t=五段-ワア行 f=終止形-一般 k=チガウ fresh)
+
+rule chigau.o.te =
+    違:[p=名詞 l=違 k=イ]
+    ぉ:[p=補助記号 s=ぉ adj]
+    て:[p=助詞 s=て adj]{token(p=助詞-接続助詞 l=て)}
+    => 違, ぉ => merge(s=$s p=動詞-一般 l=違う t=五段-ワア行 f=連用形-促音便 k=チガッ fresh)
+
+rule chigau.o.taro =
+    違:[p=名詞 l=違 k=イ]
+    ぉ:[p=補助記号 s=ぉ adj]
+    たろ:[p=助動詞 l=だ s=たろ adj]{token(l=た t=助動詞-タ f=意志推量形)}
+    => 違, ぉ => merge(s=$s p=動詞-一般 l=違う t=五段-ワア行 f=連用形-促音便 k=チガッ fresh)
+
+rule chigau.uku.te = [p=形容詞 l=違うい k=チガウク]{token(p=動詞-一般 l=違う t=五段-ワア行 f=連用形-促音便)} (> [p=助詞-接続助詞 s=て adj])
+
+rule manzara.demo =
+    満更:[p=形状詞 l=満更 k=マンザラ]
+    で:[p=助動詞 l=だ s=で]
+    も:[p=助詞-係助詞 l=も|は]
+    無い:[p=形容詞 l=無い]
+    => 満更, で, も, 無い => merge(s=$s p=形容詞-一般 l=満更でもない)
+
+rule roku.demo =
+    ろく:[p=名詞 k=ロク s:kana|"碌"]
+    で:[p=助動詞 l=だ s=で | p=助詞-格助詞 s=で]
+    も:[p=助詞-係助詞 l=も|は]
+    無い:[p=形容詞 l=無い]
+    => ろく, で, も, 無い => merge(s=$s p=形容詞-一般 l=ろくでもない)
+
+rule konban.split.right =
+    [p=感動詞 s=今晩は]{split(token(s=今晩 p=名詞-普通名詞-副詞可能 l=今晩 t= f= k=コンバン fresh) + token(s=は p=助詞-係助詞 l=は t= f= k=ハ fresh))}
+    (> [p=名詞 | p=代名詞 | p=副詞 | p=動詞 | p=形容詞 | p=形状詞 | p=連体詞 | p=接頭辞 | p=補助記号-読点])
+    (!> [p=補助記号-読点] [p=補助記号])
+
+rule aji.hira = [p=名詞 l=鯵 s=あじ]{lemma(あじ)}
+
+rule tsumi.ni.move =
+    (< [p=助詞-格助詞 s=を])
+    つみ:[p=名詞 s=摘み]{token(p=動詞-一般 l=摘む t=五段-マ行 f=連用形-一般 k=ツミ)}
+    に:[p=助詞-格助詞 s=に adj]
+    いく:[p=動詞 l=行く|来る|出掛ける adj]
+
+rule arigatee.rentai = [p=形容詞 l=有り難い s=ありがてぇ|ありがてえ|ありがてー|ありがてェ f=終止]{token(f=連体形-一般)} (> [p=名詞 | p=代名詞 | p=接尾辞-名詞的])
+
+rule nani.split =
+    (< [!p=助詞-終助詞])
+    な:[p=助詞-終助詞 s=な]
+    に:[p=助詞-格助詞 s=に adj]
+    (> [p=動詞 | p=形容詞 | p=名詞 | p=助詞-格助詞 s=を|が|も | p=副詞])
+    => な, に => merge(s=$s p=代名詞 l=何 t= f= k=ナニ fresh)
+
+rule hajimete.noun =
+    (< [p=助詞-格助詞 s=の | p=連体詞 | p=動詞 f=連体形 | p=形容詞 f=連体形])
+    初め:[p=名詞-普通名詞-副詞可能 s=初め|はじめ]
+    て:[p=助詞-副助詞 s=て adj]
+    (> [p=助詞-係助詞 l=は|も | p=助詞-格助詞 s=が|を])
+    => 初め, て => merge(s=$s p=名詞-普通名詞-一般 l=初め t= f= k=ハジメ fresh)
+
+rule kakushidori.noun = [p=動詞 l=隠し取る k=カクシドリ]{token(s=$s p=名詞-普通名詞-一般 l=隠し撮り t= f= k= fresh)}
+
+rule suru.passive.tte =
+    [p=副詞]
+    [p=助詞-副助詞 l=って s=って adj]
+    さ:[p=助詞-終助詞 l=さ s=さ adj]{token(p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-サ k=サ)}
+    [p=助動詞 l=れる t=助動詞-レル adj]
+    (!> [p=助詞-格助詞 l=と s=と adj] [p=動詞 l=感ずる adj])
+
+rule loan.body.hiragana =
+    ぼ:[p=名詞 l=穂 k=ボ]
+    で:[p=助詞-格助詞 s=で adj]
+    ぃ:[p=補助記号 s=ぃ adj]
+    => ぼ, で, ぃ => merge(s=$s p=名詞-普通名詞-一般 l=ボディ t= f= k=ボディ fresh)
+
+rule loan.meltdown.hiragana =
+    める:[p=名詞 l=メル k=メル]
+    と:[p=助詞-格助詞 s=と adj]
+    だ:[p=助動詞 l=だ s=だ adj]
+    うん:[p=感動詞 l=うん k=ウン adj]
+    => める, と, だ, うん => merge(s=$s p=名詞-普通名詞-一般 l=メルトダウン t= f= k=メルトダウン fresh)
+
+rule loan.stampede.hiragana =
+    すた:[p=副詞 l=すた k=スタ]
+    ん:[p=感動詞 s=ん adj]
+    ぴー:[p=副詞 l=ぴい k=ピイ adj]
+    ど:[p=副詞 s=ど adj]
+    => すた, ん, ぴー, ど => merge(s=$s p=名詞-普通名詞-一般 l=スタンピード t= f= k=スタンピード fresh)
+
+rule lexical.depth.psychology.subject =
+    しん:[p=動詞 s=しん]
+    そしん:[p=動詞 l=謗る k=ソシン adj]
+    り:[p=助動詞 s=り adj]
+    [p=助詞-接続助詞 s=が adj]{retag(助詞-格助詞, が)}
+    => しん, そしん, り => merge(s=$s p=名詞-普通名詞-一般 l=深層心理 t= f= k=シンソウシンリ fresh)
+
+rule lexical.dotara.kotara =
+    どー:[p=副詞 s=どー]
+    たらこ:[p=名詞 l=鱈子 k=タラコ adj]
+    ー:[p=補助記号 s=ー adj]
+    たら:[p=助詞 s=たら adj]
+    => どー, たらこ, ー, たら => merge(s=$s p=名詞-普通名詞-一般 l=どうたらこうたら t= f= k=ドウタラコウタラ fresh)
+
+rule lexical.beautiful.phonetic =
+    びゅー:[p=副詞 l=びゅう k=ビュー]
+    りほ:[p=名詞 l=リホ k=リホ adj]
+    ー:[p=補助記号 s=ー adj]
+    => びゅー, りほ, ー => merge(s=$s p=名詞-普通名詞-一般 l=ビューティフル t= f= k=ビューティフル fresh)
+
+rule deictic.yuu.nominal =
+    [p=副詞 l=@DEICTIC_ADVERB_SURFACES s=こう|こー|そう|そー|ああ|あー|どう|どー]
+    [p=名詞 s=@YUU_SPELLINGS adj]{token(p=動詞-一般 l=言う t=五段-ワア行 f=連体形-一般)}
+    (> [p=助詞-準体助詞 s=の adj])
+
+rule baby.re_copula =
+    れ:[p=助動詞 l=れる s=れ f=連用形 !fk=fused]
+    す:[p=助動詞|感動詞-一般|副詞 s=す|ふ|ひゅ adj]
+    => れ, す => merge(s=$s p=助動詞 l=です t=助動詞-デス f=終止形-一般 k=デス fresh)
+       mark れ re_su_desu
+
+rule baby.re_hyou =
+    れ:[p=助動詞 l=れる s=れ f=連用形 !fk=fused]
+    ひょ:[p=感動詞-一般|助動詞 s=ひょう|ひょ|しょ|しょう adj]
+    => れ, ひょ => merge(s=$s p=助動詞 l=です t=助動詞-デス f=意志推量形 k=デショウ fresh)
+       mark れ re_su_desu

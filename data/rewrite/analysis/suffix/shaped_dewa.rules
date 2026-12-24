@@ -1,0 +1,8 @@
+phase analysis
+
+rule shaped_dewa.condition =
+    (< [p=形状詞-一般 | p=名詞-普通名詞-形状詞可能])
+    で:[p=助動詞 l=だ s=で]
+    は:[p=助詞-係助詞 s=は adj]
+    (> [p=形状詞|名詞 l=駄目 | p=動詞 l=困る | p=動詞 s=いけ])
+    => で, は => merge(s=$s p=助動詞 l=だ t=助動詞-ダ f=連用形-融合 k=ジャ fresh)

@@ -1,0 +1,20 @@
+phase analysis
+
+rule de_tte.tsuide =
+    tsui:[p=動詞-非自立可能 l=付く s=つい]
+    dex:[p=助動詞 l=てく s=でっ adj]
+    te:[p=助詞-接続助詞 s=て adj]
+    => tsui, dex, te => split(token(s=ついで p=名詞-普通名詞-一般 l=ついで_김 t= f= k=ツイデ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
+
+rule de_tte.oide =
+    (< [p=動詞 f=連用形-促音便])
+    とい:[p=助動詞 l=とく s=とい]
+    でっ:[p=助動詞 l=てく s=でっ adj]
+    て:[p=助詞-接続助詞 s=て adj]
+    => とい, でっ, て => split(token(s=といで p=動詞-非自立可能 l=来る t=カ行変格 f=命令形 k=オイデ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
+
+rule de_tte.kite =
+    (< [p=動詞 l=来る f=連用形-一般])
+    てっ:[p=助動詞 l=てく s=てっ adj]
+    て:[p=助詞-接続助詞 s=て adj]
+    => てっ, て => split(token(s=て p=助詞-接続助詞 l=て t= f= k=テ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))

@@ -1,0 +1,14 @@
+phase tables
+
+shape AbilityTailRow(
+    choose ability: Ability,
+    choose form: AbilityForm
+) -> FixedTail
+
+table ability_tail : AbilityTailRow select first {
+    row can_plain: Can ; Plain => Tail(Eu, "ㄹ 수 있")
+    row can_topic_wa: Can ; TopicWa => Tail(Eu, "ㄹ 수는 있")
+    row can_also_mo: Can ; AlsoMo => Tail(Eu, "ㄹ 수도 있")
+    row can_honorific: Can ; Honorific => Tail(Text, "실 수 있")
+    row cannot_ji_mot: Cannot ; JiMot => Tail(Go, "지 못하")
+}

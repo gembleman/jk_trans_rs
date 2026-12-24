@@ -1,0 +1,15 @@
+phase lexical
+
+mod greeting::congrats_concession, greeting::acknowledge_replies, quote::passive_say_conjunction
+mod greeting::welcome_nante_split, greeting::apology_not_allowed, quote::request_quote, quote::quote_toka_connectives
+mod final_particle_tails, quote::quote_connector_laugh, moan::moan_stutter_names
+mod dialect::dialect_youganai, dialect::literary_naranu_kansai, negation_tails
+mod te_unbearable_degree, dialect::prohibit_kansai_akan, line_head, iikara_continuation
+mod sentence_start::sentence_start_to
+mod sentence_start::sentence_start_nanza, sentence_start::sentence_start_pt, hunger_yoku_furu
+mod greeting::thanks_greetings, sama_naru, karai_wave, yoso_no, yakeru_food
+mod sentence_start::sentence_start_ato, idiom::fixed_idioms, idiom::clause_links, idiom::sense_idioms, clause_frames
+mod moan::moan_sound_words, game_kana_words, idiom::proverb_idioms, idiom::proverb_negations
+mod idiom::naru_idioms, sore_ga_doushita, stutter::stutter_dakara, stutter::stutter_pronoun
+mod stutter::stutter_ru, moan::moan_slur_forms, portmanteau_adj, stutter::stutter_gomen
+mod idiom::set_phrases, takeru_intransitive, verb_sense_ni, verb_sense_kara

@@ -1,0 +1,12 @@
+phase lexical
+
+rule everyone_topic.minna_wa =
+    (!< [p=助詞|動詞|助動詞|形容詞|連体詞|接頭辞|名詞])
+    minna:[p=名詞|代名詞 l=皆 s=みんな|みな|皆]
+    wa:[p=助詞-係助詞 l=は]{blank}
+    (> [!p=補助記号|助詞])
+
+rule everyone_topic.subete_wa =
+    (!< [p=助詞|動詞|助動詞|形容詞|連体詞|接頭辞|名詞])
+    subete:[p=名詞-普通名詞-副詞可能 l=全て k=スベテ]{lemma("全て_모든 것")}
+    (> [p=助詞-係助詞 l=は])

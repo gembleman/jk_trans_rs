@@ -1,0 +1,19 @@
+phase lexical
+
+rule omachi.dish_call =
+    (< [p=感動詞 l=へい|はい|はいよ|ほい] [p=補助記号]*)
+    [p=接頭辞 s=お]{blank}
+    [p=動詞 l=待つ s=待ち f=連用形 adj]{token(s=お待ち p=感動詞-一般 l=お待ち_나왔습니다 t= f=)}
+    (> [EOS | p=補助記号])
+
+rule omachi.dish_name =
+    (< [p=名詞|接尾辞 !l=皆|皆様|さん|様] [p=補助記号 s=、|,|…|‥]*)
+    [p=接頭辞 s=お]{blank}
+    [p=動詞 l=待つ s=待ち f=連用形 adj]{token(s=お待ち p=感動詞-一般 l=お待ち_나왔습니다 t= f=)}
+    (> [EOS | p=補助記号])
+
+rule omachi.wait =
+    (< [BOS | p=補助記号 | p=感動詞])
+    [p=接頭辞 s=お]{blank}
+    [p=動詞 l=待つ s=待ち f=連用形 adj]{token(s=待て f=命令形)}
+    (> [p=補助記号 s=!|っ|ッ])

@@ -1,0 +1,27 @@
+phase analysis
+
+rule dou_volitional.plain =
+    どう:[p=副詞 l=どう]
+    suru:[p=動詞 l=為る f=意志推量形 adj]
+    (> [p=補助記号 | EOS])
+    => どう, suru => merge(s=$s p=副詞 l=どうしよう_어떡하지 t= f= k=$k fresh)
+
+rule dou_volitional.plain_tte_omou =
+    どう:[p=副詞 l=どう]
+    suru:[p=動詞 l=為る f=意志推量形 adj]
+    (> [p=助詞 s=って adj] [p=動詞 l=思う])
+    => どう, suru => merge(s=$s p=副詞 l=どうしよう_어떡하지 t= f= k=$k fresh)
+
+rule dou_volitional.polite =
+    どう:[p=副詞 l=どう]
+    shi:[p=動詞 l=為る f=連用形 adj]
+    mashou:[p=助動詞 l=ます f=意志推量形 adj]
+    (> [p=補助記号 | EOS])
+    => どう, shi, mashou => merge(s=$s p=副詞 l=どうしましょう_어떡하죠 t= f= k=$k fresh)
+
+rule dou_volitional.polite_tte_omou =
+    どう:[p=副詞 l=どう]
+    shi:[p=動詞 l=為る f=連用形 adj]
+    mashou:[p=助動詞 l=ます f=意志推量形 adj]
+    (> [p=助詞 s=って adj] [p=動詞 l=思う])
+    => どう, shi, mashou => merge(s=$s p=副詞 l=どうしましょう_어떡하죠 t= f= k=$k fresh)

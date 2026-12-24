@@ -1,0 +1,18 @@
+phase tables
+
+use common::pos::{@JA_CONTRACTED_SURFACES}
+
+shape PlaceDeTailRow(
+    key locative: Whole,
+    key series: Whole,
+    choose tail: Tokens(whole),
+    choose quote: Facts(QuoteNextCond)
+) -> Realization
+
+table place_de_tail : PlaceDeTailRow select first {
+    row de_bare: "서"|"에서" ; "ko"|"so"|"a"|"do"|"-" ; [p=助詞-格助詞 s=で] ; _ => Word(-)
+    row de_ha: "서"|"에서" ; "ko"|"so"|"a"|"do"|"-" ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 l=は] ; _ => Word("는")
+    row de_mo: "서"|"에서" ; "ko"|"so"|"a"|"do"|"-" ; [p=助詞-格助詞 s=で ; p=助詞-係助詞 s=も] ; _ => Word("도")
+    row ja_contracted: "서" ; "ko"|"so"|"a" ; [p=助詞-格助詞 l=で s=@JA_CONTRACTED_SURFACES] ; _ => Word("는")
+    row de_no_nominal: "서" ; "ko"|"so"|"a"|"do" ; [p=助詞-格助詞 s=で ; p=助詞-格助詞 s=の] ; HeadIsNominal => Word("의")
+}

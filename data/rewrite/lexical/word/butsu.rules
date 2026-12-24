@@ -1,0 +1,6 @@
+phase lexical
+
+rule butsu.tari =
+    (< [p=補助記号 | p=助詞 | p=名詞 s=尻])
+    [p=接尾辞-動詞的 l=振る s=ぶっ]{token(p=動詞-一般 l=ぶつ t=五段-タ行 f=連用形-促音便)}
+    (> [p=助詞-副助詞 s=たり])

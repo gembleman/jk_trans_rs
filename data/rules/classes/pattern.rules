@@ -1,0 +1,13 @@
+phase common
+
+class pattern_tte_to_lemma sense = って と
+
+class pattern_hoshii_lemma sense = 欲しい ほしい
+
+class pattern_nai_zu_lemma = ない ず
+
+class pattern_ne_na_yo_sa_lemma sense = ね な よ さ
+
+class nrole_nai_nu_lemma sense = ない ぬ
+
+class nrole_de_ni_wa_surface = で に は

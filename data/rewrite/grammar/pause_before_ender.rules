@@ -1,0 +1,63 @@
+phase grammar
+
+rule pause_before_ender.no_kana =
+    no:[p=助詞-終助詞|助詞-準体助詞 s=の]{token(s=の p=助詞-準体助詞 l=の t= f= k=ノ)}
+    pause:[p=補助記号-読点]{blank(moved)}
+    ka:[p=助詞-終助詞 l=か]
+    na:[p=助詞-終助詞 l=な]
+    => no, pause, ka, na => order(no, ka, na, pause)
+
+rule pause_before_ender.no_kashira =
+    no:[p=助詞-終助詞|助詞-準体助詞 s=の]{token(s=の p=助詞-準体助詞 l=の t= f= k=ノ)}
+    pause:[p=補助記号-読点]{blank(moved)}
+    kashira:[p=助詞-終助詞 l=かしら]
+    => no, pause, kashira => order(no, kashira, pause)
+
+rule pause_before_ender.mitai_tail =
+    (< [!p=感動詞 !p=接続詞 !p=補助記号])
+    pause:[p=補助記号-読点]{blank(moved)}
+    mitai:[p=形状詞-助動詞語幹 l=みたい]
+    na:[p=助動詞 l=だ]
+    tail:[p=助詞-接続助詞|助詞-終助詞]
+    => pause, mitai, na, tail => order(mitai, na, tail, pause)
+
+rule pause_before_ender.kana =
+    (< [!p=感動詞 !p=接続詞 !p=補助記号])
+    pause:[p=補助記号-読点]{blank(moved)}
+    ka:[p=助詞-終助詞 l=か]
+    na:[p=助詞-終助詞 l=な]
+    => pause, ka, na => order(ka, na, pause)
+
+rule pause_before_ender.kamo =
+    (< [!p=感動詞 !p=接続詞 !p=補助記号])
+    pause:[p=補助記号-読点]{blank(moved)}
+    ka:[p=助詞-副助詞 l=か]
+    mo:[p=助詞-係助詞 l=も]
+    => pause, ka, mo => order(ka, mo, pause)
+
+rule pause_before_ender.kashira =
+    (< [!p=感動詞 !p=接続詞 !p=補助記号])
+    pause:[p=補助記号-読点]{blank(moved)}
+    kashira:[p=助詞-終助詞 l=かしら]
+    => pause, kashira => order(kashira, pause)
+
+rule pause_before_ender.mitai =
+    (< [!p=感動詞 !p=接続詞 !p=補助記号])
+    pause:[p=補助記号-読点]{blank(moved)}
+    mitai:[p=形状詞-助動詞語幹 l=みたい]
+    na:[p=助動詞 l=だ]
+    => pause, mitai, na => order(mitai, na, pause)
+
+rule pause_before_ender.ta_ro =
+    (< [p=動詞|助動詞|形容詞 f=連用形])
+    ta:[p=助動詞 l=た f=終止形]
+    pause:[p=補助記号-読点]{blank(moved)}
+    ro:[s=ろ|ろう p=名詞]{token(p=助動詞 l=だ t=助動詞-ダ f=意志推量形)}
+    => ta, pause, ro => order(ta, ro, pause)
+
+rule pause_before_ender.kara =
+    (< [p=動詞|形容詞|助動詞 f=終止形|連体形])
+    pause:[p=補助記号-読点]{blank(moved)}
+    kara:[p=助詞 s=から]{token(p=助詞-接続助詞)}
+    (> [!s=の | EOS])
+    => pause, kara => order(kara, pause)

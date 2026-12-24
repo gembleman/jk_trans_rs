@@ -1,0 +1,12 @@
+phase analysis
+
+rule place_juu_merge.machinaka_merge =
+    machi:[p=名詞-普通名詞-一般 l=街 s=街]
+    juu:[p=接尾辞-名詞的-副詞可能 l=中 k=ジュウ adj]
+    => machi, juu => merge(s=$s p=名詞-普通名詞-一般 l=街中 t= f= k=マチナカ fresh=和)
+
+rule place_juu_merge.machinaka_lemma = [p=名詞-普通名詞-一般 s=街中 l=町中]{token(l=街中)}
+
+rule place_juu_merge.whole_body_reading =
+    [p=名詞-普通名詞-一般 l=身体 s=身体]{token(l=体 k=カラダ)}
+    [p=接尾辞-名詞的-副詞可能 l=中 k=チュウ adj]{token(k=ジュウ)}

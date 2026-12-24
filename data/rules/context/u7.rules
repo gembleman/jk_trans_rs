@@ -1,0 +1,365 @@
+phase context
+
+extern fact symbol_sentence_end(seg: Seg) -> bool pure
+extern fact symbol_terminal_punct(seg: Seg) -> bool pure
+extern fact symbol_vacant(seg: Seg) -> bool pure
+extern fact say_verb_content(seg: Seg) -> bool pure
+extern fact negative_feeling_content(seg: Seg) -> bool pure
+extern fact yoru_depends_head(seg: Seg) -> bool pure
+extern fact toka_segment(seg: Seg) -> bool pure
+extern fact span_has_passive_aux(seg: Seg) -> bool pure
+extern fact function_has_copula(seg: Seg) -> bool pure
+extern fact skippable_function(seg: Seg) -> bool pure
+extern fact demonstrative_or_adnominal(seg: Seg) -> bool pure
+extern fact predicate_is_move_verb(seg: Seg) -> bool pure
+extern fact destination_particle_function(seg: Seg) -> bool pure
+extern fact destination_pass_function(seg: Seg) -> bool pure
+extern fact class_hit_koto_frequency(seg: Seg) -> bool pure
+extern fact class_hit_koto_neg_adverb(seg: Seg) -> bool pure
+extern fact class_hit_koto_often(seg: Seg) -> bool pure
+extern fact class_hit_forced_manner(seg: Seg) -> bool pure
+extern fact adjective_adverbial_predicate(seg: Seg) -> bool pure
+extern fact receiver_blocking_particle(seg: Seg) -> bool pure
+extern fact te_morau_receiver_predicate(seg: Seg) -> bool pure
+extern fact morau_listener_predicate(seg: Seg) -> bool pure
+extern fact directive_quote_particle_after_comma(seg: Seg) -> bool pure
+extern fact directive_quote_closed(seg: Seg) -> bool pure
+extern fact directive_noun_phrase_symbolic(seg: Seg) -> bool pure
+extern fact clause_final(seg: Seg) -> bool pure
+extern fact directive_clause(seg: Seg) -> bool pure
+extern fact span_has_habit_adverb(seg: Seg) -> bool pure
+extern fact span_has_event_cue_adverb(seg: Seg) -> bool pure
+extern fact span_has_plan_noun(seg: Seg) -> bool pure
+extern fact last_inflected_is_adnominal(seg: Seg) -> bool pure
+extern fact head_is_relative_predicate(seg: Seg) -> bool pure
+extern fact function_is_lone_quote_particle(seg: Seg) -> bool pure
+extern fact segment_negated(seg: Seg) -> bool pure
+extern fact segment_has_negation(seg: Seg) -> bool pure
+extern fact segment_has_plain_negation(seg: Seg) -> bool pure
+extern fact segment_potential_negated(seg: Seg) -> bool pure
+extern fact segment_verbal_negated(seg: Seg) -> bool pure
+extern fact action_verb_predicate(seg: Seg) -> bool pure
+extern fact past_predicate(seg: Seg) -> bool pure
+extern fact segment_has_result(seg: Seg) -> bool pure
+extern fact segment_governs_source(seg: Seg) -> bool pure
+extern fact adnominal_type_segment(seg: Seg) -> bool pure
+
+scan say_verb_ahead : bool @next = ahead over seg from self
+    find first self.kind == Predicate && say_verb_content(self)
+    stop symbol_sentence_end(self)
+
+scan feeling_ahead : bool @next = ahead over seg from self limit 12 seg
+    stop symbol_sentence_end(self)
+    find first self.kind == Predicate|Nominal && negative_feeling_content(self)
+
+scan hodo_negated_ahead : bool @seg = up over head from self
+    find first self.kind == Predicate|Nominal && segment_negated(self)
+    skip last_inflected_is_adnominal(self)
+    skip self.kind == Nominal
+    skip self.kind == Predicate && head_is_relative_predicate(self)
+    skip self.function.last: [p=助詞-格助詞 s=と]
+    stop true
+
+scan adverb_head_verbal_negated : bool @seg = up over head from self
+    find first self.kind == Predicate|Nominal && segment_verbal_negated(self)
+    skip last_inflected_is_adnominal(self)
+    skip self.kind == Nominal
+    skip self.function.last: [p=助詞-格助詞 s=と]
+    stop true
+
+scan adverb_head_negated : bool @seg = up over head from self
+    stop self.kind == Predicate && self.content.last: [p=動詞] && !segment_potential_negated(self)
+        && (self.function ends [p=助動詞 l=ない f=終止形] [p=助詞-終助詞 s=か]
+            || self.function ends [p=助動詞 l=ます] [p=助動詞 l=ず] [p=助詞-終助詞 s=か])
+        && !self.content any [sc=nonvolitional|negative_question_verb]
+        && !self.function any [p=助詞-係助詞 | p=助詞-副助詞 l=たり | p=動詞-非自立可能 l=居る]
+    find first (self.kind == Predicate || self.kind == Nominal) && segment_negated(self)
+    stop last_inflected_is_adnominal(self) && !self.function any [p=動詞]
+        && self.content.first: [p=形容詞 | sc=difference_predicate]
+    stop self.kind == Nominal
+        && self.function any [p=助動詞 l=だ|です f=終止形 | p=動詞-非自立可能 l=有る|ある]
+    skip last_inflected_is_adnominal(self)
+    skip self.kind == Nominal
+    skip self.function.last: [p=助詞-格助詞 s=と]
+    stop true
+
+scan adverb_head_verbal_affirmative : bool @seg = up over head from self
+    find first (self.kind == Predicate || self.kind == Nominal && function_has_copula(self)) && !segment_has_plain_negation(self) && !last_inflected_is_adnominal(self)
+    stop self.kind == Predicate|Nominal && segment_has_plain_negation(self)
+    skip last_inflected_is_adnominal(self)
+    skip self.kind == Nominal
+    skip self.function.last: [p=助詞-格助詞 s=と]
+    stop true
+
+scan adverb_head_affirmative : bool @seg = up over head from self
+    stop self.content.first: [sc=difference_predicate | sc=negative_evaluation_predicate]
+    find first (self.kind == Predicate || self.kind == Nominal && (function_has_copula(self) || clause_final(self))) && !segment_negated(self) && !last_inflected_is_adnominal(self)
+    stop self.kind == Predicate|Nominal && segment_negated(self)
+    skip last_inflected_is_adnominal(self)
+    skip self.kind == Nominal
+    skip self.function.last: [p=助詞-格助詞 s=と]
+    stop true
+
+scan adverb_head_degree_growth : bool @seg = up over head from self
+    find first self.kind == Predicate && !segment_negated(self)
+        && !self.function.last: [p=助詞-接続助詞 s=ば|と | p=助動詞 f=仮定形 | p=助詞-格助詞 s=から]
+        && ((self.content.first: [p=形容詞 sc=degree_growth_predicate] && self.function.first: [p=動詞-非自立可能 l=成る])
+            || self.content.last: [p=動詞 sc=degree_growth_predicate])
+    stop true
+
+scan time_topic_head_acts : bool @seg = up over head from self
+    find first self.kind == Predicate && action_verb_predicate(self)
+    stop true
+
+scan time_topic_head_states : bool @seg = up over head from self
+    find first self.kind == Nominal || self.kind == Predicate && self.content.first: [p=形容詞]
+    stop true
+
+scan time_topic_head_measures : bool @seg = up over head from self
+    find first self.content.first: [sc=time_itself_predicate] || self.kind == Nominal && self.content.last: [l=此れ|これから_이제부터]
+    stop self.kind == Predicate|Nominal
+
+scan time_topic_head_present : bool @seg = up over head from self
+    find first self.kind == Predicate && !past_predicate(self)
+    stop true
+
+scan te_head_is_predicate : bool @seg = up over head from self
+    find first self.kind == Predicate
+    stop true
+
+scan clause_head : Seg @seg = up over head from self
+    skip false
+    yield self
+
+scan clause_ga_subject : bool @seg = back over deps from self
+    find first self.kind == Nominal && self.function.last: [p=助詞-格助詞 s=が]
+
+scan head_focus_subject : bool @seg = back over deps from clause_head
+    find first self.kind == Nominal && self.function.last: [p=助詞-副助詞]
+
+fact clause_head_is_verb : bool @seg =
+    clause_head.kind == Predicate && clause_head.content.first: [p=動詞]
+    && !clause_head.content.first: [l=有る|ある|居る|いる]
+
+fact clause_head_continues : bool @seg = clause_head.function.last: [p=助詞-接続助詞 s=て]
+
+fact cause_by_subject : bool @seg = clause_ga_subject && (clause_head_is_verb || clause_head_continues)
+
+scan clause_mo_subject : bool @seg = back over deps from self
+    find first self.kind == Nominal && self.function.last: [p=助詞-係助詞 s=も]
+
+fact cause_by_head : bool @seg = (clause_head_is_verb || head_focus_subject) && !clause_mo_subject
+
+scan made_ni_head_span_noun : bool @seg = back over deps from clause_head
+    find first self.kind == Nominal && self.content any [l=時間|時|手間|暇|隙|年月|日数|歳月|苦労|余裕]
+
+fact made_ni_extent : bool @seg =
+    clause_head.content any [l=掛かる|掛る|要する|費やす|経つ|過ぎる|手間取る|苦労|成る|至る|及ぶ]
+    || made_ni_head_span_noun
+
+fact result_head : bool @seg =
+    clause_head.kind == Predicate
+    && segment_has_result(clause_head)
+
+scan head_limit_dependent : bool @seg = back over deps from clause_head
+    find first self.kind == Nominal && self.function any [p=助詞-副助詞 s=まで]
+
+scan head_source_filled : bool @seg = back over deps from clause_head
+    find first self.kind == Nominal && self.function.last: [p=助詞-格助詞 s=から]
+
+scan head_subject_before_origin : bool @seg = back over deps from clause_head
+    stop self.kind == Predicate && self.function.last: [s=から]
+    find first (self.kind == Nominal
+        && self.function.last: [p=助詞-格助詞 s=が | p=助詞-係助詞 s=は])
+
+fact origin_head : bool @seg =
+    (clause_head.kind == Predicate && segment_governs_source(clause_head)
+        && !head_source_filled && !head_subject_before_origin)
+    || (head_limit_dependent && !head_source_filled)
+
+scan tokoro_modified : bool @seg = back over seg from prev
+    find first (adnominal_type_segment(self)
+        || self.content.first: [ss=tokoro_now_adverb_surface])
+    skip self.kind == Adverbial
+    stop true
+
+scan adverb_head_potential_negated : bool @seg = up over head from self
+    find first self.kind == Predicate|Nominal && segment_potential_negated(self)
+    stop true
+
+scan indefinite_head_negated : bool @seg = up over head from self
+    find first self.kind == Predicate|Nominal && segment_negated(self)
+
+scan indefinite_head_adnominal : bool @seg = up over head from self
+    find first self.kind == Predicate && last_inflected_is_adnominal(self)
+    stop true
+
+scan indefinite_head_any_negation : bool @seg = up over head from self
+    find first self.kind == Predicate && segment_has_negation(self)
+    stop true
+
+scan indefinite_head_vanishes : bool @seg = up over head from self
+    find first self.kind == Predicate && self.content any [l=いなくなる_없어지|無くなる]
+    stop true
+
+fact indefinite_head_affirmative : bool @seg = te_head_is_predicate && !indefinite_head_negated && !indefinite_head_adnominal && !indefinite_head_any_negation && !indefinite_head_vanishes
+
+scan te_wa_head_evaluates : bool @seg = up over head from self
+    find first self.kind == Predicate|Nominal
+        && (segment_has_negation(self) || negative_feeling_content(self)
+            || self.content any [sc=negative_evaluation_predicate | l=悪い|失礼|可哀想|危険|危ない|損|迷惑|大変|勿体無い|台無し|従う|痛む|失敗|起こる|起きる|生じる|成る|嘆く|難い|にくい|裏切る]
+            || self.content any [p=形容詞 s=ない|無い | p=動詞 s=なる|なり|なっ|なら]
+            || self.function any [l=仕舞う|ちゃう|難い|にくい|べし])
+    stop self.kind == Predicate && !last_inflected_is_adnominal(self)
+
+scan te_wa_risk_before_head : bool @seg = back over deps from clause_head
+    find first self.kind == Nominal && self.content any [l=危険|恐れ|虞|可能性|心配]
+
+fact te_wa_repeats : bool @seg = te_head_is_predicate && !te_wa_head_evaluates
+    && !(te_wa_risk_before_head && clause_head.content any [l=有る])
+    && !(self.function any [l=仕舞う|ちゃう|居る|てる]) && !(self.content any [l=関連|仕舞う])
+
+scan yoru_depends_ahead : bool @next = ahead over seg from self limit 8 seg
+    stop self.kind == Symbol && symbol_terminal_punct(self)
+    find first self.kind == Predicate && yoru_depends_head(self)
+
+scan toka_here : bool @next = ahead over seg from self limit 8 seg
+    stop self.kind == Symbol
+    find first toka_segment(self)
+
+scan toka_after_comma : bool @next = ahead over seg from next limit 8 seg
+    stop self.kind == Symbol
+    find first toka_segment(self)
+
+fact toka_follows : bool @next = (at_comma && toka_after_comma) || (!at_comma && toka_here)
+
+scan next_predicate_has_passive : bool @next = ahead over seg from self
+    stop self.kind == Symbol && (at_comma || symbol_terminal_punct(self))
+    find first self.kind == Predicate && span_has_passive_aux(self)
+    stop self.kind == Predicate
+    find first self.kind == Nominal && function_has_copula(self) && span_has_passive_aux(self)
+    stop self.kind == Nominal && function_has_copula(self)
+
+scan move_verb_ahead : bool @next = ahead over seg from self
+    skip self.kind == Nominal && skippable_function(self)
+    skip self.kind == Independent && self.function.empty && demonstrative_or_adnominal(self)
+    find first self.kind == Predicate && predicate_is_move_verb(self)
+    stop true
+
+scan attempt_outcome : Seg @next = ahead over seg from self limit 8 seg
+    skip self.kind == Nominal && !function_has_copula(self)
+    skip self.kind == Adverbial|Independent
+    skip self.kind == Symbol && symbol_comma_span(self)
+    stop !(self.kind == Predicate)
+    yield self
+
+fact attempt_outcome_completive : bool @next =
+    attempt_outcome.span any [p=動詞-非自立可能 l=仕舞う | p=助動詞 sc=chau_jau_lemma]
+
+scan destination_seen : bool @next = ahead over seg from next
+    skip self.kind == Nominal && (destination_particle_function(self) || destination_pass_function(self))
+    find first self.kind == Symbol && symbol_terminal_punct(self)
+    stop true
+    else yes
+
+scan destination_ends : bool @next = ahead over seg from self
+    skip self.kind == Nominal && destination_pass_function(self)
+    find first self.kind == Nominal && destination_particle_function(self) && destination_seen
+    stop true
+
+scan koto_frequency_before : bool @seg = back over seg from prev
+    find first self.kind == Nominal|Adverbial && (class_hit_koto_frequency(self) || class_hit_koto_often(self))
+    skip self.kind == Nominal|Adverbial
+    skip at_comma
+    skip self.kind == Symbol && symbol_vacant(self)
+    stop true
+
+scan koto_sometimes_before : bool @seg = back over seg from prev
+    find first self.kind == Nominal|Adverbial && class_hit_koto_frequency(self)
+    skip self.kind == Nominal|Adverbial
+    skip at_comma
+    skip self.kind == Symbol && symbol_vacant(self)
+    stop true
+
+scan degree_cue_before : bool @seg = back over seg from prev
+    find first self.kind == Nominal|Adverbial && (self.content.first: [sc=degree_cue_lemma] || (self.content.first: [l=何] && self.content any [p=接尾辞-名詞的|名詞-普通名詞-助数詞可能]))
+    skip self.kind == Nominal|Adverbial
+    skip at_comma
+    skip self.kind == Symbol && symbol_vacant(self)
+    stop true
+
+scan koto_object_before : bool @seg = back over deps from self
+    find first self.kind == Nominal && self.function.last: [p=助詞-格助詞 s=を] && !self.content.last: [p=代名詞 l=何]
+
+scan koto_habitual_before : bool @seg = back over deps from self
+    find first (self.kind == Nominal && self.function.last: [p=助詞-係助詞 l=は]
+            && self.content.last: [p=名詞-普通名詞-副詞可能 | p=名詞-普通名詞-一般 l=場合]
+            && (self.content.before(1): [f=連体形 | p=助詞 l=の]
+                || !self.content.first: [p=名詞-普通名詞-副詞可能 | p=名詞-普通名詞-一般 l=場合]))
+        || (self.kind == Predicate && self.function.last: [p=助詞-接続助詞 s=と])
+        || (self.kind == Predicate && self.function.last: [p=助詞-係助詞 l=は])
+
+scan koto_neg_adverb_before : bool @seg = back over seg from prev
+    find first self.kind == Nominal|Adverbial && class_hit_koto_neg_adverb(self)
+    skip self.kind == Nominal|Adverbial
+    skip at_comma
+    skip self.kind == Symbol && symbol_vacant(self)
+    stop true
+
+scan forced_manner_before : bool @seg = back over seg from prev
+    find first self.kind == Nominal|Adverbial && class_hit_forced_manner(self)
+    skip self.kind == Nominal|Adverbial
+    skip at_comma
+    skip self.kind == Symbol && symbol_vacant(self)
+    stop true
+
+scan mo_pair_back : bool @seg = back over seg from prev
+    stop symbol_sentence_end(self)
+    find first is_mo_closed_predicate(self)
+
+scan mo_pair_ahead : bool @seg = ahead over seg from next
+    stop symbol_sentence_end(self)
+    find first is_mo_closed_predicate(self)
+
+fact mo_pair_near : bool @seg = mo_pair_back || mo_pair_ahead
+
+scan morau_listener_ahead : bool @next = ahead over seg from self
+    skip self.kind == Nominal|Adverbial
+    skip at_comma
+    skip self.kind == Predicate && adjective_adverbial_predicate(self)
+    find first self.kind == Predicate && morau_listener_predicate(self)
+    stop true
+
+scan te_morau_receiver_ahead : bool @next = ahead over seg from self
+    stop self.kind == Nominal|Adverbial && receiver_blocking_particle(self)
+    skip self.kind == Nominal|Adverbial
+    skip at_comma
+    skip self.kind == Predicate && adjective_adverbial_predicate(self)
+    find first self.kind == Predicate && te_morau_receiver_predicate(self)
+    stop true
+
+scan main_clause_directive : bool @next = ahead over seg from self
+    stop symbol_sentence_end(self)
+    stop self.kind == Symbol && !at_comma
+    stop directive_quote_particle_after_comma(self)
+    stop self.kind == Predicate|Nominal && directive_quote_closed(self)
+    stop self.kind == Predicate && directive_noun_phrase_symbolic(self)
+    find first self.kind == Predicate|Nominal && clause_final(self) && directive_clause(self)
+    stop self.kind == Predicate|Nominal && clause_final(self)
+
+scan habit_follows : bool @next = ahead over seg from self
+    stop symbol_sentence_end(self)
+    find first span_has_habit_adverb(self)
+
+scan event_cue_after : bool @next = ahead over seg from self
+    stop symbol_sentence_end(self)
+    find first span_has_event_cue_adverb(self)
+
+scan plan_follows : bool @next = ahead over seg from self
+    stop symbol_sentence_end(self)
+    find first span_has_plan_noun(self)
+
+fact noun_phrase_follows : bool @next =
+    self.kind == Predicate && next.kind == Nominal && last_inflected_is_adnominal(self)
+
+fact quoted_nominal_follows : bool @next = self.kind == Nominal && function_is_lone_quote_particle(self)

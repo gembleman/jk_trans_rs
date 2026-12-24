@@ -1,0 +1,8 @@
+phase analysis
+
+rule ippon_torareru.passive =
+    ichi:[p=名詞-数詞 s=一]
+    hon:[p=接尾辞-名詞的-助数詞 l=本 adj]
+    tora:[p=動詞-一般 l=取る f=未然形 adj]
+    re:[p=助動詞 l=れる s=れ adj]
+    => ichi, hon, tora, re => merge(re s=$s p=動詞-一般 l=一本取られる t=下一段-ラ行 k=イッポントラレル)

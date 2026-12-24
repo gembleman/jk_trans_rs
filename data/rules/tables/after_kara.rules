@@ -1,0 +1,15 @@
+phase tables
+
+shape AfterKaraRow(
+    key window: Tokens(prefix),
+    choose after: Token? = after(window)
+) -> Particle
+
+table after_kara : AfterKaraRow select first {
+    row ak_no: [s=の p=助詞-格助詞] ; EOS => Genitive
+    row ak_ha: [s=は p=助詞-係助詞] ; EOS => Topic
+    row ak_mo: [s=も p=助詞-係助詞] ; EOS => Also
+    row ak_ga: [s=が p=助詞-格助詞] ; EOS => Subject
+    row ak_demo: [s=でも p=助詞-副助詞] ; EOS => EvenRado
+    row ak_da_demo: [lx=だ s=で p=助動詞 ; s=も p=助詞-係助詞] ; EOS => EvenRado
+}

@@ -1,0 +1,7 @@
+phase analysis
+
+rule tonari_compound.noun =
+    tonari:[p=名詞 s=隣]
+    no:[p=助詞-格助詞 s=の adj]
+    house:[p=名詞 s=家|部屋 adj]
+    => tonari, no, house => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k= fresh)

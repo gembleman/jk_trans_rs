@@ -1,0 +1,32 @@
+phase analysis
+
+rule lone_particle.laugh =
+    (!< [p=名詞|代名詞|動詞|形容詞|助動詞|助詞|感動詞|副詞|接尾辞|形状詞|補助記号-括弧閉])
+    head:[p=助詞-格助詞 s=に]
+    first:[p=名詞|感動詞|形容詞|動詞 s=ひひ|ひひっ|しし|ししっ|ひ|っ|ぇ|へ|へへ|へっ|ひっ|ししし|ひひひ adj]
+    rest:[p=名詞|感動詞|補助記号|形容詞|動詞 s=ひひ|ひひっ|しし|ししっ|ひ|っ|ぇ|へ|へへ|へっ|ひっ|ししし|ひひひ adj]*8
+    (> [EOS | p=補助記号 | p=助詞-副助詞 s=って | p=助詞-格助詞 s=と | p=助動詞])
+    => head, first, rest => merge(s=$s p=感動詞-一般 l=$s t= f= k= fresh)
+
+rule lone_particle.comes_out =
+    (< [BOS | p=補助記号 !p=補助記号-括弧閉])
+    [p=助詞-格助詞 s=で]{token(p=動詞-非自立可能 l=出る t=下一段-ダ行 f=連用形-一般 k=デ)}
+    [p=動詞 l=違う s=ちゃう adj]{token(p=助動詞 l=ちゃう t=五段-ワア行 f=終止形-一般 k=チャウ)}
+    (!> [p=助詞-終助詞 s=ねん|か|で | p=助詞-準体助詞 | p=助動詞])
+
+rule lone_particle.lip_sound =
+    (< [BOS | p=補助記号 !p=補助記号-括弧閉])
+    head:[p=助詞-係助詞 s=は]
+    rest:[p=副詞|感動詞 l=ちゅ|ちゅっ|ちゅう|ちゅうっ adj]
+    tail:[p=補助記号 s=っ adj]?
+    (!> [s=う])
+    => head, rest, tail => merge(s=$s p=感動詞-一般 l=$s t= f= k= fresh)
+
+rule lone_particle.short_laugh =
+    (< [BOS | p=補助記号 !p=補助記号-括弧閉])
+    head:[p=助詞-格助詞 s=に]
+    stop:[p=補助記号 s=っ adj]
+    first:[p=名詞|感動詞|形容詞|動詞|助詞 s=ひひ|ひ|へ|ひぇ|ひぇひぇ|ひひひ|しし|し adj]
+    rest:[s=ひひ|ひ|っ|ぇ|へ|ひぇ|しし|し adj]*8
+    (> [EOS | p=補助記号 | p=助詞-格助詞 s=と])
+    => head, stop, first, rest => merge(s=$s p=感動詞-一般 l=$s t= f= k= fresh)

@@ -1,0 +1,11 @@
+phase lexical
+
+rule te_kuru.iku_not_okonau =
+    (< [!(p=助詞-格助詞 s=を)])
+    iku:[p=動詞 l=行う s=行っ f=連用形-促音便]{token(l=行く t=五段-カ行)}
+    (> [p=助詞-接続助詞 s=て] [p=動詞-非自立可能 l=来る])
+
+rule te_kuru.iku_not_iu =
+    (< [!(p=助詞 s=に|と|を|って)])
+    iku:[p=動詞 l=言う s=いっ f=連用形-促音便]{token(l=行く t=五段-カ行)}
+    (> [p=助詞-接続助詞 s=て] [p=動詞-非自立可能 l=来る])

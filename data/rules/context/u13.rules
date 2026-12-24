@@ -1,0 +1,42 @@
+phase context
+
+extern fact polar_word_in_span(seg: Seg) -> bool pure
+extern fact demo_degree_word_in_span(seg: Seg) -> bool pure
+extern fact orphan_no_follows_here(seg: Seg) -> bool pure
+extern fact orphan_no_chain_here(seg: Seg) -> bool pure
+extern fact ends_polite_terminal(seg: Seg) -> bool pure
+extern fact rule_orphan_function(seg: Seg) -> bool pure
+extern fact name_symbol_follows(seg: Seg) -> bool pure
+
+scan negative_polar_before : bool @seg = back over seg from prev
+    stop symbol_sentence_end(self)
+    find first polar_word_in_span(self)
+
+scan duration_before : bool @seg = back over seg from prev
+    stop self.kind == Symbol
+    find first self.span any [p=名詞-数詞] && self.span any [s=も]
+        || self.content any [l=ずっと|長い間|長年|年間|じっと]
+        || (self.content any [l=今|今日|此れ] && self.span any [l=まで])
+
+scan degree_demo_back : bool @seg = back over seg from prev limit 3 seg
+    stop self.kind == Symbol
+    find first demo_degree_word_in_span(self)
+
+fact previous_degree_demo : bool @seg = degree_demo_back
+
+fact orphan_no_follows : bool @seg = orphan_no_follows_here(self)
+
+fact orphan_no_is_chain : bool @seg = orphan_no_follows_here(self) && orphan_no_chain_here(self)
+
+fact polite_terminal_forced : bool @seg =
+    self.kind == Predicate|Nominal
+    && next.kind == Predicate|Nominal|Adverbial|Independent
+    && next.content.nonempty
+    && !rule_orphan_function(next)
+    && ends_polite_terminal(self)
+
+fact contextual_terminal_forced : bool @seg = self.kind == Predicate|Nominal && contextual_sentence_final
+
+fact next_is_name_symbol : bool @seg = name_symbol_follows(self)
+
+fact previous_ni_content_present : bool @seg = prev.exists && prev.function == [is=ni]

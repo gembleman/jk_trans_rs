@@ -1,0 +1,223 @@
+phase lexical
+
+use common::boundary::{
+    %LINE_BOUNDARY,
+    %SENTENCE_BOUNDARY,
+    %SENTENCE_OR_COMMA_BOUNDARY,
+    %STRICT_SENTENCE_BOUNDARY,
+}
+use common::marks::{%SPEECH_GAP_MARK}
+
+rule head.to.ossharimasu =
+    (< [%LINE_BOUNDARY])
+    [p=助詞 s=と]{retag(接続詞, "と仰っしゃいますと_라고 하시면")}
+    仰っ:[p=動詞 s=仰っ]
+    しゃい:[p=助動詞 s=しゃい]
+    ます:[p=助動詞 l=ます]
+    と:[p=助詞 s=と]
+    => 仰っ, しゃい, ます, と => blank
+
+rule head.koto.ha.tail =
+    (< [%STRICT_SENTENCE_BOUNDARY])
+    [p=接続詞|助詞|助動詞 s=て|って]{retag(接続詞, ってことは)}
+    こと:[p=名詞 s=こと|事]
+    は:[p=助詞 s=は]
+    だ:[p=助動詞 s=だ|です]?
+    tail:[p=助詞 s=よ|さ|さー|さぁ|さあ]
+    => こと, は, だ, tail => blank
+
+rule head.koto.tail =
+    (< [%LINE_BOUNDARY])
+    [p=接続詞|助詞|助動詞 s=て|って]{retag(接続詞, ってこと$tail.s)}
+    こと:[p=名詞 s=こと|事]
+    tail:[p=助動詞|助詞 s=で|かしら|だ]
+    where !(tail: s=だ && +3: !EOS !p=補助記号)
+    => こと, tail => blank
+
+rule head.tte.na = (< [%LINE_BOUNDARY]) [p=助詞|助動詞 s=て|って]{retag(連体詞, ってな_그런)} [p=助動詞 s=な]{blank} (> [p=名詞 s=感じ|事|こと])
+
+rule head.tte.kurai = (< [%LINE_BOUNDARY]) [p=助詞 s=って]{retag(連体詞, ってくらい_그)} [p=助詞 s=くらい]
+
+rule head.toyuuka =
+    (< [%STRICT_SENTENCE_BOUNDARY])
+    [p=助詞|接続詞 s=て|って|と]{retag(接続詞, というか_그보다)}
+    ゆ:[s=ゆ|ゆう|ゆー|ゆぅ]
+    か:[p=助詞 s=か]
+    => ゆ, か => blank
+
+rule head.toiimasuka =
+    (< [%LINE_BOUNDARY])
+    [p=助詞 s=と]{retag(接続詞, といいますか_그보다도요)}
+    いい:[p=動詞 l=言う s=いい|言い]
+    ます:[p=助動詞 l=ます]
+    か:[p=助詞 s=か]
+    => いい, ます, か => blank
+
+rule head.tomaa = (< [%LINE_BOUNDARY]) [p=助詞 s=と]{retag(感動詞-一般, とまあ_뭐)} [p=副詞 l=まあ k=マア|マァ|マー]{blank}
+
+rule head.to.sokode =
+    (< [%LINE_BOUNDARY])
+    [p=助詞 s=と]{retag(接続詞, とそこで_그때)}
+    symbol:[p=補助記号-読点]?
+    そこ:[p=代名詞 l=其処 k=ソコ]
+    で:[p=助詞 s=で]
+    => symbol, そこ, で => blank
+
+rule head.to.osse = (< [%LINE_BOUNDARY]) [p=助詞 s=と]{retag(接続詞, って_라고)} (> [p=名詞 l=仰せ k=オオセ | p=動詞 l=仰る|申す|仰しゃる])
+
+rule head.tosureba =
+    (< [%LINE_BOUNDARY])
+    [p=助詞 s=と]{retag(接続詞, とすれば_그렇다면)}
+    すれ:[p=動詞 s=すれ|すりゃ]
+    ば:[p=助詞 s=ば]?
+    where !(すれ: s=すれ && +2: !s=ば)
+    => すれ, ば => blank
+
+rule head.dewa.nai =
+    (< [%LINE_BOUNDARY])
+    [p=助詞|助動詞 s=で]{token(s=では$ない.s p=接続詞 l=では$ない.s t= f=)}
+    は:[p=助詞 s=は]
+    ない:[p=形容詞 l=無い k=ナイ|ナク]
+    (> [!s=か|かと !(p=助詞-終助詞 s=^か)])
+    (!> [p=助動詞 s=でしょう|だろう|です] [p=助詞-終助詞 s=か])
+    => は, ない => blank
+
+rule head.dewa.naika.to =
+    (< [%LINE_BOUNDARY])
+    [p=助詞|助動詞 s=で]{token(s=ではないかと p=接続詞 l="ではないかと_이지 않을까 하고" t= f=)}
+    は:[p=助詞 s=は]
+    ない:[p=形容詞 l=無い k=ナイ]
+    か:[p=助詞 s=か]
+    と:[p=助詞 s=と]
+    => は, ない, か, と => blank
+
+rule head.demo.sa_repeat =
+    (< [%LINE_BOUNDARY])
+    [p=助詞 s=で]{token(s=でもさでもさ p=接続詞 l="でもさでもさ_근데 근데" t= f=)}
+    も:[p=助詞 s=も]
+    さ:[p=助詞 s=さ]
+    で:[p=助詞 s=で]
+    も2:[p=助詞 s=も]
+    さ2:[p=助詞 s=さ]
+    => も, さ, で, も2, さ2 => blank
+
+rule head.demo.desune =
+    (< [BOS | p=補助記号 | p=感動詞])
+    [p=助詞|助動詞 s=で]{token(s=でもですね p=接続詞 l=でもですね_근데요 t= f= k=デモデスネ)}
+    も:[p=助詞 s=も]
+    です:[p=助動詞 s=です|デス]
+    ね:[p=助詞 s=ね|ネ]
+    => も, です, ね => blank
+
+rule head.demo.da.final =
+    (< [BOS | p=補助記号 | p=感動詞])
+    [p=助詞|助動詞 s=で]{token(s=でもだ p=接続詞 l="でもだ_근데 말이야" t= f= k=デモダ)}
+    も:[p=助詞 s=も]
+    だ:[p=助動詞 l=だ s=だ]
+    な:[p=助詞-終助詞 s=な|ね|よ]?
+    (> [EOS | p=補助記号 | p=名詞 | p=代名詞])
+    => も, だ, な => blank
+
+rule head.kiai.ya = (< [%SENTENCE_BOUNDARY]) [p=助詞 s=て|って]{retag(感動詞-一般, てやっ_얍)} や:[p=感動詞 s=^やっ|^やー|^やぁ|^やあ]{blank}
+
+rule head.kiai.iya =
+    (< [%SENTENCE_BOUNDARY])
+    [p=助詞 s=て|って]{retag(感動詞-一般, ていやっ_이얍)}
+    いや:[p=感動詞 s=^いやっ|^いやー|^いやぁ|^いやあ]{blank}
+
+rule head.desutte = (< [%LINE_BOUNDARY]) [p=助動詞 s=です]{retag(接続詞, ですって_라네요)} [p=助詞 s=って]{blank}
+
+rule head.iya.datte =
+    (< [%SENTENCE_OR_COMMA_BOUNDARY])
+    [p=形状詞-一般 l=嫌 s=いや|いやぁ|いやあ]{token(p=感動詞-一般 l=いや t= f=)}
+    [p=助動詞 l=だ s=だ]{token(s=だってぇ p=接続詞 l=だってぇ t= f=)}
+    [p=助詞-副助詞 s=って]{blank}
+    (!> [%SPEECH_GAP_MARK]* [p=動詞 sc=quote_verb_say|quote_verb_think | p=助詞 s=ば])
+
+rule head.to.plain =
+    (< [%LINE_BOUNDARY])
+    [p=助詞-格助詞 s=と]{retag(接続詞, と_하고)}
+    (> [p=動詞 !l=成る|為る|思う|考える|呼ぶ|話す|言う|聞く|見る|知る|書く|呉れる|くれる !s=くれ])
+
+rule head.to.plain.noun = (< [%LINE_BOUNDARY]) [p=助詞-格助詞 s=と]{retag(接続詞, と_하고)} [p=名詞] [p=助詞-格助詞 s=が|を|に|は]
+
+rule head.toka.nantoka =
+    (< [%LINE_BOUNDARY])
+    [p=助詞 s=と]{retag(副詞, とかなんとか_어쩌고저쩌고)}
+    か:[p=助詞 s=か]
+    なん:[p=代名詞 s=なん|何]
+    と:[p=助詞 s=と]
+    か2:[p=助詞 s=か]
+    => か, なん, と, か2 => blank
+
+rule head.toka.de = (< [%LINE_BOUNDARY]) [p=助詞 s=と]{retag(接続詞, とかで_라든가로)} か:[p=助詞 s=か] で:[p=助詞-格助詞 s=で] => か, で => blank
+
+rule head.toka =
+    (< [%LINE_BOUNDARY])
+    [p=助詞 s=と]{retag(接続詞, とか줄머리_라든가)}
+    か:[p=助詞-副助詞 s=か]
+    さ:[p=助詞-終助詞 s=さ|さぁ|さあ|さー]?
+    (> [!s=じゃ|では])
+    => か, さ => blank
+
+rule head.nante.ne =
+    (< [%LINE_BOUNDARY])
+    [p=助詞 s=なんて]{retag(接続詞, "なんてね_라는 건 농담")}
+    [p=助詞-終助詞 s=ね]{blank}
+    (> [p=感動詞 | p=名詞 | p=副詞])
+
+rule head.naante.joudan =
+    (< [%LINE_BOUNDARY])
+    [p=助詞 s=なーんて]{retag(接続詞, "なーんて_라는 건")}
+    (> [p=名詞 s=冗談|嘘|うそ|ウソ | p=副詞 s=うそうそ|ウソウソ])
+
+rule head.nante.verb.ka = (< [%LINE_BOUNDARY]) [p=助詞 s=なんて]{retag(副詞, なんて_뭐라고)} [p=動詞] [p=助詞 s=か]
+
+rule head.nante.verb = (< [%LINE_BOUNDARY]) [p=助詞 s=なんて]{retag(接続詞, って_라고)} [p=動詞 !l=言う|書く] (> [!l=た|たら|ない])
+
+rule head.tte.tail =
+    (< [%LINE_BOUNDARY])
+    [p=助詞|助動詞 s=って]{retag(接続詞, って$tail.s)}
+    tail:[p=助詞-係助詞|助動詞|助詞-終助詞 s=も|なら|よ]{blank}
+    where !(tail: s=も && +2: !p=補助記号) && !(tail: s=よ && +2: !p=補助記号-読点)
+
+rule head.tte.tail2 =
+    (< [%LINE_BOUNDARY])
+    [p=助詞|助動詞 s=って]{retag(接続詞, って$tail.s$tail2.s)}
+    tail:[p=助詞|助動詞 s=の|だ]
+    tail2:[p=助詞 s=は|から]
+    where !(tail: s=の && tail2: !s=は) && !(tail: s=だ && tail2: !s=から)
+    => tail, tail2 => blank
+
+rule head.tte.te =
+    (< [%LINE_BOUNDARY])
+    tte:[p=助動詞|助詞 s=って|ってー|ってぇ]{retag(感動詞-一般, ってて_아파)}
+    tail:[s=て|な]{blank}
+    where !(tte: s=って && tail: !s=て) && !(tte: s=ってー|ってぇ && tail: !s=な) && !(tte: s=って && +2: !p=補助記号) && !(tte: s=ってー|ってぇ p=助動詞) && !(tail: s=て !p=助詞)
+
+rule head.tte.tokoro.de =
+    (< [%LINE_BOUNDARY])
+    [p=接続詞 s=て]{retag(接続詞, てところで_그래서)}
+    ところ:[p=名詞 s=ところ|所]
+    で:[p=助詞 s=で]
+    (> [p=補助記号])
+    => ところ, で => blank
+
+rule head.to.to =
+    (< [%LINE_BOUNDARY])
+    [p=助詞 s=と]{retag(感動詞-一般, とと_어이쿠)}
+    [p=助詞 s=と]{blank}
+    (> [p=補助記号-読点])
+    where !(+3: s=とにかく|とに|とにかくっ)
+
+rule head.tooosama = [p=助詞 s=とぉ]{token(s=父 p=名詞-普通名詞-一般 l=父 t= f=)} [p=接尾辞 s=さま]
+
+rule head.tte.gen =
+    (< [%LINE_BOUNDARY])
+    [p=助詞 s=って]{retag(接続詞, って줄머리_아니)}
+    (> [p=連体詞 | p=形状詞 | p=形容詞 s=ヤバ|暗い | p=動詞 l=済む | p=動詞 l=待つ k=マテ])
+
+rule head.tte.interjection =
+    (< [%STRICT_SENTENCE_BOUNDARY])
+    [p=助詞 s=って]{retag(接続詞, って줄머리_아니)}
+    (> [p=感動詞 s=あれ|おい|ちょ|ちょっ|ちょっと|まっ|待っ|えっ|あっ])

@@ -1,0 +1,29 @@
+[package]
+name = "jk_trans-core"
+version = "0.1.0"
+edition = "2024"
+autobins = false
+autoexamples = false
+autotests = false
+build = false
+
+[dependencies]
+bitflags = "2"
+crc32fast = "1"
+jk_trans-lexicon = { path = "../jk_trans-lexicon" }
+jk_trans-rules-ir = { path = "../jk_trans-rules-ir" }
+jk_trans-text = { path = "../jk_trans-text" }
+hashbrown = { version = "0.17", default-features = false, features = ["equivalent", "inline-more"] }
+hex = "0.4"
+mecab_rs = "0.1.4"
+memmap2 = "0.9"
+simdutf8 = "0.1.5"
+strum = { version = "0.28", features = ["derive"] }
+tempfile = "3"
+unicode-normalization = "0.1.26"
+
+[features]
+memo_fault = ["jk_trans-lexicon/memo_fault"]
+
+[lib]
+path = "src/lib.rs"

@@ -1,0 +1,24 @@
+phase analysis
+
+use common::analysis_tails::{%SA_ENUMERATED_HEAD, %SA_FINAL_HOST, %SA_NOMINAL_LEFT}
+
+rule sa_final.punctuated =
+    (!< [%SA_NOMINAL_LEFT])
+    (!< [%SA_ENUMERATED_HEAD] [p=補助記号-読点])
+    [%SA_FINAL_HOST]{token(p=形状詞-一般)}
+    [p=接尾辞-名詞的-一般 s=さ adj]{token(p=助詞-終助詞 l=さ t= f= k=サ)}
+    (> [p=補助記号-句点 !s=? | p=補助記号-一般 s=… | p=助詞-終助詞])
+
+rule sa_final.closing =
+    (!< [BOS | p=補助記号-括弧開 | %SA_NOMINAL_LEFT])
+    (!< [%SA_ENUMERATED_HEAD] [p=補助記号-読点])
+    [%SA_FINAL_HOST]{token(p=形状詞-一般)}
+    [p=接尾辞-名詞的-一般 s=さ adj]{token(p=助詞-終助詞 l=さ t= f= k=サ)}
+    (> [EOS | p=補助記号-括弧閉 s=」|』])
+
+rule sa_final.opening_reply =
+    (< [BOS])
+    [%SA_FINAL_HOST]{token(p=形状詞-一般)}
+    [p=接尾辞-名詞的-一般 s=さ adj]{token(p=助詞-終助詞 l=さ t= f= k=サ)}
+    (> [p=補助記号-読点])
+    (!> [p=補助記号-読点] [%SA_FINAL_HOST] [p=接尾辞-名詞的-一般 s=さ])

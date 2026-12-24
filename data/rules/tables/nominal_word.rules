@@ -1,0 +1,27 @@
+phase tables
+
+shape NominalWordRow(
+    choose run: NominalRun,
+    key window: Tokens(prefix),
+    choose before: Token,
+    choose when: Facts(NominalGuard)
+) -> NominalWord
+
+table nominal_word : NominalWordRow select first {
+    row nw_ichinichi_juu: Opening ; [l=一 ; l=日 ; l=中] ; _ ; _ => Word(Word, "하루 종일", "lex.numeral_idiom")
+    row nw_gatera: Attach ; [p=接尾辞-名詞的-副詞可能 l=がてら] ; _ ; PreviousFilled => Word(Append, " 겸", "-")
+    row nw_doushi: Attach ; [p=接尾辞 l=同士] ; _ ; PreviousFilled => Word(Append, "끼리", "-")
+    row nw_dono_hall: Attach ; [p=接尾辞 s=殿] ; _ ; PreviousFilled HallName => Word(Append, "전", "-")
+    row nw_dono_headword: Attach ; [p=接尾辞 s=殿] ; p=名詞-普通名詞 | p=名詞-固有名詞-地名 | p=名詞-固有名詞-一般 ; PreviousFilled !PreviousSinoKind SuffixedHeadword => Word(Append, "전", "-")
+    row nw_sama_title: Attach ; [p=接尾辞 s=様|さま|殿] ; p=名詞 wc=1.2430 | p=名詞 wc=1.2440.03 | p=名詞 sc=vocative_title_noun ; PreviousFilled => Word(AppendOnce, "님", "-")
+    row nw_san_title: Attach ; [p=接尾辞 s=さん] ; p=名詞 wc=1.2430 | p=名詞 wc=1.2440.03 | p=名詞 sc=vocative_title_noun ; PreviousFilled => Word(AppendOnce, "님", "-")
+    row nw_shi: Attach ; [p=接尾辞 s=師] ; p=名詞-普通名詞 ; PreviousFilled PreviousTokenAllHan => Word(Append, "사", "-")
+    row nw_goro: Attach ; [p=接尾辞-名詞的-副詞可能 l=頃] ; _ ; PreviousFilled !PreviousHasJapanese => Word(Append, "쯤", "-")
+    row nw_kan_duration: Attach ; [p=接尾辞-名詞的-副詞可能 l=間] ; p=名詞-数詞 | p=名詞-普通名詞-助数詞可能 | p=名詞-普通名詞-副詞可能 ; PreviousFilled !PreviousHasJapanese => Word(Append, "간", "-")
+    row nw_kan_span: Attach ; [p=接尾辞-名詞的-副詞可能 l=間] ; _ ; PreviousFilled PreviousDurationKorean => Word(Append, "간", "-")
+    row nw_kan_relation: Attach ; [p=接尾辞-名詞的-副詞可能 l=間] ; _ ; PreviousFilled !PreviousHasJapanese !SuffixedHeadword => Word(Append, " 간", "-")
+    row nw_plural: Attach ; [p=接尾辞 l=達] ; _ ; PreviousFilled !PreviousHasJapanese => Word(Append, "들", "-")
+    row nw_plural_domo: Attach ; [p=接尾辞 l=共 s=ども] ; _ ; PreviousFilled !PreviousHasJapanese => Word(Append, "들", "-")
+    row nw_kuchi: AfterNoun ; [s=口 p=名詞] ; p=名詞 !p=名詞-数詞 ; _ => Word(Word, "구", "lex.word")
+    row nw_yue: AfterNoun ; [l=故 p=名詞-普通名詞-副詞可能] ; p=名詞 | p=接尾辞-名詞的 ; _ => Word(Word, "때문", "lex.word")
+}

@@ -1,0 +1,10 @@
+phase grammar
+
+rule kana_name_to_no.boundary =
+    (< [BOS | p=補助記号 | p=空白 | VACANT])
+    verb:[p=動詞 s:hira[2:4] f=終止形|連体形 !l=為る|有る|居る|成る|来る !s=いう]{blank}
+    to:[p=助詞-格助詞 s=と adj]
+    no:[p=助詞 !p=助詞-準体助詞 s=の adj]{token(p=助詞-格助詞)}
+    (> [p=名詞])
+    => to => token(s=$verb.sと p=名詞-固有名詞-人名-名 l=$verb.s|kataト t= f= k=$verb.s|kataト)
+       mark to kana_name

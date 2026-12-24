@@ -1,0 +1,110 @@
+phase common
+
+class nante_ask_noun_lemma sense = 表現 挨拶 詫び 紹介 返事 返信
+
+class nante_feeling_noun_lemma sense = 気持ち 気分
+
+class nante_other_noun_lemma sense = 訳 冗談 ワケ わけ
+
+class nante_speech_noun_lemma sense = 話 単語 言葉 噂 台詞 名前 言い方 呼び方 伝説 質問 前置き 理由 言い訳 考え 心配 依頼 風
+
+class nante_exclamatory_surface = まあ まぁ もう まったく 全く ったく あら おお
+
+class nante_tail_bridge_text = ったら ってば
+
+class techain_aux_lemma sense = くれる 呉れる もらう 貰う あげる 上げる 差し上げる しまう 仕舞う 要る 居る くる 来る みる 見る おく 置く いく 行く
+
+class techain_iru_lemma sense = いる 居る
+
+class techain_shimau_lemma sense = しまう 仕舞う
+
+class polite_copula_lemma sense = だ です ます
+
+class polite_limit_surface = くらい ぐらい ほど だけ ばかり
+
+class polite_copula_host_surface = じゃ で では ちゃ
+
+class polite_copula_stem_surface = じゃ で は ちゃ
+
+class polite_adnominal_prefix = みたい よう そう
+
+class otail_quote_verb_lemma sense = 言う 思う 聞く 考える 知る 呼ぶ 答える 話す
+
+class otail_simile_surface = まるで あたかも さながら まさに
+
+class otail_not_that_surface = のではないのか のではないか のではありませんか
+
+class ctxu8_alternative_surface = それとも あるいは 或いは 或は もしくは 若しくは または 又は
+
+class ctxu8_uncertain_lemma sense = 分かる わかる 知る しる 考える 悩む 確かめる 迷う 教える 聞く 説明 自信 不安 心配 怖い 恐い 気がかり 気掛かり 疑問
+
+class ka_choice_decision_lemma sense = 決める 決まる 選ぶ 選択 判断 確認 調べる 試す 見極める 次第 問題 賭ける 悩み 迷い 覚える 忘れる 思い出す 尋ねる
+
+class ka_choice_either_lemma sense = 何方 何れ
+
+class ka_choice_light_lemma sense = 為る
+
+class ctxu8_filler_surface = まぁ まあ いや でも だけど ああ うん
+
+class ctxu9_feel_verb_lemma sense = 感ずる
+
+class ctxu9_bound_noun_lemma sense = 以上 以下
+
+class ctxu9_clear_adverb_lemma sense = はっきり なんだかんだ
+
+class ctxu9_kangaeru_tail_surface = も とも たら ば と
+
+class ctxu9_honorific_lemma sense = 下さる なさる
+
+class ctxu9_quote_report_verb_lemma sense = 言う 思う 考える 信ずる 感ずる 聞く 答える 叫ぶ 呟く
+
+class ahead_gives_ni_verb sense = 伝える 知らせる 渡す 届ける
+
+class ahead_target_ni_verb sense = 仕える 祈る 祈り 任せる 従う 近付く 挨拶 貸す 返す
+
+class ahead_causative_meet sense = 会う 逢う
+
+class ahead_tail_aux_lemma sense = た たら ます です だ
+
+class ahead_morae_prefix = もらえ 貰え
+
+class ahead_skip_case_surface = に へ を から で の
+
+class ahead_move_verb_lemma sense = 遣る 歩く 飛ぶ 駆ける 泳ぐ 連れる
+
+class te_come_go_verb_lemma sense = 来る 行く
+
+class te_benefactive_aux_lemma sense = 上げる 差し上げる 呉れる 貰う 頂く 下さる 下される
+
+class te_main_verb_lemma sense = 見る 有る 回る 参る 掛かる 付く 遅れる 来たる
+
+class split_closing_final_lemma sense = ね ぞ わ さ
+
+class split_address_interjection_surface = ねえ ねぇ ねー ちょっと おい ほら あの なあ なぁ もう
+
+class split_mood_noun_lemma = 感じ 事 話 気持ち
+
+class split_iku_imperative_surface = 行け いけ
+
+class split_kurai_kiri_surface = くらい ぐらい きり っきり
+
+class split_copula_surface = だ じゃ な だっ
+
+class split_final_particle_surface = よ ね な なぁ か かしら かい じゃん ぞ わ
+
+class cparticle_nominal_aux_lemma sense = だ です た たら ます ない ぬ ず
+
+class cparticle_block_surface = から って
+class cparticle_point_finally_surface = 初めて ようやく
+
+class cparticle_case_stem_surface = に を と から
+
+class ni_kara_case_surface = に から
+
+class ni_wa_ga_mo_surface = には にも は が も
+
+class first_person_self_surface = 私 僕 俺 わたし あたし オレ ボク うち わし 自分
+
+class sama_kami_surface = 様 神
+
+class either_choice_cue = 何方 何れ 悩む 迷う 躊躇う 躊躇 逡巡 戸惑う 思い悩む 決めかねる

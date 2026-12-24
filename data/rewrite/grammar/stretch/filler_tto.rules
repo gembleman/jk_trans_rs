@@ -1,0 +1,36 @@
+phase grammar
+
+use common::marks::{%FILLER_PIECE}
+
+rule filler_tto.single.gap =
+    head:[p=感動詞 s:"えエんン"|long !adj]{token(s=えっと p=感動詞-フィラー l=えーと t= f=)}
+    tail:[p=助詞 s=っと adj | p=助詞-格助詞 s=と adj]{token(s= p=空白 t= f=)}
+    anchor head: s=*
+    text head strip(っッー〜~ぁぃぅぇぉァィゥェォ): s=え|ええ|ん
+    text head: s~ー|ぅ|ぃ|ぇ|ぁ|ぉ|〜|~|っ
+    text head, tail: s=っと$
+    => mark tail moved_comma
+
+rule filler_tto.single.adj join =
+    (< prev:[BOS | p=補助記号 !s:long] [s=]*)
+    head:[p=感動詞 s:"えエんン"|long adj]{token(s=えっと p=感動詞-フィラー l=えーと t= f=)}
+    tail:[p=助詞 s=っと adj | p=助詞-格助詞 s=と adj]{token(s= p=空白 t= f=)}
+    (!< [p=感動詞 s:"えエんン"|long] [%FILLER_PIECE adj]*?)
+    anchor head: s=*
+    text head strip(っッー〜~ぁぃぅぇぉァィゥェォ): s=え|ええ|ん
+    text head: s~ー|ぅ|ぃ|ぇ|ぁ|ぉ|〜|~|っ
+    text head, tail: s=っと$
+    => mark tail moved_comma
+
+rule filler_tto.multi.adj join =
+    (< prev:[BOS | p=補助記号 !s:long] [s=]*)
+    head:[p=感動詞 s:"えエんン"|long adj]{token(s=えっと p=感動詞-フィラー l=えーと t= f=)}
+    mid:[%FILLER_PIECE adj]
+    rest:[%FILLER_PIECE adj]*
+    tail:[p=助詞 s=っと adj | p=助詞-格助詞 s=と adj]
+    (!< [p=感動詞 s:"えエんン"|long] [%FILLER_PIECE adj]*?)
+    anchor head: s=*
+    text head, mid, rest strip(っッー〜~ぁぃぅぇぉァィゥェォ): s=え|ええ|ん
+    text head, mid, rest, tail: s=っと$
+    => mid, rest, tail => token(s= p=空白 t= f=)
+       mark mid, rest, tail moved_comma

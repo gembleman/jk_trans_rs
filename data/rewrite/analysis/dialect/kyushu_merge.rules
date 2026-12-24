@@ -1,0 +1,68 @@
+phase analysis
+
+use common::dialect::{%DIALECT_STOP}
+
+rule kyushu_merge.ka_adjective_to =
+    stem:[p=形容詞 f=語幹]
+    ka:[p=助詞-終助詞|助詞-副助詞 s=か adj]
+    to:[p=助詞-格助詞 s=と adj]{token(p=助詞-終助詞 l=よ t= f=)}
+    (> [%DIALECT_STOP])
+    anchor stem: s=*
+    => stem, ka => merge(stem s=$s f=終止形-一般 k=$stem.kイ)
+
+rule kyushu_merge.ka_adjective =
+    stem:[p=形容詞 f=語幹]
+    ka:[p=助詞-終助詞|助詞-副助詞 s=か adj]
+    (> [%DIALECT_STOP | p=助詞 | p=助動詞 | p=接続詞])
+    anchor stem: s=*
+    => stem, ka => merge(stem s=$s f=終止形-一般 k=$stem.kイ)
+
+rule kyushu_merge.yoka_to =
+    (< [BOS | p=補助記号 | p=助詞-格助詞 s=で|が|は|も | p=助詞-接続助詞 s=で | p=助詞-終助詞 s=か])
+    yo:[p=助詞-終助詞 s=よ]
+    ka:[p=助詞-終助詞|助詞-副助詞 s=か adj]
+    to:[p=助詞-格助詞 s=と adj]{token(p=助詞-終助詞 l=よ t= f=)}
+    (> [%DIALECT_STOP])
+    => yo, ka => merge(s=$s p=形容詞-非自立可能 l=良い t=形容詞 f=終止形-一般 k=ヨカ fresh=和)
+
+rule kyushu_merge.yoka =
+    (< [BOS | p=補助記号 | p=助詞-格助詞 s=で|が|は|も | p=助詞-接続助詞 s=で | p=助詞-終助詞 s=か])
+    yo:[p=助詞-終助詞 s=よ]
+    ka:[p=助詞-終助詞|助詞-副助詞 s=か adj]
+    => yo, ka => merge(s=$s p=形容詞-非自立可能 l=良い t=形容詞 f=終止形-一般 k=ヨカ fresh=和)
+
+rule kyushu_merge.soga_so =
+    a:[p=形状詞-一般 s=そが]
+    n:[p=助動詞 s=ん f=連用形-撥音便 adj]
+    => a, n => merge(s=$s p=副詞 l=そう t= f= k=ソウ fresh=和)
+
+rule kyushu_merge.gowasu_verb_copula =
+    (< [p=名詞 | p=代名詞 | p=形状詞 | p=動詞 | p=形容詞])
+    de:[p=助詞-格助詞|助詞-接続助詞 s=で]
+    gowasu:[p=動詞 l=ごわす k=ゴワス adj]
+    => de, gowasu => merge(s=$s p=助動詞 l=です t=助動詞-デス f=終止形-一般 k=デス fresh=和)
+
+rule kyushu_merge.mosu_polite =
+    (< [p=動詞 f=連用形 | p=助動詞 f=連用形])
+    mo:[p=助詞-係助詞 s=も]
+    su:[p=動詞-非自立可能 l=為る k=ス adj]
+    => mo, su => merge(s=$s p=助動詞 l=ます t=助動詞-マス f=終止形-一般 k=モス fresh=和)
+
+rule kyushu_merge.takaa =
+    (< [p=動詞 f=連用形])
+    ta:[p=助動詞 l=た f=終止形]
+    ka:[p=助詞-終助詞 s=か adj]
+    (> [p=接続詞 l=ばってん k=バッテン])
+    => ta, ka => merge(s=$s p=助動詞 l=たい t=助動詞-タイ f=終止形-一般 k=タイ fresh=和)
+
+rule kyushu_merge.kake_n_reason =
+    stem:[p=形容詞 f=語幹]
+    ke:[p=動詞-非自立可能 l=掛ける k=カケ adj]
+    n:[p=助動詞 l=ず s=ん adj]{token(p=助詞-接続助詞 l=から t= f=)}
+    anchor stem: s=*
+    => stem, ke => merge(stem s=$s f=終止形-一般 k=$stem.kイ)
+
+rule kyushu_merge.oidon_pronoun =
+    o:[p=接頭辞 l=御 k=オ]
+    idon:[p=動詞 l=挑む k=イドン adj]
+    => o, idon => merge(s=$s p=代名詞 l=私 t= f= k=ワタシ fresh=和)

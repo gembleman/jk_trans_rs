@@ -1,0 +1,17 @@
+[package]
+name = "jk_trans-text"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+aho-corasick = "1.1.5"
+fnv = "1.0.7"
+foldhash = "0.2"
+fst = "0.4.7"
+hex = "0.4"
+sha2 = "0.11"
+simdutf8 = "0.1.5"
+unicode-normalization = "0.1.26"

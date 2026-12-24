@@ -1,0 +1,12 @@
+phase analysis
+
+rule tagari_attributive.copula =
+    たがり:[p=助動詞 l=たがる s=たがり f=連用形 !fk=fused]
+    な:[p=助動詞 l=だ s=な f=連体形 !fk=fused adj]
+    => たがり, な => merge(s=$s p=助動詞 l=たがる t=五段-ラ行 f=連体形-一般 k=タガリナ)
+
+rule tagari_attributive.possessive =
+    たがり:[p=助動詞 l=たがる s=たがり f=連用形 !fk=fused]
+    の:[p=助詞-格助詞|助詞-終助詞 s=の adj]
+    (> [p=名詞|代名詞|接尾辞])
+    => たがり, の => merge(s=$s p=助動詞 l=たがる t=五段-ラ行 f=連体形-一般 k=タガリノ)

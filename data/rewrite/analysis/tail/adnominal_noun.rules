@@ -1,0 +1,24 @@
+phase analysis
+
+use common::analysis_tails::{%ADJACENT_HEAD_NOUN, %BRACKETED_HEAD_NOUN, %NADO_SUFFIX}
+
+rule adnominal_noun.predicate_before_noun =
+    (< [!t=助動詞-ダ$|助動詞-デス$|助動詞-マス$|助動詞-ザマス$ !s=だっ !p=接尾辞-形容詞的])
+    pred:[p=動詞|形容詞|助動詞 f=終止形 !f=終止形-促音便|終止形-撥音便|終止形-省略 !fk=fused|classical !s=ー$|ぁ$|ぃ$|ぅ$|ぇ$|ぉ$ !t=文語上一段-|文語上二段-|文語下二段-|文語四段-|文語助動詞-|文語形容詞-|文語カ行変格|文語サ行変格|文語ナ行変格|文語ラ行変格|助動詞-ダ$|助動詞-デス$|助動詞-マス$|助動詞-ザマス$|助動詞-ヤ$]{token(f=連体形-一般)}
+    (> (%ADJACENT_HEAD_NOUN | %BRACKETED_HEAD_NOUN | %NADO_SUFFIX))
+    anchor pred: s=*
+
+rule adnominal_noun.mono_after_na =
+    (< [p=助動詞 s=な f=連体形])
+    [p=助詞-終助詞 s=もん|もの adj]{token(p=名詞-普通名詞-一般 l=物 t= f=)}
+
+rule adnominal_noun.n_after_plain_predicate =
+    (< [p=動詞|形容詞|助動詞 f=終止形-一般|連体形-一般|終止形-促音便])
+    n:[p=助動詞 l=む s=ん]{token(s=ん p=助詞-準体助詞 l=の t= f= k=ン fresh)}
+    (> [p=助詞-副助詞 s=か] [p=助詞-係助詞 s=も])
+    anchor n: s=*
+
+rule adnominal_noun.renyou_before_rashii =
+    v:[p=動詞-一般 f=連用形-一般]{token(p=名詞-普通名詞-一般 l=$v.s t= f=)}
+    (> [p=助動詞 l=らしい])
+    anchor v: s=*

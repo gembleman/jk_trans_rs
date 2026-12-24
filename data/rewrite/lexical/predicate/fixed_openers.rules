@@ -1,0 +1,76 @@
+phase lexical
+
+rule fixed_openers.by_the_way =
+    (< [BOS | p=補助記号])
+    [p=名詞 l=因み s=因み]{token(s=ちなみ k=チナミ)}
+    (> [p=助詞-格助詞 s=に])
+
+rule fixed_openers.any_time =
+    [p=名詞-数詞 l=何 s=何]{token(s=いつでも p=副詞 l="何時でも_언제든지" t= f=)}
+    [p=名詞 l=時 s=時 adj]{blank}
+    [p=助詞-格助詞|助動詞 s=で]{blank}
+    [p=助詞-係助詞 s=も]{blank}
+
+rule fixed_openers.this_is_why =
+    (< [BOS | p=補助記号 !s=、])
+    [p=代名詞 l=此れ]{token(s=これだから p=接続詞 l="これだから_이래서" t= f=)}
+    [p=助動詞 l=だ s=だ]{blank}
+    [p=助詞-接続助詞 s=から]{blank}
+    (> [p=名詞|代名詞|接頭辞|形状詞|連体詞])
+
+rule fixed_openers.nothing_in_particular =
+    [l=特に]?{blank}
+    [p=代名詞 l=此れ]{token(s=これといって p=副詞 l="これといって_딱히" t= f=)}
+    [p=助詞-格助詞 s=と]{blank}
+    [p=動詞 l=言う s=いっ]{blank}
+    [p=助詞-接続助詞 s=て]{blank}
+    [p=助詞-係助詞 s=は]?{blank}
+
+rule fixed_openers.nothing_in_particular_kanji =
+    [l=特に]{blank}
+    [p=代名詞 l=此れ]{token(s=これといって p=副詞 l="これといって_딱히" t= f=)}
+    [p=助詞-格助詞 s=と]{blank}
+    [p=動詞 l=言う s=言っ]{blank}
+    [p=助詞-接続助詞 s=て]{blank}
+    [p=助詞-係助詞 s=は]?{blank}
+
+rule fixed_openers.long_while =
+    (< [BOS | !p=助詞] [p=形容詞 l=長い f=連体形])
+    [p=名詞 l=時 s=時|とき]{token(s=時間 p=名詞-普通名詞-副詞可能 l=時間)}
+    (> [p=助詞-格助詞 s=が|を|の | s=、])
+
+rule fixed_openers.time_when_better =
+    (< [p=名詞 l=時])
+    [p=助詞-格助詞 s=の]{blank}
+    [p=名詞 l=方]{blank}
+    (> [p=助詞-格助詞 s=が])
+
+rule fixed_openers.modified_noun_rumour =
+    (< [p=助詞-格助詞 s=の | p=助動詞 l=だ s=な] [p=名詞|形状詞 !l=夏|冬|春|秋] [p=接尾辞-名詞的 l=人|者|家|師|屋|員]?)
+    [p=接尾辞-形容詞的 l=らしい f=終止形]{token(p=助動詞 l=らしい t=助動詞-ラシイ)}
+    (> [EOS | p=補助記号 | p=助詞-接続助詞 | p=助詞-終助詞])
+
+rule fixed_openers.counted_people_and_others =
+    (< [p=名詞-数詞] [p=接尾辞-名詞的-助数詞|名詞-普通名詞-助数詞可能 s=人|名])
+    [p=接尾辞 s=ら]{token(s=など p=助詞-副助詞 l=など t= f=)}
+
+rule fixed_openers.only_with_that =
+    (< [p=助詞-副助詞 l=だけ])
+    [p=助動詞 l=だ s=だ]{token(s=で p=助詞-格助詞 l=で t= f=)}
+    [p=助詞-接続助詞 s=と]{token(s=は p=助詞-係助詞 l=は)}
+    (> [s=、 | p=形容詞|形状詞 !f=連用形])
+
+rule fixed_openers.left_alone =
+    (< [BOS | s=を|は])
+    [p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_혼자)}
+    [p=助詞-格助詞 s=に]{blank}
+    [p=助詞-係助詞 s=は]?{blank}
+    [p=動詞 l=出来る]{lemma("出来る_둘 수 있다")}
+
+rule fixed_openers.left_alone_counted =
+    (< [BOS | s=を|は])
+    [p=名詞-数詞 s=一]{token(s=一人 p=名詞-普通名詞-副詞可能 l="一人_혼자")}
+    [p=接尾辞 s=人 adj]{blank}
+    [p=助詞-格助詞 s=に]{blank}
+    [p=助詞-係助詞 s=は]?{blank}
+    [p=動詞 l=出来る]{lemma("出来る_둘 수 있다")}

@@ -1,0 +1,8 @@
+phase analysis
+
+rule te_oide.quote.join =
+    (< [p=助詞-接続助詞 s=て|で])
+    おい:[p=動詞-非自立可能 l=置く s=おい]
+    でっ:[p=助動詞 l=てく s=でっ adj]
+    て:[p=助詞-接続助詞 s=て adj]
+    => おい, でっ, て => split(token(s=おいで p=動詞-非自立可能 l=来る t=カ行変格 f=命令形 k=オイデ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))

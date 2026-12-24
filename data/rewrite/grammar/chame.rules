@@ -1,0 +1,61 @@
+phase grammar
+
+use common::pos::{%TE_DE_CONJ}
+use common::verb_senses::{@STATIVE_VERBS}
+
+rule chame = [p=名詞-普通名詞-形状詞可能 l=茶目 k=チャメ]{retag(名詞-普通名詞-一般, "=")} (> [!s=な|だ|で|に|です|なら|だっ|だろう|でしょ|でし | !p=助動詞 !p=助詞-格助詞])
+
+rule ga_yoi.retag =
+    [p=動詞 f=終止形|連体形]
+    [s=が p=助詞-接続助詞 adj]{retag(助詞-格助詞, が)}
+    [p=形容詞 l=良い f=終止形|連体形 adj]
+    [p=助詞-終助詞 s=ぞ|わ|ぜ|ぞよ|さ]?
+    (> [EOS | p=補助記号 s=!|。|、])
+
+rule ga_yoi.after_te =
+    (< (%TE_DE_CONJ))
+    [p=動詞-非自立可能 l=置く|居る f=終止形|連体形]
+    [s=が p=助詞-接続助詞 adj]{retag(助詞-格助詞, が)}
+    [p=形容詞 l=良い f=終止形|連体形 adj]
+    [p=助詞-終助詞 s=ぞ|わ|ぜ|ぞよ|さ]?
+    (> [EOS | p=補助記号 s=!|。])
+
+rule ga_yoi.command join =
+    [p=動詞 f=終止形|連体形]
+    [s=が p=助詞-格助詞 adj]{lemma("#が良い命令")}
+    [p=形容詞 l=良い f=終止形|連体形 adj]{blank(moved)}
+    [p=助詞-終助詞 s=ぞ|わ|ぜ|ぞよ|さ]?{blank(moved)}
+    (> [EOS | p=補助記号 s=!|。|、])
+
+rule prohibitive_na.soft =
+    [p=動詞 f=連体形 !fk=fused !l=@STATIVE_VERBS]{token(f=終止形-一般)}
+    [s=な p=助詞-終助詞 adj]
+    [p=助詞-終助詞 s=よ|ね adj | p=補助記号 s=っ|ッ adj]
+
+rule prohibitive_na.copula join =
+    [p=動詞 f=終止形|連体形 !fk=fused !l=@STATIVE_VERBS]{token(f=終止形-一般)}
+    [s=な p=助動詞 l=だ f=連体形 !fk=fused adj]{token(s=な p=助詞-終助詞 l=な t= f=)}
+    (> [p=名詞 | p=代名詞 | p=接頭辞 | !adj !EOS])
+
+rule ga_yoi.command_after_te join =
+    (< (%TE_DE_CONJ))
+    [p=動詞-非自立可能 l=置く|居る f=終止形|連体形]
+    [s=が p=助詞-格助詞 adj]{lemma("#が良い命令")}
+    [p=形容詞 l=良い f=終止形|連体形 adj]{blank(moved)}
+    [p=助詞-終助詞 s=ぞ|わ|ぜ|ぞよ|さ]?{blank(moved)}
+    (> [EOS | p=補助記号 s=!|。])
+rule to_ii.command join =
+    (< [!(%TE_DE_CONJ)])
+    [p=動詞 f=終止形|連体形 !sc=nonvolitional !l=呉れる|貰う|下さる|頂く|出来る|仕舞う]
+    [s=と p=助詞-接続助詞 adj]{token(s=が p=助詞-格助詞 l="#が良い命令")}
+    [p=形容詞 l=良い s=いい f=終止形|連体形 adj]{blank(moved)}
+    [p=助詞-終助詞 s=ぞ|わ|ぜ|ぞよ|さ]?{blank(moved)}
+    (> [EOS | p=補助記号 !s=?|、])
+
+rule to_ii.command_after_te join =
+    (< (%TE_DE_CONJ))
+    [p=動詞-非自立可能 l=置く|居る|見る|来る|行く|遣る f=終止形|連体形]
+    [s=と p=助詞-接続助詞 adj]{token(s=が p=助詞-格助詞 l="#が良い命令")}
+    [p=形容詞 l=良い s=いい f=終止形|連体形 adj]{blank(moved)}
+    [p=助詞-終助詞 s=ぞ|わ|ぜ|ぞよ|さ]?{blank(moved)}
+    (> [EOS | p=補助記号 !s=?|、])

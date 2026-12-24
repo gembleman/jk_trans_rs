@@ -1,0 +1,47 @@
+phase lexical
+
+use common::dialect::{%NEGATABLE_PREV}
+use common::pos::{%TE_DE_CONJ}
+
+rule neg_mu.bakari = (< [!s=いざ] [%NEGATABLE_PREV]) [t=文語助動詞-ム$ s=ん]{token(l=ず t=助動詞-ヌ f=終止形-撥音便)} (> [s=ばかり])
+
+rule neg_zu.n =
+    (< [!s=いざ] [%NEGATABLE_PREV])
+    [p=助動詞 l=ず s=ん f=終止形-撥音便$|連体形-撥音便$ | p=助動詞 l=ず s=ぬ f=終止形|連体形 !fk=fused]{token(l=ない t=助動詞-ナイ f=連体?連体形-一般:終止形-一般)}
+    (> [!s=ばかり])
+    (!> [s=と] [sc=mu_to_intent_verb])
+    (!> [s=が] [l=為|ため])
+    (!> [p=助詞-接続助詞 s=で] [(p=動詞 !l=呉れる|下さる) | p=助動詞 l=やがる | l=欲しい])
+
+rule neg_mu.attributive =
+    (< [!s=いざ] [%NEGATABLE_PREV | p=動詞 f=連用形 !fk=fused t=上一段|下一段|カ行変格])
+    [t=文語助動詞-ム$ s=ん f=連体形-撥音便$]{token(l=ない t=助動詞-ヌ f=連体形-一般)}
+    (> [(p=名詞 | p=代名詞 | p=助詞-準体助詞 s=の | s=ほど|くらい|ぐらい|だけ) !s=ばかり])
+    (!< [p=助詞-格助詞 s=と] [l=為る])
+    (!< [s=如何] [l=為る])
+    (!> [s=と] [sc=mu_to_intent_verb | l=居る])
+    (!> [s=こと] [p=助詞-格助詞 s=を])
+    (!> [s=が] [l=為|ため])
+    (!> [p=助詞-接続助詞 s=で] [(p=動詞 !l=呉れる|下さる) | p=助動詞 l=やがる | l=欲しい])
+    where !(-1: l=為る && +1: s=^ぱ|^ぷ|^は|^せ|^ぞ)
+
+rule neg_mu.n =
+    (< [!s=いざ] [%NEGATABLE_PREV | p=動詞 f=連用形 !fk=fused t=上一段|下一段|カ行変格])
+    [t=文語助動詞-ム$ s=ん f=終止形-撥音便$|連体形-撥音便$]{token(l=ない t=助動詞-ヌ f=終止形-一般)}
+    (> [!s=ばかり])
+    (!< [p=助詞-格助詞 s=と] [l=為る])
+    (!< [s=如何] [l=為る])
+    (!> [s=と] [sc=mu_to_intent_verb | l=居る])
+    (!> [s=こと] [p=助詞-格助詞 s=を])
+    (!> [s=が] [l=為|ため])
+    (!> [p=助詞-接続助詞 s=で] [(p=動詞 !l=呉れる|下さる) | p=助動詞 l=やがる | l=欲しい])
+    where !(-1: l=為る && +1: s=^ぱ|^ぷ|^は|^せ|^ぞ)
+
+rule neg_tomo = (< [p=助動詞 l=ず f=連用形 !fk=fused]) [p=名詞 s=とも]{token(p=助詞-接続助詞 l=とも t= f=)}
+
+rule neg_ya_yo = (< [p=動詞 f=命令形$]) [p=助詞-副助詞 s=や]{token(s=よ p=助詞-終助詞 l=よ)}
+
+rule neg_goran = (< [%TE_DE_CONJ]) [p=名詞-普通名詞-一般 l=御覧 k=ゴラン]{token(p=動詞-非自立可能 l=見る t=上一段-マ行 f=命令形)}
+    (!> [p=助詞-格助詞 s=に] [l=入れる])
+
+rule da_aa_stretch = [p=助動詞 l=だ s=だあ f=終止形 !fk=fused]{token(s=だ)}

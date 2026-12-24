@@ -1,0 +1,44 @@
+phase nominal
+
+guards function_scan on FunctionScan {
+    datte_additive when tail_len == 2 and tail1_surface in tail_tte
+    temporal_ni_copula when particle_count == 0 and scan_offset == 0 and surface in particle_ni
+    personal_na when particle_count == 0 and scan_offset == 0 and tail_len == 1 and lemma in tail_na
+    object_tsuu when particles_only_object and tail_len == 1 and head_is_nominal
+    topic_yo when particles_only_topic and tail_len == 1 and lemma in tail_yo and next_final
+    topic_filler when tail_len >= 1 and tail_len <= 2 and lemma in tail_filler_start
+    subject_yo when particle_count >= 1 and scan_offset >= 1 and tail_len == 1 and prev_surface in tail_ga and lemma in tail_yo and next_final
+    subject_kashira when particle_count >= 1 and scan_offset >= 1 and tail_len == 1 and prev_surface in tail_ga and lemma in tail_kashira and next_final
+    ka_to_ka when particle_count == 0 and scan_offset == 0 and tail_len >= 3 and lemma in particle_ka and tail1_surface in particle_to and tail2_surface in particle_ka
+    or_something_final when particles_last_or_something and tail_len == 1 and lemma in tail_na_yo and next_final
+    or_something_question when particles_last_or_something and tail_len <= 2 and lemma in particle_ka and next_final
+    final_ne_sa when particle_count >= 1 and tail_len == 1 and lemma in tail_ne_sa
+    case_question when particle_count >= 1 and scan_offset >= 1 and prev_surface in tail_case_before_ka and surface in particle_ka
+    comma_sa when particle_count == 0 and scan_offset == 0 and tail_len == 1 and lemma in tail_sa and comma
+    quote_no_tail when scan_offset == 0 and tail_len == 3
+    quote_ba when scan_offset == 0 and tail_len == 2 and tail1_surface in tail_ba
+    marked_tsuu when scan_offset >= 1 and tail_len == 1 and next_is_formal_nominal
+    head_tsuu when scan_offset == 0 and tail_len == 1
+    ni_nante when scan_offset == 0 and tail_len == 2 and surface in particle_ni and tail1_surface in scan_nante and nante_quote and not nante_quote_neg_thought
+    nante_koto_nai when scan_offset == 0 and tail_len == 1 and surface in scan_nante and next_koto_nai
+    copula_nante when tail_len == 2 and tail1_surface in scan_nante
+    time_nante when scan_offset == 0 and tail_len == 1 and surface in scan_nante
+    limit_nante when scan_offset == 0 and tail_len == 2 and surface in scan_limit_nante and tail1_surface in scan_nante
+    time_nanka when scan_offset == 0 and tail_len == 1 and surface in scan_nanka and comma and not next_final
+    adverbial_nanka when scan_offset == 0 and tail_len == 1 and surface in scan_nanka and comma
+    nanka_tail when scan_offset == 0 and tail_len == 2 and surface in scan_nanka
+    nanka_topic when scan_offset == 0 and tail_len == 2 and surface in scan_nanka
+    nanka_not_that when scan_offset == 0 and tail_len >= 3 and surface in scan_nanka
+    nanka_disparaging when scan_offset == 0 and surface in scan_nanka_disparaging
+    nante_nanka when scan_offset == 0 and tail_len >= 1 and tail_len <= 2 and surface in tail_nante_nanka
+    bare_ja when scan_offset == 0 and tail_len == 1 and lemma in particle_de
+    instrumental_de when scan_offset == 0 and tail_len >= 1 and tail_len <= 2 and lemma in tail_da and surface in particle_de
+    de_aru_ja_nai when scan_offset == 0 and tail_len >= 4 and lemma in tail_da and surface in particle_de
+    dake_ni_cause when scan_offset == 0 and particle_count == 0
+    only_ni when scan_offset == 0 and particle_count == 0 and tail_len >= 2 and surface in scan_only_ni
+    copula_only when scan_offset == 0 and particle_count == 0 and lemma in tail_da
+    de_restrictive when scan_offset == 0 and tail_len >= 2 and lemma in tail_da and surface in particle_de and tail1_lemma in tail_restrictive
+    clause_medial_ne when scan_offset == 0 and particle_count == 0 and tail_len == 1 and lemma in tail_ne
+    topic_quote when tail_len == 2 and next_is_ieba and surface in particle_to and tail1_surface in tail_ha
+    from_certain when particles_only_from and scan_offset == 1 and tail_len == 1 and next_is_kimatteru
+}

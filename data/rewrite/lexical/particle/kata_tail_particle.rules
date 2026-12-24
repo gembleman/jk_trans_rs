@@ -1,0 +1,5 @@
+phase lexical
+
+use common::marks::{%ELONGATION_STRIPPABLE}
+
+rule elongation.strip = x:[p=助詞|助動詞 %ELONGATION_STRIPPABLE]{token(s=$x.s|nolong)} anchor x: s=*

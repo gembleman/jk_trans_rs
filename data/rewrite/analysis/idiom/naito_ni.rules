@@ -1,0 +1,7 @@
+phase analysis
+
+rule naito_ni.obligation =
+    nai:[p=助動詞 l=ない f=終止形 !fk=fused !t=助動詞-ヌ]
+    to:[p=助詞-格助詞|助詞-接続助詞 s=と]
+    (> [p=助詞-格助詞 s=に|で] [!p=助詞-係助詞|助詞-副助詞])
+    => nai, to => merge(s=$s p=助動詞 l=ない t=助動詞-ナイ f=仮定形-融合 k=ナキャ fresh)

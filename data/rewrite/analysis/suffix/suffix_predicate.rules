@@ -1,0 +1,68 @@
+phase analysis
+
+rule suffix_predicate.ppoi_fused =
+    kya:[p=接尾辞-形容詞的 l=ぽい f=仮定形 fk=fused]
+    => kya => split(token(s=$kya.s[:-1] f=仮定形-一般 k=$kya.k[:-1]) + token(s=ゃ p=助詞-接続助詞 l=ば t= f= k=バ fresh=和))
+
+rule suffix_predicate.garu_topic_fused =
+    rya:[p=接尾辞-動詞的 l=がる f=連用形|仮定形 fk=fused]
+    (> [p=動詞-非自立可能 l=為る])
+    => rya => split(token(s=$rya.s[:-1] t=五段-ラ行 f=連用形-一般 k=$rya.k[:-1]) + token(s=ゃ p=助詞-係助詞 l=は t= f= k=ハ fresh=和))
+
+rule suffix_predicate.garu_conditional_fused =
+    rya:[p=接尾辞-動詞的 l=がる t=下一段-ラ行 f=仮定形 fk=fused]
+    => rya => split(token(s=$rya.s[:-1] f=仮定形-一般 k=$rya.k[:-1]) + token(s=ゃ p=助詞-接続助詞 l=ば t= f= k=バ fresh=和))
+
+rule suffix_predicate.meku_terminal =
+    (< [p=名詞|代名詞|接尾辞-名詞的|形状詞|形容詞])
+    x:[p=接尾辞-動詞的 l=めく|染みる f=終止形|連体形 !fk=fused]
+    (> [!(p=助詞-副助詞 l=って)])
+    => x => token(p=接尾辞-形容詞的 l=ぽい t=形容詞)
+
+rule suffix_predicate.meku_conditional =
+    (< [p=名詞|代名詞|接尾辞-名詞的|形状詞|形容詞])
+    x:[p=接尾辞-動詞的 l=めく|染みる f=仮定形|意志推量形 !fk=fused]
+    => x => token(p=接尾辞-形容詞的 l=ぽい t=形容詞)
+
+rule suffix_predicate.meku_te =
+    (< [p=名詞|代名詞|接尾辞-名詞的|形状詞|形容詞])
+    x:[p=接尾辞-動詞的 l=染みる f=連用形 !fk=fused]{token(p=接尾辞-形容詞的 l=ぽい t=形容詞)}
+    (> [p=助詞-接続助詞 s=て|で])
+
+rule suffix_predicate.meku_fused =
+    (< [p=名詞|代名詞|接尾辞-名詞的|形状詞|形容詞])
+    x:[p=接尾辞-動詞的 l=めく|染みる f=仮定形 fk=fused]
+    => x => split(token(s=$x.s[:-1] p=接尾辞-形容詞的 l=ぽい t=形容詞 f=仮定形-一般 k=$x.k[:-1]) + token(s=ゃ p=助詞-接続助詞 l=ば t= f= k=バ fresh=和))
+
+rule suffix_predicate.meku_imperative =
+    (< [p=名詞|代名詞|接尾辞-名詞的|形状詞|形容詞])
+    x:[p=接尾辞-動詞的 l=めく|染みる f=命令形]
+    => x => split(token(s=$x.s[:-1] p=接尾辞-形容詞的 l=ぽい t=形容詞 f=連用形-一般 k=$x.k[:-1]) + token(s=$x.s[-1:] p=動詞-非自立可能 l=成る t=五段-ラ行 f=命令形 k=$x.k[-1:] fresh=和))
+
+rule suffix_predicate.meku_negative =
+    (< [p=名詞|代名詞|接尾辞-名詞的|形状詞|形容詞])
+    x:[p=接尾辞-動詞的 l=めく|染みる f=未然形|連用形 !fk=fused]
+    (> [p=助動詞 l=ず|ない | p=形容詞-非自立可能 l=無い])
+    => x => token(p=接尾辞-形容詞的 l=ぽい t=形容詞 f=連用形-一般)
+
+rule suffix_predicate.mekasu_plain =
+    (< [p=名詞|代名詞|接尾辞-名詞的|形状詞|形容詞])
+    x:[p=接尾辞-動詞的 l=めかす f=終止形|連体形|仮定形|意志推量形|命令形|未然形 !fk=fused]
+    (> [!(p=助動詞 l=ず|ぬ)])
+    => x => split(token(s=めか p=接尾辞-形容詞的 l=ぽい t=形容詞 f=連用形-一般 k=メカ) + token(s=$x.s[2:] p=動詞-非自立可能 l=為る t=サ行変格 f=$x.f k=$x.k[2:] fresh=和))
+
+rule suffix_predicate.mekasu_zu =
+    (< [p=名詞|代名詞|接尾辞-名詞的|形状詞|形容詞])
+    x:[p=接尾辞-動詞的 l=めかす f=未然形 !fk=fused]
+    zu:[p=助動詞 l=ず|ぬ adj]
+    => x => split(token(s=めか p=接尾辞-形容詞的 l=ぽい t=形容詞 f=連用形-一般 k=メカ) + token(s=$x.s[2:] p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-セ k=$x.k[2:] fresh=和))
+
+rule suffix_predicate.mekasu_fused =
+    (< [p=名詞|代名詞|接尾辞-名詞的|形状詞|形容詞])
+    x:[p=接尾辞-動詞的 l=めかす f=仮定形 fk=fused]
+    => x => split(token(s=$x.s[:2] p=接尾辞-形容詞的 l=ぽい t=形容詞 f=連用形-一般 k=メカ) + token(s=$x.s[2:3] p=動詞-非自立可能 l=為る t=サ行変格 f=仮定形-一般 k=シ fresh=和) + token(s=$x.s[3:] p=助詞-接続助詞 l=ば t= f= k=バ fresh=和))
+
+rule suffix_predicate.ppoi_sa_nominal =
+    ppo:[p=接尾辞-形容詞的 l=ぽい f=語幹|連用形-省略]
+    sa:[p=助詞-終助詞|接尾辞-名詞的-一般 s=さ adj]
+    => ppo, sa => merge(s=$s p=接尾辞-名詞的-一般 l=っぽさ t= f= fresh)

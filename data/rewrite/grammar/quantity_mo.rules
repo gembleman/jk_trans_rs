@@ -1,0 +1,112 @@
+phase grammar
+
+use common::people::{%COLLECTIVE_WLSP, %PLURAL_SUFFIX}
+use common::phrase_frames::{%NEGATION_PREDICATE_END, %TOTALITY_PREDICATE_FOLLOW}
+
+rule quantity_mo.amount =
+    (< [p=名詞-数詞] [ex=counting_unit])
+    (!< [BOS | !p=名詞-数詞] [p=名詞-数詞 l=一] [_ !sc=duration_unit_lemma])
+    (!< [p=形容詞|形状詞|連体詞|助動詞 | p=動詞 f=連体形 | p=助詞-格助詞 s=の] [p=名詞-数詞 l=一] [_])
+    (!< [p=代名詞 !sc=non_person_pronoun|deictic_thing_pronoun|deictic_place_pronoun_near | %PLURAL_SUFFIX | p=名詞-固有名詞-人名 | p=名詞-普通名詞 !p=名詞-普通名詞-副詞可能 nc=person|animal] [p=名詞-数詞]* [_])
+    mo:[p=助詞-係助詞 s=も adj]{token(p=助詞-副助詞)}
+    (> [!p=補助記号|助詞|助動詞 !l=持たない] [!p=補助記号 !l=ない|無い|ぬ|ず|ん|れる|られる|える|得る|出来る]*? [EOS | p=補助記号])
+    (!> [l=良い f=終止形])
+
+rule quantity_mo.duration =
+    (< [p=名詞-数詞] [ex=counting_unit]?)
+    mo:[p=助詞-係助詞 s=も adj]{token(p=助詞-副助詞)}
+    no:[p=助詞-格助詞 s=の adj]{blank}
+    aida:[p=名詞-普通名詞-副詞可能 l=間 s=間|あいだ]{token(l=間_동안)}
+    => mo, no, aida => order(aida, mo, no)
+
+rule quantity_mo.attributive =
+    (< [p=名詞-数詞] [ex=counting_unit]?)
+    mo:[p=助詞-係助詞 s=も adj]{token(p=助詞-副助詞)}
+    (> [p=助詞-格助詞 s=の adj] [!p=補助記号|助詞|助動詞])
+
+rule quantity_mo.tomo_totality =
+    (< [p=名詞-数詞 | %COLLECTIVE_WLSP !sc=both_word !p=接尾辞 | l=^両 !sc=both_word] [ex=counting_unit]?)
+    tomo:[p=名詞-普通名詞-一般|接尾辞-名詞的 l=共 s=とも|共 adj]{token(p=名詞-普通名詞-副詞可能 l=共_모두)}
+    (> [p=助詞-格助詞|助詞-係助詞|助詞-副助詞 !s=に adj | p=名詞-普通名詞-副詞可能 l=全部 | %TOTALITY_PREDICATE_FOLLOW])
+
+rule quantity_mo.to_mo_totality =
+    (< [p=名詞-数詞 | %COLLECTIVE_WLSP !sc=both_word !p=接尾辞 | l=^両 !sc=both_word] [ex=counting_unit]?)
+    to:[p=助詞-格助詞 s=と]{blank}
+    mo:[p=助詞-係助詞 s=も adj]{token(p=名詞-普通名詞-副詞可能 l=共_모두)}
+    (> [p=助詞-格助詞|助詞-係助詞|助詞-副助詞 !s=に adj | p=名詞-普通名詞-副詞可能 l=全部 | %TOTALITY_PREDICATE_FOLLOW])
+
+rule quantity_mo.ryo_tomo_totality =
+    (< [p=接頭辞 l=両] [p=名詞 !p=名詞-数詞])
+    tomo:[p=名詞-普通名詞-一般|接尾辞-名詞的 l=共 s=とも|共 adj]{token(p=名詞-普通名詞-副詞可能 l=共_모두)}
+    (> [p=助詞-格助詞|助詞-係助詞|助詞-副助詞 !s=に adj | p=名詞-普通名詞-副詞可能 l=全部 | %TOTALITY_PREDICATE_FOLLOW])
+
+rule quantity_mo.ryo_to_mo_totality =
+    (< [p=接頭辞 l=両] [p=名詞 !p=名詞-数詞])
+    to:[p=助詞-格助詞 s=と]{blank}
+    mo:[p=助詞-係助詞 s=も adj]{token(p=名詞-普通名詞-副詞可能 l=共_모두)}
+    (> [p=助詞-格助詞|助詞-係助詞|助詞-副助詞 !s=に adj | p=名詞-普通名詞-副詞可能 l=全部 | %TOTALITY_PREDICATE_FOLLOW])
+
+rule quantity_mo.tomo_time =
+    (!< [p=名詞-数詞] [ex=counting_unit])
+    (< [nc=time])
+    tomo:[p=名詞-普通名詞-一般|接尾辞-名詞的-副詞可能 l=共 s=とも|共 adj]{token(s=も p=助詞-係助詞 l=も t= f= k=モ)}
+    (!> [s=に])
+
+rule quantity_mo.conditional_sufficiency =
+    (< [p=名詞-数詞] [ex=counting_unit])
+    mo:[p=助詞-係助詞 s=も adj]{token(p=助詞-副助詞)}
+    (> [!p=補助記号|助詞|助動詞 !l=無い | p=助詞-格助詞]*4? [p=動詞|形容詞 f=仮定形 !l=無い] [p=助詞-接続助詞 s=ば])
+
+rule quantity_mo.person_count_amount =
+    (< [p=名詞|代名詞|接尾辞-名詞的] [p=助詞-格助詞 s=を|が] [p=名詞-普通名詞-副詞可能 l=二人])
+    mo:[p=助詞-係助詞 s=も adj]{token(p=助詞-副助詞)}
+    (> [!p=補助記号|助詞|助動詞] [!p=補助記号 !l=ない|無い|ぬ|ず|ん|れる|られる|える|得る|出来る]*? [EOS | p=補助記号])
+    (!> [l=良い f=終止形])
+
+rule quantity_mo.person_count_attributive =
+    (< [p=名詞-普通名詞-副詞可能 l=二人])
+    mo:[p=助詞-係助詞 s=も adj]{token(p=助詞-副助詞)}
+    (> [p=助詞-格助詞 s=の adj] [!p=補助記号|助詞|助動詞])
+
+rule quantity_mo.person_count_conditional_sufficiency =
+    (< [p=名詞-普通名詞-副詞可能 l=一人|二人])
+    mo:[p=助詞-係助詞 s=も adj]{token(p=助詞-副助詞)}
+    (> [!p=補助記号|助詞|助動詞 !l=無い | p=助詞-格助詞]*4? [p=動詞|形容詞 f=仮定形 !l=無い] [p=助詞-接続助詞 s=ば])
+
+rule quantity_mo.ni_shite_after_ordinal =
+    (< [p=名詞-数詞] [ex=counting_unit]? [p=接尾辞-名詞的 l=目] [p=助詞-格助詞 s=に adj])
+    shi:[p=動詞 l=為る s=し adj]{blank}
+    te:[p=助詞-接続助詞 s=て adj]{blank}
+    (> [!p=補助記号|助詞-係助詞 | p=補助記号-読点])
+
+rule quantity_mo.ni_shite_after_time_unit =
+    (< [p=名詞-数詞] [p=名詞-普通名詞-助数詞可能 sc=time_unit_lemma|duration_unit_lemma] [p=助詞-格助詞 s=に adj])
+    shi:[p=動詞 l=為る s=し adj]{blank}
+    te:[p=助詞-接続助詞 s=て adj]{blank}
+    (> [!p=補助記号|助詞-係助詞])
+rule quantity_mo.to_shite_not_even_one_counted =
+    (!< [p=助詞-格助詞 s=の] [p=名詞-数詞 l=一] [ex=counting_unit])
+    (< [p=名詞-数詞 l=一] [ex=counting_unit])
+    to:[p=助詞-格助詞 s=と adj]{token(s=も p=助詞-係助詞 l=も t= f= k=モ)}
+    shi:[p=動詞 l=為る s=し adj]{blank}
+    te:[s=て adj]{blank}
+    (!> [p=助詞-係助詞|助詞-副助詞 | p=助動詞 l=ない])
+    (> [!p=補助記号-句点 !f=仮定形]*8? [%NEGATION_PREDICATE_END])
+
+rule quantity_mo.to_shite_not_even_one_noun =
+    (!< [p=助詞-格助詞 s=の] [l=一人|一瞬|一刻|一時|一晩|一言|一歩])
+    (!< [p=代名詞 l=誰] [l=一人 s=一人])
+    (< [l=一人|一瞬|一刻|一時|一晩|一言|一歩])
+    to:[p=助詞-格助詞 s=と adj]{token(s=も p=助詞-係助詞 l=も t= f= k=モ)}
+    shi:[p=動詞 l=為る s=し adj]{blank}
+    te:[s=て adj]{blank}
+    (!> [p=助詞-係助詞|助詞-副助詞 | p=助動詞 l=ない])
+    (> [!p=補助記号-句点 !f=仮定形]*8? [%NEGATION_PREDICATE_END])
+
+rule quantity_mo.to_shite_after_dare_hitori =
+    (< [p=代名詞 l=誰] [l=一人 s=一人])
+    to:[p=助詞-格助詞 s=と adj]{blank}
+    shi:[p=動詞 l=為る s=し adj]{blank}
+    te:[s=て adj]{blank}
+    (!> [p=助詞-係助詞|助詞-副助詞 | p=助動詞 l=ない])
+    (> [!p=補助記号-句点 !f=仮定形]*8? [%NEGATION_PREDICATE_END])

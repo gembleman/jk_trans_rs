@@ -1,0 +1,11 @@
+phase tables
+
+shape HostFormRow(
+    key run: Tokens(prefix)
+) -> HostForm
+
+table host_form : HostFormRow select first {
+    row host_na: [p=助動詞 l=だ s=な] => Na
+    row host_de_aru: [p=助動詞 l=だ s=で ; p=動詞 l=有る f=連体形] => DeAru
+    row host_no: [p=助詞-格助詞 s=の] => No
+}

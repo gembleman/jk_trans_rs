@@ -1,0 +1,3 @@
+phase analysis
+
+rule de_tte_say.iku = [p=助詞-副助詞 s=って] iku:[p=動詞-非自立可能 l=行く s=いっ adj]{retag(動詞-一般, 言う)}

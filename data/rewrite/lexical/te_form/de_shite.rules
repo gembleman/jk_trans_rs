@@ -1,0 +1,95 @@
+phase lexical
+
+use common::dialect::{%TRUNCATED_NAI_MARK, %TRUNCATED_NAI_PREV}
+use common::forms::{%STEM_CONTINUATIVE}
+use common::pos::{%TE_DE_CONJ}
+use common::verb_senses::{@TE_AUX_IMPERATIVE_VERBS}
+
+rule mono_de_shika.nai =
+    [p=名詞 s=もの|モノ|物]
+    de:[p=助詞-格助詞 s=で | p=助動詞 l=だ s=で]{token(s=に p=助詞-格助詞 l=に t= f=)}
+    shika:[p=助詞-副助詞 s=しか]{token(s=すぎ p=動詞-非自立可能 l=過ぎる t=上一段-ガ行 f=未然形-一般)}
+    nai:[p=形容詞 l=無い]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+
+rule nashi_de_suru =
+    [p=名詞 l=無し]{token(p=名詞-普通名詞-副詞可能 l=無し_없이)}
+    [p=助動詞 l=です s=でし f=連用形 !fk=fused adj]{token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般)}
+    [p=助詞-接続助詞 s=て]
+    [p=動詞 l=呉れる|上げる|差し上げる|貰う|居る|仕舞う | p=形容詞 l=欲しい]
+
+rule de_shite =
+    host:[p=名詞|代名詞|接尾辞-名詞的 !l=無し]{token(k="デ#為る")}
+    deshi:[p=助動詞 l=です s=でし f=連用形 !fk=fused]{token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般)}
+    [p=助詞-接続助詞 s=て]
+    [p=動詞 l=呉れる|上げる|差し上げる|貰う|居る|仕舞う | p=形容詞 l=欲しい]
+    => mark host de_suru
+
+rule nan_demo =
+    (< [!l=幾ら|何ぼ])
+    na:[p=助動詞 l=だ s=な]{blank}
+    n:[p=助詞-準体助詞 s=ん]{token(s=なん p=代名詞 l=何 t= f=)}
+    de:[p=助動詞 l=だ s=で]{token(p=助詞-格助詞 l=で t= f=)}
+    [p=助詞-係助詞 s=も]
+
+rule ikura_nan_demo =
+    ikura:[p=名詞 l=幾ら s=いくら]{token(p=副詞)}
+    [p=助動詞 l=だ s=な]
+    [p=助詞-準体助詞 s=ん]
+    [p=助動詞 l=だ s=で]
+    [p=助詞-係助詞 s=も]
+
+rule dou_kanari =
+    [p=副詞 l=どう]
+    kanari:[p=副詞 l=可成 k=カナリ]{token(s=なり p=動詞-非自立可能 l=成る t=五段-ラ行 f=連用形-一般)}
+    sou:[p=副詞 l=そう k=ソウ]{token(p=形状詞-助動詞語幹 l=そう-様態)}
+
+rule godan_katei_tte = v:[p=動詞 f=仮定形 !fk=fused t=五段]{token(f=命令形)} [p=助詞-副助詞 s=って | p=助動詞 l=つう s=って]
+
+rule you_ni_tte = [!s=の|同じ] [s=よう] [s=に] tte:[p=助詞-副助詞 s=って]{token(s=と p=助詞-格助詞 l=と)} anchor tte
+
+rule truncated_nai.final_na =
+    (< [%TRUNCATED_NAI_PREV])
+    x:[p=助詞-終助詞 l=な s=な !mk=elongated]{token(s=な p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+    (> [%TRUNCATED_NAI_MARK])
+
+rule truncated_nai.final_na_stretched =
+    (< [p=助動詞 l=れる|られる f=連用形 !fk=fused | p=動詞 l=出来る f=連用形 !fk=fused])
+    x:[p=助詞-終助詞 l=な os=なぁ]{token(s=な p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+    (> [s=^っ])
+
+rule truncated_nai.naru =
+    (< [%TRUNCATED_NAI_PREV])
+    x:[p=動詞 l=成る s=なっ f=連用形-促音便$]{token(s=な p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+    (> [EOS | %TRUNCATED_NAI_MARK])
+
+rule aux_nasai_tte =
+    [%TE_DE_CONJ]
+    [p=動詞-非自立可能 l=@TE_AUX_IMPERATIVE_VERBS %STEM_CONTINUATIVE]
+    naru:[p=動詞 l=成る s=なっ f=連用形-促音便$]{token(s=な p=動詞-非自立可能 l=為さる t=五段-ラ行 f=命令形)}
+    te:[p=助詞-接続助詞 s=て adj]{token(s=って p=助詞-副助詞 l=って t= f=)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | p=動詞 l=言う])
+
+rule viewed_as.to_shite =
+    [p=名詞|代名詞|接尾辞-名詞的]
+    [p=助詞-格助詞 s=と]
+    [p=動詞 l=為る]
+    [p=助詞-接続助詞 s=て]
+    mi:[p=動詞-非自立可能 l=見る]{token(p=動詞-一般)}
+    (> [!(p=助動詞 l=たい)])
+
+rule viewed_as.passive = [p=動詞 l=為る|遣る] [p=助詞-接続助詞 s=て] mi:[p=動詞-非自立可能 l=見る]{token(p=動詞-一般)} (> [p=助動詞 l=られる])
+
+rule nasal_te_nai =
+    [p=動詞 f=連用形-撥音便$]
+    de:[p=助詞-接続助詞 s=で]{token(p=助動詞 l=てる t=下一段-ダ行 f=未然形-一般)}
+    nai:[p=形容詞-非自立可能 l=無い f=終止形|連体形|連用形-促音便$ !fk=fused k=ナイ|ナカッ]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+
+rule ban_turn = [!p=名詞-数詞] [p=助詞-格助詞 s=の] ban:[p=名詞|接尾辞 s=番]{retag(名詞-普通名詞-一般, 番)} (> [!s=号|組|地|人|を|目])
+
+rule hi_day = [p=名詞-普通名詞-副詞可能 l=日 !s~日]{retag(名詞-普通名詞-一般, ひ)}
+
+rule tatoe_noun.before = (< [p=連体詞 | p=助詞-格助詞 s=の | p=動詞|形容詞 f=連体形]) [p=副詞 l=仮令 k=タトエ]{retag(名詞-普通名詞-一般, 例え)}
+
+rule tatoe_noun.after =
+    [p=副詞 l=仮令 k=タトエ]{retag(名詞-普通名詞-一般, 例え)}
+    (> [EOS | p=助詞-格助詞 | p=助詞-係助詞 | p=助詞-終助詞 | p=助動詞 l=だ|です | p=補助記号-句点])

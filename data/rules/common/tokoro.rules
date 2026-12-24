@@ -1,0 +1,47 @@
+phase common
+
+list TOKORO_SCENE_SEEN = 見る|見かける|見える|見せる|見つかる|見守る|眺める|覗く|発見|目撃|想像|撮影|確認|観察|拝見|聞く|聞こえる
+
+list TOKORO_SCENE_TIME = 襲う|邪魔|台無し|救う|助ける|捕まえる|捕まる|仕留める|狙う|襲撃|急襲|奇襲|逮捕
+
+list TOKORO_NOW_ADVERBS = 今|いま|ただいま|現在|これから|ちょうど|丁度|まさに|正に|今から|今にも|もう|もうすぐ|そろそろ|間もなく
+
+list TOKORO_PLACE_VERBS = 住む|生まれる|育つ|働く|訪れる|泊まる|通う|遊ぶ|集まる|落ちる|見付ける|立つ|座る|有る|居る
+
+list TOKORO_THOUGHT_VERBS = 思う|考える|信ずる
+
+cond TOKORO_PROGRESS_HOST = p=動詞|助動詞 !sc=progressive_result_state !l=住む|呼ぶ|言う|れる|られる|咲く|暮らす
+
+cond TOKORO_PLAIN_VERB = p=動詞 f=連体形 !fk=fused !sc=progressive_result_state !l=@TOKORO_PLACE_VERBS !l=在る|呼ぶ|言う|咲く|暮らす|望む
+
+pat TOKORO_LEFT_TE_IRU = [%TOKORO_PROGRESS_HOST] [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=居る f=連体形 !fk=fused]
+
+pat TOKORO_LEFT_TERU = [%TOKORO_PROGRESS_HOST] [p=助動詞 l=てる f=連体形 !fk=fused]
+
+pat TOKORO_LEFT_TE_ITA =
+    [%TOKORO_PROGRESS_HOST]
+    [p=助詞-接続助詞 s=て|で]
+    [p=動詞-非自立可能 l=居る f=連用形 !fk=fused]
+    [p=助動詞 l=た f=連体形 !fk=fused]
+
+pat TOKORO_LEFT_PLAIN_VERB = [%TOKORO_PLAIN_VERB]
+
+pat TOKORO_LEFT_PLAIN_AUX = [p=助動詞 l=れる|られる|せる|させる|ちゃう|じゃう f=連体形 !fk=fused]
+
+pat TOKORO_LEFT_PLAIN_DESIRE = [p=助動詞 l=たい f=連体形 !fk=fused]
+
+pat TOKORO_LEFT_PLAIN_PAST = [p=助動詞 l=た f=連体形 !fk=fused]
+
+pat TOKORO_NOW_CUE = [p=名詞|副詞 s=@TOKORO_NOW_ADVERBS]
+
+pat TOKORO_KOREKARA_CUE = [s=これ] [s=から]
+
+pat CONDITIONAL_CUE = [s=たら|なら|ば|ならば]
+
+pat NEAR_MISS_ADVERB_CUE = [l=危うい s=危うく|あやうく]
+
+pat NEAR_MISS_MOU_SUKOSHI_DE_CUE = [s=少し|ちょっと] [p=助詞-格助詞 s=で]
+
+list NEAR_MISS_ADJECTIVES = 危ない|危うい
+
+list NEAR_MISS_VERBS = 死ぬ|忘れる|殺す|潰す|失う|逃す|落ちる|転ぶ|轢く|間違える|見過ごす|見逃す

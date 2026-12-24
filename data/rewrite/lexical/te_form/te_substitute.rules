@@ -1,0 +1,7 @@
+phase lexical
+
+rule te_substitute.ni_kawatte =
+    (< [p=助詞-格助詞 s=に])
+    [p=動詞 l=変わる|代わる|替わる|代える|替える|換わる|換える s=^代|^替|^換 f=連用形]
+    te:[p=助詞-接続助詞 s=て|で adj]{lemma("=")}
+    => mark te cause_te

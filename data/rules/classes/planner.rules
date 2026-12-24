@@ -1,0 +1,129 @@
+phase common
+
+use common::verb_senses::{@COMPOUND_PARTICLE_HOST_VERBS}
+
+class plan_iru_oru_lemma sense = 居る おる
+class plan_gaman_particle_surface = なんて なんか は も が
+class plan_gaman_follow_lemma sense = 出来る 出来 為る 汁
+class plan_first_person_surface = 私 僕 俺 わたし あたし
+class plan_speaker_listener_surface = 私 わたし ワタシ あたし アタシ 俺 オレ おれ 僕 ボク ぼく うち ウチ わし ワシ 拙者 自分
+class plan_person_noun_surface = 人 相手 女 男 子 子供 彼女 彼 妻 夫 娘 息子
+class plan_gaman_tail_lemma sense = 為さる なさる 過ぎる 過ぎ
+class plan_gaman_honorific_lemma sense = 為さる なさる
+class plan_gaman_verb_lemma sense = 為る 出来る 致す
+class plan_dekiru_chisu_lemma sense = 出来る 致す
+class plan_sugiru_lemma sense = 過ぎる 過ぎ
+class plan_yase_surface = やせ 痩せ ヤセ
+class plan_ukagau_source_surface = と から
+class plan_hear_particle_surface = を は も
+class plan_hear_noun_lemma sense = 話 話し 事情 名前 声 噂 こと 事 用件 内容 経緯 考え
+class plan_visit_particle_surface = に へ
+class plan_tte_tsu_te_surface = って っつ て
+
+class teaux_progressive_none_lemma sense = 持つ 着る 待つ 履く 被る 掛ける 成る 入る
+class teaux_know_lemma sense = 分かる 知る
+class teaux_lead_lemma sense = 連れる 引っ張る
+class teaux_ta_masu_lemma sense = た たら ます
+class teaux_oku_toku_lemma sense = 置く とく
+class teaux_speaker_final_lemma sense = わ ね よ ぞ ぜ さ
+class teaux_godan_potential_lemma sense = 行く 置く 遣る 仕舞う
+class teaux_benefactive_give_lemma sense = 上げる 差し上げる 遣る 呉れる 貰う
+class teaux_humble_give_lemma sense = 差し上げる
+class teaux_benefactive_honorific_lemma sense = 頂く 貰う
+class teaux_return_lemma sense = 返る 帰る 戻る
+class teaux_descend_lemma sense = 下りる 降りる
+class teaux_wo_mo_surface = を も
+
+class reading_hazu_connective_surface = のに が けど けれど けれども から けども し
+class reading_native_ordinal_lemma sense = 回 度 人 個 枚 匹 本 通り
+class reading_native_counter_group_lemma sense = 杯 冊 台 曲
+class reading_counter_head_lemma sense = 発 軒
+class reading_lex_counter_lemma sense = 年 ページ 頁 円 件 点
+class reading_digit_counter_lemma sense = 番隊 位 秒 分 号 日 年生 年-学年 人前 人乗り 人席 人部屋 人組
+class reading_label_counter_lemma sense = 番隊 位 号 年生 年-学年 番 番地 丁目 章 条
+
+class ntail_hanashi_lemma sense = 話 はなし
+class ntail_na_surface = な
+class ntail_atta_shi_surface = あっ し
+class ntail_te_kara_block_surface = な で じゃ
+class ntail_copula_tail_surface = だ です だっ でし じゃ でしょ でしょう
+class ntail_te_particle_surface = なら のみ まで
+class ntail_guess_surface = だろ だろう でしょ でしょう
+class ntail_copula_surface = だっ でし じゃ だ です
+class ntail_compound_host_lemma sense = @COMPOUND_PARTICLE_HOST_VERBS
+class ntail_mochi_lemma sense = 持つ 連れる 引き連れる
+
+class plan_quote_tail_surface = っちゃ め
+class plan_quote_particle_surface = と とか
+class plan_manner_particle_surface = に と
+class plan_manner_adverb_surface = 改めて あらためて いきなり 突然 唐突に 一遍に いっぺんに しつこく 根掘り 葉掘り 具体的に
+class plan_info_noun_surface = こと 事 名前 用件 事情 理由 仲 関係 アドレス サイズ 何 いろいろ 色々 アレコレ あれこれ 住所 年齢 歳 趣味 職業 目的 答え 質問 意見 感想 好み 連絡先 電話番号 先 様子 予定 意味 場所 年 コト どこ いつ どう どんな どっち 仕事
+class plan_nebori_hori_surface = 根掘り 葉掘り
+class plan_skip_particle_surface = ばかり まで とか など だけ くらい ぐらい を は も が で
+class plan_extent_particle_surface = まで から
+class plan_heard_noun_surface = 話 会話 悲鳴 寝言 独り言 ところ 喘ぎ 歌
+class plan_concessive_tail_prefix = ても でも たって
+class plan_answer_lemma sense = 教える 答える 答え
+class plan_answer_concessive_lemma sense = 分かる 知る 言う 話す 喋る
+
+class plan_ka_extent_surface = な ね よ や い え にょ よお
+class plan_yo_yoo_surface = よ よお
+class plan_negative_untagged_lemma = ない 無い ぬ ん 言う いう ゆう
+class plan_aru_lemma sense = ある 有る 在る おる 居る
+class plan_ka_variant_surface = か かぁ かあ
+class plan_reflective_surface = そう そっ こう ああ どう そ
+class plan_iu_lemma sense = 言う いう ゆう
+
+class final_exclaim_head_lemma = 有る 出来る 分かる 解る 判る 見える 聞こえる 思える 感ずる 助かる 言える 似る 目立つ 絡む 障る 要る
+class final_exclaim_head_state_lemma = 落ち着く 引っ掛かる 腹立つ 妬ける 嵩む 感ずる 御座る
+class final_naru_noun_lemma sense = 事 こと 参考 勉強 無駄 嘘 時間 気分 気持ち 様 静か 美人 暇 必要 可能 問題 夢中 頼り
+class final_so_ko_surface = そう こう
+class final_guess_will_lemma sense = よ さ
+class final_nominalizer_lemma sense = の ん
+class final_copula_polite_lemma sense = だ です ます
+class final_volitional_particle_lemma sense = よ ね ぜ ぞ
+class final_promise_wa_yo_de_lemma sense = わ よ で
+class final_promise_ze_sa_ne_no_lemma sense = ぜ さ ね の
+class final_polite_promise_ne_yo_wa_lemma sense = ね よ わ
+
+class mood_nai_variant_surface = ねェ ねっ
+class mood_nai_ta_tai_lemma sense = ない た たい
+class mood_nai_hoshii_lemma = 無い 欲しい
+class mood_nai_masu_zu_lemma sense = ない ます ず
+class mood_kudasare_surface = くだされ 下され
+
+class janai_yo_zo_ze_wa_sa_lemma sense = よ ぞ ぜ わ さ
+class janai_past_marker_surface = なかっ だっ でし
+
+class place_pronoun_surface = こっち そっち あっち どっち こちら そちら あちら どちら
+
+class mono_formal_noun_surface = もの 物
+
+class quote_iu_surface = 言う いう
+
+class iu_iwa_surface = いう いわ
+
+class ga_wo_case_surface = が を
+
+class te_variant_surface = て ッて って
+
+class desu_ka_surface = ですか ですかね
+
+class nano_desu_ne_surface = なのね なんですね
+
+class iu_omou_lemma sense = 言う 云う 思う
+
+class neg_concord_adverb_lemma sense = 決して 別に 少しも ちっとも 到底 一向 あまり さほど
+class kochira_pronoun_surface = こっち そっち あっち こちら そちら あちら
+class demonstrative_pronoun_lemma sense = 此れ 其れ 彼れ 此処 其処 彼処
+class unmarked_question_final_surface = か かい の
+class ta_nu_zu_aux_lemma sense = た ぬ ず
+class cessation_written_base = やめる
+class cessation_sense_lemma sense = 止める 取り止める やめにする_그만두다
+class cessation_timing_adverb = もう 直ぐ すぐに 直ぐに 直ちに さっさと とっとと 早く 今 そろそろ いい加減
+class cessation_speech_act_adverb = 本当 絶対 まじ どうか
+class cessation_event_adverb = きっぱり すっぱり ゆっくり そっと こっそり
+class whether_clause_head_lemma = どうか_어떨지 どうか_어떤지 どうか_말지
+class plan_pointing_adnominal = この その あの かの どの
+class plan_reproach_describer = そんな こんな あんな 何の そういう こういう ああいう そーいう こーいう 悪い 酷い 嫌らしい 恥ずかしい はしたない やばい 危ない 汚らわしい エロい 変 エッチ エッチ-H 卑猥 勝手 余計 失礼 卑怯 下品 馬鹿 破廉恥 意地悪 無茶 おかしな
+class plan_reproach_pointer = そう こう ああ

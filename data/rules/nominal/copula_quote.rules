@@ -1,0 +1,30 @@
+phase nominal
+
+guards copula_quote on CopulaTail {
+    copula_quote_dano_enumeration when terminal and not polite and affirmative
+    copula_quote_ka_to_wonder when cursor == 0 and not function_word_content and not preceded_by_locative and affirmative and non_past and not polite and tail_len >= 2 and tail0_surface in particle_ka and tail1_surface in particle_to
+    copula_quote_tsuu_n_idiom when cursor >= 1 and terminal and non_past and affirmative and not polite and not function_word_content and not preceded_by_locative
+    copula_quote_to_bakari when cursor >= 1 and affirmative and not polite and not function_word_content and not preceded_by_locative and tail_len >= 2 and tail0_surface in particle_to and tail1_lemma in tail_bakari
+    copula_quote_dattatte_quote when cursor == 2 and terminal and past and affirmative and not polite and not bare_copula and not function_word_content and not preceded_by_locative and not licenses_tte_quote and not quote_after_break
+    copula_quote_tte_particle when cursor >= 1 and not function_word_content and not preceded_by_locative and tail_len >= 2 and tail_len <= 4 and tail0_surface in tail_tte
+    copula_quote_kke_quote when cursor >= 1 and tail_len == 2 and tail0_surface in particle_kke and tail1_surface in to_tte_surface and not function_word_content and not preceded_by_locative
+    copula_quote_to_particle_tail when tail_len == 2 and tail0_surface in particle_to
+    copula_quote_tsuu_rentai when tail_len == 1 and not comma
+    copula_quote_tte_ba_insistent when tail_len == 2
+    copula_quote_to_toka_or_hearsay when cursor == 1 and terminal and not polite and non_past and affirmative and tail_len == 2 and tail0_surface in particle_to
+    copula_quote_toka_tail when cursor >= 1 and terminal and affirmative and not function_word_content and not preceded_by_locative
+}
+
+guards copula_to on CopulaTail {
+    copula_quote_past_to when past and tail_len == 1 and tail0_surface in particle_to
+    copula_quote_quotative_to when terminal and not polite and affirmative and tail_len == 1 and tail0_surface in particle_to
+    copula_quote_conditional_to when not licenses_nominal_copula_quote and tail_len == 1 and tail0_surface in particle_to
+}
+
+guards copula_after_to on CopulaTail {
+    copula_quote_to_ne_condition when cursor == 1 and not sentence_final and not licenses_nominal_copula_quote and non_past and affirmative and not polite and tail_len == 2 and tail0_surface in particle_to and tail1_lemma in tail_ne
+    copula_quote_ka_na_tte when tail_len == 3 and tail0_surface in particle_ka and tail1_surface in tail_na and tail2_surface in tail_tte
+    copula_quote_ka_na_to when tail_len == 3 and tail0_surface in particle_ka and tail1_surface in tail_na and tail2_surface in particle_to
+    copula_quote_to_exclaim when cursor >= 1 and affirmative and not polite and not preceded_by_locative and tail_len >= 2 and tail_len <= 3 and last_surface in particle_to
+    copula_quote_past_ka_nou when past and affirmative and not polite and cursor >= 1 and not function_word_content and not preceded_by_locative and tail_len >= 1 and tail_len <= 2 and tail0_lemma in particle_ka
+}

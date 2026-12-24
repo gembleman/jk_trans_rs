@@ -1,0 +1,45 @@
+phase tables
+
+shape PhraseOpsRow(
+    key phrase: Surface
+) -> Ops
+
+table phrase_ops : PhraseOpsRow select unique {
+    row q_ikaga_deshouka: "いかがでしょうか"|"如何でしょうか" => Q(e)
+    row q_ikaga_desuka_kanji: "如何ですか" => Q(e)
+    row q_ogenki_desuka: "お元気ですか" => Q(e)
+    row q_sou_desuka_twice: "そうですかそうですか" => Q(e)
+    row wonder_chotto_iikana: "ちょっといいかな" => WONDER(e)
+    row past_omatase_shimashita: "お待たせしました" => PAST(e)
+    row past_omatase_itashimashita: "お待たせいたしました"|"お待たせ致しました" => PAST(e)
+    row past_yatta: "やった" => PAST(e)
+    row past_yatta_twice: "やったやった" => PAST(e)
+    row past_haiken_shimashita: "拝見しました" => PAST(e)
+    row past_haiken_itashimashita: "拝見致しました" => PAST(e)
+    row past_kao_miawaseta: "顔を見合わせた" => PAST(e)
+    row neg_kankei_nai: "関係ない" => NEG(e)
+    row neg_shouganai: "しょうがない" => NEG(e)
+    row neg_dou_shiyou_mo_nai: "どうしようもない" => NEG(e)
+    row neg_nainai: "ないない" => NEG(e)
+    row neg_messou_mo_nai: "滅相もない"|"滅相も無い" => NEG(e)
+    row neg_messou_mo_nai_desu: "滅相もないです" => NEG(e)
+    row neg_messou_mo_gozaimasen: "滅相もございません" => NEG(e)
+    row neg_messou_mo_arimasen: "滅相もありません" => NEG(e)
+    row neg_machigai_gozaimasen: "間違いございません" => NEG(e)
+    row neg_soui_arimasen: "相違ありません" => NEG(e)
+    row neg_usankusaku_nai: "胡散臭くない" => NEG(e)
+    row neg_yokunai_twice: "よくないよくない" => NEG(e)
+    row neg_dou_mo_shinai: "どうもしない" => NEG(e)
+    row imp_omachinasai: "お待ちなさい" => IMP(e)
+    row imp_sagarinasai: "下がりなさい" => IMP(e)
+    row imp_ohairinasai: "お入りなさい" => IMP(e)
+    row imp_damaratsshai: "黙らっしゃい"|"だまらっしゃい" => IMP(e)
+    row req_iikagen_shite_kudasai: "いい加減にしてください" => REQ(e)
+    row req_shoushou_omachi_kudasai: "少々お待ちください"|"少々お待ち下さい" => REQ(e)
+    row req_sukoshi_omachi_kudasai: "少しお待ちください"|"少しお待ち下さい" => REQ(e)
+    row req_shoushou_omachi_kudasaimase: "少々お待ちくださいませ" => REQ(e)
+    row req_kanben_shite_kudasai: "勘弁してください" => REQ(e)
+    row req_ohikitori_kudasai: "お引取り下さい" => REQ(e)
+    row none_hyottosuruto: "ひょっとすると" => e
+    row none_ikuraka: "幾らか" => e
+}

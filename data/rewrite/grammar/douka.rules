@@ -1,0 +1,41 @@
+phase grammar
+
+rule douka.whether_tail =
+    か:[p=助詞 s=か]
+    どう:[p=副詞 s=どう adj]{blank}
+    ka:[p=助詞 s=か adj]{blank}
+    tail:[p=助詞-格助詞 s=が adj]
+    (> [!p=助詞-接続助詞])
+    => どう, ka, tail => order(tail, どう, ka)
+
+rule douka.whether_tail_copula =
+    か:[p=助詞 s=か]
+    どう:[p=副詞 s=どう adj]{blank}
+    ka:[p=助詞 s=か adj]{blank}
+    tail:[p=助動詞 s=だ|です adj]
+    (> [EOS | p=補助記号])
+    => どう, ka, tail => order(tail, どう, ka)
+
+rule douka.whether_tail_particle =
+    か:[p=助詞 s=か]
+    どう:[p=副詞 s=どう adj]{blank}
+    ka:[p=助詞 s=か adj]{blank}
+    tail:[p=助詞-副助詞 s=だけ|まで|さえ adj]
+    (> [!p=助動詞 !p=助詞-係助詞 !p=助詞-接続助詞])
+    => どう, ka, tail => order(tail, どう, ka)
+
+rule douka.whether_tail_no =
+    (< [!p=助詞-準体助詞])
+    か:[p=助詞 s=か]
+    どう:[p=副詞 s=どう adj]{blank}
+    ka:[p=助詞 s=か adj]{blank}
+    tail:[p=助詞-格助詞 s=の adj]
+    => どう, ka, tail => order(tail, どう, ka)
+
+rule douka.whether_tail_contrast =
+    か:[p=助詞 s=か]
+    どう:[p=副詞 s=どう adj]{blank}
+    ka:[p=助詞 s=か adj]{blank}
+    tail:[p=助動詞 s=だ|です adj]
+    contrast:[p=助詞-接続助詞 s=が|けど|けれど adj]
+    => どう, ka, tail, contrast => order(tail, contrast, どう, ka)

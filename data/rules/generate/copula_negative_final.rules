@@ -1,0 +1,72 @@
+phase generate
+
+table copula_negative_declarative : ending() -> Text entry {
+    rule generate.copula_negative_declarative.declarative
+        => select register {
+            Plain => if past() { "아니었다" } else { "아니다" }
+            Casual => if past() { "아니었어" } else { "아니야" }
+            Haeyo => if past() { "아니었어요" } else { "아니에요" }
+            Hapsyo => if past() { "아니었습니다" } else { "아닙니다" }
+        }
+}
+
+table copula_negative_final : ending(frame: Frame, wh_head: Bool) -> Text {
+    rule generate.copula_negative_final.question_plain
+        = frame[Final(Question)]
+        where register: Plain
+        => if past() { "아니었니" } else { "아니니" }
+
+    rule generate.copula_negative_final.question_hapsyo
+        = frame[Final(Question)]
+        where register: Hapsyo
+        => if past() { "아니었습니까" } else { "아닙니까" }
+
+    rule generate.copula_negative_final.wonder
+        = frame[Modal(Wonder)]
+        => select register {
+            Plain|Casual => if past() { "아니었을까" } else { "아닐까" }
+            Haeyo|Hapsyo => if past() { "아니었을까요" } else { "아닐까요" }
+        }
+
+    rule generate.copula_negative_final.reminder
+        = frame[Modal(Reminder)]
+        => select register {
+            Plain|Casual => if past() { "아니었잖아" } else { "아니잖아" }
+            Haeyo => if past() { "아니었잖아요" } else { "아니잖아요" }
+            Hapsyo => if past() { "아니었지 않습니까" } else { "아니지 않습니까" }
+        }
+
+    rule generate.copula_negative_final.exclamative
+        = frame[Final(Exclamative)]
+        => select register {
+            Plain => if past() { "아니었구나" } else { "아니구나" }
+            Casual => if past() { "아니었네" } else { "아니네" }
+            Haeyo => if past() { "아니었네요" } else { "아니네요" }
+            Hapsyo => if past() { "아니었습니다" } else { "아닙니다" }
+        }
+
+    rule generate.copula_negative_final.confirm
+        = frame[Final(Confirm)]
+        => select register {
+            Plain|Casual => if past() { "아니었지" } else { "아니지" }
+            Haeyo => if past() { "아니었죠" } else { "아니죠" }
+            Hapsyo => if past() { "아니었습니다" } else { "아닙니다" }
+        }
+
+    rule generate.copula_negative_final.recall
+        = frame[Modal(Recall)]
+        => select register {
+            Plain|Casual where wh_head => "아니었더라"
+            Plain|Casual => "아니었던가"
+            Haeyo|Hapsyo => "아니었던가요"
+        }
+
+    rule generate.copula_negative_final.hearsay
+        = frame[Modal(Hearsay)]
+        => select register {
+            Plain|Casual => if past() { "아니었대" } else { "아니래" }
+            Haeyo|Hapsyo => if past() { "아니었대요" } else { "아니래요" }
+        }
+
+    rule generate.copula_negative_final.declarative => emit call copula_negative_declarative()?
+}

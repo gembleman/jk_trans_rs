@@ -1,0 +1,31 @@
+phase analysis
+
+use common::dialect::{%DIALECT_STOP}
+
+rule hakata_wo.existence_ba = (< [p=名詞|代名詞]) ba:[p=助詞-係助詞 s=ば]{token(p=助詞-格助詞 l=が t= f=)} (> [p=動詞 l=有る|居る|在る])
+
+rule hakata_wo.noun_ba =
+    (< [p=名詞|代名詞])
+    ba:[p=助詞-係助詞 s=ば]{token(p=助詞-格助詞 l=を t= f=)}
+    (> [p=名詞|動詞-一般|動詞-非自立可能|形容詞-一般|形状詞|副詞|連体詞])
+
+rule hakata_wo.sui_toru =
+    a:[p=形容詞-非自立可能 l=良い s=好い]{token(p=動詞-一般 l=好く t=五段-カ行 f=連用形-イ音便)}
+    b:[p=名詞-普通名詞-一般 l=疾う s=とう]{token(p=助動詞 l=とる t=五段-ラ行 f=終止形-一般)}
+
+rule hakata_wo.sui_toto =
+    a:[p=形容詞-非自立可能 l=良い s=好い]{token(p=動詞-一般 l=好く t=五段-カ行 f=連用形-イ音便)}
+    b:[p=副詞 s=とうと]
+    (> [%DIALECT_STOP])
+    => b => split(token(s=とう p=助動詞 l=とる t=五段-ラ行 f=終止形-一般 fresh) + token(s=と p=助詞-格助詞 l=と t= f= fresh))
+
+rule hakata_wo.toto_question =
+    (< [p=動詞 f=連用形 !fk=fused])
+    b:[p=副詞 s=とうと]
+    (> [%DIALECT_STOP])
+    => b => split(token(s=とう p=助動詞 l=とる t=五段-ラ行 f=終止形-一般 fresh) + token(s=と p=助詞-格助詞 l=と t= f= fresh))
+
+rule hakata_wo.touhen_split =
+    (< [p=動詞 f=連用形 !fk=fused | p=接頭辞 s=来])
+    b:[p=名詞 s=とうへん]
+    => b => split(token(s=とう p=助動詞 l=とる t=五段-ラ行 f=終止形-一般 fresh) + token(s=へん p=助動詞 l=へん t=助動詞-ヘン f=終止形-一般 fresh))

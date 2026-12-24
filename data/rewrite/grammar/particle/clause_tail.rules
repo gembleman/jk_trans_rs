@@ -1,0 +1,167 @@
+phase grammar
+
+rule clause_tail.question_copula =
+    (< [p=助詞-準体助詞 s=の])
+    [p=助詞 l=か]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)}
+    [p=助動詞 l=です f=終止形]{token(s=か p=助詞-終助詞 l=か t= f=)}
+    [p=助詞-終助詞 l=か]{blank(moved)}
+
+rule clause_tail.noni_ka =
+    (< [p=助動詞|動詞|形容詞] [p=助詞-準体助詞 s=の] [p=助詞-格助詞 s=に])
+    [p=助詞 l=か]{blank(moved)}
+    (> [EOS | p=補助記号])
+
+rule clause_tail.made_nara =
+    (< [p=動詞|助動詞 f=終止形|連体形] [p=助詞-副助詞 l=まで])
+    [p=助動詞 l=だ s=なら]{token(s=は p=助詞-係助詞 l=は t= f=)}
+
+rule clause_tail.kamo_da =
+    (< [p=動詞|形容詞|助動詞] [p=助詞 l=か] [p=助詞-係助詞 l=も])
+    [p=助動詞 l=だ s=だ]{blank(moved)}
+    (> [EOS | p=補助記号])
+
+rule clause_tail.kamo_nano =
+    (< [p=動詞|形容詞|助動詞] [p=助詞 l=か] [p=助詞-係助詞 l=も])
+    [p=助動詞 l=だ s=な]{token(s=ね p=助詞-終助詞 l=ね t= f=)}
+    [p=助詞 s=の]{blank(moved)}
+    [p=助詞-終助詞 l=ね|よ]?{blank(moved)}
+    (> [EOS | p=補助記号])
+
+rule clause_tail.tone_toka =
+    (< [p=動詞|形容詞|助動詞])
+    [p=助詞-終助詞 l=よ|ね]{token(s=と p=助詞-格助詞 l=と)}
+    [p=助詞-格助詞 s=と]{token(s=か p=助詞-副助詞 l=か)}
+    [p=助詞-副助詞 l=か]{blank(moved)}
+
+rule clause_tail.sore_de_da =
+    (< [BOS | p=補助記号])
+    [p=代名詞 l=其れ]{token(s=それで p=接続詞 l=其れで t= f=)}
+    [s=で]{blank(moved)}
+    [p=助動詞 l=だ s=だ]{blank(moved)}
+    (> [s=、|!|…])
+
+rule clause_tail.conjunction_da =
+    [p=接続詞]
+    [p=助動詞 l=だ s=だ]{blank(moved)}
+    (> [p=補助記号])
+
+rule clause_tail.te_even_iru_nai =
+    (< [p=動詞|助動詞] [p=助詞-接続助詞 l=て])
+    [p=助詞-副助詞 l=すら|さえ]{token(s=も p=助詞-係助詞 l=も)}
+    (> [p=動詞-非自立可能 l=居る] [p=助動詞 l=ない f=終止形|連体形])
+
+rule clause_tail.de_atteru =
+    (< [p=名詞|代名詞|接尾辞])
+    [s=で]{token(s=が p=助詞-格助詞 l=が t= f=)}
+    [p=動詞-非自立可能 l=有る f=連用形-促音便]{token(p=動詞-一般 l=合う)}
+    (> [p=助動詞 l=てる])
+
+rule clause_tail.de_atte_iru =
+    (< [p=名詞|代名詞|接尾辞])
+    [s=で]{token(s=が p=助詞-格助詞 l=が t= f=)}
+    [p=動詞-非自立可能 l=有る f=連用形-促音便]{token(p=動詞-一般 l=合う)}
+    (> [p=助詞-接続助詞 l=て] [p=動詞-非自立可能 l=居る])
+
+rule clause_tail.araneba =
+    (< [s=で])
+    [p=動詞-非自立可能 l=有る f=未然形]{token(s=なけれ p=形容詞-非自立可能 l=無い t=形容詞 f=仮定形-一般)}
+    [p=助動詞 l=ず|ない f=仮定形]{token(s=ば p=助詞-接続助詞 l=ば t= f=)}
+    [p=助詞-接続助詞 l=ば]{token(s=なら p=動詞-非自立可能 l=成る t=五段-ラ行 f=未然形-一般)}
+    [p=動詞-非自立可能 l=成る f=未然形]{token(s=ない p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+    [p=助動詞 l=ない|ず f=終止形]{blank(moved)}
+
+rule clause_tail.te_cha =
+    (< [p=動詞|助動詞])
+    [p=助詞-接続助詞 l=て s=て|で]{token(s=ちゃ)}
+    [p=助詞-接続助詞 l=て s=ちゃ]{blank(moved)}
+
+rule clause_tail.do_as_zo =
+    (< [p=動詞|形容詞|助動詞 f=終止形])
+    [p=助詞-終助詞 l=ど s=ど]{token(s=ぞ l=ぞ)}
+
+rule clause_tail.nazo_as_nado =
+    (< [p=助詞 l=か])
+    [p=名詞-普通名詞-一般 l=謎 s=なぞ]{token(s=など p=助詞-副助詞 l=など)}
+    (> [p=名詞|動詞|副詞])
+
+rule clause_tail.noni_tone =
+    (< [p=助動詞 l=だ f=連用形-促音便] [p=助動詞 l=た] [p=助詞-準体助詞 s=の] [p=助詞-格助詞 s=に])
+    [p=助詞-終助詞 l=ね|な s=ね|な]{blank(moved)}
+    (> [EOS | p=補助記号-句点])
+
+rule clause_tail.kamo_tte_noun =
+    (< [p=動詞|形容詞|助動詞] [p=助詞 l=か] [p=助詞-係助詞 l=も])
+    [p=助詞-副助詞 l=って s=って]{token(s=つう p=助動詞 l=つう t=五段-ワア行 f=連体形-一般)}
+    (> [p=名詞-普通名詞])
+
+rule clause_tail.ka_tono_noun =
+    (< [p=動詞|形容詞|助動詞|助詞-準体助詞] [p=助詞 l=か])
+    [p=助詞-格助詞 s=と]{token(s=つう p=助動詞 l=つう t=五段-ワア行 f=連体形-一般)}
+    [p=助詞-格助詞 s=の]{blank(moved)}
+    (> [p=名詞])
+
+rule clause_tail.noka_toka =
+    (< [p=助詞-準体助詞 s=の])
+    [p=助詞-終助詞 l=か]{token(p=助詞-副助詞)}
+    (> [p=助詞-格助詞 s=と] [p=助詞-副助詞 l=か])
+
+rule clause_tail.o_nakiyou_final =
+    o:[p=接頭辞 l=御]{token(s=ください p=動詞-非自立可能 l=下さる t=五段-ラ行 f=命令形)}
+    verb:[p=動詞 t=上一段|下一段 f=連用形 adj]{token(f=未然形-一般)}
+    naki:[p=形容詞 l=無い s=なき|無き adj]{token(s=ない p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+    you:[p=形状詞-助動詞語幹 l=様 adj]{token(s=で p=助詞-接続助詞 l=て t= f=)}
+    (> [EOS | p=補助記号 !s=、|,])
+    => o, verb, naki, you => order(verb, naki, you, o)
+
+rule clause_tail.o_nakiyou =
+    [p=接頭辞 l=御]{blank}
+    [p=動詞 t=上一段|下一段 f=連用形 adj]{token(f=未然形-一般)}
+    [p=形容詞 l=無い s=なき|無き adj]{token(s=ない p=助動詞 l=ない t=助動詞-ナイ f=連体形-一般)}
+    (> [p=形状詞-助動詞語幹 l=様 adj])
+
+rule clause_tail.renyou_tooshi =
+    (< [p=動詞 f=連用形 !l=立つ])
+    [p=動詞 l=通す s=通し|どおし f=連用形 adj]{token(s=続け p=動詞-非自立可能 l=続ける t=下一段-カ行 f=連用形-一般)}
+    [p=助動詞 l=だ f=連用形-促音便 adj]{token(s=て p=助動詞 l=てる t=下一段-タ行 f=連用形-一般)}
+    (> [p=助動詞 l=た])
+
+rule clause_tail.iina_to_ha =
+    (< [p=形容詞 f=終止形 | p=助動詞 l=た|ない|たい|だ f=終止形])
+    [p=助詞-終助詞 l=な|ね]{token(s=と p=助詞-格助詞 l=と)}
+    [p=助詞-格助詞 s=と]{token(s=は p=助詞-係助詞 l=は)}
+    [p=助詞-係助詞 s=は]{blank(moved)}
+
+rule clause_tail.topic_da_na =
+    (< [p=助詞-準体助詞 s=の] [p=助詞-係助詞 l=は])
+    [p=助動詞 l=だ|です]{token(s=な p=助詞-終助詞 l=な t= f=)}
+    [p=助詞-終助詞 l=な|ね|よ]{blank(moved)}
+    (> [EOS | p=補助記号])
+
+rule clause_tail.beki_dearu =
+    (< [p=助動詞 l=べし])
+    [p=助動詞 l=だ s=で]{blank(moved)}
+    [p=動詞 l=有る f=連体形|終止形]{blank(moved)}
+    (> [p=名詞|代名詞|形状詞])
+
+rule clause_tail.ccha_repeat =
+    (< [p=動詞|形容詞 f=終止形])
+    [p=助動詞 l=つう s=っちゃ]{token(s=なら p=助動詞 l=だ t=助動詞-ダ f=仮定形-一般)}
+    (> [p=名詞|代名詞|動詞|形容詞|形状詞|副詞])
+
+rule clause_tail.ka_deha_naku =
+    (< [p=動詞|形容詞|助動詞 f=終止形|連体形] [p=助詞 l=か])
+    [s=で adj]{token(s=じゃ p=助動詞 l=だ t=助動詞-ダ f=連用形-融合)}
+    [p=助詞-係助詞 s=は]{token(s=なく p=形容詞-非自立可能 l=無い t=形容詞 f=連用形-一般)}
+    [p=形容詞 l=無い s=なく]{blank(moved)}
+    (> [EOS | p=補助記号])
+
+rule clause_tail.adverb_demo =
+    (< [p=形容詞 f=連用形-一般 !l=無い])
+    [p=助動詞 l=だ s=で]{token(s=だけ p=助詞-副助詞 l=だけ t= f=)}
+    [p=助詞-係助詞 l=も]{token(s=でも p=助詞-副助詞 l=でも)}
+    (> [p=動詞|名詞|副詞])
+
+rule clause_tail.iu_ka_nante =
+    (< [p=助詞 s=って|と] [p=動詞 l=言う f=終止形|連体形])
+    [p=助詞 l=か]{token(s=けど p=助詞-接続助詞 l=けれど)}
+    (> [p=助詞-副助詞 l=なんて] [p=動詞 l=言う] [EOS | p=補助記号 | p=助詞 l=か])

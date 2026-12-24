@@ -1,0 +1,11 @@
+phase common
+
+cond STEM_CONTINUATIVE = f=連用形-一般$
+
+cond NEGATION_ADJECTIVE_HOST = p=形容詞 %STEM_CONTINUATIVE | t=助動詞-タイ %STEM_CONTINUATIVE
+
+list NON_VOLITIONAL_VERB = 言う|至る|繋がる|来る|違う|要る|分かる|見える|聞こえる|成る|行ける|出来る|有る|居る|得る|減る|増える|無くなる|終わる|始まる|済む
+
+cond VOLITIONAL_STEM = f=未然形 p=動詞 !l=@NON_VOLITIONAL_VERB !(t=下一段 !l=る$)
+
+cond VOLITIONAL_HOST = f=連体形|終止形 p=動詞 !l=@NON_VOLITIONAL_VERB !(s=れる$ !l=れる$) !(s=ける$|せる$|てる$|ねる$|める$|げる$|べる$|でる$|へる$|ぜる$ !l=る$)

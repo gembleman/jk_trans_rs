@@ -1,0 +1,55 @@
+phase analysis
+
+rule comma_quote.iu_after_clause =
+    (< [p=動詞|形容詞|助動詞 | p=名詞|代名詞|接尾辞|形状詞 | p=助詞-終助詞 l=な|か])
+    (!< [p=名詞] [p=接尾辞-動詞的 l=がる f=終止形] [p=助動詞 l=た])
+    (!< [p=助動詞 l=です|ます] [p=助動詞 l=た]? [p=助詞-終助詞|助詞-副助詞 l=か])
+    comma:[p=補助記号-読点 s=、]
+    to:[p=助詞-格助詞 s=と]
+    (> [p=動詞 l=言う s=いう] [p=名詞|助詞-準体助詞|接頭辞|連体詞|形容詞|形状詞|代名詞 | p=助詞 s=の|より])
+    => comma, to => merge(s=$s p=助詞-格助詞 l=と t= f= k=ト fresh)
+
+rule comma_quote.iu_after_question =
+    (< [p=動詞|形容詞|助動詞 !l=です|ます | p=名詞|代名詞|接尾辞|形状詞|助詞-準体助詞])
+    [p=助詞-副助詞 s=か]{token(p=助詞-終助詞)}
+    comma:[p=補助記号-読点 s=、]
+    to:[p=助詞-格助詞 s=と]
+    (> [p=動詞 l=言う s=いう] [p=名詞|助詞-準体助詞|接頭辞|連体詞|形容詞|形状詞|代名詞 | p=助詞 s=の|より])
+    => comma, to => merge(s=$s p=助詞-格助詞 l=と t= f= k=ト fresh)
+
+rule comma_quote.said_after_clause =
+    (< [p=動詞|形容詞|助動詞 | p=名詞|代名詞|接尾辞|形状詞 | p=助詞-終助詞 l=な])
+    (!< [p=名詞] [p=接尾辞-動詞的 l=がる f=終止形] [p=助動詞 l=た])
+    comma:[p=補助記号-読点 s=、]
+    to:[p=助詞-格助詞 s=と]
+    (> [p=動詞 l=言う s=言う] [l=訳|事|べし|べき|物|様|点|問題|所|話|意味 | p=助詞|助詞-準体助詞 s=の|より])
+    => comma, to => merge(s=$s p=助詞-格助詞 l=と t= f= k=ト fresh)
+
+rule comma_quote.made_after_word =
+    (< [p=動詞|形容詞|助動詞 | p=名詞|代名詞|接尾辞|形状詞])
+    comma:[p=補助記号-読点 s=、]
+    to:[p=助詞-格助詞 s=と]
+    (> [p=助詞-副助詞 s=まで] [p=助詞-係助詞 s=は]? [p=動詞 l=行く|言う|言える])
+    => comma, to => merge(s=$s p=助詞-格助詞 l=と t= f= k=ト fresh)
+
+rule comma_quote.not_that_far =
+    (< [p=助詞-格助詞 l=と] [p=助詞-副助詞 s=まで] [p=助詞-係助詞 s=は])
+    (!< [p=助動詞 l=た | p=補助記号-括弧閉] [p=補助記号-読点]? [l=と] [s=まで] [s=は])
+    go:[p=動詞 l=行く f=未然形-一般]
+    neg:[p=助動詞 l=ない]
+    => go, neg => merge(s=$s p=形容詞-非自立可能 l=無い t=形容詞 f=$neg.f k=ナイ fresh)
+
+rule comma_quote.not_that_far_nu =
+    (< [p=助詞-格助詞 l=と] [p=助詞-副助詞 s=まで] [p=助詞-係助詞 s=は])
+    (!< [p=助動詞 l=た | p=補助記号-括弧閉] [p=補助記号-読点]? [l=と] [s=まで] [s=は])
+    go:[p=動詞 l=行く f=未然形-一般]
+    neg:[p=助動詞 l=ず s=ぬ|ん]
+    => go, neg => merge(s=$s p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ナイ fresh)
+
+rule comma_quote.not_that_far_zu =
+    (< [p=助詞-格助詞 l=と] [p=助詞-副助詞 s=まで] [p=助詞-係助詞 s=は])
+    (!< [p=助動詞 l=た | p=補助記号-括弧閉] [p=補助記号-読点]? [l=と] [s=まで] [s=は])
+    go:[p=動詞 l=行く f=未然形-一般]
+    neg:[p=助動詞 l=ず s=ず]
+    (!> [p=助詞-格助詞 s=に])
+    => go, neg => merge(s=$s p=形容詞-非自立可能 l=無い t=形容詞 f=連用形-一般 k=ナク fresh)

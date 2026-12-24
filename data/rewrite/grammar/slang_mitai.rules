@@ -1,0 +1,25 @@
+phase grammar
+
+use common::marks::{%NON_ENDING_MARK}
+use common::pos::{%TE_DE_CONJ}
+
+rule slang_mitai =
+    (< [!(%TE_DE_CONJ) !p=補助記号])
+    mi:[p=動詞-非自立可能 l=見る k=ミ f=連用形]
+    te:[p=助詞-接続助詞 s=て os=てー]
+    copula:[p=助動詞 l=だ|です]
+    followers:[p=助動詞|助詞-終助詞]*
+    => mi => token(s=みてー p=形状詞-助動詞語幹 l=みたい t= f=)
+       te => token(s= p=空白 t= f=)
+       mi, te, copula, followers => order(mi, copula, followers, te)
+       mark te moved_comma
+
+rule naide.mark.kudasai =
+    ない:[p=助動詞 l=ない]
+    [p=助詞-接続助詞 s=で adj]
+    first:[%NON_ENDING_MARK adj]{blank(moved)}
+    rest:[%NON_ENDING_MARK]*{blank(moved)}
+    kudasai:[p=動詞 l=下さる adj]
+    (> [EOS | !p=助動詞])
+    => first, rest, kudasai => order(kudasai, first, rest)
+       mark first, rest drop_merge_tail

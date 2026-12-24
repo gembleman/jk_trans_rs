@@ -1,0 +1,40 @@
+phase lexical
+
+rule omatase.shita_a =
+    お:[p=接頭辞|感動詞 s=お]{blank}
+    待た:[p=動詞 l=待つ s=待た f=未然形]{blank}
+    せ:[p=助動詞 l=せる s=せ]{blank}
+    し:[p=動詞 l=為る|致す]{blank}
+    まし:[p=助動詞 l=ます s=まし]{blank}
+    た:[p=助動詞 l=た s=たあ]{token(s=お待たせしました p=感動詞-一般 l=お待たせしました t= f=)}
+
+rule omatase.suru =
+    お:[p=接頭辞|感動詞 s=お]{blank}
+    待た:[p=動詞 l=待つ s=待た f=未然形]{blank}
+    せ:[p=助動詞 l=せる s=せ]{blank}
+    し:[p=動詞 l=為る|致す]{token(p=動詞-一般 l="お待たせする_기다리게 하다" t=サ行変格)}
+    (!> [p=助動詞 l=ます] [p=助動詞 l=た] [EOS | p=補助記号])
+
+rule omatase.desu =
+    お:[p=接頭辞|感動詞 s=お]{blank}
+    待た:[p=動詞 l=待つ s=待た f=未然形]{blank}
+    せ:[p=助動詞 l=せる s=せ]{blank}
+    です:[p=助動詞 l=です]{token(s=お待たせです p=感動詞-一般 l=お待たせです t= f=)}
+    (!> [p=助動詞 l=た])
+
+rule omatase.da =
+    お:[p=接頭辞|感動詞 s=お]{blank}
+    待た:[p=動詞 l=待つ s=待た f=未然形]{blank}
+    せ:[p=助動詞 l=せる s=せ]{blank}
+    だ:[p=助動詞 l=だ s=だ]{token(s=お待たせ p=感動詞-一般 l=お待たせ t= f=)}
+
+rule omatase.bare =
+    お:[p=接頭辞|感動詞 s=お]{blank}
+    待た:[p=動詞 l=待つ s=待た f=未然形]{blank}
+    せ:[p=助動詞 l=せる s=せ]{token(s=お待たせ p=感動詞-一般 l=お待たせ t= f=)}
+    (!> [s=し|な|じゃ|だ|で|です|でし|致し|いたし|っ])
+
+rule omatase.bare_small_tsu =
+    お:[p=接頭辞|感動詞 s=お]{blank}
+    待た:[p=動詞 l=待つ s=待た f=未然形]{blank}
+    せ:[p=助動詞 l=せる s=せっ]{token(s=お待たせ p=感動詞-一般 l=お待たせ t= f=)}

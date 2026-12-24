@@ -1,0 +1,174 @@
+phase common
+
+class repair_masu_tail = ます ますよ ますね ますか ました ません
+class repair_polite_split_tail = ましたよ ましたね ましたか ませんよ ませんね ませんか ませんでした ますわ ましたわ ませんわ ますから でしょうね です ですか ですね ですよ ですよね ですかね でしょ でしょう でしょうか ですわ ですの ですもん ですもんね ですって ですかな ですし ですから でした
+class repair_nonpolite_copula_tail = だ だよ だね だろ だろう だろうか だろうね だろうな だった が を
+class repair_janai_excluded_tail = ないで ないと ないすかね
+class repair_janai_prefix = ない なかっ なく ねえ ねぇ ねー 無い 無かっ 無く ありませ
+class repair_janai_excluded_part = たり よう そう じゃん すかね かも かと のは のが のも のを
+class repair_na_ok_aux_lemma sense = た ない たい ます ぬ らしい
+class repair_final_particle_tail = よ ぞ ぜ わ わね わよ の のよ じゃん
+class repair_na_naa_tail = な なあ
+class repair_te_host_tail = る た ます ました ません ますよ ますね ますか
+class repair_stretched_conj_tail = から けど けれど けれども
+class repair_kara_kedo_tail = から からね けど けどね けども けどな けれど けれどね
+class repair_dake_tail = だけで だけなのに だけだから だけです だけよね だけだよ だけだよね
+class repair_noun_copula_tail = です ですね ですよ ですよね ですかね でしょ でしょう でしょうか でしょうね でした だ だよ だね だろ だろう だろうか だろうね だった ですから
+class repair_noun_adverb_dake_tail = だけ だけよ だけね よ よね
+class repair_adverb_copula_tail = です ですね ですよ ですよね でしょ でしょう でしょうね だ だよ
+class repair_noun_case_tail = が を に で から まで
+class repair_datta_rest = のに けど けれど けれども かも かもしれない かもね ので はず はずだ はずなのに から からね し が んだけど んだが
+class repair_final_dake_bakari_tail = だけ だけか だけよ だけね ばかり ばっかり ばっか
+class repair_predicate_no_tail = のは のに ので のよね のね とは とでも ってのに ってさ
+class repair_kana_kashira_tail = かな かしら
+class repair_i_ku_surface = い く ぃ
+class repair_polite_tail_text = です ですか ですね ですよ ですよね ですかね でしょ でしょう でしょうか でしょうね でした だろう だろ だろうか だろうね だろうな だろうに でしょうに ですわ ですの ですもん ですもんね ですって ですかな ですし らしい らしいよ らしいね らしいな らしいぞ らしいです らしいですよ らしいですね らしいわ らしいぜ
+class repair_ja_dewa_surface = じゃ じゃあ では じゃぁ
+class repair_mottai_lemma sense = 勿体 申し訳
+class repair_desukara_masukara_tail = ですから ますから
+class repair_no_na_naa_tail = の な なあ
+class ledger_merged_nai_adj_lemma sense = 忍びない 見覚えない 思い掛けない 満更でもない
+class lexical_negation_lemma sense = "持たない_못 버티다" 出来ない_못하다 "なくない_거 아니야" "どうしようもない_어쩔 수 없다" "そうでない_그렇지 않다" "聞き分け無い_말을 안 듣" "仕方無い_어쩔 수 없" "仕方無い_견딜 수 없" ろくでもない "無い_수없"
+class ledger_apology_lemma sense = 申し訳 申し訳ない
+class ledger_apology_surface = 申し訳 申しわけ
+class ledger_sumu_surface = すみ すま
+class ledger_bakari_lemma sense = 許り ばかり
+class ledger_kono_surface = この その あの かの
+class ledger_iu_surface = 言う いう ゆう ゆー
+class ledger_quote_surface = と って て っ
+class ledger_tsuu_lemma sense = つう ちゅう
+class ledger_tsuu_surface = つー つう っつー っつう ちゅう ちゅー
+class ledger_n_surface = ん ン
+class ledger_ya_yu_yo_surface = ゃ や ゅ ょ
+class ledger_suffix_verbal_lemma sense = めく 染みる がかる
+class ledger_question_surface = か かい かね かしら かな
+class ledger_request_lemma sense = 下さる 呉れる 頂戴
+class ledger_existence_lemma sense = ある 有る 在る いる 居る
+class ledger_polite_honorific_lemma sense = ます れる られる
+class gmod_nante_surface = なんて 何て
+class gmod_dore_dono_surface = どれ どの
+class gmod_ka_nika_tail = か にか
+class gmod_wa_ga_surface = は が
+class gmod_conditional_aux_surface = なら たら だら
+class gmod_ba_tara_dara_surface = ば たら だら
+class gmod_ii_surface = いい 良い よい
+class gmod_ieru_surface = 言える いえる
+class gmod_ie_surface = 言え いえ
+class ctx_case_surface = は が を に も の で へ
+class ctx_vocative_surface = 先輩 後輩 先生 君 様 お兄ちゃん お姉ちゃん
+class ctx_explanatory_te_lemma sense = 有る 在る 言う 思う 考える
+class ctx_first_phrase = まず 先ず まずは 先ずは 最初は 最初に 先に さきに
+class ctx_dame_surface = ダメ だめ 駄目
+class ctx_de_na_surface = で な
+class ctx_nyan_surface = にゃん にゃ
+class lex_short_interjection_surface = あ え えー えーっ おーい
+class lex_da_desu_arm = じゃ だ です
+class lex_ga_wo_no_arm = が を の
+class lex_suru_iru_lemma = 為る 居る 有る 来る 成る 出来る
+class lex_desu_surface = です でしょう
+
+class repair_ippai_belly_prefix = お腹 おなか オナカ 腹
+class repair_ippai_period_prefix = 月 今月 来月 先月 毎月 年度 今年度 昨年度 来年度 学期 週 今週 来週 今年 来年 年内 年 今期
+class repair_ippai_surface = いっぱい イッパイ 一杯
+class repair_demonstrative_surface = これ それ あれ
+class repair_tokoro_before_surface = いくら どんなに どれだけ どれほど 今更 今さら 何を いかに たとえ 例え どう
+class repair_adverse_lemma sense = ない 無い 無駄 意味 変わる 仕方 だけ せいぜい どうせ 同じ
+class repair_kana_common_noun_exact = みな だんな ちそう ころ こと ふたり ところ ばか さっき いま すべて せい ゆえ まえ しゅじん あるじ よめ よそ ねこ うさぎ くま ぶた わん うさ つかれ あん とう ちんぽ ちんちん まんこ おち かみ はら ひま すな いも むね ふたなり いもうと こいびと まいご めがね きもち きも ゆび へん よゆう なう よこう にしん とど たぬき いぬ からす ねずみ ひつじ うみ たこ いわし きのこ ぺんぎん ひよこ にわとり うなぎ すずめ かもめ やぎ うずら とこ とけい こねこ みかん かみなり だるま こっくり はにわ ずきん たんぽぽ やきもち なじみ はばかり ぼう りんかい がわ とと じん だゆう いおう ぼっ じっ
+class repair_kin_kana_suffix = にい にー にぃ ねえ ねー ねぇ ばあ ばー じい じー かあ かー かぁ とー とう
+class repair_vocative_surface = ねえ ねぇ ねー ねぇー ほら あの うん ええ はい いや よし さあ また その どの そんな こんな あんな
+class repair_kun_chan_surface = くん ちゃん
+class repair_name_particle_surface = の が と
+
+class deictic_kamo_surface = そ そう
+
+class adopted_predicate_aux_lemma sense = たい ます です ない
+
+class nan_word_surface = なん なんか なんにも なんも
+
+class nasal_n_surface = ん ン
+
+class nasal_word_surface = ごめん ゴメン なんか なんにも なんも
+
+class tottemo_surface = とっても トッテモ
+
+class nante_surface = なんて なんてね
+
+class tilde_short_word_surface = はい いい もう また さて よし ばか バカ もし
+
+class tsu_tilde_particle = なんです なんだ なの だけ です だ な に で が を は も の ね よ
+
+class locus_particle_tail = を に は も には にも
+
+class topic_case_particle_tail = は も を に
+
+class te_tara_tano_tail = て たら たの
+
+class tara_tano_tail = たら たの
+
+class particle_tail_with_he = は も に へ を には にも
+
+class ga_kedo_tail = が けど
+
+class kana_ka_tail = かな かも
+
+class question_ka_tail = かな かなあ かなぁ かしら かも
+
+class sou_dou_adverb_surface = そう どう
+
+class tari_dari_surface = たり だり
+
+class naru_stop_prefix = なる なっ なり なれ いい
+
+class open_stop_prefix = ところ とても とにかく ただ だから だって かなり かわ からだ のこ のぞ でも ですから ていうか てゆうか とりあえず かの かお かた かい かん かぜ かみ だい だれ だめ てき との とっ とー
+
+class noun_host_tail = かな かなあ かなぁ かしら かも かもね かもしれません かもしれない だ だった だったり だったら だったの だったのか だったのかな だったんだ だったんです だが です ですが ですよ ですね でした よ ね よね わ わよ んです んだ のです のだ なんです なんだ ですの ですのね とか だけ だけで だけは だけだった からの なの なのかも なのよ なんですって なように
+
+class kata_particle_run = ハ ヲ ノ ニ ガ デ ナ
+
+class kata_tail_after_hiragana = デシタ マシタ デス マス ダケ ナノ ダロ コノ ソノ アノ コレ ソレ アレ ハ ヲ ノ デ ナ カ ニ ガ ヨ ネ
+
+class kata_tail_after_kanji = デシタ マシタ デス マス ダケ ナノ コノ ソノ アノ コレ ソレ アレ ハ ヲ ノ ニ ガ デ ナ ゾ ッ テ タ ル ス ク ケ キ シ セ レ ラ リ イ ズ ヌ ン
+
+class honorific_suffix = ちゃん くん さん さま 様 君 先輩 せんぱい っち きゅん ったら
+
+class request_verb_prefix = くださ 下さ ちょうだい ちょーだい 頂戴
+
+class conjecture_tail_prefix = だろ でしょ っしょ
+
+class particle_like_name_suffix = っち ったら
+
+class name_suffix_variant_prefix = ちゃ しゃん しゃま
+
+class chu_contraction_suffix = っちゅ んちゅ
+
+class numeral_reading_before_nen = じゅう きゅう ひゃく ろく さん よん せん まん
+
+class simile_follow_surface = な に だ
+
+class time_word_surface = 今 いつ これ それ あれ 此れ 其れ 彼れ
+
+class ka_mo_wa_surface = か も は
+
+class ta_nai_nu_lemma sense = た たら ない ぬ
+
+class detached_particle_surface = の が は を に も か って と
+
+class adverb_like_host_lemma sense = 本当 絶対 全然 本気 一番 大変 非常
+
+class tail_particle_surface = な ね よ わ ぞ ぜ さ て
+
+class aru_iru_existence_lemma sense = ある いる 居る 有る
+
+class progressive_aux_lemma sense = よる とる てる
+
+class content_word_prefix = もう まだ そう いい
+
+class has_auxiliary_lemma sense = ます ない だ た たら たい
+
+class cut_verb_aux_lemma sense = た たら ちゃう てる ない ます れる られる せる させる
+
+class sound_exempt_core = す んは
+
+class da_ta_lemma sense = だ た
+
+class control_host_particle_surface = は が を に の も と で か へ から まで ぐらい くらい ばかり だけ しか

@@ -1,0 +1,56 @@
+phase generate
+
+table lead_quote_adnominal : predicate(mood: QuoteMood, rest: Frames) -> Lead {
+    rule generate.quote_adnominal.geot_only_means
+        = rest[Head("것") Focus(Only) Focus(Means)]
+        => "{quote_body(mood=mood)?}는 것만으로"
+
+    rule generate.quote_adnominal.geot_only_means_topic
+        = rest[Head("것") Focus(Only) Focus(Means) Focus(Topic)]
+        => "{quote_body(mood=mood)?}는 것만으로는"
+
+    rule generate.quote_adnominal.geot_only_means_also
+        = rest[Head("것") Focus(Only) Focus(Means) Focus(Also)]
+        => "{quote_body(mood=mood)?}는 것만으로도"
+
+    rule generate.quote_adnominal.geot_only_means_other = rest[Head("것") Focus(Only) Focus(Means) after..] => fail
+
+    rule generate.quote_adnominal.geot_topic = rest[Head("것") Focus(Topic)] => "{quote_body(mood=mood)?}는 건"
+
+    rule generate.quote_adnominal.geot_subject = rest[Head("것") Focus(Subject)] => "{quote_body(mood=mood)?}는 게"
+
+    rule generate.quote_adnominal.geot_also = rest[Head("것") Focus(Also)] => "{quote_body(mood=mood)?}는 것도"
+
+    rule generate.quote_adnominal.geot_object = rest[Head("것") Focus(Object)] => "{quote_body(mood=mood)?}는 걸"
+
+    rule generate.quote_adnominal.geot_focus_other = rest[Head("것") Focus(_)] => fail
+
+    rule generate.quote_adnominal.geot_copula_unmarked
+        = rest[Head("것") Copula Final(Unmarked)]
+        => "{quotative_declarative_plain(stem, tense)}는 거예요"
+
+    rule generate.quote_adnominal.geot_copula_ask
+        = rest[Head("것") Copula Final(Question)]
+        where register: Haeyo && typed.unmarked_ask
+        => "{quote_body(mood=mood)?}는 건가요"
+
+    rule generate.quote_adnominal.geot_copula_question
+        = rest[Head("것") Copula Final(Question)]
+        => emit call copula_question(noun=text(call quote_body(mood=mood)? ++ literal("는 거")))?
+
+    rule generate.quote_adnominal.geot_ppun = rest[Head("것") Head("뿐")] => "{quote_body(mood=mood)?}는 것뿐"
+
+    rule generate.quote_adnominal.geot_ppun_copula_declarative
+        = rest[Head("것") Head("뿐") Copula Final(Declarative)]
+        => "{quote_body(mood=mood)?}는 것뿐{copula_by_register()?}"
+
+    rule generate.quote_adnominal.geot_ppun_copula
+        = rest[Head("것") Head("뿐") Copula after..]
+        => call head_copula(noun=text(call quote_body(mood=mood)? ++ literal("는 것뿐")), head=text(literal("뿐")), rest=after)?
+
+    rule generate.quote_adnominal.geot_ppun_other = rest[Head("것") Head("뿐") more..] => fail
+
+    rule generate.quote_adnominal.plain
+        => "{quote_body(mood=mood)?}는"
+        leave(rest)
+}

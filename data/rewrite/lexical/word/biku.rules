@@ -1,0 +1,8 @@
+phase lexical
+
+rule biku.tte =
+    biku:[p=名詞|副詞 s=ビク|びく|ビクッ|ビクっ|びくっ]{token(s=ビクッと p=副詞 l=ビクッと k=ビクット)}
+    [p=助詞-副助詞 s=って|て adj]{blank}
+    (> [p=動詞-非自立可能 l=為る])
+
+rule biku.tomo = biku:[p=副詞 l=びくと k=ビクト]{retag(副詞, ビクと_꿈쩍)} [p=助詞-係助詞 s=も adj] (> [p=動詞-非自立可能 l=為る])

@@ -1,0 +1,5 @@
+phase analysis
+
+rule kaku_noun_split.split =
+    v:[p=動詞-一般 l=を掻く$ s[-2:]:hira]{split(token(s=$v.s[:-2] p=名詞-普通名詞-一般 l=$v.l[:-3] t= f= k=$v.k[:-2] fresh=和) + token(s=$v.s[-2:] p=動詞-一般 l=掻く t=五段-カ行 f=$v.f k=$v.k[-2:] fresh=和))}
+    anchor v: s=*

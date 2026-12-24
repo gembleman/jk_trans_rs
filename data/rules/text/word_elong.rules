@@ -1,0 +1,37 @@
+phase text
+
+table ohayo_sokuon select first log ohayo gate "おっはよ" {
+    row ohayo_sokuon_drop: "おっはよ" => "おはよ"
+}
+
+table ohayo_elong select first log ohayo gate "はよぉ" {
+    row ohayo_elong_bar: "はよぉ" => "はよー"
+}
+
+table mata_elong select first log mata gate "またぁ" {
+    row mata_elong_drop: "またぁ" => "また"
+}
+
+table tteba_small_a select first log tteba gate "ってば" {
+    row tteba_small_a_fold: "ってば" [ぁ]+ !peek([〜~]) [っ]? => "ってば"
+}
+
+table tteba_long select first log tteba gate "ってば" {
+    row tteba_long_fold: "ってば" [ー]+ !peek([〜~]) [っ]? => "ってば"
+}
+
+table conditional_rya_long select first log kana_spelling gate "りゃ" {
+    row kana_te_rya: peek back(kana) "てりゃ" [あぁー]+ !peek(kana) !peek([!]) => "てりゃ"
+    row kanji_te_rya: peek back(kanji) "てりゃ" [あぁー]+ !peek(kana) !peek([!]) => "てりゃ"
+    row nde_rya: peek back("ん") "でりゃ" [あぁー]+ !peek(kana) !peek([!]) => "でりゃ"
+    row rya_ii: !peek back("どえ") "りゃ" [あぁー]+ peek("いい") => "りゃ"
+}
+
+table particle_small_vowel select first log kana_spelling gate "もぉ" "はぁ" "いぃ" {
+    row particle_mo: peek back([でにとて]) "もぉ" [ぉ]* !peek((kana - [っッ])) => "も"
+    row small_mou: !peek back(alnum) "もぉ" [ぉ]* peek((alnum - [ぉっッー])) => "もう"
+    row small_noun_mo: peek back(kanji) "もぉ" [ぉ]* !peek((kana - [っッ])) => "も"
+    row pronoun_wa: peek back("れ") "はぁ" [ぁ]* !peek((kana - [っッ])) => "は"
+    row small_noun_wa: peek back(kanji) "はぁ" [ぁ]* !peek((kana - [っッ])) => "は"
+    row kimochi_ii: peek back("持ち") "いぃ" [ぃ]* => "いい"
+}

@@ -1,0 +1,8 @@
+phase lexical
+
+rule waste.muda_ni_naru =
+    [p=名詞 l=金|時間|資源|材料|予算|費用]
+    [p=助詞 s=が|も|は]
+    [p=名詞 l=無駄]{blank}
+    [p=助動詞 l=だ s=に]{blank}
+    [p=動詞 l=成る]{lemma(無駄になる_낭비되다)}

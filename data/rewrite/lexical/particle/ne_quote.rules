@@ -1,0 +1,23 @@
+phase lexical
+
+rule ne_quote.polite =
+    (< [p=助動詞 l=た|ます|です f=終止形 !fk=fused])
+    [p=助詞-終助詞 s=ね]{token(s=と p=助詞-格助詞 l=と t= f= k=ト)}
+    [p=助詞-格助詞 s=と]{blank}
+    (> [EOS | p=補助記号-句点])
+
+rule ne_quote.masenka_datte =
+    (< [p=助動詞 l=ず f=終止形-撥音便] [p=助詞-終助詞 s=か])
+    [p=助動詞 l=だ s=だ]{blank}
+    [p=助詞-副助詞 s=って]
+    (> [EOS | p=補助記号])
+
+rule ne_quote.masenka_nante =
+    (< [p=助動詞 l=ず f=終止形-撥音便] [p=助詞-終助詞 s=か])
+    [p=助詞-副助詞 s=なんて]{token(s=って l=って)}
+    (> [EOS | p=補助記号])
+
+rule ne_quote.toka_iu =
+    [p=助詞-格助詞 s=と]{blank}
+    [p=助詞-副助詞 s=か]{token(s=と p=助詞-格助詞 l=と t= f= k=ト)}
+    (> [p=動詞 l=言う t=五段 f=連体形] [p=名詞|代名詞 !l=筈|訳|事|様|為|所])

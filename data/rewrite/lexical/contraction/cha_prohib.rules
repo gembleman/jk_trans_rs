@@ -1,0 +1,28 @@
+phase lexical
+
+use common::cha::{
+    %CHA_CONTRACTION,
+    %CHA_HOST,
+    %CHA_IYA_TRIGGER,
+    %CHA_NONSTD,
+    %CHA_TRIGGER,
+    %E_ROW_STEM_NOUN,
+}
+
+rule cha_stem.te = (< [%E_ROW_STEM_NOUN | %CHA_HOST]) [%CHA_NONSTD]{token(p=助詞-接続助詞 l=て t= f=)} (> [%CHA_TRIGGER])
+
+rule cha_stem.verb = [%E_ROW_STEM_NOUN]{token(p=動詞-一般 l=$sる t=下一段-ラ行 f=連用形-一般)} [%CHA_NONSTD] [%CHA_TRIGGER]
+
+rule cha_stem.iya =
+    (< [%E_ROW_STEM_NOUN | %CHA_HOST] [%CHA_CONTRACTION])
+    iya:[%CHA_IYA_TRIGGER]
+    anchor iya: s=*
+    => iya if p=感動詞 => token(s=いや p=形状詞-一般 l=嫌 t= f=)
+       iya if p=助詞-終助詞 => token(s=や p=形状詞-一般 l=嫌 t= f=)
+       iya => token(p=形状詞-一般 l=嫌 t= f=)
+
+rule cha_prohib.sugi =
+    (< [p=動詞 | p=名詞-普通名詞-サ変可能])
+    [p=接尾辞-形状詞的 l=過ぎ s=過ぎ]{token(p=動詞-非自立可能 l=過ぎる t=上一段-ガ行 f=連用形-一般)}
+    [%CHA_NONSTD]
+    (> [%CHA_TRIGGER])

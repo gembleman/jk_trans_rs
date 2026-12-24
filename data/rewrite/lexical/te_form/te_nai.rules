@@ -1,0 +1,109 @@
+phase lexical
+
+use common::boundary::{%CHODAI_REQUEST_END, %SURU_FAMILY_NEXT, %TE_REQUEST_TAIL}
+use common::forms::{%STEM_CONTINUATIVE}
+use common::pos::{%TE_DE_CONJ}
+use common::spellings::{@CHODAI_SPELLINGS}
+
+rule te_nai.sou.te_renyou =
+    [p=助動詞 l=てる s=て f=連用形 !fk=fused]
+    [p=助動詞 l=てる s=て f=連用形 !fk=fused]
+    [p=形状詞-助動詞語幹 l=そう-様態 k=ソウ]{token(p=副詞 l=そう t= f=)}
+
+rule te_nai.sumimasen = [p=動詞-一般 l=済む s=すい|すん|スイ|スン|スミ]{token(s=すみ f=連用形-一般)} (> [p=助動詞 l=ます])
+
+rule te_nai.kata_masu_stem = stem:[p=動詞 s:kata !l=済む]{token(s=$stem.s|hira)} (> [p=助動詞 l=ます s=マセ]) anchor stem: s=*
+
+rule te_nai.kata_masen =
+    x:[p=助動詞 l=ます s=マセ]{token(s=ませ)} [p=助動詞 l=ず s=ン|ん]{token(s=ん)}
+    past:[p=助動詞 l=です s=デシ]?{token(s=でし)}
+
+rule te_nai.te_mu_nai =
+    [p=動詞|助動詞]
+    [p=助詞-接続助詞 s=て]{token(p=助動詞 l=てる t=下一段-タ行 f=未然形-一般)}
+    [p=形容詞-非自立可能 l=無い f=終止形|連用形|仮定形 !fk=fused]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+    (> [!p=助詞-係助詞 !l=ない|無い])
+
+rule te_nai.mase_n = (< [p=助動詞 l=ます]) [p=助動詞 l=ず f=連体形-撥音便$]{token(f=終止形-撥音便)}
+
+rule te_nai.o_tayori = (< [p=接頭辞 s=お|御]) [p=動詞|名詞 s=便り]{retag(名詞-普通名詞-一般, 便り_사연)}
+
+rule te_nai.hikitsuzuki_tsuzukeru = [p=動詞|副詞 l=引き続く k=ヒキツヅキ]{retag(副詞, 引き続き_여전히)} [!p=補助記号]*6? [p=動詞 l=続ける]
+
+rule te_nai.renyou_adverb =
+    v:[p=動詞 !p=動詞-非自立可能 %STEM_CONTINUATIVE s:any (!s:nohan | s~々) dx=副詞]{token(p=副詞 l=$s t= f=)}
+    (> [!p=助詞|助動詞|接尾辞|動詞-非自立可能])
+    anchor v: s=*
+
+rule te_nai.tte_ku = (< [p=形容詞|助動詞 f=連用形 s=く$ | p=接尾辞-形容詞的 l=らしい f=連用形 s=らしく]) [p=助詞-副助詞 s=って]{token(s=て p=助詞-接続助詞 l=て)}
+
+rule rashii.ieba_rashii =
+    iu:[p=動詞 l=言う f=仮定形]
+    ba:[p=助詞-接続助詞 l=ば s=ば|ゃ]{token(s=ば)}
+    rashii:[p=助動詞|接尾辞-形容詞的 l=らしい s=らしい f=終止形]{token(p=形容詞-一般 l=然り t=形容詞)}
+
+rule rashii.adverb_noun =
+    noun:[p=副詞 s=コツ|こつ|一番]
+    (> [p=助動詞|接尾辞-形容詞的 l=らしい | p=助動詞 l=だ|です s=だ|だっ|です|でし|でしょう|だろう])
+    => noun if s=一番 => retag(名詞-普通名詞-一般, 一番_제일)
+       noun => retag(名詞-普通名詞-一般, コツ_요령)
+
+rule te_nai.nai_de.plain =
+    (< [p=助動詞 l=ない])
+    [p=助動詞 l=だ s=で f=連用形 !fk=fused]{token(p=助詞-接続助詞 l=て t= f=)}
+    (> [!p=助動詞 !p=助詞 !l=有る|ある | p=助詞-終助詞 l=よ|ね|な|わ])
+
+rule te_nai.nai_de.wa =
+    (< [p=助動詞 l=ない])
+    [p=助動詞 l=だ s=で f=連用形 !fk=fused]{token(p=助詞-接続助詞 l=て t= f=)}
+    (> [p=助詞-係助詞 l=は] [!(p=助動詞 | l=無い|有る|ある|ない|行ける|行く|成る)])
+
+rule te_nai.nai_de.case = (< [p=助動詞 l=ない]) [p=助詞-格助詞 s=で]{token(p=助詞-接続助詞 l=て)}
+
+rule te_nai.chodai.after_te_quote =
+    (< [%TE_DE_CONJ])
+    [p=名詞-普通名詞-サ変可能 l=頂戴 s=@CHODAI_SPELLINGS]{token(p=動詞-非自立可能 l=下さる t=五段-ラ行 f=命令形)}
+    (> [p=助詞-副助詞|助詞-格助詞 s=って|と])
+
+rule te_nai.chodai.after_te =
+    (< [%TE_DE_CONJ])
+    [p=名詞-普通名詞-サ変可能 l=頂戴 s=@CHODAI_SPELLINGS]{token(p=動詞-非自立可能 l=呉れる t=下一段-ラ行 f=命令形)}
+    (> [!%SURU_FAMILY_NEXT])
+
+rule te_nai.chodai.plain =
+    (< [!p=接頭辞])
+    [p=名詞-普通名詞-サ変可能 l=頂戴 s=@CHODAI_SPELLINGS]{token(p=動詞-一般 l=呉れる t=下一段-ラ行 f=命令形)}
+    (> [%CHODAI_REQUEST_END])
+
+rule te_nai.te_request.moraeru =
+    (< [p=助詞-接続助詞 s=て])
+    [p=動詞-非自立可能 l=貰う k=モラエル f=終止形 !fk=fused]{token(s=くれる l=呉れる t=下一段-ラ行)}
+    (> [p=補助記号-句点 s=?])
+    (!< [p=助動詞 l=せる|させる] [p=助詞-接続助詞 s=て])
+
+rule te_nai.te_request.moraenai =
+    (< [p=助詞-接続助詞 s=て])
+    [p=動詞-非自立可能 l=貰う k=モラエ f=未然形 !fk=fused]{token(s=くれ l=呉れる t=下一段-ラ行)}
+    [p=助動詞 l=ない f=終止形 !fk=fused]
+    (> [p=補助記号-句点 s=?])
+    (!< [p=助動詞 l=せる|させる] [p=助詞-接続助詞 s=て])
+
+rule te_nai.te_request.matte_te = (< [p=動詞 l=待つ f=連用形]) [p=助詞-接続助詞 l=て s=てて]{token(s=て)}
+
+rule te_nai.te_request.matte_ro =
+    (< [p=動詞 l=待つ f=連用形])
+    [p=助動詞 l=てる s=てろ f=命令形]{token(s=て p=助詞-接続助詞 l=て t= f=)}
+    (> %TE_REQUEST_TAIL)
+
+rule te_nai.te_request.oshieru_information =
+    verb:[p=動詞 l=教える f=連用形]{token(l=教える_알리다)}
+    (> [p=助詞-接続助詞 s=て] [p=動詞-非自立可能 l=下さる|呉れる|貰う|頂く|上げる|差し上げる|遣る | p=形容詞-非自立可能 l=欲しい])
+    (!< [p=助詞-格助詞 s=を] [!p=補助記号]*8?)
+
+rule te_nai.te_request.benefactive_verb =
+    verb:[p=動詞 l=手伝う|教える|許す f=連用形]
+    [p=助詞-接続助詞 s=て]
+    (> %TE_REQUEST_TAIL)
+    => verb if l=手伝う => token(l=手伝う_도와주다)
+       verb if l=教える => token(l=教える_가르쳐주다)
+       verb => token(l=許す_용서해주다)

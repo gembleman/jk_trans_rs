@@ -1,0 +1,24 @@
+phase tables
+
+shape TameRoleBareRow(
+    choose fact: Facts(TameRoleCond)
+) -> TameRole
+
+table tame_role_bare : TameRoleBareRow select first {
+    row tr_bare_final: BareFinal => PurposeFinal
+    row tr_bare_purpose: HeadPurpose => Purpose
+    row tr_bare_cause: _ => Cause
+}
+
+shape TameRoleFunctionRow(
+    key window: Tokens(prefix),
+    choose after: Token? = after(window)
+) -> TameRole
+
+table tame_role_function : TameRoleFunctionRow select first {
+    row tr_ni: [s=に p=助詞-格助詞] ; EOS => Purpose
+    row tr_no: [s=の p=助詞-格助詞] ; EOS => Purpose
+    row tr_ni_ha: [s=に p=助詞-格助詞 ; l=は p=助詞-係助詞] ; EOS => Purpose
+    row tr_ni_mo: [s=に p=助詞-格助詞 ; s=も p=助詞-係助詞] ; EOS => Purpose
+    row tr_da: [lx=だ|です p=助動詞] ; _ => Purpose
+}

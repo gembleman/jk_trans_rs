@@ -1,0 +1,8 @@
+phase analysis
+
+rule samonakuba.merge =
+    (< [BOS | p=補助記号])
+    さ:[p=接尾辞-名詞的-一般 s=さ]
+    も:[p=助詞-係助詞 s=も adj]
+    (> [p=形容詞-非自立可能 l=無い s=なく|なけれ|ない])
+    => さ, も => merge(さ p=副詞 l=然も s=さも)

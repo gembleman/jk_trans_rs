@@ -1,0 +1,7 @@
+phase lexical
+
+rule jibun_volunteer.plural_from =
+    [p=名詞 l=自分]{blank}
+    [p=接尾辞 l=達 adj]{blank}
+    [p=助詞-格助詞 s=から adj]{token(s=自ら p=副詞 l=自ら)}
+    (> [p=動詞|名詞 !l=離れる|遠ざかる|見る|去る|逃げる|奪う|生まれる|始まる|始める])

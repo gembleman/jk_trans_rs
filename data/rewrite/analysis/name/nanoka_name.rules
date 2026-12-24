@@ -1,0 +1,17 @@
+phase analysis
+
+rule nanoka_name.sentence_head =
+    (< [BOS | p=補助記号-句点 | p=補助記号-括弧開])
+    な:[p=助動詞 l=だ s=な]
+    の:[p=助詞-準体助詞 s=の adj]
+    か:[p=助詞 s=か adj]
+    (> [p=助詞-係助詞 s=は | p=助詞-格助詞 s=が|を|に|の | p=補助記号-読点 s=、] [!p=接続詞 !l=如何|其れ])
+    => な, の, か => merge(s=$s p=名詞-固有名詞-人名-名 l=$s t= f= k= fresh)
+
+rule nanoka_name.after_closed_clause =
+    (< [f=終止形|命令形 | p=助詞-終助詞|助詞-接続助詞|副詞|接続詞] [p=補助記号-読点])
+    な:[p=助動詞 l=だ s=な]
+    の:[p=助詞-準体助詞 s=の adj]
+    か:[p=助詞 s=か adj]
+    (> [p=助詞-係助詞 s=は | p=助詞-格助詞 s=が|を|に|の | p=補助記号-句点 s=!])
+    => な, の, か => merge(s=$s p=名詞-固有名詞-人名-名 l=$s t= f= k= fresh)

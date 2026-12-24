@@ -1,0 +1,139 @@
+phase generate
+
+table lead_body : predicate(frames: Frames) -> Lead entry {
+    rule generate.body.negate_and
+        = frames[Negate Relation(And) tail..]
+        => attach(stem, "지 않고")
+        leave(tail)
+
+    rule generate.body.negate_either_existence
+        = frames[Negate Relation(Either) tail..]
+        where stem.kind: Existence && !stem.outer_is_existence_aux
+        => replace_end(attach(stem, "지 않든"), "있지 않든", "없든")
+        leave(tail)
+
+    rule generate.body.negate_either
+        = frames[Negate Relation(Either) tail..]
+        => attach(stem, "지 않든")
+        leave(tail)
+
+    rule generate.body.negate_guess_concessive
+        = frames[Negate Modal(Guess) Relation(Concessive) tail..]
+        => attach(stem, "지 않겠지만")
+        leave(tail)
+
+    rule generate.body.copula_negate_replace
+        = frames[Copula Negate Relation(Replace) tail..]
+        => call lead_replace(rest=tail)?
+
+    rule generate.body.not_that_tensed
+        = frames[Adnominal(Tensed) head @ Head("거"|"게"|"것") Copula Negate tail..]
+        => call not_that_text(modifier=text(adnominal(stem, tense)), head=text(head.text), rest=tail)?
+
+    rule generate.body.not_that_past
+        = frames[Adnominal(Past) head @ Head("거"|"게"|"것") Copula Negate tail..]
+        => call not_that_text(modifier=text(adnominal(stem, Tense.Past)), head=text(head.text), rest=tail)?
+
+    rule generate.body.embedded_not_that
+        = frames[EmbeddedQuestion Focus(Subject) Copula Negate tail..]
+        => call rust not_that(attach(folded, "냐") ++ literal("가") ++ space, tail)
+
+    rule generate.body.embedded_prospective
+        = frames[Adnominal(Prospective) EmbeddedQuestion tail..]
+        => embedded_question_prospective(stem, tense)
+        leave(tail)
+
+    rule generate.body.embedded_deung
+        = frames[EmbeddedQuestion Head("등") tail..]
+        => call rust head_tail(embedded_question(stem, tense), literal("등"), tail)
+
+    rule generate.body.embedded
+        = frames[EmbeddedQuestion tail..]
+        => embedded_question(stem, tense)
+        leave(tail)
+
+    rule generate.body.sequence_copula_embedded
+        = frames[Relation(Sequence) Copula EmbeddedQuestion tail..]
+        => "{a_form(folded)}서인지"
+        leave(tail)
+
+    rule generate.body.sequence_copula_wonder
+        = frames[Relation(Sequence) Copula Modal(Wonder) tail..]
+        => if past() { attach(past(stem), "기 때문일까") } else { "{a_form(stem)}서일까" }
+        leave(tail)
+
+    rule generate.body.sequence_copula_quote_adnominal
+        = frames[Relation(Sequence) Copula Quote(_) Adnominal(Tensed) tail..]
+        => "{a_form(stem)}서라는"
+        leave(tail)
+
+    rule generate.body.sequence_copula_quote
+        = frames[Relation(Sequence) Copula Quote(_) tail..]
+        => "{a_form(stem)}서라고"
+        leave(tail)
+
+    rule generate.body.after_copula_quote
+        = frames[Relation(After) Copula Quote(_) tail..]
+        => attach(stem, "고 나서") ++ "라고"
+        leave(tail)
+
+    rule generate.body.gi_only_guess_quote
+        = frames[Nominal(Gi) Focus(Only) Modal(Guess) Quote(_) tail..]
+        => attach_eu(stem, "ㄹ") ++ " 거라고"
+        leave(tail)
+
+    rule generate.body.bakari = frames[Fixed{"막",_} tail..] => call lead_bakari(rest=tail)?
+
+    rule generate.body.relation
+        = frames[relation @ Relation(_) tail..]
+        => call lead_relation(relation=relation.payload, rest=tail)?
+
+    rule generate.body.modal = frames[modal @ Modal(_) tail..] => call lead_modal(modal=modal.payload, rest=tail)?
+
+    rule generate.body.nominal
+        = frames[nominal @ Nominal(_) tail..]
+        => call lead_nominal(kind=nominal.payload, rest=tail)?
+
+    rule generate.body.adnominal
+        = frames[adnominal @ Adnominal(_) tail..]
+        => call lead_adnominal(kind=adnominal.payload, rest=tail)?
+
+    rule generate.body.quote_sequence
+        = frames[Quote(_) Relation(Sequence) tail..]
+        => "{quotative_declarative_plain(stem, tense)}고 해서"
+        leave(tail)
+
+    rule generate.body.copula_head
+        = frames[head @ Head(_) tail..]
+        where stem.kind: Copula
+        => call rust head_tail(replace_end(attach(stem, ""), "이", ""), head.text, tail)
+
+    rule generate.body.quote = frames[quote @ Quote(_) tail..] => call lead_quote(mood=quote.payload, rest=tail)?
+
+    rule generate.body.copula_quote_even
+        = frames[Copula Quote(_) Relation(Even)]
+        => "{quotative_declarative_plain(stem, tense)}고 해도"
+
+    rule generate.body.copula_quote_chigo
+        = frames[Copula Quote(_) Fixed{"치고",_}]
+        => "{quotative_declarative_plain(stem, tense)}고 치고"
+
+    rule generate.body.copula_quote
+        = frames[Copula Quote(_) tail..]
+        => quotative_declarative_plain(stem, tense)
+        leave(tail)
+
+    rule generate.body.negate_quote_question = frames[Negate Quote(Question)] => attach(stem, "겠냐고")
+
+    rule generate.body.fixed = frames[Fixed{_,_} tail..] => call lead_fixed(frames=frames)?
+
+    rule generate.body.focus_koso
+        = frames[Focus(Koso) tail..]
+        => "{a_form(stem)}야"
+        leave(tail)
+
+    rule generate.body.focus_only
+        = frames[Focus(Only) tail..]
+        => "{a_form(stem)}만"
+        leave(tail)
+}

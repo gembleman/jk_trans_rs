@@ -1,0 +1,15 @@
+phase grammar
+
+rule self_introduction.kana =
+    name:[p=副詞 s:kana|"ー゙゚ゝゞ"[1:6]]{token(p=名詞-固有名詞-人名-名 l=$name.s|kata t= f= k=$name.s|kata)}
+    to:[p=助詞 s=と|って adj]{token(s=と p=助詞-格助詞 l=と)}
+    humble:[p=動詞 l=申す adj]
+    => mark name kana_name
+
+rule self_introduction.word =
+    (< [BOS | s=は|、 | p=名詞-固有名詞-人名 | p=代名詞])
+    name:[(p=名詞-普通名詞-一般 | p=動詞 f=連用形) s:hira|"ー゙゚ゝゞ"[2:6] !s=^お|^ご]{token(p=名詞-固有名詞-人名-名 l=$name.s|kata t= f= k=$name.s|kata)}
+    to:[p=助詞 s=と|って adj]{token(s=と p=助詞-格助詞 l=と)}
+    [p=動詞 l=申す adj]
+    (> [p=助動詞 l=ます f=終止形])
+    => mark name kana_name

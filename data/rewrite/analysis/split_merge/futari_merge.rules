@@ -1,0 +1,21 @@
+phase analysis
+
+rule futari_merge.tomo =
+    (!< [p=名詞-数詞])
+    (!< [p=名詞-数詞] [p=補助記号 s=,|.])
+    num:[p=名詞-数詞 l=二]
+    hito:[p=接尾辞|名詞-普通名詞 l=人 adj]
+    tomo:[p=名詞-普通名詞|接尾辞-名詞的 l=共 s=とも|共 adj]{token(p=接尾辞-名詞的-副詞可能)}
+    => num, hito => merge(s=$s p=名詞-普通名詞-副詞可能 l=二人 t= f= k=フタリ fresh=和)
+
+rule futari_merge.to_mo =
+    (!< [p=名詞-数詞])
+    (!< [p=名詞-数詞] [p=補助記号 s=,|.])
+    num:[p=名詞-数詞 l=二]
+    hito:[p=接尾辞|名詞-普通名詞 l=人 adj]
+    (> [p=助詞 s=と adj] [p=助詞-係助詞 l=も adj])
+    (!> [s=と] [l=も] [l=限る])
+    (!> [s=と] [l=も] [l=言う t=下一段-ア行])
+    (!> [s=と] [l=も] [l=成る] [s=と|ば])
+    (!> [s=と] [l=も] [l=言う] [l=れる])
+    => num, hito => merge(s=$s p=名詞-普通名詞-副詞可能 l=二人 t= f= k=フタリ fresh=和)

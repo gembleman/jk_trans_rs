@@ -1,0 +1,55 @@
+phase grammar
+
+use common::verb_senses::{
+    %FOCUS_SURU_CAUSATIVE_NEGATED,
+    %FOCUS_SURU_CAUSATIVE_PASSIVE_NEGATED,
+    %FOCUS_SURU_NEGATED,
+    %FOCUS_SURU_PASSIVE_NEGATED,
+    %FOCUS_SURU_PLAIN,
+    %FOCUS_SURU_RENYOU_AUX,
+    %FOCUS_SURU_TE_IRU,
+}
+
+rule restore_verb_focus_suru.godan =
+    (< [!(p=連体詞)])
+    (< [!(p=接頭辞)])
+    (< [!(p=名詞)])
+    (< [!(p=助詞-格助詞 s=の)])
+    (< [!(f=連体形)])
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎしちにびみり" ex=renyou_lemma_verb_listed !ex=suru_collocation_listed !ex=light_verb_event_noun]
+    focus:[p=助詞-係助詞 s=も|は]
+    tail:(%FOCUS_SURU_PLAIN | %FOCUS_SURU_NEGATED | %FOCUS_SURU_PASSIVE_NEGATED | %FOCUS_SURU_CAUSATIVE_NEGATED | %FOCUS_SURU_CAUSATIVE_PASSIVE_NEGATED | %FOCUS_SURU_RENYOU_AUX | %FOCUS_SURU_TE_IRU)
+    anchor focus
+    => noun => token(p=動詞-一般 l=$noun.lb|dict t=$noun.lb|row f=連用形-一般)
+
+rule restore_verb_focus_suru.ichidan =
+    (< [!(p=連体詞)])
+    (< [!(p=接頭辞)])
+    (< [!(p=名詞)])
+    (< [!(p=助詞-格助詞 s=の)])
+    (< [!(f=連体形)])
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎじちにびみりえけげせてねべめれ" ex=renyou_lemma_ichidan_listed !ex=suru_collocation_listed !ex=light_verb_event_noun]
+    focus:[p=助詞-係助詞 s=も|は]
+    tail:(%FOCUS_SURU_PLAIN | %FOCUS_SURU_NEGATED | %FOCUS_SURU_PASSIVE_NEGATED | %FOCUS_SURU_CAUSATIVE_NEGATED | %FOCUS_SURU_CAUSATIVE_PASSIVE_NEGATED | %FOCUS_SURU_RENYOU_AUX | %FOCUS_SURU_TE_IRU)
+    anchor focus
+    => noun => token(p=動詞-一般 l=$noun.lbる t= f=連用形-一般)
+
+rule restore_verb_focus_suru.own_sahen_verb =
+    (< [!(p=連体詞)])
+    (< [!(p=接頭辞)])
+    (< [!(p=名詞)])
+    (< [!(p=助詞-格助詞 s=の)])
+    (< [!(f=連体形)])
+    noun:[p=名詞-普通名詞 !l=怪我 ex=own_sahen_verb_listed]{token(p=動詞-一般 l=$noun.l"する" t=サ行変格 f=連用形-一般)}
+    de:[p=助詞-格助詞|助動詞 s=で]{token(p=助詞-格助詞 l=で t= f=)}
+    focus:[p=助詞-係助詞 s=も]
+    (> [p=動詞-非自立可能 l=為る !f=意志推量形])
+    anchor focus
+
+rule restore_verb_focus_suru.even_about_to =
+    noun:[p=名詞-普通名詞 ex=own_sahen_verb_listed]{blank}
+    de:[p=助詞-格助詞|助動詞 s=で]{blank}
+    focus:[p=助詞-係助詞 s=も]{blank}
+    [p=動詞-非自立可能 l=為る f=意志推量形]{token(p=動詞-一般 l=$noun.l"する")}
+    (> [s=もの] [p=助動詞 l=だ f=仮定形])
+    anchor focus

@@ -1,0 +1,31 @@
+phase analysis
+
+rule adverb_state.clear_state =
+    adv:[p=副詞 l=はっきり]
+    suru:[p=動詞 l=為る s=し adj]
+    (> [p=助詞-接続助詞 l=て] [p=動詞 l=居る|おる !f=命令形])
+    => adv, suru => merge(suru s=$s p=動詞-一般 l=はっきりする_확실하다 k=)
+
+rule adverb_state.clear_bound =
+    adv:[p=副詞 l=はっきり]
+    suru:[p=動詞 l=為る s=し adj]
+    (> [p=助動詞 l=てる|とる|ない|ず !f=命令形 | p=接尾辞|動詞 l=過ぎる|過ぎ])
+    => adv, suru => merge(suru s=$s p=動詞-一般 l=はっきりする_확실하다 k=)
+
+rule adverb_state.clear_change =
+    adv:[p=副詞 l=はっきり]
+    suru:[p=動詞 l=為る !f=命令形 adj]
+    (!> [p=助動詞 l=れる|られる|せる|させる | p=助詞-接続助詞 l=て])
+    => adv, suru => merge(suru s=$s p=動詞-一般 l=はっきりする_확실해지다 k=)
+
+rule adverb_state.solid_state =
+    adv:[p=副詞 l=確り]
+    suru:[p=動詞 l=為る s=し adj]
+    (> [p=助詞-接続助詞 l=て] [p=動詞 l=居る|おる !f=命令形|意志推量形])
+    => adv, suru => merge(suru s=$s p=動詞-一般 l=しっかりする_야무지다 k=)
+
+rule adverb_state.solid_bound =
+    adv:[p=副詞 l=確り]
+    suru:[p=動詞 l=為る s=し adj]
+    (> [p=助動詞 l=てる|とる !f=命令形|意志推量形])
+    => adv, suru => merge(suru s=$s p=動詞-一般 l=しっかりする_야무지다 k=)

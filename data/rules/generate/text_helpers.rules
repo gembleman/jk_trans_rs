@@ -1,0 +1,74 @@
+phase generate
+
+table negative_subject : ending(noun: Text) -> Text {
+    rule generate.negative_subject.geo =
+        where noun: "거" || ends(noun, " 거")
+        => replace_end(noun, "거", "게")
+
+    rule generate.negative_subject.topic =
+        where ends_class(noun, "neun_taking_korean_suffix")
+        => "{noun}{:은/는}"
+
+    rule generate.negative_subject.na =
+        where noun: "나" || ends(noun, " 나")
+        => replace_end(noun, "나", "내가")
+
+    rule generate.negative_subject.jeo =
+        where noun: "저" || ends(noun, " 저")
+        => replace_end(noun, "저", "제가")
+
+    rule generate.negative_subject.neo =
+        where noun: "너" || ends(noun, " 너")
+        => replace_end(noun, "너", "네가")
+
+    rule generate.negative_subject.nugu =
+        where noun: "누구" || ends(noun, " 누구")
+        => replace_end(noun, "누구", "누가")
+
+    rule generate.negative_subject.default => "{noun}{:이/가}"
+}
+
+table negative_clause : ending(subject: Text, body: Text, orphan: CopulaOrphan) -> Text {
+    rule generate.negative_clause.bare_body =
+        where subject: "가" && (orphan: LineHead || (orphan: AfterNode && !begins(body, "아니라")))
+        => body
+
+    rule generate.negative_clause.joined => "{subject} {body}"
+}
+
+table cause_but : ending(noun: Text) -> Text {
+    rule generate.cause_but.by_register
+        => select register {
+            Plain|Casual => "{noun}이지만"
+            Haeyo => "{noun}이지만요"
+            Hapsyo => "{noun}입니다만"
+        }
+}
+
+table wonder_ka : ending() -> Text {
+    rule generate.wonder_ka.progressive_stand_in =
+        where stem.imperative_homograph
+        => attach(stem, "고 있을까")
+
+    rule generate.wonder_ka.default => attach_eu(stem, "ㄹ까")
+}
+
+table wondering_na : ending() -> Text {
+    rule generate.wondering_na.descriptive =
+        where stem.korean_kind: Descriptive|Copula && !stem.ends_with_ss_coda && !stem.ends_with_gyeot
+        => attach_eu(stem, "ㄴ가")
+
+    rule generate.wondering_na.default => attach(stem, "나")
+}
+
+table neun_form : ending() -> Text {
+    rule generate.neun_form.past = where past() => attach(past(stem), "는")
+
+    rule generate.neun_form.negated_iss_aux = where stem.is_negated_iss_aux => attach_eu(stem, "ㄴ")
+
+    rule generate.neun_form.plain =
+        where stem.korean_kind: Action|Existence || stem.ends_with_gyeot || stem.ends_with_ss_coda
+        => attach(stem, "는")
+
+    rule generate.neun_form.default => attach_eu(stem, "ㄴ")
+}

@@ -1,0 +1,71 @@
+phase common
+
+cond IT_TONE_YO = p=助詞-終助詞 s=よ | p=助詞-終助詞 s=^よ s[1:]:"ぁあぇえー"
+
+cond IT_TONE_NA = p=助詞-終助詞 s=な | p=助詞-終助詞 s=^な s[1:]:"ぁあぇえー"
+
+cond IT_TONE_NE = p=助詞-終助詞 s=ね | p=助詞-終助詞 s=^ね s[1:]:"ぁあぇえー"
+
+cond IT_TONE_NO = p=助詞-終助詞 s=の | p=助詞-終助詞 s=^の s[1:]:"ぁあぇえー"
+
+cond IT_TONE_SA = p=助詞-終助詞 s=さ | p=助詞-終助詞 s=^さ s[1:]:"ぁあぇえー"
+
+cond IT_TONE_ZE = p=助詞-終助詞 s=ぜ | p=助詞-終助詞 s=^ぜ s[1:]:"ぁあぇえー"
+
+cond IT_TONE_ZO = p=助詞-終助詞 s=ぞ | p=助詞-終助詞 s=^ぞ s[1:]:"ぁあぇえー"
+
+cond IT_TONE_WA = p=助詞-終助詞 s=わ | p=助詞-終助詞 s=^わ s[1:]:"ぁあぇえー"
+
+cond IT_TONE_JAN = p=助詞-終助詞 s=じゃん | p=助詞-終助詞 s=^じゃん s[3:]:"ぁあぇえー"
+
+cond IT_TONE_NANEYO = %IT_TONE_NA | %IT_TONE_NE | %IT_TONE_YO
+
+cond IT_TONE_NOYO = %IT_TONE_NO | %IT_TONE_YO
+
+cond IT_TONE_TAIL = %IT_TONE_YO | %IT_TONE_NA | %IT_TONE_NE | %IT_TONE_NO | %IT_TONE_SA | %IT_TONE_ZE | %IT_TONE_ZO | %IT_TONE_WA | %IT_TONE_JAN | p=助詞-準体助詞 s=の | p=助動詞 s=だ|な|です
+
+cond IT_TONE_TAIL_PLAIN = %IT_TONE_TAIL !s=です
+
+cond IT_DESU = p=助動詞 s=です
+
+cond IT_NA_PARTICLE = p=助詞-終助詞 l=な s=な | p=助詞-終助詞 l=な s=^な s[1:]:"ぁあァー"
+
+cond IT_NA_OR_NE_PARTICLE = %IT_NA_PARTICLE | p=助詞-終助詞 l=ね s=ね | p=助詞-終助詞 l=ね s=^ね s[1:]:"ぇえェエー"
+
+cond IT_NOT_NA_OR_NE_PARTICLE = !p=助詞-終助詞 | p=助詞-終助詞 !l=な !l=ね | p=助詞-終助詞 l=な !s=^な | p=助詞-終助詞 l=な s=^な !s=な !s[1:]:"ぁあァー" | p=助詞-終助詞 l=ね !s=^ね | p=助詞-終助詞 l=ね s=^ね !s=ね !s[1:]:"ぇえェエー"
+
+cond IT_NOT_AFTER_KA = !(p=助詞 s=か)
+
+cond IT_THINK_FORM_END = p=動詞 l=思う f=終止形|連体形
+
+cond IT_THINK_FORM_RENYOU = p=動詞 l=思う f=連用形
+
+cond IT_THINK_VERB = p=動詞 l=思う
+
+cond IT_THINK_ASPECT = p=助動詞 l=た|ます
+
+cond SK_SHIRU = p=動詞 l=知る f=連用形-促音便$
+
+cond SK_TA = p=助動詞 l=た
+
+cond SK_KOTO = p=名詞 l=事
+
+cond SK_JA = p=助動詞 l=だ s=じゃ
+
+cond SK_CHA = p=助動詞 l=だ s=ちゃ
+
+cond SK_DE = p=助動詞 l=だ s=で
+
+cond SK_WA = p=助詞-係助詞 l=は
+
+cond SK_NAI = p=形容詞-非自立可能 l=無い k=ナイ|ネエ|ネェ|ネー
+
+cond SK_ARU = p=動詞-非自立可能 l=有る
+
+cond SK_MASU = p=助動詞 l=ます
+
+cond SK_ZU = p=助動詞 l=ず
+
+cond SK_TAIL_PARTICLE = p=助詞-終助詞 l=よ|ね|ぞ|さ|わ|ぜ|な | p=助詞-準体助詞 s=の | p=助動詞 l=だ s=だ f=終止形|連体形 !fk=fused
+
+list IKURA_PIECES = なん|なんで|なんでも|い|く|で|な|に|も|ら|何|いく|くら|でも|なに|もな|ら何|何で|いくら|くら何|でもな|もなに|ら何で|何でも|いくら何|くら何で|でもなに|ら何でも|何でもな|いくら何で|くら何でも|ら何でもな|何でもなに|いくら何でも|くら何でもな|ら何でもなに|いくら何でもな|くら何でもなに|いくら何でもなに

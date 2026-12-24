@@ -1,0 +1,33 @@
+phase analysis
+
+rule yaccha.fellow =
+    (< [p=形容詞|動詞|助動詞|連体詞 f=連体形 | p=連体詞])
+    [p=形状詞 l=嫌 s=や]{token(p=名詞-普通名詞-一般 l=奴 t= f= k=ヤツ)}
+    [p=助動詞 l=じゃ s=っちゃ]{token(p=助動詞 l=や t=助動詞-ヤ f=終止形-一般 k=ヤ)}
+
+rule yaccha.good_not =
+    (< [p=助動詞 l=たら|た s=たら|だら])
+    [p=感動詞 s=ええ]{token(p=形容詞-非自立可能 l=良い t=形容詞 f=連体形-一般)}
+    [p=感動詞 s=ん]{token(p=助詞-準体助詞 l=の t= f=)}
+    chau:[p=動詞 l=違う s=ちゃう adj]
+    (> [EOS | p=補助記号-句点])
+    => chau => split(token(s=ちゃ p=助動詞 l=だ t=助動詞-ダ f=連用形-融合 k=チャ fresh) + token(s=う p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ウ fresh))
+
+rule yaccha.good_nya =
+    (< [p=助動詞 l=たら|た s=たら|だら])
+    [p=感動詞 s=ええ]{token(p=形容詞-非自立可能 l=良い t=形容詞 f=連体形-一般)}
+    [p=感動詞 s=ん]{token(p=助詞-準体助詞 l=の t= f=)}
+    w:[p=感動詞 s=やっ]
+    (> [EOS | p=補助記号-句点])
+    => w => split(token(s=や p=助動詞 l=や t=助動詞-ヤ f=終止形-一般 k=ヤ fresh) + token(s=っ p=補助記号-一般 l=っ fresh))
+
+rule yaccha.nya =
+    (< [p=形容詞|動詞|助動詞])
+    [p=感動詞 s=ん]{token(p=助詞-準体助詞 l=の t= f=)}
+    w:[p=感動詞 s=やっ adj]
+    (> [EOS | p=補助記号-句点])
+    => w => split(token(s=や p=助動詞 l=や t=助動詞-ヤ f=終止形-一般 k=ヤ fresh) + token(s=っ p=補助記号-一般 l=っ fresh))
+
+rule yaccha.good =
+    (< [p=助動詞 l=たら|た s=たら|だら])
+    [p=感動詞 s=ええ]{token(p=形容詞-非自立可能 l=良い t=形容詞 f=連体形-一般)}

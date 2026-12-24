@@ -1,0 +1,12 @@
+phase lexical
+
+rule kana_ikeru.go_whole = (< [p=助詞-格助詞|助詞-副助詞 s=に|へ|まで]) [p=動詞 l=行く t=下一段-カ行 s=いける]{token(s=行ける)}
+
+rule kana_ikeru.go_stem =
+    (< [p=助詞-格助詞|助詞-副助詞 s=に|へ|まで])
+    [p=動詞 l=行く t=下一段-カ行 s=いけ]{token(s=行け)}
+    (!> [p=助動詞 l=ない] [p=名詞 l=事|物])
+
+rule kana_ikeru.what_kansai = (< [BOS | p=補助記号]) [p=代名詞 l=何 s=なん] [p=助詞-副助詞 s=や]{token(p=助動詞 l=や t=助動詞-ヤ f=終止形-一般 k=ヤ)} (> [EOS | p=補助記号-句点])
+
+rule kana_ikeru.self_uchi = (< [p=連体詞 l=こんな]) [p=名詞-普通名詞-副詞可能 l=内 s=うち]{token(p=代名詞 l=私-代名詞 t= f=)} (> [p=助詞 s=で] [p=助詞 s=も])

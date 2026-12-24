@@ -1,0 +1,51 @@
+phase analysis
+
+rule classical_verb.imperative_yo =
+    v:[p=動詞 t=^下一段|^上一段 f=意志推量形 s=よ$]{token(f=命令形)}
+    (> [!(p=助動詞 s=う) !(p=助詞 s=^か)])
+    anchor v: s=*
+
+rule classical_verb.adjective_u_onbin =
+    a:[p=形容詞|接尾辞-形容詞的 t=文語形容詞-ク|文語形容詞-シク f=連用形-ウ音便]{token(t=形容詞 f=連用形-一般)}
+    anchor a: s=*
+
+rule classical_verb.adjective_ki =
+    a:[p=形容詞|接尾辞-形容詞的 t=文語形容詞-ク|文語形容詞-シク f=連用形-補助]
+    き:[p=助動詞 l=き t=文語助動詞-キ s=き f=終止形 !fk=fused adj]
+    anchor a: s=*
+    => a => token(t=形容詞 f=連用形-促音便)
+       き => token(l=た t=助動詞-タ f=終止形-一般)
+
+rule classical_verb.adjective_shi_suru =
+    a:[p=形容詞|接尾辞-形容詞的 t=文語形容詞-ク|文語形容詞-シク f=連用形-補助]
+    し:[p=動詞 l=為る s=し f=連用形 adj]{token(p=助動詞 l=た t=助動詞-タ f=連体形-一般)}
+    (> [p=名詞])
+    anchor a: s=*
+    => a => token(t=形容詞 f=連用形-促音便)
+
+rule classical_verb.tare_adnominal =
+    (< [p=動詞 l=来る])
+    a:[p=助動詞 l=たる t=下一段-ラ行 s=たれる f=連体形 !fk=fused]
+    => a => token(p=助動詞 l=た t=助動詞-タ f=連体形-一般)
+
+rule classical_verb.nasaku_suru = a:[p=動詞 l=成す f=ク語法 k=ナサク]{token(l=為す)} anchor a: s=*
+
+rule classical_verb.izen_do =
+    v:[p=動詞 t=下一段- f=連用形|未然形 !fk=fused s[-1:]:"えけげせてねべめれ" $s.len==$l.len $s[-1:]|edan==$l[-1:] !l=れる$]
+    (> [p=助詞-接続助詞 s=ど])
+    anchor v: s=*
+    => v => token(t=$v.t|godan f=仮定形-一般)
+
+rule classical_verb.izen_domo =
+    v:[p=動詞 t=下一段- f=連用形|未然形 !fk=fused s[-1:]:"えけげせてねべめれ" $s.len==$l.len $s[-1:]|edan==$l[-1:] !l=れる$]
+    ども:[p=接尾辞-名詞的 l=共 s=ども]
+    anchor v: s=*
+    => v => token(t=$v.t|godan f=仮定形-一般)
+       ども => split(token(s=ど p=助詞-接続助詞 l=ど t= f= k=ド fresh=和) + token(s=も p=助詞-係助詞 l=も t= f= k=モ fresh=和))
+
+rule classical_verb.ide_kuru = v:[p=動詞 l=出でる]{lemma(出る)} (> [p=助詞-接続助詞 l=て] [p=動詞-非自立可能 l=来る]) anchor v: s=*
+
+rule classical_verb.period_adjective_noun =
+    period:[p=形容詞 l=長い|永い|久しい f=連体形 s=き$]{token(p=名詞-普通名詞-副詞可能 l=長年 t= f= k=ナガネン)}
+    (> [p=助詞-格助詞 s=に])
+    anchor period: s=*

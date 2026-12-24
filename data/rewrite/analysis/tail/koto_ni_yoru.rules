@@ -1,0 +1,6 @@
+phase analysis
+
+rule koto_ni_yoru.independent_verb =
+    (< [p=名詞 l=事] [p=助詞-格助詞 s=に] [p=動詞 l=因る s=よっ|より] [p=助詞-接続助詞 s=て]?)
+    verb:[p=動詞-非自立可能 adj]{retag(動詞-一般, "=")}
+    anchor verb: s=*

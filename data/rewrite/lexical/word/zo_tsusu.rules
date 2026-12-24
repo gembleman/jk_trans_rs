@@ -1,0 +1,99 @@
+phase lexical
+
+use common::boundary::{%UTTERANCE_END}
+use common::kana_script::{%OLD_HIRA_NOUN, %OLD_KATA_ANY, %OLD_KATA_OR_LONG_LAST}
+use common::pos::{@CONNECTIVE_PARTICLES}
+
+rule zo_tsusu.nai_de = (< [p=助動詞 l=ない]) x:[p=助詞-終助詞 l=で]{token(s=$x.s|nolong p=助詞-接続助詞 l=て)}
+
+rule zo_tsusu.zo_desu = (< [p=助動詞 l=です s=です | p=助動詞 s=ましょう]) [p=助詞 s=ぞ]{token(s=よ p=助詞-終助詞 l=よ)}
+
+rule zo_tsusu.zo_lone_da = (< [!p=動詞|助動詞|形容詞] [BOS | p=補助記号] [p=助動詞 s=だ]) [p=助詞 s=ぞ|ぜ]{token(s=よ p=助詞-終助詞 l=よ)}
+
+rule zo_tsusu.you_zo =
+    (< [p=動詞|助動詞|形容詞 f=連体形])
+    [p=形容詞-非自立可能 l=良い k=ヨウ]{token(s=よう p=形状詞-助動詞語幹 l=様 t= f=)}
+    (> [p=助詞 s=ぞ])
+
+rule zo_tsusu.douiu_split_koto = (< [p=副詞 s=どう] [p=動詞 l=言う]) [p=名詞 s=事]{token(s=こと)} (> [p=助詞 s=ぞ])
+
+rule zo_tsusu.nani_suru_mono =
+    nani:[p=代名詞 l=何]
+    suru:[p=動詞 l=為る]
+    mono:[p=名詞 s=もの|もん]
+    zo:[p=助詞 s=ぞ]{retag(感動詞-一般, 何するものぞ_뭐가대수야)}
+    => nani, suru, mono => blank
+
+rule zo_tsusu.zo_da_question =
+    (< [p=代名詞 l=何時|何|誰|何処|何れ|何方 | p=副詞 s=いつ|どこ|なぜ|何故|どう|いか|いかに|いかほど | s=どんな|どの|どれ|いかなる|どちら|いずこ|いずれ|いくつ|いくら] [!s=。|!|?|…|も|でも]*16? [p=名詞])
+    [p=助詞 s=ぞ]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 no_orth)}
+    (> [EOS | p=補助記号])
+
+rule zo_tsusu.zo_da = (< [p=名詞]) [p=助詞 s=ぞ]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)} (> [EOS | p=補助記号])
+
+rule zo_tsusu.zoi = (< [p=動詞|助動詞|形容詞]) [p=接尾辞-名詞的-一般 s=ぞい]{token(s=ぞ p=助詞-終助詞 l=ぞ)} (> [EOS | p=補助記号])
+
+rule zo_tsusu.su_noni =
+    (< [p=動詞|助動詞|形容詞])
+    [p=助動詞 l=です s=っす|っス|ッス|ッす f=終止形 !fk=fused]{token(s=です f=連体形-一般)}
+    [p=助詞-終助詞 s=の adj]{token(p=助詞-準体助詞 l=の t= f=)}
+    (> [p=助詞-格助詞 s=に])
+
+rule zo_tsusu.tsu_su_nominal =
+    (< [p=助動詞 l=た | p=名詞|接尾辞-名詞的|代名詞|形状詞|助詞-副助詞|助詞-係助詞|助詞-格助詞|助詞-準体助詞 | p=副詞 !l=どうぞ | p=形容詞-非自立可能 l=無い | p=助詞-接続助詞 !s=て | p=記号-文字 | p=補助記号-括弧閉 | p=補助記号-一般 s=ぇ])
+    [p=助動詞 l=です s=っす|っス|ッス|ッす f=終止形 !fk=fused]{token(s=です)}
+
+rule zo_tsusu.su_bare =
+    (< [p=名詞|代名詞|形状詞 l=デー-day k=デー | p=名詞|代名詞|形状詞 !%OLD_KATA_OR_LONG_LAST !%OLD_HIRA_NOUN])
+    [p=助動詞 l=です s=ス f=終止形 !fk=fused]{token(s=です)}
+
+rule zo_tsusu.su_after_closed_context =
+    (< [p=助動詞 l=た | p=助詞-準体助詞 s=ん|ン | p=名詞 l=一緒 k=イッショ])
+    [p=助動詞 l=です s=す|ス f=終止形 !fk=fused]{token(s=です)}
+
+rule zo_tsusu.su_before_clause_end =
+    (< [p=代名詞 l=何 k=ナン | p=接尾辞-名詞的 s=さん|ちゃん|くん|君|様|さま|城|屋|店|館 | p=動詞|形容詞|助動詞 f=終止形 !fk=fused !l=です|ます|だ|た|ず|ない|無い !s[-1:]:kanji | p=動詞 f=連用形-促音便 !fk=fused])
+    [p=助動詞 l=です s=す|ス f=終止形 !fk=fused]{token(s=です)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | p=助詞-接続助詞 s=@CONNECTIVE_PARTICLES])
+
+rule zo_tsusu.su_after_nai =
+    (< [!BOS !p=補助記号] [p=形容詞|助動詞 l=ない|無い f=終止形 !fk=fused])
+    [p=助動詞 l=です s=す|ス f=終止形 !fk=fused]{token(s=です)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | p=助詞-接続助詞 s=@CONNECTIVE_PARTICLES])
+
+rule zo_tsusu.masu_pause_adjacent =
+    (< [p=動詞 f=連用形])
+    ま:[p=副詞|感動詞-フィラー s=ま|まあ|まー adj]{token(s=ます p=助動詞 l=ます t=助動詞-マス f=終止形-一般 k=マス)}
+    [p=補助記号 s=…]
+    [p=補助記号 s=…]*2
+    す:[p=助動詞 l=です s=す f=終止形 !fk=fused]{blank}
+
+rule zo_tsusu.masu_pause =
+    (< [p=動詞 f=連用形] [p=補助記号-読点]?)
+    ま:[p=副詞|感動詞-フィラー s=ま|まあ|まー]{blank}
+    [p=補助記号 s=…]
+    [p=補助記号 s=…]*2
+    す:[p=助動詞 l=です s=す f=終止形 !fk=fused]
+    => す => token(s=ます p=助動詞 l=ます t=助動詞-マス f=終止形-一般 k=マス)
+
+rule zo_tsusu.desu_pause =
+    で:[p=接続詞|助動詞 s=で]{blank}
+    [p=補助記号 s=…]
+    [p=補助記号 s=…]*2
+    す:[p=助動詞 l=です s=す f=終止形 !fk=fused]{token(s=です)}
+
+rule zo_tsusu.tsu_su_ne =
+    (< [p=感動詞-一般 | p=副詞 l=どうぞ])
+    [p=助動詞 l=です s=っす|っス|ッス|ッす f=終止形 !fk=fused]{token(s=ね p=助詞-終助詞 l=ね t= f=)}
+    (> [EOS | p=補助記号])
+
+rule zo_tsusu.tsu_su_doushite =
+    (< [p=副詞 l=どう] [l=為る] [p=助詞-接続助詞 s=て])
+    [p=助動詞 l=です s=っす|っス|ッス|ッす f=終止形 !fk=fused]{token(s=です)}
+
+rule zo_tsusu.tsu_su_kudasai =
+    (< [p=助詞-接続助詞 s=て])
+    [p=助動詞 l=です s=っす|っス|ッス|ッす f=終止形 !fk=fused]{token(s=ください p=動詞-非自立可能 l=下さる t=五段-ラ行 f=命令形 k=クダサイ)}
+    (> [%UTTERANCE_END])
+
+rule zo_tsusu.kata_desu_masu = x:[p=助動詞 l=です|ます !s:hira %OLD_KATA_ANY]{token(s=$x.s|hira|nolong)}

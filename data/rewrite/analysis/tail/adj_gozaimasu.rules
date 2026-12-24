@@ -1,0 +1,60 @@
+phase analysis
+
+use common::dialect::{%GOZAIMASU_ADVERBIAL}
+
+rule adj_gozaimasu.polite =
+    (< [%GOZAIMASU_ADVERBIAL])
+    ござい:[p=動詞-非自立可能 l=御座る k=ゴザイ]
+    ます:[p=助動詞 l=ます s=ます f=終止形 !fk=fused adj]
+    => ござい, ます => merge(s=$s p=助動詞 l=です t=助動詞-デス f=終止形-一般)
+
+rule adj_gozaimasu.polite_past =
+    (< [%GOZAIMASU_ADVERBIAL])
+    ござい:[p=動詞-非自立可能 l=御座る k=ゴザイ]
+    まし:[p=助動詞 l=ます s=まし f=連用形 !fk=fused adj]
+    => ござい, まし => merge(s=$s p=助動詞 l=です t=助動詞-デス f=連用形-一般)
+
+rule adj_gozaimasu.polite_volitional =
+    (< [%GOZAIMASU_ADVERBIAL])
+    ござい:[p=動詞-非自立可能 l=御座る k=ゴザイ]
+    ましょう:[p=助動詞 l=ます s=ましょう|ましょ f=意志推量形 !fk=fused adj]
+    => ござい, ましょう => merge(s=$s p=助動詞 l=です t=助動詞-デス f=意志推量形)
+
+rule adj_gozaimasu.dialect_polite =
+    (< [%GOZAIMASU_ADVERBIAL])
+    ござ:[p=動詞-非自立可能 l=御座る s=ござ]
+    んす:[p=助動詞 l=ます s=んす f=終止形 !fk=fused adj]
+    => ござ, んす => merge(s=$s p=助動詞 l=です t=助動詞-デス f=終止形-一般)
+
+rule adj_gozaimasu.dialect_polite_volitional =
+    (< [%GOZAIMASU_ADVERBIAL])
+    ござ:[p=動詞-非自立可能 l=御座る s=ござ]
+    んしょう:[p=助動詞 l=ます s=んしょう f=意志推量形 !fk=fused adj]
+    => ござ, んしょう => merge(s=$s p=助動詞 l=です t=助動詞-デス f=意志推量形)
+
+rule adj_gozaimasu.sou_mo_arimasen =
+    (< [p=形状詞-助動詞語幹 l=そう-様態] [p=助詞-係助詞 s=も])
+    あり:[p=動詞-非自立可能 l=有る f=連用形 k=アリ]{token(p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ナイ)}
+    ませ:[p=助動詞 l=ます f=未然形 s=ませ]
+    ん:[p=助動詞 l=ず s=ん]
+    => ませ, ん => merge(s=$s p=助動詞 l=です t=助動詞-デス f=終止形-一般)
+
+rule adj_gozaimasu.polite_negative =
+    (< [%GOZAIMASU_ADVERBIAL])
+    [p=動詞-非自立可能 l=御座る k=ゴザイ f=連用形-イ音便 !fk=fused]{token(p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ナイ)}
+    ませ:[p=助動詞 l=ます s=ませ adj]
+    ん:[p=助動詞 l=ず s=ん|ぬ adj]
+    (!> [p=助動詞 l=です])
+    => ませ, ん => merge(s=$s p=助動詞 l=です t=助動詞-デス f=終止形-一般 k=デス fresh=和)
+
+rule adj_gozaimasu.masuru =
+    で:[p=助動詞|助詞-格助詞 s=で]
+    ござり:[p=動詞-非自立可能 l=御座る s=ござり|ござい adj]
+    まする:[p=助動詞 l=ます s=まする f=終止形 adj]
+    => で, ござり, まする => merge(s=$s p=助動詞 l=です t=助動詞-デス f=終止形-一般 k=デス fresh=和)
+
+rule adj_gozaimasu.moushiwake_gozaran =
+    (< [p=名詞 l=申し訳])
+    ござら:[p=動詞-非自立可能 l=御座る s=ござら adj]
+    ん:[p=助動詞 l=ず s=ん|ぬ adj]
+    => ござら, ん => merge(s=$s p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ナイ fresh=和)

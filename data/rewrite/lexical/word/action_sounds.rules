@@ -1,0 +1,86 @@
+phase lexical
+
+rule action_sound.nod_before_nodding =
+    [p=副詞|感動詞|動詞|名詞|形容詞 s=こく|こくん|こくり|コク|コクン]{retag(副詞, こく_끄덕)}
+    (> [!p=補助記号-句点]*? [p=動詞 l=頷く|首肯く])
+
+rule action_sound.nod_in_brackets =
+    (< [p=補助記号-括弧開])
+    [p=副詞|感動詞|動詞|名詞|形容詞 s=こく|こくん|こくり|コク|コクン]{retag(副詞, こく_끄덕)}
+    (> [p=補助記号-読点|補助記号-句点|補助記号-括弧閉 | p=助詞 s=と])
+
+rule action_sound.tilt_in_brackets =
+    (< [BOS | p=補助記号-括弧開|補助記号-読点])
+    [p=名詞|副詞 s=こて]{retag(副詞, こてん)}
+    (> [p=補助記号-読点|補助記号-括弧閉])
+
+rule action_sound.slack_smile =
+    (< [BOS | p=補助記号-括弧開|補助記号-読点])
+    [p=名詞|副詞 s=へら]{retag(副詞, へら_헤실)}
+    (> [p=補助記号-読点|補助記号-括弧閉])
+
+rule action_sound.slack_smile_quoted =
+    [p=名詞|副詞 s=へら]{retag(副詞, へら_헤실)}
+    (> [p=助詞 s=と] [p=動詞 l=笑う|微笑む])
+
+rule action_sound.grin_in_brackets =
+    (< [BOS | p=補助記号-括弧開])
+    [p=名詞 s=にっ]{retag(副詞, にっ)}
+    (> [p=補助記号-読点|補助記号-括弧閉])
+
+rule action_sound.grin_quoted = [p=名詞 s=にっ]{retag(副詞, にっ)} (> [p=助詞 s=と])
+
+rule action_sound.comment_verb =
+    [p=名詞 l=米 s=コメ]{retag(名詞-普通名詞-サ変可能, コメ_댓글)}
+    (> [p=動詞 l=為る|出来る|下さる|願う|待つ | p=接頭辞 s=お | s=ください|下さい|ありがとう|有難う|感謝])
+
+rule action_sound.reply_verb =
+    [p=名詞 s=レス]{retag(名詞-普通名詞-サ変可能, レス_답글)}
+    (> [p=動詞 l=為る|出来る|下さる | s=ください|下さい])
+
+rule action_sound.temae_second_person =
+    (< [BOS | p=感動詞|接続詞 | p=補助記号-括弧開|補助記号-句点 | p=助詞-接続助詞|助詞-終助詞])
+    [s=手前 p=名詞|代名詞]{retag(代名詞, 御前)}
+    (> [p=助詞 s=は|が|を | s=ら|共])
+
+rule action_sound.smile_before_pause =
+    (< [BOS | p=補助記号])
+    [p=副詞 s=にこ]{retag(副詞, にこ_방긋)}
+    (> [EOS | p=補助記号 | p=助詞 s=と])
+
+rule action_sound.troll_user =
+    (< [!p=名詞])
+    [p=名詞 s=荒らし]{retag(名詞-普通名詞-一般, 荒らし_분탕)}
+
+rule action_sound.omae_plural_spelled_gozen =
+    (!< [p=助詞-格助詞 s=の])
+    [p=名詞 s=御前]{retag(代名詞, 御前_너희)}
+    [p=接尾辞 s=たち|達|ら adj]{blank}
+
+rule action_sound.omae_spelled_gozen =
+    (!< [p=助詞-格助詞 s=の])
+    [p=名詞 s=御前]{retag(代名詞, 御前)}
+    (!> [p=接尾辞 | p=助詞-格助詞 s=で|に|へ])
+
+rule action_sound.comment_noun =
+    [p=名詞 l=コメ-comment s=コメ]{retag(名詞-普通名詞-サ変可能, コメ_댓글)}
+
+rule action_sound.role_uke_before_seme =
+    (!< [p=助詞-格助詞 s=を|に|から])
+    [p=動詞|名詞 s=受け]{retag(名詞-普通名詞-一般, 受け_수)}
+    [s=と|や|か|・|/|&]?
+    [p=動詞|名詞 s=攻め]{retag(名詞-普通名詞-一般, 攻め_공)}
+
+rule action_sound.role_seme_before_uke =
+    (!< [p=助詞-格助詞 s=を|に|から])
+    [p=動詞|名詞 s=攻め]{retag(名詞-普通名詞-一般, 攻め_공)}
+    [s=と|や|か|・|/|&]?
+    [p=動詞|名詞 s=受け]{retag(名詞-普通名詞-一般, 受け_수)}
+
+rule action_sound.role_uke_named =
+    [p=動詞|名詞 s=受け]{retag(名詞-普通名詞-一般, 受け_수)}
+    (> [s=様|さん|希望|専|固定|しか])
+
+rule action_sound.role_seme_named =
+    [p=動詞|名詞 s=攻め]{retag(名詞-普通名詞-一般, 攻め_공)}
+    (> [s=様|さん|希望|専|固定|しか])

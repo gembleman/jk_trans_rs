@@ -1,0 +1,37 @@
+phase grammar
+
+use common::marks::{%STRETCH_TOKEN}
+
+rule stretched_desu.no =
+    [p=動詞|形容詞|助動詞]
+    no:[p=助詞-格助詞 s=の]{token(p=助詞-準体助詞)}
+    デー:[p=名詞 l=デー-day k=デー]{copy(su s=です)}
+    su:[p=助動詞 l=です s=ス|す|です adj]{blank(moved)}
+    (> [EOS | p=補助記号])
+
+rule stretched_desu =
+    (< [!BOS])
+    デー:[p=名詞 l=デー-day k=デー]{copy(su s=です)}
+    su:[p=助動詞 l=です s=ス|す|です adj]{blank(moved)}
+    (> [EOS | p=補助記号])
+
+rule stretched_masu = [p=動詞 f=連用形] masu:[p=名詞 l=マース-Mars k=マース]{token(s=ます p=助動詞 l=ます t=助動詞-マス f=終止形-一般)} (> [EOS | p=補助記号])
+
+rule sumimasen.nu =
+    [p=動詞 l=済む s=すみ|すい]
+    masu:[p=助動詞 l=ます s=ませ adj]{token(f=未然形-一般)}
+    nu:[p=助動詞 s=ぬ]{token(s=ん l=ず t=助動詞-ヌ f=終止形-撥音便)}
+
+rule sumimasen.n join =
+    [p=動詞 l=済む s=すみ|すい]
+    masu:[p=助動詞 l=ます s=ませ adj]{token(f=未然形-一般)}
+    first:[%STRETCH_TOKEN adj]
+    [%STRETCH_TOKEN adj]*{blank(moved)}
+    n:[s=ん adj]{blank(moved)}
+    => first => copy(n p=助動詞 l=ず t=助動詞-ヌ f=終止形-撥音便)
+
+rule sumimasen.end join =
+    [p=動詞 l=済む s=すみ|すい]
+    masu:[p=助動詞 l=ます s=ませ adj]{token(s=ません f=未然形-一般)}
+    [%STRETCH_TOKEN adj]*{blank(moved)}
+    (> [EOS | p=補助記号])

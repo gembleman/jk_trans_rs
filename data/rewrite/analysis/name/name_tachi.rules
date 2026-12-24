@@ -1,0 +1,25 @@
+phase analysis
+
+use common::forms::{%STEM_CONTINUATIVE}
+
+rule name_tachi = [p=名詞-固有名詞-人名] たち:[s=たち p=名詞-普通名詞-一般 l=質 adj | s=たち p=動詞 l=経つ adj]{token(p=接尾辞-名詞的-一般 l=達 t= f= k=タチ)}
+
+rule noun_tachi =
+    [p=名詞-普通名詞-一般]
+    たち:[s=たち p=動詞 l=経つ adj]{token(p=接尾辞-名詞的-一般 l=達 t= f= k=タチ)}
+    (> [p=名詞 | p=助詞-格助詞 | p=助詞-係助詞])
+
+rule name_mo.long =
+    [p=名詞-固有名詞-人名]
+    もー:[p=感動詞 s=もー adj]{split(token(s=も p=助詞-係助詞 l=も t= f= k=モ fresh) + token(s=ー p=補助記号-一般 l=ー t= f= k= fresh))}
+
+rule name_mo.small =
+    [p=名詞-固有名詞-人名]
+    もぉ:[p=感動詞 s=もぉ adj]{split(token(s=も p=助詞-係助詞 l=も t= f= k=モ fresh) + token(s=ぉ p=補助記号-一般 l=ぉ t= f= k= fresh))}
+
+rule filler_o_honorific = o:[p=感動詞-フィラー l=おー k=オ]{token(p=接頭辞 l=御)} [p=動詞 %STEM_CONTINUATIVE adj] [p=助動詞 l=です adj]
+
+rule filler_o_noun =
+    (< [p=助詞])
+    o:[p=感動詞-フィラー l=おー s=お adj]{token(p=接頭辞 l=御)}
+    (> [p=名詞 !p=名詞-固有名詞 !p=名詞-数詞 adj])

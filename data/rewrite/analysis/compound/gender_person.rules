@@ -1,0 +1,15 @@
+phase analysis
+
+rule gender_person.hito =
+    gender:[p=名詞 l=男|女]
+    no:[p=助詞-格助詞 s=の adj]
+    hito:[p=名詞 l=人 adj]
+    => gender, no, hito => merge(s=$s p=名詞-普通名詞-一般 l=$gender.l$no.s$hito.l t= f= k=$gender.k$no.k$hito.k fresh)
+
+rule gender_person.kata =
+    gender:[p=名詞 l=男|女]
+    no:[p=助詞-格助詞 s=の adj]
+    kata:[p=名詞 l=方 adj]
+    (!> [s=に|へ|から|より|で])
+    (!> [p=助詞-格助詞 s=が] [p=形容詞|形状詞])
+    => gender, no, kata => merge(s=$s p=名詞-普通名詞-一般 l=$gender.l$no.s$kata.l t= f= k=$gender.k$no.k$kata.k fresh)

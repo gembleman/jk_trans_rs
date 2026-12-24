@@ -1,0 +1,33 @@
+phase lexical
+
+use common::nante_nya::{%NA_QUOTE_ACTIVE_HOST, %NA_QUOTE_AUX, %NA_QUOTE_HOST}
+
+rule na_to.old_verb =
+    (< [%NA_QUOTE_HOST] [p=助詞-終助詞 s=な])
+    [p=助詞-格助詞 s=と]{token(s=って p=助詞-副助詞 l=って)}
+    (> [p=動詞 sc=quote_verb_prohibit_old])
+
+rule na_to.verb_or_end =
+    (< [!%NA_QUOTE_AUX] [%NA_QUOTE_ACTIVE_HOST] [p=助詞-終助詞 s=な])
+    [p=助詞-格助詞 s=と]{token(s=って p=助詞-副助詞 l=って)}
+    (> [p=動詞 sc=directive_speech_verb | EOS | p=補助記号])
+
+rule na_to.no_koto =
+    (< [!%NA_QUOTE_AUX] [%NA_QUOTE_ACTIVE_HOST] [p=助詞-終助詞 s=な])
+    [p=助詞-格助詞 s=と]{token(s=って p=助詞-副助詞 l=って)}
+    (> [p=助詞-格助詞 s=の] [s=こと|話])
+
+rule na_to.after_case =
+    (< [p=助詞-格助詞 s=が|を|に|で|から|へ|まで])
+    [p=助詞-格助詞 s=と]{token(s=って p=助詞-副助詞 l=って)}
+    (> [p=動詞 l=言う|仰る f=未然|連用])
+
+rule na_to.after_case_conditional =
+    (< [p=助詞-格助詞 s=が|を|に|で|から|へ|まで])
+    [p=助詞-格助詞 s=と]{token(s=って p=助詞-副助詞 l=って)}
+    (> [p=動詞 l=言う|仰る] [s=なら|の])
+
+rule na_to.sassoku_apology =
+    (< [l=早速])
+    [s=で]{blank}
+    (> [l=悪い|申し訳|済まない])

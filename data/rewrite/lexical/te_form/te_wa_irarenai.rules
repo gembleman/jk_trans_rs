@@ -1,0 +1,14 @@
+phase lexical
+
+rule te_wa_irarenai.wa =
+    (< [p=動詞])
+    [p=助詞-接続助詞 s=て|で]
+    は:[p=助詞-係助詞 l=は]{blank}
+    [p=動詞-非自立可能 l=居る f=未然形 !fk=fused]
+    [p=助動詞 l=られる]
+
+rule te_wa_irarenai.cha =
+    (< [p=動詞])
+    ちゃ:[p=助詞-接続助詞 l=て s=ちゃ|じゃ]{token(s=て p=助詞-接続助詞 l=て t= f=)}
+    [p=動詞-非自立可能 l=居る f=未然形 !fk=fused]
+    [p=助動詞 l=られる]

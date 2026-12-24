@@ -1,0 +1,24 @@
+phase grammar
+
+use common::people::{%GIVEN_NAME_HONORIFIC, %KANJI_NAME_PART, %KANJI_NAME_TAIL, %KANJI_NO_MID}
+use common::pos::{%ADNOMINAL_PRED}
+
+rule kanji_no_ga.no.honorific =
+    (< [!%ADNOMINAL_PRED])
+    first:[%KANJI_NAME_PART]
+    mid:[%KANJI_NO_MID]
+    last:[%KANJI_NAME_TAIL]
+    (> [%GIVEN_NAME_HONORIFIC])
+    => first, mid => blank
+       last => token(s=$first.s$mid.s$last.s p=名詞-固有名詞-人名-姓 l=$first.kノ$last.k t= f= k=$first.kノ$last.k)
+
+rule kanji_no_ga.no.proper join =
+    (< [!%ADNOMINAL_PRED])
+    first:[%KANJI_NAME_PART]
+    mid:[%KANJI_NO_MID]
+    last:[%KANJI_NAME_TAIL]
+    where !(first: !p=名詞-固有名詞 && last: !p=名詞-固有名詞)
+    => first, mid => blank
+       last if first: p=名詞-固有名詞-人名 => token(s=$first.s$mid.s$last.s p=名詞-固有名詞-人名-姓 l=$first.kノ$last.k t= f= k=$first.kノ$last.k)
+       last if p=名詞-固有名詞-人名 => token(s=$first.s$mid.s$last.s p=名詞-固有名詞-人名-姓 l=$first.kノ$last.k t= f= k=$first.kノ$last.k)
+       last => token(s=$first.s$mid.s$last.s p=名詞-固有名詞-地名-一般 l=$first.kノ$last.k t= f= k=$first.kノ$last.k)

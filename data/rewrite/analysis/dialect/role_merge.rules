@@ -1,0 +1,8 @@
+phase analysis
+
+rule role_merge.souro_copula =
+    (< [p=名詞 | p=形状詞])
+    ni:[p=助詞-格助詞 s=にて|に]
+    souro:[p=名詞 l=候 k=コウ adj]
+    (> [EOS | p=補助記号])
+    => ni, souro => merge(s=$s p=助動詞 l=です t=助動詞-デス f=終止形-一般 k=デス fresh=和)

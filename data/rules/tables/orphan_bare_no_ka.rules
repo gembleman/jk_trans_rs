@@ -1,0 +1,19 @@
+phase tables
+
+shape OrphanBareRow(
+    choose tail1: Token,
+    choose tail2: Token,
+    choose tail3: Token,
+    choose at_edge: Truth,
+    choose when: Facts(OrphanFinalCond)
+) -> Realization
+
+table orphan_bare_no_ka : OrphanBareRow select first {
+    row obn_edge_continues: EOS ; _ ; _ ; Holds ; ContinuesAfter => Word("그런 건지")
+    row obn_edge_ends: EOS ; _ ; _ ; Holds ; !ContinuesAfter => Word("그런 건가")
+    row obn_mo_not_punct: p=助詞-係助詞 s=も ; EOS ; _ ; _ ; NextNotPunct => Word("그런 건지도")
+    row obn_final_no_i_e: p=助詞-終助詞 s=の|え|い|ね|よ ; EOS ; _ ; _ ; _ => Word("그런 건가")
+    row obn_na_edge: p=助詞-終助詞 lx=な ; EOS ; _ ; Holds ; _ => Word("그런 걸까")
+    row obn_na_not_na: p=助詞-終助詞 lx=な !s=な ; EOS ; _ ; _ ; _ => Word("그런 걸까")
+    row obn_na_quote: p=助詞-終助詞 lx=な ; p=助詞-格助詞 s=と | p=助詞-副助詞 s=って ; EOS ; _ ; _ => Word("그런 걸까 하고")
+}

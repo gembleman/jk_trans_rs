@@ -1,0 +1,14 @@
+phase lexical
+
+rule to_iu_fuu_ni.thought =
+    [p=助詞-格助詞 s=と | p=助詞 s=って]
+    [p=動詞 l=言う f=連体形|終止形 adj]{blank}
+    [p=名詞 l=風 k=フウ adj]{blank}
+    [p=助動詞|助詞-格助詞 s=に adj]{blank}
+    (> [sc=quote_verb_think|speech_verb_lemma])
+
+rule to_iu_fuu_ni.manner =
+    [p=助詞-格助詞 s=と | p=助詞 s=って]
+    [p=動詞 l=言う f=連体形|終止形 adj]
+    [p=名詞 l=風 k=フウ adj]{token(p=名詞-普通名詞-一般 l=風_식)}
+    [p=助動詞|助詞-格助詞 s=に adj]{token(s=へ p=助詞-格助詞 l=へ t= f=)}

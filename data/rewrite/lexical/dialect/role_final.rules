@@ -1,0 +1,23 @@
+phase lexical
+
+rule role_final.aruyo =
+    (< [p=形容詞 | p=動詞 | p=名詞 | p=助動詞 | p=形状詞])
+    aru:[p=名詞 s=アル]{blank}
+    yo:[p=助詞-終助詞 s=ヨ|ネ adj]{token(s=よ p=助詞-終助詞 l=よ)}
+    (> [EOS | p=補助記号])
+
+rule role_final.wai_final =
+    (< [p=形容詞 f=終止形 | p=動詞 f=終止形 | p=助動詞 f=終止形])
+    [p=感動詞-一般 l=おわい k=ワイ]{token(s=な p=助詞-終助詞 l=な t= f=)}
+    (> [EOS | p=補助記号])
+
+rule role_final.desu_koto = (< [p=助動詞 l=です|ます f=終止形]) [p=名詞 s=こと]{blank} (> [p=助詞-終助詞 s=よ|わ|ね | EOS | p=補助記号])
+
+rule role_final.asobase =
+    (< [p=動詞 f=連用形])
+    [p=動詞-非自立可能 l=遊ばす k=アソバセ f=命令形]{token(s=なさい p=動詞-非自立可能 l=為さる t=五段-ラ行 f=命令形 k=ナサイ no_orth)}
+
+rule role_final.nari_suffix =
+    v:[p=動詞-非自立可能|動詞-一般 l=有る|居る|在る f=連用形]{token(f=終止形-一般)}
+    nari:[p=接尾辞-名詞的-一般 s=なり adj]{blank}
+    (> [EOS | p=補助記号])

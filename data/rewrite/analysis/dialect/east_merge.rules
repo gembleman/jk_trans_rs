@@ -1,0 +1,74 @@
+phase analysis
+
+rule east_merge.iku_voiced =
+    ik:[p=名詞 s=行]
+    gu:[p=名詞|副詞 s=ぐ|ぐす adj]
+    => ik, gu => merge(s=$s p=動詞-非自立可能 l=行く t=五段-カ行 f=終止形-一般 k=イク fresh=和)
+
+rule east_merge.gojappe =
+    go:[p=副詞|接頭辞 s=ご]
+    ja:[p=接続詞 s=じゃ adj]
+    ppe:[p=名詞 l=屁 k=ッペ adj]
+    => go, ja, ppe => merge(s=$s p=形状詞-一般 l=でたらめ t= f= k=デタラメ fresh=和)
+
+rule east_merge.danbe =
+    dan:[p=助動詞 s=だん]
+    be:[p=助詞-終助詞 s=べ adj]
+    => dan, be => merge(s=$s p=助動詞 l=だ t=助動詞-ダ f=意志推量形 k=ダロウ fresh=和)
+
+rule east_merge.da_n_be =
+    da:[p=助動詞 l=だ s=だ f=終止形]
+    n:[p=助動詞 l=ず s=ん adj]
+    be:[p=助詞-終助詞 s=べ adj]
+    => da, n, be => merge(s=$s p=助動詞 l=だ t=助動詞-ダ f=意志推量形 k=ダロウ fresh=和)
+
+rule east_merge.iginari =
+    ig:[p=名詞 l=息 k=イギ]
+    nari:[p=助詞-副助詞 s=なり adj]
+    => ig, nari => merge(s=$s p=副詞 l=行成 t= f= k=イキナリ fresh=和)
+
+rule east_merge.ko_diminutive =
+    noun:[p=名詞]
+    ko:[p=接尾辞-名詞的-一般 s=っこ adj]
+    (!> [p=形容詞 l=無い])
+    => noun, ko => merge(noun s=$s)
+
+rule east_merge.te_okure =
+    (< [p=助詞-接続助詞 s=て|で])
+    o:[p=接頭辞 l=御 k=オ]
+    kure:[p=動詞-非自立可能 l=呉れる s=くれ adj]
+    => o, kure => merge(kure s=$s)
+
+rule east_merge.teeshita =
+    te:[p=助詞-接続助詞 s=てぇ]
+    shi:[p=動詞-非自立可能 s=し adj]
+    ta:[p=助動詞 s=た adj]
+    => te, shi, ta => merge(s=$s p=連体詞 l=大した t= f= k=タイシタ fresh=和)
+
+rule east_merge.tsumaranai =
+    (!< [p=名詞 sc=tsumaru_subject] [p=助詞 s=が|は|も])
+    tsu:[p=動詞 l=詰まる f=未然 s=つまら|つまん]
+    nai:[p=助動詞 l=ない | p=助動詞 l=ず s=ん|んく|ぬ]
+    => tsu, nai => merge(s=$s p=形容詞-一般 l=詰まらない t=形容詞 f=$nai.f k=ツマンナイ fresh=和)
+
+rule east_merge.omonnee =
+    omon:[p=形容詞 l=面白い s=おもん]
+    nee:[p=助詞-終助詞 s=ねー|ねえ|ねぇ|ねえー|ねぇー|ね]
+    => omon, nee => merge(s=$s p=形容詞-一般 l=詰まらない t=形容詞 f=終止形-一般 k=ツマンナイ fresh=和)
+
+rule east_merge.kudaranai =
+    kuda:[p=動詞 l=下る f=未然 s=くだら|くだん]
+    nai:[p=助動詞 l=ない | p=助動詞 l=ず s=ん|んく|ぬ]
+    => kuda, nai => merge(s=$s p=形容詞-一般 l=下らない_시시하다 t=形容詞 f=$nai.f k=クダラナイ fresh=和)
+
+rule east_merge.sumanasou =
+    (!< [s=で|じゃ|じゃあ|では])
+    suma:[p=動詞 l=済む f=未然 s=すま]
+    nai:[p=助動詞 l=ない f=語幹|連用形-一般]
+    (> [p=形状詞-助動詞語幹 s=そう | p=動詞 l=思う])
+    => suma, nai => merge(s=$s p=形容詞-一般 l=済まない t=形容詞 f=$nai.f k=スマナイ fresh=和)
+
+rule east_merge.azumashii =
+    azu:[p=動詞 l=あずる k=アズ]
+    mashii:[p=助動詞 s=ましい adj]
+    => azu, mashii => merge(s=$s p=形容詞-一般 l=快い t=形容詞 f=終止形-一般 k=アズマシイ fresh=和)

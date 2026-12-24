@@ -1,0 +1,21 @@
+phase generate
+
+table copula_not_that : predicate(noun: Text, rest: Frames) -> Lead entry {
+    rule generate.copula_not_that.geo
+        = rest[Focus(Subject) Copula Negate tail..]
+        where noun: "거"
+        => call rust not_that(literal("게") ++ space, tail)
+
+    rule generate.copula_not_that.geureon_geon
+        = rest[Focus(Subject) Copula Negate tail..]
+        where noun: "그런 건"
+        => call rust not_that(literal("그런 건") ++ space, tail)
+
+    rule generate.copula_not_that.subject
+        = rest[Focus(Subject) Copula Negate tail..]
+        => call rust not_that(call negative_subject(noun=text(noun))? ++ space, tail)
+
+    rule generate.copula_not_that.head
+        = rest[Adnominal(Tensed) head @ Head("거"|"게"|"것") Copula Negate tail..]
+        => call not_that_text(modifier=text(noun ++ if past() { josa(noun, "이었던", "였던") } else { literal("인") }), head=text(head.text), rest=tail)?
+}

@@ -1,0 +1,19 @@
+phase lexical
+
+rule regional_aspect.yoru_aux = (< [p=動詞 f=連用形 | p=助動詞 !l=だ f=連用形]) [p=助動詞 l=よる !s=ようっ]{token(l=とる t=五段-ラ行)}
+
+rule regional_aspect.yoru_verb =
+    (< [p=動詞 f=連用形 | p=助動詞 !l=だ f=連用形])
+    [p=動詞 l=因る s=よる|よっ|よら|よれ|よん]{token(p=助動詞 l=とる t=五段-ラ行)}
+
+rule regional_aspect.cho_imperative = (< [p=動詞 f=連用形-促音便]) [p=形容詞 l=ちょろい k=チョレ]{token(p=助動詞 l=とる t=五段-ラ行 f=命令形)}
+
+rule regional_aspect.tocchan =
+    (< [p=動詞 f=連用形])
+    toru:[p=助動詞 l=とる f=連用形-促音便]{token(f=終止形-一般)}
+    chan:[p=助動詞 l=ちゃる s=ちゃん f=終止形-撥音便 adj]{token(s=の p=助詞-終助詞 l=の t= f=)}
+
+rule regional_aspect.toru_te_form =
+    (< [p=動詞 f=連用形-促音便|連用形-イ音便|連用形-撥音便])
+    [p=動詞 l=取る s=とっ|どっ f=連用形-促音便]{token(p=助動詞 l=とる t=五段-ラ行)}
+    (> [p=助詞-接続助詞 s=て])

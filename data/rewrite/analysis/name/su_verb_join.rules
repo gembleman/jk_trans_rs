@@ -1,0 +1,15 @@
+phase analysis
+
+use common::analysis_tails::{@SU_VERB_STEM_NEVER_NAME, @SU_VERB_STEM_ALSO_NAME}
+
+rule su_verb_join.never_name =
+    stem:[s=@SU_VERB_STEM_NEVER_NAME]
+    さ:[p=動詞-非自立可能 l=為る s=さ f=未然形-サ adj]
+    (> [p=助動詞 l=ず adj])
+    => stem, さ => merge(s=$s p=動詞-一般 l=$stem.sす t=五段-サ行 f=未然形-一般 k=$k fresh=和)
+
+rule su_verb_join.also_name =
+    stem:[s=@SU_VERB_STEM_ALSO_NAME]
+    さ:[p=動詞-非自立可能 l=為る s=さ f=未然形-サ adj]
+    (> [p=助動詞 l=ず adj])
+    => stem, さ => merge(s=$s p=動詞-一般 l=$stem.sす t=五段-サ行 f=未然形-一般 k=$k fresh=和)

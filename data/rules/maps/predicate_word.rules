@@ -1,0 +1,11 @@
+phase common
+
+map garu_passive_receiving : Text -> Text {
+    귀엽 => "귀여움 받"
+    부럽 => "부러움을 사"
+}
+
+map cessation_reduced_adverb : Text -> Text {
+    "いい加減_이제 그만" => 좀
+    "いい加減_이제 그만(もう)" => "이제 좀"
+}

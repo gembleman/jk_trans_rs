@@ -1,0 +1,29 @@
+phase generate
+
+table copula_negative_general : predicate(rest: Frames) -> Lead entry {
+    rule generate.copula_negative_general.embedded_question
+        = rest[EmbeddedQuestion tail..]
+        => call rust negated_copula_assembly(Tense.NonPast, register, rest)
+
+    rule generate.copula_negative_general.stem
+        => call rust negated_copula_assembly(tense, register, rest)
+}
+
+table copula_negative_core : predicate(plain: Bool, rest: Frames) -> Lead entry {
+    rule generate.copula_negative_core.sequence = rest[Relation(Sequence)] where plain => "아니라서"
+
+    rule generate.copula_negative_core.cond_declarative = rest[Relation(CondDeclarative)] where plain => "아니라면"
+
+    rule generate.copula_negative_core.cond_declarative_word
+        = rest[Relation(CondDeclarative) word @ Fixed{_,Word} tail..]
+        where plain
+        => "아니라면{space}{word.text}{word_tail(tail)}"
+
+    rule generate.copula_negative_core.replace = rest[Copula Negate Relation(Replace)] => "아니라"
+
+    rule generate.copula_negative_core.noun_clause
+        = rest[Adnominal(Tensed) head @ Head("것"|"거") tail..]
+        => call rust negative_noun_clause(head.text, tail, rest)
+
+    rule generate.copula_negative_core.general => call copula_negative_general(rest=rest)?
+}

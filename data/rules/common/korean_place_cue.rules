@@ -1,0 +1,7 @@
+phase common
+
+list KOREA_CUE_WORDS = 韓国|釜山|仁川|大韓|京畿|ハングル|江南
+
+list KOREA_ADMIN_ENDINGS = 区|洞|郡|道
+
+cond KOREA_PLACE_CUE = s=@KOREA_CUE_WORDS | p=名詞-固有名詞-地名 s=@KOREA_ADMIN_ENDINGS$ s:any[2:] !s=北海道

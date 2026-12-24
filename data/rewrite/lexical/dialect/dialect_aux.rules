@@ -1,0 +1,63 @@
+phase lexical
+
+use common::pos::{@VOICE_AUX}
+
+rule dialect_aux.n_de_prohibitive =
+    (< [p=動詞-非自立可能 l=為る f=未然形])
+    [p=助動詞 l=ず f=終止形-撥音便 s=ん]{token(l=ない t=助動詞-ナイ f=終止形-一般)}
+    [p=助詞-終助詞 s=で]{token(p=助詞-接続助詞 l=て)}
+    (> [EOS | p=補助記号 s=!|。])
+
+rule dialect_aux.n_de_passive_question =
+    [p=助動詞 l=れる|られる f=未然形 !fk=fused]{token(f=終止形-一般)}
+    [p=助動詞 l=ず f=終止形-撥音便 s=ん]{token(p=助詞-終助詞 l=よ t= f=)}
+    [p=助詞-終助詞 s=で]{blank}
+    (> [p=補助記号 s=?])
+
+rule dialect_aux.n_de_question =
+    (< [p=動詞-非自立可能 l=為る f=未然形])
+    [p=助動詞 l=ず f=終止形-撥音便 s=ん]{token(l=ない t=助動詞-ナイ f=終止形-一般)}
+    [p=助詞-終助詞 s=で]{token(s=よ l=よ)}
+    (> [p=補助記号 s=?])
+
+rule dialect_aux.nai_be_ya =
+    (< [p=助動詞|形容詞 l=ない|無い f=終止形 !fk=fused])
+    [p=助詞-終助詞 s=べ l=べい]{token(s=じゃん l=じゃん)}
+    [p=助詞-終助詞 s=や|よ|さ]{blank}
+
+rule dialect_aux.to_oide =
+    (< [p=動詞 f=連用形-促音便|連用形-撥音便])
+    と:[p=助詞-接続助詞 s=と]{token(s=て l=て)}
+    いで:[p=動詞-一般 l=出でる k=イデ f=連用形 !fk=fused adj]{token(p=動詞-非自立可能 l=来る t=カ行変格 f=命令形)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞])
+
+rule dialect_aux.to_oide_toku =
+    (< [p=動詞 f=連用形-促音便|連用形-撥音便])
+    とい:[p=助動詞 l=とく s=とい f=連用形-イ音便]{token(s=て p=助詞-接続助詞 l=て t= f=)}
+    で:[p=助詞-接続助詞|助詞-終助詞 s=で adj]{token(s=いで p=動詞-非自立可能 l=来る t=カ行変格 f=命令形)}
+    (> [EOS | p=補助記号])
+
+rule dialect_aux.to_oide_okonau =
+    行っ:[p=動詞 l=行う s=行っ]{token(l=行く t=五段-カ行)}
+    とい:[p=助動詞 l=とく s=とい f=連用形-イ音便 adj]{token(s=て p=助詞-接続助詞 l=て t= f=)}
+    で:[p=助詞-接続助詞|助詞-終助詞 s=で adj]{token(s=いで p=動詞-非自立可能 l=来る t=カ行変格 f=命令形)}
+    (> [EOS | p=補助記号])
+
+rule dialect_aux.hen_ku =
+    (< [p=動詞 f=未然形|連用形 | p=助動詞 l=@VOICE_AUX f=未然形|連用形])
+    [p=助動詞 l=へん t=助動詞-ヘン$|助動詞-ヒン$ s=へんく|ひんく f=連用形 !fk=fused]{token(l=ない t=助動詞-ナイ)}
+
+rule dialect_aux.yashi_reason = [p=助詞-接続助詞 l=し s=やし]{token(s=し)}
+
+rule dialect_aux.yashi_topic = [p=助詞-係助詞 l=は s=や]{token(s=は)} (> [p=動詞 l=為る s=し])
+
+rule dialect_aux.yan_negation = (< [!BOS]) [p=助動詞 l=やん t=助動詞-ヤン$ f=連用形 !fk=fused]{token(l=ない t=助動詞-ナイ)}
+
+rule dialect_aux.jiya_nai =
+    [p=助動詞 l=じゃ s=じや f=連用形 !fk=fused]{token(s=じゃ l=だ t=助動詞-ダ f=連用形-融合)}
+    (> [p=形容詞-非自立可能 l=無い | p=助動詞 l=ない])
+
+rule dialect_aux.hen_de_final =
+    (< [p=助動詞 l=へん t=助動詞-ヘン$])
+    [p=助動詞|助詞-格助詞|助詞-接続助詞 s=で]{token(s=よ p=助詞-終助詞 l=よ)}
+    (> [EOS | p=補助記号])

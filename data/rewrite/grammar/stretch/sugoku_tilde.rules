@@ -1,0 +1,43 @@
+phase grammar
+
+use common::archaic::{%NA_NO_DESU}
+use common::forms::{%STEM_CONTINUATIVE}
+use common::phrase_frames::{%NANO_DROP_AFTER_MASHITA, %NANO_DROP_AFTER_REPLY}
+
+rule sugoku_tilde = [p=形容詞 l=凄い %STEM_CONTINUATIVE]{token(p=副詞)} [p=補助記号 s~~|〜] [p=空白|補助記号]* [p=動詞|名詞|形容詞]
+
+rule nano_desu.interjection_comma =
+    (< [p=感動詞] [p=補助記号-読点 s=、|, adj])
+    core:[%NA_NO_DESU]
+    (> [!(p=助詞-終助詞 s=か)])
+    => core[0:2] => token(s= p=補助記号-一般)
+       mark core[0:2] moved_comma
+
+rule nano_desu.so_comma join =
+    before:[p=副詞 l=そう k=ソウ]{retag(感動詞-一般, "=")}
+    [p=補助記号-読点 s=、|, adj]
+    core:[%NA_NO_DESU]
+    (> [!(p=助詞-終助詞 s=か)])
+    => core[0:2] => token(s= p=補助記号-一般)
+       mark core[0:2] moved_comma
+
+rule nano_desu.drop_all join =
+    (< (%NANO_DROP_AFTER_REPLY | %NANO_DROP_AFTER_MASHITA))
+    core:%NA_NO_DESU{token(s= p=補助記号-一般)}
+    => mark core moved_comma
+
+rule nano_desu.kara_tail join =
+    (< [p=助詞-接続助詞 s=から])
+    core:[%NA_NO_DESU]
+    tail:[(p=助詞-終助詞 s=ね|よ | p=助詞-接続助詞 s=が) adj]
+    => core[0] => copy(core[2])
+       core[1] => copy(tail)
+       core[2], tail => token(s= p=補助記号-一般)
+       mark core[2], tail moved_comma
+
+rule nano_desu.kara join =
+    (< [p=助詞-接続助詞 s=から])
+    core:[%NA_NO_DESU]
+    => core[0] => copy(core[2])
+       core[1:] => token(s= p=補助記号-一般)
+       mark core[1:] moved_comma

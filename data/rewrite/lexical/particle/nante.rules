@@ -1,0 +1,73 @@
+phase lexical
+
+use common::nante_nya::{%NANTE_CLAUSE_END, %NANTE_HOST_END}
+use common::verb_senses::{%NANTE_QUOTE_VERB}
+
+rule nante.kawai.ka = (< [s=喉]) ka:[p=助詞-副助詞 s=か]{token(s=が p=助詞-格助詞 l=が)} wai:[p=動詞-一般 l=沸く k=ワイ]
+
+rule nante.kawai.wai = (< [s=喉] [p=助詞-副助詞 s=か]) [p=動詞-一般 l=沸く k=ワイ]{token(s=かわい l=乾く)}
+
+rule nante.ka.host =
+    (< [%NANTE_HOST_END])
+    ka:[p=助詞-終助詞 s=か]{token(p=助詞-副助詞)}
+    nante:[p=助詞-副助詞 l=なんて]
+    (> [!%NANTE_QUOTE_VERB])
+
+rule nante.ka.no =
+    (< [%NANTE_HOST_END] [p=助詞-準体助詞 s=の])
+    ka:[p=助詞-終助詞 s=か]{token(p=助詞-副助詞)}
+    nante:[p=助詞-副助詞 l=なんて]
+    (> [!%NANTE_QUOTE_VERB])
+
+rule nante.tari_da =
+    (< [p=動詞 f=連用形 | p=形容詞 f=連用形])
+    [p=助動詞 s=たり l=^たり]{token(p=助詞-副助詞 l=たり t= f=)}
+    (> [p=助動詞 l=だ s=だ] [p=助詞-副助詞 l=なんて])
+
+rule nante.exclaim_na =
+    (< [p=動詞 !f=終止形 | p=形容詞 | p=助動詞 | p=形状詞 | p=助詞-終助詞 s=か] [p=助詞-終助詞 l=な])
+    [p=助詞-副助詞 l=なんて]{token(s=って p=助詞-副助詞 l=って)}
+
+rule nante.sfp_quote =
+    (< [%NANTE_CLAUSE_END] [p=助詞-終助詞 s=ぞ|ぜ|よ|ね|わ|さ])
+    [p=助詞-副助詞 l=なんて]{token(s=って p=助詞-副助詞 l=って)}
+    (> [p=動詞 sc=quote_verb_nante])
+
+rule nante.no_wa =
+    (< [%NANTE_CLAUSE_END] [p=助詞-準体助詞 s=の])
+    [p=助詞-副助詞 l=なんて]{token(s=は p=助詞-係助詞 l=は)}
+    (> [!%NANTE_QUOTE_VERB])
+
+rule nante.ka_quote_end =
+    (< [p=動詞|形容詞|助動詞|形状詞|名詞|代名詞|接尾辞-名詞的])
+    ka:[p=助詞-終助詞|助詞-副助詞 s=か]{token(p=助詞-終助詞)}
+    nante:[p=助詞-副助詞 l=なんて]{token(s=って p=助詞-副助詞 l=って)}
+    (> [EOS | p=補助記号-句点])
+
+rule nante.ka_wa.host =
+    (< [%NANTE_HOST_END] [p=助詞-終助詞|助詞-副助詞 s=か])
+    [p=助詞-副助詞 l=なんて]{token(s=は p=助詞-係助詞 l=は)}
+    (> [!%NANTE_QUOTE_VERB])
+
+rule nante.ka_wa.no =
+    (< [%NANTE_HOST_END] [p=助詞-準体助詞 s=の] [p=助詞-終助詞|助詞-副助詞 s=か])
+    [p=助詞-副助詞 l=なんて]{token(s=は p=助詞-係助詞 l=は)}
+    (> [!%NANTE_QUOTE_VERB])
+
+rule nante.ka_wa.doka =
+    (< [p=助詞 s=か] [p=副詞 s=どう] [p=助詞-終助詞|助詞-副助詞 s=か])
+    [p=助詞-副助詞 l=なんて]{token(s=は p=助詞-係助詞 l=は)}
+    (> [!%NANTE_QUOTE_VERB])
+
+rule nante.ka_wa.nominal =
+    (< [p=形状詞|名詞|代名詞|接尾辞-名詞的 !p=形状詞-助動詞語幹])
+    ka:[p=助詞-終助詞|助詞-副助詞 s=か]{token(p=助詞-副助詞)}
+    [p=助詞-副助詞 l=なんて]{token(s=は p=助詞-係助詞 l=は)}
+    (> [p=補助記号-読点]? [!p=動詞 !p=補助記号-句点]*? [p=動詞 l=分かる|知る|決める|決まる|確かめる])
+    => mark ka indirect_question
+
+rule nante.ka_quote_pause =
+    (< [p=形状詞 !p=形状詞-助動詞語幹])
+    ka:[p=助詞-終助詞|助詞-副助詞 s=か]{token(p=助詞-終助詞)}
+    [p=助詞-副助詞 l=なんて]{token(s=って p=助詞-副助詞 l=って)}
+    (> [p=補助記号-読点])

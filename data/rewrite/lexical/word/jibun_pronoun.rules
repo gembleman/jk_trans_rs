@@ -1,0 +1,14 @@
+phase lexical
+
+rule jibun_pronoun.possessive =
+    [p=接頭辞 l=御]?{blank}
+    jibun:[p=名詞-普通名詞-一般 l=自分 k=ジブン]{retag(連体詞, 自分の_자기)}
+    no:[p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞 !s=こと|事|ため|為])
+    (!> [p=名詞 l=所 s=ところ|所|とこ] [p=助詞-格助詞 s=に|へ])
+
+rule jibun_pronoun.contrast =
+    [p=接頭辞 l=御]?{blank}
+    [p=名詞-普通名詞-一般 l=自分 k=ジブン]{blank}
+    de:[p=助詞-格助詞 s=で]{token(s=自分で p=名詞-普通名詞-一般 l=自分_자기 t= f=)}
+    (> [p=助詞-係助詞 l=は|も] [!l=ない|無い|だ])

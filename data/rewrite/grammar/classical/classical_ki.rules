@@ -1,0 +1,12 @@
+phase grammar
+
+rule classical_ki.kana =
+    head:[p=形容詞 f=語幹 l=い$]{blank(ki moved)}
+    ki:[s=き adj (p=名詞-普通名詞 | p=動詞 l=来る)]{blank(ka moved)}
+    ka:[p=助詞 s=か adj]{copy(head s=$head.l f=終止形-一般)}
+    (> [p=助詞 s=な adj])
+
+rule classical_ki.noun join =
+    head:[p=形容詞 f=語幹 l=い$]{token(s=$head.l f=連体形-一般)}
+    ki:[s=き adj (p=名詞-普通名詞 | p=動詞 l=来る)]{blank(ki moved)}
+    (> [p=名詞|代名詞])

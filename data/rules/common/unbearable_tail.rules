@@ -1,0 +1,19 @@
+phase common
+
+pat UNBEARABLE_TAMARU = [p=動詞 l=堪る s=たまら|たまり]
+
+pat UNBEARABLE_SHIKATA_ADJ = [p=形容詞 l=仕方無い]
+
+pat UNBEARABLE_SHIKATA_GA_NAI = [p=名詞 s=仕方|しかた|しょう|しょーが] [p=助詞-格助詞 s=が adj]? [p=形容詞 l=無い adj]
+
+pat UNBEARABLE_SHIKATA_GA_NAKUNARU = [p=名詞 s=仕方|しかた|しょう|しょーが] [p=助詞-格助詞 s=が adj]? [p=動詞 l=無くなる adj]
+
+cond MIND_NOUN = p=名詞 wc=1.3000|1.3001|1.3002|1.3003|1.3010|1.3011|1.3012|1.3013|1.3014|1.3020|1.3021|1.3041|1.3042
+
+cond STATE_NOUN_HOST = p=形状詞 | p=名詞-普通名詞-形状詞可能|名詞-普通名詞-サ変形状詞可能 | %MIND_NOUN
+
+cond STATE_PREDICATE_HOST = p=動詞|形容詞|助動詞|接尾辞-形容詞的 f=連用形 !fk=fused !l=有る|れる|られる|せる|させる
+
+cond DEGREE_HOST = %STATE_PREDICATE_HOST | %STATE_NOUN_HOST
+
+cond DEGREE_LINK = p=助詞-接続助詞 s=て|で | p=助動詞 l=だ s=で | p=助詞-格助詞 s=で

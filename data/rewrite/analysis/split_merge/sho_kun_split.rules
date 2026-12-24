@@ -1,0 +1,17 @@
+phase analysis
+
+rule sho_kun.split =
+    [p=動詞 s=翔く]{split(token(s=翔 p=名詞-固有名詞-人名-名 l=ショウ t= f= k=ショウ fresh) + token(s=く p=接尾辞-名詞的-一般 l=君 t= f= k=ク fresh))}
+    [p=助詞-準体助詞|助詞-終助詞 s=ん adj]
+
+rule kou_kun.kun_to =
+    幸く:[p=副詞 s=幸く]
+    んと:[p=感動詞-フィラー s=んと adj]
+    => 幸く => split(token(s=幸 p=名詞-普通名詞-一般 l=幸 t= f= k=コウ fresh) + token(s=く p=接尾辞-名詞的-一般 l=君 t= f= k=ク fresh))
+       んと => split(token(s=ん p=助詞-準体助詞 l=の t= f= k=ン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))
+
+rule kou_kun.kun_tsu =
+    幸く:[p=副詞 s=幸く]
+    んっ:[p=感動詞-一般 s=んっ adj]
+    => 幸く => split(token(s=幸 p=名詞-普通名詞-一般 l=幸 t= f= k=コウ fresh) + token(s=く p=接尾辞-名詞的-一般 l=君 t= f= k=ク fresh))
+       んっ => split(token(s=ん p=助詞-準体助詞 l=の t= f= k=ン fresh) + token(s=っ p=補助記号-一般 l=っ t= f= k= fresh))

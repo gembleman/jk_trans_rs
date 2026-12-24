@@ -1,0 +1,37 @@
+phase grammar
+
+rule mono_de.dakara_nai =
+    (< [p=形容詞|助動詞 l=無い|ない s=^な|^無 f=終止形|連体形])
+    (!< [p=動詞 l=行く|成る f=未然形] [_])
+    mono:[p=名詞 s=もの|もん]{token(s=の p=助詞-準体助詞 l=の t= f=)}
+    da:[p=助動詞 l=だ s=だ f=終止形 !fk=fused adj]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    kara:[p=助詞-接続助詞 s=から adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule mono_de.dakara_past =
+    (< [p=動詞 l=居る | p=助動詞 l=だ | p=助動詞 l=ない s=^な | p=形容詞] [p=助動詞 l=た f=終止形|連体形])
+    (!< [p=動詞 l=行く|成る f=未然形] [_] [_])
+    mono:[p=名詞 s=もの|もん]{token(s=の p=助詞-準体助詞 l=の t= f=)}
+    da:[p=助動詞 l=だ s=だ f=終止形 !fk=fused adj]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    kara:[p=助詞-接続助詞 s=から adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule mono_de.de_nai =
+    (< [p=形容詞|助動詞 l=無い|ない s=^な|^無 f=終止形|連体形])
+    (!< [p=動詞 l=行く|成る f=未然形] [_])
+    mono:[p=名詞 s=もの|もん]{token(s=の p=助詞-準体助詞 l=の t= f=)}
+    [p=助動詞 l=だ s=で f=連用形 adj]
+    (> [EOS])
+
+rule mono_de.unable_reason =
+    (< [p=動詞 f=未然形] [p=助動詞 l=ない s=ない f=終止形|連体形])
+    mono:[p=名詞 s=もの|もん]{token(s=の p=助詞-準体助詞 l=の t= f=)}
+    [p=助動詞 l=だ s=で f=連用形 adj]
+    (> [p=補助記号-読点])
+
+rule mono_de.de_past =
+    (< [p=動詞 l=居る | p=助動詞 l=だ | p=助動詞 l=ない s=^な | p=形容詞] [p=助動詞 l=た f=終止形|連体形])
+    (!< [p=動詞 l=行く|成る f=未然形] [_] [_])
+    mono:[p=名詞 s=もの|もん]{token(s=の p=助詞-準体助詞 l=の t= f=)}
+    [p=助動詞 l=だ s=で f=連用形 adj]
+    (> [EOS | p=補助記号])

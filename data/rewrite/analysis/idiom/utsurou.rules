@@ -1,0 +1,5 @@
+phase analysis
+
+use common::boundary::{%UTTERANCE_END}
+
+rule utsurou.tail = [p=動詞 s=移ろう l=移ろう f=終止形|連体形 !fk=fused]{token(l=移る t=五段-ラ行 f=意志推量形)} (> [%UTTERANCE_END | s=と|か|とも])

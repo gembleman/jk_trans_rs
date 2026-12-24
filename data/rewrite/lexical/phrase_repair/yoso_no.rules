@@ -1,0 +1,9 @@
+phase lexical
+
+rule yoso.yo_sono =
+    (< [p=代名詞 l=何 | p=形容詞|動詞|助動詞 f=終止形 !fk=fused])
+    yoso:[p=名詞 l=余所 k=ヨソ]{token(s=よ p=助詞-終助詞 l=よ)}
+    の:[p=助詞-格助詞 s=の]{token(s=その p=連体詞 l=其の)}
+    (> [p=名詞])
+
+rule yoso.no = 余所:[p=名詞 l=余所 k=ヨソ]{retag(連体詞, 余所の_다른)} の:[p=助詞-格助詞 s=の]{blank} (> [p=名詞])

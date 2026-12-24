@@ -1,0 +1,6 @@
+phase text
+
+table dakuten select first log dakuten gate "\u{3099}" {
+    row dakuten_spaced: " " "\u{3099}" => ""
+    row dakuten_bare: "\u{3099}" => ""
+}

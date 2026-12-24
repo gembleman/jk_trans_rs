@@ -1,0 +1,25 @@
+phase tables
+
+shape OrphanCauseRow(
+    choose no: Token,
+    choose ka: Token,
+    choose tail1: Token,
+    choose tail2: Token,
+    choose past: Truth,
+    choose when: Facts(OrphanFinalCond)
+) -> Realization
+
+table orphan_cause_no_ka : OrphanCauseRow select first {
+    row onk_ends_continues: p=助詞-準体助詞 s=の ; s=か ; EOS ; _ ; Fails ; OrphanNaAdnominal ContinuesAfter => Word("그래서인지")
+    row onk_ends_continues_past: p=助詞-準体助詞 s=の ; s=か ; EOS ; _ ; Holds ; OrphanNaAdnominal ContinuesAfter => Word("그랬기 때문인지")
+    row onk_ends_plain: p=助詞-準体助詞 s=の ; s=か ; EOS ; _ ; Fails ; OrphanNaAdnominal !ContinuesAfter => Word("그래서인가")
+    row onk_ends_plain_past: p=助詞-準体助詞 s=の ; s=か ; EOS ; _ ; Holds ; OrphanNaAdnominal !ContinuesAfter => Word("그랬기 때문인가")
+    row onk_na_final: p=助詞-準体助詞 s=の ; s=か ; _ ; EOS ; Fails ; OrphanNaAdnominal NaFinalParticle => Word("그래서일까")
+    row onk_na_final_past: p=助詞-準体助詞 s=の ; s=か ; _ ; EOS ; Holds ; OrphanNaAdnominal NaFinalParticle => Word("그랬기 때문일까")
+    row onk_mo: p=助詞-準体助詞 s=の ; s=か ; p=助詞-係助詞 s=も ; EOS ; Fails ; OrphanNaAdnominal => Word("그래서인지도")
+    row onk_mo_past: p=助詞-準体助詞 s=の ; s=か ; p=助詞-係助詞 s=も ; EOS ; Holds ; OrphanNaAdnominal => Word("그랬기 때문인지도")
+    row onk_ne_yo: p=助詞-準体助詞 s=の ; s=か ; p=助詞-終助詞 s=ね|よ ; EOS ; Fails ; OrphanNaAdnominal => Word("그래서인가")
+    row onk_ne_yo_past: p=助詞-準体助詞 s=の ; s=か ; p=助詞-終助詞 s=ね|よ ; EOS ; Holds ; OrphanNaAdnominal => Word("그랬기 때문인가")
+    row onk_kashira: p=助詞-準体助詞 s=の ; s=かしら ; _ ; _ ; Fails ; OrphanNaAdnominal => Word("그래서일까")
+    row onk_kashira_past: p=助詞-準体助詞 s=の ; s=かしら ; _ ; _ ; Holds ; OrphanNaAdnominal => Word("그랬기 때문일까")
+}

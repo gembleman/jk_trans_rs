@@ -1,0 +1,7 @@
+phase generate
+
+mod copula_basic, copula_by_register, copula_final, copula_negative_final, copula_negative_wrap
+mod copula_not_that, copula_question, copula_quote, copula_realize, copula_special, final_text
+mod focus_after, head_copula, lead_adnominal, lead_alternative, lead_bakari, lead_body
+mod lead_final, lead_fixed, lead_modal, lead_nominal, lead_quote, lead_quote_adnominal, lead_replace
+mod not_that_body, noun_clause_tail, quote_body, quote_no_word, register_end, relation, text_helpers

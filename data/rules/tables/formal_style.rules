@@ -1,0 +1,31 @@
+phase tables
+
+shape FormalPhraseRow(
+    key phrase: Surface
+) -> Realization
+
+table formal_phrase : FormalPhraseRow select unique {
+    row formal_ogenki_desuka: "お元気ですか" => Word("잘 지내십니까")
+    row formal_chotto_ii_desuka: "ちょっといいですか" => Word("잠깐 괜찮습니까")
+    row formal_chotto_yoi_desuka: "ちょっと良いですか" => Word("잠깐 괜찮습니까")
+    row formal_yoroshiku_desu: "よろしくです" => Word("잘 부탁합니다")
+    row formal_doumo_desu: "どうもです" => Word("고맙습니다")
+    row formal_meppou_nai_desu: "滅相もないです" => Word("당치도 않습니다")
+    row formal_meppou_arimasen: "滅相もありません" => Word("당치도 않습니다")
+    row formal_haiken_shimashita: "拝見しました" => Word("잘 봤습니다")
+    row formal_milk_ikaga_desuka: "ミルクはいかがですか" => Word("우유 어떠십니까")
+    row formal_ikaga_desuka: "如何ですか" => Word("어떠십니까")
+}
+
+shape FormalCopulaRow(
+    key spoken_with: SurfaceRun,
+    key spoken_without: SurfaceRun
+) -> Realization
+
+table formal_copula : FormalCopulaRow select first {
+    row copula_ieyo: "이에요" ; "예요" => Attached("입니다", "입니다")
+    row copula_ingayo: "인가요" ; "인가요" => Attached("입니까", "입니까")
+    row copula_ieosseoyo: "이었어요" ; "였어요" => Attached("이었습니다", "였습니다")
+    row copula_imnida: "입니다" ; "입니다" => Attached("입니까", "입니까")
+    row copula_ieotseumnida: "이었습니다" ; "였습니다" => Attached("이었습니까", "였습니까")
+}

@@ -1,0 +1,78 @@
+phase common
+
+class nai_sugiru_surface = な なさ
+class go_honorific_prefix = ご 御
+class teru_ta_aux = てる た たら
+class particle_before_copula_surface = は も が から か って に し けど けれど けれども
+class da_copula_surface = だ だっ
+class desu_copula_surface = です でし でしょ でしょう
+class final_particle_surface = ね よ わ か
+class negation_nu_zu_aux = ぬ ず
+class te_ba_conjunctive = て ば
+class hitori_futari_count_surface = ひとり ふたり
+class de_ja_surface = で じゃ
+class existence_untagged_lemma = 有る 無い 御座る 居る 見る 成る いらっしゃる おる
+class zu_nai_aux_lemma sense = ず ない
+class zu_nu_lemma sense = ず ぬ
+class ja_jaa_wa_surface = じゃ じゃあ は
+class sentence_alone_end_phrase = いただきます 頂きます しまった やったぞ よかった 良かった よかったね 良かったね もういい まあいい まあいいか まあいいや どうしよう どうしようもない そうなんだ なるほどね いいな いいなあ まあね それな 助けて 覚えてろよ 嘘でしょ なんでだよ 何でだよ 勘弁してよ 勘弁して 勘弁してくれ 勘弁しろ 勘弁してください どうでもいい いい加減にして いい加減にしろ いい加減にしなさい いい加減にしてください
+class sentence_alone_verb_reading_phrase = しまった
+class sentence_alone_bare_phrase = よかったら 良かったら お願いだから
+class ja_wa_surface = じゃ は
+class ni_de_surface = に で
+class mo_wa_surface = も は
+class ato_surface = 後 あと
+class assa_surface = あっ ああっ
+class tokoro_su_sono_surface = ところ する その
+class tokoro_ga_surface = ところが すると その上
+class sonouchi_surface = そのうち そのうちに
+class susumeru_lemma sense = 勧める 薦める 奨める 願う
+class ippai_surface = いっぱい イッパイ
+class tokoro_now_adverb_surface = 今 いま これから ちょうど 丁度 まさに 正に
+class sou_you_surface = そう よう
+class iu_dekiru_lemma sense = 言う 出来る
+class ga_mo_wa_surface = が も は
+class aux_terminal_lemma sense = ない ぬ ず た たい れる られる せる させる ちゃう じゃう
+class chau_teru_toku_aux_lemma sense = ちゃう じゃう てる とく
+class shimau_iru_oku_lemma sense = 仕舞う 居る 置く
+
+class honorific_prefix_surface = お ご 御
+
+class full_conjecture_surface = だろう でしょう
+
+class mo_closing_aux_lemma sense = ない た てる
+
+class explanatory_no_surface = の ん
+
+class negated_copula_opener_surface = じゃ では で
+
+class deictic_adnominal_surface = あんな こんな そんな どんな
+
+class deictic_adnominal_lemma sense = あんな こんな そんな どんな
+
+class motion_te_verb_lemma sense = 歩く 走る 乗る
+
+class duration_tail = です だ で ほど くらい ぐらい 位 程 かかる 掛かる 。 、
+
+class nai_aru_suru_untagged_lemma = ない 無い 有る 為る
+
+class aru_suru_gozaru_iru_lemma sense = 有る 為る 御座る 居る
+
+class ha_ga_wo_mo_surface = は が を も
+
+class da_desu_deshou_surface = だ です でしょう
+
+class umaku_adverb_surface = 上手く うまく 巧く
+
+class demonstrative_adnominal_lemma sense = 此の 其の 彼の 何の 同じ
+
+class focus_particle_surface = すら さえ のみ こそ まで
+
+class negated_host_particle_surface = は に で の が を も
+
+class final_yo_ne_sa_surface = よ ね さ
+
+class wo_he_surface = を へ
+
+class o_go_prefix_surface = お 御
+class juu_extent_suffix = 中_전체 中_내내

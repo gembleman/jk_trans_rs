@@ -1,0 +1,122 @@
+phase lexical
+
+rule hitori.ja_wa =
+    (< [!s=の|もう|あと])
+    hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_혼자서)}
+    ja:[p=助詞-格助詞 s=じゃ]{token(s=は p=助詞-係助詞 l=は)}
+    (> [!os=ない|なかっ|なく|なけれ|ねえ|ねぇ])
+
+rule hitori.de_wa =
+    (< [!s=の|もう|あと])
+    hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_혼자서)}
+    de:[p=助詞-格助詞 s=で]{token(s=は p=助詞-係助詞 l=は)}
+    wa:[p=助詞-係助詞 l=は]{blank}
+    (> [!os=ない|なかっ|なく|なけれ|ねえ|ねぇ])
+
+rule hitori.copula =
+    (< [!p=助詞|副詞|連体詞|接頭辞 !s=もう|あと|後|最後])
+    hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_혼자)}
+    da:[p=助動詞 s=だ|だっ|です|でし]
+
+rule hitori.person_copula =
+    (< [p=代名詞 !l=此れ|其れ|彼れ|何れ|此処|其処|彼処|何処|何 | p=名詞-固有名詞-人名 | p=名詞 s=今|いま|昔|最近|普段|今日|今夜] [p=助詞 s=は|も|が])
+    hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_혼자)}
+    (> [p=助動詞 s=だ|だっ|です|でし|な|なの|なん])
+
+rule hitori.time =
+    (< [!s=の|もう|あと])
+    hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_혼자)}
+    no:[p=助詞-格助詞 s=の]
+    time:[p=名詞 s=時|とき|頃|ころ]
+
+rule hitori.own_time =
+    (!< [s=の|もう|あと])
+    hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_혼자만의)}
+    no:[p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞 s=時間])
+
+rule hitori.honored_copula =
+    (!< [s=の] [p=接頭辞 l=御])
+    (!< [p=名詞|接尾辞 s=数|人数|定員|者|最後|残り] [p=助詞 s=を|が|は|も] [p=接頭辞 l=御])
+    (< [p=接頭辞 l=御])
+    hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_혼자)}
+    (> [p=助動詞 s=です|でし|でしょう])
+
+rule hitori.honored_count =
+    (< [p=名詞|接尾辞 s=数|人数|定員|者|最後|残り] [p=助詞 s=を|が|は|も] [p=接頭辞 l=御])
+    hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_한분)}
+    (> [p=助動詞 s=です|でし|でしょう])
+
+rule hitori.honored_one_of =
+    (< [s=の] [p=接頭辞 l=御])
+    hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_한분)}
+    (> [p=助動詞 s=です|でし|でしょう|だ|だっ|で])
+
+rule hitori.becomes =
+    (!< [p=動詞|助動詞|形容詞|連体詞 f=連体形-一般])
+    (!< [p=名詞|接尾辞 s=数|人数|定員|者|最後|残り] [p=助詞 s=を|が|は|も])
+    (!< [s=の|もう|あと])
+    hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_혼자)}
+    (> [p=助詞-格助詞 s=に] [p=動詞 l=成る])
+
+rule hitori.honored_person =
+    (< [p=接頭辞 l=御])
+    hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_한분)}
+    (> [p=助詞 s=が|は|を|も|に|の])
+
+rule hitori.only_by_oneself =
+    (!< [s=の|もう|あと])
+    hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_혼자서만)}
+    dake:[p=助詞-副助詞 s=だけ]{blank}
+    de:[p=助詞-格助詞 s=で]{blank}
+    (!> [p=助詞 s=は|も])
+
+rule hitori.only_by_oneself_wa =
+    (!< [s=の|もう|あと])
+    hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_혼자서)}
+    dake:[p=助詞-副助詞 s=だけ]{blank}
+    de:[p=助詞-格助詞 s=で]{blank}
+    (> [p=助詞 s=は])
+
+rule hitori.wa_state =
+    (< [!s=の|もう|あと])
+    hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_혼자)}
+    wa:[p=助詞-係助詞 l=は]
+    [s=もう]?
+    state:[p=形状詞|形容詞 l=嫌|いや|寂しい|淋しい|さびしい|怖い|辛い|つらい|心細い|不安|平気|大丈夫|無理|駄目]
+
+rule hitori.mou_no = mou:[p=副詞 l=もう k=モウ]{blank} hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_또한명)} (> [s=の])
+
+rule hitori.mou_more =
+    mou:[p=副詞 l=もう k=モウ]{blank}
+    hitori:[p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_한명더)}
+    (> [!s=の|で|じゃ|だ|です|に|も|ずつ|だけ|しか])
+
+rule hitori.ni_suru =
+    (!< [p=名詞|接尾辞 s=数|人数|定員|者|最後|残り] [p=助詞 s=を|が|は|も])
+    (< [!s=の|もう|あと])
+    hitori:[p=名詞 l=一人|独り]{blank}
+    ni:[p=助詞-格助詞 s=に]{blank}
+    suru:[p=動詞 l=為る s=し|する|しろ|せよ]{token(p=動詞-一般 l="一人にする_혼자 두다" t=サ行変格)}
+
+rule hitori.ni_saseru =
+    (< [!s=の|もう|あと])
+    hitori:[p=名詞 l=一人|独り]{blank}
+    ni:[p=助詞-格助詞 s=に]{blank}
+    sa:[p=動詞 l=為る s=さ]{token(p=動詞-一般 l="一人にさせる_혼자 있다" t=サ行変格)}
+    se:[p=助動詞 l=せる]
+
+rule hitori_gurashi.plain =
+    noun:[p=名詞 l=独り暮らし k=ヒトリグラシ]{blank}
+    copula:[p=助動詞 l=だ s=だ]{token(s=暮らす p=動詞-一般 l="一人暮らし_혼자 살다" t=五段-サ行 f=終止形-一般)}
+    (> [p=助詞-接続助詞 s=と|から|けど|が|し | p=助詞-終助詞 | p=補助記号])
+
+rule hitori_gurashi.attributive =
+    noun:[p=名詞 l=独り暮らし k=ヒトリグラシ]{blank}
+    no:[p=助詞-格助詞 s=の]{token(s=暮らす p=動詞-一般 l="一人暮らし_혼자 살다" t=五段-サ行 f=連体形-一般)}
+    (> [p=名詞])
+
+rule hitori_gurashi.past =
+    noun:[p=名詞 l=独り暮らし k=ヒトリグラシ]{blank}
+    copula:[p=助動詞 l=だ s=だっ]{token(s=暮らし p=動詞-一般 l="一人暮らし_혼자 살다" t=五段-サ行 f=連用形-一般)}
+    (> [p=助動詞 l=た])

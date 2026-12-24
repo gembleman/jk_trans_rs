@@ -1,0 +1,26 @@
+phase grammar
+
+use common::pos::{@ADNOMINAL_DEMONSTRATIVES, %NOMINAL_POS}
+
+rule elder_ja_quote =
+    [(%NOMINAL_POS | p=動詞 | p=形容詞 | p=助動詞 !l=だ !l=です) !s=より|まで|ほど]
+    [s=じゃ p=助詞-格助詞 adj | s=じゃ p=助動詞 l=じゃ|だ adj]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    [s=と p=助詞-格助詞 adj | s=と p=助詞-接続助詞 adj | s=が p=助詞-接続助詞 adj]
+
+rule final_katakana_ka = [p=助動詞 l=です|ます] カ:[s=カ|か p=助詞-副助詞]{retag(助詞-終助詞, か)} (> [EOS | p=補助記号])
+
+rule final_emphatic_da =
+    [%NOMINAL_POS | p=動詞 | p=形容詞 | p=助動詞 | p=接尾辞 | p=副詞 s=そう|こう|ああ | p=助詞-準体助詞 | p=助詞-終助詞]
+    [s=だっ p=助動詞 l=だ]{token(s=だ f=終止形-一般)}
+    (> [EOS | p=補助記号 | p=空白 | VACANT])
+
+rule toko_geminate.modifier =
+    [s=@ADNOMINAL_DEMONSTRATIVES]{token(p=連体詞 l=$s t= f=)}
+    とこっ:[s=とこっ]{token(s=とこ p=名詞-普通名詞-一般 l=所)}
+    (> [EOS | p=補助記号 | p=空白 | VACANT])
+
+rule sa_causative =
+    verb:[p=動詞 f=未然形]
+    [s=さ l=為る f=未然形-サ$ adj]{token(p=助動詞 l=せる t=下一段-サ行 f=未然形-一般)}
+    [p=助動詞 l=れる|られる adj]
+    where !(verb: l=行く && -1: p=助詞-接続助詞)

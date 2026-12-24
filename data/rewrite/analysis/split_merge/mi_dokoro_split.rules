@@ -1,0 +1,11 @@
+phase analysis
+
+rule mi_dokoro_split.dewa_nai =
+    (< [p=名詞-普通名詞])
+    [p=名詞-普通名詞-一般 l=見所 s=見どころ adj]{split(token(s=見 p=名詞-普通名詞-サ変可能 l=見物 t= f= k=ミ fresh=和) + token(s=どころ p=助詞-副助詞 l=どころ t= f= k=ドコロ fresh=和))}
+    (> [p=助詞-格助詞|助動詞 s=で|じゃ adj] [p=助詞-係助詞 l=は adj]? [p=形容詞 l=無い])
+
+rule mi_dokoro_split.adjective_host =
+    (< [p=形状詞-一般 | p=名詞-普通名詞-形状詞可能])
+    [p=助詞-副助詞 l=どころ s=どころ adj]{token(p=名詞-普通名詞-副詞可能 l=所)}
+    (> [p=助詞-格助詞 | p=助詞-係助詞 s=は|も] [!p=助詞-副助詞])

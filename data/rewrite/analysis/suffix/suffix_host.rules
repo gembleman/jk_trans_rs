@@ -1,0 +1,6 @@
+phase analysis
+
+rule suffix_host.furu_meka =
+    furu:[p=形容詞-一般 l=古い f=語幹 s=古]
+    meka:[p=接尾辞-形容詞的 l=ぽい s=^め adj]
+    => furu, meka => merge(s=$s p=形容詞-一般 l=古めかしい t=形容詞 f=$meka.f k=$k)

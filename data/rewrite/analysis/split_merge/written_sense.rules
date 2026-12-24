@@ -1,0 +1,40 @@
+phase analysis
+
+rule written_sense.kita =
+    (< [BOS | p=補助記号|助詞|名詞|代名詞|副詞|感動詞|接尾辞])
+    kita:[p=名詞 s=キタ l=北]
+    (> [p=補助記号 s=ー|―|〜|~|!|っ|ッ|…|─|━])
+    => kita => split(token(s=キ p=動詞-非自立可能 l=来る t=カ行変格 f=連用形-一般 k=キ fresh=和) + token(s=タ p=助動詞 l=た t=助動詞-タ f=終止形-一般 k=タ fresh=和))
+
+rule written_sense.squad_number =
+    (< [p=名詞-数詞])
+    ban:[l=番 p=名詞-普通名詞-助数詞可能 adj]
+    tai:[p=接尾辞 s=隊 adj]
+    => ban, tai => merge(s=$s p=名詞-普通名詞-助数詞可能 l=番隊 t= f= k=バンタイ fresh=漢)
+
+rule written_sense.dull =
+    [p=動詞 l=訛る k:kana]{token(l=鈍る)}
+    (!< [l=言葉|発音|方言|英語|日本語|関西|喋る|話す|声|発声|言う] [s=が|は|も|の]*1?)
+
+rule written_sense.weekday_first =
+    [p=名詞 s=月|火|水|木|金|土|日]{token(l=$s曜日)}
+    (> [p=補助記号 s=・|· adj] [s=月|火|水|木|金|土|日|・|·]*9 [s=の|に|は|が|と] [l=午前|午後|夜|朝|昼|夕方|週|通う|会う|行く|来る|休む|休み|定休|授業|レッスン|練習|放送|開催])
+
+rule written_sense.such_ones =
+    (< [BOS | p=補助記号])
+    [p=副詞 s=こう|そう|ああ]
+    [p=動詞 l=言う s=いう f=連体形 adj]
+    [p=助詞-終助詞 s=の adj]{token(p=助詞-準体助詞 l=の)}
+    (> [EOS | p=補助記号])
+
+rule written_sense.way_of_doing =
+    a:[p=動詞 f=連用形-一般]
+    b:[p=接尾辞 l=様 s=よう adj]
+    (> [p=助詞-格助詞 s=に] [p=動詞 l=因る])
+    => a, b => merge(s=$s p=$a.p l=$a.l t=$a.t f=意志推量形 k=$a.k$b.k)
+
+rule written_sense.slurred_must =
+    n:[p=助動詞 l=ず s=ん|ン]
+    nee:[p=助詞-終助詞 os=ねぇ|ねえ|ねー adj]
+    (> [p=助詞 s=と])
+    => n, nee => merge(s=$s p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般 k=$n.k$nee.k fresh)

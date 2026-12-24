@@ -1,0 +1,55 @@
+phase common
+
+use common::people::{%ANIMAL_WLSP, %PERSON_WLSP}
+
+cond HOU_COUNTER_POS = p=名詞-普通名詞-助数詞可能|接尾辞-名詞的-一般|接尾辞-名詞的-助数詞
+
+list HOU_COUNT_EXTENT_LEMMAS = 程度|前後|近く|余り|弱|強|超|前半|後半|半ば
+
+cond HOU_COUNT_EXTENT = p=名詞|接尾辞 sc=de_limit_noun | p=名詞|接尾辞 l=@HOU_COUNT_EXTENT_LEMMAS | p=助詞-副助詞 | p=助詞-係助詞 s=も
+
+list PEOPLE_QUANTITY_BEYOND_WLSP = 沢山|大勢の|全員|全て
+
+cond HOU_PEOPLE_QUANTITY = p=名詞 nf=people_quantity | l=@PEOPLE_QUANTITY_BEYOND_WLSP
+
+cond HOU_KIN_PERSON = wc=1.2100.06|1.2110|1.2120|1.2130|1.2140|1.2150
+
+cond HOU_HONORED_PERSON = %PERSON_WLSP !%HOU_KIN_PERSON | p=名詞 wc=1.1622.01|1.1622.08
+
+cond HOU_HONORIFIC_NOUN = p=名詞-普通名詞-サ変可能|名詞-普通名詞-形状詞可能|名詞-普通名詞-サ変形状詞可能
+
+cond HOU_PLACE_OR_DIRECTION_NOUN = nf=path_frame|place
+
+cond HOU_GENERAL_PERSON = wc=1.2010|1.2020|1.2030
+
+cond HOU_OTHER_PEOPLE = p=名詞 wc=1.1040.02.05|1.1040.02.06
+
+cond HOU_TIME_NOUN = wc=1.16 !wc=1.1622
+
+list AMOUNT_ADVERB_BEYOND_WLSP = 多く|沢山|一杯|少し|僅か|数多く|大勢
+
+cond HOU_AMOUNT_WORD = wc=1.1910 | l=@AMOUNT_ADVERB_BEYOND_WLSP
+
+cond HOU_CATEGORY_MODIFIER_NOUN = p=名詞-普通名詞 !%HOU_KIN_PERSON !%HOU_GENERAL_PERSON !%ANIMAL_WLSP !%HOU_TIME_NOUN !l=人|者
+
+cond HOU_CATEGORY_MODIFIER_NOUN_NOT_PLACE = %HOU_CATEGORY_MODIFIER_NOUN !%HOU_PLACE_OR_DIRECTION_NOUN
+
+cond HOU_PARTICLE_AFTER = p=助詞 !l=で|より | p=補助記号 | p=助動詞 s=です|だ
+
+cond HOU_BENEFACTIVE_VERB = p=動詞 sc=honorific_lexeme_verb|kudasaru_kureru_lemma|receive_benefactive_verb
+
+pat HOU_RELATIVE_CLAUSE_LEFT = [p=動詞|形容詞|助動詞 f=連体形]
+
+pat HOU_ADNOMINAL_LEFT = [p=連体詞 !sc=hou_proposition_demonstrative]
+
+pat HOU_RELATIVE_BENEFACTIVE_VERB_LEFT = [%HOU_BENEFACTIVE_VERB f=連体形]
+
+pat HOU_RELATIVE_BENEFACTIVE_AUX_LEFT = [%HOU_BENEFACTIVE_VERB] [p=助動詞]* [p=助動詞 f=連体形]
+
+pat HOU_RELATIVE_PARTICLE_AFTER = [p=助詞 s=は|も|と|から|まで|なんか|なんて|だけ|しか|ばかり|って]
+
+pat HOU_RELATIVE_NI_TOPIC_AFTER = [p=助詞-格助詞 s=に] [p=助詞-係助詞 s=は|も]
+
+pat HOU_RELATIVE_DE_MO_AFTER = [p=助詞-格助詞|助動詞 s=で] [p=助詞-係助詞 s=も]
+
+pat HOU_MODIFIER_NOUN_NO = [%HOU_CATEGORY_MODIFIER_NOUN] [p=助詞-格助詞 s=の]

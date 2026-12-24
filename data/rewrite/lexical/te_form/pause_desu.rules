@@ -1,0 +1,6 @@
+phase lexical
+
+rule pause_desu.predicate =
+    (< [p=動詞 l=過ぎる f=連用形-一般])
+    pause:[p=補助記号-読点 s=、 adj]{blank}
+    (> [p=助動詞 l=です adj])

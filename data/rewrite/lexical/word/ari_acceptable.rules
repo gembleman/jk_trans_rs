@@ -1,0 +1,33 @@
+phase lexical
+
+rule ari_acceptable.verb_before_copula =
+    (!< [l=可能性|時間|余裕|必要|見込み|余地|問題|効果|意味|異論|経験|自信|証拠|前例|希望|続き] [_])
+    (< [BOS | p=助詞-係助詞 s=も|は | p=助詞-格助詞|助詞-副助詞 s=って | p=助詞-格助詞 s=で | l=全然])
+    ari:[p=動詞-非自立可能 l=有る s=あり|アリ|有り f=連用形-一般]{token(s=大丈夫 p=形状詞-一般 l=大丈夫 k=ダイジョウブ t= f=)}
+    (> [p=助動詞 l=だ|です])
+
+rule ari_acceptable.on_its_own_terms =
+    (< [p=代名詞] [p=助詞-係助詞 s=は] [p=代名詞] [p=助詞-格助詞 s=で])
+    ari:[p=名詞-普通名詞-一般 l=有り s=あり|アリ|有り]{token(s=大丈夫 p=形状詞-一般 l=大丈夫 k=ダイジョウブ)}
+    (> [EOS | p=助動詞 l=だ|です | p=助詞-終助詞 | p=助詞-副助詞 s=か | p=補助記号])
+
+rule ari_acceptable.after_topic =
+    (!< [l=可能性|時間|余裕|必要|見込み|余地|問題|効果|意味|異論|経験|自信|証拠|前例|希望|続き] [_])
+    (< [p=助詞-係助詞 s=も|は | p=助詞-格助詞|助詞-副助詞 s=って | l=全然])
+    ari:[p=名詞-普通名詞-一般 l=有り s=あり|アリ|有り]{token(s=大丈夫 p=形状詞-一般 l=大丈夫 k=ダイジョウブ)}
+    (> [p=助動詞 l=だ|です | p=助詞-終助詞 | p=助詞-副助詞 s=か | p=助詞-接続助詞 s=し|けど|が|から])
+
+rule ari_acceptable.after_topic_katakana_end =
+    (< [p=助詞-係助詞 s=も|は | p=助詞-格助詞|助詞-副助詞 s=って | l=全然])
+    ari:[p=名詞-普通名詞-一般 l=有り s=アリ]{token(s=大丈夫 p=形状詞-一般 l=大丈夫 k=ダイジョウブ)}
+    (> [EOS | p=補助記号-句点])
+
+rule ari_acceptable.utterance_start =
+    (< [BOS])
+    ari:[p=名詞-普通名詞-一般 l=有り s=あり|アリ]{token(s=大丈夫 p=形状詞-一般 l=大丈夫 k=ダイジョウブ)}
+    (> [p=助動詞 l=だ|です | p=助詞-終助詞 | p=助詞-副助詞 s=か])
+
+rule ari_acceptable.utterance_wondering =
+    (< [BOS])
+    ari:[p=名詞-普通名詞-一般 l=有り s=あり|アリ]{token(s=大丈夫 p=形状詞-一般 l=大丈夫 k=ダイジョウブ)}
+    (> [p=助詞 s=か] [p=助詞-終助詞 s=な])

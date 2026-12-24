@@ -1,0 +1,36 @@
+phase analysis
+
+rule classical_forms.nidan_adnominal =
+    v:[p=動詞 t=下一段-|上一段- f=終止形 !fk=fused s=る$ s[-2:-1]:"ゆふづつくぐぬむぶる" $s.len==$l.len]{token(f=連体形-一般)}
+    anchor v: s=*
+
+rule classical_forms.de_arau =
+    (< [p=動詞|形容詞|助動詞 f=終止形|連体形 !fk=fused])
+    de:[p=助詞-格助詞 s=で]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    arau:[p=動詞 l=洗う s=あらう f=終止形 adj]
+    (> [EOS | p=補助記号 | p=助詞-終助詞])
+    => arau => token(p=動詞-非自立可能 l=有る t=文語ラ行変格 f=意志推量形)
+
+rule classical_forms.kanji_stem_kuru =
+    v:[p=動詞-一般 t=カ行変格|文語カ行変格 l=来る$ !l=迫り来る l:any[3:] s[-3:-2]:han s[-2:-1]:"来" s[-1:]:"っるれいよ"]
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-2] p=動詞-一般 l=$v.l[:-2]る t= f=連用形-一般 k=$v.k[:-2] fresh=和) + token(s=$v.s[-2:-1] p=助詞-接続助詞 l=て t= f= k=テ fresh=和) + token(s=$v.s[-1:] p=動詞-非自立可能 l=来る t=カ行変格 f=$v.f k=$v.k[-1:] fresh=和))
+
+rule classical_forms.shikazu =
+    (< [p=動詞|形容詞|助動詞 f=終止形|連体形 !fk=fused])
+    ni:[p=助詞-格助詞 s=に adj]
+    gotoshi:[p=助動詞 s=如]
+    kazu:[p=名詞-普通名詞-一般 l=数 k=カズ adj]
+    => gotoshi, kazu => merge(s=$s p=助動詞 l=如し t=文語助動詞-ゴトシ f=終止形-一般 k=シカズ)
+
+rule classical_forms.osoki_ni_shissuru =
+    osoki:[p=形容詞-一般 l=遅い s=遅き]
+    ni:[p=助詞-格助詞 s=に adj]
+    shi:[p=動詞-一般 l=失する adj]
+    => osoki, ni, shi => merge(s=$s p=動詞-一般 l=遅きに失する t=$shi.t f=$shi.f k=オソキニシッ)
+
+rule classical_forms.adjective_stem_ki_ni =
+    stem:[p=形容詞|接尾辞-形容詞的 f=語幹]
+    ki:[s=き adj (p=名詞-普通名詞 | p=動詞 l=来る)]
+    (> [p=助詞-格助詞 s=に adj])
+    => stem, ki => merge(stem s=$s t=文語形容詞-ク f=連体形-一般 k=$k)

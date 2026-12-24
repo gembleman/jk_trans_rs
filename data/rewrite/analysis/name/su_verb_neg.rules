@@ -1,0 +1,31 @@
+phase analysis
+
+use common::analysis_tails::{@SU_VERB_STEM_NEVER_NAME, @SU_VERB_STEM_ALSO_NAME}
+
+rule su_verb_neg.bare =
+    (!< [p=名詞 !p=名詞-普通名詞-副詞可能 | p=接頭辞])
+    stem:[s=@SU_VERB_STEM_NEVER_NAME]
+    さん:[p=接尾辞-名詞的-一般 s=さん adj]
+    (!> [p=助詞-格助詞 s=の|に|を|へ adj | p=助詞-係助詞 s=は|も adj | p=接尾辞 adj])
+    => さん => split(token(s=さ p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-サ k=サ fresh=和) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ f=終止形-撥音便 k=ン fresh=和))
+
+rule su_verb_neg.sentence_particle =
+    (!< [p=名詞|接頭辞])
+    stem:[s=@SU_VERB_STEM_ALSO_NAME]
+    さん:[p=接尾辞-名詞的-一般 s=さん adj]
+    (> [p=助詞-終助詞 s=ぞ|ぞー|ぞぉ adj])
+    => さん => split(token(s=さ p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-サ k=サ fresh=和) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ f=終止形-撥音便 k=ン fresh=和))
+
+rule su_verb_neg.argument =
+    (< [p=助詞 s=を|に|は|も|が | p=副詞 l=絶対 | p=動詞 f=連用形])
+    stem:[s=@SU_VERB_STEM_ALSO_NAME]
+    さん:[p=接尾辞-名詞的-一般 s=さん adj]
+    (> [EOS | p=補助記号-句点 | p=補助記号 s=…|っ|ッ | p=助詞-終助詞 | p=助詞-接続助詞 s=から|と|し | p=形状詞-助動詞語幹 l=様])
+    => さん => split(token(s=さ p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-サ k=サ fresh=和) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ f=終止形-撥音便 k=ン fresh=和))
+
+rule su_verb_neg.argument_kara_na =
+    (< [p=助詞 s=を|に|は|も|が | p=副詞 l=絶対])
+    stem:[s=@SU_VERB_STEM_ALSO_NAME]
+    さん:[p=接尾辞-名詞的-一般 s=さん adj]
+    (> [p=助詞 s=から adj] [p=助詞-終助詞 s=な|ね adj])
+    => さん => split(token(s=さ p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-サ k=サ fresh=和) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ f=終止形-撥音便 k=ン fresh=和))

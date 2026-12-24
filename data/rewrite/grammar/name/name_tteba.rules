@@ -1,0 +1,16 @@
+phase grammar
+
+use common::boundary::{%NAME_HEADLESS_PREV}
+
+rule name_tteba.hira =
+    (< [%NAME_HEADLESS_PREV])
+    name:[p=副詞 s:hira|"゙゚ゝゞ"[1:5]]{token(p=名詞-固有名詞-人名-名 l=$name.s|kata t= f= k=$name.s|kata)}
+    tte:[p=助詞-副助詞 s=って]
+    ba:[p=助詞-接続助詞 s=ば]
+    => mark name kana_name
+
+rule name_tteba.kata join =
+    (< [%NAME_HEADLESS_PREV])
+    name:[p=副詞 s:kana|"ー゙゚ゝゞ"[1:5]]{token(p=名詞-固有名詞-人名-名 l=$name.s|kata t= f= k=$name.s|kata)}
+    tte:[p=助詞-副助詞 s=って]
+    ba:[p=助詞-接続助詞 s=ば]

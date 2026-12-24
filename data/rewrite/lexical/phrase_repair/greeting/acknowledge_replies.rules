@@ -1,0 +1,294 @@
+phase lexical
+
+use common::boundary::{%HOSTLESS_BOUNDARY}
+use common::greeting::{%HITO_NO_KOTO_IE, %NON_MODIFIER}
+use common::pos::{@NEGATIVE_AUX, %DAY, %NI}
+use common::verb_senses::{
+    @HONORIFIC_PREFIX,
+    @SHOUCHI_ACCEPT_OBJECTS,
+    @UCHI_MOTION_VERBS,
+    %ACCEPT_OBJECT_WO,
+    %ICHIMO_NIMO_NAKU,
+    %IKIKATA_WO,
+    %SUGU_NI,
+    %SURU_LIKE,
+    %UCHI_GROUP_NOUN,
+    %UCHI_HOST,
+}
+
+rule shouchi.gatten = 合点:[p=名詞 l=合点 s=合点|ガッテン|がってん]{blank} 承知:[p=名詞 l=承知 k=ショウチ]{retag(感動詞-一般, 合点承知)} (> [!(p=助詞-格助詞 s=の)])
+
+rule shouchi.accept.yoku =
+    快く:[p=形容詞 l=快い]{retag(副詞, 快く_흔쾌히)}
+    承知:[p=名詞 l=承知 k=ショウチ]{blank}
+    する:[%SURU_LIKE]{token(p=動詞-一般 l=承知_승낙하다 t=五段-ラ行)}
+
+rule shouchi.accept.ichimo =
+    head:[%ICHIMO_NIMO_NAKU]
+    承知:[p=名詞 l=承知 k=ショウチ]{blank}
+    する:[%SURU_LIKE]{token(p=動詞-一般 l=承知_승낙하다 t=五段-ラ行)}
+    => head[0] => retag(副詞, 一も二もなく_두말없이)
+       head[1:] => blank
+
+rule shouchi.accept.ikikata =
+    (< [s=生き] [s=方] [p=助詞-格助詞 s=を])
+    承知:[p=名詞 l=承知 k=ショウチ]{blank}
+    する:[%SURU_LIKE]{token(p=動詞-一般 l=承知_승낙하다 t=五段-ラ行)}
+
+rule shouchi.accept.object =
+    (< [p=名詞 s=@SHOUCHI_ACCEPT_OBJECTS] [p=助詞-格助詞 s=を])
+    承知:[p=名詞 l=承知 k=ショウチ]{blank}
+    する:[%SURU_LIKE]{token(p=動詞-一般 l=承知_승낙하다 t=五段-ラ行)}
+
+rule shouchi.accept.ga_tara =
+    (< [p=助詞-格助詞 s=が])
+    承知:[p=名詞 l=承知 k=ショウチ]{blank}
+    する:[%SURU_LIKE f=連用形]{token(p=動詞-一般 l=承知_승낙하다 t=五段-ラ行)}
+    (> [p=助動詞 l=たら s=たら])
+
+rule shouchi.note.nai =
+    承知:[p=名詞 l=承知 k=ショウチ]{blank}
+    する:[%SURU_LIKE f=連用形]{token(p=動詞-一般 l=承知_알다 t=五段-ラ行)}
+    [p=助詞-接続助詞 s=て]
+    もらわ:[p=動詞 l=貰う f=未然形]{token(s=おか p=動詞-非自立可能 l=置く t=五段-カ行)}
+    (> [p=助動詞 l=ない])
+    (!< [p=形容詞 l=快い])
+    (!< [%ICHIMO_NIMO_NAKU])
+    (!< [%SUGU_NI])
+    (!< [%IKIKATA_WO])
+    (!< [%ACCEPT_OBJECT_WO])
+    => mark する cognition
+
+rule shouchi.reply.mashita =
+    承知:[p=名詞 l=承知 k=ショウチ]{retag(感動詞-一般, 承知_알겠습니다)}
+    する:[%SURU_LIKE f=連用形]{blank}
+    まし:[p=助動詞 l=ます s=まし]{blank}
+    た:[p=助動詞 l=た]{blank}
+    (> [EOS | p=補助記号 | p=名詞|代名詞 !adj])
+    (!< [p=形容詞 l=快い])
+    (!< [%ICHIMO_NIMO_NAKU])
+    (!< [%SUGU_NI])
+    (!< [%IKIKATA_WO])
+    (!< [%ACCEPT_OBJECT_WO])
+    (!> [p=助動詞|助詞-接続助詞|動詞-非自立可能]*2? [p=助動詞 l=@NEGATIVE_AUX | p=助動詞 s=ん])
+
+rule shouchi.reply.mashita.particle =
+    承知:[p=名詞 l=承知 k=ショウチ]{retag(感動詞-一般, 承知_알겠어요)}
+    する:[%SURU_LIKE f=連用形]{blank}
+    まし:[p=助動詞 l=ます s=まし]{blank}
+    た:[p=助動詞 l=た]{blank}
+    わ:[p=助詞-終助詞 s=わ|よ|ね]{blank}
+    (> [EOS | p=補助記号])
+    (!< [p=形容詞 l=快い])
+    (!< [%ICHIMO_NIMO_NAKU])
+    (!< [%SUGU_NI])
+    (!< [%IKIKATA_WO])
+    (!< [%ACCEPT_OBJECT_WO])
+
+rule shouchi.reply.tsukamatsuru =
+    承知:[p=名詞 l=承知 k=ショウチ]{retag(感動詞-一般, 承知_알겠소)}
+    つかまつ:[p=動詞 l=仕る]{blank}
+    た:[p=助動詞 l=た]?{blank}
+    (> [EOS | p=補助記号])
+
+rule shouchi.reply.de_arimasu =
+    承知:[p=名詞 l=承知 k=ショウチ]{retag(感動詞-一般, 承知_알겠습니다)}
+    で:[s=で p=助動詞|助詞-格助詞]{blank}
+    ある:[p=動詞 l=有る|御座る]{blank}
+    ます:[p=助動詞 l=ます f=終止]{blank}
+    (> [EOS | p=補助記号])
+
+rule shouchi.reply.de_gansu = 承知:[p=名詞 l=承知 k=ショウチ]{retag(感動詞-一般, 承知_알겠습니다)} でがんす:[p=助動詞 l=です s=でがんす]{blank} (> [EOS | p=補助記号])
+
+rule shouchi.no = (< [!(p=名詞 l=合点)]) 承知:[p=名詞 l=承知 k=ショウチ]{retag(連体詞, 承知_알고있는)} の:[p=助詞-格助詞 s=の]{blank} (> [p=名詞 !s=上])
+
+rule shouchi.gatten.tail =
+    [p=名詞 l=合点 s=合点|ガッテン|がってん]
+    [p=名詞 l=承知 k=ショウチ]
+    [p=助動詞 l=です|だ]{blank}
+    [p=助詞-終助詞 s=ぞ|よ|ぜ|ね]?{blank}
+    (> [EOS | p=補助記号])
+
+rule shouchi.verb =
+    承知:[p=名詞 l=承知 k=ショウチ]{blank}
+    する:[%SURU_LIKE !(f=未然形 s=せ)]{token(p=動詞-一般 l=承知_알다 t=五段-ラ行)}
+    (!> [p=助動詞|助詞-接続助詞|動詞-非自立可能]*4? [p=助動詞 l=@NEGATIVE_AUX | p=助動詞 s=ん])
+    => mark する cognition
+
+rule shouchi.adverb.no_ue_de =
+    承知:[p=名詞 l=承知 k=ショウチ]{retag(副詞, 承知_알고서)}
+    の:[p=助詞-格助詞 s=の]{blank}
+    上:[p=名詞 s=上]{blank}
+    で:[s=で p=助動詞|助詞-格助詞]{blank}
+
+rule shouchi.adverb.no_ue =
+    承知:[p=名詞 l=承知 k=ショウチ]{retag(副詞, 承知_알고서)}
+    の:[p=助詞-格助詞 s=の]{blank}
+    上:[p=名詞 s=上]{blank}
+    (> [EOS | p=動詞 | p=補助記号])
+
+rule shouchi.adverb.de = 承知:[p=名詞 l=承知 k=ショウチ]{retag(副詞, 承知_알고서)} で:[s=で p=助動詞|助詞-格助詞]{blank} (> [p=動詞 !l=有る|御座る | p=補助記号])
+
+rule shouchi.copula = [p=名詞 l=承知 k=ショウチ]{retag(名詞-普通名詞-一般, 承知_알고)} (> [p=助動詞 l=です|だ])
+
+rule shouchi.alone = (< [BOS | p=補助記号]) [p=名詞 l=承知 k=ショウチ]{retag(感動詞-一般, 承知_알았어)} (> [EOS | p=補助記号])
+
+rule hibi.followed_by_particle =
+    [p=名詞 s=日々 l=日々]{retag(名詞-普通名詞-一般, 日々_나날)}
+    (> [p=助詞 s=が|を|は|の|も|に|で|と|へ | p=助動詞 l=だ|です])
+
+rule hibi.preceded_by_attributive =
+    (< [p=連体詞 | p=助詞-格助詞 s=の | p=形容詞|動詞|助動詞 f=連体形])
+    [p=名詞 s=日々 l=日々]{retag(名詞-普通名詞-一般, 日々_나날)}
+    (> [!p=名詞|接尾辞|動詞])
+
+rule yousu.sangtae = [p=名詞 k=ヨウス l=様子]{retag(名詞-普通名詞-一般, 様子_상태)} [p=助詞-格助詞 s=が] [p=名詞 s=変 | p=形容詞 l=可笑しい|おかしい]
+
+rule yousu.sanghwang = [p=名詞 k=ヨウス l=様子]{retag(名詞-普通名詞-一般, 様子_상황)} [p=助詞-格助詞 s=を] [p=動詞 l=見る|窺う]
+
+rule yousu.salpida = [p=名詞 k=ヨウス l=様子] [p=助詞-格助詞 s=を] 窺う:[p=動詞 l=窺う]{lemma(窺う_살피다)}
+
+rule yousu.ukagau =
+    (!< [p=名詞 !sc=plan_hear_noun_lemma])
+    [p=動詞 l=窺う s=^うかが !t=下一段]{lemma(伺う)}
+    (> [!s=よう|ように|ような])
+    (!> [p=助動詞 l=せる|させる])
+    (!< [p=名詞 !sc=plan_hear_noun_lemma] [p=助詞-格助詞 s=を])
+
+rule yousu.ukagau.honorific_object =
+    (< [p=接頭辞 s=@HONORIFIC_PREFIX] [p=名詞] [p=助詞-格助詞 s=を])
+    [p=動詞 l=窺う s=^うかが !t=下一段]{lemma(伺う)}
+    (> [!s=よう|ように|ような])
+    (!> [p=助動詞 l=せる|させる])
+
+rule yousu.ukagau.honorific_bare =
+    (< [p=接頭辞 s=@HONORIFIC_PREFIX] [p=名詞])
+    [p=動詞 l=窺う s=^うかが !t=下一段]{lemma(伺う)}
+    (> [!s=よう|ように|ような])
+    (!> [p=助動詞 l=せる|させる])
+
+rule uchi.group.before =
+    (< [%UCHI_GROUP_NOUN] [_]*? [%UCHI_HOST])
+    [p=名詞 s=うち l=内]{retag(名詞-普通名詞-一般, 内_우리쪽)}
+    [p=助詞-格助詞 s=に|へ]
+    [p=動詞 l=@UCHI_MOTION_VERBS]
+
+rule uchi.group.after =
+    (< [%UCHI_HOST])
+    [p=名詞 s=うち l=内]{retag(名詞-普通名詞-一般, 内_우리쪽)}
+    [p=助詞-格助詞 s=に|へ]
+    [p=動詞 l=@UCHI_MOTION_VERBS]
+    (> [_]*? [%UCHI_GROUP_NOUN])
+
+rule uchi.home =
+    (< [%UCHI_HOST])
+    [p=名詞 s=うち l=内]{retag(名詞-普通名詞-一般, 内_우리집)}
+    [p=助詞-格助詞 s=に|へ]
+    [p=動詞 l=@UCHI_MOTION_VERBS]
+    (!< [%UCHI_GROUP_NOUN] [_]*?)
+    (!> [_]*? [%UCHI_GROUP_NOUN])
+
+rule kuni.home =
+    (< [%UCHI_HOST])
+    [p=名詞 l=国]{lemma(故郷)}
+    [p=助詞-格助詞 s=に|へ]
+    [p=動詞 l=帰る|戻る|返る]
+
+rule usouso = [p=副詞 l=うそうそ k=ウソウソ]{retag(感動詞-一般, うそうそ_거짓말)} (> [EOS | p=補助記号|助詞-終助詞|感動詞|接続詞|名詞|代名詞])
+
+rule kawaisou.o = [p=接頭辞 l=御 k=オ]{blank} 可愛:[p=形容詞 s=可愛 l=可愛い f=語幹] [p=形状詞 s=そう]
+
+rule kawaisou = (< [!(p=助詞-副助詞 s=なんて)]) [p=形容詞 s=可愛 l=可愛い f=語幹]{blank} [p=形状詞 s=そう]{token(s=可哀想 p=形状詞-一般 l=可哀想 t= f=)}
+
+rule mon.yamon =
+    (< [p=名詞|代名詞|形状詞|接尾辞])
+    [p=助詞-副助詞 s=や]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    もん:[p=名詞 s=もん]{token(p=助詞-終助詞 l=もの t= f=)}
+    (> [EOS | p=補助記号])
+
+rule mon.orphan = (< [p=補助記号]) [p=助動詞 l=だ s=だ f=終止形]{blank} もん:[p=助詞-終助詞 s=もん]{retag(感動詞-一般, もん_인걸)}
+
+rule mon.ne_da =
+    [p=助動詞 l=だ s=な]?{blank}
+    no:[p=助詞-準体助詞 l=の]{blank}
+    [p=助動詞 l=だ s=だ|な]{blank}
+    mon:[p=助詞-終助詞 l=もの s=もん|もの]{token(s=じゃん p=助詞-終助詞 l=じゃん t= f= k=ジャン no_orth)}
+    ne:[p=助詞-終助詞 s=ね|ねー|ねぇ|ねえ]{blank}
+    (> [EOS | p=補助記号])
+
+rule mon.ne_copula =
+    (< [p=名詞|代名詞|接尾辞])
+    [p=助動詞 l=だ s=だ]{blank}
+    mon:[p=助詞-終助詞 l=もの s=もん|もの]{token(s=じゃん p=助詞-終助詞 l=じゃん t= f= k=ジャン no_orth)}
+    ne:[p=助詞-終助詞 s=ね|ねー|ねぇ|ねえ]{blank}
+    (> [EOS | p=補助記号])
+
+rule mon.ne =
+    mon:[p=助詞-終助詞 l=もの s=もん|もの]{token(s=じゃん p=助詞-終助詞 l=じゃん t= f= k=ジャン no_orth)}
+    ne:[p=助詞-終助詞 s=ね|ねー|ねぇ|ねえ]{blank}
+    (> [EOS | p=補助記号])
+
+rule mon.da =
+    (< [p=名詞|代名詞|形状詞|接尾辞])
+    [p=助動詞 l=だ s=だ]{blank}
+    mon:[p=助詞-終助詞 l=もの s=もん|もの]{token(s=じゃん p=助詞-終助詞 l=じゃん t= f= k=ジャン no_orth)}
+    (> [EOS | p=補助記号])
+
+rule mon.datta =
+    (< [p=名詞|代名詞|形状詞|接尾辞] [p=助動詞 l=だ s=だっ] [p=助動詞 l=た])
+    mon:[p=助詞-終助詞 l=もの s=もん|もの]{token(s=じゃん p=助詞-終助詞 l=じゃん t= f= k=ジャン no_orth)}
+    (> [EOS | p=補助記号])
+
+rule hi.nichi = [%DAY]{retag(副詞, 日に日に_나날이)} ni:[%NI] day:[%DAY] ni2:[%NI] (> [!p=助詞-終助詞]) => ni, day, ni2 => blank
+
+rule hi.no = [%DAY]{retag(名詞-普通名詞-一般, 日_해)} [p=助詞-格助詞 s=の] [p=名詞 s=下|光|出|入り]
+
+rule moushiwake = 申し訳:[p=名詞 l=申し訳 k=モウシワケ]{blank} [p=助詞-格助詞 s=の]{copy(申し訳)} [p=形容詞 l=無い]
+
+rule hito_koto.nai =
+    (< [%NON_MODIFIER])
+    [%HITO_NO_KOTO_IE]{blank}
+    [p=助動詞 l=ない f=終止|連体 | p=形容詞-非自立可能 l=無い f=終止|連体]{token(s=ない p=形容詞-一般 l=人のこと言えない_아니다 t=形容詞 f=連体?連体形-一般:終止形-一般)}
+
+rule hito_koto.masen =
+    (< [%NON_MODIFIER])
+    [%HITO_NO_KOTO_IE]{blank}
+    [p=助動詞 l=ます s=ませ]{token(s=ない p=形容詞-一般 l=人のこと言えない_아니다 t=形容詞 f=終止形-一般)}
+    [p=助動詞 s=ん]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)}
+
+rule acknowledge.wakaru_mashita =
+    (< [%HOSTLESS_BOUNDARY])
+    分かり:[p=動詞 l=分かる f=連用 k=ワカリ]{retag(感動詞-一般, 了解_알겠습니다)}
+    まし:[p=助動詞 l=ます s=まし]{blank}
+    た:[p=助動詞 l=た]{blank}
+    (> [EOS | p=補助記号 !s=?])
+
+rule acknowledge.ryoukai_mashita =
+    (< [%HOSTLESS_BOUNDARY])
+    了解:[p=名詞 s=了解]{retag(感動詞-一般, 了解_알겠습니다)}
+    する:[%SURU_LIKE f=連用形]{blank}
+    まし:[p=助動詞 l=ます s=まし]{blank}
+    た:[p=助動詞 l=た]{blank}
+    (> [EOS | p=補助記号 !s=?])
+
+rule hito_koto.naku =
+    (< [%NON_MODIFIER])
+    [%HITO_NO_KOTO_IE]{blank}
+    [p=助動詞 l=ない s=^なく f=連用]{token(s=ない p=形容詞-一般 l=人のこと言えない_아니다 t=形容詞 f=連用形-一般)}
+
+rule hito_koto.giri =
+    (< [%NON_MODIFIER])
+    head:[%HITO_NO_KOTO_IE]
+    た:[p=助動詞 l=た]?
+    義理:[p=名詞 s=義理|立場|筋合い]{retag(名詞-普通名詞-一般, 言えた義理_처지)}
+    => head[:4] => blank
+       head[4] => retag(連体詞, 言える_남말할)
+       た => blank
+
+rule wake.douiu =
+    どう:[p=副詞 s=どう]
+    言う:[p=動詞 l=言う]
+    わけ:[p=名詞 s=わけ|訳]
+    だ:[p=助動詞 l=だ s=だ]?
+    か:[p=助詞-副助詞 s=か]{retag(副詞, どういうわけか_어째서인지)}
+    => どう, 言う, わけ, だ => blank

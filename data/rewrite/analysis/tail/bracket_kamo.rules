@@ -1,0 +1,9 @@
+phase analysis
+
+rule bracket_kamo.bracket_nano_kamo =
+    (< [p=補助記号-括弧閉])
+    な:[p=助動詞 l=だ s=な adj]
+    の:[p=助詞-準体助詞 s=の|ん adj]
+    か:[p=助詞-副助詞|助詞-終助詞 s=か adj]
+    (> [p=助詞-係助詞 s=も])
+    => な, の, か => merge(s=$s p=助詞-副助詞 l=か t= f= k=カ)

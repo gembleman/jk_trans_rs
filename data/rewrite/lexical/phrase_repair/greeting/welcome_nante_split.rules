@@ -1,0 +1,181 @@
+phase lexical
+
+use common::cha::{%TE_WA_FUSED}
+use common::pos::{%OWN_OBJECT_HOST, %TE_DE_CONJ}
+use common::spellings::{@DWELLING_NOUNS, @ONLINE_MEDIA_NOUNS, @WELCOME_SPLIT_FOLLOWERS}
+use common::verb_senses::{%AGERU_OBJECT_NEAR, %VERB_STEM_FRAGMENT}
+
+rule irassharu.yokoso =
+    [p=感動詞 l=ようこそ s=ようこそ]{lemma(ようこそ_잘)}
+    [p=補助記号-読点 s=、]?
+    [p=動詞 l=いらっしゃる !f=命令形$]
+    (> [!(p=助動詞 l=ます s=ませ)])
+
+rule irassharu.rasshai =
+    (< [BOS | p=補助記号 | s=らっしゃい|いらっしゃい])
+    [p=動詞 l=いらっしゃる k=ラッシャイ f=命令形$]{retag(感動詞-一般, いらっしゃい)}
+    (> [!(p=助動詞 l=ます)])
+    (!> [p=補助記号] [p=助動詞 l=ます])
+
+rule irassharu.imperative.stop = [p=動詞 l=いらっしゃる k=イラッシャイ f=命令形$]{keep} (> [p=補助記号]? [p=助動詞 l=ます | s=ませ|まっ|まっせ])
+
+rule irassharu.imperative.interjection =
+    (< [BOS | p=補助記号])
+    [p=動詞 l=いらっしゃる k=イラッシャイ f=命令形$]{retag(感動詞-一般, いらっしゃい)}
+    (> [EOS | p=補助記号])
+
+rule irassharu.imperative.koi = [p=動詞 l=いらっしゃる k=イラッシャイ f=命令形$]{token(s=来い l=来る t=カ行変格 f=命令形 k=コイ)} (> [!l=為さる])
+
+rule irassharu.after_yokoso =
+    (< [p=感動詞 s=ようこそ])
+    v:[p=動詞 l=いらっしゃる s=^いらっしゃ|いらし !f=命令形$]{lemma(いらっしゃる_오시다)}
+    => mark v move_verb
+
+rule irassharu.made =
+    (< [!(p=名詞-普通名詞-副詞可能 | p=名詞-数詞 | s=時|頃|間|これ|それ|あれ|今日)] [p=助詞-副助詞 s=まで])
+    v:[p=動詞 l=いらっしゃる]{lemma(いらっしゃる_오시다)}
+    => mark v move_verb
+
+rule irassharu.te_kudasai =
+    v:[p=動詞 l=いらっしゃる k=イラシ|イラッシャッ f=連用形 !fk=fused]{lemma(いらっしゃる_오시다)}
+    [p=助詞-接続助詞 s=て]
+    [p=動詞 l=下さる]
+    => mark v move_verb
+
+rule irassharu.time_of_arrival =
+    (< [s=ごろ|頃] [p=助詞-格助詞 s=に]?)
+    v:[p=動詞 l=いらっしゃる]{lemma(いらっしゃる_오시다)}
+    => mark v move_verb
+
+rule irassharu.ni = (< [p=動詞 f=連用形] [p=助詞-格助詞 s=に]) v:[p=動詞 l=いらっしゃる]{lemma(いらっしゃる_오시다)} => mark v move_verb
+
+rule ageru.ireru = (< [s=@DWELLING_NOUNS] [p=助詞-格助詞 s=に|へ]) [p=動詞 l=上げる s=^あげ]{lemma(上げる_들이다)}
+
+rule ageru.give_te =
+    (< [!(%TE_DE_CONJ) !(p=動詞 f=連用形) !%VERB_STEM_FRAGMENT])
+    [p=動詞 l=上げる s=^あげ]{blank}
+    [%TE_DE_CONJ]{blank}
+    [p=動詞 l=下さる|呉れる]
+    (!< [s=@DWELLING_NOUNS] [p=助詞-格助詞 s=に|へ])
+    (!< [s=@ONLINE_MEDIA_NOUNS] [p=助詞-格助詞 s=に|へ])
+    (!< [%AGERU_OBJECT_NEAR])
+    where !(+2: l=下さる && +3: p=助詞-終助詞)
+
+rule ageru.give =
+    (< [!(%TE_DE_CONJ) !(p=動詞 f=連用形) !%VERB_STEM_FRAGMENT])
+    [p=動詞 l=上げる s=^あげ]{lemma(上げる_주다)}
+    (!< [%TE_DE_CONJ] [p=補助記号-読点])
+    (!< [%TE_DE_CONJ] [p=助詞-係助詞 l=は|も])
+    (!< [%TE_WA_FUSED])
+    (!< [s=@ONLINE_MEDIA_NOUNS] [p=助詞-格助詞 s=に|へ])
+    (!< [%AGERU_OBJECT_NEAR])
+
+rule ageru.give_own_object =
+    (< [%TE_DE_CONJ] [p=補助記号-読点])
+    [p=動詞 l=上げる s=^あげ]{lemma(上げる_주다)}
+    (> [p=助動詞]*2 [p=形容詞]? [%OWN_OBJECT_HOST])
+
+rule karada =
+    (< [BOS | p=補助記号 | p=感動詞])
+    [p=助詞 s=から]{blank}
+    [p=助動詞 s=だ]{retag(名詞-普通名詞-一般, 体)}
+    [s=@WELCOME_SPLIT_FOLLOWERS]
+
+rule karada.ga =
+    (< [BOS | p=補助記号 | p=感動詞])
+    [p=助詞 s=から]
+    [p=助動詞 s=だ]
+    [s=@WELCOME_SPLIT_FOLLOWERS p=助詞-接続助詞]{retag(助詞-格助詞, "=")}
+
+rule nante_koto.iu =
+    (< [BOS | p=補助記号])
+    [p=助詞-副助詞 l=なんて]
+    [p=名詞 l=事]
+    [p=助詞-格助詞 s=を]?
+    言う:[p=動詞 l=言う s=言う]{token(s=する l=為る t=サ行変格)}
+    => mark 言う said_verb
+
+rule nante_koto.iwa =
+    (< [BOS | p=補助記号])
+    [p=助詞-副助詞 l=なんて]
+    [p=名詞 l=事]
+    [p=助詞-格助詞 s=を]?
+    言わ:[p=動詞 l=言う s=言わ]{token(s=さ l=為る t=サ行変格)}
+    => mark 言わ said_verb
+
+rule nante_koto.itte =
+    (< [BOS | p=補助記号])
+    [p=助詞-副助詞 l=なんて]
+    [p=名詞 l=事]
+    [p=助詞-格助詞 s=を]?
+    言っ:[p=動詞 l=言う s=言っ|言い]{token(s=し l=為る t=サ行変格 f=連用形-一般)}
+    => mark 言っ said_verb
+
+rule nante.split.adj.josa =
+    (< [p=助詞])
+    何:[p=代名詞 l=何 s=何|なん]{retag(副詞, "何_어쩜 이렇게")}
+    [p=助詞-副助詞 s=^て]{blank}
+    (> [p=形容詞 | p=形状詞])
+    anchor 何: l=何
+
+rule nante.split.adj =
+    何:[p=代名詞 l=何 s=何|なん]{token(s=なんて p=助詞-副助詞 l=なんて t= f=)}
+    [p=助詞-副助詞 s=^て]{blank}
+    (> [p=形容詞 | p=形状詞])
+    anchor 何: l=何
+
+rule nante.split.end =
+    (< [BOS | p=補助記号 | p=感動詞 | p=助詞-係助詞 l=は])
+    何:[p=代名詞 l=何 s=何|なん]{retag(代名詞, 何_뭐라고)}
+    [p=助詞-副助詞 s=^て]{blank}
+    (> [p=補助記号 s=^?|^!])
+    anchor 何: l=何
+
+rule nante.split.ask =
+    (< [BOS | p=補助記号 | p=感動詞 | p=助詞-係助詞 l=は])
+    何:[p=代名詞 l=何 s=何|なん]{retag(副詞, なんて_뭐라고)}
+    [p=助動詞 l=つう s=て | p=助詞 s=て]{blank}
+    (> [p=接頭辞 l=御]? [p=名詞|代名詞] [p=助詞-格助詞 s=を|に] [p=動詞] [p=動詞|助動詞 !s=たら]? [s=ば|たら])
+    anchor 何: l=何
+
+rule nante.whole.ask =
+    (< [BOS | p=補助記号 !s=」|』 | p=感動詞 | p=助詞-係助詞 l=は])
+    [p=助詞-副助詞 s=なんて|何て]{retag(副詞, なんて_뭐라고)}
+    (> [p=接頭辞 l=御]? [p=名詞|代名詞] [p=助詞-格助詞 s=を|に] [p=動詞] [p=動詞|助動詞 !s=たら]? [s=ば|たら])
+
+rule nante.adjective_denial =
+    (< [p=形容詞 f=連用形 s=く$])
+    なん:[p=動詞-非自立可能 l=成る f=未然形-撥音便 s=なん]{blank}
+    [p=助動詞 l=てる s=て]{blank}
+    (> [p=助動詞 l=ない])
+    anchor なん: l=成る
+
+rule nante.adverb_denial =
+    [p=副詞 l=良く]{token(p=形容詞-非自立可能 l=良い t=形容詞 f=連用形-一般)}
+    なん:[p=動詞-非自立可能 l=成る f=未然形-撥音便 s=なん]{blank}
+    [p=助動詞 l=てる s=て]{blank}
+    (> [p=助動詞 l=ない])
+    anchor なん: l=成る
+
+rule nante.split.na_noun =
+    何:[p=代名詞 l=何 s=何|なん]{token(s=なんて p=助詞-副助詞 l=なんて t= f=)}
+    [p=助詞-副助詞 s=^て]{blank}
+    (> [p=名詞-普通名詞-形状詞可能] [p=助動詞 l=だ s=な])
+    anchor 何: l=何
+
+rule nante.koto.deed =
+    (< [BOS | p=補助記号 | p=感動詞 | s=一体|いったい|まったく|全く])
+    何:[p=代名詞 l=何 s=何|なん | p=助詞-副助詞 l=なんて]{retag(連体詞, 何の_무슨)}
+    [s=て]?{blank}
+    こと:[p=名詞 l=事]{retag(名詞-普通名詞-一般, 事_짓)}
+    (> [l=を|為る])
+    (!> [s=を] [l=言う])
+    anchor 何: l=何|なんて
+
+rule kikiwake.ga.nai =
+    聞き分け:[p=名詞 l=聞き分け]
+    が:[p=助詞-格助詞 s=が|の]
+    無い:[p=形容詞 l=無い]{token(p=動詞-一般 l="聞き分け無い_말을 안 듣" t=五段-ラ行)}
+    => 聞き分け, が => blank
+
+rule kikiwake.verb.nai = [p=動詞 l=聞き分ける f=未然]{blank} [p=助動詞 l=ない]{token(p=動詞-一般 l="聞き分け無い_말을 안 듣" t=五段-ラ行)}

@@ -1,0 +1,15 @@
+phase tables
+
+shape ResultCausationRow(
+    choose ni: ArgumentClass,
+    choose wo: ArgumentClass,
+    choose negation: Polarity
+) -> ResultCausation
+
+table result_causation : ResultCausationRow select first {
+    row rc_person_causee_prevented: Person ; _ ; Neg => Prevent
+    row rc_person_causee_acts: Person ; _ ; _ => Act
+    row rc_person_object_becomes: _ ; Person ; _ => Become
+    row rc_prevented: _ ; _ ; Neg => Prevent
+    row rc_becomes: _ ; _ ; _ => Become
+}

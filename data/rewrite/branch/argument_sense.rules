@@ -1,0 +1,148 @@
+phase branch
+
+use common::people::{%ANIMAL_WLSP, %ANIMATE, %PERSON_WLSP}
+use common::verb_senses::{
+    %ABSTRACT_QUALITY_NOUN,
+    %CONTAINER_NOUNS,
+    %COST_PREDICATE,
+    %CROP_NOUN,
+    %DEGREE_CLAUSE_TAIL,
+    %DOUSED_MATERIAL_NOUN,
+    %ELECTRIC_APPLIANCE_NOUN,
+    %GARMENT_NOUN,
+    %HEADWEAR_NOUN,
+    %LIMB_JOINT_NOUN,
+    %MALFUNCTIONING_ARTIFACT_NOUN,
+    %MEASURING_INSTRUMENT_NOUN,
+    %MISALIGNING_ABSTRACT_NOUN,
+    %PASSENGER_VEHICLE_NOUN,
+    %PRICE_TRADE_CUE,
+    %SHAKEN_OFF_DEBRIS_NOUN,
+    %SIMILE_MANNER_TAIL,
+    %TE_IRU_PROGRESSIVE,
+}
+
+rule verb_sense.kiku_ask_person_object =
+    [p=動詞 l=聞く|訊く t=五段]{lemma(聞く_묻다)}
+    (dep [!p=補助記号]*? [p=名詞-固有名詞-人名 | p=名詞|代名詞 %PERSON_WLSP | p=接尾辞 s=さん|ちゃん|くん|君|様|先生] [p=助詞-格助詞 s=に])
+    (dep [!p=補助記号]*? [p=名詞 !s=話|噂|うわさ|ウワサ|声|音|歌|曲|講義|講演|演説|悲鳴|評判|愚痴|説教] [p=助詞-格助詞 s=を])
+    (!> [p=助動詞 l=れる|られる|せる|させる])
+
+rule verb_sense.yaru_give_person =
+    (!< [p=助詞-接続助詞])
+    [p=動詞 l=遣る s=^や]{lemma(上げる_주다)}
+    (!> [p=助詞-接続助詞 s=て] [p=動詞-非自立可能 l=貰う|もらう|上げる|あげる|頂く|いただく])
+    (dep [!p=補助記号]*? [p=名詞-固有名詞-人名 | p=名詞|代名詞 %ANIMATE | p=接尾辞 s=さん|ちゃん|くん|君|様|先生] [p=助詞-格助詞 s=に])
+    (dep [!p=補助記号]*? [!p=名詞-普通名詞-サ変可能|動詞|助動詞|助詞|補助記号] [p=助詞-格助詞 s=を])
+    (!> [p=助動詞 l=れる|られる|せる|させる])
+
+rule verb_sense.takai_price_topic =
+    [p=形容詞 l=高い]{lemma(高い_비싸다)}
+    (dep [!p=補助記号]*? [p=名詞 nf=price|shop|goods !wc=1.1901.01 | p=名詞 wc=1.3160 | p=接尾辞 nf=price] [p=助詞 s=は|が|も])
+    (!dep [!p=補助記号]*? [p=名詞 !nf=shop|goods|price !wc=1.3160] [p=助詞 s=が])
+    (!< [p=名詞 !nf=shop|goods])
+    (!> [p=名詞])
+
+rule verb_sense.takai_price_buy_head =
+    [p=形容詞 l=高い]{lemma(高い_비싸다)}
+    (!dep [!p=補助記号]*? [p=助詞 s=が|は|も])
+    (!head [p=動詞 l=買う] [p=助動詞 l=れる|られる])
+    (!head (dep [!p=補助記号]*? [p=名詞|代名詞 %PERSON_WLSP | p=名詞-固有名詞-人名 | p=名詞 s=こと] [p=接尾辞]? [p=助詞 s=を|は|も]))
+    (head [p=接頭辞]? %PRICE_TRADE_CUE)
+
+rule verb_sense.takai_price_buy_path =
+    [p=形容詞 l=高い]{lemma(高い_비싸다)}
+    (!> [p=助詞-格助詞 s=と] [p=動詞 l=言う])
+    (head [!p=補助記号]*? [p=名詞|接尾辞] [p=助詞-格助詞|助詞-係助詞 s=を|は|も]?
+        (head %PRICE_TRADE_CUE))
+
+rule verb_sense.deru_service =
+    [p=動詞 l=出る]{lemma(出る_다니)}
+    (dep [!p=補助記号]*? [p=名詞 wc=1.4650 | p=名詞 wc=1.4660 | p=名詞 wc=1.4670 | p=名詞 s=シャトルバス|便] [p=助詞-係助詞|助詞-格助詞 s=は|が])
+    (> [p=助詞-接続助詞 s=て|で] [p=動詞 l=居る|いる])
+
+rule verb_sense.deru_phone_answer =
+    [p=動詞 l=出る !t=下一段-ラ行]{lemma(出る_받다)}
+    (dep [!p=補助記号]*? [s=誰|だれ|何方] [s=も|か|は])
+    (dep [!p=補助記号]*? [s=電話|でんわ])
+    (!< [s=電話|でんわ] [s=に])
+
+rule verb_sense.deru_vehicle_departs =
+    [p=動詞 l=出る !t=下一段-ラ行]{lemma(出る_떠나)}
+    (dep [!p=補助記号]*? [p=名詞 %PASSENGER_VEHICLE_NOUN] [p=助詞-係助詞|助詞-格助詞 s=は|が|も])
+
+rule verb_sense.hairu_container_state =
+    [p=動詞 l=入る f=連用形-促音便]{lemma(入る_들)}
+    (dep [!p=補助記号]*? [p=名詞|接尾辞 %CONTAINER_NOUNS] [p=助詞-格助詞 s=に|には])
+    (!dep [!p=助詞]*? [%PERSON_WLSP | p=名詞-固有名詞-人名] [p=助詞 s=が|は|も])
+    (> %TE_IRU_PROGRESSIVE)
+
+rule noun_sense.noni_cost =
+    (< [p=動詞|助動詞 f=連体形 !l=だ])
+    no:[p=助詞-準体助詞 s=の]{retag(名詞-普通名詞-一般, の_데)}
+    ni:[p=助詞-格助詞 s=に]{blank}
+    (!> [p=助詞-係助詞|助詞-副助詞])
+    (!> [p=補助記号])
+    (head %COST_PREDICATE)
+
+rule verb_sense.tsukuru_crop =
+    [p=動詞 l=作る]{lemma(作る_재배하)}
+    (dep [!p=補助記号]*? [p=名詞 %CROP_NOUN] [p=助詞-係助詞|助詞-格助詞 s=を|が|は|も])
+
+rule verb_sense.unaru_animal =
+    [p=動詞 l=唸る]{lemma(唸る_으르렁거리)}
+    (dep [!p=補助記号]*? [p=名詞 %ANIMAL_WLSP] [p=助詞-係助詞|助詞-格助詞 s=は|が|も])
+
+rule verb_sense.tsukeru_electric_appliance =
+    [p=動詞 l=付ける|点ける]{lemma(付ける_켜)}
+    (dep [!p=補助記号]*? [p=名詞 %ELECTRIC_APPLIANCE_NOUN] [p=助詞-係助詞|助詞-格助詞 s=を|は|も])
+
+rule verb_sense.kuruu_instrument =
+    [p=動詞 l=狂う]{lemma(狂う_틀리)}
+    (dep [!p=補助記号]*? [p=名詞 %MEASURING_INSTRUMENT_NOUN | p=名詞 wc=1.1600.01|1.1600.14|1.1611|1.1620|1.1624|1.1680 !wc=1.1611.01|1.1611.02|1.1611.07|1.1624.02] [p=助詞-係助詞|助詞-格助詞 s=は|が|も])
+    (!> [p=助動詞 l=せる|させる])
+    (!> %SIMILE_MANNER_TAIL)
+    (!> %DEGREE_CLAUSE_TAIL)
+
+rule verb_sense.kuruu_abstract =
+    [p=動詞 l=狂う]{lemma(狂う_틀어지)}
+    (dep [!p=補助記号]*? [p=名詞 %MISALIGNING_ABSTRACT_NOUN !%ANIMATE] [p=助詞-係助詞|助詞-格助詞 s=は|が|も])
+    (!> [p=助動詞 l=せる|させる])
+    (!> %SIMILE_MANNER_TAIL)
+    (!> %DEGREE_CLAUSE_TAIL)
+
+rule verb_sense.kuruu_artifact =
+    [p=動詞 l=狂う]{lemma(狂う_이상해지)}
+    (dep [!p=補助記号]*? [p=名詞 %MALFUNCTIONING_ARTIFACT_NOUN !%ANIMATE] [p=助詞-係助詞|助詞-格助詞 s=は|が|も])
+    (!> [p=助動詞 l=せる|させる])
+    (!> %SIMILE_MANNER_TAIL)
+    (!> %DEGREE_CLAUSE_TAIL)
+
+rule verb_sense.itameru_limb =
+    [p=動詞 l=痛める|傷める]{lemma(痛める_다치)}
+    (dep [!p=補助記号]*? [p=名詞 %LIMB_JOINT_NOUN] [p=助詞-係助詞|助詞-格助詞 s=を|は|も])
+
+rule verb_sense.kakeru_abstract_quality =
+    [p=動詞 l=欠ける]{lemma(欠ける_부족하)}
+    (dep [!p=補助記号]*? [p=名詞 %ABSTRACT_QUALITY_NOUN] [p=助詞-格助詞 s=が])
+
+rule verb_sense.tataku_living_object =
+    [p=動詞 l=叩く]{lemma(叩く_때리)}
+    (dep [!p=補助記号]*? [p=名詞-固有名詞-人名 | p=名詞|代名詞 %ANIMATE !wc=1.44] [p=助詞-格助詞 s=を])
+
+rule verb_sense.tsumeru_garment =
+    [p=動詞 l=詰める]{lemma(詰める_줄이)}
+    (dep [!p=補助記号]*? [p=名詞 %GARMENT_NOUN] [p=助詞-格助詞 s=を])
+    (!dep [!p=補助記号]*? [p=助詞-格助詞 s=に|へ])
+
+rule verb_sense.harau_dust =
+    [p=動詞 l=払う]{lemma(払う_털)}
+    (dep [!p=補助記号]*? [p=名詞 %SHAKEN_OFF_DEBRIS_NOUN] [p=助詞-格助詞 s=を])
+
+rule verb_sense.kaburu_doused_material =
+    [p=動詞 l=被る|冠る]{lemma(被る_뒤집어쓰)}
+    (dep [!p=補助記号]*? [p=名詞 %DOUSED_MATERIAL_NOUN] [p=助詞-格助詞 s=を])
+
+rule verb_sense.kaburu_headwear =
+    [p=動詞 l=被る|冠る]{lemma(被る_쓰)}
+    (dep [!p=補助記号]*? [p=名詞 %HEADWEAR_NOUN] [p=助詞-格助詞 s=を])

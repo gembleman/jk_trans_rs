@@ -1,0 +1,33 @@
+phase lexical
+
+rule tomo_kagiranai.interrogative =
+    (< [p=代名詞 l=何時|何|誰|何処 | p=副詞 s=いつ|どこ|なぜ] [!s=。|!|?|…]*16?)
+    verb:[p=動詞|形容詞|助動詞 f=終止形|連体形 !fk=fused !l=ない|無い]
+    to:[p=助詞-格助詞 s=と]{token(s=か p=助詞-副助詞 l=か k=カ)}
+    mo:[p=助詞-係助詞 s=も]
+    kagiri:[p=動詞 l=限る f=未然形|連用形 !fk=fused]{token(s=しれ l=知れる t=下一段-ラ行 k=シレ)}
+
+rule tomo_kagiranai.lexical_nai =
+    nai:[p=形容詞 l=無い f=終止形|連体形]{token(s=ある p=動詞-一般 l=有る t=五段-ラ行 f=終止形-一般 k=アル)}
+    to:[p=助詞-格助詞 s=と]{token(s=か p=助詞-副助詞 l=か k=カ)}
+    mo:[p=助詞-係助詞 s=も]
+    kagiri:[p=動詞 l=限る f=未然形|連用形 !fk=fused]{token(s=しれ l=知れる t=下一段-ラ行 k=シレ)}
+
+rule tomo_kagiranai.affirmative =
+    verb:[p=動詞|形容詞|助動詞 f=終止形|連体形 !fk=fused !l=ない|無い]{token(f=連体形-一般)}
+    to:[p=助詞-格助詞 s=と]{token(s=法 p=名詞-普通名詞-一般 l=法 t= f= k=ホウ)}
+    mo:[p=助詞-係助詞 s=も]
+    kagiri:[p=動詞 l=限る f=未然形|連用形 !fk=fused]{token(s=あら l=有る t=五段-ラ行 k=アラ)}
+
+rule tomo_kagiranai.copular =
+    noun:[p=名詞|形状詞|代名詞 | p=副詞 l=そう k=ソウ]
+    to:[p=助詞-格助詞 s=と]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ)}
+    mo:[p=助詞-係助詞 s=も]{retag(名詞-普通名詞-一般, 法_법도)}
+    kagiri:[p=動詞 l=限る f=未然形|連用形 !fk=fused]{token(s=あら l=有る t=五段-ラ行 k=アラ)}
+
+rule tomo_kagiranai.quote_to =
+    (< [p=助詞-係助詞 s=も] [p=動詞 l=限る f=未然形] [p=助動詞 s=ない])
+    to:[p=助詞-接続助詞 s=と]{token(p=助詞-格助詞 l=と t= f= k=ト)}
+    (> [s=、])
+
+rule tomo_kagiranai.ka = [p=助詞-副助詞 l=か s=ないと]{token(s=か k=カ)} [p=助詞-係助詞 s=も] [p=動詞 l=知れる s=限ら|限り]{token(s=しれ)}

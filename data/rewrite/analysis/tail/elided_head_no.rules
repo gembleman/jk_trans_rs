@@ -1,0 +1,6 @@
+phase analysis
+
+rule elided_head_no.before_particle =
+    (< [p=名詞|代名詞|接尾辞-名詞的|助詞-格助詞])
+    no:[p=助詞-格助詞 l=の s=の adj]{retag(助詞-準体助詞, の)}
+    (> [p=助詞-副助詞|助詞-係助詞 | p=助詞-格助詞 !s=の | p=助動詞 s=じゃ|で|なら])

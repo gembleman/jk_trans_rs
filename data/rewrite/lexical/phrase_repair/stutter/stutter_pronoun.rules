@@ -1,0 +1,24 @@
+phase lexical
+
+rule stutter.sore.one_mark =
+    (< [BOS | p=補助記号])
+    so:[p=副詞 l=そう k=ソ]
+    gap:[p=補助記号 s=、|―|ー|~|〜]
+    [p=助動詞 l=れる s=れ f=連用形]{retag(代名詞, 其れ)}
+    => so, gap => blank
+
+rule stutter.sore.two_marks =
+    (< [BOS | p=補助記号])
+    so:[p=副詞 l=そう k=ソ]
+    first:[p=補助記号 s=、|―|ー|~|〜]
+    second:[p=補助記号 s=―|ー|~|〜]
+    [p=助動詞 l=れる s=れ f=連用形]{retag(代名詞, 其れ)}
+    => so, first, second => blank
+
+rule stutter.dare.one_mark_ga =
+    (< [BOS | p=補助記号])
+    da:[p=助動詞 l=だ s=だ|だぁ|だァ|だー]
+    gap:[p=補助記号 s=~|〜|ー|ァ|ぁ]
+    [p=助動詞 l=れる s=れ f=連用形]{token(s=誰 p=代名詞 l=誰 t= f= k=ダレ)}
+    ga:[p=助詞-接続助詞 s=が]{retag(助詞-格助詞, が)}
+    => da, gap => blank

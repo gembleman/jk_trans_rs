@@ -1,0 +1,36 @@
+phase tables
+
+extern guard godan_potential_form(tok: Tok) -> bool pure
+
+mod ability_tail, case_frame, chain_tail, construction_frame, host_form, construction_merge, desire_tail, detached_tail, fallback_tail, function_cover
+mod function_role, necessity_tail, nominal_tail, orphan_particle, phrase_ops, predicate_tail
+mod scope_join, conjecture_tail, benefactive_tail, final_particle
+mod fixed_phrase
+mod noun_head, noun_clause_follow, lone_sole, formal_style, kana_loan_gloss
+mod sino_affix, kana_loan, korean_place
+mod nominal_word
+mod genitive
+mod koto
+mod particle_quote
+mod particle_case
+mod particle_limit
+mod particle_de
+mod tame_role, de_mo_pronoun, de_mo_head
+mod compound_gate
+mod orphan_tail
+mod dialect_final, trailing_particle, orphan_cause_no_ka, orphan_bare_no_ka
+mod copula_cause
+mod copula_tail_connective
+mod orphan_comma
+mod janai_adverbial
+mod noun_clause_tail_from, not_that_particles
+mod ni_adverb_block
+mod de_wa_aru
+mod pronoun_de
+mod place_de_tail
+mod bracket_josa
+mod compound_particle
+mod result_causation, compelled_obligation_tail
+mod after_kara
+mod nominal_pattern
+mod say_layer

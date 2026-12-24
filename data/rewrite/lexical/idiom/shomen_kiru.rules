@@ -1,0 +1,19 @@
+phase lexical
+
+rule shomen_kiru.attributive =
+    shomen:[p=名詞 l=正面]{blank}
+    kiru:[p=動詞 l=切る]{token(p=動詞-一般 l="正面切る_정면으로 맞서다" f=連体形-一般)}
+    te:[p=助詞-接続助詞 s=て]{blank(moved)}
+    no:[p=助詞-格助詞 s=の]{blank(moved)}
+    (> [p=名詞|代名詞])
+
+rule shomen_kiru.adverb =
+    shomen:[p=名詞 l=正面]{blank}
+    kiru:[p=動詞 l=切る]{token(p=副詞 l="正面切る_정면으로" t= f=)}
+    te:[p=助詞-接続助詞 s=て]{blank}
+    (!> [p=助詞-格助詞 s=の])
+
+rule shomen_kiru.verb =
+    shomen:[p=名詞 l=正面]{blank}
+    kiru:[p=動詞 l=切る]{token(p=動詞-一般 l="正面切る_정면으로 맞서다")}
+    (!> [p=助動詞 l=れる])

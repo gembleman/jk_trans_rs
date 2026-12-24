@@ -1,0 +1,11 @@
+phase generate
+
+table quote_no_word : ending(particle: Particle) -> Text {
+    rule generate.quote_no_word.topic = where particle: Topic => " 건"
+
+    rule generate.quote_no_word.subject = where particle: Subject => " 게"
+
+    rule generate.quote_no_word.also = where particle: Also => " 것도"
+
+    rule generate.quote_no_word.object = where particle: Object => " 걸"
+}

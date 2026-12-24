@@ -1,0 +1,21 @@
+phase analysis
+
+use common::forms::{%STEM_CONTINUATIVE}
+
+rule rashii_stem.iya =
+    iya:[p=形状詞-一般 l=嫌]
+    rashi:[p=接尾辞-形容詞的 l=らしい s=らし f=語幹 adj]
+    => iya, rashi => merge(s=$s p=形容詞-一般 l=嫌らしい t=形容詞 f=語幹-一般 k=イヤラシ fresh)
+
+rule rashii_stem.sou_quote =
+    sou:[p=副詞 l=そう k=ソウ]
+    rashii:[p=接尾辞-形容詞的 l=らしい s=らしい f=終止形 !fk=fused adj]
+    tte:[p=助詞-副助詞 s=って adj]
+    => sou, rashii, tte => merge(s=$s p=副詞 l=そうらしいって t= f= k=ソウラシイッテ fresh)
+
+rule rashii_stem.verb_noun =
+    verb:[p=動詞-一般 %STEM_CONTINUATIVE]{token(p=名詞-普通名詞-一般 l=$s t= f=)}
+    [p=接尾辞-形容詞的 l=らしい f=連体形 !fk=fused adj]
+    (> [p=名詞])
+
+rule rashii_stem.sumi_ku = sumi:[p=動詞-一般 l=済む s=すみ]{token(p=名詞-固有名詞-人名-名 l=すみ t= f=)} [p=接尾辞-形容詞的 l=らしい s=らしく adj]

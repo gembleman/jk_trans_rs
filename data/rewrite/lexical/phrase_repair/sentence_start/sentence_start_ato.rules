@@ -1,0 +1,93 @@
+phase lexical
+
+use common::pos::{@NEGATIVE_AUX}
+use common::verb_senses::{%SURU_LIKE}
+
+rule ato.wa = (< [BOS | p=補助記号 | p=感動詞]) [p=名詞-普通名詞-副詞可能 s=あと|後]{retag(名詞-普通名詞-一般, あと_나머지)} (> [p=助詞-係助詞 l=は adj])
+
+rule ato.additive_noun =
+    (< [BOS | p=補助記号])
+    [p=名詞-普通名詞-副詞可能 s=あと]{retag(接続詞, あと_그리고)}
+    (> [p=代名詞|連体詞|名詞-普通名詞-一般|名詞-普通名詞-サ変可能|名詞-固有名詞 !s=^何|どれ|どの|いくつ|幾|^数|ほんの|わずか|少し|ちょっと|一|^一ヶ|^一撃|^一言|^一息|^一歩|^一つ|^ひと|^半月])
+
+rule ato.additive_adverb =
+    (< [BOS | p=補助記号])
+    [p=名詞-普通名詞-副詞可能 s=あと]{retag(接続詞, あと_그리고)}
+    (> [p=副詞 s=あえて|敢えて|もちろん|勿論|そろそろ|いきなり|やっぱり|やはり|まあ|くれぐれも|初めて|はじめて|よろしく])
+
+rule ato.ahead =
+    (< [BOS | p=補助記号 | p=助詞 s=まで|は|が|も|に|で])
+    [p=名詞-普通名詞-副詞可能 l=後 k=アト]{retag(副詞, あと_앞으로)}
+    (> [p=名詞-数詞 | s=もう|わずか|僅か|^ほんの|^何|^数|^一ヶ|^一撃|^一言|^一息|^一歩|^一つ|^ひと|^半月])
+
+rule ato.ahead.small =
+    (< [BOS | p=補助記号])
+    [p=名詞-普通名詞-副詞可能 l=後 k=アト]{retag(副詞, あと_앞으로)}
+    (> [s=少し|ちょっと|ちょい] [p=助詞 s=で|だけ|しか|の|ずつ|も|ほど|より|から])
+
+rule maamaa.calm_pair =
+    (< [BOS | p=補助記号])
+    [p=副詞 l=まあ k=マア|マァ|マー]{retag(感動詞-一般, まあまあ_자자)}
+    [p=副詞 l=まあ k=マア|マァ|マー adj]{blank}
+    [p=副詞 l=まあ k=マア|マァ|マー adj]?{blank}
+    (> [EOS | p=補助記号])
+
+rule maamaa.calm_single = (< [BOS | p=補助記号]) [p=副詞 l=まあまあ]{retag(感動詞-一般, まあまあ_자자)} (> [p=補助記号-読点])
+
+rule sorekara.since.wa =
+    (< [BOS | p=補助記号 | p=感動詞])
+    それ:[p=代名詞 l=其れ k=ソレ]{retag(副詞, "それからは_그 뒤로는")}
+    から:[p=助詞-格助詞 s=から adj]{blank}
+    は:[p=助詞-係助詞 l=は adj]{blank}
+
+rule sorekara.since =
+    (< [BOS | p=補助記号 | p=感動詞])
+    それ:[p=代名詞 l=其れ k=ソレ]{retag(副詞, "それから_그 뒤로")}
+    から:[p=助詞-格助詞 s=から adj]{blank}
+    (> [p=副詞 s=ずっと|しばらく])
+
+rule sorekara.since.te_nai =
+    (< [BOS | p=補助記号 | p=感動詞])
+    それ:[p=代名詞 l=其れ k=ソレ]{retag(副詞, "それから_그 뒤로")}
+    から:[p=助詞-格助詞 s=から adj]{blank}
+    (> [p=動詞] [p=助詞-接続助詞|助動詞 s=て|で|てる|でる] [p=助動詞 l=ない|ぬ])
+
+rule sorekara.conj =
+    (< [BOS | p=補助記号 | p=感動詞])
+    それ:[p=代名詞 l=其れ k=ソレ]{retag(接続詞, それから_그리고)}
+    から:[p=助詞-格助詞 s=から adj]{blank}
+    ね:[p=助詞-終助詞 s=ね adj]?{blank}
+    (> [!(p=助詞 s=は|も|が|の|と) !(p=助動詞 l=だ|です) !(p=副詞 s=どう)])
+
+rule ryoukai.alone.small_tsu =
+    (< [BOS | p=補助記号 | p=感動詞])
+    了解:[p=名詞 s=了解|ラジャー]{retag(感動詞-一般, 了解_알았어)}
+    っ:[p=補助記号 s=っ|ッ adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule ryoukai.alone = (< [BOS | p=補助記号 | p=感動詞]) [p=名詞 s=了解|ラジャー]{retag(感動詞-一般, 了解_알았어)} (> [EOS | p=補助記号])
+
+rule ryoukai.desu =
+    (< [BOS | p=補助記号 | p=感動詞])
+    了解:[p=名詞 s=了解|ラジャー]{retag(感動詞-一般, 了解_알겠습니다)}
+    です:[p=助動詞 l=です adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule ryoukai.da =
+    (< [BOS | p=補助記号 | p=感動詞])
+    了解:[p=名詞 s=了解|ラジャー]{retag(感動詞-一般, 了解_알았다)}
+    だ:[p=助動詞 l=だ s=だ adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule ryoukai.verb =
+    (< [BOS | p=補助記号 | p=感動詞])
+    了解:[p=名詞 s=了解]{blank}
+    する:[%SURU_LIKE adj]{token(p=動詞-一般 l=承知_알다 t=五段-ラ行)}
+    (!> [p=助動詞|助詞-接続助詞|動詞-非自立可能]*4? [p=助動詞 l=@NEGATIVE_AUX | p=助動詞 s=ん])
+    => mark する cognition
+
+rule ato.later_adverb =
+    (< [BOS | p=補助記号 | p=感動詞])
+    [p=名詞-普通名詞-副詞可能 s=あと|後]{token(s=後ほど p=副詞 l=後ほど_나중에 t= f=)}
+    [p=助詞-格助詞 s=で adj]{blank}
+    (> [!p=助詞 !p=助動詞 !l=良い|いい|よい])

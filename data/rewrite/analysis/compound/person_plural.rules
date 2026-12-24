@@ -1,0 +1,31 @@
+phase analysis
+
+use common::people::{
+    %FIRST_PERSON_PLURAL_PRONOUN,
+    %HUMBLE_PRONOUN,
+    %ORA_PRONOUN,
+    %PLURAL_SUFFIX,
+    %PLURAL_SUFFIX_NO_TOMO,
+    %TOMO_SUFFIX,
+    %UCHI_PRONOUN,
+}
+
+rule person_plural.first_person =
+    pronoun:[%FIRST_PERSON_PLURAL_PRONOUN]
+    plural:[%PLURAL_SUFFIX]
+    => pronoun, plural => merge(pronoun s=$pronoun.s$plural.s p=代名詞 l=我ら_우리 t= f= k=$pronoun.k$plural.k)
+
+rule person_plural.ora =
+    pronoun:[%ORA_PRONOUN]
+    plural:[%PLURAL_SUFFIX]
+    => pronoun, plural => merge(pronoun s=$pronoun.s$plural.s p=代名詞 l=我ら_우리 t= f= k=$pronoun.k$plural.k)
+
+rule person_plural.uchi =
+    uchi:[%UCHI_PRONOUN]
+    plural:[%PLURAL_SUFFIX_NO_TOMO]
+    => uchi, plural => merge(uchi s=$uchi.s$plural.s p=代名詞 l=我ら_우리 t= f= k=$uchi.k$plural.k)
+
+rule person_plural.humble =
+    humble:[%HUMBLE_PRONOUN]
+    tomo:[%TOMO_SUFFIX]
+    => humble, tomo => merge(humble s=$humble.s$tomo.s p=代名詞 l=私ども t= f= k=$humble.k$tomo.k)

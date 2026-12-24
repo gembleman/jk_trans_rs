@@ -1,0 +1,14 @@
+phase lexical
+
+rule takeru.intransitive =
+    (!< [p=助詞-格助詞 s=を])
+    [p=動詞 l=焚く t=下一段-カ行 k=タケ|タケル|タケレ]{lemma(炊ける)}
+
+rule mekureru.intransitive =
+    (!< [p=助詞-格助詞 s=を])
+    (!< [p=動詞 f=連用形])
+    [p=動詞 l=捲る t=下一段-ラ行]{lemma(捲れる)}
+
+rule yojireru.intransitive =
+    (!< [p=助詞-格助詞 s=を])
+    [p=動詞 l=捩る t=下一段-ラ行]{lemma(よじれる)}

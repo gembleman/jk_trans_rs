@@ -1,0 +1,11 @@
+phase analysis
+
+rule kaku_causative.passive =
+    ka:[p=動詞-一般 l=欠かす|書かす s=かかさ]
+    (> [p=助動詞 l=れる])
+    => ka => split(token(s=かか p=動詞-一般 l=掻く t=五段-カ行 f=未然形-一般 k=カカ fresh=和) + token(s=さ p=助動詞 l=せる t=下一段-サ行 f=未然形-一般 k=サ fresh=和))
+
+rule kaku_causative.after_haji =
+    (< [p=名詞 s=恥|はじ|ハジ] [p=助詞-格助詞 s=を]?)
+    ka:[p=動詞-一般 l=欠かす|書かす s=^かかせ]
+    => ka => split(token(s=かか p=動詞-一般 l=掻く t=五段-カ行 f=未然形-一般 k=カカ fresh=和) + token(s=$ka.s[2:] p=助動詞 l=せる t=下一段-サ行 f=$ka.f k=$ka.k[2:] fresh=和))

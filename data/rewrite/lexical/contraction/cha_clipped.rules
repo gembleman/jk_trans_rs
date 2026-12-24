@@ -1,0 +1,73 @@
+phase lexical
+
+use common::cha::{
+    %CHA_CLIP,
+    %CHA_CLIP_COMMA,
+    %CHA_CLIP_FOLLOW,
+    %CHA_CLIP_HOST,
+    %CHA_CLIP_TAIL,
+    %CHA_FUSED,
+    %CHA_TRIGGER,
+    %E_ROW_STEM_NOUN,
+}
+use common::people::{%CHA_STUB}
+
+rule cha_clip.verb =
+    (< [%CHA_CLIP_HOST])
+    [%CHA_FUSED]{token(s=ちゃう p=助動詞 l=ちゃう t=五段-ワア行 f=終止形-一般 k=チャウ no_orth)}
+    (> [%CHA_CLIP_FOLLOW])
+    (!> [%CHA_CLIP_COMMA] [%CHA_TRIGGER])
+
+rule cha_clip.bare_te_e_row =
+    host:[p=名詞-普通名詞-一般 s=撫で|音立て]{token(p=動詞-一般 l=$sる t=下一段-ラ行 f=連用形-一般)}
+    [%CHA_FUSED]{token(s=ちゃ p=助詞-接続助詞 l=て t= f=)}
+    (> [EOS | %CHA_CLIP_TAIL])
+
+rule cha_clip.bare_te_ijime =
+    [p=名詞-普通名詞-一般 l=苛め k=イジメ]{token(p=動詞-一般 l=苛める t=下一段-マ行 f=連用形-一般)}
+    [%CHA_FUSED]{token(s=ちゃ p=助詞-接続助詞 l=て t= f=)}
+    (> [EOS | %CHA_CLIP_TAIL])
+
+rule cha_clip.verb_small_u =
+    (< [%CHA_CLIP_HOST])
+    [%CHA_CLIP]{token(s=ちゃう p=助動詞 l=ちゃう t=五段-ワア行 f=終止形-一般 k=チャウ no_orth)}
+    (> [p=補助記号 s=^ぅ])
+
+rule cha_clip.verb_comma =
+    (< [%CHA_CLIP_HOST])
+    [%CHA_CLIP_COMMA]
+    [%CHA_CLIP]{token(s=ちゃう p=助動詞 l=ちゃう t=五段-ワア行 f=終止形-一般 k=チャウ no_orth)}
+    (> [%CHA_CLIP_FOLLOW])
+    (!> [%CHA_CLIP_COMMA] [%CHA_TRIGGER])
+
+rule cha_clip.noun_stem =
+    host:[%E_ROW_STEM_NOUN | p=名詞-普通名詞-一般 s=感じ|かんじ | p=名詞-普通名詞-一般 l=木 s=キ|き]
+    [%CHA_CLIP_COMMA]?
+    [%CHA_CLIP]{token(s=ちゃう p=助動詞 l=ちゃう t=五段-ワア行 f=終止形-一般 k=チャウ no_orth)}
+    (> [%CHA_CLIP_FOLLOW])
+    (!> [%CHA_CLIP_COMMA] [%CHA_TRIGGER])
+    anchor host: s=*
+    => host if s=感じ|かんじ => token(p=動詞-一般 l=感ずる t=サ行変格 f=連用形-一般)
+       host if l=木 => token(p=動詞-非自立可能 l=来る t=カ行変格 f=連用形-一般)
+       host => token(p=動詞-一般 l=$sる t=下一段-ラ行 f=連用形-一般)
+
+rule cha_clip.futta_itta =
+    host:[p=副詞 l=ふっ k=フッ | p=名詞-固有名詞-人名-一般 l=イッ k=イッ]
+    [p=助動詞 l=だ s=ちゃ f=終止形-融合]{token(s=ちゃっ p=助動詞 l=ちゃう t=五段-ワア行 f=連用形-促音便)}
+    (> [p=助動詞 l=た])
+    => host if s=フッ => token(p=動詞-一般 l=振る_차다 t=五段-ラ行 f=連用形-促音便)
+       host => token(p=動詞-非自立可能 l=行く t=五段-カ行 f=連用形-促音便)
+
+rule cha_clip.naru_chau =
+    (< [p=助動詞 l=だ f=連用形-ニ])
+    [p=助詞-終助詞 s=な]{token(p=動詞-非自立可能 l=成る t=五段-ラ行 f=連用形-促音便)}
+    (> [p=助動詞 l=ちゃう])
+
+rule cha_clip.given_name = (< [!s=お]) [p=名詞-固有名詞-人名-名] [%CHA_FUSED]{token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f=)}
+
+rule cha_clip.kana_name =
+    name:[p=名詞-普通名詞-一般 s=ゆかり|リリ]{token(p=名詞-固有名詞-人名-名 l=$name.s t= f= k=$name.s|kata)}
+    [%CHA_FUSED]{token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f=)}
+    (> [%CHA_CLIP_FOLLOW])
+
+rule cha_clip.oni_dots = [p=名詞-普通名詞-一般 l=兄 s=おに] [p=補助記号 s=…|・|‥]*4 [%CHA_STUB]{token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f=)}

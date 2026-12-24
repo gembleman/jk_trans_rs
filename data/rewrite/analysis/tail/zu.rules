@@ -1,0 +1,117 @@
+phase analysis
+
+use common::analysis_tails::{
+    %ZU_HAJISHIRAZU,
+    %ZU_HOST_SHIRAZU,
+    %ZU_KOTOBATARAZU,
+    %ZU_KOWAIMONO_SHIRAZU,
+    %ZU_MAKEZU_KIRAI,
+    %ZU_MIZUIRAZU,
+    %ZU_TETSUKAZU,
+}
+
+rule zu.mizuirazu.de =
+    水:[p=名詞|接尾辞 s=水]
+    入ら:[s=入ら adj]
+    ず:[p=助動詞 l=ず s=ず adj]
+    で:[s=で adj]
+    => 水, 入ら, ず, で => merge(s=$s p=副詞 l=水入らず t= f= k=$k fresh)
+
+rule zu.mizuirazu.no =
+    水:[p=名詞|接尾辞 s=水]
+    入ら:[s=入ら adj]
+    ず:[p=助動詞 l=ず s=ず adj]
+    の:[s=の adj]
+    => 水, 入ら, ず, の => merge(s=$s p=連体詞 l=水入らず t= f= k=$k fresh)
+
+rule zu.hajishirazu.me =
+    恥:[p=名詞 l=恥 k=ハジ]
+    知ら:[s=知ら adj]
+    ず:[p=助動詞 l=ず s=ず adj]
+    (> [s=め adj])
+    => 恥, 知ら, ず => merge(s=$s p=連体詞 l=恥知らず t= f= k=$k fresh)
+
+rule zu.hajishirazu.na =
+    恥:[p=名詞 l=恥 k=ハジ]
+    知ら:[s=知ら adj]
+    ず:[p=助動詞 l=ず s=ず adj]
+    な:[p=助詞-終助詞 s=な]{token(p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)}
+    (> [!EOS !p=補助記号 !p=助詞])
+    => 恥, 知ら, ず => merge(s=$s p=形状詞-一般 l=恥知らず t= f= k=$k fresh)
+
+rule zu.compound.shaped =
+    head:[%ZU_MAKEZU_KIRAI | %ZU_MIZUIRAZU | %ZU_HAJISHIRAZU]
+    (> [EOS | p=助動詞 | p=補助記号 | p=助詞-終助詞 | p=助詞-格助詞 s=に | p=助詞-接続助詞 !s=が])
+    => head => merge(s=$s p=形状詞-一般 l=$s t= f= k=$k fresh)
+
+rule zu.compound.noun =
+    head:[%ZU_MAKEZU_KIRAI | %ZU_MIZUIRAZU | %ZU_HAJISHIRAZU]
+    => head => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k=$k fresh)
+
+rule zu.compound.shaped_always =
+    head:[%ZU_TETSUKAZU | %ZU_KOTOBATARAZU]
+    => head => merge(s=$s p=形状詞-一般 l=$s t= f= k=$k fresh)
+
+rule zu.shirazu.na_noun =
+    (< [!s=恥])
+    知ら:[p=動詞 l=知る s=知ら adj]
+    ず:[p=助動詞 l=ず s=ず adj]
+    な:[p=助動詞 l=だ s=な f=連体形 !fk=fused]
+    (> [p=名詞 | p=助詞-準体助詞])
+    => ず, な => merge(s=$s p=助動詞 l=ず t=文語助動詞-ズ f=連体形-一般 k=$k fresh)
+
+rule zu.dotchi_tsukazu =
+    どっち:[p=代名詞 l=何方 k=ドッチ]
+    つか:[p=動詞 l=付く s=つか adj]
+    ず:[p=助動詞 l=ず s=ず adj]
+    (> [EOS | p=助動詞 | p=補助記号 | p=助詞-終助詞])
+    => どっち, つか, ず => merge(s=$s p=形状詞-一般 l=どっちつかず t= f= k=$k fresh)
+
+rule zu.counter_tarazu =
+    (< [p=名詞-数詞 | p=接尾辞-名詞的-助数詞 | p=名詞-普通名詞-助数詞可能 | p=名詞-普通名詞-副詞可能])
+    足ら:[p=動詞 l=足る s=足ら|たら]
+    ず:[p=助動詞 l=ず s=ず adj]
+    => 足ら, ず => merge(s=$s p=名詞-普通名詞-一般 l=足らず t= f= k=$k fresh)
+
+rule zu.kunshi =
+    君子:[p=名詞 s=君子]
+    危うき:[p=形容詞 l=危うい k=アヤウキ adj]
+    に:[p=助詞 s=に adj]
+    近寄ら:[p=動詞 l=近寄る k=チカヨラ adj]
+    ず:[p=助動詞 l=ず s=ず adj]
+    => 君子, 危うき, に, 近寄ら, ず => merge(s=$s p=名詞-普通名詞-一般 l=君子危うきに近寄らず t= f= k=$k fresh)
+
+rule zu.da_drop =
+    (< [!p=名詞 !p=接頭辞 !p=副詞 !p=形状詞 !f=連用形])
+    v:[p=動詞|助動詞|形容詞 !l=思う|変わる|有る f=未然形]
+    ず:[p=助動詞 l=ず f=終止形 !fk=fused s=ず]
+    だ:[p=助動詞 l=だ f=終止形 !fk=fused s=だ adj]
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | p=助詞-接続助詞])
+    => ず, だ => merge(ず s=$s)
+
+rule zu.shirazu_host.noun =
+    head:[%ZU_HOST_SHIRAZU | %ZU_KOWAIMONO_SHIRAZU]
+    (> [EOS | p=補助記号 | p=助詞-終助詞 !s=な|の | p=助詞-係助詞 | p=助詞-格助詞 s=が|を | p=助動詞 l=だ|です !s=な])
+    => head => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k=$k fresh)
+
+rule zu.shirazu_host.shaped =
+    head:[%ZU_HOST_SHIRAZU | %ZU_KOWAIMONO_SHIRAZU]
+    (> [p=助動詞 l=だ s=な])
+    => head => merge(s=$s p=形状詞-一般 l=$s t= f= k=$k fresh)
+
+rule zu.shirazu_host.no =
+    host:[p=名詞 s=命|苦労|礼儀|身の程|世間|恩]
+    知ら:[p=動詞 l=知る s=知ら adj]
+    ず:[p=助動詞 l=ず s=ず adj]
+    の:[p=助詞-終助詞|助詞-格助詞 s=の adj]
+    (> [p=名詞])
+    => host, 知ら, ず, の => merge(s=$s p=連体詞 l=$host.s知らず t= f= k=$k fresh)
+
+rule zu.shirazu_host.kowaimono_no =
+    怖い:[s=怖い]
+    もの:[s=もの]
+    知ら:[s=知ら adj]
+    ず:[p=助動詞 l=ず s=ず adj]
+    の:[p=助詞-終助詞|助詞-格助詞 s=の adj]
+    (> [p=名詞])
+    => 怖い, もの, 知ら, ず, の => merge(s=$s p=連体詞 l=怖いもの知らず t= f= k=$k fresh)

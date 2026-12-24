@@ -1,0 +1,87 @@
+phase lexical
+
+rule proverb.atama_ga_agaru =
+    [p=名詞 s=頭]{blank}
+    [p=助詞-格助詞 s=が adj]{blank}
+    [p=動詞 l=上がる !s=ん$ adj]{retag(動詞-一般, "頭が上がる_고개를 들 수 있")}
+
+rule proverb.ha_ga_tatsu =
+    [p=名詞 s=歯]{blank}
+    [p=助詞-格助詞 s=が adj]{blank}
+    [p=動詞 l=立つ !s=^起 !s=ん$ adj]{retag(動詞-一般, "歯が立つ_상대가 되")}
+
+rule proverb.te_ni_ou =
+    [p=助詞-格助詞 s=の]?{token(s=が l=が no_orth)}
+    [p=名詞 s=手 adj]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=動詞 l=負う !s=ん$ adj]{retag(動詞-一般, "手に負う_감당할 수 있")}
+
+rule proverb.rachi_ga_aku =
+    [p=名詞 l=埓]{blank}
+    [p=助詞-格助詞 s=が adj]{blank}
+    [p=動詞 l=明く !s=ん$ adj]{retag(動詞-一般, らちが明く_진척되)}
+    (!> [p=助動詞 s=ん])
+
+rule proverb.ashimoto_ni_mo_oyobu =
+    [p=名詞 l=足元 k=アシモト]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    [p=動詞 l=及ぶ !s=ん$ adj]{retag(動詞-一般, "足元にも及ぶ_발끝에도 미칠 수 있")}
+
+rule proverb.te_mo_ashi_mo_deru =
+    [p=名詞 s=手]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    [p=名詞 s=足 adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    [p=動詞 l=出る !s=ん$ adj]{retag(動詞-一般, "手も足も出る_어찌할 도리가 있")}
+
+rule proverb.mi_ni_oboe_ga =
+    [p=名詞 s=身]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=名詞 l=覚え k=オボエ adj]{blank}
+    [p=助詞-格助詞 s=が adj]{blank}
+    ある:[p=動詞 l=有る adj | p=形容詞-非自立可能 l=無い s=^な adj]
+    => ある if p=動詞 => retag(動詞-一般, "身に覚えがある_짚이는 데가 있")
+       ある => retag(形容詞-一般, "身に覚えがない_짚이는 데가 없")
+
+rule proverb.yudan_mo_suki_mo_nai =
+    [p=名詞 l=油断 k=ユダン]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    [p=名詞 s=隙 adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    [p=形容詞-非自立可能 l=無い s=^な adj]{retag(形容詞-一般, "油断も隙もない_방심할 틈이 없")}
+
+rule proverb.ki_ga_ki_de_nai =
+    [p=名詞 s=気]{blank}
+    [p=助詞-格助詞 s=が adj]{blank}
+    [p=名詞 s=気 adj]{blank}
+    [p=助動詞|助詞-格助詞 s=で|じゃ adj]{blank}
+    [p=助詞-係助詞 l=は adj]?{blank}
+    [p=形容詞-非自立可能 l=無い s=^な adj]{retag(形容詞-一般, 気が気でない_안절부절못하)}
+
+rule proverb.ki_ga_ki_de_arimasen.past =
+    [p=名詞 s=気]{blank}
+    [p=助詞-格助詞 s=が adj]{blank}
+    [p=名詞 s=気 adj]{blank}
+    [p=助動詞|助詞-格助詞 s=で|じゃ adj]{blank}
+    [p=助詞-係助詞 l=は adj]?{blank}
+    [p=動詞-非自立可能 l=有る f=連用 adj]{blank}
+    [p=助動詞 l=ます s=ませ adj]{blank}
+    [p=助動詞 l=ず s=ん adj]{token(s=なかっ p=形容詞-一般 l=気が気でない_안절부절못하 t=形容詞 f=連用形-促音便 k=ナカッ)}
+    [p=助動詞 l=です s=でし adj]{token(s=た p=助動詞 l=た t=助動詞-タ f=終止形-一般 k=タ)}
+    [p=助動詞 l=た s=た adj]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般 k=デス)}
+
+rule proverb.ki_ga_okenai =
+    [p=名詞 s=気]{blank}
+    [p=助詞-格助詞 s=が adj]{blank}
+    [p=動詞 l=置く f=未然形 adj]{blank}
+    [p=助動詞 l=ない s=^な adj]{token(p=形容詞-一般 l=気が置けない_허물없 t=形容詞)}
+
+rule proverb.se_ni_hara_wa_kaerarenai =
+    [p=名詞 s=背]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=名詞 s=腹 adj]{blank}
+    [p=助詞-係助詞 l=は adj]{blank}
+    [p=動詞 l=変える f=未然形 adj]{blank}
+    [p=助動詞 l=られる adj]{blank}
+    [p=助動詞 l=ない s=^な adj]{token(p=動詞-一般 l="背に腹は代えられない_급한 불부터 꺼야 하" t=五段-ラ行)}

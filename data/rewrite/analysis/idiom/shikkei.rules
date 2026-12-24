@@ -1,0 +1,17 @@
+phase analysis
+
+use common::verb_senses::{@DEICTIC_ADVERB_SURFACES}
+
+rule shikkei.da = [p=名詞-普通名詞-サ変形状詞可能|名詞-普通名詞-一般|名詞-普通名詞-形状詞可能|名詞-普通名詞-サ変可能 l=失敬 k=シッケイ]{retag(形状詞-一般, "=")} (> [p=助動詞 !l=つう])
+
+rule shikkei.ne =
+    [p=名詞-普通名詞-サ変形状詞可能|名詞-普通名詞-一般|名詞-普通名詞-形状詞可能|名詞-普通名詞-サ変可能 l=失敬 k=シッケイ]{retag(名詞-普通名詞-形状詞可能, "=")}
+    (> [p=助詞-終助詞 s=ね])
+
+rule aa.copula = [p=感動詞-一般 l=ああ k=アア]{retag(副詞, "=")} (> [p=助動詞 l=だ|です])
+
+rule deictic.da_ttatte.merge =
+    (< [p=副詞 l=@DEICTIC_ADVERB_SURFACES])
+    だ:[p=助動詞 l=だ s=だ f=終止形 !fk=fused]
+    ったって:[p=助詞-接続助詞 s=ったって adj]
+    => だ, ったって => merge(s=$s p=助動詞 l=だ t=助動詞-ダ f=連用形-促音便 k=ダッタッテ fresh)

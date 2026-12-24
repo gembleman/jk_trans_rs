@@ -1,0 +1,43 @@
+phase lexical
+
+use common::verb_senses::{@SURU_PASSIVE_HONORIFIC_FORMS, @SURU_PLAIN_FORMS}
+
+rule kega.suru =
+    kega:[p=名詞 l=怪我]{blank}
+    wo:[p=助詞-格助詞 s=を]?{blank}
+    suru:[p=動詞 l=為る s=@SURU_PLAIN_FORMS]{token(p=動詞-一般 l=怪我する_다치다 t=サ行変格)}
+    (> [!s=そう])
+
+rule kega.nasaru =
+    o:[p=接頭辞 s=お|御]{blank}
+    kega:[p=名詞 l=怪我]{blank}
+    wo:[p=助詞-格助詞 s=を]?{blank}
+    suru:[p=動詞 l=為さる s=@SURU_PASSIVE_HONORIFIC_FORMS]{token(p=動詞-一般 l=怪我なさる_다치시다 t=五段-ラ行)}
+
+rule kega.sareru =
+    kega:[p=名詞 l=怪我]{blank}
+    wo:[p=助詞-格助詞 s=を]?{blank}
+    sa:[p=動詞 l=為る s=さ]{blank}
+    re:[p=助動詞 l=れる s=れ]{token(p=動詞-一般 l=怪我する_다치다 t=サ行変格)}
+
+rule kega.oo_suru =
+    oo:[p=接頭辞 s=大 | p=連体詞 l=大きな k=オオキナ]{blank}
+    kega:[p=名詞 l=怪我]{blank}
+    wo:[p=助詞-格助詞 s=を]?{blank}
+    suru:[p=動詞 l=為る s=@SURU_PLAIN_FORMS]{token(p=動詞-一般 l="大怪我する_크게 다치다" t=サ行変格)}
+
+rule kega.hidoi_suru =
+    a:[p=形容詞 s=ひどい|酷い]{blank}
+    kega:[p=名詞 l=怪我]{blank}
+    wo:[p=助詞-格助詞 s=を]?{blank}
+    suru:[p=動詞 l=為る s=@SURU_PLAIN_FORMS]{token(p=動詞-一般 l="ひどい怪我する_심하게 다치다" t=サ行変格)}
+    (> [!s=そう])
+
+rule kega_suru.even_hurt =
+    (< [!(p=連体詞)])
+    (< [!(p=接頭辞)])
+    (< [!(p=名詞)])
+    (< [!(p=助詞-格助詞 s=の)])
+    (< [!(f=連体形)])
+    [p=名詞 l=怪我]{token(p=動詞-一般 l=怪我する_다치다 t=サ行変格 f=連用形-一般)}
+    (> [p=助詞-格助詞|助動詞 s=で] [p=助詞-係助詞 s=も] [p=動詞 l=為る])

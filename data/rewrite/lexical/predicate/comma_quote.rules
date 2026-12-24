@@ -1,0 +1,114 @@
+phase lexical
+
+rule comma_quote.that_way_after_call =
+    (< [p=感動詞] [p=補助記号-読点]?)
+    [p=助詞-格助詞 s=と]{retag(接続詞, "んで_그래서")}
+    iu:[p=動詞 l=言う s=いう|言う]
+    koto:[p=名詞 l=事]
+    de:[s=で adj]
+    (> [EOS | p=補助記号 | p=名詞|代名詞|副詞|感動詞|動詞|接頭辞|連体詞|接続詞])
+    => iu, koto, de => blank
+
+rule comma_quote.word_even_if_not_that_far =
+    (< [p=名詞|代名詞|接尾辞|形状詞|副詞|感動詞|記号] [p=補助記号 !p=補助記号-読点 !p=補助記号-括弧閉 !p=補助記号-括弧開]*6?)
+    [p=助詞-格助詞 l=と]{token(s=まで p=助詞-副助詞 l=まで k=マデ)}
+    [p=助詞-副助詞 s=まで]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ)}
+    [p=助詞-係助詞 s=は]
+    [p=形容詞 l=無い f=終止形|連体形]{token(s=なく f=連用形-一般 k=ナク)}
+    [p=助詞-副助詞 s=まで]{token(s=て p=助詞-接続助詞 l=て k=テ)}
+    [p=助詞-係助詞 s=も]
+
+rule comma_quote.word_even_supposing_not_that_far =
+    (< [p=名詞|代名詞|接尾辞|形状詞|副詞|感動詞|記号] [p=補助記号 !p=補助記号-読点 !p=補助記号-括弧閉 !p=補助記号-括弧開]*6?)
+    [p=助詞-格助詞 l=と]{token(s=まで p=助詞-副助詞 l=まで k=マデ)}
+    [p=助詞-副助詞 s=まで]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ)}
+    [p=助詞-係助詞 s=は]
+    [p=形容詞 l=無い f=終止形|連体形]{token(s=なく f=連用形-一般 k=ナク)}
+    to:[p=助詞-格助詞 s=と]
+    si:[p=動詞 l=為る s=し]
+    [p=助詞-接続助詞 s=て]
+    [p=助詞-係助詞 s=も]
+    => to, si => blank
+
+rule comma_quote.word_even_supposing_it_was_not_that_far =
+    (< [p=名詞|代名詞|接尾辞|形状詞|副詞|感動詞|記号] [p=補助記号 !p=補助記号-読点 !p=補助記号-括弧閉 !p=補助記号-括弧開]*6?)
+    [p=助詞-格助詞 l=と]{token(s=まで p=助詞-副助詞 l=まで k=マデ)}
+    [p=助詞-副助詞 s=まで]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ)}
+    [p=助詞-係助詞 s=は]
+    [p=形容詞 l=無い f=連用形-促音便]{token(s=なく f=連用形-一般 k=ナク)}
+    past:[p=助動詞 l=た]
+    to:[p=助詞-格助詞 s=と]
+    si:[p=動詞 l=為る s=し]
+    [p=助詞-接続助詞 s=て]
+    [p=助詞-係助詞 s=も]
+    => past, to, si => blank
+
+rule comma_quote.word_without_going_that_far =
+    (< [p=名詞|代名詞|接尾辞|形状詞|副詞|感動詞|記号] [p=補助記号 !p=補助記号-読点 !p=補助記号-括弧閉 !p=補助記号-括弧開]*6?)
+    [p=助詞-格助詞 l=と]{token(s=まで p=助詞-副助詞 l=まで k=マデ)}
+    [p=助詞-副助詞 s=まで]{token(s=は p=助詞-係助詞 l=は k=ハ)}
+    [p=助詞-係助詞 s=は]{blank}
+    (> [p=動詞 l=行く f=未然形] [p=助動詞 l=ず s=ず] [p=助詞-格助詞 s=に])
+
+rule comma_quote.word_not_that_far =
+    (< [p=名詞|代名詞|接尾辞|形状詞|副詞|感動詞|記号] [p=補助記号 !p=補助記号-読点 !p=補助記号-括弧閉 !p=補助記号-括弧開]*6?)
+    [p=助詞-格助詞 l=と]{token(s=まで p=助詞-副助詞 l=まで k=マデ)}
+    [p=助詞-副助詞 s=まで]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ)}
+    [p=助詞-係助詞 s=は]
+    [p=形容詞 l=無い f=終止形|連体形]{token(s=ない)}
+
+rule comma_quote.word_not_that_far_and =
+    (< [p=名詞|代名詞|接尾辞|形状詞|副詞|感動詞|記号] [p=補助記号 !p=補助記号-読点 !p=補助記号-括弧閉 !p=補助記号-括弧開]*6?)
+    [p=助詞-格助詞 l=と]{token(s=まで p=助詞-副助詞 l=まで k=マデ)}
+    [p=助詞-副助詞 s=まで]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ)}
+    [p=助詞-係助詞 s=は]
+    [p=形容詞 l=無い s=いかなく|行かなく|いかず|行かず]{token(s=なく)}
+
+rule comma_quote.word_not_that_far_past =
+    (< [p=名詞|代名詞|接尾辞|形状詞|副詞|感動詞|記号] [p=補助記号 !p=補助記号-読点 !p=補助記号-括弧閉 !p=補助記号-括弧開]*6?)
+    [p=助詞-格助詞 l=と]{token(s=まで p=助詞-副助詞 l=まで k=マデ)}
+    [p=助詞-副助詞 s=まで]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ)}
+    [p=助詞-係助詞 s=は]
+    [p=形容詞 l=無い s=いかなかっ|行かなかっ]{token(s=なかっ)}
+
+rule comma_quote.word_not_that_far_polite =
+    (< [p=名詞|代名詞|接尾辞|形状詞|副詞|感動詞|記号] [p=補助記号 !p=補助記号-読点 !p=補助記号-括弧閉 !p=補助記号-括弧開]*6?)
+    [p=助詞-格助詞 l=と]{token(s=まで p=助詞-副助詞 l=まで k=マデ)}
+    [p=助詞-副助詞 s=まで]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ)}
+    [p=助詞-係助詞 s=は]
+    [p=動詞 l=行く f=連用形]{token(s=あり l=有る t=五段-ラ行 k=アリ)}
+    (> [p=助動詞 l=ます] [p=助動詞 l=ず])
+
+rule comma_quote.clause_not_that_far =
+    (< [p=動詞|形容詞|助動詞 !l=た])
+    [p=助詞-格助詞 l=と]{token(s=ほど p=助詞-副助詞 l=ほど k=ホド no_orth)}
+    [p=助詞-副助詞 s=まで]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ)}
+    [p=助詞-係助詞 s=は]
+    [p=形容詞 l=無い f=終止形|連体形]{token(s=ない)}
+
+rule comma_quote.clause_not_that_far_and =
+    [p=動詞|形容詞|助動詞 !l=た f=終止形-一般]{token(f=連体形-一般)}
+    [p=助詞-格助詞 l=と]{token(s=ほど p=助詞-副助詞 l=ほど k=ホド no_orth)}
+    [p=助詞-副助詞 s=まで]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ)}
+    [p=助詞-係助詞 s=は]
+    [p=形容詞 l=無い s=いかなく|行かなく|いかず|行かず]{token(s=なく k=ナク)}
+
+rule comma_quote.clause_not_that_far_past =
+    (< [p=動詞|形容詞|助動詞 !l=た])
+    [p=助詞-格助詞 l=と]{token(s=ほど p=助詞-副助詞 l=ほど k=ホド no_orth)}
+    [p=助詞-副助詞 s=まで]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ)}
+    [p=助詞-係助詞 s=は]
+    [p=形容詞 l=無い s=いかなかっ|行かなかっ]{token(s=なかっ)}
+
+rule comma_quote.clause_not_that_far_polite =
+    (< [p=動詞|形容詞|助動詞 !l=た])
+    [p=助詞-格助詞 l=と]{token(s=ほど p=助詞-副助詞 l=ほど k=ホド no_orth)}
+    [p=助詞-副助詞 s=まで]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ)}
+    [p=助詞-係助詞 s=は]
+    [p=動詞 l=行く f=連用形]{token(s=あり l=有る t=五段-ラ行 k=アリ)}
+    (> [p=助動詞 l=ます] [p=助動詞 l=ず])
+
+rule comma_quote.said_not_that_far =
+    (< [p=助動詞 l=た | p=補助記号-括弧閉] [p=助詞-格助詞 l=と] [p=助詞-副助詞 s=まで] [p=助詞-係助詞 s=は])
+    [p=動詞 l=行く f=未然形|連用形]{token(s=言え p=動詞-一般 l=言う t=下一段-ア行 k=イエ)}
+    (> [p=助動詞 l=ます|ない|ず])

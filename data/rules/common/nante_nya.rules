@@ -1,0 +1,45 @@
+phase common
+
+use common::pos::{@VOICE_AUX, %TE_DE_CONJ}
+
+cond CAT_NANTE_FINITE_HOST = p=動詞|形容詞|助動詞 f=終止形|連体形
+
+cond CAT_NANTE_NOMINAL_HOST = p=名詞-普通名詞-サ変可能 | p=名詞-普通名詞 l=前|後ろ|上|下|内|外|中|奥|辺
+
+cond CAT_NANTE_TE = s=て p=助詞|接続詞 | s=て p=助動詞 l=つう
+
+cond NANTE_VERB_END = p=動詞|形容詞|助動詞|形状詞 f=終止形|連体形
+
+cond NA_QUOTE_HOST = p=動詞 f=終止形 | p=接尾辞-動詞的 f=終止形
+
+list NA_QUOTE_STATIVE = 有る|居る|出来る|分かる|判る|解る|見える|聞こえる|似合う|要る|足りる|違う
+
+cond NA_QUOTE_ACTIVE_HOST = %NA_QUOTE_HOST !l=@NA_QUOTE_STATIVE
+
+cond NA_QUOTE_AUX = p=助動詞 | %TE_DE_CONJ
+
+cond NANTE_CLAUSE_END = p=動詞 | p=形容詞 | p=助動詞 | p=形状詞
+
+cond NANTE_HOST_END = p=動詞 | p=形容詞 | p=助動詞 !l=ます|です !s=ん
+
+cond NYA_SURFACE = s=にゃ | s=^にゃ s[2:]:"っーあぁん"
+
+cond NYA_TOKEN = p=助詞-格助詞 l=に %NYA_SURFACE | p=助動詞 l=ず f=仮定形-融合$ %NYA_SURFACE | p=副詞 s=^にゃ s[2:]:"っーあぁ"
+
+pat NYA_TAIL = [s:"っッぁあー"]* [EOS | p=補助記号]
+
+pat NYA_TAIL_NO_COMMA = [s:"っッぁあー"]* [EOS | p=補助記号 !s=、|,]
+
+cond NYA_KONNA_HEAD = s=こん|そん|あん|どん
+
+cond NYA_KONNA_NEXT = p=名詞|代名詞 !s=^ろ !s=^野郎 | p=助詞-格助詞 s=の|に
+
+cond NYA_VOICE_STEM = p=動詞 f=未然形 | p=助動詞 l=@VOICE_AUX f=未然形
+
+cond NYA_PREV_VERBAL = p=動詞|形容詞|助動詞 f=終止形|連体形 | p=助詞-準体助詞 !s=か
+
+cond NYA_PREV_NOMINAL = p=名詞|代名詞|形状詞 !p~助動詞語幹 s:any[2:]
+
+pat NYA_PREV_VERBAL_ONE = [%NYA_PREV_VERBAL]
+
+pat NYA_PREV_KA = [!(p=助動詞 l=です|ます)] [p=助詞 s=か]

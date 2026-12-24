@@ -1,0 +1,57 @@
+phase tables
+
+shape ParticleRow(
+    key window: Tokens(prefix),
+    choose before2: Token,
+    choose before: Token,
+    choose head: Token,
+    choose after: Token? = after(window),
+    choose function_end: Token,
+    choose when: Facts(ParticleCond)
+) -> ParticleSense
+
+table particle_quote : ParticleRow gaps select first {
+    row pq_tari_aux_to: [s=たり p=助動詞 ; s=とも p=助詞-接続助詞] ; _ ; _ ; _ ; _ ; _ ; _ => Text("도")
+    row pq_tari_adverbial_to_mo: [s=たり p=助詞-副助詞 ; s=と p=助詞-格助詞 ; s=も p=助詞-係助詞] ; _ ; _ ; _ ; _ ; _ ; _ => Text("도")
+}
+
+table particle_quote_nari : ParticleRow gaps select first {
+    row pq_nari_do_ni: [s=なり p=助詞-副助詞 l=^なり ; s=に p=助詞-格助詞] ; _ ; _ ; s=道 ; _ ; _ ; _ => Text("을 따라")
+    row pq_nari_ni: [s=なり p=助詞-副助詞 l=^なり ; s=に p=助詞-格助詞] ; _ ; _ ; _ ; _ ; _ ; _ => Text(" 나름대로")
+    row pq_nari_no: [s=なり p=助詞-副助詞 l=^なり ; s=の p=助詞-格助詞] ; _ ; _ ; _ ; _ ; _ ; _ => Text(" 나름의")
+    row pq_nari_to_mo: [s=なり p=助詞-副助詞 l=^なり ; s=と p=助詞-格助詞 ; s=も p=助詞-係助詞] ; _ ; _ ; _ ; _ ; _ ; InterrogativeHead => Text("든지")
+    row pq_nari_to: [s=なり p=助詞-副助詞 l=^なり ; s=と p=助詞-格助詞] ; _ ; _ ; _ ; _ ; _ ; InterrogativeHead => Text("든지")
+    row pq_nari_choice: [s=なり p=助詞-副助詞 lx=なり-選択] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(ChoiceCopula)
+}
+
+table particle_quote_tara : ParticleRow gaps select first {
+    row pq_tara_closing: [s=ったら p=助詞-副助詞 lx=たら] ; _ ; _ ; _ ; _ ; EOS | p=補助記号 !p=補助記号-括弧開 | p=助詞-終助詞 ; _ => Text("도 참")
+    row pq_tara_person: [ss=particle_tara_surface p=助詞-副助詞 lx=たら] ; _ ; _ ; _ ; _ ; _ ; PersonalHead | PersonSurface => Kind(QuoteTopicEmphatic)
+    row pq_tara_noun: [s=ったら p=助詞-副助詞 lx=たら] ; _ ; _ ; p=名詞 | p=代名詞 ; !s=^あり ; _ ; _ => Text("도 참")
+}
+
+table particle_quote_tte : ParticleRow gaps select first {
+    row pq_tte_quote_only: [s=って p=助詞-副助詞 lx=って ; p=助詞-副助詞 lx=だけ] ; _ ; _ ; _ ; _ ; _ ; JaNaiAfterTwo | QuoteOnlyTailOk => Kind(QuoteOnlyThat)
+    row pq_tte_quote_degree_adverbial: [s=って p=助詞-副助詞 lx=って ; p=助詞-副助詞 sc=particle_quote_degree_lemma] ; _ ; _ ; _ ; p=名詞|代名詞|形状詞|形容詞|動詞|副詞|連体詞|補助記号-読点 ; _ ; _ => Kind(QuoteDegreeAdverbial)
+    row pq_tte_quote_degree: [s=って p=助詞-副助詞 lx=って ; p=助詞-副助詞 sc=particle_quote_degree_lemma] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(QuoteDegree)
+    row pq_tte_nante_noun: [s=って p=助詞-副助詞 lx=って] ; _ ; _ ; p=名詞|代名詞|接尾辞-名詞的|副詞|記号-文字 ; _ ; _ ; NamingVerbTail => Kind(NanteQuote)
+    row pq_tte_nante_honorific: [s=って p=助詞-副助詞 lx=って] ; _ ; _ ; _ ; _ ; _ ; HonorificHead NamingVerbTail => Kind(NanteQuote)
+    row pq_tte_quoted_noun: [s=って p=助詞-副助詞 lx=って] ; _ ; _ ; _ ; _ ; _ ; QuoteNamesNextNoun => Kind(QuoteAsNominal)
+    row pq_tte_topic: [s=って p=助詞-副助詞 lx=って] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(QuoteTopic)
+    row pq_te_nante_noun: [s=て p=助詞-副助詞 lx=って] ; _ ; !s=か ; p=名詞 ; _ ; _ ; ColloquialTeHead NamingVerbTail => Kind(NanteQuote)
+    row pq_te_nante_honorific: [s=て p=助詞-副助詞 lx=って] ; _ ; !s=か ; _ ; _ ; _ ; ColloquialTeHead HonorificHead NamingVerbTail => Kind(NanteQuote)
+    row pq_te_topic: [s=て p=助詞-副助詞 lx=って] ; _ ; !s=か ; _ ; _ ; _ ; ColloquialTeHead => Kind(QuoteTopic)
+}
+
+table particle_quote_ka_yara : ParticleRow gaps select first {
+    row pq_ka_indirect: [s=か p=助詞-副助詞 lx=か mk=indirect_question] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(IndirectQuestion)
+    row pq_ka_interrogative: [s=か p=助詞-副助詞 lx=か] ; _ ; _ ; _ ; _ ; _ ; InterrogativeHead => Kind(IndefiniteWho)
+    row pq_yara_nani: [s=やら p=助詞-副助詞 lx=やら] ; _ ; _ ; p=代名詞 l=何 ; _ ; _ ; _ => Enumerate("니", "니")
+    row pq_yara_interrogative: [s=やら p=助詞-副助詞 lx=やら] ; _ ; _ ; _ ; _ ; _ ; InterrogativeHead => Kind(IndefiniteWho)
+    row pq_yara_what_follows: [s=やら p=助詞-副助詞 lx=やら] ; _ ; _ ; _ ; _ ; p=代名詞 l=何 ; WhatYaraFollows => Enumerate("이니", "니")
+    row pq_yara_closing_nani: [s=やら p=助詞-副助詞 lx=やら] ; _ ; _ ; _ ; _ ; p=代名詞 l=何_뭐니 ; _ => Enumerate("이니", "니")
+    row pq_yara_plain: [s=やら p=助詞-副助詞 lx=やら] ; _ ; _ ; _ ; _ ; _ ; _ => Enumerate("이며", "며")
+    row pq_toi_listing: [s=といい p=助詞-副助詞] ; _ ; _ ; _ ; _ ; _ ; _ => Enumerate("이며", "며")
+    row pq_ka_quantity: [s=か p=助詞-副助詞 lx=か] ; _ ; _ ; _ ; _ ; _ ; WhatCounterBefore => Kind(QuantityKa)
+    row pq_ka_or_some: [s=か p=助詞-副助詞 lx=か] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(OrSome)
+}

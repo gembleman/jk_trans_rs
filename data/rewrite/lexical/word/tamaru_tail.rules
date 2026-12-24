@@ -1,0 +1,17 @@
+phase lexical
+
+rule tamaru.defiance.quote_tail =
+    (< [s=たまる|堪る|タマル|もの|もん] [s=か p=助詞-終助詞])
+    [p=助詞-格助詞 l=と | p=助動詞 l=つう]{blank}
+    [p=動詞 l=言う | p=助詞-準体助詞 | p=助詞-終助詞 s=の]*{blank}
+    [p=助動詞 l=だ|です]*{blank}
+    [p=助詞-終助詞]*{blank}
+    (> [EOS | p=補助記号])
+
+rule tamaru.defiance.tail =
+    (< [s=たまる|堪る|タマル|もの|もん] [s=か p=助詞-終助詞])
+    [p=助詞-終助詞 s=い|な|なあ|なぁ|あ|ぁ|ー|ぞ|ね|の|わ]{blank}
+    [p=助詞-終助詞]*{blank}
+    (> [EOS | p=補助記号])
+
+rule tamaru.defiance.kai = (< [s=もの|もん|たまる|堪る|タマル]) [p=助詞-終助詞 s=かい|かいな]{token(s=か p=助詞-終助詞 l=か)} (> [EOS | p=補助記号 | p=助詞-終助詞])

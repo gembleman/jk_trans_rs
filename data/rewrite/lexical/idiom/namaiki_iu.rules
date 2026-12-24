@@ -1,0 +1,8 @@
+phase lexical
+
+rule namaiki_iu.speech =
+    namaiki:[p=形状詞-一般 l=生意気]{blank}
+    [p=助動詞 l=だ s=な]?{blank}
+    [p=名詞-普通名詞-一般 l=事 s=こと|事]?{blank}
+    [p=助詞-格助詞 s=を]?{blank}
+    iu:[p=動詞-一般 l=言う]{lemma("言う_건방진 소리 하")}

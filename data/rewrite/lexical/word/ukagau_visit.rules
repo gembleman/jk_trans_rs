@@ -1,0 +1,28 @@
+phase lexical
+
+rule ukagau_visit.place =
+    (< [p=名詞|代名詞|接尾辞-名詞的 !nc=person !p=名詞-固有名詞-人名 !sc=person_pronoun !l=事 !l=直接] [p=助詞-格助詞 s=へ | p=助詞-副助詞 s=まで])
+    [p=接頭辞 s=お|御]?
+    [p=動詞 l=伺う !t=下一段]{lemma(伺う_찾아뵙다)}
+
+rule ukagau_visit.purpose =
+    (< [p=名詞-普通名詞-サ変可能|動詞] [p=助詞-格助詞 s=に])
+    [p=接頭辞 s=お|御]{blank}
+    [p=動詞 l=伺う !t=下一段]
+    [p=動詞 l=為る s=し adj]{blank}
+    (> [p=助動詞 l=ます|た])
+
+rule ukagau_visit.time =
+    (< [BOS | p=補助記号] [p=副詞|接続詞 l=又|後程|近々|改めて|何れ | p=名詞-普通名詞-副詞可能 !l=実際|通常|普段|以前|先日|昨日|先程|今|前] [p=助詞-格助詞 s=に]? [p=補助記号-読点]?)
+    [p=接頭辞 s=お|御]?
+    [p=動詞 l=伺う !t=下一段]{lemma(伺う_찾아뵙다)}
+
+rule ukagau_visit.soon =
+    (< [BOS | p=補助記号] [p=形容詞 l=近い] [p=名詞 l=内] [p=助詞-格助詞 s=に] [p=補助記号-読点]?)
+    [p=接頭辞 s=お|御]?
+    [p=動詞 l=伺う !t=下一段]{lemma(伺う_찾아뵙다)}
+
+rule ukagau_visit.long_absence =
+    (< [BOS | p=補助記号] [l=久々|久し振り] [p=助詞-格助詞|助動詞 s=に] [p=補助記号-読点]?)
+    [p=接頭辞 s=お|御]?
+    [p=動詞 l=伺う !t=下一段]{lemma(伺う_찾아뵙다)}

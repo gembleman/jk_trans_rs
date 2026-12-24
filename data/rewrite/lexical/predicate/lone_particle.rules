@@ -1,0 +1,174 @@
+phase lexical
+
+rule lone_particle.so_then =
+    (< [BOS] [p=補助記号 s=…|―|─|‥]*)
+    [s=で p=助詞|助動詞|接続詞]{retag(接続詞, "んで_그래서")}
+    (> [p=補助記号 s=。|?|…])
+
+rule lone_particle.quote_te =
+    (< [p=補助記号 s=、|!|?|♪|〜|~])
+    [p=助詞-接続助詞 s=て]{token(s=って p=助詞-副助詞 l=って t= f= k=ッテ)}
+    (> [p=動詞 l=言う|言い切る|考える|思う|聞く|為る|響く])
+
+rule lone_particle.scolding_te =
+    (< [p=助詞-接続助詞 s=て|で])
+    [p=助詞-格助詞 s=から]{token(s=な p=助詞-終助詞 l=な k=ナ)}
+    [p=助詞-格助詞 s=に]{blank}
+    (> [EOS | p=補助記号 !s=、])
+
+rule lone_particle.after_doing =
+    (< [p=助詞-接続助詞 s=て|で] [p=助詞-格助詞 s=から])
+    [p=助詞-格助詞 s=に]{blank}
+    (> [p=動詞 l=成る|為る|致す])
+
+rule lone_particle.old_te_no =
+    (< [p=助詞-接続助詞 s=て|で|ば])
+    (!< [s=つい|就い|付い] [s=て adj])
+    [p=助詞 s=の|のぅ|のう]{token(s=な p=助詞-終助詞 l=な k=ナ)}
+    (> [EOS | p=補助記号 s=…|‥|。|!|~|〜|ー])
+
+rule lone_particle.fine_if_so =
+    (< [p=助詞-接続助詞 s=ば | p=助動詞 f=仮定形-一般])
+    [s=で p=助詞|助動詞]{blank}
+    [p=形容詞 l=良い adj]{lemma(良い_되다)}
+
+rule lone_particle.if_so =
+    (< [p=助詞-接続助詞 s=ば | p=助動詞 f=仮定形-一般])
+    [s=で p=助詞|助動詞]{blank}
+    (> [EOS | p=補助記号-句点 | p=形容詞 l=良い])
+
+rule lone_particle.if_so_paused =
+    (< [p=助詞-接続助詞 s=ば | p=助動詞 f=仮定形-一般])
+    [p=補助記号-読点]{blank}
+    [s=で p=助詞|助動詞]{blank}
+    (> [EOS | p=補助記号-句点 | p=形容詞 l=良い])
+
+rule lone_particle.list_end_object =
+    (< [p=名詞|接尾辞-名詞的|記号-文字|代名詞|補助記号-括弧閉])
+    [p=助詞-格助詞 s=と]{blank}
+    [p=補助記号-読点]{blank}
+    (> [p=助詞-格助詞 s=を|が|に|から])
+
+rule lone_particle.said_topic =
+    (< [p=助詞-終助詞 !s=か|ね | p=助動詞 l=みたい s=な | p=助動詞 l=だ s=な] [p=補助記号-読点])
+    [p=助詞-係助詞 s=は]{retag(副詞, "は_라는 건")}
+    (!> [EOS | p=補助記号|感動詞])
+
+rule lone_particle.said_object =
+    (< [p=助詞-終助詞 !s=か|ね | p=助動詞 f=終止形-一般] [p=補助記号-読点])
+    [p=助詞-格助詞 s=を]{retag(副詞, "を_라는 걸")}
+    (!> [EOS | p=補助記号|感動詞])
+
+rule lone_particle.object_left_out =
+    (< [p=助詞-終助詞 s=ね | p=助詞-係助詞 s=は | p=助詞-接続助詞 s=から|て] [p=補助記号-読点])
+    [p=助詞-格助詞 s=を]{blank}
+    (!> [EOS | p=補助記号|感動詞])
+
+rule lone_particle.said_subject =
+    (< [p=助詞-終助詞 !s=か] [p=補助記号-読点])
+    [p=助詞-格助詞 s=が]{retag(副詞, "が_라는 게")}
+    (!> [EOS | p=補助記号|感動詞])
+
+rule lone_particle.said_place =
+    (< [p=助詞-終助詞 !s=か | p=助詞-接続助詞 s=から|と|て | p=助動詞 f=終止形-一般] [p=補助記号-読点])
+    [p=助詞-格助詞 s=に]{retag(副詞, "に_라는 데")}
+    (> [p=動詞 l=尽きる])
+
+rule lone_particle.said_certain =
+    (< [p=助詞-接続助詞 s=から])
+    [p=補助記号-読点]{blank}
+    [p=助詞-格助詞 s=に]
+    (> [p=動詞 l=決まる])
+
+rule lone_particle.said_adnominal =
+    (< [p=助詞-終助詞 !s=か] [p=補助記号-読点])
+    [p=助詞-格助詞 s=の]{retag(連体詞, "の_라는")}
+    (> [p=接頭辞]? [p=名詞])
+
+rule lone_particle.deep_place =
+    [p=形容詞 l=深い f=連用形-一般 s=深く]{retag(名詞-普通名詞-一般, "深く_깊은 곳")}
+    (> [p=助詞-格助詞 s=を|に|の|から|へ|で] [!l=為る])
+
+rule lone_particle.deep_inside =
+    [p=形容詞 l=奥深い f=連用形-一般 s=奥深く]{retag(名詞-普通名詞-一般, "奥深く_깊숙한 곳")}
+    (> [p=助詞-格助詞 s=を|に|の|から|へ|で])
+
+rule lone_particle.doing_repeated =
+    (< [p=動詞])
+    [p=助詞-接続助詞 s=て|で]{token(s=の p=助詞-準体助詞 l=の k=ノ)}
+    (> [p=助詞-格助詞 s=を] [p=動詞 l=繰り返す])
+
+rule lone_particle.heh =
+    (!< [p=名詞|代名詞|接尾辞|助詞|副詞 | p=補助記号-括弧閉] [p=補助記号 !p=補助記号-括弧閉 !s=。|?|!]*8)
+    [p=助詞-格助詞 s=へ]{retag(感動詞-一般, へ)}
+    (> [EOS | p=補助記号 s=?|~|〜|ー|!|…])
+
+rule lone_particle.oversleeping =
+    [p=動詞 l=寝過ごす f=連用形-一般]{retag(名詞-普通名詞-一般, "寝過ごし_늦잠")}
+    (> [p=助詞-格助詞 s=の|が|を|に])
+
+rule lone_particle.beyond_hearsay =
+    [p=動詞 l=聞く s=聞きし]{retag(連体詞, "聞きしに勝る_소문 이상의")}
+    [p=助詞-格助詞 s=に]{blank}
+    [p=動詞 l=勝る f=連体形-一般]{blank}
+
+rule lone_particle.no_question_of =
+    (< [BOS | p=補助記号-句点|補助記号-読点])
+    [p=助詞-係助詞 s=も]{retag(副詞, "もなにも_고 뭐고")}
+    [p=代名詞 l=何]{blank}
+    [p=助詞-係助詞 s=も]{blank}
+
+rule lone_particle.pluck =
+    [p=副詞 s=もぐ]{token(p=動詞-一般 l=もぐ t=五段-ガ行 f=終止形-一般 k=モグ)}
+    (> [p=助詞-終助詞 s=ぞ|ぜ|よ|わ])
+
+rule lone_particle.quote_te_said =
+    (< [p=形容詞 f=終止形-一般 | p=接尾辞-形容詞的 | p=助動詞 f=終止形-一般])
+    [p=助詞 s=て|って]{token(s=って p=助詞-副助詞 l=って t= f= k=ッテ)}
+    [p=動詞 l=言う s=ゆう]{token(s=いう p=動詞-一般 l=言う t=五段-ワア行 f=終止形-一般 k=イウ)}
+    (> [p=助詞 s=か|より])
+
+rule lone_particle.plucked =
+    (< [BOS | p=補助記号 | p=助詞-格助詞 s=を])
+    [p=助詞-係助詞 s=も]{token(s=もい p=動詞-一般 l=もぐ t=五段-ガ行 f=連用形-イ音便 k=モイ)}
+    [p=動詞 l=出でる s=いで]{token(s=で p=助詞-接続助詞 l=て k=デ)}
+    (> [p=動詞-非自立可能 | p=助動詞 | p=補助記号])
+
+rule lone_particle.list_end_owner =
+    (< [p=助詞-格助詞 s=と] [p=補助記号-読点] [p=名詞|代名詞|接尾辞-名詞的]*5)
+    [p=助詞-格助詞 s=と]{blank}
+    [p=補助記号-読点]{blank}
+    (> [p=助詞-格助詞 s=の] [p=名詞])
+
+rule lone_particle.even_the_one =
+    (< [p=動詞|形容詞|助動詞|接尾辞-形容詞的])
+    [p=助詞-準体助詞 s=の]{token(s=もの p=名詞-普通名詞-サ変可能 l=物 t= f= k=モノ)}
+    (> [p=助動詞 l=だ s=で] [p=助詞-係助詞 s=も])
+
+rule lone_particle.old_reason_no =
+    (< [p=助詞-接続助詞 s=が])
+    [p=助詞 s=の|のぅ|のう]{token(s=な p=助詞-終助詞 l=な k=ナ)}
+    (> [EOS | p=補助記号 s=…|‥|。|!|~|〜|ー])
+
+rule lone_particle.condition_said =
+    (< [p=助詞-接続助詞 s=ば] [p=補助記号-読点])
+    [p=助詞-格助詞 s=の]{retag(連体詞, "の_라는")}
+    (> [p=名詞 s=話])
+
+rule lone_particle.yes_said =
+    (< [BOS | p=補助記号] [p=感動詞 l=はい] [p=補助記号-読点])
+    [p=助詞-係助詞 s=は]{retag(副詞, "は_라는 건")}
+    (> [p=名詞])
+
+rule lone_particle.if_not_that =
+    (< [p=助動詞|助詞-格助詞 s=で] [p=助詞-係助詞 s=は] [p=助動詞 l=ない f=終止形-一般|連体形-一般 | p=形容詞 l=無い f=終止形-一般|連体形-一般])
+    [p=助詞-副助詞 s=まで]{token(s=けど p=助詞-接続助詞 l=けれど k=ケド)}
+    [p=助詞-係助詞 s=も]{blank}
+    (!> [l=無い|ない])
+
+rule lone_particle.so_far =
+    [p=代名詞 l=此れ]{retag(副詞, "これまでのところ_지금까지는")}
+    [p=助詞-副助詞 s=まで]{blank}
+    [p=助詞-格助詞 s=の]{blank}
+    [p=名詞 l=所]{blank}
+    (> [p=補助記号-読点])

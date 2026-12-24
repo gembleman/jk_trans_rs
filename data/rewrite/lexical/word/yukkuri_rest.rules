@@ -1,0 +1,11 @@
+phase lexical
+
+rule yukkuri_rest.adverb =
+    yukkuri:[p=副詞 l=ゆっくり k=ユックリ]{token(l=ゆっくり_푹)}
+    (> [p=動詞 l=寝る|眠る|休む|ねる|ねむる|やすむ])
+
+rule yukkuri_rest.at_slow_pace =
+    (< [!(p=助詞-格助詞 s=が)] [p=副詞 l=ゆっくり])
+    [p=助動詞 l=だ s=だ]{token(s=する p=動詞-非自立可能 l=為る t=サ行変格 f=終止形-一般 k=スル)}
+    [p=助詞 s=と]{token(p=助詞-接続助詞 l=と)}
+    (> [!(p=動詞 l=言う|思う|聞く|考える)])

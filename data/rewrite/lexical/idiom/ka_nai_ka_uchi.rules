@@ -1,0 +1,11 @@
+phase lexical
+
+rule ka_nai_ka_uchi.as_soon_as =
+    (< [p=動詞|助動詞 f=終止形|連体形])
+    [p=助詞-副助詞 s=か]{token(s=や p=助詞-副助詞 l=や t= f=)}
+    [p=動詞 f=未然形]{token(s=否 p=名詞-普通名詞-一般 l=否 t= f=)}
+    [p=助動詞 l=ない]{blank}
+    [p=助詞-副助詞 s=か]{token(s=や p=助詞-副助詞 l=や t= f=)}
+    [p=助詞-格助詞 s=の]{blank}
+    [p=名詞 l=内]{blank}
+    [p=助詞-格助詞 s=に]{blank}

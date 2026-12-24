@@ -1,0 +1,12 @@
+phase analysis
+
+rule kesshite_adverb.negated =
+    (< [!s=意|死|勝負|雌雄|運命|運|態度] [p=助詞 s=を])
+    kesshi:[p=動詞 l=決する s=決し]
+    te:[p=助詞-接続助詞 s=て adj]
+    (> [!p=補助記号]*7? [p=助動詞|形容詞 l=ない|無い|ず|まい])
+    => kesshi, te => merge(s=$s p=副詞 l=決して t= f= k=ケッシテ fresh=和)
+
+rule kesshite_adverb.resolve =
+    (< [s=意|死|雌雄] [p=助詞 s=を])
+    [p=副詞 l=決して s=決して]{split(token(s=決し p=動詞-一般 l=決する t=サ行変格 f=連用形-一般 k=ケッシ fresh=和) + token(s=て p=助詞-接続助詞 l=て t= f= k=テ fresh=和))}

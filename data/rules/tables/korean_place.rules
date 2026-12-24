@@ -1,0 +1,21 @@
+phase tables
+
+shape KoreanPlaceReadingRow(
+    key mark: Whole
+) -> Realization
+
+table korean_place_reading : KoreanPlaceReadingRow select unique {
+    row korean_place_reading_01: "金" => Word("김")
+    row korean_place_reading_02: "亀" => Word("구")
+    row korean_place_reading_03: "台" => Word("대")
+}
+
+shape KoreanPlaceAlleyRow(
+    key head: Whole,
+    key follow: Whole
+) -> Realization
+
+table korean_place_alley : KoreanPlaceAlleyRow select first {
+    row korean_place_alley_01: "番" ; "ギル" => Word("番ギル")
+    row korean_place_alley_02: "番" ; "キル" => Word("番キル")
+}

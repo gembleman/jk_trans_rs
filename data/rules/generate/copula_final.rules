@@ -1,0 +1,94 @@
+phase generate
+
+table copula_final : ending(noun: Text, frame: Frame, wh_head: Bool) -> Text {
+    rule generate.copula_final.past =
+        where past()
+        => emit call final_text(stem=copula_past_stem(noun), frame=frame, wh_head=wh_head)?
+
+    rule generate.copula_final.wonder_what
+        = frame[Modal(Wonder)]
+        where noun: "뭐" || ends(noun, " 뭐")
+        => replace_end(noun, "뭐", "뭘까") ++ if register: Haeyo|Hapsyo { "요" } else { "" }
+
+    rule generate.copula_final.question_plain = frame[Final(Question)] where register: Plain => "{noun}{:이/-}니"
+
+    rule generate.copula_final.question_hapsyo_what
+        = frame[Final(Question)]
+        where register: Hapsyo && (noun: "뭐" || ends(noun, " 뭐"))
+        => replace_end(noun, "뭐", "뭡니까")
+
+    rule generate.copula_final.question_hapsyo_geo
+        = frame[Final(Question)]
+        where register: Hapsyo && (noun: "거" || ends(noun, " 거"))
+        => replace_end(noun, "거", "겁니까")
+
+    rule generate.copula_final.question_hapsyo = frame[Final(Question)] where register: Hapsyo => "{noun}입니까"
+
+    rule generate.copula_final.wonder
+        = frame[Modal(Wonder)]
+        => select register {
+            Plain|Casual => "{noun}일까"
+            Haeyo|Hapsyo => "{noun}일까요"
+        }
+
+    rule generate.copula_final.exclamative_what
+        = frame[Final(Exclamative)]
+        where register: Plain|Casual|Haeyo && (noun: "뭐" || ends(noun, " 뭐"))
+        => noun ++ if register: Haeyo { "예요" } else { "야" }
+
+    rule generate.copula_final.exclamative
+        = frame[Final(Exclamative)]
+        => select register {
+            Plain => "{noun}{:이/-}구나"
+            Casual => "{noun}{:이/-}네"
+            Haeyo => "{noun}{:이/-}네요"
+            Hapsyo => "{noun}입니다"
+        }
+
+    rule generate.copula_final.confirm
+        = frame[Final(Confirm)]
+        => select register {
+            Plain|Casual => "{noun}{:이/-}지"
+            Haeyo => "{noun}{:이/-}죠"
+            Hapsyo => "{noun}입니다"
+        }
+
+    rule generate.copula_final.recall
+        = frame[Modal(Recall)]
+        => select register {
+            Plain|Casual where wh_head => "{noun}{:이었/였}더라"
+            Plain|Casual => "{noun}{:이었/였}던가"
+            Haeyo|Hapsyo => "{noun}{:이었/였}던가요"
+        }
+
+    rule generate.copula_final.reminder
+        = frame[Modal(Reminder)]
+        => select register {
+            Plain|Casual => "{noun}{:이/-}잖아"
+            Haeyo => "{noun}{:이/-}잖아요"
+            Hapsyo => "{noun}{:이/-}지 않습니까"
+        }
+
+    rule generate.copula_final.hearsay
+        = frame[Modal(Hearsay)]
+        => select register {
+            Plain|Casual => "{noun}{:이/-}래"
+            Haeyo|Hapsyo => "{noun}{:이/-}래요"
+        }
+
+    rule generate.copula_final.declarative_hapsyo_what =
+        where register: Hapsyo && (noun: "뭐" || ends(noun, " 뭐"))
+        => replace_end(noun, "뭐", "뭡니다")
+
+    rule generate.copula_final.declarative_hapsyo_geo =
+        where register: Hapsyo && (noun: "거" || ends(noun, " 거"))
+        => replace_end(noun, "거", "겁니다")
+
+    rule generate.copula_final.declarative
+        => select register {
+            Plain => "{noun}{:이/-}다"
+            Casual => "{noun}{:이/-}야"
+            Haeyo => "{noun}{:이에요/예요}"
+            Hapsyo => "{noun}입니다"
+        }
+}

@@ -1,0 +1,69 @@
+phase tables
+
+shape GenitivePairRow(
+    choose modifier: Lexeme,
+    choose next: Lexeme,
+    choose fact: Facts(GenitivePairCond)
+) -> GenitivePair
+
+table genitive_pair : GenitivePairRow select first {
+    row gen_pair_not_pair: _ ; _ ; !NominalPair | NextHouOrKata => NotCandidate
+    row gen_pair_uchi_span: _ ; l=内_안 ; _ => Candidate
+    row gen_pair_uchi_among: _ ; l=内_중 ; _ => Candidate
+    row gen_pair_numeral: _ ; _ ; HeadNumeral !ModifierCounter => NotCandidate
+    row gen_pair_counter: !sc=floor_counter_lemma ; _ ; ModifierCounter !ClockTimeHead => NotCandidate
+    row gen_pair_etc: l=等 ; _ ; _ => NotCandidate
+    row gen_pair_suffix_counter: _ ; _ ; ModifierSuffixCounter => NotCandidate
+    row gen_pair_unit_digits: _ ; _ ; UnitAfterDigits => NotCandidate
+    row gen_pair_person_time_head: _ ; !sc=time_head_noun ; ModifierPerson NextNoun => NotCandidate
+    row gen_pair_person_not_noun: _ ; _ ; ModifierPerson !NextNoun => NotCandidate
+    row gen_pair_verbal_kata: _ ; _ ; NextVerbalKata => Candidate
+    row gen_pair_clock_next: _ ; _ ; NextClockTime => Candidate
+    row gen_pair_not_noun_like: _ ; _ ; !NextNounLike | NextNumeral => NotCandidate
+    row gen_pair_pronoun_not_time: _ ; _ ; NextPronoun !ModifierFirstTime => NotCandidate
+    row gen_pair_place_pronoun_personal: _ ; _ ; ModifierPlacePronoun NextDativePersonal => Candidate
+    row gen_pair_personal_noun: !sc=degree_order_noun ; _ ; NextDativePersonal !ModifierSkillOrSubject !ModifierSetting ModifierNoun => NotCandidate
+    row gen_pair_personal_other: _ ; _ ; NextDativePersonal !ModifierSkillOrSubject !ModifierSetting !ModifierNoun => NotCandidate
+    row gen_pair_tabi_ni: _ ; _ ; NextTabiNi => Candidate
+    row gen_pair_formal_noun: _ ; sc=formal_noun_lemma ; _ => NotCandidate
+    row gen_pair_default: _ ; _ ; _ => Candidate
+}
+
+shape GenitiveDropRow(
+    choose modifier: Lexeme,
+    choose next: Lexeme,
+    choose fact: Facts(GenitiveDropCond)
+) -> GenitiveDrop
+
+table genitive_drop : GenitiveDropRow select first {
+    row gen_drop_spoken_possessor: l=貴方|君|御前|彼女|誰|皆 ; l=物 ; ModifierPronoun => SpokenDrop
+    row gen_drop_purpose_suffix: l=用|向け ; !l=場合 ; !ModifierNoun => Drop
+    row gen_drop_not_pair: _ ; _ ; !Candidate => Keep
+    row gen_drop_nani_predicate: _ ; _ ; ModifierNani !NextFormalHead !NextSpatialHead NextPredicateFunction => NaniMusun
+    row gen_drop_nani_argument: _ ; _ ; ModifierNani !NextFormalHead !NextSpatialHead NextArgumentFunction => NaniAru
+    row gen_drop_nara: l=など_등 ; _ ; ModifierNoun => Keep
+    row gen_drop_limit_clause: l=限り_한 ; _ ; _ => Keep
+    row gen_drop_tabi_ni: _ ; _ ; NextTabiNi => Drop
+    row gen_drop_mama: _ ; l=侭|儘 ; _ => Drop
+    row gen_keep_mama_state: l=侭_채 ; _ ; _ => Keep
+    row gen_drop_uchi_span: _ ; l=内_안 ; _ => Drop
+    row gen_drop_uchi_among: _ ; l=内_중 ; _ => Drop
+    row gen_drop_ato: _ ; l=後 ; NextSingleNoun NextFunctionDeNiWa => Drop
+    row gen_drop_mae_before: _ ; l=前_전 ; NextSingleNoun !NextFunctionDe => Drop
+    row gen_drop_tenmae_personal: _ ; l=手前 ; NextSingleNoun ModifierPersonal => Drop
+    row gen_drop_time_head: _ ; sc=time_head_noun ; NextNoun => Drop
+    row gen_drop_place_pronoun: _ ; _ ; ModifierPlacePronoun => Drop
+    row gen_drop_verbal_kata: _ ; _ ; NextVerbalKata !ModifierPersonal => Drop
+    row gen_drop_clock_modifier: _ ; _ ; ModifierClockTime => Drop
+    row gen_drop_impression: l=感じ ; _ ; _ => Keep
+    row gen_drop_model_keep: _ ; _ ; MarkKeep => ModelKeep
+    row gen_drop_model_drop: _ ; _ ; MarkDrop => Drop
+    row gen_drop_relational_head: _ ; sc=spatial_adverbial_noun ; _ => Drop
+    row gen_drop_adverbial_head: _ ; _ ; NextAdverbial => Drop
+    row gen_drop_clock_next: _ ; _ ; NextClockTime => Drop
+    row gen_drop_degree_order: sc=degree_order_noun ; _ ; ModifierNoun => Drop
+    row gen_drop_time_or_body: _ ; _ ; ModifierFirstTimeOrBody => Drop
+    row gen_drop_event_head: _ ; _ ; HeadLastFirstEvent => Drop
+    row gen_drop_place_pair: _ ; _ ; ModifierFirstPlace HeadLastFirstPlace => Drop
+    row gen_drop_default: _ ; _ ; _ => Keep
+}

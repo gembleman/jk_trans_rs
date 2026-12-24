@@ -1,0 +1,38 @@
+phase analysis
+
+use common::verb_senses::{@HUMBLE_FOLLOW_VERBS}
+
+rule o_sumase.no_kata =
+    (< [p=接頭辞 s=お|御])
+    済ま:[p=動詞-一般 l=済む s=済ま f=未然形 !fk=fused]
+    せ:[p=助動詞 l=せる s=せ f=連用形 !fk=fused adj]
+    (> [p=助詞-格助詞 s=の])
+    => 済ま, せ => merge(s=$s p=動詞-一般 l=済ませる t=下一段-サ行 f=連用形-一般 k=スマセ)
+
+rule o_sumase.shirase_verb =
+    (< [p=接頭辞 s=お|御|ご])
+    知ら:[p=動詞-一般 l=知る s=知ら f=未然形 !fk=fused]
+    せ:[p=助動詞 l=せる s=せ f=連用形 !fk=fused adj]
+    (> [p=動詞 l=@HUMBLE_FOLLOW_VERBS])
+    => 知ら, せ => merge(s=$s p=動詞-一般 l=知らせる t=下一段-サ行 f=連用形-一般 k=シラセ)
+
+rule o_sumase.shirase_noun =
+    (< [p=接頭辞 s=お|御|ご])
+    知ら:[p=動詞-一般 l=知る s=知ら f=未然形 !fk=fused]
+    せ:[p=助動詞 l=せる s=せ f=連用形 !fk=fused adj]
+    (> [!(p=動詞 l=@HUMBLE_FOLLOW_VERBS)])
+    => 知ら, せ => merge(s=$s p=名詞-普通名詞-一般 l=知らせ k=シラセ)
+
+rule o_sumase.matase =
+    (< [p=接頭辞 s=お|御|ご])
+    待た:[p=動詞-一般 l=待つ s=また f=未然形 !fk=fused]
+    せ:[p=助動詞 l=せる s=せ f=連用形 !fk=fused adj]
+    (> [p=動詞 l=@HUMBLE_FOLLOW_VERBS])
+    => 待た, せ => merge(s=$s p=動詞-一般 l=待たせる t=下一段-サ行 f=連用形-一般 k=マタセ)
+
+rule o_sumase.kikase =
+    (< [p=接頭辞 s=お|御|ご])
+    聞か:[p=動詞-一般 l=聞く s=聞か f=未然形 !fk=fused]
+    せ:[p=助動詞 l=せる s=せ f=連用形 !fk=fused adj]
+    (> [p=動詞 l=@HUMBLE_FOLLOW_VERBS])
+    => 聞か, せ => merge(s=$s p=動詞-一般 l=聞かせる t=下一段-サ行 f=連用形-一般 k=キカセ)

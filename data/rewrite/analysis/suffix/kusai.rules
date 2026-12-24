@@ -1,0 +1,87 @@
+phase analysis
+
+rule kusai.jiji =
+    [p=副詞 s=ジジ|じじ]{token(s=$s p=名詞-普通名詞-一般 l=爺 t= f=)}
+    (> [l=臭い adj])
+
+rule kusai.fixed_word =
+    n:[p=名詞|形状詞 l=田舎|胡散]
+    k:[p=形容詞|接尾辞-形容詞的 l=臭い adj]
+    => n, k => merge(s=$s p=形容詞-一般 l=$n.l臭い t=形容詞 f=$k.f k=$n.k$k.k)
+
+rule kusai.like_end =
+    (< [p=名詞|代名詞|接尾辞-名詞的 !wc=1.4|1.5 !l=田舎|辛気|胡散])
+    k:[p=接尾辞-形容詞的 l=臭い f=終止形]
+    => k => token(p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ)
+
+rule kusai.like_line_end =
+    (< [p=名詞|代名詞|接尾辞-名詞的 !wc=1.4|1.5 !l=田舎|辛気|胡散])
+    k:[p=接尾辞-形容詞的 l=臭い f=連体形]
+    (> [EOS | p=補助記号])
+    => k => token(p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ)
+
+rule kusai.like_adnominal =
+    (< [p=名詞|代名詞|接尾辞-名詞的 !wc=1.4|1.5 !l=田舎|辛気|胡散])
+    k:[p=接尾辞-形容詞的 l=臭い f=連体形]
+    (> [!p=補助記号])
+    => k => split(token(s=$k.s[:-1] p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ fresh=和) + token(s=$k.s[-1:] p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ fresh=和))
+
+rule kusai.like_adverb =
+    (< [p=名詞|代名詞|接尾辞-名詞的 !wc=1.4|1.5 !l=田舎|辛気|胡散])
+    k:[p=接尾辞-形容詞的 l=臭い f=連用形-一般]
+    (!> [s=て | l=無い | p=助詞-係助詞])
+    => k => split(token(s=$k.s[:-1] p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ fresh=和) + token(s=$k.s[-1:] p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ k=ニ fresh=和))
+
+rule kusai.like_nai =
+    (< [p=名詞|代名詞|接尾辞-名詞的 !wc=1.4|1.5 !l=田舎|辛気|胡散])
+    k:[p=接尾辞-形容詞的 l=臭い f=連用形-一般]
+    (> [p=助詞-係助詞]? [l=無い])
+    => k => split(token(s=$k.s[:-1] p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ fresh=和) + token(s=$k.s[-1:] p=助動詞 l=だ t=助動詞-ダ f=連用形-融合 k=ジャ fresh=和))
+
+rule kusai.like_past =
+    (< [p=名詞|代名詞|接尾辞-名詞的 !wc=1.4|1.5 !l=田舎|辛気|胡散])
+    k:[p=接尾辞-形容詞的 l=臭い f=連用形-促音便]
+    => k => split(token(s=$k.s[:-2] p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ fresh=和) + token(s=$k.s[-2:] p=助動詞 l=だ t=助動詞-ダ f=連用形-促音便 k=ダッ fresh=和))
+
+rule kusai.person_like_end =
+    (< [p=名詞 wc=1.20|1.21|1.22|1.23|1.24 !p=名詞-固有名詞])
+    k:[p=形容詞-一般 l=臭い f=終止形 adj]
+    => k => token(p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ)
+
+rule kusai.person_like_line_end =
+    (< [p=名詞 wc=1.20|1.21|1.22|1.23|1.24 !p=名詞-固有名詞])
+    k:[p=形容詞-一般 l=臭い f=連体形 adj]
+    (> [EOS | p=補助記号])
+    => k => token(p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ)
+
+rule kusai.person_like_adnominal =
+    (< [p=名詞 wc=1.20|1.21|1.22|1.23|1.24 !p=名詞-固有名詞])
+    k:[p=形容詞-一般 l=臭い f=連体形 adj]
+    (> [!p=補助記号])
+    => k => split(token(s=$k.s[:-1] p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ fresh=和) + token(s=$k.s[-1:] p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ fresh=和))
+
+rule kusai.person_like_adverb =
+    (< [p=名詞 wc=1.20|1.21|1.22|1.23|1.24 !p=名詞-固有名詞])
+    k:[p=形容詞-一般 l=臭い f=連用形-一般 adj]
+    (!> [s=て | l=無い | p=助詞-係助詞])
+    => k => split(token(s=$k.s[:-1] p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ fresh=和) + token(s=$k.s[-1:] p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ k=ニ fresh=和))
+
+rule kusai.person_like_nai =
+    (< [p=名詞 wc=1.20|1.21|1.22|1.23|1.24 !p=名詞-固有名詞])
+    k:[p=形容詞-一般 l=臭い f=連用形-一般 adj]
+    (> [p=助詞-係助詞]? [l=無い])
+    => k => split(token(s=$k.s[:-1] p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ fresh=和) + token(s=$k.s[-1:] p=助動詞 l=だ t=助動詞-ダ f=連用形-融合 k=ジャ fresh=和))
+
+rule kusai.person_like_past =
+    (< [p=名詞 wc=1.20|1.21|1.22|1.23|1.24 !p=名詞-固有名詞])
+    k:[p=形容詞-一般 l=臭い f=連用形-促音便 adj]
+    => k => split(token(s=$k.s[:-2] p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ fresh=和) + token(s=$k.s[-2:] p=助動詞 l=だ t=助動詞-ダ f=連用形-促音便 k=ダッ fresh=和))
+
+rule kusai.odor =
+    (< [p=名詞 wc=1.4|1.5])
+    [p=接尾辞-形容詞的 l=臭い]{retag(形容詞-一般, "=")}
+
+rule kusai.noun_after_no =
+    (< [p=助詞-格助詞 s=の] [p=補助記号])
+    [p=形容詞 l=臭い s=臭い f=終止形]{token(s=臭い p=名詞-普通名詞-一般 l=匂い t= f=)}
+    (> [EOS | p=補助記号])

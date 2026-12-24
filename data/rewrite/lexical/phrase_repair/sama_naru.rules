@@ -1,0 +1,12 @@
+phase lexical
+
+rule sama.ni.naru = 様:[p=名詞 s=様]{blank} に:[p=助詞-格助詞 s=に adj]{blank} [p=動詞 l=成る adj]{lemma(様になる_폼이나)}
+
+rule okagesama.comma = 互い:[p=名詞 l=互い] comma:[p=補助記号-読点 s=、 adj]{blank} 様:[p=名詞 s=様 adj]{lemma(お互い様)} anchor 様
+
+rule sama.yo.suffix_ni =
+    (< [p=動詞|形容詞|助動詞 f=連体形])
+    yo:[p=接尾辞 s=様]{token(s=よう p=形状詞-助動詞語幹 l=様 t= f= k=ヨウ)}
+    ni:[p=助詞-格助詞 s=に]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ)}
+
+rule sama.yo.stem_da = (< [p=動詞|形容詞|助動詞 f=連体形]) yo:[p=形状詞-助動詞語幹 s=様]{token(s=よう)} (> [p=助動詞 l=だ s=な|だ|に])

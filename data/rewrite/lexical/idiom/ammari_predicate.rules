@@ -1,0 +1,6 @@
+phase lexical
+
+rule ammari.predicate =
+    (< [!(p=助詞-格助詞 s=の)])
+    [p=形状詞-一般 l=余り k=アンマリ|アマリ]{retag(形状詞-一般, あんまり_너무하)}
+    (> [p=助動詞 l=だ|です !f=連用形-ニ])

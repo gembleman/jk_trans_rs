@@ -1,0 +1,11 @@
+phase analysis
+
+use common::pos::{@VOICE_AUX}
+
+rule te_mo_inai_voice.merge =
+    voice:[p=助動詞 l=@VOICE_AUX f=連用形]
+    te:[p=助詞-接続助詞 s=て]
+    [p=助詞-係助詞 s=も | p=助詞-副助詞 s=すら]
+    [p=動詞 l=居る f=未然]
+    [p=助動詞 l=ない f=終止|連体|連用形-促音便]
+    => voice, te => merge(s=$s p=助動詞 l=$voice.l t=$voice.t f=連用形-一般)

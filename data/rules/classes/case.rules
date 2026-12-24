@@ -1,0 +1,239 @@
+phase common
+
+class ni_impersonal_object = こと 事 の もの 物 手汗 汗 傷 音 声 匂い 臭い におい 足音 気配 存在 嘘
+
+class ni_nondative_verb = 入る 入れる 加わる 加える 迎える 引き入れる 戻る 化ける 変わる 成る 為る 選ぶ 任命 指名 育つ
+
+class ni_experiencer_verb = 分かる 判る 解る 出来る
+
+class person_holding_predicate = 有る 在る 居る 無い 出来る 必要 要る
+
+class koto_talk_verb = 話す 語る 喋る しゃべる 話し出す 語り出す 喋り出す 話せる 喋れる 聞く 訊く 聞かせる 聞こえる 伺う
+
+class ni_goal_motion_verb = 行く 来る 着く 到着 戻る 帰る 向かう 寄る 通う 引っ越す 出かける 出掛ける 出向く 辿り着く
+
+class ni_nondative_noun = 人間 仲間 少女 少年 彼ら 騎士 巫女 メンバー 勇者 聖女 会長 団長 当主 英雄 主役 会員 議員 将軍 国王 領主 代表 委員 リーダー
+    隊長 部長 王 女王 王女 後継者
+
+class koto_person_suffix = さん くん 君 ちゃん 様 さま 先生 先輩 後輩 氏
+
+class chinese_place = 洛陽 長安 許昌 成都 建業 襄陽 江陵 漢中 南陽 下邳 寿春 合肥 南皮 官渡 赤壁 汜水関 陳留 彭城 益州 幽州 青州 冀州 徐州 荊州 揚州 涼州
+    并州 交州 兗州 予州 雍州 司州 関中 長江 黄河 虎牢 虎牢関 武関 沛県 西楚 柴桑 武昌 滎陽 九竜
+
+class de_place = 場所
+
+class de_place_suffix = 寺 会 食堂 席 ホテル ページ サイト 局 庁 院 課 タワー ドーム ホール スタジアム アリーナ センター キャンパス
+
+class de_venue_suffix = 神社 駅前 付近 周辺 辺り 辺 浜 畑 宅 庭 岸 水路 道路 通路 砂漠 田んぼ 空き地 湿地 街角 窓口 地元 欧米
+    ジム ベランダ ロビー ゲレンデ ラウンジ プール ステージ バルコニー ガレージ カウンター
+    港 銀行 別荘 サロン ビーチ ビュッフェ 真ん中 夜道 帰り道
+
+class de_org_noun_suffix = 企業
+
+class perception_visible_verb = 見える 聞こえる
+
+class de_event_suffix = 祭 決勝 予選 試験 テスト 裁判 選挙 祭り 見合い 朝礼 面接 講義 講座 授業 レッスン 合宿 公演 ライブ コンサート フェス
+    コンテスト コンクール 選手権 オリンピック 五輪 競技 種目 跳び レース マラソン リレー
+    葬式 葬儀 式典 儀式 パーティ 戦い 場面
+
+class de_org_suffix = 部 省 団 社 隊 班 式 地
+
+class de_host_verb = 開催 催す 開講 挙行 執り行なう
+
+class de_material_verb = 構成 成り立つ 埋まる 埋める 埋め尽くす 覆う 包む 満ちる 満たす 囲む
+
+class de_connect_verb = 繋ぐ 繋がる 繋げる つなぐ つながる つなげる 結ぶ 区切る 仕切る 混む 混み合う
+
+class de_latin_place_name = seconds Theory Nicholson FOMC Kitsune ORIGINAL JACQUEMUS GARCONS JTBC LEMAIRE WEB BEAKER ACCESSORY KITSUNE NICHOLSON THEORY LADIES SUITSUPPLY LEBEIGE Hotel OECD RICH kotelo AURALEE MWC Rouje DANTON youtube BMW COURREGES STUDIO YouTube ROGATIS AMOMENTO MICHEL Venezia TEKLA GIRL WHO Apple GARMENT HOTEL SEFR HEREU AUTRY vitro TOTEME KLOKE UNDERCOVER SARAL SOUND HOMME Restaurant CASHMERE TikTok CHOSUN NANUSHKA NEEDLES Comoli WBC WTO WOMEN ADIDAS HOWELL Great HOORE Room AWS NOW WRC SWAT Table DONKEY SANSANGEAR BASERANGE ICHENDORF moiaseoul Sunshine BLUES PUSCH AGOLDE KHAITE Twitter Kitchen BARENA Perse ENFOLD CFCL VISION YOUTH MOSFET WCA plies Layer Figure Wool NOWOS LEINWANDE EDITIONS Aperture WORKS Lounge BIRGER Award Spoons PROJECT BWJ SIENNE hatchingroom HOWLIN Cafe Danton Sakamoto PROJECTS PERSE Moiaseoul Parker MATHEWS UNFIL RIOT NORTH Garments Brownyard ANDERSON ERROR Hatchingroom MILLS MANOOGIAN DOUBLET
+
+class de_route_noun = 階段 石段 橋 吊り橋 坂 坂道 上り坂 下り坂 スロープ 山道 道 道路 小道 裏道 近道 抜け道 通路 廊下 トンネル 歩道 路地 街道 参道 大通り 線路
+
+class de_route_verb = 上がる 上る 下りる 下る 渡る 通る 進む 抜ける 越える 横切る 通り過ぎる 行く 来る 返る 戻る 向かう
+
+class de_composition_verb = 出来る 出来上がる 作る 造る 固める
+
+class de_vehicle_inside_verb = 譲る 寝る 眠る 酔う 会う 逢う 出会う 出逢う 見かける 見掛ける 押す 座る 坐る 立つ 盗む 読む 食べる 話す 喋る 騒ぐ 泣く 痴漢
+
+class de_outcome_verb = なる 成る 覚える 習う 学ぶ 身につく 身に付く 身につける 上達 向上 成長 慣れる 疲れる 得る 克服 習得 体得 マスター
+    痩せる 太る 引き締まる 衰える 弱る 直る 回復 減量
+
+class de_activity_venue_noun = 練習 稽古 訓練 特訓 演習 活動 会話 プロジェクト トレーニング 打ち合わせ
+
+class de_concessive_cue = どんな どんなに どれだけ どれほど いかなる 如何なる たとえ 例え いくら
+
+class de_state_predicate = 困る
+
+class de_event_cause_verb : de_state_predicate = 滅ぶ 滅びる 亡ぶ 亡びる 荒廃 荒む 荒ぶ 壊れる 消耗 決まる 決定 解決 鍛える 蓄積 上昇 併合 苦しむ 燃える 発生 破壊 疲弊
+
+class de_host_verb_passive = 開く
+
+class de_means_noun = オンライン ネット インターネット 電話 郵送 書面 遠隔 リモート ビデオ メール 共同 無料 ライブ 形 形式 形態 方式 方法 規模 様式 スタイル
+    手段 手法 条件 状態 鍵 手 力
+
+class case_naru_exempt = 気 最近
+
+class case_ni_exempt = 目 相談 調子 気 次 半 久々 振り 最後
+
+class nearer_argument_case_surface = に へ が を
+
+class nisuru_nonchoice_noun = 前 目の当たり
+
+class case_moushi_exempt = 事 こと
+
+class case_suru_exempt = 其れ 此れ
+
+class koto_frequency_adverb = 時々 時時 ときどき トキドキ たまに たまには 時たま ときたま 時折 時おり ときおり しばしば 時には ときには 時として
+    たびたび 度々 しょっちゅう 頻繁に 往々にして
+
+class koto_often_adverb = よく
+
+class koto_advice_verb = 急ぐ 気にする 気 心配 謝る 遠慮 驚く 戸惑う 悩む 病む こだわる 拘る 疑う 焦る 恐れる 怖がる 恥じる 弱気 落ち込む 慌てる 急く 甘やかす
+    悲しむ 悔やむ 後悔 怯える 迷う 躊躇 ためらう 嘆く 考える 気負う 卑下 無理 惜しむ 躊躇う
+
+class koto_outcome_verb = 空く 忘れる 叶う 遅れる 目覚める 覚める 覚ます 途切れる 途切る 挫ける くじける 殺到 進行 色褪せる 褪せる 訪れる 来る 起こる 起きる 無くなる 失う 揺らぐ
+
+class koto_neg_adverb = もう もはや 最早 二度と 二度と_다시는 一生 決して けして けっして 絶対 絶対に 金輪際 永遠に
+
+class potential_marker sense = れる られる 出来る 得る える 思える 見える 聞こえる
+
+class purpose_ni_verb = 現われる 現れる 馳せ参ずる 馳せ参じる 駆け付ける 訪れる 訪ねる 出でる 出る_나가 入り込む 動く 誘う 連れ出す
+
+class honorific_errand_verb = 迎える 助ける 手伝う 見舞う
+
+class until_now_head = 今 此れ これ 其れ それ
+
+class from_genitive_person = リスナー ファン ユーザー 視聴者 読者 クライアント マスター 女性 男性 犯人 密偵 難民 学園長 法皇 センパイ 他者
+
+class direction_noun = 後ろ 後方 右 左 外 奥 横 上 下 北 南 東 西 こっち そっち あっち 此方 其方 彼方 手前 向こう 方 方向
+    上下 左右 前後
+
+class direction_noun_unsuffixed = 裏
+
+class ni_price_verb = 負ける
+
+class price_noun = 円 ドル 値段 価格 金額 代金 料金
+
+class motion_verb = 動く 下がる 下げる 進む 向かう 戻る 戻す 行く 来る 移動 退く 下りる 降りる 上がる 上げる 出る 出る_나가 下がる_물러나 歩く 走る 飛ぶ
+    逃げる 寄る 曲がる 曲がる_돌다 回る 回す 寝かす 寝かせる 倒す 返る 転がす 傾ける 振り向く 下る 引く 飛び出す 踏み出す ずれる 傾く 倒れる 退く_비키다 行く_있다 行く_되다 投げる
+
+class ni_goal_verb = 急ぐ 引っ越す 引越す 移住 移転 疎開 避難 逃げる 逃げ込む 飛び込む 戻る 戻す 移す
+
+class ni_sway_verb = 揺れる 揺らぐ 揺れ動く 振れる
+
+class path_motion_verb = 歩く 走る 駆ける 飛ぶ 泳ぐ 渡る 通る 行く 来る 回る 曲がる 抜ける 上る 下りる 下る 出る 去る 離れる 立ち去る 旅立つ
+    通り過ぎる
+
+class goal_motion_verb = 行く 来る 帰る 戻る
+
+class taisuru_genitive_noun = 不満 不信 信頼 依存 依存度 関心 興味 感謝 愛 愛情 恋心 想い 思い 気持ち 期待 批判 非難 反発 反感 抵抗 敵意 好意 憧れ 信用
+    敬意 尊敬 忠誠 怒り 恨み 憎しみ 嫉妬 罪悪感 責任 影響 配慮 理解 認識 評価 疑問 質問 回答 答え 対策 対応 攻撃 投資 支援 補償 謝罪 執着 未練 同情 偏見 差別 警戒
+    同意 希望 夢 拘り こだわり 情熱 意欲 熱意 熱望 渇望 欲求 欲望 好奇心 献身 応援 信仰 自信 意識 心配 脅威 衝撃 耐性 接触 暴露 冒涜 言及 対処 融資 出資 支出 負荷 満足度 溶解
+    ダメージ-damage リンク-link アプローチ-approach ニーズ-needs アクセス-access リスク-risk コメント-comment フィット-fit ストレス-stress
+    恐怖 打撃 選好 参加 没入 志願 反応 貢献 協力 関与 寄与 需要 要望 要求 要請 負担 提案 注目 注意 愛着 不安 懸念 干渉 介入 適応 抗議 反対 賛成 支持 無関心 無理解
+
+class errand_verb = 言う 祈る 願う 行く 買う 呼ぶ 取る 見る 着替える 洗う 持つ 連れる 借りる 探す 調べる 作る 拾う 起こす 頑張る 出掛ける 休む 泳ぐ 浴びる
+    話す 届ける 返す 寝かせる 踊る 飲む 食べる 干す 片付ける 歩く 考える 伝える 見せる 出す 淹れる 詰める 入れる 回す 渡す 運ぶ 置く 拭く 焼く 温める 注ぐ 切る 捨てる
+    直す 戻す 採る 吊る 狩る 倒す 締める 開ける 掛ける 流す 用意 準備 支度 報告 確認 偵察 買い物 電話 休憩 挨拶 散歩 掃除 相談 予約 注文 片付け お願い 差し入れ
+    開ける_뜨다 行く_있다 行く_되다
+
+class yaru_action_adverb = 確り ちゃんと きちんと ばっちり きっちり
+
+class yaru_verb = 遣る
+
+class noun_purpose_verb = 行く 来る 出掛ける 出向く 参る 伺う 行く_있다 行く_되다
+
+class purpose_action_noun = 釣り 狩り 参り 見舞い 潮干狩り 買い出し 夜這い
+
+class non_action_noun = プール 試合 戦争 授業 会議 大会 合戦 式 儀式 祭り ライブ 講義 学校 旅 結婚式 葬式 パーティー 競技 ゲーム 施設 心 ステップ 物 位置
+    打ち上げ
+
+class ni_judgment_adverbial = 推測 推察 鑑みる 思う 考える 察する 見る 勘案 拝察 案ずる
+
+class ni_occupation_verb = 従事 就職 配属 勤務
+
+class ni_recipient_verb sense = 配る 送る 見せる 売る 譲る 与える 預ける 贈る 授ける 差し出す 差し上げる 手渡す
+    頼む 打ち明ける 言い渡す 示す 投げる 向ける 回す 着せる
+
+class ni_result_verb = 推す 分類 区分 分割 分ける 分かれる 変換 変更 変わる 変える 変化 転換 転じる 改称 改名 切り替える 切り替わる 選ぶ 選出 選定 指定 認定 任命 委嘱
+    指名 命名 決定 昇格 昇進 設定 翻訳 訳す 定める 区切る 就任 当選 抜擢 起用 登用 推挙 推薦 転ずる
+
+class ni_become_verb = 変わる 変える 化ける 育つ 成長 変化 変身 変貌 生まれ変わる 転じる 転ずる 変換 変更 転換 切り替える 切り替わる
+
+class ni_attribute_verb = 優れる 秀でる 長ける 富む
+
+class color_noun = 赤 青 白 黒 黄 緑 紫 桃 橙 金 銀 銅 紅 蒼 碧 アイ 朱 茜 灰 茶 紺 黄金 白銀 真紅 純白 漆黒 群青 深紅 緋
+
+class ni_purpose_role_noun = 褒美 土産 手土産 プレゼント 贈り物 記念 礼 返礼 祝い 餞別 景品 見返り 代償 担保 罰 御負け 引き出物 口実 形見 見せしめ 参考 腹癒せ 仕返し 詫び 気晴らし 印
+
+class ni_stimulus_verb = 喜ぶ 感謝 感激 感動 夢中 熱中 没頭 驚く 満足 興奮 憧れる 惚れる 飽きる 困る 怒る 呆れる 照れる 戸惑う 執着 期待
+
+class ni_degree_limit_noun = 限 最大 最小 最低 無制限 重 倍
+
+class ni_comparison_standard_noun = 以上
+
+class ni_reach_verb = 達する 至る 近付く 迫る 届く 成る 渡る 及ぶ 上る 匹敵 相当 当たる ヒット-hit
+
+class ni_role_verb = 生まれる 生まれ変わる 発展 昇進 昇格 成長 変わる 変身 転向 就任 当選 浮上 退く 赴任 転落 即位 復帰 復職 上り詰める 跳躍 急変 扮する 成り済ます 擬装
+
+class ni_role_active_verb = 育てる 迎える 迎え入れる 選任 選出 選定 推戴 任用 任命 起用 抜擢 指名 内定 格上げ 委嘱
+
+class ni_count_change_verb = 増える 減る 増加 減少 回復 急増 急減 増やす 減らす 絞る 制限
+
+class ni_title_verb = 押す 据える 立てる 担ぐ 担ぎ上げる 祭り上げる 擁立
+
+class ni_form_verb = 折る 折り畳む 畳む 裂く ちぎる 砕く 潰す 分ける 切り分ける 束ねる 纏める 組み立てる 丸める 固める 編む 似せる 仕上げる 整える 加工 成型 整形 変形 分割
+
+class ni_divide_verb = 分ける 区切る 分割 分かれる 分類 区分 振り分ける 割り振る 切り分ける
+
+class ni_imitate_verb = 似せる 象る 模す
+
+class ni_reschedule_verb = 延ばす 伸ばす 延期 ずらす 早める 遅らせる 繰り上げる 繰り下げる 前倒し
+
+class speech_object_noun = 話 質問 連絡 相談 紹介 電話 挨拶 報告 告白 説明 返事 命令 忠告 謝罪
+
+class schedule_noun = 予約 日程 予定 スケジュール 時間 時刻 日時 日付け 期限 期日 締め切り 締切 納期 開始 終了 出発 集合 開催 開演 開店 閉店 会議 打ち合わせ ミーティング 面接 面談 試験 授業 イベント 集会
+
+class from_agent_blocker = 見る 見える 為る 外す 外れる 除く 下ろす 抜ける 成る 変わる
+
+class naka_immersion_noun = 平和 雰囲気 空気 危機 危機意識 緊張 緊張感 混乱 混沌 競争 争い 騒ぎ 状況 生活 日常 時代 歴史 現実 孤独 不安 恐怖 痛み 苦痛 寒さ 暑さ 盛況 大盛況 歓声 喧騒 暗闇 熱気 静寂
+    沈黙 闇 悲しみ 構想 饗宴 意識 感 日々
+
+list DEGREE_GROWTH_ADJECTIVE = 高い|低い|大きい|小さい|長い|短い|多い|少ない|広い|狭い|強い|弱い|深い|浅い|速い|厚い|薄い|重い|軽い|太い|細い|難しい|易しい|激しい|厳しい
+
+list DEGREE_GROWTH_VERB = 増える|減る|増す|高まる|深まる|強まる|弱まる|薄れる|膨らむ|募る
+
+class proportional_scale = @DEGREE_GROWTH_ADJECTIVE 早い 遅い
+    古い 新しい 若い 近い 遠い 高度 複雑 深刻 悪化 増加 減少 拡大 縮小 累積 蓄積 進行 上昇 低下 向上 加速 強化 成長 発展 深化 激化 増大
+    減退 近付く 近づく 進む @DEGREE_GROWTH_VERB 上がる 下がる 広がる 伸びる 縮む 長引く 積もる 溜まる 近寄る 離れる 成熟 普及
+    細分化 専門化 深刻化 高度化 複雑化 多様化 長期化 大型化 本格化 活発化 老朽化 高齢化 重症化 一般化 化
+
+class degree_growth_predicate = @DEGREE_GROWTH_ADJECTIVE @DEGREE_GROWTH_VERB 悪い 酷い 濃い
+
+class from_sent_noun = メール メッセージ メッセ 手紙 葉書 ハガキ 電報 電話 着信 通話 連絡 伝言 返事 返信 返答 回答 通知 知らせ 便り 通達 報告 プレゼント
+    ギフト 贈り物 贈物 お土産 土産 差し入れ 荷物 小包 依頼 命令 指示 要請 要求 招待 招待状 誘い 申し出 提案 注文 挨拶 年賀状 相談 質問 お便り
+
+class result_head = 色 形 型 状 状態 意味 順番 順序 円 ドル 値段 価格 サイズ 大きさ 厚さ 長さ 太さ 幅 角度 模様 向き 仰向け 俯せ うつ伏せ 縦長 横長 半分 等分 姿勢 ポーズ 格好 スタイル 平熱
+    粉 粉末 細切れ 千切り 薄切り 輪切り
+
+class result_counter = つ 個 枚 切れ 本 片 列 組 段 束 袋 山 グループ 塊 房 冊 台 部 通
+
+class ni_shape_verb = 切る 切り分ける 切り刻む 刻む 割る 割れる 折る 折れる 折り畳む 畳む 裂く 裂ける ちぎる 千切る 砕く 砕ける 崩す 崩れる 潰す 潰れる 削る 分ける 分かれる 分割 束ねる 纏める 纏まる 組む
+    組み立てる 並べる 取る 取れる 似せる 裁断 染める 染まる 塗る 塗り替える 変える 変わる 変化 変形 戻す 戻る 直す 整える 揃える 仕上げる 成形 成型 加工 切り抜く 丸める 丸まる 丸々 曲げる 曲がる 伸ばす 延ばす 伸びる 広げる 広がる
+    寝る 寝かす 寝かせる 倒れる 倒す 転がす 転がる 横たわる 返る 下がる 冷ます 冷める 固める 固まる 凍る 溶かす 溶ける 整形
+    残る 輝く 光る 光り輝く 煌めく きらめく 輝かせる 光らせる
+
+class from_side_verb = 有る 御座る
+
+class from_shield_verb = 守る 護る 防ぐ 防御 保護 擁護 庇う 隠す 遠ざける 防衛 守護
+
+class from_cause_noun = 誤解 勘違い 思い違い 不注意 油断 ミス 過失 手違い 行き違い 不手際 不始末 不用意 軽率 錯覚 誤認 誤算 失言 怠慢 過ち 間違い 聞き違い 見間違い 取り違え
+
+class from_learn_verb = 学ぶ 得る 知る 悟る 気付く 分かる 判る 読み取る 判断 推測 押す 見る 聞く 感ずる
+
+class from_basis_verb = 推す_미루어보
+
+class attended_place_verb = 行く 来る 通う 戻る 帰る 向かう 着く 寄る 働く 勤める 住む 出る 入る
+
+class located_state_action = 存在 分布 群生 散在 点在 密集 自生 繁盛 流行 普及 設置
+
+class quality_action = 卓越 徹底 傑出 突出 重複 相異 共通 類似 一貫 洗練 充実 成熟 安定 完成

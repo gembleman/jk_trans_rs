@@ -1,0 +1,57 @@
+phase analysis
+
+use common::pos::{@HONORIFIC_PREFIXES}
+
+rule kaneru.reps =
+    見る:[l=見る s=見る]
+    に:[p=助詞 s=に adj]
+    見:[p=動詞 l=見る s=見 f=連用形 adj]
+    かね:[p=接尾辞-動詞的 l=兼ねる s=かね adj]
+    (> [!(p=助動詞 l=ない|ず) !(p=助動詞 s=ぬ|ん|ませ|ず)])
+    => 見る, に, 見, かね => merge(s=$s p=動詞-一般 l=見かねる k=)
+
+rule kaneru.mi =
+    見:[p=動詞 l=見る s=見 f=連用形]
+    かね:[p=接尾辞-動詞的 l=兼ねる s=かね adj]
+    (> [!(p=助動詞 l=ない|ず) !(p=助動詞 s=ぬ|ん|ませ|ず)])
+    => 見, かね => merge(s=$s p=動詞-一般 l=見かねる k=)
+
+rule kaneru.machi =
+    待ち:[p=動詞 l=待つ k=マチ f=連用形]
+    かね:[p=接尾辞-動詞的 l=兼ねる s=かね|かねる adj]
+    (> [!(p=助動詞 l=ない|ず) !(p=助動詞 s=ぬ|ん|ませ|ず)])
+    where !(-1: s=@HONORIFIC_PREFIXES && 待ち: adj)
+    => 待ち, かね => merge(s=$s p=動詞-一般 l=待ちかねる k=)
+
+rule kaneru.n =
+    かねん:[p=接尾辞-動詞的 l=兼ねる s=かねん|兼ねん f=終止形-撥音便|連体形-撥音便]
+    => かねん => split(token(s=$かねん.s[:-1] p=接尾辞-動詞的 l=兼ねる t=下一段-ナ行 f=未然形-一般 k=カネ fresh=和) + token(s=ん p=助動詞 l=ない t=助動詞-ナイ f=連体?連体形-一般:終止形-一般 k=ン fresh=和))
+
+rule kaneru.dekikaneru =
+    でき:[p=動詞-非自立可能|動詞-一般 l=出来る k=デキ f=連用形 !fk=fused]
+    かね:[p=接尾辞-動詞的 l=兼ねる adj]
+    => でき => token(p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般 k=デキ)
+
+rule kaneru.nu =
+    かね:[p=接尾辞-動詞的 l=兼ねる f=未然形 !fk=fused]
+    ぬ:[p=助動詞 l=ず s=ぬ f=終止形|連体形 !fk=fused]
+    anchor ぬ
+    => ぬ => token(l=ない t=助動詞-ナイ f=連体?連体形-一般:終止形-一般)
+
+rule suffix.meita.back =
+    v:[p=動詞 l=めく$ s=めい$ s:any[3:]]
+    た:[p=助動詞 l=た f=連体形 adj]
+    (> [p=名詞 | p=代名詞 | p=接尾辞-名詞的])
+    => v => split(token(s=$v.s[:-2] p=名詞-普通名詞-一般 l=$v.s[:-2] t= f= k=$v.k[:-2] fresh=和) + token(s=めい p=接尾辞-動詞的 l=めく t=五段-カ行 f=連用形-イ音便 k=メイ fresh=和))
+
+rule suffix.jimita.back =
+    v:[p=動詞 l=じみる$ s=じみ$ s:any[3:]]
+    た:[p=助動詞 l=た f=連体形 adj]
+    (> [p=名詞 | p=代名詞 | p=接尾辞-名詞的])
+    => v => split(token(s=$v.s[:-2] p=名詞-普通名詞-一般 l=$v.s[:-2] t= f= k=$v.k[:-2] fresh=和) + token(s=じみ p=接尾辞-動詞的 l=染みる t=上一段-マ行 f=連用形-一般 k=ジミ fresh=和))
+
+rule suffix.gakatta.back =
+    v:[p=動詞 l=がかる$ s=がかっ$ s:any[4:]]
+    た:[p=助動詞 l=た f=連体形 adj]
+    (> [p=名詞 | p=代名詞 | p=接尾辞-名詞的])
+    => v => split(token(s=$v.s[:-3] p=名詞-普通名詞-一般 l=$v.s[:-3] t= f= k=$v.k[:-3] fresh=和) + token(s=がかっ p=接尾辞-動詞的 l=がかる t=五段-ラ行 f=連用形-促音便 k=ガカッ fresh=和))

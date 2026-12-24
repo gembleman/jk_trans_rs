@@ -1,0 +1,10 @@
+phase lexical
+
+rule dialect_residue.dounai = [p=形状詞-一般 l=どない k=ドナイ]{token(s=どう p=副詞 l=どう t= f= k=ドウ)}
+
+rule dialect_residue.ken_kara = (< [p=助動詞 | p=助詞-準体助詞 s=ん]) [p=助詞-接続助詞 l=けん s=けん]{token(s=から l=から)}
+
+rule dialect_residue.wazato_ja =
+    (< [p=副詞 l=態と])
+    [p=助動詞 l=じゃ s=じゃ f=終止形 !fk=fused]{token(l=だ t=助動詞-ダ f=連用形-融合)}
+    (> [p=補助記号 s=…])

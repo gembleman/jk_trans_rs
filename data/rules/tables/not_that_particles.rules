@@ -1,0 +1,12 @@
+phase tables
+
+shape NotThatParticlesRow(
+    choose head: Token,
+    choose chain: Tokens,
+    choose fact: Facts(NotThatParticlesCond)
+) -> Truth
+
+table not_that_particles_only : NotThatParticlesRow select first {
+    row ntp_light_only: !EOS ; all(p=助詞-準体助詞 l=の | p=助詞-終助詞 l=の | p=助詞-終助詞 l=か !s~〜 | p=助詞-終助詞 l=け s=っけ$ | p=助詞-終助詞 sc=not_that_final_light !s~〜) ; !KaNaPair => Holds
+    row ntp_otherwise: _ ; _ ; _ => Fails
+}

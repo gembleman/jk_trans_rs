@@ -1,0 +1,21 @@
+phase analysis
+
+rule merge_compound_verbs.iki_komu =
+    iki:[p=名詞 s=意気]
+    komu:[p=動詞-非自立可能 l=込む adj]
+    => iki, komu => merge(komu s=$s p=動詞-一般 l=意気込む k=$k)
+
+rule merge_compound_verbs.suru_sonjiru =
+    su:[p=動詞-非自立可能 l=為る s=し|仕 f=連用形]
+    sonjiru:[p=動詞-非自立可能 l=損ずる adj]
+    => su, sonjiru => merge(sonjiru s=$s p=動詞-一般 l=$su.s損じる k=$k)
+
+rule merge_compound_verbs.mi_nareru =
+    mi:[p=動詞-非自立可能 l=見る f=連用形 !fk=fused]
+    nareru:[p=動詞-非自立可能 l=慣れる adj]
+    => mi, nareru => merge(nareru s=$s p=動詞-一般 l=見慣れる k=$k)
+
+rule merge_compound_verbs.kiki_nareru =
+    kiki:[p=動詞 l=聞く f=連用形 !fk=fused]
+    nareru:[p=動詞-非自立可能 l=慣れる adj]
+    => kiki, nareru => merge(nareru s=$s p=動詞-一般 l=聞き慣れる k=$k)

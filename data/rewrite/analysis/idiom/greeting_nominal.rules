@@ -1,0 +1,110 @@
+phase analysis
+
+use common::analysis_tails::{
+    %GREETING_ITADAKIMASU,
+    %GREETING_OMATASE,
+    %GREETING_OMEDETOU_GOZAIMASU,
+    %NANO_DA,
+    %NANO_DA_YO,
+    %NANO_JAN,
+    %NANO_NO,
+}
+
+rule greeting_nominal.itadakimasu =
+    (< [!(p=助詞-接続助詞 s=て|で)])
+    いただき:[p=動詞-非自立可能 l=頂く s=いただき f=連用形]
+    ます:[p=助動詞 l=ます s=ます f=終止形|連体形 adj]
+    (> [p=助詞 s=は|も|の|を | p=助動詞 l=だ s=だっ])
+    (!> [p=助詞 s=の] [s=で|に])
+    => いただき, ます => merge(s=$s p=名詞-普通名詞-一般 l="いただきます_잘 먹겠습니다" t= f= k=$k fresh)
+
+rule greeting_nominal.ittekimasu_alone =
+    (< [BOS] [p=補助記号]*)
+    行っ:[p=動詞-非自立可能 l=行く s=行っ|いっ]
+    て:[p=助詞-接続助詞 s=て adj]
+    き:[p=動詞-非自立可能 l=来る s=き adj]
+    ます:[p=助動詞 l=ます s=ます f=終止形|連体形 adj]
+    (> [p=補助記号]* [EOS])
+    => 行っ, て, き, ます => merge(s=$s p=名詞-普通名詞-一般 l=行ってきます_다녀올게 t= f= k=$k fresh)
+
+rule greeting_nominal.ittekimasu_utterance =
+    (< [BOS | p=補助記号 | p=感動詞 | p=接続詞])
+    行っ:[p=動詞-非自立可能 l=行く s=行っ|いっ]
+    て:[p=助詞-接続助詞 s=て adj]
+    き:[p=動詞-非自立可能 l=来る s=き adj]
+    ます:[p=助動詞 l=ます s=ます f=終止形|連体形 adj]
+    (> [EOS | p=補助記号])
+    => 行っ, て, き, ます => merge(s=$s p=名詞-普通名詞-一般 l=行ってきます_다녀오겠습니다 t= f= k=$k fresh)
+
+rule greeting_nominal.ittekimasu_after_dewa =
+    (< [BOS | p=補助記号 | p=感動詞] [p=助詞-格助詞 s=で] [p=助詞-係助詞 s=は])
+    行っ:[p=動詞-非自立可能 l=行く s=行っ|いっ]
+    て:[p=助詞-接続助詞 s=て adj]
+    き:[p=動詞-非自立可能 l=来る s=き adj]
+    ます:[p=助動詞 l=ます s=ます f=終止形|連体形 adj]
+    (> [EOS | p=補助記号])
+    => 行っ, て, き, ます => merge(s=$s p=名詞-普通名詞-一般 l=行ってきます_다녀오겠습니다 t= f= k=$k fresh)
+
+rule greeting_nominal.ittekimasu =
+    行っ:[p=動詞-非自立可能 l=行く s=行っ|いっ]
+    て:[p=助詞-接続助詞 s=て adj]
+    き:[p=動詞-非自立可能 l=来る s=き adj]
+    ます:[p=助動詞 l=ます s=ます f=終止形|連体形 adj]
+    (> [p=助詞 s=は|も|の|を | p=助動詞 l=だ s=だっ])
+    (!> [p=助詞 s=の] [s=で|に])
+    => 行っ, て, き, ます => merge(s=$s p=名詞-普通名詞-一般 l=行ってきます_다녀오겠습니다 t= f= k=$k fresh)
+
+rule greeting_nominal.itterasshai =
+    行っ:[p=動詞-非自立可能 l=行く s=行っ|いっ]
+    てらっしゃい:[p=助動詞 l=てらっしゃる s=てらっしゃい adj]
+    (> [p=助詞 s=は|も|の|を | p=助動詞 l=だ s=だっ])
+    => 行っ, てらっしゃい => merge(s=$s p=名詞-普通名詞-一般 l=行ってらっしゃい_다녀와 t= f= k=$k fresh)
+
+rule greeting_nominal.okaerinasai =
+    お:[p=接頭辞 l=御 k=オ]
+    帰り:[p=動詞-一般 l=返る s=帰り|かえり adj]
+    なさい:[p=動詞-非自立可能 l=為さる k=ナサイ adj]
+    (> [p=助詞 s=は|も|の|を])
+    => お, 帰り, なさい => merge(s=$s p=名詞-普通名詞-一般 l="お帰りなさい_어서 오세요" t= f= k=$k fresh)
+
+rule greeting_nominal.doitashimashite_de_ii =
+    どう:[p=副詞 s=どう]
+    いたし:[p=動詞-非自立可能 l=致す k=イタシ adj]
+    まし:[p=助動詞 l=ます s=まし adj]
+    て:[p=助詞-接続助詞 s=て adj]
+    (> [p=助動詞 l=だ s=で] [p=形容詞-非自立可能 l=良い])
+    => どう, いたし, まし, て => merge(s=$s p=名詞-普通名詞-一般 l=どういたしまして_천만에요 t= f= k=$k fresh)
+
+rule greeting_nominal.nandemo_ii_desu =
+    何:[p=代名詞 s=何]
+    で:[p=助詞-格助詞 s=で adj]
+    も:[p=助詞-係助詞 s=も adj]
+    いい:[p=形容詞-非自立可能 l=良い k=イイ adj]
+    です:[p=助動詞 l=です s=です f=終止形|連体形 adj]
+    (> [p=助詞 s=は|も|の|を])
+    => 何, で, も, いい, です => merge(s=$s p=名詞-普通名詞-一般 l="何でもいいです_아무거나 좋아요" t= f= k=$k fresh)
+
+rule greeting_nominal.otsukare_quote =
+    お:[p=接頭辞 s=お|ご|御]
+    疲れ:[s=疲れ|つかれ|苦労|くろう adj]
+    様:[p=接尾辞-名詞的-一般 s=様|さま|さん adj]
+    (> [p=助詞-副助詞 s=って | p=助動詞 l=つう | p=助詞-格助詞 s=と])
+    => お, 疲れ, 様 => merge(s=$s p=名詞-普通名詞-一般 l=お疲れ様_수고했다 t= f= k=$k fresh)
+
+rule greeting_nominal.itadakimasu_nano =
+    (< [!(p=助詞-接続助詞 s=て|で)])
+    head:[%GREETING_ITADAKIMASU]
+    tail:[%NANO_JAN | %NANO_DA_YO | %NANO_DA | %NANO_NO]
+    => head, tail => merge(s=$s p=名詞-普通名詞-一般 l="いただきます_잘 먹겠습니다" t= f= k=$k fresh)
+
+rule greeting_nominal.omedetou_nano =
+    (< [!(p=助詞-接続助詞 s=て|で)])
+    head:[%GREETING_OMEDETOU_GOZAIMASU]
+    tail:[%NANO_JAN | %NANO_DA_YO | %NANO_DA | %NANO_NO]
+    => head, tail => merge(s=$s p=名詞-普通名詞-一般 l=おめでとうございます_축하해요 t= f= k=$k fresh)
+
+rule greeting_nominal.omatase_nano =
+    (< [!(p=助詞-接続助詞 s=て|で)])
+    head:[%GREETING_OMATASE]
+    tail:[%NANO_JAN | %NANO_DA_YO | %NANO_DA | %NANO_NO]
+    => head, tail => merge(s=$s p=名詞-普通名詞-一般 l="お待たせ_기다리게 했죠" t= f= k=$k fresh)

@@ -1,0 +1,24 @@
+phase common
+
+list MISREAD_AS_NASARU_OBJECTS = 付き合い|つきあい
+
+list PASSIVE_PRONE_SAHEN_NOUNS = 説教|奉仕|射精|勧誘|用意|紹介|願い|預け|あずけ|すすめ|勧め|さわり|触り|招き|返し|出迎え|礼|仕置き
+
+cond HONORED_AGENT_SCOPE_STOP = p=補助記号|動詞|助詞-接続助詞|助詞-係助詞|助詞-終助詞 | p=助詞-格助詞 s=が
+
+pat HONORIFIC_PREFIXED_NOUN =
+    [p=接頭辞 s=お|ご|御]
+    [p=名詞-普通名詞-サ変可能|名詞-普通名詞-サ変形状詞可能 !s=@PASSIVE_PRONE_SAHEN_NOUNS adj]
+
+pat HONORIFIC_PREFIXED_OBJECT =
+    [p=接頭辞 s=お|ご|御]
+    [p=名詞 !s=@PASSIVE_PRONE_SAHEN_NOUNS !s=@MISREAD_AS_NASARU_OBJECTS adj]
+    [p=助詞-格助詞 s=を adj]
+
+pat HONORIFIC_PREFIXED_VERB_STEM =
+    [p=接頭辞 s=お|ご|御]
+    [p=動詞-一般 f=連用形 !fk=fused !s=@PASSIVE_PRONE_SAHEN_NOUNS adj]
+
+cond POLITE_QUESTION_TAIL_STOP = p=補助記号|助詞-接続助詞|助詞-副助詞|助詞-終助詞|助詞-係助詞 | p=助詞-格助詞
+
+pat HONORED_WHAT_OBJECT = [p=代名詞 l=何] [p=助詞-格助詞 s=を adj]

@@ -1,0 +1,21 @@
+phase analysis
+
+rule konai.split.te =
+    a:[p=形状詞 s=こない]
+    で:[p=助動詞 l=だ s=で]{token(p=助詞-接続助詞 l=て t= f=)}
+    => a => split(token(s=こ p=動詞-非自立可能 l=来る t=カ行変格 f=未然形-一般 k=コ fresh) + token(s=ない p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般 k=ナイ fresh))
+
+rule konai.split.toko =
+    (< [p=副詞])
+    a:[p=名詞 l=所 s=とこ]
+    b:[p=形容詞 l=無い]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+    => a => split(token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh) + token(s=こ p=動詞-非自立可能 l=来る t=カ行変格 f=未然形-一般 k=コ fresh))
+
+rule konai.split.desu =
+    a:[p=形状詞 s=こない]
+    (> [p=助動詞 l=です])
+    => a => split(token(s=こ p=動詞-非自立可能 l=来る t=カ行変格 f=未然形-一般 k=コ fresh) + token(s=ない p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般 k=ナイ fresh))
+
+rule cha_ire.split =
+    a:[p=形容詞 l=茶色い s=茶いれ]
+    => a => split(token(s=茶 p=名詞-普通名詞-一般 l=茶 t= f= k=チャ fresh) + token(s=いれ p=動詞-一般 l=入れる t=下一段-ラ行 f=連用形-一般 k=イレ fresh))

@@ -1,0 +1,13 @@
+phase analysis
+
+rule hitori_split.dative =
+    (< [!s=の])
+    [p=名詞 l=一人 s=一人]{split(token(s=一 p=名詞-数詞 l=一 t= f=) + token(s=人 p=接尾辞-名詞的-一般 l=人 t= f=))}
+    [p=助詞-格助詞 s=に]
+    (!> [p=助詞-係助詞|助詞-副助詞])
+    (!> [p=動詞 l=為る|過ぎる|止まる|留まる|成る|する|させる])
+
+rule hitori_split.futari_tsuki =
+    (< [!s=の])
+    [p=名詞 l=二人 s=二人]{split(token(s=二 p=名詞-数詞 l=二 t= f=) + token(s=人 p=接尾辞-名詞的-一般 l=人 t= f=))}
+    (> [p=助詞-格助詞 s=に] [p=動詞 s=つき])

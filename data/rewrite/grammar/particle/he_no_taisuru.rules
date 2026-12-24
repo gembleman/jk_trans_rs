@@ -1,0 +1,6 @@
+phase grammar
+
+rule he_no_taisuru.noun =
+    he:[p=助詞-格助詞 l=へ s=へ]{token(s=に l=に k=ニ)}
+    no:[p=助詞-格助詞 l=の s=の]{token(s=対する p=動詞-一般 l=対する t=サ行変格 f=連体形-一般 k=タイスル)}
+    (> [p=名詞 sc=taisuru_genitive_noun])

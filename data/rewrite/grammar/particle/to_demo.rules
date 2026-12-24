@@ -1,0 +1,49 @@
+phase grammar
+
+use common::boundary::{%HEADLESS_PREV}
+use common::pos::{%COPULA_DE}
+
+rule to_demo.nani.dou =
+    何:[p=代名詞 l=何|何-代名詞]
+    と:[p=助詞-格助詞 s=と]
+    で:[p=助詞-格助詞 s=で]
+    も:[p=助詞-係助詞 s=も]{token(s=どうとでも p=副詞 l=どうとでも t= f=)}
+    [p=動詞 l=成る|為る]
+    => 何, と, で => blank(と moved)
+
+rule to_demo.nani join =
+    何:[p=代名詞 l=何|何-代名詞]
+    と:[p=助詞-格助詞 s=と]
+    で:[p=助詞-格助詞 s=で]
+    も:[p=助詞-係助詞 s=も]{token(s=何とでも p=副詞 l=何とでも t= f=)}
+    [p=動詞 !l=成る|為る]
+    => 何, と, で => blank(と moved)
+
+rule to_demo.nanto.dou join =
+    なんと:[p=副詞|助詞-副助詞 s=なんと|何と]
+    で:[%COPULA_DE]
+    も:[p=助詞-係助詞 s=も]{token(s=どうとでも p=副詞 l=どうとでも t= f=)}
+    [p=動詞 l=成る|為る]
+    => なんと, で => blank(なんと moved)
+
+rule to_demo.nanto join =
+    なんと:[p=副詞|助詞-副助詞 s=なんと|何と]
+    で:[%COPULA_DE]
+    も:[p=助詞-係助詞 s=も]{token(s=何とでも p=副詞 l=何とでも t= f=)}
+    [p=動詞 !l=成る|為る]
+    => なんと, で => blank(なんと moved)
+
+rule to_demo.dou.to join =
+    どう:[p=副詞 s=どう]
+    と:[p=助詞-格助詞 s=と]
+    で:[%COPULA_DE]
+    も:[p=助詞-係助詞 s=も]{token(s=どうとでも p=副詞 l=どうとでも t= f=)}
+    => どう, と, で => blank(と moved)
+
+rule to_demo.to join =
+    (< [%HEADLESS_PREV])
+    と:[p=助詞-格助詞 s=と]
+    で:[p=助詞-格助詞 s=で]
+    も:[p=助詞-係助詞 s=も]{token(s=とでも p=副詞 l=とでも t= f=)}
+    [p=動詞]
+    => と, で => blank(と moved)

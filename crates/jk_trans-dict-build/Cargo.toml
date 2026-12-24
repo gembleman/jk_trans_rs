@@ -1,0 +1,15 @@
+[package]
+name = "jk_trans-dict-build"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+jk_trans-lexicon = { path = "../jk_trans-lexicon" }
+jk_trans-text = { path = "../jk_trans-text" }
+
+[build-dependencies]
+jk_trans-rules-ir = { path = "../jk_trans-rules-ir" }
+jk_trans-text = { path = "../jk_trans-text" }

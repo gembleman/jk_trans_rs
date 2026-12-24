@@ -1,0 +1,9 @@
+phase grammar
+
+rule narrow_kou.fortune_or_misfortune = kou:[s=幸]{token(s=幸か不幸か l=幸か不幸か)} [s=か]{blank} [s=不幸]{blank} [s=か]{blank}
+
+rule narrow_kou.happiness join = kou:[s=幸 ex=kou_overlay_present]{token(s=幸福 l=幸福)} (> [s=せ|せれ])
+
+rule narrow_kou.fortune_aru join = kou:[s=幸 ex=kou_overlay_present]{token(s=幸運 l=幸運)} (> [l=有る|在る])
+
+rule narrow_kou.fortune_no_aru join = kou:[s=幸 ex=kou_overlay_present]{token(s=幸運 l=幸運)} (> [s=の] [l=有る|在る])

@@ -1,0 +1,3 @@
+phase lexical
+
+rule yamo_shirenu.ka = や:[p=助詞 s=や]{token(s=か p=助詞-副助詞 l=か t= f=)} [p=助詞-係助詞 s=も] [p=動詞 l=知れる]

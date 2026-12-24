@@ -1,0 +1,28 @@
+category	value	note
+question_interjection	く	웃음·코골이 くかー
+question_interjection	ふ	ふかー 감탄
+question_interjection	むっ	むっかー 감탄
+question_interjection	あい	이름 あいか
+question_interjection	へい	陛下 へいか
+negation_lexicalized	下る|くだら	くだらない·くだらん·くだらぬ·くだらねえ
+prohibit_stative_verb	違う	違うな
+prohibit_stative_verb	困る	困るな
+prohibit_stative_verb	御座る	ござるな
+prohibit_stative_verb	滅入る	気が滅入るな
+prohibit_stative_verb	疲れる	疲れるな
+prohibit_stative_verb	出来る	できるな
+prohibit_stative_verb	乾く	乾くな
+prohibit_stative_verb	経つ	経つな
+prohibit_stative_verb	呆れる	呆れるな
+prohibit_stative_verb	食い違う	食い違うな
+prohibit_negative_lemma	知れる	かもしれんな
+prohibit_negative_lemma	足りる	足りんな
+prohibit_negative_lemma	出来る	できんな
+prohibit_negative_lemma	聞こえる	聞こえんな
+prohibit_negative_lemma	見える	見えんな
+prohibit_negative_lemma	言う	言えんな
+prohibit_negative_lemma	思う	思えんな
+prohibit_negative_lemma	争う	争えんな
+prohibit_negative_lemma	呼ぶ	呼べんな
+prohibit_negative_lemma	動く	動けんな
+prohibit_negative_lemma	読む	読めんな

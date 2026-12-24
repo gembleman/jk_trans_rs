@@ -1,0 +1,131 @@
+phase context
+
+extern fact content_first_is_yokatta_adjective(seg: Seg) -> bool pure
+extern fact content_first_is_iu_verb(seg: Seg) -> bool pure
+extern fact content_first_is_bakari_thinking_verb(seg: Seg) -> bool pure
+extern fact content_first_is_frequency_verb(seg: Seg) -> bool pure
+extern fact function_has_masu_irrealis(seg: Seg) -> bool pure
+extern fact span_starts_with_quote_particle(seg: Seg) -> bool pure
+extern fact span_starts_with_comma(seg: Seg) -> bool pure
+extern fact koto_nai_after_nante(seg: Seg) -> bool pure
+extern fact function_has_te_give_benefactive(seg: Seg) -> bool pure
+extern fact te_ageru_wanted(seg: Seg) -> bool pure
+extern fact kimatteru_progressive(seg: Seg) -> bool pure
+extern fact kara_order_lead(seg: Seg) -> bool pure
+extern fact nyan_tail_segment(seg: Seg) -> bool pure
+extern fact quote_predicative_before(seg: Seg) -> bool pure
+extern fact is_hou_bunsetsu(seg: Seg) -> bool pure
+extern fact object_ga_role(seg: Seg) -> bool pure
+extern fact reported_koto_role(seg: Seg) -> bool pure
+extern fact ga_no_subject_role(seg: Seg) -> bool pure
+extern fact drop_genitive_role(seg: Seg) -> bool pure
+extern fact toori_head_role(seg: Seg) -> bool pure
+extern fact topic_contrast_de_role(seg: Seg) -> bool pure
+
+scan te_ageru_target : Seg @next = ahead over seg from self
+    skip self.kind == Nominal|Adverbial
+    skip self.kind == Symbol && symbol_comma_span(self)
+    stop self.kind == Symbol|Independent
+    yield self
+
+scan yokatta_target : Seg @next = ahead over seg from self
+    skip self.kind == Adverbial
+    skip self.kind == Nominal && self.content.last: [is=ni]
+    skip self.kind == Symbol && symbol_comma_span(self)
+    stop !(self.kind == Predicate && content_first_is_yokatta_adjective(self) && self.function.first: [p=助動詞 l=た])
+    yield self
+
+fact next_is_yokatta : bool @next = yokatta_target.exists
+
+scan te_clause_before : Seg @seg = back over seg from prev
+    skip self.kind == Adverbial
+    skip self.kind == Nominal && self.content.last: [is=ni]
+    skip self.kind == Symbol && symbol_comma_span(self)
+    stop !(self.kind == Predicate && self.function.last: [p=助詞-接続助詞 s=て|で])
+    yield self
+
+fact previous_ends_te : bool @seg = te_clause_before.exists
+
+fact function_has_negation : bool @next = self.function any [%NEGATION_AUX]
+
+fact next_negated_suru_causative : bool @next =
+    self.kind == Predicate && self.content.last: [p=動詞-非自立可能 l=為る]
+    && self.function starts [p=助動詞 l=@CAUSATIVE_AUX] [%TE_LINK]? [%TE_HELD_VERB]?
+        [%NEGATION_AUX]
+
+fact next_negated_suru_passive : bool @next =
+    self.kind == Predicate && self.content.last: [p=動詞-非自立可能 l=為る]
+    && self.function starts [p=助動詞 l=@PASSIVE_AUX] [%TE_LINK]? [%TE_HELD_VERB]? [%NEGATION_AUX]
+
+fact next_negated_suru_causative_passive : bool @next =
+    self.kind == Predicate && self.content.last: [p=動詞-非自立可能 l=為る]
+    && self.function starts [p=助動詞 l=@CAUSATIVE_AUX] [p=助動詞 l=@PASSIVE_AUX] [%TE_LINK]
+        [%TE_HELD_VERB] [%NEGATION_AUX]
+
+fact next_negated_suru_given : bool @next =
+    self.kind == Predicate && self.content.last: [p=動詞-非自立可能 l=為る]
+    && self.function starts [p=助動詞 l=@CAUSATIVE_AUX] [%TE_DE_CONJ] [%GIVING_VERB]
+        [%NEGATION_AUX]
+
+fact next_negated_suru : bool @next =
+    next_negated_suru_causative
+    || next_negated_suru_causative_passive
+    || next_negated_suru_passive
+    || (self.kind == Predicate && self.content.last: [p=動詞-非自立可能 l=為る]
+        && (self.function starts [%NEGATION_AUX]
+            || self.function starts [p=助詞-接続助詞 l=て|で] [p=動詞-非自立可能 l=居る] [%NEGATION_AUX]
+            || self.function starts [p=助動詞 l=てる] [%NEGATION_AUX]))
+
+fact negated_suru_bunsetsu : bool @seg = next_negated_suru
+
+fact next_is_zu_copula : bool @next =
+    self.kind == Predicate && self.function.first: [p=助動詞 l=ず] && self.function any [p=助動詞 l=だ|です]
+
+fact next_is_frequency_verb : bool @next =
+    self.kind == Predicate && content_first_is_frequency_verb(self)
+    && !(self.function any [p=助動詞 l=ない|ず])
+    && !function_has_masu_irrealis(self)
+
+fact next_say_ka : bool @next =
+    self.kind == Predicate && content_first_is_iu_verb(self) && self.function.last: [p=助詞 s=か]
+
+fact bakari_thinking : bool @next = self.kind == Predicate && content_first_is_bakari_thinking_verb(self)
+
+fact quote_after_comma : bool @next = at_comma && next.exists && span_starts_with_quote_particle(next)
+
+fact next_koto_nai : bool @next = self.kind == Nominal && koto_nai_after_nante(self)
+
+fact next_is_kimatteru : bool @next = kimatteru_progressive(self)
+
+fact kara_order : bool @next = kara_order_lead(self)
+
+fact next_is_te_ageru : bool @next = te_ageru_wanted(self) && function_has_te_give_benefactive(te_ageru_target)
+
+fact next_te_state_link : bool @next =
+    self.kind == Predicate && self.function.first: [p=助詞-接続助詞 s=て]
+    && (self.function any [l=良い] || (self.function any [l=成る] && self.function any [p=助動詞 l=ず]))
+
+fact next_mo_closed : bool @next = is_mo_closed_predicate(self)
+
+fact nyan_tail : bool @seg = nyan_tail_segment(self)
+
+fact quote_predicative : bool @seg = quote_predicative_before(self)
+
+fact previous_hou_comma : bool @seg =
+    prev2.exists && span_starts_with_comma(prev)
+    && prev2.content == [s=方|ほう] && prev2.function == [p=助詞-格助詞 s=が]
+
+fact hou_next : bool @seg =
+    next.exists && self.kind == Predicate && !self.span.last: [p=助詞-格助詞 s=の] && is_hou_bunsetsu(next)
+
+fact object_ga : bool @seg = object_ga_role(self)
+
+fact reported_koto : bool @seg = reported_koto_role(self)
+
+fact ga_no_subject : bool @seg = ga_no_subject_role(self)
+
+fact drop_genitive : bool @seg = drop_genitive_role(self)
+
+fact toori_head : bool @seg = toori_head_role(self)
+
+fact topic_contrast_de : bool @seg = topic_contrast_de_role(self)

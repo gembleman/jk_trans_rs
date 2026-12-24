@@ -1,0 +1,40 @@
+phase analysis
+
+use common::verb_senses::{@EASY_HARD_SUFFIXES}
+
+rule easy_hard.sugi =
+    (< [p=接尾辞-形容詞的 l=@EASY_HARD_SUFFIXES f=語幹])
+    [p=接尾辞-名詞的-副詞可能 l=過ぎ-時間 s=すぎ|過ぎ]{token(p=動詞-非自立可能 l=過ぎる t=上一段-ガ行 f=連用形-一般)}
+
+rule easy_hard.yari =
+    yatsu:[p=動詞-非自立可能 l=遣る k=ヤッ]
+    yari:[p=助動詞 l=り s=り adj]
+    zure:[p=接尾辞-形容詞的 l=辛い s=づれえ adj]{token(f=連体形-一般)}
+    anchor yari
+    => yatsu, yari => merge(s=$s p=動詞-一般 l=遣る t=五段-ラ行 f=連用形-一般 k=ヤリ)
+
+rule easy_hard.oyasui =
+    o:[p=接頭辞 l=御 k=オ]
+    yasui:[p=接尾辞-形容詞的 l=易い s=やすい adj]
+    (> [p=接頭辞 l=御 k=ゴ])
+    => o, yasui => merge(s=$s p=形容詞-一般 l=易い t=形容詞 f=連体形-一般 k=オヤスイ)
+
+rule easy_hard.bos_zurai = (< [BOS | p=補助記号]) zurai:[p=接尾辞-形容詞的 l=辛い s=づらい]{token(p=形容詞-一般 l=辛い t=形容詞)}
+
+rule easy_hard.ha_aru =
+    zurai:[p=接尾辞-形容詞的 l=@EASY_HARD_SUFFIXES f=連用形 !fk=fused]
+    ha:[p=助詞-係助詞 l=は]
+    aru:[p=動詞 l=有る]
+    => zurai, ha, aru => merge(zurai s=$s f=終止形-一般)
+
+rule easy_hard.ha_naru =
+    zurai:[p=接尾辞-形容詞的 l=@EASY_HARD_SUFFIXES f=連用形 !fk=fused]
+    ha:[p=助詞-係助詞 l=は]
+    (> [p=動詞 l=成る f=連用形-促音便|終止形|連体形 | p=形容詞-非自立可能 l=無い])
+    => zurai, ha => merge(zurai s=$s)
+
+rule easy_hard.zurai_omoi =
+    (< [p=接尾辞-形容詞的|形容詞 l=辛い s=づらい])
+    omoi:[p=動詞-一般|形容詞-一般 l=思う|重い s=おもい adj]{retag(名詞-普通名詞-一般, 思い)}
+
+rule easy_hard.nominalizer_no = (< [p=接尾辞-形容詞的 l=@EASY_HARD_SUFFIXES]) no:[p=助詞-格助詞 s=の]{token(p=助詞-準体助詞 t= f=)}

@@ -1,0 +1,419 @@
+phase lexical
+
+use common::archaic::{%CLASSICAL_PAST_HOST, %CLASSICAL_PERFECT_HOST, %CONCESSIVE_ARE_FOLLOW}
+use common::forms::{%STEM_CONTINUATIVE}
+use common::pos::{@VOICE_AUX}
+
+rule classical_aux.ki_final =
+    (< [%CLASSICAL_PAST_HOST])
+    [p=助動詞 l=き t=文語助動詞-キ$ f=終止形 !fk=fused s=き]{token(s=た l=た t=助動詞-タ)}
+    (> [EOS | p=補助記号 !s=ー|〜|~ | p=助詞 !s=や])
+
+rule classical_aux.yamo_final =
+    (< [p=動詞|形容詞|助動詞 f=終止形|連体形 !fk=fused])
+    [p=助詞-副助詞 s=や]{token(s=か l=か)}
+    (> [p=助詞-係助詞 s=も] [EOS | p=補助記号 | p=助動詞 l=です | p=助詞-終助詞])
+
+rule classical_aux.tote_split_after_ta =
+    (< [p=助動詞 l=た f=終止形 !fk=fused])
+    [p=助詞-格助詞 s=と adj]{token(s=とて p=助詞-接続助詞 l=とて t= f=)}
+    [p=助詞-接続助詞 s=て adj]{blank}
+
+rule classical_aux.omoikiya =
+    (< [p=動詞 l=思う %STEM_CONTINUATIVE])
+    [p=助動詞 l=き t=文語助動詞-キ$ f=終止形 !fk=fused s=き]{token(s=た l=た t=助動詞-タ)}
+    [p=助詞 s=や adj]{token(s=が p=助詞-接続助詞 l=が t= f=)}
+
+rule classical_aux.ki_adnominal =
+    (< [%CLASSICAL_PAST_HOST])
+    [p=助動詞 l=き t=文語助動詞-キ$ f=連体形 !fk=fused s=し]{token(s=た l=た t=助動詞-タ)}
+    (> [p=名詞|代名詞|接尾辞])
+
+rule classical_aux.ki_suru_keijoshi =
+    (< [p=形状詞])
+    [p=助動詞 l=き t=文語助動詞-キ$ f=連体形 !fk=fused s=し]{token(p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般)}
+    (> [p=名詞|動詞])
+
+rule classical_aux.ki_keijoshi_de =
+    (< [p=形状詞])
+    [p=助動詞 l=き t=文語助動詞-キ$ f=連体形 !fk=fused s=し]{token(s=で l=だ t=助動詞-ダ f=連用形-一般)}
+    (> [p=形状詞])
+
+rule classical_aux.ki_realis_ba =
+    [p=助動詞 l=き t=文語助動詞-キ$ f=已然形 s=しか]{token(s=たら l=たら t=助動詞-タ f=仮定形-一般)}
+    [p=助詞-接続助詞 s=ば adj]{blank}
+
+rule classical_aux.ki_realis_domo =
+    [p=助動詞 l=き t=文語助動詞-キ$ f=已然形 s=しか]{token(s=た l=た t=助動詞-タ f=終止形-一般)}
+    [p=助詞-接続助詞 s=ど]{token(s=けど l=けれど)}
+    [p=助詞-係助詞 s=も adj]{blank}
+
+rule classical_aux.yori_keri =
+    (< [p=助詞-格助詞 s=に] [p=動詞 l=因る f=連用形 !fk=fused s=より])
+    [p=助動詞 l=けり t=文語助動詞-ケリ$ f=終止形 !fk=fused]{token(s=違う p=動詞-一般 l=違う t=五段-ワア行 f=終止形-一般)}
+
+rule classical_aux.keri_past =
+    (< [%CLASSICAL_PAST_HOST])
+    [p=助動詞 l=けり t=文語助動詞-ケリ$ f=終止形|連体形 !fk=fused]{token(s=た l=た t=助動詞-タ)}
+
+rule classical_aux.keri_final = [p=助動詞 l=けり t=文語助動詞-ケリ$ f=終止形 !fk=fused s=けり]{token(s=た l=た t=助動詞-タ)}
+
+rule classical_aux.keri_realis_nakereba =
+    (< [p=動詞|助動詞|形容詞 f=連用形|未然形])
+    [p=助動詞 l=けり t=文語助動詞-ケリ$ f=已然形 s=けれ]{token(s=なけれ l=ない t=助動詞-ナイ f=仮定形-一般)}
+    (> [p=助詞-接続助詞 s=ば] [p=動詞 l=成る])
+
+rule classical_aux.tari_realis_ba_koso =
+    (< [%CLASSICAL_PERFECT_HOST])
+    [p=助動詞 l=たり-完了 t=文語助動詞-タリ-完了$ f=已然形 s=たれ]{token(s=た l=た t=助動詞-タ f=終止形-一般)}
+    [p=助詞-接続助詞 s=ば adj]{token(s=から l=から)}
+    (> [p=助詞-係助詞 s=こそ])
+
+rule classical_aux.tari_volitional =
+    (< [%CLASSICAL_PERFECT_HOST])
+    [p=助動詞 l=たり-完了 t=文語助動詞-タリ-完了$ f=意志推量形 s=たらう]{token(s=たろう l=た t=助動詞-タ)}
+
+rule classical_aux.tari_de = [p=助動詞 l=だ t=助動詞-ダ$ s=た f=連用形 !fk=fused]{token(s=で)} [p=動詞 l=有る s=り adj]{token(s=あり)}
+
+rule classical_aux.zu_to_nai = [p=助動詞 l=ず t=文語助動詞-ズ$ f=連用形-補助|意志推量形]{token(l=ない t=助動詞-ナイ)}
+
+rule classical_aux.zu_adnominal = [p=助動詞 l=ず t=文語助動詞-ズ$ f=連体形-補助 s=ざる]{token(s=ない l=ない t=助動詞-ナイ f=連体形-一般)}
+
+rule classical_aux.zu_after_eru =
+    (< [p=助動詞 l=ず f=連体形 s=ざる] [p=助詞-格助詞 s=を] [p=動詞 l=得る f=未然形])
+    [p=助動詞 l=ず t=助動詞-ヌ$ f=連用形 !fk=fused s=ず]{token(s=なく l=ない t=助動詞-ナイ f=連用形-一般)}
+    (> [EOS | p=補助記号])
+
+rule classical_aux.shimu_n =
+    (< [p=動詞-非自立可能 l=為る k=セ])
+    [p=助動詞 l=しめる t=下一段-マ行 f=終止形-撥音便|連体形-撥音便 s=しめん]{token(l=せる t=下一段-サ行 f=連体?連体形-一般:意志推量形)}
+
+rule classical_aux.shimu_causative = (< [p=動詞|名詞]) [p=助動詞 l=しめる t=下一段-マ行]{token(l=せる t=下一段-サ行)}
+
+rule classical_aux.zu_realis = [p=助動詞 l=ず t=文語助動詞-ズ$ f=已然形-補助 s=ざれ]{token(s=なけれ l=ない t=助動詞-ナイ f=仮定形-一般)} (> [s=ば])
+
+rule classical_aux.ri_nai_de = (< [p=助動詞 l=ない]) [p=助動詞 l=り t=文語助動詞-リ$ f=命令形 s=れ]{token(s=で p=助詞-接続助詞 l=て t= f=)}
+
+rule classical_aux.ka_after_mu =
+    (< [p=助動詞 l=む t=文語助動詞-ム$ f=連体形-撥音便])
+    [p=助詞-副助詞 s=か]{token(p=助詞-終助詞)}
+    (> [p=助詞-終助詞 s=ね|な])
+
+rule classical_aux.mu_typo_mashita =
+    (< [p=動詞 f=連用形])
+    [p=助動詞 l=む t=文語助動詞-ム$ f=未然形 !fk=fused s=ま]{token(s=まし l=ます t=助動詞-マス f=連用形-一般)}
+    (> [p=助動詞 l=た])
+
+rule classical_aux.de_are_concessive =
+    (< [p=名詞|代名詞|形状詞])
+    [p=助動詞 l=だ t=助動詞-ダ$ f=連用形 !fk=fused s=で | p=助詞-格助詞 s=で]
+    [p=動詞|代名詞|感動詞 s=あれ adj]{token(s=も p=助詞-係助詞 l=も t= f=)}
+    (> [%CONCESSIVE_ARE_FOLLOW])
+
+rule classical_aux.de_arou_guess =
+    (< [p=名詞|代名詞|形状詞|助動詞 | p=動詞|形容詞 f=終止形|連体形])
+    copula:[p=助動詞 l=だ t=助動詞-ダ$ f=連用形 !fk=fused s=で]{token(s=だろう f=意志推量形)}
+    [p=動詞 l=有る f=意志推量形 s=あろう|あらう adj]{blank}
+    (> [EOS | p=補助記号 !s=。|. | p=助詞-終助詞 !s=か])
+    => mark copula literary
+
+rule classical_aux.volitional_aux_to = (< [p=助動詞 f=意志推量形 !l=だ|です | p=助動詞 l=まい]) [p=助詞-接続助詞 s=と]{token(p=助詞-格助詞)}
+
+rule classical_aux.beshi_carrier_kari =
+    べ:[p=助動詞 l=べし t=文語助動詞-ベシ$ f=連体形 !fk=fused s=べ]{token(s=べき)}
+    かり:[p=助動詞 l=だ t=助動詞-ダ$ f=連用形-促音便 s=かり]{token(s=だっ)}
+    [p=助動詞 l=き t=文語助動詞-キ$ f=連体形|終止形 !fk=fused]?{token(s=た l=た t=助動詞-タ)}
+
+rule classical_aux.beshi_carrier_karou =
+    べ:[p=助動詞 l=べし t=文語助動詞-ベシ$ f=連体形 !fk=fused s=べ]{token(s=べき)}
+    かろう:[p=助動詞 l=だ t=助動詞-ダ$ f=意志推量形 s=かろう]{token(s=だろう)}
+
+rule classical_aux.gotoshi_terminal_copula =
+    (< [p=形状詞-助動詞語幹 l=みたい s=如|ごと])
+    x:[p=助動詞 l=だ t=助動詞-ダ f=終止形 !fk=fused s=し]{token(s=だ)}
+
+rule classical_aux.gotoshi_carrier_kari =
+    如:[p=助動詞 l=ごとし t=文語助動詞-ゴトシ$ f=連用形 !fk=fused s=如]{token(s=如く)}
+    かり:[p=動詞 l=有る t=文語ラ行変格 f=連用形 !fk=fused s=かり]{token(s=あり)}
+
+rule classical_aux.gotoshi_shi_nara =
+    (< [p=動詞 l=有る s=かり])
+    [p=動詞-非自立可能 l=為る f=連用形 !fk=fused s=し]{token(s=た p=助動詞 l=た t=助動詞-タ f=連体形-一般)}
+    (> [p=助動詞 l=だ f=仮定形 s=なら])
+
+rule classical_aux.maji_carrier_beki = [p=助動詞 l=べし t=文語助動詞-ベシ$ f=連体形 !fk=fused s=まじ]{token(s=べき)}
+
+rule classical_aux.maji_realis_carrier =
+    (< [p=助動詞 l=べし s=まじ])
+    け:[p=助動詞 l=だ t=助動詞-ダ$ f=連用形 !fk=fused s=け]{token(s=で)}
+    れ:[p=形容詞-非自立可能 l=無い f=連体形 !fk=fused s=れ]{token(s=ない)}
+    ば:[p=助詞-接続助詞 s=ば]{token(s=ので l=ので)}
+
+rule classical_aux.maji_conditional_carrier =
+    (< [p=助動詞 l=べし s=まじ])
+    く:[p=助動詞 l=だ t=助動詞-ダ$ f=連用形 !fk=fused s=く]{token(s=で)}
+    ん:[p=助動詞 l=ず t=助動詞-ヌ$ f=終止形-撥音便 s=ん]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    ば:[p=助詞-接続助詞 s=ば]{token(s=なら p=助動詞 l=だ t=助動詞-ダ f=仮定形-一般)}
+
+rule classical_aux.maji_volitional = [p=助動詞 l=まじ t=文語助動詞-マジ$ f=意志推量形 s=まじからう]{token(s=まじき f=連体形-一般)}
+
+rule classical_aux.maji_kari_adnominal =
+    [p=助動詞 l=まじ t=文語助動詞-マジ$ f=連用形-補助 s=まじかり]{token(s=まじき f=連体形-一般)}
+    [p=助詞-接続助詞 s=し adj | p=助動詞 l=き t=文語助動詞-キ$ f=連体形 adj]{blank}
+    (> [p=名詞|代名詞|接尾辞])
+
+rule classical_aux.maji_kari_final =
+    [p=助動詞 l=まじ t=文語助動詞-マジ$ f=連用形-補助 s=まじかり]{token(s=べから l=べし t=文語助動詞-ベシ f=未然形-補助)}
+    [p=助動詞 l=き t=文語助動詞-キ$ f=終止形 !fk=fused adj]{token(s=ず l=ず t=助動詞-ヌ f=終止形-一般)}
+    (> [EOS | p=補助記号])
+
+rule classical_aux.zu_volitional_tomo =
+    (< [p=助動詞 l=ず s=ざらう])
+    と:[p=助詞-格助詞 s=と]{token(s=とも p=助詞-接続助詞 l=とも)}
+    も:[p=助詞-係助詞 s=も]{blank}
+
+rule classical_aux.kari_seba =
+    a:[p=形容詞 t=文語形容詞-ク$ f=連用形-補助 s=かり$]{token(s=$a.s[:-1]っ t=形容詞 f=連用形-促音便)}
+    せ:[p=助動詞 l=せる t=下一段-サ行 f=連用形 !fk=fused s=せ]{token(s=たら l=たら t=助動詞-タ f=仮定形-一般)}
+    ば:[p=助詞-接続助詞 s=ば]{blank}
+    anchor a: s=*
+
+rule classical_aux.nai_ku_ni_ga =
+    (< [p=助動詞 l=ない s=なく])
+    [p=助詞-接続助詞|助詞-格助詞 s=に]{token(s=が p=助詞-接続助詞 l=が)}
+    (> [EOS | p=補助記号])
+
+rule classical_aux.heru_n_ga_tomo =
+    経ん:[p=動詞 l=経る f=終止形-撥音便 k=ヘン]{token(s=経よう f=意志推量形)}
+    が:[p=助詞-接続助詞 s=が]{token(s=とも l=とも)}
+
+rule classical_aux.mu_final =
+    [p=動詞 f=未然形 !fk=fused]{token(f=終止形-一般)}
+    [p=助動詞 l=む t=文語助動詞-ム$ f=終止形 !fk=fused s=む]{token(s=だろう l=だ t=助動詞-ダ f=意志推量形)}
+    (> [EOS | p=補助記号])
+
+rule classical_aux.mu_final_historic =
+    [p=動詞 f=未然形 !fk=fused s=へ$ l=える$ | p=動詞 f=未然形 !fk=fused s=は$ l=う$]{token(f=終止形-一般)}
+    [p=助動詞 s=ん f=終止形-撥音便|連体形-撥音便]{token(s=だろう l=だ t=助動詞-ダ f=意志推量形)}
+    (> [EOS | p=補助記号])
+
+rule classical_aux.tara_mu_adnominal =
+    (< [p=助詞 s=て|で | p=動詞 f=連用形])
+    [p=動詞 l=足る f=未然形 !fk=fused s=たら | p=助動詞 l=たり-断定 f=未然形 s=たら]{token(s=た p=助動詞 l=た t=助動詞-タ f=連体形-一般)}
+    [p=助動詞 l=む t=文語助動詞-ム$ s=む]{blank}
+    (> [p=名詞 | p=代名詞])
+
+rule classical_aux.ri_izen_concessive =
+    v:[p=動詞 t=下一段- f=未然形 !fk=fused s[-1:]:"えけげせてねべめれ" $s.len==$l.len $s[-1:]|edan==$l[-1:]]
+    れ:[p=助動詞 l=れる t=助動詞-レル f=連用形 !fk=fused s=れ]
+    ど:[p=助詞-接続助詞 s=ど]{token(s=けれど l=けれど)}
+    => v => token(t=$v.t|godan f=連用形-一般)
+       れ => token(s=た l=た t=助動詞-タ f=終止形-一般)
+
+rule classical_aux.kate_ni_noun =
+    x:[p=名詞-普通名詞 k[-1:]:"キギシチニビミリイ"]
+    かて:[p=名詞-普通名詞-一般 l=糧 k=カテ]
+    に:[p=助詞-格助詞 s=に]{token(s=て p=助詞-接続助詞 l=て k=テ)}
+    => x => token(p=動詞-一般 l=$x.l|udan t=五段-ラ行 f=連用形-一般)
+       かて => token(s=かね p=接尾辞-動詞的 l=兼ねる t=下一段-ナ行 f=連用形-一般 k=カネ)
+
+rule classical_aux.n_nari_conjecture =
+    a:[p=形容詞|接尾辞-形容詞的 f=連体形-撥音便]{token(s=$a.l t=形容詞 f=連体形-一般)}
+    ん:[p=助詞-準体助詞 s=ん]{token(s=よう p=形状詞-助動詞語幹 l=様 t= f= k=ヨウ)}
+    なり:[p=助動詞 l=なり-断定 s=なり]{token(s=だ l=だ t=助動詞-ダ f=終止形-一般 k=ダ)}
+
+rule classical_aux.n_naru_conjecture_final =
+    a:[p=形容詞|接尾辞-形容詞的 f=連体形-撥音便]{token(s=$a.l t=形容詞 f=連体形-一般)}
+    ん:[p=助詞-準体助詞 s=ん]{token(s=よう p=形状詞-助動詞語幹 l=様 t= f= k=ヨウ)}
+    なる:[p=動詞-非自立可能 l=成る s=なる]
+    (> [EOS | p=補助記号])
+    => なる => token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ダ)
+
+rule classical_aux.maji_kara_zu_surface =
+    [p=助動詞 l=まじ t=文語助動詞-マジ$ f=連体形 !fk=fused s=まじ]{token(s=まじき)}
+    [p=名詞-普通名詞-一般 l=事 s=か]{token(s=こと)}
+    [p=助動詞 l=だ t=助動詞-ダ f=連用形 !fk=fused s=ら]{token(s=で)}
+
+rule classical_aux.ri_final =
+    v:[p=動詞 t=五段|下一段- f=未然形|連用形 !fk=fused s[-1:]:"えけげせてねべめれ" $s.len==$l.len $s[-1:]|edan==$l[-1:] | p=動詞 t=五段 f=未然形|連用形|命令形|已然形 !fk=fused s[-1:]:"えけげせてねべめれへ" | p=動詞 t=文語四段|文語サ行変格 f=命令形|已然形]
+    り:[p=助動詞 l=り t=文語助動詞-リ$ f=終止形 !fk=fused s=り]
+    (> [EOS | p=補助記号 | p=助詞])
+    (!< [p=動詞 l=至る] [p=助動詞 l=り])
+    => v => token(t=$v.t|godan f=連用形-一般)
+       り => token(s=た l=た t=助動詞-タ f=終止形-一般)
+
+rule classical_aux.ki_adnominal_after_final_as_shi =
+    (< [p=動詞|形容詞|助動詞 f=終止形 !fk=fused])
+    [p=助動詞 l=き t=文語助動詞-キ$ f=連体形 !fk=fused s=し]{token(p=助詞-接続助詞 l=し t= f=)}
+
+rule classical_aux.taru_after_voice =
+    (< [p=助動詞 l=@VOICE_AUX f=連用形 !fk=fused | p=助動詞 l=しめる f=連用形 !fk=fused])
+    [p=助動詞 l=たり-断定 t=文語助動詞-タリ-断定$ f=連体形 !fk=fused s=たる]{token(s=た l=た t=助動詞-タ)}
+    (> [p=名詞|代名詞|接尾辞])
+
+rule classical_aux.ri_after_voice =
+    (< [p=助動詞 l=@VOICE_AUX f=連用形 !fk=fused])
+    [p=助動詞 l=り t=文語助動詞-リ$ f=終止形 !fk=fused s=り]{token(s=た l=た t=助動詞-タ f=終止形-一般)}
+    (> [EOS | p=補助記号 | p=助詞])
+
+rule classical_aux.nidan_adnominal_prohibit =
+    v:[p=動詞 t=文語上二段|文語下二段 f=連体形 !fk=fused]{token(f=終止形-一般)}
+    な:[p=助詞-終助詞 s=な|なー]
+
+rule classical_aux.tari_keri =
+    (< [p=動詞 f=連用形])
+    [p=助動詞 l=たり-完了 t=文語助動詞-タリ-完了$ s=たり | p=助詞-副助詞 l=たり s=たり]{token(s=た p=助動詞 l=た t=助動詞-タ f=終止形-一般)}
+    [p=助動詞 l=けり t=文語助動詞-ケリ$ f=終止形]{blank}
+
+rule classical_aux.te_shi_attributive =
+    (< [p=動詞 !l=為る] [p=助詞-接続助詞 s=て|で])
+    [p=動詞 l=為る s=し f=連用形 !fk=fused]{token(s=た p=助動詞 l=た t=助動詞-タ f=連体形-一般)}
+    (> [p=名詞])
+
+rule classical_aux.nu_perfect =
+    (< [p=動詞 t=五段 f=連用形 !fk=fused])
+    [p=助動詞 l=ず t=助動詞-ヌ$ f=終止形 !fk=fused s=ぬ]{token(s=た l=た t=助動詞-タ f=終止形-一般)}
+    (> [EOS | p=補助記号 | p=助詞])
+
+rule classical_aux.nari_suffix_keri =
+    (< [p=名詞])
+    [p=接尾辞-名詞的 l=形 s=なり]{token(s=だっ p=助動詞 l=だ t=助動詞-ダ f=連用形-促音便)}
+    (> [p=助動詞 l=けり t=文語助動詞-ケリ$])
+
+rule classical_aux.sa_nari =
+    さ:[p=助詞-終助詞 s=さ]{token(s=そう p=副詞 l=そう)}
+    なり:[p=助動詞 l=なり-断定 t=文語助動詞-ナリ-断定$ f=終止形 !fk=fused s=なり]{token(s=だ l=だ t=助動詞-ダ f=終止形-一般)}
+
+rule classical_aux.zare_prohibit =
+    v:[p=動詞|助動詞 f=未然形 !fk=fused]{token(f=終止形-一般)}
+    ざれ:[p=助動詞 l=ず t=文語助動詞-ズ$ f=命令形 !fk=fused s=ざれ]{token(s=な p=助詞-終助詞 l=な t= f=)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞])
+
+rule classical_aux.ri_mu_final =
+    v:[p=動詞 t=五段 f=未然形|連用形|命令形|已然形 !fk=fused s[-1:]:"えけげせてねべめれへ"]
+    ら:[p=助動詞 l=り t=文語助動詞-リ$ f=未然形 !fk=fused s=ら]
+    む:[p=助動詞 l=む t=文語助動詞-ム$ f=終止形 !fk=fused s=む]
+    (> [EOS | p=補助記号])
+    => v => token(t=$v.t|godan f=連用形-一般)
+       ら => token(s=た l=た t=助動詞-タ f=終止形-一般)
+       む => token(s=だろう l=だ t=助動詞-ダ f=意志推量形)
+
+rule classical_aux.ni_keri_noun_sa =
+    x:[p=名詞-普通名詞 k[-1:]:"シ"]{token(p=動詞-一般 l=$x.l|udan t=五段-サ行 f=連用形-一般)}
+    に:[p=助詞-格助詞 s=に]{token(s=た p=助動詞 l=た t=助動詞-タ f=終止形-一般)}
+    (> [p=助動詞 l=けり t=文語助動詞-ケリ$ f=終止形 !fk=fused])
+
+rule classical_aux.nan_beshi =
+    a:[p=形容詞|接尾辞-形容詞的 t=文語形容詞- f=連体形-撥音便]{blank}
+    ん:[p=助詞-準体助詞 s=ん]{token(p=形容詞-非自立可能 l=$a.l t=$a.t f=連体形-補助)}
+    (> [p=助動詞 l=べし t=文語助動詞-ベシ$])
+
+rule classical_aux.beki_na_noun =
+    (< [p=助動詞 l=べし s=べき])
+    na:[p=助動詞 l=だ f=連体形 s=な|である]{blank}
+    (> [p=名詞|代名詞 !l=為])
+
+rule classical_aux.beki_na_cause =
+    (< [p=助動詞 l=べし s=べき])
+    na:[p=助動詞 l=だ f=連体形 s=な|である]{blank}
+    tame:[p=名詞 l=為]{token(s=ので p=助詞-接続助詞 l=ので t= f= k=ノデ)}
+
+rule classical_aux.beki_cause =
+    (< [p=助動詞 l=べし s=べき])
+    tame:[p=名詞 l=為]{token(s=ので p=助詞-接続助詞 l=ので t= f= k=ノデ)}
+    (> [p=補助記号])
+
+rule classical_aux.ka_no_like =
+    (< [p=動詞|形容詞|助動詞 f=終止形|連体形 !fk=fused])
+    [s=か]
+    [p=助詞 s=の]
+    you:[p=形状詞-助動詞語幹 l=みたい s=ごと|如]{token(s=よう l=様 k=ヨウ)}
+    da:[p=助動詞 l=だ s=し]{token(s=だ k=ダ)}
+
+rule classical_aux.ka_no_like_adnominal =
+    (< [p=動詞|形容詞|助動詞 f=終止形|連体形 !fk=fused])
+    [s=か]
+    [p=助詞 s=の]
+    you:[p=形状詞-助動詞語幹 l=みたい s=ごと|如]{token(s=よう l=様 k=ヨウ)}
+    da:[p=助動詞 l=だ s=き]{token(s=な k=ナ)}
+
+rule classical_aux.ka_no_like_adverbial =
+    (< [p=動詞|形容詞|助動詞 f=終止形|連体形 !fk=fused])
+    [s=か]
+    [p=助詞 s=の]
+    you:[p=形状詞-助動詞語幹 l=みたい s=ごと|如]{token(s=よう l=様 k=ヨウ)}
+    da:[p=助動詞 l=だ s=く]{token(s=に k=ニ)}
+
+rule suffix_predicate.jimi_teru =
+    (< [p=名詞|代名詞|接尾辞-名詞的|形状詞|形容詞])
+    x:[p=接尾辞-動詞的 l=染みる f=連用形 !fk=fused]
+    teru:[p=助動詞 l=てる f=終止形|連体形]
+    => x => token(p=接尾辞-形容詞的 l=ぽい t=形容詞 f=$teru.f)
+       teru => blank
+
+rule suffix_predicate.jimi_teta =
+    (< [p=名詞|代名詞|接尾辞-名詞的|形状詞|形容詞])
+    x:[p=接尾辞-動詞的 l=染みる f=連用形 !fk=fused]
+    teru:[p=助動詞 l=てる f=連用形]
+    (> [p=助動詞 l=た])
+    => x => token(p=接尾辞-形容詞的 l=ぽい t=形容詞 f=連用形-促音便)
+       teru => blank
+
+rule clause_end.nai_no_to_say =
+    (< [p=助動詞|形容詞-非自立可能 l=無い|ない f=終止形|連体形])
+    no:[p=助詞 s=の]
+    (> [p=助詞-格助詞 s=と] [p=動詞 l=言う])
+    => no => blank
+
+rule classical_aux.beki_koto =
+    (< [p=助動詞 l=べし s=べき])
+    de:[p=助動詞 l=だ s=で]
+    aru:[p=動詞|連体詞 s=ある]
+    (> [p=名詞 l=事])
+    => de => token(s=と p=助詞-格助詞 l=と t= f= k=ト)
+       aru => token(s=いう p=動詞-一般 l=言う t=五段-ワア行 f=連体形-一般 k=イウ)
+
+rule classical_aux.gotoki_particle =
+    (< [p=名詞|代名詞|接尾辞-名詞的])
+    x:[p=助動詞 l=ごとし f=連体形 s=ごとき|如き]
+    (> [p=助詞 s=と|も|を])
+    => x => token(s=なんか p=助詞-副助詞 l=なんか t= f= k=ナンカ)
+
+rule classical_aux.gotoki_dative_topic =
+    (< [p=名詞|代名詞|接尾辞-名詞的])
+    x:[p=助動詞 l=ごとし f=連体形 s=ごとき|如き]
+    (> [p=助詞-格助詞 s=に] [p=助詞 s=は|も])
+    => x => token(s=なんか p=助詞-副助詞 l=なんか t= f= k=ナンカ)
+
+rule clause_end.tsutsu_no =
+    tsutsu:[p=助詞-接続助詞 s=つつ]{token(s=ながら l=ながら k=ナガラ)}
+    (> [p=助詞-格助詞 s=の])
+    anchor tsutsu: s=*
+
+rule clause_end.while_like_feeling =
+    [p=助詞-接続助詞 s=つつ|ながら]{token(s=ながら l=ながら k=ナガラ)}
+    tte:[s=って]
+    (> [p=名詞 s=感じ|風|具合|形])
+    => tte => token(s=の p=助詞-格助詞 l=の t= f= k=ノ)
+
+rule clause_end.sarani_topic =
+    [p=接続詞|副詞 l=更に]{retag(接続詞, 更に_나아가)}
+    [p=助詞-係助詞 s=は]{blank}
+
+rule clause_end.halted_kono =
+    [p=連体詞 l=此の s=こ、の|こ,の]{token(s=この)}
+
+rule clause_end.halted_sono =
+    [p=連体詞 l=其の s=そ、の|そ,の]{token(s=その)}
+
+rule clause_end.halted_dono =
+    [p=連体詞 l=何の s=ど、の|ど,の]{token(s=どの)}
+
+rule clause_end.nanimono_ka_indirect =
+    (< [p=名詞|代名詞 l=何者])
+    ka:[s=か]{token(s=か p=助詞-副助詞 l=か t= f=)}
+    (> [p=助詞-格助詞 s=が|を])
+    => mark ka indirect_question
+
+rule clause_end.toka_tte_quote =
+    [p=助詞-格助詞 l=と s=とかって]{token(s=と)}

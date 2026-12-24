@@ -1,0 +1,25 @@
+phase analysis
+
+rule okinawa_merge.deeji =
+    de:[p=接続詞 s=で]
+    bar:[p=補助記号 s=ー|ぇ|え adj]
+    ji:[p=名詞 l=時 k=ジ adj]
+    => de, bar, ji => merge(s=$s p=副詞 l=とても t= f= k=トテモ fresh=和)
+
+rule okinawa_merge.yuntaku =
+    yun:[p=動詞 l=揺る k=ユン]
+    taku:[p=助動詞 s=たく adj]
+    (> [p=動詞-非自立可能 l=為る])
+    => yun, taku => merge(s=$s p=名詞-普通名詞-サ変可能 l=お喋り t= f= k=オシャベリ fresh=和)
+
+rule okinawa_merge.nyan_after_noun =
+    (< [p=名詞 | p=代名詞])
+    nya:[p=助詞-格助詞 s=にゃ]
+    n:[p=感動詞 s=ん adj]
+    (> [EOS | p=補助記号])
+    => nya, n => merge(s=$s p=副詞 l=にゃん t= f= k=ニャン fresh=和)
+
+rule okinawa_merge.churasan =
+    ch:[p=名詞 l=美ら k=チュラ]
+    san:[p=接尾辞-名詞的-一般 s=さん adj]
+    => ch, san => merge(s=$s p=形状詞-一般 l=綺麗 t= f= k=キレイ fresh=和)

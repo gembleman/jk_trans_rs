@@ -1,0 +1,35 @@
+phase grammar
+
+rule volition_think.omotte_iru =
+    [p=動詞 f=意志推量形]
+    [p=助詞-格助詞 s=と adj]
+    omou:[p=動詞 l=思う f=連用形-促音便 adj]{blank}
+    te:[p=助詞-接続助詞 s=て adj]{blank}
+    iru:[p=動詞-非自立可能 l=居る adj]{token(l=為る t=サ行変格)}
+    (!< [p=助動詞 l=だ s=で] [p=助詞-係助詞]?)
+
+rule volition_think.omotteru =
+    [p=動詞 f=意志推量形]
+    [p=助詞-格助詞 s=と adj]
+    omou:[p=動詞 l=思う f=連用形-促音便 adj]{blank}
+    teru:[p=助動詞 l=てる adj]{token(p=動詞-非自立可能 l=為る t=サ行変格)}
+    (!< [p=助動詞 l=だ s=で] [p=助詞-係助詞]?)
+
+rule volition_think.omou =
+    [p=動詞 f=意志推量形]
+    [p=助詞-格助詞 s=と adj]
+    omou:[p=動詞 l=思う adj]{token(p=動詞-非自立可能 l=為る t=サ行変格)}
+    (!< [p=助動詞 l=だ s=で] [p=助詞-係助詞]?)
+
+rule volition_think.shite_kureru =
+    [p=動詞|助動詞 f=意志推量形]
+    [p=助詞-格助詞 s=と adj]
+    [p=動詞 l=為る f=連用形 adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=動詞-非自立可能 l=呉れる|来る|くれる|くる adj]{token(p=動詞-非自立可能 l=為る t=サ行変格)}
+    (!> [p=助詞-接続助詞 s=て] [p=補助記号-読点]? [l=有り難う|感謝|嬉しい|助かる|有り難い])
+
+rule volition_think.retold_plan =
+    (< [p=動詞|助動詞 f=意志推量形])
+    [p=助詞 s=と adj]{token(s=って p=助詞-副助詞 l=って t= f=)}
+    (> [p=助詞-終助詞 s=ね|な|さ adj] [EOS | p=補助記号-句点 | p=補助記号 s=…|……])

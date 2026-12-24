@@ -1,0 +1,37 @@
+phase analysis
+
+rule tte_koto.no =
+    (< [p=助動詞 l=た])
+    って:[p=助動詞 l=つう s=って f=連体形 !fk=fused]
+    の:[p=助詞-準体助詞 s=の adj]{token(p=名詞-普通名詞-一般 l=事 t= f= k=コト)}
+    (> [p=助詞-終助詞 s=よ|ね|な|わ|ぞ|ぜ | p=助動詞 l=だ])
+
+rule tte_koto.no_sa =
+    (< [p=助動詞 l=た])
+    って:[p=助動詞 l=つう s=って f=連体形 !fk=fused]
+    の:[p=助詞-準体助詞 s=の adj]{token(p=名詞-普通名詞-一般 l=事 t= f= k=コト)}
+    さ:[p=助詞-終助詞 s=さ adj]{token(l=よ k=ヨ)}
+
+rule tte_koto.mon_split =
+    (< [p=助動詞 l=た f=終止形 !fk=fused])
+    って:[p=助詞-副助詞 s=って]{token(p=助動詞 l=つう t=五段-ワア行 f=連体形-一般 k=ッテ)}
+    もん:[p=助詞-終助詞 s=もん|もの adj]{token(p=名詞-普通名詞-一般 l=事 t= f= k=コト)}
+    (> [p=助詞-終助詞 s=よ|ね|な|わ|ぞ|ぜ|さ | p=助動詞 l=だ])
+
+rule tte_koto.hodo_noun =
+    (< [p=助動詞 l=た f=終止形 !fk=fused])
+    って:[p=助動詞 l=つう s=って f=連体形 !fk=fused]
+    ほど:[p=助詞-副助詞 s=ほど]{token(p=名詞-普通名詞-一般 l=程度 t= f= k=ホド)}
+    (> [p=助詞-係助詞 l=は])
+
+rule echo_datte.finite =
+    v:[p=動詞|形容詞|助動詞 !l=だ|です|べし f=終止形|連体形|命令形 !fk=fused]
+    だ:[p=助動詞 l=だ s=だ f=終止形 adj]
+    (> [p=助詞-副助詞 s=って adj] [p=補助記号-句点|補助記号-一般|補助記号-括弧閉 | EOS])
+    => v, だ => merge(v s=$s)
+
+rule echo_datte.potential_imperative =
+    v:[p=動詞 t=下一段- f=連用形|未然形 !fk=fused s[-1:]:"えけげせてねべめれ" $s.len==$l.len $s[-1:]|edan==$l[-1:]]
+    だ:[p=助動詞 l=だ s=だ f=終止形 adj]
+    (> [p=助詞-副助詞 s=って adj] [p=補助記号-句点|補助記号-一般|補助記号-括弧閉 | EOS])
+    => v, だ => merge(v s=$s t=$v.t|godan f=命令形)

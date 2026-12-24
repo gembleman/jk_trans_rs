@@ -1,0 +1,131 @@
+phase lexical
+
+use common::forms::{%STEM_CONTINUATIVE}
+use common::verb_senses::{@BENEFACTIVE_VERBS}
+
+rule frame.nan_no_noun_mo_neg =
+    nan:[p=代名詞 s=なん|なに|何]{retag(連体詞, 何の_아무)}
+    no:[p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 adj]
+    [p=助詞-係助詞 s=も adj]
+    [p=形容詞 l=無い adj]
+
+rule frame.nan_no_noun = nan:[p=代名詞 s=なん|なに]{retag(連体詞, 何の_무슨)} no:[p=助詞-格助詞 s=の adj]{blank} [p=名詞 adj !s=こと|事|ため|為]
+
+rule frame.nan_no_koto =
+    nan:[p=代名詞 s=なん|なに|何]{retag(連体詞, 何の_무슨)}
+    no:[p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 s=こと|事 adj]{retag(名詞-普通名詞-一般, 何のこと_말)}
+
+rule frame.kosoa_no_koto_wo =
+    [p=代名詞 s=これ|それ|あれ|アレ|こいつ|そいつ]
+    no:[p=助詞-格助詞 s=の adj]{token(s=に p=助詞-格助詞 l=に)}
+    koto:[p=名詞 s=こと|事 adj]{token(s=つい p=動詞-一般 l=つく t=五段-カ行 f=連用形-イ音便)}
+    wo:[p=助詞-格助詞 s=を adj]{token(s=て p=助詞-接続助詞 l=て)}
+
+rule frame.kosoa_no_koto = [p=代名詞 s=これ|それ|あれ|アレ] [p=助詞-格助詞 s=の adj]{blank} [p=名詞 s=こと|事 adj]{retag(名詞-普通名詞-一般, 何のこと_말)}
+
+rule frame.dou_shiyou_mo_naku_adverb =
+    [p=副詞 s=どう adj]{blank}
+    [p=名詞 s=しよう|仕様 adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    [p=形容詞 l=無い %STEM_CONTINUATIVE adj]{retag(副詞, "どうしようもなく_어쩔 수 없이")}
+    (> [!(p=助詞 | p=助動詞 | p=動詞-非自立可能 | p=形容詞-非自立可能 | p=補助記号)])
+    (!< [p=動詞|助動詞 f=連体形])
+
+rule frame.dou_shiyou_mo_nai =
+    [p=副詞 s=どう]{blank}
+    [p=名詞 s=しよう|仕様 adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    [p=形容詞 l=無い adj]{retag(形容詞-一般, "どうしようもない_어쩔 수 없다")}
+    (!< [p=動詞|助動詞 f=連体形])
+
+rule frame.dou_ni_mo_naranai =
+    [p=副詞 s=どう adj]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    [p=動詞-非自立可能 l=成る adj]{blank}
+    [p=助動詞 l=ない adj]{token(p=形容詞-一般 l="どうしようもない_어쩔 수 없다" t=形容詞)}
+    (!< [p=動詞|助動詞 f=連体形])
+
+rule frame.ta_koto_ni_naru =
+    (< [p=助動詞 l=た f=連体形])
+    [p=名詞 s=こと|事]{retag(名詞-普通名詞-一般, 事_일)}
+    [p=助詞-格助詞 s=に adj]
+    [p=動詞 l=成る adj]
+
+rule frame.koto_ni_naru_adnominal_aux =
+    (< [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=@BENEFACTIVE_VERBS f=連体形])
+    [p=名詞 s=こと|事]{token(s=よう p=形状詞-助動詞語幹 l=様 t= f= k=ヨウ no_orth)}
+    [p=助詞-格助詞 s=に adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ)}
+    [p=動詞 l=成る adj]
+
+rule frame.konna_koto_ni_naru =
+    [p=連体詞 l=こんな k=コンナ]{token(s=こう p=副詞 l=こう t= f= k=コウ no_orth)}
+    [p=名詞 s=こと|事 adj]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=動詞 l=成る adj]
+
+rule frame.sonna_koto_ni_naru =
+    [p=連体詞 l=そんな k=ソンナ]{token(s=そう p=副詞 l=そう t= f= k=ソウ no_orth)}
+    [p=名詞 s=こと|事 adj]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=動詞 l=成る adj]
+
+rule frame.anna_koto_ni_naru =
+    [p=連体詞 l=あんな k=アンナ]{token(s=ああ p=副詞 l=ああ t= f= k=アア no_orth)}
+    [p=名詞 s=こと|事 adj]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=動詞 l=成る adj]
+
+rule frame.sore_made_no_koto =
+    [p=代名詞 l=其れ k=ソレ]{blank}
+    [p=助詞-副助詞 s=まで adj]{blank}
+    [p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 s=こと|事 adj]{retag(名詞-普通名詞-一般, "それまで_그걸로 끝")}
+
+rule frame.sore_made_end =
+    [p=代名詞 l=其れ k=ソレ]{blank}
+    [p=助詞-副助詞 s=まで adj]{retag(名詞-普通名詞-一般, "それまで_그걸로 끝")}
+    (> [p=助動詞 l=だ|です | p=助詞-終助詞])
+
+rule frame.sore_made = sore:[p=代名詞 l=其れ k=ソレ]{retag(名詞-普通名詞-副詞可能, それまで_그때)} [p=助詞-副助詞 s=まで adj]
+
+rule frame.work_no_koto_case =
+    [p=名詞 l=仕事]
+    [p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 s=こと|事 adj]{blank}
+    (> [p=助詞-格助詞 s=に|で|から | p=助詞-副助詞 !s=か|より])
+
+rule frame.person_no_koto_shika =
+    (< [p=代名詞 | p=名詞 l=自分|自身 | p=名詞-固有名詞-人名 | p=接尾辞 s=さん|ちゃん|君|くん|様|さま|達|たち])
+    [p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 l=事 s=こと|事 adj]{blank}
+    (> [p=助詞-副助詞 s=しか] [p=名詞|助詞-格助詞|副詞]*3? [p=動詞|形容詞 l=見える|見る|信ずる|信じる|無い|好き|思う|愛する|考える|分かる])
+
+rule frame.person_no_koto_shika_cut =
+    (< [p=代名詞 | p=名詞 l=自分|自身 | p=名詞-固有名詞-人名 | p=接尾辞 s=さん|ちゃん|君|くん|様|さま|達|たち])
+    [p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 l=事 s=こと|事 adj]{blank}
+    (> [p=助詞-副助詞 s=しか] [EOS | p=補助記号])
+
+rule frame.noun_no_koto_case =
+    (< [p=名詞|接尾辞|代名詞 !l=此れ|其れ|彼れ|為|筈|何] [p=助詞-格助詞 s=の])
+    [p=名詞 s=こと|事]{retag(名詞-普通名詞-一般, 事_일)}
+    (> [p=助詞-格助詞 s=に|で | p=助詞-副助詞 !s=か|より])
+    (!> [p=助詞-副助詞 s=だけ|ばかり|ばっかり|ばっか] [p=助詞-格助詞 s=を]? [p=動詞 l=考える|見る|思う|想う|見詰める|愛する|信ずる|話す|語る|喋る])
+
+rule frame.noun_koto_from =
+    (< [p=名詞|接尾辞|代名詞 !l=此れ|其れ|彼れ|為|筈|何|以上] [p=助詞-格助詞 s=の])
+    [p=名詞 s=こと|事]{retag(名詞-普通名詞-一般, 事_일)}
+    (> [p=助詞-格助詞 s=から])
+
+rule frame.noun_koto_becomes =
+    (< [p=名詞|接尾辞|代名詞 !l=此れ|其れ|彼れ|為|筈|何] [p=助詞-格助詞 s=の])
+    [p=名詞 s=こと|事]{retag(名詞-普通名詞-一般, 事_일)}
+    (> [p=助詞-格助詞 s=と] [p=動詞 l=成る | p=助詞])
+
+rule frame.pointed_koto =
+    [p=連体詞 s=その|この|あの]
+    [p=名詞 s=こと|事 adj]{retag(名詞-普通名詞-一般, 事_일)}
+    (> [p=助詞 !p=助詞-終助詞])

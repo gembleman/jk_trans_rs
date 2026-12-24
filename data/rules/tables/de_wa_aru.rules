@@ -1,0 +1,18 @@
+phase tables
+
+shape DeWaAruRow(
+    key window: Tokens(prefix),
+    choose after: Token? = after(window)
+) -> PoliteTense
+
+table de_wa_aru : DeWaAruRow select first {
+    row dwa_ari_masu: [p=動詞-非自立可能 l=有る k=アリ ; p=助動詞 l=ます s=ます] ; _ => PoliteTense(Polite, NonPast)
+    row dwa_ari_mashita: [p=動詞-非自立可能 l=有る k=アリ ; p=助動詞 l=ます s=まし ; p=助動詞 l=た s=た] ; _ => PoliteTense(Polite, Past)
+    row dwa_gozai_masu: [p=動詞-非自立可能 l=御座る k=ゴザイ ; p=助動詞 l=ます s=ます] ; _ => PoliteTense(Polite, NonPast)
+    row dwa_gozai_mashita: [p=動詞-非自立可能 l=御座る k=ゴザイ ; p=助動詞 l=ます s=まし ; p=助動詞 l=た s=た] ; _ => PoliteTense(Polite, Past)
+    row dwa_aru_terminal: [p=動詞-非自立可能 l=有る k=アル f=終止形 !fk=fused] ; _ => PoliteTense(Plain, NonPast)
+    row dwa_aru_adnominal_no: [p=動詞-非自立可能 l=有る k=アル f=連体形 !fk=fused] ; p=助詞-準体助詞 ss=explanatory_no_surface => PoliteTense(Plain, NonPast)
+    row dwa_atta: [p=動詞-非自立可能 l=有る s=あっ ; p=助動詞 l=た s=た] ; _ => PoliteTense(Plain, Past)
+    row dwa_gozaru: [p=動詞-非自立可能 l=御座る k=ゴザル] ; _ => PoliteTense(Polite, NonPast)
+    row dwa_gozatta: [p=動詞-非自立可能 l=御座る k=ゴザッ ; p=助動詞 l=た s=た] ; _ => PoliteTense(Polite, Past)
+}

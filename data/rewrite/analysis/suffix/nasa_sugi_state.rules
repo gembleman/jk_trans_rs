@@ -1,0 +1,57 @@
+phase analysis
+
+rule nasa_sugi_state.out_of_luck =
+    v:[p=動詞 l=付く s=つい|ツイ]
+    te:[p=助動詞|助詞-接続助詞 l=てる|て s=て adj]
+    (> [p=助動詞|形容詞 l=ない|無い f=語幹-サ] [l=過ぎる|過ぎ])
+    => v, te => merge(s=$s p=名詞-普通名詞-一般 l=運 t= f=)
+
+rule nasa_sugi_state.state =
+    v:[p=動詞 f=連用形]
+    te:[p=助動詞|助詞-接続助詞 l=てる|て s=て|で adj]
+    (> [p=助動詞|形容詞 l=ない|無い f=語幹-サ] [l=過ぎる|過ぎ])
+    => v, te => merge(s=$s p=動詞-一般 l=$v.l t=$v.t f=未然形-一般)
+
+rule nasa_sugi_state.state_with_iru =
+    v:[p=動詞 f=連用形]
+    te:[p=助詞-接続助詞 s=て|で adj]
+    i:[p=動詞-非自立可能 l=居る s=い f=未然形 adj]
+    (> [p=助動詞|形容詞 l=ない|無い f=語幹-サ] [l=過ぎる|過ぎ])
+    => v, te, i => merge(s=$s p=動詞-一般 l=$v.l t=$v.t f=未然形-一般)
+
+rule nasa_sugi_state.passive_state =
+    (< [p=動詞 f=未然形])
+    re:[p=助動詞 l=れる|られる f=連用形]
+    te:[p=助動詞|助詞-接続助詞 l=てる|て s=て adj]
+    i:[p=動詞-非自立可能 l=居る s=い f=未然形 adj]?
+    (> [p=助動詞|形容詞 l=ない|無い f=語幹-サ] [l=過ぎる|過ぎ])
+    => re, te, i => merge(s=$s p=助動詞 l=$re.l t=$re.t f=未然形-一般)
+
+rule nasa_sugi_state.state_split =
+    v:[p=動詞 f=連用形]
+    te:[p=助動詞|助詞-接続助詞 l=てる|て s=て|で adj]
+    (> [p=形容詞 l=無い f=語幹-一般 s=な] [p=接尾辞-名詞的 s=さ] [l=過ぎる|過ぎ])
+    => v, te => merge(s=$s p=動詞-一般 l=$v.l t=$v.t f=未然形-一般)
+
+rule nasa_sugi_state.short_stem =
+    (< [p=動詞])
+    [p=助動詞 l=ない f=語幹-一般 s=な]{token(f=語幹-サ)}
+    (> [l=過ぎる|過ぎ])
+
+rule nasa_sugi_state.split_negation =
+    (< [p=動詞 f=連用形] [l=て|てる s=て|で])
+    nai:[p=形容詞 l=無い f=語幹-一般 s=な]
+    sa:[p=接尾辞-名詞的 s=さ]
+    (> [l=過ぎる|過ぎ])
+    => nai, sa => merge(s=$s p=助動詞 l=ない t=助動詞-ナイ f=語幹-サ)
+
+rule nasa_sugi_state.adjective =
+    stem:[p=形容詞 f=語幹-一般 s=な$]
+    sa:[p=接尾辞-名詞的 s=さ]
+    (> [l=過ぎる|過ぎ])
+    => stem, sa => merge(s=$s p=$stem.p l=$stem.l t=$stem.t f=語幹-サ)
+
+rule nasa_sugi_state.particle_na =
+    (< [p=動詞 f=連用形-一般 t=下一段|上一段])
+    [p=助詞-終助詞 s=な]{token(p=助動詞 l=ない t=助動詞-ナイ f=語幹-サ)}
+    (> [p=動詞-非自立可能 l=過ぎる])

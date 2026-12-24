@@ -1,0 +1,57 @@
+phase lexical
+
+use common::boundary::{%UTTERANCE_END}
+use common::dialect::{%AKAN_STEM, %AKAN_TAIL, %AKAN_TE, %JANAI_NOMINAL, %JAN_HOST}
+
+rule akan_stem.noun = head:[%AKAN_STEM] (> [!%AKAN_TAIL]) => head[0] => token(p=名詞-普通名詞-形状詞可能 l=駄目 t= f=)
+
+rule akan_stem.noun.tail =
+    head:[%AKAN_STEM]
+    (> [%AKAN_TAIL] [EOS | p=補助記号])
+    => head[0] => token(p=名詞-普通名詞-形状詞可能 l=駄目 t= f=)
+
+rule akan_n.yo =
+    head:[%AKAN_STEM]
+    (> [EOS | p=補助記号])
+    where !(head[1]: s=んかっ)
+    => head[1] => token(s=よ p=助詞-終助詞 l=よ t= f=)
+
+rule akan_n.na =
+    head:[%AKAN_STEM]
+    (> [p=助詞-準体助詞 !%AKAN_TAIL])
+    where !(head[1]: s=んかっ)
+    => head[1] => token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)
+
+rule akan_n.da =
+    head:[%AKAN_STEM]
+    (> [!%AKAN_TAIL])
+    where !(head[1]: s=んかっ)
+    => head[1] => token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)
+
+rule akan_n.da.tail =
+    head:[%AKAN_STEM]
+    (> [%AKAN_TAIL] [EOS | p=補助記号])
+    where !(head[1]: s=んかっ)
+    => head[1] => token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)
+
+rule akan_te.yo = head:[%AKAN_STEM] x:[p=助詞 %AKAN_TE]{token(s=よ p=助詞-終助詞 l=よ)} (> [EOS | p=補助記号])
+
+rule jan.sentence_final =
+    (< [%JANAI_NOMINAL])
+    [p=助詞-終助詞 s=やん]{token(s=じゃん p=助詞-終助詞 l=じゃん t= f=)}
+    (> [%UTTERANCE_END])
+    where !(-1: p=名詞|代名詞 && +1: p=補助記号-読点)
+
+rule jan.verb = (< [p=形容詞 | p=感動詞 l=ええ]) [p=動詞 s=やん]{token(s=じゃん p=助詞-終助詞 l=じゃん t= f=)} (> [%UTTERANCE_END])
+
+rule jan.ya_zu =
+    (< [%JAN_HOST])
+    [p=助動詞 l=や s=や f=未然形]{token(s=じゃん p=助詞-終助詞 l=じゃん t= f=)}
+    [p=助動詞 l=ず s=ん]
+    (> [%UTTERANCE_END])
+
+rule jan.zu_blank = [%JAN_HOST] [p=助動詞 l=や f=未然形] zu:[p=助動詞 l=ず s=ん]{token(s= p=空白)} (> [%UTTERANCE_END])
+
+rule jan.ka_blank = [%JAN_HOST] [p=助動詞 l=や f=未然形] [p=助動詞 l=ず s=ん] ka:[p=助詞-終助詞 s=か|け]{token(s= p=空白)} (> [EOS | p=補助記号])
+
+rule jan.after_negation_ka = (< [p=助動詞 l=へん|ない]) [p=助詞-終助詞 s=やん]{token(s=じゃん l=じゃん)} (> [p=助詞-終助詞 s=か])

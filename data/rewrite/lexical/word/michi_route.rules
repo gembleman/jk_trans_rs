@@ -1,0 +1,17 @@
+phase lexical
+
+rule michi_route.goal_head =
+    (< [p=助詞-副助詞 s=まで | p=助詞-格助詞 s=へ])
+    no:[p=助詞-格助詞 s=の]{token(s=行く p=動詞-一般 l=行く t=五段-カ行 f=連体形-一般 k=イク)}
+    (> [p=名詞 s=道|行き方])
+
+rule michi_route.way_to_go =
+    (< [p=助詞-副助詞 s=まで | p=助詞-格助詞 s=へ|に])
+    no:[p=助詞-格助詞 s=の]{blank}
+    verb:[p=動詞 l=行く|帰る|来る f=連用形]{token(s=$verb.l f=連体形-一般)}
+    kata:[p=接尾辞 s=方]{token(s=道 p=名詞-普通名詞-一般 l=道 t= f=)}
+
+rule michi_route.douzo_come =
+    (< [p=名詞|代名詞] [p=助詞-副助詞 s=まで])
+    [p=副詞 l=どうぞ k=ドウゾ]{retag(副詞, どうぞ_오십시오)}
+    (> [EOS | p=補助記号])

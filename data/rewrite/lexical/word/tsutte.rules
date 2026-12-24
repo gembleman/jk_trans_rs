@@ -1,0 +1,12 @@
+phase lexical
+
+rule tsutte.quoted_order_aspect = (< [s=つ p=助詞-格助詞] [s=っ l=言う]) [p=助動詞 l=てる s=て|てる|てん]{blank}
+
+rule tsutte.quote_surface = [p=助詞-格助詞 l=と s=つ]{token(s=と)} (> [s=っ l=言う])
+
+rule tsutte.itte_n_daro =
+    (< [p=助詞 l=と|って] [l=言う] [l=てる])
+    [p=助詞-準体助詞 s=ん]{blank}
+    [p=助動詞 l=だ|です s=だろ|だろう|だろー|だろぅ|でしょ|でしょう]{token(s=じゃん p=助詞-終助詞 l=じゃん t= f=)}
+    (> [EOS | p=補助記号])
+    (!< [p=代名詞] [p=助詞] [l=言う] [l=てる])

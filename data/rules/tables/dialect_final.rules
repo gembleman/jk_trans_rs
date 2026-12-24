@@ -1,0 +1,22 @@
+phase tables
+
+shape DialectFinalRow(
+    choose token: Token,
+    choose prev: Token,
+    choose prev2: Token,
+    choose next: Token,
+    choose when: Facts(OrphanFinalCond)
+) -> Truth
+
+table dialect_final_drop : DialectFinalRow select first {
+    row dfd_i_after_zo_wa_ze: s=い ; p=助詞-終助詞 s=ぞ|わ|ぜ ; _ ; _ ; _ => Holds
+    row dfd_nou_not_after_yo: s=のう ; !BOS !s=よ ; _ ; _ ; _ => Holds
+    row dfd_nen_after_predicate: s=ねん ; p=動詞|助動詞|形容詞 ; _ ; _ ; NenPrevPredicate => Holds
+    row dfd_nen_after_final: s=ねん ; p=助詞-終助詞 s=わ|よ|ね|さ ; _ ; _ ; _ => Holds
+    row dfd_nen_after_te_no: s=ねん ; p=助詞-接続助詞 s=て | p=助詞-準体助詞 s=の ; p=動詞|助動詞|形容詞 ; _ ; Prev2NotIrrealis => Holds
+    row dfd_be_after_aux: s=べ ; p=助動詞 !s=べ$|ぼ$|ベ$|ボ$ ; _ ; _ ; _ => Holds
+    row dfd_be_after_stative: s=べ ; p=動詞 lx=有る|居る|在る|要る !s=べ$|ぼ$|ベ$|ボ$ ; _ ; _ ; PrevTerminalOrAdnominal => Holds
+    row dfd_be_after_adjective: s=べ ; p=形容詞 s:any[2:] !s=べ$|ぼ$|ベ$|ボ$ ; _ ; _ ; _ => Holds
+    row dfd_ke_before_question: s=け ; p=動詞 ; _ ; _ ; PrevTerminalOrAdnominal NextQuestionMark => Holds
+    row dfd_de_after_ta: s=で ; _ ; _ ; _ ; PrevTaTerminalOrAdnominal => Holds
+}

@@ -1,0 +1,111 @@
+phase common
+
+class why_interrogative_word = なんで 何で どうして なぜ 何故
+class interrogative_word = 何 なに なん なーん なぜ 何故 どう どうして どの どんな どれ どこ どちら どっち 誰 だれ いつ いくつ いくら どなた どういう どのくらい どれくらい どれだけ どれほど どれぐらい どうしよう_어떡하지 どうしましょう_어떡하죠 どんなに_얼마나 なんと_얼마나 なんと_뭐라고 何て_무슨
+class clause_interrogative_word = どう どの どういう どんな 何 なに なん いつ どこ どれ 誰 だれ どれだけ どれほど なんで どうして なぜ 何故
+class definite_interrogative_word = 何 なに なん 誰 だれ どなた どう どこ いつ
+class darou_interrogative_word = 何 なに なん 誰 だれ どこ どう なぜ なんで いつ どれ どんな どれだけ どれほど どれくらい どれぐらい
+class darou_interrogative_lemma = 何 誰 何故 何時
+class concessive_follow_particle = に にも
+class indefinite_follow_particle : concessive_follow_particle = か にか も でも せ やら
+class degree_interrogative_word = どんなに どれほど どれだけ なんと_얼마나
+class concessive_cue_word = どんな どんなに どれだけ どれほど たとえ 例え たとい いかに どんなにも いかなる 如何なる 如何な いくら 幾ら
+class granted_adverb = たとえ 例え たとい 仮令 どんなに
+class speech_verb_lemma = 言う 話す 聞く 伝える 答える 叫ぶ 呟く ぼやく 書く 述べる 申す 仰る 頼む 怒る 泣く
+class darou_concessive_next_lemma = 構う 関係 問題 変わる 同じ 例外 容赦 区別 手加減
+class evaluative_nominal_surface = 大好き 好き 嫌い 大嫌い 苦手 得意 下手 上手 ダメ だめ 駄目 久しぶり 面倒
+class vocative_suffix = さん くん 君 ちゃん 様 さま 先輩 先生 殿 たん 氏 っち ども 共
+class vocative_address_word = 先生 先輩 姉 兄 姉さん 兄さん お姉 お兄 みなさん 皆さん 皆 お前 あなた 貴方 あんた 君 お主 主 隊長 団長 船長 社長 部長 師匠 博士 旦那 親分 兄貴 姐さん お嬢 坊ちゃん ご主人 人間 人間ども 小僧 小娘 貴様 貴様ら お前ら お前たち 諸君 野郎ども ママ パパ
+class resignation_prefix = 仕方 しかた しょうが しようが 仕様が
+class sentence_break_mark = 。 ! ? 「 」 『 』
+class darou_guess_adverb = きっと たぶん 多分 おそらく 恐らく さぞ いずれ やがて そのうち もうすぐ まもなく 間もなく 今頃 いまごろ 近いうち 必ずや 十中八九 屹度
+class oku_contraction_surface = とい どい とく どく
+class conj_head_reason = から
+class conj_head_sequence = ので
+class guessed_measure_particle = まで だけ のみ くらい ほど
+class guessed_measure_word = 最後まで_끝까지 程度
+class conj_head_kedo = けど けれど
+class conj_head_ga sense = が
+class conj_head_and = し
+
+class copula_who_lemma sense = 誰
+
+class wh_before_particle sense = 何 なに なん ナニ いつ 何時 誰 だれ どなた どこ 何処 どれ どちら どっち どの いくつ いくら どう どれほど
+
+class tatte_quote_noun = 事 訳 話 所 噂 本当 感じ 落ち
+
+class tatte_thought_verb = 思う 考える
+
+class tatte_permission_word = 良い 構う 大丈夫 平気 無駄
+
+class tatte_indefinite_cue = どれ 何れ どんな どんなに どれだけ どれほど いくら 幾ら いかなる 如何なる
+
+class no_ka_wh_head = どっち どちら どれ どう 何 誰 どこ いつ なぜ なに
+
+class nante_wh_lemma sense = 誰 何 何処 何時 何れ 何方 何奴
+
+class nante_how_lemma sense = どう 如何
+
+class yo_keeping_wh = どう いかが
+
+class wonder_kamo_text = かも かもね
+class wonder_ka_text = か かしら
+
+class darou_formal_noun = 事 噂 意見 感じ 訳 話 思い 考え
+
+class nominalizer_no_n_surface = の ん
+class da_desu_stem_surface = だっ でし
+class darou_deshou_surface = だろう でしょう
+class darou_base = だろ だろう
+class da_ja_surface = だ じゃ
+class da_desu_na_surface = だ です な
+class quote_tail_particle_surface = よ ね わ さ
+class te_demand_particle_surface = よ ぜ ね
+class te_demand_masculine_surface = ぞ ぜ
+class te_demand_final_surface = な ね よ わ
+class listener_own_act_verb = 頑張る 気を付ける 安心 覚悟 注意 用心 休む 寝る 起きる 過ごす 楽しむ 食べる 飲む 味わう 行く 帰る 返る 戻る 降りる 下りる 乗る 着く 落ち着く 上がる 入る 座る 下がる 歩く 逃げる 諦める
+class binding_wa_mo_surface = は も
+class tte_nante_surface = って なんて
+class ga_ni_case_surface = が に
+class case_particle_surface = が を に で と へ から より
+class sae_sura_surface = さえ すら
+class prolonged_mark_surface = ー 〜
+class teru_deru_surface = てる でる
+class no_ka_surface = の か
+class mama_yue_surface = まま 故 ゆえ 儘
+class koto_ji_surface = こと 事
+class koto_hanashi_surface = こと 話
+class nominal_mon_mono_surface = もん もの
+class open_quote_bracket_surface = 「 『 “ "("
+class close_quote_surface = 」 』 "\""
+class casual_tail_adverb_surface = ゆっくり 大事
+class no_n_ka_kana_kai_surface = の ん か かな かい
+class ni_de_particle_surface = に で
+class da_aux_ni_de_surface = に で
+class means_de_he_surface = で へ
+class sokuon_chouon_surface = っ ー
+class nai_ka_tail_text = ないか ないですか ないでしょうか
+class final_na_ne_yo_wa_zo_lemma sense = ね な よ わ ぞ
+class final_na_yo_wa_lemma sense = よ な わ
+class keredo_ga_lemma sense = けれど が
+class keredo_ga_surface = けど けれど が
+class keredo_keredomo_ga_surface = けど けれど けれども が
+class kara_shi_lemma sense = から し
+class degree_lemma sense = くらい ぐらい ほど
+class ka_sa_lemma sense = か さ
+class ka_kashira_lemma sense = か かな かしら
+class final_wa_ne_yo_zo_ze_sa_lemma sense = わ ね よ ぞ ぜ さ
+class final_ne_na_sa_lemma sense = ね な さ
+class final_ne_na_yo_nasai_lemma sense = ね な よ なさい
+class final_particle_wide_lemma sense = よ ね の もの わ ぞ さ な ぜ
+class koto_hanashi_lemma sense = 事 話
+class sore_pronoun_lemma sense = 其れ それ
+class muda_son_lemma sense = 無駄 損
+
+class ta_da_surface = た だ
+
+class nan_nani_surface = なん 何
+
+class confirming_adverb_lemma = 矢張り 流石
+class proviso_cue_lemma = 但し 唯 猶 飽くまで 勿論 無論
+class humble_honorific_host = 為る 成る 成れる 申す 致す 下さる 為さる 頂く 戴く 出来る 直す

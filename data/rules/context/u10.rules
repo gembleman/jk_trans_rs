@@ -1,0 +1,94 @@
+phase context
+
+extern enum AfterBreakMood { Fragment, Request, Statement, Narration, Reason }
+
+extern fact is_ellipsis_segment(seg: Seg) -> bool pure
+extern fact follows_ellipsis_run(seg: Seg) -> bool pure
+extern fact wave_symbol_with_room(seg: Seg) -> bool pure
+extern fact host_orphan_no(seg: Seg) -> bool pure
+extern fact host_orphan_bare(seg: Seg) -> bool pure
+extern fact host_orphan_polite(seg: Seg) -> bool pure
+extern fact host_orphan_copula(seg: Seg) -> bool pure
+extern fact symbol_only_soft_break(seg: Seg) -> bool pure
+extern fact symbol_has_comma_mask(seg: Seg) -> bool pure
+extern fact soft_break_repeats_head(seg: Seg) -> bool reads(soft_break_after)
+extern fact soft_break_requests(seg: Seg) -> bool pure
+extern fact soft_break_vocative(seg: Seg) -> bool pure
+extern fact soft_break_mood_of(seg: Seg) -> AfterBreakMood pure
+
+scan comma_ellipsis_before : Seg @seg = back over seg from prev
+    skip is_ellipsis_segment(self)
+    yield self
+
+scan comma_wave_before : Seg @seg = back over seg from prev2
+    skip wave_symbol_with_room(self) once
+    skip self.kind == Symbol && self.span == [s=」|』] once
+    yield self
+
+fact comma_plain_target : Seg @seg =
+    if prev.kind == Symbol && prev.span == [p=補助記号-読点 | p=補助記号-句点] then comma_wave_before
+
+fact comma_prev_target : Seg @seg =
+    if follows_ellipsis_run(self) then comma_ellipsis_before else comma_plain_target
+
+fact comma_prev_plain_noun : bool @seg =
+    comma_prev_target.function.empty && comma_prev_target.content.last: [p=名詞|代名詞|接尾辞-名詞的]
+
+fact comma_prev_orphan_no_host : bool @seg = host_orphan_no(comma_prev_target)
+
+fact comma_prev_orphan_bare_host : bool @seg = host_orphan_bare(comma_prev_target)
+
+fact comma_prev_polite_host : bool @seg = host_orphan_polite(comma_prev_target)
+
+fact comma_prev_copula_host : bool @seg = host_orphan_copula(comma_prev_target)
+
+fact comma_prev_nominal_host : bool @seg =
+    comma_prev_target.kind == Nominal
+    && comma_prev_target.content.last: [p=名詞|代名詞|接尾辞-名詞的]
+    && !comma_prev_target.function any [!p=助詞]
+    && !comma_prev_target.function any [p=助詞-終助詞]
+
+fact comma_prev_predicate_like : bool @seg =
+    comma_prev_target.kind == Predicate
+    || (comma_prev_target.kind == Nominal
+        && (comma_prev_target.content.last: [p=形状詞]
+            || comma_prev_target.function any [p=助動詞 | p=助詞-終助詞]))
+
+fact comma_prev_adnominal_word : bool @seg =
+    comma_prev_target.kind == Independent
+    && comma_prev_target.function.empty
+    && comma_prev_target.content.last: [p=連体詞]
+
+fact comma_prev_case_host : bool @seg =
+    comma_prev_target.kind == Nominal
+    && comma_prev_target.content.last: [p=名詞]
+    && comma_prev_target.function == [p=助詞-格助詞 s=で]
+
+scan soft_break_run_end : Seg @next = ahead over seg from self
+    skip stutter_segment(self)
+    stop self.kind == Symbol && !symbol_only_soft_break(self)
+    skip self.kind == Symbol
+    yield self
+
+scan soft_break_run_comma : bool @next = ahead over seg from self
+    find first self.kind == Symbol && symbol_has_comma_mask(self)
+    skip self.kind == Symbol
+    stop true
+
+fact soft_break_after : Seg @next = if self.kind == Symbol then soft_break_run_end
+
+fact soft_break_has_comma : bool @next = soft_break_after.exists && soft_break_run_comma
+
+fact soft_break_fresh_utterance : bool @next =
+    soft_break_after.exists
+    && (soft_break_repeats_head(self) || soft_break_requests(soft_break_after) || soft_break_vocative(soft_break_after))
+
+fact soft_break_mood : AfterBreakMood @next = soft_break_mood_of(soft_break_after)
+
+scan genitive_chain_scan : Seg @next = ahead over seg from next
+    skip self.kind == Nominal && !self.function any [p=助動詞 | p=助詞 s=と|って]
+    stop self.kind == Nominal|Adverbial|Independent|Symbol
+    yield self
+
+fact genitive_chain_target : Seg @next =
+    if self.kind == Nominal && self.function == [p=助詞-格助詞 s=の] then genitive_chain_scan

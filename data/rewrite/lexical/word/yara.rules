@@ -1,0 +1,15 @@
+phase lexical
+
+use common::cha::{%CHA_CONTRACTION, %CHA_HOST, %E_ROW_STEM_NOUN}
+
+rule yara.te_yaru = (< [p=助詞-接続助詞 s=て|で]) [p=助詞-副助詞 s=やら]{token(p=動詞-非自立可能 l=遣る t=五段-ラ行 f=終止形-融合)} (> [p=補助記号 s=ぁ|ァ])
+
+rule yara.cha_yada =
+    (< [%E_ROW_STEM_NOUN | %CHA_HOST] [%CHA_CONTRACTION])
+    [p=助詞-副助詞 s=やら]{token(s=やら p=形状詞-一般 l=嫌 t= f=)}
+    (> [p=補助記号 s=ぁ|ァ])
+
+rule yara.moan_yada =
+    (< [BOS | p=補助記号 !p=補助記号-括弧閉 | p=助詞-副助詞 s=やら | p=形状詞 l=嫌])
+    [p=助詞-副助詞 s=やら]{token(s=やら p=形状詞-一般 l=嫌 t= f=)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 !s=ね | p=感動詞 s=^あ | p=助詞-副助詞 s=やら | p=形状詞 l=嫌])

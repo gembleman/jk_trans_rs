@@ -1,0 +1,62 @@
+phase tables
+
+shape ParticleRow(
+    key window: Tokens(prefix),
+    choose before2: Token,
+    choose before: Token,
+    choose head: Token,
+    choose after: Token? = after(window),
+    choose function_end: Token,
+    choose when: Facts(ParticleCond)
+) -> ParticleSense
+
+table particle_limit : ParticleRow gaps select first {
+    row pl_nanka_disparaged: [s=など|なぞ lx=など] ; _ ; _ ; _ ; _ ; _ ; DisparagedHead => Text(" 따위")
+    row pl_nanka_bare_tail: [s=など|なぞ lx=など] ; _ ; _ ; _ ; _ ; _ ; NanteBareTail => Kind(Nanka)
+    row pl_nanka: [s=など|なぞ lx=など] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(Etc)
+    row pl_limit_case_repeat: [lx=だけ|ばかり|のみ ; s=に p=助詞-格助詞] ; _ ; s=に p=助詞-格助詞 ; _ ; _ ; _ ; _ => Kind(Only)
+    row pl_dake_case_shika: [lx=だけ|ばかり|のみ ; peek p=助詞-格助詞 s=に|へ|と ; peek s=しか lx=しか] ; _ ; _ ; _ ; _ ; _ ; _ => Text("")
+    row pl_restrictive_shika: [lx=だけ|ばかり|のみ ; s=しか lx=しか] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(OnlyNegative)
+    row pl_dake_plain: [s=だけ lx=だけ ; s=で p=助動詞 ; !EOS] ; _ ; _ ; !p=補助記号 ; _ ; _ ; NotOnlyTailPlain => Text("뿐만 아니라")
+    row pl_dake_topic: [s=だけ lx=だけ ; s=で p=助動詞 ; l=は p=助詞-係助詞 ; !EOS] ; _ ; _ ; !p=補助記号 ; _ ; _ ; NotOnlyTailTopic => Text("뿐만 아니라")
+    row pl_dake_demonstrative_formal_case: [s=だけ lx=だけ ; peek s=の p=助詞-格助詞 ; peek sc=formal_noun_lemma !l=為 ; peek s=を|が|に p=助詞-格助詞] ; !s=ただ !s=たった !s=ほんの ; sc=deictic_thing_pronoun ; _ ; _ ; _ ; _ => Kind(AboutDemonstrative)
+    row pl_dake_demonstrative_formal: [s=だけ lx=だけ ; s=の p=助詞-格助詞] ; _ ; sc=deictic_thing_pronoun ; _ ; _ ; sc=formal_noun_lemma !l=為 ; _ => Text("뿐인")
+    row pl_dake_demonstrative_degree: [s=だけ lx=だけ] ; _ ; sc=deictic_thing_pronoun ; _ ; s=の p=助詞-格助詞 ; !sc=formal_noun_lemma ; _ => Kind(AboutDemonstrative)
+    row pl_dake_copula: [s=だけ lx=だけ] ; _ ; _ ; _ ; _ ; _ ; AffirmedCopulaClosing => Text("뿐")
+    row pl_dake: [s=だけ lx=だけ] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(Only)
+    row pl_shika: [s=しか lx=しか] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(OnlyNegative)
+    row pl_zutsu: [s=ずつ lx=ずつ] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(Each)
+    row pl_bakari_ka: [lx=ばかり ; s=か p=助詞-副助詞] ; _ ; _ ; _ ; !s=も ; _ ; BakariSurface => Text("뿐만 아니라")
+    row pl_bakari_case_copula: [lx=ばかり ; s=で p=助詞-格助詞] ; _ ; _ ; !sc=deictic_place_pronoun_near ; !p=助詞-係助詞 !l=ない !l=無い ; !sc=motion_verb !sc=de_material_verb !sc=de_connect_verb !sc=de_composition_verb ; BakariSurface !PlaceHead ConsequencePredicate => Text("뿐이라서")
+    row pl_bakari_copula: [lx=ばかり] ; _ ; _ ; _ ; _ ; _ ; BakariSurface AffirmedCopulaAny => Text("뿐")
+    row pl_bakari: [lx=ばかり] ; _ ; _ ; _ ; _ ; _ ; BakariSurface => Kind(Merely)
+    row pl_nomi_nara_zu: [s=のみ lx=のみ ; s=なら p=助動詞 ; l=ず p=助動詞] ; _ ; _ ; _ ; _ ; _ ; _ => Text("뿐만 아니라")
+    row pl_nomi: [s=のみ lx=のみ] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(Only)
+}
+
+table particle_emphasis : ParticleRow gaps select first {
+    row pe_sae_conditional: [s=さえ lx=さえ p=助詞-副助詞] ; _ ; _ ; _ ; _ ; _ ; SaeBeforeConditional => Text("만")
+    row pe_sae: [s=さえ lx=さえ p=助詞-副助詞] ; _ ; _ ; _ ; _ ; _ ; _ => Text("조차")
+    row pe_sura: [s=すら lx=すら p=助詞-副助詞] ; _ ; _ ; _ ; _ ; _ ; _ => Text("조차")
+    row pe_orokaa: [s=おろか lx=おろか p=助詞-副助詞] ; _ ; _ ; _ ; _ ; _ ; _ => Text("커녕")
+    row pe_dokoro_ka: [s=どころ lx=どころ p=助詞-副助詞 ; s=か p=助詞-副助詞] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(NotToMention)
+    row pe_dokoro_janai: [s=どころ lx=どころ p=助詞-副助詞] ; _ ; _ ; p=副詞 ; _ ; _ ; JaNaiAfterOne => Text(" 정도")
+}
+
+table particle_degree : ParticleRow gaps select first {
+    row pd_equal_degree: [s=くらい lx=同じくらい] ; _ ; _ ; _ ; _ ; _ ; _ => Text("만큼")
+    row pd_kiri_janai: [s=きり|っきり lx=きり p=助詞-副助詞] ; _ ; _ ; _ ; _ ; _ ; JaNaiAfterOne => Text("뿐")
+    row pd_kiri_counted_copula: [s=きり|っきり lx=きり p=助詞-副助詞] ; p=名詞-数詞 ; p=名詞-普通名詞-助数詞可能|接尾辞-名詞的-助数詞|接尾辞-名詞的-一般 !s=人$ ; _ ; p=助動詞 l=だ|です ; _ ; NextWithinFunction AffirmedCopulaClosing => Text("뿐")
+    row pd_hodo_compared: [s=ほど lx=ほど] ; _ ; _ ; _ ; _ ; _ ; HodoNegated HodoTopicOnlyTail ComparedNominalBefore !QuantityWordBeforeBefore => Text("만큼")
+    row pd_hodo_proportional: [s=ほど lx=ほど] ; p=動詞|形容詞|助動詞 f=連体形 ; p=名詞-普通名詞 !p=名詞-普通名詞-副詞可能 !p=名詞-普通名詞-助数詞可能 ; _ ; !s=の !p=助動詞 ; _ ; !HodoNegated => Text("일수록")
+    row pd_hodo_proportional_adnominal: [s=ほど lx=ほど] ; l=大きな|小さな|可笑しな p=連体詞 ; p=名詞-普通名詞 !p=名詞-普通名詞-副詞可能 !p=名詞-普通名詞-助数詞可能 ; _ ; !s=の !p=助動詞 ; _ ; !HodoNegated => Text("일수록")
+    row pd_hodo_proportional_genitive: [s=ほど lx=ほど] ; s=の p=助詞-格助詞 ; p=名詞-普通名詞-一般 s=人|者|方|子|女|男|奴 ; _ ; !s=の !p=助動詞 ; _ ; !HodoNegated => Text("일수록")
+    row pd_degree_demonstrative: [p=助詞] ; _ ; p=代名詞 ; _ ; _ ; _ ; DegreeWord !PersonalPronounHead !InterrogativeHead => Kind(AboutDemonstrative)
+    row pd_degree_word: [p=助詞] ; _ ; _ ; _ ; _ ; _ ; DegreeWord => Kind(About)
+    row pd_kiri_person: [s=きり|っきり lx=きり p=助詞-副助詞] ; _ ; _ ; s=人$ ; !s=で ; _ ; _ => Kind(Only)
+    row pd_kiri_noun_no: [s=きり|っきり lx=きり p=助詞-副助詞 ; s=の p=助詞-格助詞] ; _ ; _ ; p=名詞 ; _ ; _ ; _ => Text("뿐인")
+    row pd_nite: [s=にて lx=にて] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(Locative)
+    row pd_koso_wa: [s=こそ lx=こそ ; l=は p=助詞-係助詞] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(Emphasis)
+    row pd_koso: [s=こそ lx=こそ] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(Emphasis)
+    row pd_kiri: [s=きり|っきり lx=きり p=助詞-副助詞] ; _ ; p=代名詞 | p=名詞-普通名詞-一般 | p=名詞-普通名詞-助数詞可能 ; _ ; _ ; _ ; _ => Text("뿐")
+}

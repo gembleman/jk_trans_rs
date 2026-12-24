@@ -1,0 +1,149 @@
+phase common
+
+class quote_suru = 約束 説明 返事 連絡 報告 主張 質問 確認 期待 予想 命令 提案 要求 判断 判定 決定 発表 報道 仮定 想定 推測 推定 認識 記載 回答 発言 宣言 立証 実証
+    指摘 評価 断言 結論 証明 確信 分析 コメント-comment 助言 命名 公言 告白 説得 要約 言及 強調 表明 憂慮 謝罪 紹介 供述 志願 アピール-appeal 解説 懸念 批判 反論 申告
+    公表 調査 通知 警告 告知 通告 勧告 示唆 予告 予測 予見 展望 観測 診断 検証 解釈 見解 記録 自覚 感謝 尊敬 自慢
+    公示 把握 要請 規定 集計 表現 自負 非難 推算 表示 定義 想像 断定 判決 反発 決心 判示 明示 案内 釈明 提示 提言 暴露 証言 力説 注文 吐露 記述 推論 建議 誤認 抗弁 描写 予言 判別 広報 分類 推察 宣伝 計算 自評 絶賛 特定 脅迫 前提 明記 自白 一蹴 検出 抗議 懇願 試算 依頼 開示 陳述 否定 告発 認定 糾弾 強弁 解明 理解 誤解 明言
+
+class quote_response_noun = 反論 説明 返事 回答 解説 報告 コメント-comment 発言 言及 供述 謝罪 連絡 通知 申告 要約
+
+class quote_verb_across_subject = 言う 仰る 申す 述べる 思う 思い込む 考える 信ずる 疑う 叫ぶ 呟く
+
+class quote_verb_say = 言う
+
+class quote_verb_name = 仰る 呼ぶ 名乗る 称する 名付ける 呼称
+
+class quote_verb_think = 思う 考える 信ずる 感ずる 判断 見なす 見做す 認める
+
+class only_called_verb = 言う 思う 言える 思える 呼ぶ 呼べる 考える 考えられる 表現 形容 言い様
+class called_extent_particle = まで だけ さえ すら
+
+class only_appearance_verb = 見える 聞こえる 思える 感じる
+
+class quote_host_judgment = 伺う 頷く 決まる 勘付く 感付く 察する 誤解 嘘 踏む
+class quote_report_across = 明らかにする 明かす 述べる 伝える 告げる 発表 主張 説明 約束 指摘 強調
+
+class quote_speak_across = 言う 話す 語る 申す 仰る
+
+class quote_expect_across = 信ずる 予想 期待 宣言 報告
+
+class to_condition_host = 見る 頂く 言う
+
+class quote_stand_in = そう こう ああ 上記
+
+class outcome_deixis = そう こう
+
+class to_quote_host = 呉れる 貰う
+
+class degree_deixis_word = こう こんな そんな あんな 此れだけ 其れだけ 余り
+
+class degree_deixis_pronoun = 此れ 其れ 彼れ 此処 其処
+
+class thought_denied_verb = 思う 考える 想像 限る 言う 信ずる 予想
+
+class meaning_question_word = どう 何 どんな どういう 如何 一体
+
+class meaning_head_noun = 事 意味 訳 積り 行為
+
+class quote_verb_perceive = 聞く 見る
+
+class quote_verb_inscribe = 書く 読む
+
+class quote_verb_factive = 知る 思い知る 分かる 気付く 悟る
+
+class quote_verb_remote_to = 言う 云う いう 話す 伝える 告げる 述べる 答える 申す 仰る おっしゃる 思う 考える 信ずる 感ずる 聞く 教える 知る
+    思い知る
+
+class to_inquiry_condition_verb = 見る 考える 聞く 読む 調べる 確かめる 確認 比べる 見比べる 数える 触る 触れる 試す 思い出す 振り返る 眺める 覗く
+    探る 嗅ぐ 味わう 測る 尋ねる 計算 観察 検索 分析 調査 検証
+
+class speech_act_object_noun = 文句 悪口 嘘 冗談 礼 意見 不満 愚痴 皮肉 弱音 世辞 小言 嫌味
+
+class quote_verb_core = 言う 結論付ける 思う 思い至る 思い込む 考える 聞く 伝える 答える 叫ぶ 話す 書く 感ずる 信ずる 申す 仰る 呟く ぼやく 気付く 気づく 悟る 思い知る 存ずる 存じる
+    聞く_묻다 頼む 怒る 泣く 分かる 知る 決める 報じる 報ずる 述べる 見る 認める 疑う 願う 祈る 誓う 教える 訴える 記す 言い切る 尋ねる 訊ねる 訊く 問う 問いかける 囁く
+    名付ける 怒鳴る 告げる 語る 命じる 命ずる 言い返す 云う いう おっしゃる 聞き及ぶ 言い残す 言い張る 明かす 示す 見込む
+
+class quote_verb_call = 呼ぶ
+
+class quote_verb_marked = 名付ける 怒鳴る 告げる 語る 命じる 命ずる 言い返す 云う いう おっしゃる 呼ぶ
+
+class quote_verb_bracket_extra = 笑う 返す 為る 付け加える 語り継ぐ 明らかにする 明かす 送る 交わす 付ける 表す 示す 学ぶ 嘆く 切り出す
+
+class quote_verb_lone_extra = 限る
+
+class quote_verb_tte_only = 悩む 気付く 気づく 謝る 迷う 戸惑う 焦る 驚く 嘆く 悔やむ 笑う 喜ぶ 騒ぐ 怯える 怖がる 恐れる
+
+class quote_verb_nante = 言う 結論付ける 思う 考える 話す 呼ぶ 感ずる 叫ぶ 答える 呟く 書く 伝える 聞く 申す 仰る 述べる 疑う 願う 祈る 誓う 頼む
+
+class quote_noun_nante = 説明 返事 報告 連絡 質問 噂 宣言
+
+class quote_verb_nante_not_ask = 思う 考える 信ずる 感ずる 願う 祈る 誓う 頼む 疑う 聞く
+
+class think_follow = 思う 考える
+
+class tte_insist_cue = もう だから 大丈夫 分かる 知る 違う 本当 本気 心配 嘘 平気
+
+class opinion_follow_particle = けれど が し よ な ね
+
+class think_follow_feel = 思う 考える 感ずる 感心 分かる
+
+class yoru_depends = 場合 人 時 ケース 状況 状態 条件 環境 種類 国 地域 年齢 性別 季節 時期 程度 内容 日 場所 話 職種 個体 武器 魚 情報 範囲 大きさ
+    レベル キャラクター 相手 度合い 立場 機種 サイズ 変える 使い分ける ばらつく 増える 減る 増減 分ける 此れ 其れ 規定 規則 基準 法 法律 請求 契約 指示 命令 計画 条例
+    規約 要請 要望 申請 方針 約束 規格 制度 位置 変わる 変る 異なる 違う 変化 変動 決まる 決定 左右 分かれる 差
+
+class wonder_follow = 思う 考える 存ずる 存じる 心配 迷う 悩む 疑う 想像 判断
+
+class intention_follow = 為る 思う 考える 決める 企む
+
+class mu_to_intent_verb = 為る 願う 祈る 望む
+
+class concessive_volitional_stem = 居る 有る れる られる
+
+class quote_verb_nante_wh = 言う 呼ぶ 書く 話す 伝える 答える
+
+class quote_verb_counterfactual = 思う 言う 聞く 考える 話す 答える 尋ねる 感ずる 信ずる 疑う 願う 教える 伝える 頼む 命じる 命ずる 告げる
+
+class directive_speech_verb = 言う 叫ぶ 命じる 命ずる 怒鳴る 注意 警告 喚く 仰る 伝える 申し伝える 頼む 願う 訴える 叱る 育てる 言い聞かせる 訴えかける 訴え掛ける
+    禁じる 禁ずる 命令 仰ぐ 言い出す 怒る
+
+class quote_verb_prohibit_old = 言う 叫ぶ 命じる 命ずる 怒鳴る 注意 警告 喚く
+
+class quote_verb_prohibit_object = 押す 言う 伝える 頼む 願う 申す 命じる 命ずる
+
+class speech_receipt_verb = 言う 伝える 受け取る 預かる 教える 謝る 考える 貰う 承る
+
+class speech_receipt_noun = 忠告 警告 遠慮 注意 報告 連絡 謝罪 約束 宣言 通告 予告 返事 お礼 礼 挨拶 一言
+
+class quote_verb_naming = 言う 呼ぶ 名乗る 称する 思う 考える 書く 答える 叫ぶ 聞こえる
+
+class think_verb_clause = 思う 考える 感ずる
+
+class quote_verb_orphan = 思う 考える 感ずる 言う 聞く 信ずる 知る
+
+class quote_verb_darou = 信ずる 括る 予想 期待 睨む 安心 察する 確信 疑う 想像 気付く 気づく 思い込む 判断 推測 覚悟 諦める 祈る 励ます 慰める 宥める
+
+class darou_reminder_verb = 言う 話す 聞く 教える 伝える 申す 告げる 約束
+
+class darou_confirm_head = そう 筈 当たり前 当然 事
+
+class darou_consent_head = 良い 良い_되다
+
+class quote_verb_masu_to = 告げる 書く 語る 命じる 命ずる おっしゃる 仰る 述べる 伝える
+
+class quote_verb_report_to = 明らかにする 明かす 語る 付け加える 申し上げる
+
+class quote_verb_report_to_passive = 知る
+
+class response_past = 分かる 了解 承知 了承 任せる 任す
+
+class response_past_praise = 遣る よく 良く
+
+class quote_glue_noun sense = こと 事 もの 物 感じ 気持ち 話
+
+class quote_subject_formal_noun sense = 事 物 話 感じ イメージ 気 噂 気持ち 考え 意見 思い 想い 予感 気分 期待 声 言葉 評判 意味 理由 所 訳 名前 奴
+
+class to_tte_surface = と って
+
+class titled_head_noun = 等 側 編 製作 制作 プログラム-program チーム-team シリーズ-series 行事 舞台 特集 出演 音源 プロジェクト 討論 放送 番組 イベント-event コーナー-corner
+
+class action_label_noun = ボタン-button アイコン-icon タブ-tab リンク-link コマンド-command キー-key

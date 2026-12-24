@@ -1,0 +1,59 @@
+phase common
+
+cond NON_ENDING_MARK = p=補助記号 !p=補助記号-句点 !s~。|!|?|」|』|")"
+
+cond KANA_IPPAI = p=名詞-普通名詞-形状詞可能 l=一杯 s=いっぱい|イッパイ
+
+cond IPPAI_SKIP = p=補助記号 !s~。|!|?
+
+cond PAUSE_MARK = p=補助記号 s=…|‥|、|,|.|・
+
+cond STRETCH_TOKEN = s:long|"へヘ" s~っ|ッ|ー|〜|~|ぁ|ぃ|ぅ|ぇ|ぉ|ァ|ィ|ゥ|ェ|ォ
+
+cond WAVE_MARK = p=補助記号 s=@STRETCH_MARKS | p=補助記号 !s:any
+
+cond WAVE_OR_SMALL_VOWEL = %WAVE_MARK | p=補助記号 s:"ぅぃぇぁぉ"
+
+pat TTO_SPLIT = [p=補助記号 s=っ] [p=助詞-格助詞 s=と]
+
+pat TTO_SINGLE = [p=助詞-格助詞 s=っと]
+
+cond NONEMPTY_COMMA = p=補助記号-読点 s:any
+
+cond SPEECH_GAP_MARK = p=補助記号 %STRETCH_TOKEN | %NONEMPTY_COMMA | p=補助記号 !s:any
+
+cond ELLIPSIS_MARK = p=補助記号 s:"…‥⋯"
+
+cond BREAK_MARK = p=補助記号 s:"…‥⋯―—─〜~"
+
+pat FILLER_TTO_SPLIT = [p=補助記号 s=っ adj] [p=助詞 s=と adj]
+
+pat FILLER_TTO_SINGLE = [s=っと adj]
+
+cond FILLER_PIECE = (p=感動詞 | p=補助記号) s:"えエんン"|long
+
+cond ELONGATED_TE = s=てぇ|てえ|てー (p=助詞-接続助詞 l=て | p=助動詞 l=つう)
+
+cond ELONGATION_STRIPPABLE = !s:"ーぁぃぅぇぉ" (s~ー | s=ぁ$|ぃ$|ぅ$|ぇ$|ぉ$)
+
+cond VOCATIVE_STRETCH = p=補助記号 s:"~〜ー…・―ぁあ"
+
+list DASH_MARKS = ―|─|—|-
+
+list SENTENCE_END_MARKS = !|?|。|.
+
+list PAUSE_MARKS = 、|…|‥
+
+list MIDDLE_DOTS = ·|・
+
+list STRETCH_MARKS = ー|~|〜
+
+list NASAI_PAUSE_MARKS = …|、|‥|・|っ|ッ
+
+pat NASAI_PAUSE_RUN = [p=補助記号 s=@NASAI_PAUSE_MARKS] [p=補助記号 s=@NASAI_PAUSE_MARKS]*3
+
+list NASAI_PAUSE_EXCLUDED_HEADS = ごめん|ゴメン|御免|ご免|ごめ|んっ|かえり|帰り|やすみ|休み
+
+list ORPHAN_BRIDGE_MARKS = …|‥|"~"|〜|ー|―|"*"|≫|"]"
+
+cond NOUN_FIRST_NA = p=名詞-普通名詞-形状詞可能 l=横暴|自由|健康|不良|幸せ|安全|異常|無知|不幸|強気|不運|幸福|皮肉|孤独|平等|平和|無礼|無限|やくざ|意地悪|神秘|危険|必要|便宜|不便|怠惰|太平|未練|困難|小食|純潔|不振|怠慢

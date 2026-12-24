@@ -1,0 +1,7 @@
+phase analysis
+
+rule sou_wa_ikan.split =
+    (< [p=副詞 l=そう])
+    は:[p=感動詞-一般 s=はい adj]
+    かん:[p=接頭辞 s=かん adj]
+    => は, かん => split(token(s=は p=助詞-係助詞 l=は t= f= k=ハ fresh=和) + token(s=いか p=動詞-非自立可能 l=行く t=五段-カ行 f=未然形-一般 k=イカ fresh=和) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ f=連体形-撥音便 k=ン fresh=和))

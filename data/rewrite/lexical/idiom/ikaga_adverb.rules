@@ -1,0 +1,15 @@
+phase lexical
+
+rule ikaga_adverb.before_verb = ika:[p=形状詞-一般 l=如何 k=イカガ]{token(p=副詞)} (> [p=動詞|接頭辞])
+
+rule ikaga_adverb.polite_offer = ika:[p=形状詞-一般 l=如何 k=イカガ]{retag(動詞-一般, "=")} (> [p=助動詞 l=です f=終止形|連用形 !fk=fused])
+
+rule ikaga_adverb.te_wa_dou_da =
+    (< [p=助詞-接続助詞 l=て] [p=助詞-係助詞 s=は])
+    [p=副詞 l=どう s=どう]{token(s=どう p=形状詞-一般 l=如何 t= f= k=ドウ)}
+    [p=助動詞 l=だ s=だ f=終止形-一般]{blank}
+
+rule ikaga_adverb.te_wa_dou =
+    (< [p=助詞-接続助詞 l=て] [p=助詞-係助詞 s=は])
+    dou:[p=副詞 l=どう s=どう]{token(s=どう p=形状詞-一般 l=如何 t= f= k=ドウ)}
+    (> [!p=名詞|動詞|形容詞|副詞|代名詞|形状詞|連体詞|接頭辞|助詞-格助詞|助詞-係助詞])

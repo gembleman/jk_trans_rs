@@ -1,0 +1,34 @@
+phase common
+
+map kinship_plain : Text -> Text {
+    父 => 아버지
+    母 => 어머니
+    兄 => 형
+    姉 => 언니
+    爺 => 할아버지
+    婆 => 할머니
+    伯父 => 아저씨
+    伯母 => 아주머니
+}
+
+map kinship_sama : Text -> Text {
+    父 => 아버님
+    母 => 어머님
+    兄 => 형님
+    姉 => 언니
+}
+
+map demonstrative_stem : Text -> Text {
+    そう => 그렇
+    こう => 이렇
+    ああ => 저렇
+    どう => 어떻
+    ぎりぎり => 빠듯하
+}
+
+map demonstrative_certain : Text -> Text {
+    そう => "그럴 게"
+    こう => "이럴 게"
+    ああ => "저럴 게"
+    どう => "어떨 게"
+}

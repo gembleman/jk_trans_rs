@@ -1,0 +1,21 @@
+phase lexical
+
+use common::iyaiya_kagiri::{%IYAIYA_PARTICLE, %IYAIYA_STOP, %IYAIYA_SURU, %IYAIYA_TOKEN, %IYA_LIKE}
+
+rule iyaiya.run.iya1 = [%IYAIYA_TOKEN]{token(p=感動詞-一般 l=いやいやいや)} [%IYA_LIKE]{token(s= p=空白)} (> [!%IYA_LIKE])
+
+rule iyaiya.interj.start =
+    (< [BOS | p=補助記号])
+    [%IYAIYA_TOKEN]{token(p=感動詞-一般 l=いやいや)}
+    (> [!%IYAIYA_PARTICLE])
+    (!> [%IYAIYA_SURU])
+    (!> [%IYA_LIKE])
+    (!> [%IYAIYA_TOKEN] [%IYAIYA_SURU])
+    (!> [%IYAIYA_TOKEN] [p=助詞-格助詞 s=を] [%IYAIYA_SURU])
+    (!> [%IYAIYA_TOKEN] [%IYAIYA_STOP])
+
+rule iyaiya.interj.stop = [%IYAIYA_TOKEN]{token(p=感動詞-一般 l=いやいや)} (> [EOS | p=補助記号 | p=感動詞 !s=イヤ|いや | p=助詞-終助詞])
+
+rule iyaiya.shake.suru = [%IYAIYA_TOKEN]{token(p=名詞-普通名詞-サ変可能 l=いやいや)} (> [%IYAIYA_SURU])
+
+rule iyaiya.shake.wo_suru = [%IYAIYA_TOKEN]{token(p=名詞-普通名詞-サ変可能 l=いやいや)} (> [p=助詞-格助詞 s=を] [%IYAIYA_SURU])

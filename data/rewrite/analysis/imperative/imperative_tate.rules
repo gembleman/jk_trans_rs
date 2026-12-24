@@ -1,0 +1,40 @@
+phase analysis
+
+use common::analysis_tails::{%IMPERATIVE_END, %IMPERATIVE_END_COMMA, %IMPERATIVE_QUOTE_TAIL}
+
+rule final_imperative.tate_verb =
+    (< [!(p=助詞-格助詞 s=を)])
+    [p=動詞 t=下一段- f=連用形 !fk=fused s=立て l=立てる]{token(l=立ち上がる t=五段-ラ行 f=命令形)}
+    (> [p=助詞-終助詞 s=よ]? [p=補助記号-括弧閉]* [%IMPERATIVE_END])
+
+rule final_imperative.doke_verb =
+    [p=動詞 t=下一段- f=連用形 !fk=fused s=退け|どけ l=退ける]{token(l=退く t=五段-カ行 f=命令形)}
+    (> [p=助詞-終助詞 s=よ]? [p=補助記号-括弧閉]* [%IMPERATIVE_END])
+
+rule final_imperative.doke_hiku = [p=動詞 s=退け|どけ l=引く-他動詞]{lemma(退く)}
+
+rule final_imperative.iri_quote =
+    [p=動詞 t=下一段- f=連用形 !fk=fused s=入れ l=入れる]{token(l=入る t=五段-ラ行 f=命令形)}
+    (> %IMPERATIVE_QUOTE_TAIL)
+
+rule final_imperative.oke_te_quote =
+    (< [p=助詞-接続助詞 s=て|で])
+    [p=名詞 s=おけ]{token(p=動詞-非自立可能 l=置く t=五段-カ行 f=命令形)}
+    (> %IMPERATIVE_QUOTE_TAIL)
+
+rule final_imperative.tate_noun =
+    (< [BOS | p=補助記号])
+    [p=名詞-普通名詞-助数詞可能 s=立て]{token(p=動詞-一般 l=立ち上がる t=五段-ラ行 f=命令形)}
+    (> [p=助詞-終助詞 s=よ]? [p=補助記号-括弧閉]* [%IMPERATIVE_END])
+
+rule final_imperative.kateikei =
+    v:[p=動詞 t=五段- f=仮定形 !fk=fused s[-1:]:"えけげせてねべめれ"]{token(f=命令形)}
+    (> [p=助詞-終助詞 s=よ]? [p=補助記号-括弧閉]* [%IMPERATIVE_END_COMMA])
+    anchor v: s=*
+
+rule final_imperative.shine =
+    (< [BOS | p=補助記号])
+    死:[p=名詞 s=死]
+    ね:[p=助詞-終助詞 s=ね adj]
+    (> [p=助詞-終助詞 s=よ]? [p=補助記号-括弧閉]* [%IMPERATIVE_END])
+    => 死, ね => merge(死 s=$s p=動詞-一般 l=死ぬ t=五段-ナ行 f=命令形 k=シネ)

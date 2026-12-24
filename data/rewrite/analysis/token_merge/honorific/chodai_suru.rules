@@ -1,0 +1,16 @@
+phase analysis
+
+rule chodai_suru.suru =
+    noun:[p=名詞-普通名詞-サ変可能 l=頂戴 !p=接頭辞]
+    suru:[p=動詞 l=為る adj]
+    => noun, suru => merge(suru s=$s p=動詞-一般 l=$noun.lbする k=)
+
+rule chodai_suru.dekiru =
+    noun:[p=名詞-普通名詞-サ変可能 l=頂戴]
+    dekiru:[p=動詞 l=出来る adj]
+    => noun, dekiru => merge(dekiru s=$s p=動詞-一般 l=$noun.lb出来る k=)
+
+rule chodai_suru.itasu =
+    noun:[p=名詞-普通名詞-サ変可能 l=頂戴]
+    itasu:[p=動詞 l=致す adj]
+    => noun, itasu => merge(itasu s=$s p=動詞-一般 l=$noun.lb致す k=)

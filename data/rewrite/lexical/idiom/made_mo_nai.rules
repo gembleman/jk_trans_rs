@@ -1,0 +1,7 @@
+phase lexical
+
+rule made_mo_nai.need =
+    verb:[p=動詞|形容詞|助動詞 f=終止形|連体形 !fk=fused]{token(f=連体形-一般)}
+    made:[p=助詞-副助詞 s=まで]{token(s=必要 p=名詞-普通名詞-形状詞可能 l=必要 k=ヒツヨウ no_orth)}
+    [p=助詞-係助詞 s=も adj]
+    (> [p=形容詞 l=無い | p=動詞 l=有る])

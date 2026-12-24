@@ -1,0 +1,84 @@
+phase generate
+
+table lead_quote : predicate(mood: QuoteMood, rest: Frames) -> Lead {
+    rule generate.quote.volitional_adnominal
+        = rest[Adnominal(Tensed) tail..]
+        where mood: Propositive && typed.volitional
+        => attach_eu(stem, "려는")
+        leave(tail)
+
+    rule generate.quote.volitional =
+        where mood: Propositive && typed.volitional
+        => attach_eu(stem, "려고")
+        leave(rest)
+
+    rule generate.quote.adnominal = rest[Adnominal(Tensed) tail..] => call lead_quote_adnominal(mood=mood, rest=tail)?
+
+    rule generate.quote.background
+        = rest[Relation(Background) tail..]
+        => "{quote_body(mood=mood)?}는데"
+        leave(tail)
+
+    rule generate.quote.reminder_formal
+        = rest[Modal(Reminder) tail..]
+        where register: Haeyo|Hapsyo
+        => "{quote_body(mood=mood)?}고{space}했잖아요"
+        leave(tail)
+
+    rule generate.quote.reminder
+        = rest[Modal(Reminder) tail..]
+        => "{quote_body(mood=mood)?}고{space}했잖아"
+        leave(tail)
+
+    rule generate.quote.mal
+        = rest[Head("말") Copula said @ Final(_)]
+        => replace_end(quotative_declarative_plain(stem, tense) ++ literal("는"), "다는", "단") ++ space ++ call quote_mal_said(frame=said, question_mark=typed.question_mark, spoken=typed.spoken)?
+
+    rule generate.quote.surprise
+        = rest[Modal(Surprise) tail..]
+        => "{quote_body(mood=mood)?}니"
+        leave(tail)
+
+    rule generate.quote.because
+        = rest[Fixed{"니까",_} tail..]
+        => "{quote_body(mood=mood)?}니까"
+        leave(tail)
+
+    rule generate.quote.even_if
+        = rest[Fixed{"한들",_} tail..]
+        => "{quote_body(mood=mood)?} 한들"
+        leave(tail)
+
+    rule generate.quote.contracted_yori
+        = rest[Fixed{"기보다",_} tail..]
+        => "{quote_body(mood=mood)?}기보다"
+        leave(tail)
+
+    rule generate.quote.either_declarative
+        = rest[Fixed{"든가",_} tail..]
+        where mood: Declarative
+        => "{quotative_declarative_plain(stem, tense)}든가"
+        leave(tail)
+
+    rule generate.quote.either
+        = rest[Fixed{"든가",_} tail..]
+        => "{quote_body(mood=mood)?}든가"
+        leave(tail)
+
+    rule generate.quote.focus_declarative =
+        where starts(rest, [Focus(_)]) && !typed.tte_quote && mood: Declarative
+        => "{quotative_declarative_plain(stem, tense)}고"
+        leave(rest)
+
+    rule generate.quote.plain
+        => "{quote_body(mood=mood)?}고"
+        leave(rest)
+}
+
+table quote_mal_said : ending(frame: Frame, question_mark: Bool, spoken: Bool) -> Text {
+    rule generate.quote_mal_said.question = frame[Final(Question)] => if question_mark { "말이야" } else { "말인가" }
+
+    rule generate.quote_mal_said.declarative = frame[Final(Declarative)] => if spoken { "말이야" } else { "말이다" }
+
+    rule generate.quote_mal_said.other => "말이다"
+}

@@ -1,0 +1,76 @@
+phase tables
+
+shape CommaJoinedRow(
+    key text: Whole,
+    choose fact: Facts(OrphanSiteCond)
+) -> Realization
+
+table orphan_comma_joined : CommaJoinedRow select first {
+    row cj_dakara_desu_yo_ne: "だからですよね"|"だからですね" ; NextBreak => Word("그러니까요")
+    row cj_deshita_yo_ne: "でしたよね" ; NextBreak => Word("그랬죠")
+    row cj_deshita_kke: "でしたっけ" ; NextBreak => Word("그랬던가요")
+}
+
+shape CommaBackchannelRow(
+    choose first: Token,
+    choose second: Token,
+    choose third: Token,
+    choose fourth: Token,
+    choose fact: Facts(OrphanSiteCond)
+) -> Realization
+
+table orphan_comma_backchannel : CommaBackchannelRow select first {
+    row cb_da_ne_na: lx=だ s=だ p=助動詞 ; lx=ね|な p=助詞-終助詞 ; EOS ; EOS ; SentenceStart HeadClauseEnd => Word("그러게")
+    row cb_da_yo: lx=だ s=だ p=助動詞 ; s=よ p=助詞-終助詞 ; EOS ; EOS ; SentenceStart HeadClauseEnd => Word("그래")
+    row cb_desu_ne: lx=です s=です p=助動詞 ; lx=ね p=助詞-終助詞 ; EOS ; EOS ; SentenceStart HeadClauseEnd => Word("그러네요")
+    row cb_desu_yo_ne: lx=です s=です p=助動詞 ; s=よ p=助詞-終助詞 ; lx=ね p=助詞-終助詞 ; EOS ; SentenceStart HeadClauseEnd => Word("그렇죠")
+    row cb_desu_yo: lx=です s=です p=助動詞 ; s=よ p=助詞-終助詞 ; EOS ; EOS ; SentenceStart HeadClauseEnd => Word("그래요")
+    row cb_desu_wa_ne: lx=です s=です p=助動詞 ; s=わ p=助詞-終助詞 ; lx=ね p=助詞-終助詞 ; EOS ; SentenceStart HeadClauseEnd => Word("그러네요")
+    row cb_desu_wa_yo: lx=です s=です p=助動詞 ; s=わ p=助詞-終助詞 ; s=よ p=助詞-終助詞 ; EOS ; SentenceStart HeadClauseEnd => Word("그래요")
+    row cb_desu_wa: lx=です s=です p=助動詞 ; s=わ p=助詞-終助詞 ; EOS ; EOS ; SentenceStart HeadClauseEnd => Word("그래요")
+    row cb_da_yo_tail: lx=だ s=だ p=助動詞 ; s=よ p=助詞-終助詞 ; lx=ね|な p=助詞-終助詞 ; EOS ; InterjectionBefore HeadClauseEnd => Word("그렇지")
+}
+
+shape NoBareRow(
+    choose first: Token,
+    choose fact: Facts(OrphanSiteCond)
+) -> NoChainForms
+
+table orphan_no_bare : NoBareRow select first {
+    row nb_no: EOS ; NoParticle => Forms("거야", "인 거야", Plain)
+}
+
+shape NoChainRow(
+    key text: Whole,
+    choose fact: Facts(OrphanSiteCond)
+) -> NoChainForms
+
+table orphan_no_chain : NoChainRow select first {
+    row nc_ka_na: "かな" ; NoParticle => Forms("건가", "인 건가", KaNa)
+    row nc_ka: "か"|"かしら" ; NoParticle => Forms("건가", "인 건가", Plain)
+    row nc_kamo: "かも"|"かもね" ; NoParticle => Forms("건지도", "인 건지도", Plain)
+    row nc_desu_nan: "です" ; NaNominalizer => Forms("거예요", "인 거예요", NanDesuKa)
+    row nc_desu: "です" ; _ => Forms("거예요", "인 거예요", Plain)
+    row nc_desu_yo: "ですよ"|"ですわ"|"ですの"|"ですよお"|"ですよぉ" ; _ => Forms("거예요", "인 거예요", Plain)
+    row nc_da: "だ"|"だよ"|"だぞ"|"だぜ"|"だわ"|"だな"|"だなあ"|"だなぁ" ; _ => Forms("거야", "인 거야", Plain)
+    row nc_desu_ka_nan: "ですか" ; NaNominalizer => Forms("건가요", "인 건가요", NanDesuKa)
+    row nc_desu_ka: "ですか" ; _ => Forms("건가요", "인 건가요", Plain)
+    row nc_deshou_ka: "でしょうか" ; _ => Forms("걸까요", "인 걸까요", Plain)
+    row nc_darou_ka: "だろうか" ; _ => Forms("걸까", "인 걸까", Plain)
+    row nc_deshou: "でしょう"|"でしょ"|"でしょうね"|"でしょうねー" ; _ => Forms("거죠", "인 거죠", Plain)
+    row nc_darou: "だろう"|"だろ"|"だろうね"|"だろうな" ; _ => Forms("거지", "인 거지", Plain)
+}
+
+shape CommaPoliteCloseRow(
+    key text: Whole,
+    choose fact: Facts(OrphanSiteCond)
+) -> PoliteCloseForm
+
+table comma_polite_close : CommaPoliteCloseRow select first {
+    row cpc_masu: "ます"|"ますよ"|"ますね"|"ますか"|"ますわ" ; RenyouEnd => Renyou
+    row cpc_mashita: "ました"|"ましたよ"|"ましたね"|"ましたか"|"ましたわ" ; RenyouEnd => RenyouPast
+    row cpc_masen: "ません"|"ませんよ"|"ませんね"|"ませんか"|"ませんわ" ; RenyouEnd => RenyouNegative
+    row cpc_masendeshita: "ませんでした" ; RenyouEnd => RenyouPastNegative
+    row cpc_deshita: "でした" ; _ => Past
+    row cpc_desu: "ですわ"|"ですの"|"ですぞ"|"ですもん"|"ですもんね"|"ですって"|"ですかな"|"ですかね"|"ですし"|"でしょ"|"でしょう"|"でしょうか"|"でしょうね" ; _ => Plain
+}

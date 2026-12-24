@@ -1,0 +1,8 @@
+phase common
+
+mod forms, pos, boundary, marks, verb_senses, people, greeting, concession, hatsuon, analysis_tails
+mod archaic, kana_script, cha, dialect, nante_nya, iyaiya_kagiri, suru_adverbs, shita_adverbs, mimetic_stems, spellings, fragments
+mod table_tail, muku, food, korean_place_cue, praise, unbearable_tail, tokoro, honorific_suru
+mod phrase_frames, sino_reading, korean_place, weather
+mod fixed_phrase, idiom_tail, daitai, tari_nouns, yori_start, adverb_to
+mod hou_sense, sino_ue, mae_sense, distal, school_year, shimatte_finished

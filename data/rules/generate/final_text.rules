@@ -1,0 +1,134 @@
+phase generate
+
+table final_text : ending(frame: Frame, wh_head: Bool) -> Text entry {
+    rule generate.final_text.declarative_offer
+        = frame[Final(Declarative)]
+        where register: Haeyo && tense: NonPast && stem.humble: Offer
+        => attach_eu(stem, "ㄹ게요")
+
+    rule generate.final_text.declarative_humble
+        = frame[Final(Declarative)]
+        where register: Haeyo|Hapsyo && tense: NonPast && stem.humble: !No
+        => attach(stem, "겠습니다")
+
+    rule generate.final_text.declarative
+        = frame[Final(Declarative|Assertive)]
+        => select register {
+            Plain => declarative_plain_text(stem, tense)
+            Casual where stem.outer_is_copula_neg || stem.is_copula_like => attach(stem, "야")
+            Casual => a_form(stem)
+            Haeyo where stem.is_copula_like => attach(stem, "에요")
+            Haeyo => "{haeyo_a_form(stem)}요"
+            Hapsyo => formal(stem, "니다")
+        }
+
+    rule generate.final_text.question
+        = frame[Final(Question)]
+        => select register {
+            Plain => attach(stem, "니")
+            Casual where stem.outer_is_copula_neg || stem.is_copula_like => attach(stem, "야")
+            Casual => a_form(stem)
+            Haeyo where stem.is_copula_like => attach(stem, "에요")
+            Haeyo => "{haeyo_a_form(stem)}요"
+            Hapsyo => formal(stem, "니까")
+        }
+
+    rule generate.final_text.exclamative
+        = frame[Final(Exclamative)]
+        => select register {
+            Plain where tense: NonPast && stem.korean_kind: Action|Existence => attach(stem, "는구나")
+            Plain => attach(stem, "구나")
+            Casual => attach(stem, "네")
+            Haeyo => attach(stem, "네요")
+            Hapsyo => formal(stem, "니다")
+        }
+
+    rule generate.final_text.confirm
+        = frame[Final(Confirm)]
+        => select register {
+            Plain|Casual => attach(stem, "지")
+            Haeyo => attach(stem, "죠")
+            Hapsyo => formal(stem, "니다")
+        }
+
+    rule generate.final_text.wonder
+        = frame[Modal(Wonder)]
+        => select register {
+            Plain|Casual => call wonder_ka()?
+            Haeyo|Hapsyo => call wonder_ka()? ++ "요"
+        }
+
+    rule generate.final_text.imperative
+        = frame[Final(Imperative)]
+        => select register {
+            Plain => "{a_form(stem)}라"
+            Casual => a_form(stem)
+            Haeyo where stem.is_honorific_si => "{haeyo_a_form(stem)}요"
+            Haeyo => attach_eu(stem, "세요")
+            Hapsyo => attach_eu(stem, "십시오")
+        }
+
+    rule generate.final_text.propositive
+        = frame[Final(Propositive)]
+        => select register {
+            Plain|Casual => attach(stem, "자")
+            Haeyo|Hapsyo => attach_eu(stem, "ㅂ시다")
+        }
+
+    rule generate.final_text.recall
+        = frame[Modal(Recall)]
+        => select register {
+            Plain|Casual where wh_head => attach(stem, "더라")
+            Plain|Casual => attach(stem, "던가")
+            Haeyo|Hapsyo => attach(stem, "던가요")
+        }
+
+    rule generate.final_text.prohibitive
+        = frame[Final(Prohibitive)]
+        => select register {
+            Plain => attach(stem, "지 마라")
+            Casual => attach(stem, "지 마")
+            Haeyo => attach(stem, "지 마세요")
+            Hapsyo => attach(stem, "지 마십시오")
+        }
+
+    rule generate.final_text.request
+        = frame[Final(Request)]
+        => select register {
+            Plain|Casual where stem.outer_is_copula_neg => attach(stem, "고")
+            Plain|Casual => a_form(stem)
+            Haeyo => "{haeyo_a_form(stem)}요"
+            Hapsyo => attach_eu(stem, "십시오")
+        }
+
+    rule generate.final_text.reminder
+        = frame[Modal(Reminder)]
+        => select register {
+            Plain|Casual => attach(stem, "잖아")
+            Haeyo => attach(stem, "잖아요")
+            Hapsyo => attach(stem, "지 않습니까")
+        }
+
+    rule generate.final_text.hearsay
+        = frame[Modal(Hearsay)]
+        => select register {
+            Plain|Casual => replace_end(declarative_plain_text(stem, tense), "다", "대")
+            Haeyo|Hapsyo => replace_end(declarative_plain_text(stem, tense), "다", "대") ++ "요"
+        }
+
+    rule generate.final_text.presumed
+        = frame[Modal(Presumed)]
+        => select register {
+            Plain => attach_eu(stem, "ㄹ 것이다")
+            Casual => attach_eu(stem, "ㄹ 거야")
+            Haeyo => attach_eu(stem, "ㄹ 거예요")
+            Hapsyo => attach_eu(stem, "ㄹ 겁니다")
+        }
+
+    rule generate.final_text.obligation_reminder
+        = frame[Modal(ObligationReminder|Resolve)]
+        => select register {
+            Plain|Casual => "{a_form(stem)}야지"
+            Haeyo|Hapsyo => "{a_form(stem)}야죠"
+        }
+}

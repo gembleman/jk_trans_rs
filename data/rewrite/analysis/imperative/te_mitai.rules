@@ -1,0 +1,53 @@
+phase analysis
+
+use common::analysis_tails::{%TE_COMMA_MITAI, %TE_MITAI}
+use common::boundary::{%TE_REQUEST_TAIL}
+
+rule metcha.merge =
+    め:[p=名詞-普通名詞-一般 l=め s=め]
+    っちゃ:[p=助動詞 l=つう s=っちゃ adj]
+    => め, っちゃ => merge(s=めっちゃ p=副詞 l=目茶 t= f= k=メッチャ fresh)
+
+rule tte.noun.merge =
+    (< [p=名詞])
+    っ:[p=助詞-副助詞 l=っ s=っ]
+    て:[p=助詞-接続助詞 s=て adj]
+    => っ, て => merge(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh)
+
+rule te_mitai.na =
+    head:[%TE_MITAI]
+    な:[p=助動詞 l=だ s=な f=連体形 !fk=fused]{token(p=助詞-終助詞 l=$s t= f=)}
+    => head[2] => split(token(s=み p=動詞-非自立可能 l=見る t=上一段-マ行 f=連用形-一般 k=ミ fresh) + token(s=たい p=助動詞 l=たい t=助動詞-タイ f=終止形-一般 k=タイ fresh))
+
+rule te_mitai.no =
+    head:[%TE_MITAI]
+    の:[p=助詞-準体助詞 s=の]{token(p=助詞-終助詞 l=$s t= f=)}
+    (> [EOS | p=補助記号])
+    => head[2] => split(token(s=み p=動詞-非自立可能 l=見る t=上一段-マ行 f=連用形-一般 k=ミ fresh) + token(s=たい p=助動詞 l=たい t=助動詞-タイ f=連体形-一般 k=タイ fresh))
+
+rule te_mitai.plain =
+    head:[%TE_MITAI]
+    (> [!s=に !p=感動詞 !(p=助動詞 l=だ s=だ)])
+    => head[2] => split(token(s=み p=動詞-非自立可能 l=見る t=上一段-マ行 f=連用形-一般 k=ミ fresh) + token(s=たい p=助動詞 l=たい t=助動詞-タイ f=終止形-一般 k=タイ fresh))
+
+rule te_mitai.comma.plain =
+    head:[%TE_COMMA_MITAI]
+    (> [EOS | p=補助記号 | p=助動詞 l=です | p=助詞-終助詞])
+    => head[3] => split(token(s=み p=動詞-非自立可能 l=見る t=上一段-マ行 f=連用形-一般 k=ミ fresh) + token(s=たい p=助動詞 l=たい t=助動詞-タイ f=終止形-一般 k=タイ fresh))
+
+rule matte_te.merge =
+    (< [p=動詞 l=待つ f=連用形])
+    て:[p=助動詞 l=てる s=て f=連用形 !fk=fused]
+    てて:[p=助詞-接続助詞 s=て adj]
+    (> %TE_REQUEST_TAIL)
+    => て, てて => merge(s=$s p=助詞-接続助詞 l=て t= f= k=テテ fresh)
+
+rule toku_nakya.nakya =
+    head:[p=助動詞 l=とく f=未然形 !fk=fused s=とか|どか]
+    (> [p=助動詞 l=ない s=なきゃ|なくちゃ|なきゃあ])
+    => head => split(token(s=$head.s[:1] p=助詞-接続助詞 l=て t= f= k=テ fresh) + token(s=か p=動詞-非自立可能 l=置く t=五段-カ行 f=未然形-一般 k=オ fresh))
+
+rule toku_nakya.nakucha =
+    head:[p=助動詞 l=とく f=未然形 !fk=fused s=とか|どか]
+    (> [p=助動詞 l=ない s=なく f=連用形 !fk=fused] [p=助詞-接続助詞 s=ちゃ])
+    => head => split(token(s=$head.s[:1] p=助詞-接続助詞 l=て t= f= k=テ fresh) + token(s=か p=動詞-非自立可能 l=置く t=五段-カ行 f=未然形-一般 k=オ fresh))

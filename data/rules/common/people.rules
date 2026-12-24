@@ -1,0 +1,87 @@
+phase common
+
+list PERSON_COUNTER_COMPOUND_SUFFIXES = 分|前|組|兄弟|姉妹|目|称|部屋|席|力|編成|用|乗り|当たり|当り|あたり|世帯|暮らし|家族|旅|掛け|がけ|制|向け|専用|料金|料|プレイ|プレー|対戦|打ち|展|芝居|相撲|勝ち|脚|パーティー|パーティ|チーム|グループ|基準|創業|起業|企業
+
+list PERSON_COUNT_DIGIT_SUFFIXES = 用|掛け|がけ|部屋|家族|世帯|専用|対戦|プレイ|プレー|チーム|グループ|パーティー|パーティ|向け|制|編成|乗り|基準|創業|起業|企業|料金
+
+list PEOPLE_COUNTER_LEMMAS = 人|名
+
+list FIRST_PERSON_TACHI_PRONOUNS = 私|わたし|ワタシ|あたし|アタシ|わたくし|僕|ぼく|ボク|俺|おれ|オレ
+
+list FIRST_PERSON_SELF_TERMS = うち|ウチ|自分
+
+list KANA_KIN_TERMS = ばあ|ばー|じい|じー|じぃ|にい|にー|にぃ|ねえ|ねー|ねぇ|あね|あに|にいに|ねえね|おにい|おにぃ|おねえ|おねぇ|おじい|おばあ|おじ|おば
+
+list BIG_KANA_HIRA = あ|い|う|え|お|か|が|き|ぎ|く|ぐ|け|げ|こ|ご|さ|ざ|し|じ|す|ず|せ|ぜ|そ|ぞ|た|だ|ち|ぢ|つ|づ|て|で|と|ど|な|に|ぬ|ね|の|ば|ぱ|ひ|び|ぴ|ふ|ぶ|ぷ|べ|ぺ|ほ|ぼ|ぽ|ま|み|む|め|も|や|ゆ|よ|ら|り|る|れ|ろ|わ|ゐ|ゑ|ん|ゔ|きゃ|きゅ|きょ|しゃ|しゅ|しょ|ちゃ|ちゅ|ちょ|にゃ|にゅ|にょ|ひゃ|ひゅ|ひょ|みゃ|みゅ|みょ|りゃ|りゅ|りょ|ぎゃ|ぎゅ|ぎょ|じゃ|じゅ|じょ|ぢゃ|ぢゅ|ぢょ|びゃ|びゅ|びょ|ぴゃ|ぴゅ|ぴょ|れい
+
+list BIG_KANA_KATA = ア|イ|ウ|エ|オ|カ|ガ|キ|ギ|ク|グ|ケ|ゲ|コ|ゴ|サ|ザ|シ|ジ|ス|ズ|セ|ゼ|ソ|ゾ|タ|ダ|チ|ヂ|ツ|ヅ|テ|デ|ト|ド|ナ|ニ|ヌ|ネ|ノ|ハ|バ|パ|ヒ|ビ|ピ|フ|ブ|プ|ヘ|ベ|ペ|ホ|ボ|ポ|マ|ミ|ム|メ|モ|ヤ|ユ|ヨ|ラ|リ|ル|レ|ロ|ワ|ヰ|ヱ|ヲ|ン|ヴ|ヷ|ヸ|ヹ|ヺ|キャ|キュ|キョ|シャ|シュ|ショ|チャ|チュ|チョ|ニャ|ニュ|ニョ|ヒャ|ヒュ|ヒョ|ミャ|ミュ|ミョ|リャ|リュ|リョ|ギャ|ギュ|ギョ|ジャ|ジュ|ジョ|ヂャ|ヂュ|ヂョ|ビャ|ビュ|ビョ|ピャ|ピュ|ピョ
+
+list KANA_NAME_HONORIFICS = ちゃん|くん|さん|たん|さま
+
+cond KANJI_NAME_PART = p=名詞 !p=名詞-数詞|名詞-普通名詞-助数詞可能 s:kanji k:any
+
+list NAME_TITLES = 様|姉|兄|妹|弟|母|父|君|殿|氏|嬢|先生|先輩|後輩|姫|王|神
+
+cond KANJI_NAME_TAIL = %KANJI_NAME_PART !s=@NAME_TITLES adj
+
+cond KANJI_NO_MID = p=助詞|名詞|接尾辞|連体詞|接頭辞 s=ノ|之|乃 adj
+
+cond GIVEN_NAME_HONORIFIC = p=接尾辞 s=@PERSON_HONORIFIC_SUFFIXES|@HONORIFIC_TITLE_SUFFIXES|@PET_NAME_SUFFIXES
+
+cond PERSON_WLSP = nf=person !l=手|先 | l=@PERSON_BEYOND_WLSP
+
+cond PERSON_HOST_TOKEN = p=名詞 nf=person | p=接尾辞 sc=plural_person_lemma|name_honorific_suffix | p=接尾辞 l=者
+
+cond COLLECTIVE_WLSP = wc=1.1951|1.1940.07|1.1960|1.2040.01|1.2100.01|1.2100.02|1.2100.03|1.2100.06|1.2100.07|1.2110.01|1.2120.01|1.2140
+
+cond ANIMAL_WLSP = wc=1.55
+
+cond ANIMATE = %PERSON_WLSP | %ANIMAL_WLSP
+
+cond AGENT_NOUN = wc=1.2 | %ANIMATE | %PERSON_HOST_TOKEN
+
+list PERSON_BEYOND_WLSP = みんな|子ども|お客さん|お客様|おじいちゃん|おばあちゃん|二人|マザー|お姉ちゃん|お兄ちゃん|お母さま|お父さま|みなさん|主君様|ちび|炎神|竜女|神使|ネチズン|マフィア|公方|天師|領民|花神|ムスリム|老耄|役職員|エルフ|聖徒|ノーム|フォロワー|肉屋|農夫|ハッカー|鉱員|モンク|ゲーマー|ゴブリン|老骨|バンシー|野盗|クラスメイト|全員|一同|三男|いとこ|区民|スリ|店長|お年寄り|司会|ボディガード
+
+cond GA_PLACE_MARK = p=助詞-格助詞 s=ヶ|ケ|ヵ
+
+cond GA_PLACE_LEFT = p=名詞 s:han
+
+list GA_PLACE_UNITS = 月|国|所|年|日|回|間|条|部
+
+list GA_PLACE_ATTACHED_UNITS = ヶ月|ヶ国|ヶ所|ヶ年|ヶ日|ヶ回|ヶ間|ヶ条|ヶ部|ケ月|ケ国|ケ所|ケ年|ケ日|ケ回|ケ間|ケ条|ケ部|ヵ月|ヵ国|ヵ所|ヵ年|ヵ日|ヵ回|ヵ間|ヵ条|ヵ部
+
+cond GA_PLACE_RIGHT = p=名詞 s:han !p=名詞-数詞 !s=@GA_PLACE_UNITS adj
+
+cond GA_PLACE_RIGHT_HARA = p=接頭辞 l=原 k=ゲン adj
+
+cond GA_PLACE_ATTACHED = p=名詞 s[:1]:"ヶケヵ" s[1:]:han !s=@GA_PLACE_ATTACHED_UNITS adj
+
+list KANA_COMMON_NOUNS = みな|だんな|ちそう|ころ|こと|ふたり|ところ|ばか|さっき|いま|すべて|せい|ゆえ|まえ|しゅじん|あるじ|よめ|よそ|ねこ|うさぎ|くま|ぶた|わん|うさ|つかれ|あん|とう|ちんぽ|ちんちん|まんこ|おち|かみ|はら|ひま|すな|いも|むね|ふたなり|いもうと|こいびと|まいご|めがね|きもち|きも|ゆび|へん|よゆう|なう|よこう|にしん|とど|たぬき|いぬ|からす|ねずみ|ひつじ|うみ|たこ|いわし|きのこ|ぺんぎん|ひよこ|にわとり|うなぎ|すずめ|かもめ|やぎ|うずら|とこ|とけい|こねこ|みかん|かみなり|だるま|こっくり|はにわ|ずきん|たんぽぽ|やきもち|なじみ|はばかり|ぼう|りんかい|がわ|とと|じん|だゆう|いおう|ぼっ|じっ
+
+cond CHA_STUB = s=ちゃ|ちゃあ|ちゃぁ|ちゃー (p=助動詞 l=だ f=終止形-融合 | p=助詞-接続助詞 l=て)
+
+cond ANI_NOUN = p=名詞-普通名詞 l=兄 s=兄|にい|にー|にぃ
+
+cond VOCATIVE_NN = p=感動詞 (s=ン|ん | s=ん$ s[:-1]:"ぁあー")
+
+list NAME_HONORIFIC_SUFFIXES = ちゃん|ちゃーん|くん|さん
+
+list PERSON_HONORIFIC_SUFFIXES = さん|ちゃん|くん|君|様
+
+list HONORIFIC_TITLE_SUFFIXES = さま|殿|先輩|せんぱい
+
+list PET_NAME_SUFFIXES = たん|ちん|ちゃま|っち
+
+list HUMBLE_PRONOUN_SOURCES = 私|わたし|ワタシ|わたくし
+
+list HUMBLE_PLAIN_FORMS = 나|내|우리|우리들
+
+list HUMBLE_FORMS = 저|제|저희|저희들
+
+cond FIRST_PERSON_PLURAL_PRONOUN = p=代名詞 sc=first_person_pronoun_lemma !s=@HUMBLE_PRONOUN_SOURCES !l=余-代名詞
+cond ORA_PRONOUN = p=代名詞 l=己 k=オラ
+cond UCHI_PRONOUN = p=代名詞|名詞 s=うち|ウチ|内
+cond PLURAL_SUFFIX = p=接尾辞-名詞的-一般 l=等|達|共 adj
+cond PLURAL_SUFFIX_NO_TOMO = %PLURAL_SUFFIX !l=共
+cond HUMBLE_PRONOUN = p=代名詞 s=@HUMBLE_PRONOUN_SOURCES
+cond TOMO_SUFFIX = p=接尾辞-名詞的-一般 l=共 adj

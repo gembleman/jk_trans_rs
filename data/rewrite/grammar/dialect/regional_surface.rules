@@ -1,0 +1,11 @@
+phase grammar
+
+rule regional_surface.jake_kara = da:[p=助動詞 l=だ s=じゃ]{token(s=だ)} kara:[p=助詞-接続助詞 l=から s=け|けん adj]{token(s=から)}
+
+rule regional_surface.chaaru_te_yaru =
+    te:[p=助詞-接続助詞 l=て s=ちゃ|じゃ]{token(s=て)}
+    yaru:[p=動詞-非自立可能 l=遣る s=る adj]{token(s=やる)}
+
+rule regional_surface.chuu_quote = to:[p=助詞-格助詞 l=と s=ち]{token(s=と)} iu:[p=動詞 l=言う s=ゅう adj]{token(s=いう)}
+
+rule regional_surface.teyoka = te:[p=助詞-接続助詞 l=て s=て|で] yoi:[p=形容詞-非自立可能 l=良い s=よ adj]{token(s=いい)} (> [p=助詞-終助詞 s=か])

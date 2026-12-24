@@ -1,0 +1,19 @@
+phase lexical
+
+rule stutter.dakara.triple =
+    (< [BOS | p=補助記号])
+    [p=助動詞 l=だ s=だ]{retag(接続詞, "だからだからだから_그러니까 그러니까 그러니까")}
+    kara1:[p=助詞-接続助詞 s=から]
+    da2:[p=助動詞 l=だ s=だ]
+    kara2:[p=助詞-接続助詞 s=から]
+    da3:[p=助動詞 l=だ s=だ]
+    kara3:[p=助詞-接続助詞 s=から]
+    => kara1, da2, kara2, da3, kara3 => blank
+
+rule stutter.dakara.double =
+    (< [BOS | p=補助記号])
+    [p=助動詞 l=だ s=だ]{retag(接続詞, "だからだから_그러니까 그러니까")}
+    kara1:[p=助詞-接続助詞 s=から]
+    da2:[p=助動詞 l=だ s=だ]
+    kara2:[p=助詞-接続助詞 s=から]
+    => kara1, da2, kara2 => blank

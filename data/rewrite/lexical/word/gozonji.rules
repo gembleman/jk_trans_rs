@@ -1,0 +1,38 @@
+phase lexical
+
+rule gozonji.noun_to_verb =
+    (< [p=接頭辞 l=御])
+    zonji:[p=名詞-普通名詞-一般 l=存知 s=存知]{token(s=存じ p=動詞-一般 l=存ずる t=サ行変格 f=連用形-一般)}
+    (> [p=助動詞 l=です])
+
+rule gozonji.think_after_quote =
+    (< [p=助詞-格助詞 s=と])
+    [p=動詞 l=存ずる]{lemma("存ずる_생각하")}
+    (!> [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=居る])
+    (!> [p=助動詞 l=てる|とる])
+
+rule gozonji.think_after_quote_topic =
+    (< [p=助詞-格助詞 s=と] [p=助詞-係助詞 l=は])
+    [p=動詞 l=存ずる]{lemma("存ずる_생각하")}
+    (!> [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=居る])
+    (!> [p=助動詞 l=てる|とる])
+
+rule gozonji.think_after_quoted_wish =
+    (< [p=助動詞 l=たい | p=助詞-接続助詞 s=ば | f=意志推量形] [p=助詞-格助詞 s=と] [p=助詞-係助詞 l=は]?)
+    [p=動詞 l=存ずる]{lemma("存ずる_생각하")}
+
+rule gozonji.think_after_manner_adverb =
+    (< [p=副詞 s=そう|こう|ああ|どう])
+    [p=動詞 l=存ずる]{lemma("存ずる_생각하")}
+
+rule gozonji.think_after_ni =
+    (< [p=助詞-格助詞|助動詞 s=に])
+    [p=動詞 l=存ずる]{lemma("存ずる_생각하")}
+
+rule gozonji.think_after_desiderative =
+    (< [p=助動詞 l=たい f=連用])
+    [p=動詞 l=存ずる]{lemma("存ずる_생각하")}
+
+rule gozonji.think_after_adverbial_adjective =
+    (< [p=形容詞 f=連用形])
+    [p=動詞 l=存ずる]{lemma("存ずる_생각하")}

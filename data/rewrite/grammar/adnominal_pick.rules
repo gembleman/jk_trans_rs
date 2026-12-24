@@ -1,0 +1,56 @@
+phase grammar
+
+rule adnominal_pick.dono = [p=連体詞 l=何の k=ドノ]{lemma(どの_어느)} (> [p=名詞|代名詞|接頭辞|接尾辞])
+
+rule adnominal_pick.shaped_predicate =
+    demonstrative:[p=連体詞 l=そんな|こんな|あんな]
+    [p=形状詞-一般|名詞-普通名詞-形状詞可能 ex=shaped_predicate_head]
+    [p=助動詞 l=だ|です !f=連体形]
+    (!> [p=助動詞|形容詞-非自立可能]*? [p=助動詞|形容詞-非自立可能 f=連体形] [p=名詞|代名詞|接尾辞])
+    => demonstrative if l=そんな => retag(副詞, そう)
+       demonstrative if l=こんな => retag(副詞, こう)
+       demonstrative if l=あんな => retag(副詞, ああ)
+
+rule adnominal_pick.shaped_predicate_dono =
+    [p=連体詞 l=どんな]{retag(副詞, どう)}
+    [p=形状詞-一般|名詞-普通名詞-形状詞可能 ex=shaped_predicate_head]
+    [p=助動詞 l=だ|です !f=連体形|意志推量形]
+    (!> [p=助詞-係助詞 s=も])
+    (!> [p=助詞-副助詞 s=って])
+    (!> [p=助動詞|形容詞-非自立可能]*? [p=助動詞|形容詞-非自立可能 f=連体形] [p=名詞|代名詞|接尾辞])
+
+rule adnominal_pick.adverb_before_ku_form =
+    demonstrative:[p=連体詞 l=そんな|こんな|あんな]
+    [p=形容詞|副詞 t=形容詞 f=連用形 | p=名詞-普通名詞-副詞可能 s=く$]
+    (!> [p=助詞-接続助詞 l=て] [p=形容詞|形状詞|名詞])
+    => demonstrative if l=そんな => retag(副詞, そう)
+       demonstrative if l=こんな => retag(副詞, こう)
+       demonstrative if l=あんな => retag(副詞, ああ)
+
+rule adnominal_pick.adverb_before_verb =
+    demonstrative:[p=連体詞 l=そんな|こんな|あんな]
+    [p=動詞 | p=形容詞 !f=連用形]
+    (!> [p=名詞|代名詞|接頭辞|接尾辞])
+    (!> [p=補助記号-括弧開 s=「|『|“|‘] [p=名詞|代名詞|感動詞] [p=補助記号-括弧閉])
+    (!> [p=動詞|助動詞 f=未然形|連用形]*?
+        [p=動詞|助動詞 f=連用形 | p=形容詞 f=語幹]
+        [p=名詞|接尾辞-名詞的])
+    (!> [p=助動詞|動詞|形容詞-非自立可能|形状詞|助詞-接続助詞]*?
+        [p=助動詞|動詞|形容詞 f=連体形]
+        [p=名詞|代名詞|接頭辞|接尾辞|補助記号-括弧開])
+    => demonstrative if l=そんな => retag(副詞, そう)
+       demonstrative if l=こんな => retag(副詞, こう)
+       demonstrative if l=あんな => retag(副詞, ああ)
+
+rule adnominal_pick.adverb_before_adverb =
+    demonstrative:[p=連体詞 l=そんな|こんな|あんな]
+    [p=副詞 !t=形容詞]
+    (!> [!VACANT p=名詞|代名詞|接尾辞|連体詞])
+    (!> [p=助詞-格助詞 l=の])
+    (!> [p=助動詞|動詞|形容詞-非自立可能|形状詞|助詞-接続助詞|助詞-格助詞|助詞-係助詞
+         | p=形容詞 f=語幹]*?
+        [p=助動詞|動詞|形容詞 f=連体形]
+        [p=名詞|代名詞|接尾辞|補助記号-括弧開])
+    => demonstrative if l=そんな => retag(副詞, そう)
+       demonstrative if l=こんな => retag(副詞, こう)
+       demonstrative if l=あんな => retag(副詞, ああ)

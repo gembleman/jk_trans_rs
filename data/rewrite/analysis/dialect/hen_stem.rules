@@ -1,0 +1,17 @@
+phase analysis
+
+rule hen_stem.noun_deru = n:[p=名詞 s=出]{token(p=動詞-一般 l=出る t=下一段-ダ行 f=未然形-一般)} ぇ:[p=補助記号 s=ぇ adj] (> [p=助動詞 l=へん])
+
+rule hen_stem.noun_makeru = n:[p=名詞 l=負け k=マケ]{token(p=動詞-一般 l=負ける t=下一段-カ行 f=未然形-一般)} (> [p=名詞 l=変 s=へん])
+
+rule hen_stem.se_particle =
+    (< [p=名詞])
+    せ:[p=助詞-終助詞 s=せ]{token(p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-一般)}
+    ぇ:[p=補助記号 s=ぇ adj]
+    (> [p=助動詞 l=へん])
+
+rule hen_stem.hase =
+    hase:[p=名詞 s=はせ]
+    ぇ:[p=補助記号 s=ぇ adj]
+    (> [p=助動詞 l=へん])
+    => hase => split(token(s=は p=助詞-係助詞 l=は t= f=) + token(s=せ p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-一般))

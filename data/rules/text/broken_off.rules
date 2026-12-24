@@ -1,0 +1,20 @@
+phase text
+
+table broken_off select first log broken_off gate "くださ" "下さ" "なさ" "しま" "ざいま" "いただきま" "頂きま" "てきま" "ごめ" {
+    row broken_kudasai: "くださ" !peek([っッー〜~]* (kana - [っッー])) => "ください"
+    row broken_te_kudasai: peek back("て") "下さ" !peek([っッー〜~]* (kana - [っッー])) => "下さい"
+    row broken_de_kudasai: peek back("で") "下さ" !peek([っッー〜~]* (kana - [っッー])) => "下さい"
+    row broken_gomen_nasai: peek back("ごめん") "なさ" !peek([っッー〜~]* (kana - [っッー])) => "なさい"
+    row broken_gomen_kanji_nasai: peek back("御免") "なさ" !peek([っッー〜~]* (kana - [っッー])) => "なさい"
+    row broken_oyasumi_nasai: peek back("おやすみ") "なさ" !peek([っッー〜~]* (kana - [っッー])) => "なさい"
+    row broken_okaeri_nasai: peek back("おかえり") "なさ" !peek([っッー〜~]* (kana - [っッー])) => "なさい"
+    row broken_shitsurei_shimasu: peek back("失礼") "しま" !peek([っッー〜~]* (kana - [っッー])) => "します"
+    row broken_itashimasu: peek back("いた") "しま" !peek([っッー〜~]* (kana - [っッー])) => "します"
+    row broken_onegai_shimasu: peek back("願い") "しま" !peek([っッー〜~]* (kana - [っッー])) => "します"
+    row broken_onegai_kana_shimasu: peek back("ねがい") "しま" !peek([っッー〜~]* (kana - [っッー])) => "します"
+    row broken_gozaimasu: peek back("ご") "ざいま" !peek([っッー〜~]* (kana - [っッー])) => "ざいます"
+    row broken_itadakimasu: "いただきま" !peek([っッー〜~]* (kana - [っッー])) => "いただきます"
+    row broken_itadaki_kanji: "頂きま" !peek([っッー〜~]* (kana - [っッー])) => "頂きます"
+    row broken_ittekimasu: peek back("っ") "てきま" !peek([っッー〜~]* (kana - [っッー])) => "てきます"
+    row broken_gomen: !peek back(kana) "ごめ" !peek([っッー〜~]* (kana - [っッー])) => "ごめん"
+}

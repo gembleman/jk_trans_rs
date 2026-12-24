@@ -1,0 +1,7 @@
+phase lexical
+
+use common::food::{%TASTE_FOOD_NOUN}
+
+rule yakeru.food =
+    (< [%TASTE_FOOD_NOUN !l=薬 | p=名詞 s=卵] [p=助詞-格助詞|助詞-係助詞 s=が|は|も] [p=副詞|助詞-格助詞]*3?)
+    [p=動詞 l=焼ける]{lemma(焼ける_구워지)}

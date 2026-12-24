@@ -1,0 +1,5 @@
+phase analysis
+
+rule ren_name.hostless =
+    (< [BOS | p=補助記号 | p=感動詞 | p=助詞 | p=名詞])
+    [p=助動詞 s=れん l=れる]{token(p=名詞-固有名詞-人名-名 l=れん t= f= k=レン)}

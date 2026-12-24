@@ -1,0 +1,44 @@
+phase analysis
+
+use common::analysis_tails::{%NI_ARGUMENT_SAHEN_TAIL, %NI_ARGUMENT_VERB_TAIL}
+use common::concession::{%NI_KAKAWARAZU_HOST}
+use common::pos::{@ADNOMINAL_DEMONSTRATIVES}
+
+rule shaped_ni.before_dependent_verb =
+    [p=名詞-普通名詞-形状詞可能]
+    [p=助詞-格助詞 s=に]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ)}
+    (> [p=動詞-非自立可能 !l=成る|為る|有る|過ぎる])
+
+rule shaped_ni.before_kakawarazu =
+    (< [p=名詞|形状詞])
+    [p=助動詞 l=だ s=に f=連用形-ニ]{retag(助詞-格助詞, に)}
+    (> [%NI_KAKAWARAZU_HOST] [p=助動詞 l=ず])
+
+rule shaped_ni.jouzu_ni =
+    上手:[p=名詞-普通名詞-形状詞可能 l=上手]
+    に:[s=に adj]
+    (> [p=動詞 !l=成る|為る])
+    => 上手, に => merge(s=$s p=副詞 l=上手に_잘 t= f= k=ジョウズニ fresh=漢)
+
+rule shaped_ni.jiki_ni =
+    直:[p=名詞-普通名詞-副詞可能 l=直 k=ジキ s=じき|直]
+    に:[s=に]
+    => 直, に => merge(s=$s p=副詞 l=直に_곧 t= f= k=ジキニ fresh=漢)
+
+rule shaped_ni.jiki = [p=名詞-普通名詞-副詞可能 l=直 k=ジキ s=じき|直]{retag(副詞, 直_곧)}
+
+rule shaped_ni.jika_ni =
+    直:[p=名詞-普通名詞-一般 l=直 s=直]
+    に:[s=に]
+    => 直, に => merge(s=$s p=副詞 l=直に_직접 t= f= k=ジカニ fresh=漢)
+
+rule shaped_ni.hen_deictic_neighbourhood =
+    (< [p=連体詞 l=此の|其の|彼の|何の])
+    へん:[p=名詞 l=変 s=へん|ヘン]{token(p=名詞-普通名詞-一般 l=辺)}
+    case:[p=助動詞 l=だ s=で|に adj]{token(p=助詞-格助詞 l=$s t= f=)}
+
+rule shaped_ni.modified_noun =
+    (< [p=連体詞 !s=@ADNOMINAL_DEMONSTRATIVES | p=助詞-格助詞 s=の | f=連体形])
+    [p=名詞-普通名詞-形状詞可能 !nc=manner]
+    [p=助動詞 l=だ s=に f=連用形-ニ]{retag(助詞-格助詞, に)}
+    (> (%NI_ARGUMENT_VERB_TAIL | %NI_ARGUMENT_SAHEN_TAIL))

@@ -1,0 +1,5 @@
+phase grammar
+
+rule fused_remainder.ba = (< [p=接尾辞-動詞的|接尾辞-形容詞的|動詞-非自立可能 f=仮定形 !fk=fused]) ya:[p=助詞-接続助詞 l=ば s=ゃ]{token(s=ば)}
+
+rule fused_remainder.wa = (< [p=接尾辞-動詞的 f=連用形 !fk=fused]) ya:[p=助詞-係助詞 l=は s=ゃ]{token(s=は)}

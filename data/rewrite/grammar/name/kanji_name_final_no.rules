@@ -1,0 +1,18 @@
+phase grammar
+
+use common::people::{%GIVEN_NAME_HONORIFIC}
+use common::pos::{%ADNOMINAL_PRED}
+
+rule kanji_name_final_no.honorific =
+    (< [!%ADNOMINAL_PRED !s=って])
+    first:[p=名詞 !p=名詞-数詞|名詞-普通名詞-助数詞可能 s:kanji[1:4] k:any]{blank}
+    乃:[p=助詞 s=乃 adj]
+    (> [%GIVEN_NAME_HONORIFIC])
+    => 乃 => token(s=$first.s乃 p=名詞-固有名詞-人名-名 l=$first.kノ t= f= k=$first.kノ)
+
+rule kanji_name_final_no.proper =
+    (< [!%ADNOMINAL_PRED !s=って])
+    first:[p=名詞-固有名詞 s:kanji[1:4] k:any]{blank}
+    乃:[p=助詞 s=乃 adj]
+    (> [EOS | p=助詞 | p=補助記号 !s=々 | p=空白 | VACANT])
+    => 乃 => token(s=$first.s乃 p=名詞-固有名詞-人名-名 l=$first.kノ t= f= k=$first.kノ)

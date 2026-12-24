@@ -1,0 +1,8 @@
+phase lexical
+
+use common::boundary::{%UTTERANCE_END}
+
+rule adj_ne_final.sister_as_particle =
+    (< [p=形容詞-一般 f=連体形|終止形])
+    [p=名詞-普通名詞-一般 l=姉 s=ねえ|ねぇ|ねー]{token(p=助詞-終助詞 l=ね t= f=)}
+    (> [%UTTERANCE_END])

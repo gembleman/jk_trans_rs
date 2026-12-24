@@ -1,0 +1,100 @@
+phase analysis
+
+use common::forms::{%STEM_CONTINUATIVE}
+
+rule garu.iki_breath =
+    いき:[p=動詞-非自立可能 l=行く k=イキ f=連用形 !fk=fused]
+    がっ:[p=接尾辞-動詞的 l=がる s=がっ adj]
+    (> [p=補助記号])
+    => いき => token(p=名詞-普通名詞-一般 l=息 t= f= k=イキ)
+       がっ => split(token(s=が p=助詞-格助詞 l=が t= f= k=ガ fresh=和) + token(s=っ p=補助記号-一般 l=っ t= f= k=ッ fresh=和))
+
+rule garu.iki_pose =
+    いき:[p=動詞-非自立可能 l=行く k=イキ f=連用形 !fk=fused]
+    がる:[p=接尾辞-動詞的 l=がる adj]
+    (> [!p=補助記号])
+    => いき => token(p=名詞-普通名詞-形状詞可能 l=粋 t= f= k=イキ)
+
+rule garu.iki_pose_kata =
+    いき:[p=動詞-一般 l=生きる s=イキ]{token(p=名詞-普通名詞-形状詞可能 l=粋 t= f= k=イキ)}
+    がる:[p=接尾辞-動詞的 l=がる adj]
+    anchor がる
+
+rule garu.imiai =
+    imi:[p=名詞-普通名詞-サ変可能 l=意味 k=イミ]
+    ai:[p=接尾辞-名詞的 l=合い s=合い adj]
+    => imi, ai => merge(s=$s p=名詞-普通名詞-一般 l=意味合い t= f= k=イミアイ)
+
+rule garu.arigatto =
+    あり:[p=動詞-非自立可能 l=有る k=アリ f=連用形 !fk=fused]
+    がっ:[p=接尾辞-動詞的 l=がる s=がっ adj]
+    (> [p=補助記号])
+    => あり, がっ => merge(s=$s p=感動詞-一般 l=ありがとう t= f= k=アリガッ fresh=和)
+
+rule garu.potential_nai =
+    がれ:[p=接尾辞-動詞的 l=がる s=がれ f=連用形 !fk=fused]
+    ない:[p=形容詞-非自立可能 l=無い adj]{token(p=助動詞 l=ない t=助動詞-ナイ f=$ない.f)}
+
+rule garu.conditional = がれ:[p=接尾辞-動詞的 l=がる s=がれ t=下一段-ラ行 f=連用形 !fk=fused]{token(t=五段-ラ行 f=仮定形-一般)} ば:[p=助詞-接続助詞 s=ば adj]
+
+rule garu.sosogareru =
+    注:[p=名詞-普通名詞-一般 l=注 k=チュウ]
+    がれる:[p=接尾辞-動詞的 l=がる s=がれる|がれ adj]
+    => 注, がれる => merge(がれる s=$s p=動詞-一般 l=注がれる t=下一段-ラ行 k=ソソガレル)
+
+rule garu.mogareru_join =
+    もが:[p=動詞-一般 l=もぐ k=モガ f=未然形 !fk=fused]
+    れ:[p=助動詞 l=れる s=れ adj]
+    => もが, れ => merge(s=$s p=動詞-一般 l=もがれる t=下一段-ラ行 f=連用形-一般 k=モガレ)
+
+rule garu.renyou_ga =
+    verb:[p=動詞-一般 %STEM_CONTINUATIVE]{token(p=名詞-普通名詞-一般 t= f=)}
+    が:[p=接尾辞-動詞的 l=がる s=が f=連体形-省略 adj]{token(p=助詞-格助詞 l=が t= f= k=ガ)}
+
+rule garu.name_ga_re =
+    name:[p=名詞-普通名詞-一般|名詞-固有名詞]
+    がれ:[p=接尾辞-動詞的 l=がる s=がれ adj]
+    ー:[s=ー adj]
+    => がれ => split(token(s=が p=助詞-格助詞 l=が t= f= k=ガ fresh=和) + token(s=れ p=名詞-普通名詞-一般 l=れ t= f= k=レ fresh=和))
+
+rule garu.ga_atta =
+    n:[p=名詞-普通名詞-一般]
+    がっ:[p=接尾辞-動詞的 l=がる s=がっ adj]
+    た:[p=助動詞 l=た adj]
+    => がっ => split(token(s=が p=助詞-格助詞 l=が t= f= k=ガ fresh=和) + token(s=っ p=動詞-非自立可能 l=有る t=五段-ラ行 f=連用形-促音便 k=ッ fresh=和))
+
+rule garu.kuso =
+    クソ:[p=名詞-普通名詞-一般 l=糞 k=クソ]
+    がっ:[p=接尾辞-動詞的 l=がる s=がっ adj]
+    (> [p=補助記号 | EOS])
+    anchor がっ
+    => クソ, がっ => merge(s=$s p=感動詞-一般 l=くそ t= f= k=クソガッ fresh=和)
+
+rule garu.verb_ga_particle =
+    verb:[p=動詞-一般 %STEM_CONTINUATIVE]{token(p=名詞-普通名詞-一般 t= f=)}
+    がっ:[p=接尾辞-動詞的 l=がる s=がっ adj]
+    (> [p=補助記号 | EOS])
+    => がっ => split(token(s=が p=助詞-格助詞 l=が t= f= k=ガ fresh=和) + token(s=っ p=補助記号-一般 l=っ t= f= k=ッ fresh=和))
+
+rule garu.hoshi_stem = hoshi:[p=動詞-一般 l=欲する k=ホッシ]{token(p=形容詞-非自立可能 l=欲しい t=形容詞 f=語幹-一般)} がっ:[p=接尾辞-動詞的 l=がる adj]
+
+rule garu.voiced_ta = がっ:[p=接尾辞-動詞的 l=がる s=がっ] だ:[p=助動詞 l=だ s=だ adj]{token(l=た t=助動詞-タ f=終止形-一般 k=タ)}
+
+rule garu.voiced_ta_no = (< [p=接尾辞-動詞的 l=がる s=がっ]) だ:[p=助動詞 l=だ s=だ] の:[p=助詞-格助詞 s=の adj]{token(p=助詞-終助詞 l=の k=ノ)}
+
+rule garu.lisp_te = がっ:[p=接尾辞-動詞的 l=がる s=がっ] へ:[p=助詞-格助詞 l=へ s=へ adj]{token(p=助詞-接続助詞 l=て k=テ)}
+
+rule garu.kurabe_ai =
+    kurabe:[p=動詞-一般 l=比べ合う s=比べ合い f=連用形 !fk=fused]
+    (> [p=助動詞 l=だ | p=助詞-格助詞 | p=助詞-係助詞 | p=助詞-副助詞])
+    => kurabe => split(token(s=比べ l=比べる t=下一段-バ行 k=クラベ) + token(s=合い p=接尾辞-名詞的-一般 l=合い t= f= k=アイ fresh=和))
+
+rule garu.tsuki_ai =
+    tsuki:[p=動詞-一般 l=突き合う s=突き合い f=連用形 !fk=fused]
+    (> [p=助動詞 l=だ | p=助詞-格助詞 | p=助詞-係助詞 | p=助詞-副助詞])
+    => tsuki => split(token(s=突き l=突く t=五段-カ行 k=ツキ) + token(s=合い p=接尾辞-名詞的-一般 l=合い t= f= k=アイ fresh=和))
+
+rule garu.ga_particle =
+    がっ:[p=接尾辞-動詞的 l=がる s=がっ adj]
+    (> [p=補助記号 | EOS])
+    => がっ => split(token(s=が p=助詞-格助詞 l=が t= f= k=ガ fresh=和) + token(s=っ p=補助記号-一般 l=っ t= f= k=ッ fresh=和))

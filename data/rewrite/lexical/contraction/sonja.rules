@@ -1,0 +1,3 @@
+phase lexical
+
+rule sonja.jaa = [p=代名詞|連体詞 s=そん]{token(s=そんじゃあ p=接続詞 l=そんじゃあ_그럼 t= f=)} [p=助詞-格助詞|接続詞 s=じゃあ]{blank} (> [!s=って])

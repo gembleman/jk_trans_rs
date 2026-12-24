@@ -1,0 +1,141 @@
+phase lexical
+
+use common::forms::{%STEM_CONTINUATIVE}
+
+rule nashi.none_of_doing =
+    prev:[p=動詞 !l=出来る|分かる %STEM_CONTINUATIVE]
+    kko:[p=接尾辞 s=っこ adj]{blank}
+    nashi:[p=名詞-普通名詞-一般 l=無し s=なし|無し|ナシ adj]{lemma(無し_없기)}
+    => prev if t=五段 => token(s=$prev.s|udan f=連体形-一般)
+       prev if t=サ行変格 => token(s=する f=連体形-一般)
+       prev if t=カ行変格 => token(s=くる f=連体形-一般)
+       prev => token(s=$prev.sる f=連体形-一般)
+
+rule nashi.without =
+    (!< [p=動詞 !l=出来る|分かる] [p=接尾辞 s=っこ])
+    (!< [p=助詞-格助詞 s=と] [p=助詞-係助詞 s=も])
+    nashi:[p=名詞-普通名詞-一般 l=無し s=なし|無し|ナシ]{token(p=名詞-普通名詞-副詞可能 l=無し_없이)}
+    ni:[p=助詞-格助詞|助動詞 l=に|で|だ s=に|で]{token(s= p=空白)}
+    (> [!l=成る|為る|も|は|ある|有る|ない|無い])
+
+rule nashi.without_topic =
+    (!< [p=動詞 !l=出来る|分かる] [p=接尾辞 s=っこ])
+    nashi:[p=名詞-普通名詞-一般 l=無し s=なし|無し|ナシ]{token(s=無しでは p=副詞 l=無しでは)}
+    ni:[p=助詞-格助詞|助動詞 l=に|で|だ s=に|で]{token(s= p=空白)}
+    wa:[p=助詞-係助詞 l=は]{token(s= p=空白)}
+    (> [!l=ある|有る|ない|無い])
+
+rule nashi.without_contracted =
+    (!< [p=動詞 !l=出来る|分かる] [p=接尾辞 s=っこ])
+    nashi:[p=名詞-普通名詞-一般 l=無し s=なし|無し|ナシ]{token(s=無しでは p=副詞 l=無しでは)}
+    ja:[p=助詞-格助詞|助動詞 l=で|だ s=じゃ]{token(s= p=空白)}
+    (> [!l=ある|有る|ない|無い])
+
+rule nashi.nuki_de =
+    (< [p=名詞])
+    nuki:[p=名詞-普通名詞-一般 l=抜き k=ヌキ]{token(s=抜きで p=副詞 l=抜きで)}
+    de:[p=助詞-格助詞|助動詞 l=で|だ s=で]{token(s= p=空白)}
+
+rule nashi.nakushite_adjective =
+    (< [p=名詞|代名詞 !p=名詞-普通名詞-副詞可能 !nc=quantity | p=接尾辞-名詞的])
+    naku:[p=形容詞-非自立可能 l=無い f=連用形]{token(p=名詞-普通名詞-副詞可能 l=無し_없이)}
+    [p=動詞-非自立可能 l=為る f=連用形 adj]{blank}
+    [p=助詞-接続助詞 l=て adj]{blank}
+    (!> [p=助詞-係助詞 | p=助動詞 | p=動詞-非自立可能 | p=動詞 sc=te_aux_verb|give_benefactive_verb|receive_benefactive_verb])
+
+rule nashi.nakushite_adjective_topic =
+    (< [p=名詞|代名詞 !p=名詞-普通名詞-副詞可能 !nc=quantity | p=接尾辞-名詞的])
+    naku:[p=形容詞-非自立可能 l=無い f=連用形]{token(s=無しでは p=副詞 l=無しでは)}
+    [p=動詞-非自立可能 l=為る f=連用形 adj]{blank}
+    [p=助詞-接続助詞 l=て adj]{blank}
+    [p=助詞-係助詞 l=は adj]{blank}
+
+rule nashi.nakushite_verb =
+    (< [p=名詞|代名詞 !p=名詞-普通名詞-副詞可能 !nc=quantity | p=接尾辞-名詞的])
+    naku:[p=動詞-一般 l=無くす f=連用形]{token(p=名詞-普通名詞-副詞可能 l=無し_없이)}
+    [p=助詞-接続助詞 l=て adj]{blank}
+    (!> [p=助詞-係助詞 | p=助動詞 | p=動詞-非自立可能 | p=動詞 sc=te_aux_verb|give_benefactive_verb|receive_benefactive_verb])
+
+rule nashi.nakushite_impossible =
+    (< [p=名詞|代名詞 | p=接尾辞-名詞的])
+    naku:[p=動詞-一般 l=無くす f=連用形]{token(p=名詞-普通名詞-副詞可能 l=無し_없이)}
+    [p=助詞-接続助詞 l=て adj]{blank}
+    (> [p=助詞-係助詞]? [p=動詞-非自立可能 l=有る f=連用形] [p=動詞-非自立可能 l=得る])
+
+rule nashi.nakushite_adjective_impossible =
+    (< [p=名詞|代名詞 | p=接尾辞-名詞的])
+    naku:[p=形容詞-非自立可能 l=無い f=連用形]{token(p=名詞-普通名詞-副詞可能 l=無し_없이)}
+    [p=動詞-非自立可能 l=為る f=連用形 adj]{blank}
+    [p=助詞-接続助詞 l=て adj]{blank}
+    (> [p=助詞-係助詞]? [p=動詞-非自立可能 l=有る f=連用形] [p=動詞-非自立可能 l=得る])
+
+rule nashi.nakushite_verb_topic =
+    (< [p=名詞|代名詞 !p=名詞-普通名詞-副詞可能 !nc=quantity | p=接尾辞-名詞的])
+    naku:[p=動詞-一般 l=無くす f=連用形]{token(s=無しでは p=副詞 l=無しでは)}
+    [p=助詞-接続助詞 l=て adj]{blank}
+    [p=助詞-係助詞 l=は adj]{blank}
+
+rule nashi.no_mistake_plain =
+    [p=名詞 l=間違い]{blank}
+    [p=名詞-普通名詞-一般 l=無し s=なし|無し|ナシ adj]{token(s=ない p=形容詞-一般 l=間違い無い_틀림없 t=形容詞 f=終止形-一般)}
+    [p=助動詞 l=だ s=だ adj]{blank}
+
+rule nashi.no_mistake =
+    [p=名詞 l=間違い]{blank}
+    [p=名詞-普通名詞-一般 l=無し s=なし|無し|ナシ adj]{token(s=ない p=形容詞-一般 l=間違い無い_틀림없 t=形容詞 f=終止形-一般)}
+    (> [EOS | s=。|!|…|、|ね|よ|? | p=助動詞 l=です s=です])
+
+rule nashi.forbids =
+    (!< [p=動詞 !l=出来る|分かる] [p=接尾辞 s=っこ])
+    (< [p=動詞|助動詞] [p=助詞 l=の] [p=助詞-係助詞 s=は]?)
+    [p=名詞-普通名詞-一般 l=無し s=なし|無し|ナシ]{token(s=だめ p=形状詞-一般 l=駄目 k=ダメ)}
+    (> [p=助動詞 l=だ|です])
+
+rule nashi.lacks =
+    (!< [p=動詞 !l=出来る|分かる] [p=接尾辞 s=っこ])
+    (< [p=名詞 !l=能 | p=接尾辞-名詞的 | p=助詞 s=は|が|も])
+    (!< [p=助詞-準体助詞 l=の] [p=助詞-係助詞 s=は])
+    nashi:[p=名詞-普通名詞-一般 l=無し s=なし|無し|ナシ]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    da:[p=助動詞 l=だ s=だ]{blank}
+
+rule nashi.lacks_polite =
+    (!< [p=動詞 !l=出来る|分かる] [p=接尾辞 s=っこ])
+    (< [p=名詞 !l=能 | p=接尾辞-名詞的 | p=助詞 s=は|が|も])
+    (!< [p=助詞-準体助詞 l=の] [p=助詞-係助詞 s=は])
+    nashi:[p=名詞-普通名詞-一般 l=無し s=なし|無し|ナシ]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    (> [p=助動詞 l=です s=です | p=助動詞 l=だ|です f=意志推量形])
+
+rule nashi.lacked =
+    (!< [p=動詞 !l=出来る|分かる] [p=接尾辞 s=っこ])
+    (< [p=名詞 !l=能 | p=接尾辞-名詞的 | p=助詞 s=は|が|も])
+    (!< [p=助詞-準体助詞 l=の] [p=助詞-係助詞 s=は])
+    nashi:[p=名詞-普通名詞-一般 l=無し s=なし|無し|ナシ]{token(s=なかっ p=形容詞-非自立可能 l=無い t=形容詞 f=連用形-促音便)}
+    dat:[p=助動詞 l=だ s=だっ]{blank}
+    (> [p=助動詞 l=た])
+
+rule nashi.lacked_polite =
+    (!< [p=動詞 !l=出来る|分かる] [p=接尾辞 s=っこ])
+    (< [p=名詞 !l=能 | p=接尾辞-名詞的 | p=助詞 s=は|が|も])
+    (!< [p=助詞-準体助詞 l=の] [p=助詞-係助詞 s=は])
+    nashi:[p=名詞-普通名詞-一般 l=無し s=なし|無し|ナシ]{token(s=なかっ p=形容詞-非自立可能 l=無い t=形容詞 f=連用形-促音便)}
+    desh:[p=助動詞 l=です s=でし]{token(s=た p=助動詞 l=た t=助動詞-タ f=終止形-一般)}
+    ta:[p=助動詞 l=た s=た]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)}
+
+rule nashi.if_lacking =
+    (!< [p=動詞 !l=出来る|分かる] [p=接尾辞 s=っこ])
+    (< [p=名詞 !l=能 | p=接尾辞-名詞的 | p=助詞 s=は|が|も])
+    (!< [p=助詞-準体助詞 l=の] [p=助詞-係助詞 s=は])
+    nashi:[p=名詞-普通名詞-一般 l=無し s=なし|無し|ナシ]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=連体形-一般)}
+    dat:[p=助動詞 l=だ s=だっ]{blank}
+    tara:[p=助動詞 l=たら s=たら]{token(s=なら p=助動詞 l=だ t=助動詞-ダ f=仮定形-一般)}
+
+rule nashi.even_without =
+    (!< [p=動詞 !l=出来る|分かる] [p=接尾辞 s=っこ])
+    (< [p=名詞|接尾辞-名詞的])
+    nashi:[p=名詞-普通名詞-一般 l=無し s=なし|無し|ナシ]{token(p=名詞-普通名詞-副詞可能 l=無し_없이)}
+    de:[p=助詞-格助詞|助動詞 l=で|だ s=で]{blank}
+    (> [p=助詞-係助詞 s=も] [!l=有る|無い|良い|構う])
+
+rule nashi.compound_without =
+    nashi:[p=名詞-普通名詞-一般 l=休み無し]{token(p=副詞 l="休み無しで_쉬지 않고" t= f=)}
+    [p=助詞-格助詞 s=で adj]{blank}

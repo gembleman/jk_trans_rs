@@ -1,0 +1,51 @@
+phase grammar
+
+use common::pos::{%NI_SHIRO_NOUN_SHIRO, %NI_SHIRO_NOUN_SHITE}
+
+rule ni_shiro.first.shite =
+    noun:[%NI_SHIRO_NOUN_SHITE]
+    ni:[p=助詞-格助詞 s=に]{token(s=で p=助詞-格助詞 l=で t= f=)}
+    shi:[p=動詞 l=為る s=し]{token(s=も p=助詞-係助詞 l=にしても t= f=)}
+    te:[p=助詞-接続助詞 s=て]{blank}
+    mo:[p=助詞-係助詞 s=も]{blank}
+    (> [!p=補助記号-句点]*? [p=助詞-格助詞 s=に] [p=動詞 l=為る s=し|しろ|せよ])
+
+rule ni_shiro.first.shiro =
+    noun:[%NI_SHIRO_NOUN_SHIRO]
+    ni:[p=助詞-格助詞 s=に]{token(s=で p=助詞-格助詞 l=で t= f=)}
+    shi:[p=動詞 l=為る s=しろ|せよ]{token(s=も p=助詞-係助詞 l=にしても t= f=)}
+    (> [!p=補助記号-句点]*? [p=助詞-格助詞 s=に] [p=動詞 l=為る s=し|しろ|せよ])
+
+rule ni_shiro.second.shite =
+    (< [p=助詞-係助詞 l=にしても] [!p=補助記号-句点]*?)
+    noun:[%NI_SHIRO_NOUN_SHITE]
+    ni:[p=助詞-格助詞 s=に]{token(s=で p=助詞-格助詞 l=で t= f=)}
+    shi:[p=動詞 l=為る s=し]{token(s=も p=助詞-係助詞 l=にしても t= f=)}
+    te:[p=助詞-接続助詞 s=て]{blank}
+    mo:[p=助詞-係助詞 s=も]{blank}
+
+rule ni_shiro.second.shiro =
+    (< [p=助詞-係助詞 l=にしても] [!p=補助記号-句点]*?)
+    noun:[%NI_SHIRO_NOUN_SHIRO]
+    ni:[p=助詞-格助詞 s=に]{token(s=で p=助詞-格助詞 l=で t= f=)}
+    shi:[p=動詞 l=為る s=しろ|せよ]{token(s=も p=助詞-係助詞 l=にしても t= f=)}
+
+rule ni_shiro.comma =
+    noun:[%NI_SHIRO_NOUN_SHIRO]
+    ni:[p=助詞-格助詞 s=に]{token(s=で p=助詞-格助詞 l=で t= f=)}
+    shi:[p=動詞 l=為る k=セヨ|シロ]{token(s=も p=助詞-係助詞 l=にしても t= f=)}
+    (> [p=補助記号 s=、|,])
+
+rule ni_shiro.nai.shite =
+    (< [p=助詞 s=は | p=助動詞 s=じゃ | p=助動詞 l=だ s=で])
+    nai:[p=形容詞-非自立可能 l=無い k=ナイ]{token(s=なく f=連用形-一般 k=ナク)}
+    ni:[p=助詞-格助詞 s=に]{token(s=て p=助詞-接続助詞 l=て t= f=)}
+    shi:[p=動詞 l=為る s=し]{token(s=も p=助詞-係助詞 l=も t= f=)}
+    te:[p=助詞-接続助詞 s=て]{blank}
+    mo:[p=助詞-係助詞 s=も]{blank}
+
+rule ni_shiro.nai.shiro =
+    (< [p=助詞 s=は | p=助動詞 s=じゃ | p=助動詞 l=だ s=で])
+    nai:[p=形容詞-非自立可能 l=無い k=ナイ]{token(s=なく f=連用形-一般 k=ナク)}
+    ni:[p=助詞-格助詞 s=に]{token(s=て p=助詞-接続助詞 l=て t= f=)}
+    shi:[p=動詞 l=為る s=しろ|せよ]{token(s=も p=助詞-係助詞 l=も t= f=)}

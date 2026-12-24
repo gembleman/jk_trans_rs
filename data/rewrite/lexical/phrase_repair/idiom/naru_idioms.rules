@@ -1,0 +1,63 @@
+phase lexical
+
+use common::verb_senses::{%NARU_TE_PLAIN_FOLLOW}
+
+rule naru.ima_ni_natte =
+    [p=名詞|副詞 s=今|今頃|今更]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=動詞 l=成る t=五段 f=連用形 adj]{retag(副詞, "今になって_이제 와서")}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    (> [%NARU_TE_PLAIN_FOLLOW])
+
+rule naru.saikin_ni_natte =
+    [p=名詞 l=最近 k=サイキン]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=動詞 l=成る t=五段 f=連用形 adj]{retag(副詞, "最近になって_최근 들어")}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    (> [%NARU_TE_PLAIN_FOLLOW])
+
+rule naru.ato_ni_natte =
+    (< [!(p=連体詞 | p=名詞 | p=代名詞 | p=接尾辞)])
+    [p=名詞 s=後]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=動詞 l=成る t=五段 f=連用形 adj]{retag(副詞, "後になって_나중에 가서")}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    (> [%NARU_TE_PLAIN_FOLLOW])
+
+rule naru.issho_ni_natte =
+    [p=名詞 l=一緒 k=イッショ]{blank}
+    [is=ni adj]{blank}
+    [p=動詞 l=成る t=五段 f=連用形 adj]{retag(副詞, 一緒になって_함께)}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    (> [p=動詞-一般 | p=形容詞-一般 | p=名詞])
+
+rule naru.hisshi_ni_natte =
+    [p=形状詞 l=必死 k=ヒッシ]{blank}
+    [is=ni adj]{blank}
+    [p=動詞 l=成る t=五段 f=連用形 adj]{retag(副詞, 必死になって_필사적으로)}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    (> [%NARU_TE_PLAIN_FOLLOW])
+
+rule naru.yakki_ni_natte =
+    [p=名詞 l=躍起 k=ヤッキ]{blank}
+    [is=ni adj]{blank}
+    [p=動詞 l=成る t=五段 f=連用形 adj]{retag(副詞, "躍起になって_기를 쓰고")}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    (> [%NARU_TE_PLAIN_FOLLOW])
+
+rule naru.muki_ni_naru =
+    (< [!(s=ムキ|むき)])
+    [p=名詞 s=ムキ|むき]{blank}
+    [is=ni adj]{blank}
+    [p=動詞 l=成る t=五段 adj]{retag(動詞-一般, ムキになる_발끈하)}
+
+rule naru.muchuu_ni_naru =
+    [p=形状詞 l=夢中 k=ムチュウ]{blank}
+    [is=ni adj]{blank}
+    [p=動詞 l=成る t=五段 adj]{retag(動詞-一般, "夢中になる_푹 빠지")}
+    (> [!(p=助動詞 l=れる|られる)])
+
+rule naru.inakunaru =
+    [p=動詞 l=居る s=い|居]{blank}
+    [p=助動詞 l=ない f=連用形 adj]{blank}
+    [p=動詞 l=成る t=五段 adj]{retag(動詞-一般, いなくなる_없어지)}

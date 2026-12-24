@@ -1,0 +1,16 @@
+phase lexical
+
+rule naka.after_demonstrative =
+    (< [p=連体詞 s=そんな|こんな|あんな])
+    naka:[p=名詞-普通名詞-副詞可能 l=中 s=中]{token(l=中_가운데)}
+    (!> [p=助詞-格助詞 s=に|へ|を|から])
+
+rule naka.amid_state =
+    (< [sc=naka_immersion_noun|weather_noun | p=接尾辞 s=さ] [p=助詞-格助詞 s=の])
+    naka:[p=名詞-普通名詞-副詞可能 s=中]{token(l=中_속에서)}
+    (> [p=補助記号-読点])
+
+rule naka.among_peers =
+    (< [p=名詞 nc=person] [p=助詞-格助詞 s=の])
+    naka:[p=名詞 s=中]{retag(名詞-普通名詞-一般, 内_중)}
+    (> [p=助詞-格助詞 s=の] [p=名詞 nc=person])

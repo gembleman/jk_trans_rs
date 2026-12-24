@@ -1,0 +1,16 @@
+phase grammar
+
+use common::forms::{%STEM_CONTINUATIVE}
+
+rule volition_reason.kara =
+    verb:[p=動詞-一般 l=頑張る %STEM_CONTINUATIVE]{token(f=終止形-一般)}
+    masu:[p=助動詞 l=ます f=終止形 !fk=fused]
+    (> [p=助詞-接続助詞 l=から])
+    => masu => token(s=でしょう l=です t=助動詞-デス f=意志推量形 k=デショウ)
+
+rule volition_reason.node =
+    verb:[p=動詞-一般 l=頑張る %STEM_CONTINUATIVE]{token(f=終止形-一般)}
+    masu:[p=助動詞 l=ます f=連体形 !fk=fused]
+    no:[p=助詞-準体助詞 s=の]{token(s=から p=助詞-接続助詞 l=から k=カラ)}
+    de:[p=助動詞 l=だ s=で]{blank(de moved)}
+    => masu => token(s=でしょう l=です t=助動詞-デス f=意志推量形 k=デショウ)

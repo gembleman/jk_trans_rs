@@ -1,0 +1,7 @@
+phase analysis
+
+rule chanto_after_counter =
+    (< [l=度|回 | p=助詞-係助詞])
+    chan:[p=接尾辞 s=ちゃん l=ちゃん adj]
+    to:[p=助詞-格助詞 s=と adj]
+    => chan, to => merge(s=$s p=副詞 l=ちゃんと t= f= k=チャント fresh)

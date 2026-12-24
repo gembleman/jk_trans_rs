@@ -1,0 +1,28 @@
+phase lexical
+
+rule tamaru.defiance.ka =
+    [p=動詞|助動詞|接尾辞-動詞的 f=連用形]{token(f=終止形-一般)}
+    [p=助詞-接続助詞|助詞-副助詞 s=て|で]{blank}
+    [p=動詞 s=たまる|堪る|タマル]{token(s=もの p=助詞-終助詞 l=ものか t= f=)}
+    (> [s=^か])
+
+rule tamaru.defiance.monka =
+    [p=動詞|助動詞|接尾辞-動詞的 f=連用形]{token(f=終止形-一般)}
+    [p=助詞-接続助詞|助詞-副助詞 s=て|で]{blank}
+    [p=動詞 s=たまる|堪る|タマル]{blank}
+    mon:[s=もの|もん]{token(s=もの p=助詞-終助詞 l=ものか t= f=)}
+    (> [s=^か|です])
+
+rule tamaru.defiance.monka_polite =
+    (< [s=たまる|堪る|タマル] [s=もの|もん])
+    [p=助動詞 l=です]{blank}
+    (> [s=^か])
+
+rule tamaru.defiance.monka_split =
+    [p=動詞|助動詞|接尾辞-動詞的 f=連用形]{token(f=終止形-一般)}
+    [p=助詞-接続助詞|助詞-副助詞 s=て|で]{blank}
+    [p=動詞 s=たまる|堪る|タマル]{token(s=もの p=助詞-終助詞 l=ものか t= f=)}
+    [p=助詞-係助詞 s=も]{blank}
+    [s=ん]{blank}
+    [p=助動詞 l=です]{blank}
+    (> [s=^か])

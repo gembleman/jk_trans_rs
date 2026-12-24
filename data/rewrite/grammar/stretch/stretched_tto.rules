@@ -1,0 +1,58 @@
+phase grammar
+
+use common::marks::{
+    %BREAK_MARK,
+    %ELLIPSIS_MARK,
+    %FILLER_TTO_SINGLE,
+    %FILLER_TTO_SPLIT,
+    %NONEMPTY_COMMA,
+    %TTO_SINGLE,
+    %TTO_SPLIT,
+    %WAVE_MARK,
+    %WAVE_OR_SMALL_VOWEL,
+}
+
+rule stretched_tto.zu =
+    [p=助動詞 s=ず]{token(s=ずっと_延ばし p=副詞 l=ずっと_延ばし t= f=)}
+    [%WAVE_OR_SMALL_VOWEL]{blank}
+    [%WAVE_OR_SMALL_VOWEL]*{blank}
+    [%TTO_SPLIT | %TTO_SINGLE]{blank}
+
+rule stretched_tto.motto join =
+    [p=副詞 l=最も k=モットモ]{token(s=もっと_延ばし p=副詞 l=もっと_延ばし t= f=)}
+    [%WAVE_MARK]{blank}
+    [%WAVE_MARK]*{blank}
+    [%TTO_SPLIT | %TTO_SINGLE]{blank}
+
+rule filler_tto.comma =
+    comma:[%NONEMPTY_COMMA]
+    tto:[%FILLER_TTO_SPLIT | %FILLER_TTO_SINGLE]
+    (> [EOS | p=補助記号])
+    => comma, tto => token(s= p=補助記号-一般)
+       mark comma, tto drop_tto
+       mark comma, tto moved_comma
+
+rule filler_tto.ellipsis_comma join =
+    ellipsis:[%ELLIPSIS_MARK !p=補助記号-読点]
+    tto:[%FILLER_TTO_SPLIT]
+    comma:[%NONEMPTY_COMMA]
+    => tto, comma => token(s= p=補助記号-一般)
+       mark tto, comma drop_tto
+       mark tto, comma moved_comma
+
+rule filler_tto.ellipsis_run join =
+    ellipsis:[%ELLIPSIS_MARK !p=補助記号-読点]
+    tto:[%FILLER_TTO_SPLIT]
+    first:[%ELLIPSIS_MARK]
+    rest:[%ELLIPSIS_MARK]*
+    => tto, first, rest => token(s= p=補助記号-一般)
+       mark tto, first, rest drop_tto
+       mark tto, first, rest moved_comma
+
+rule filler_tto.mark join =
+    before:[%BREAK_MARK !p=補助記号-読点]
+    tto:[%FILLER_TTO_SPLIT]
+    (> [EOS | p=補助記号])
+    => tto => token(s= p=補助記号-一般)
+       mark tto drop_tto
+       mark tto moved_comma

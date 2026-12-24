@@ -1,0 +1,29 @@
+phase lexical
+
+rule toka_listing.redundant_copula =
+    (< [p=動詞|形容詞|助動詞|接尾辞-形容詞的 f=終止形|連体形 !l=だ|です])
+    [p=助動詞 l=だ|た s=だ]{blank}
+    (> [p=助詞-格助詞 s=と] [p=助詞-副助詞 s=か])
+
+rule toka_listing.denied_reason =
+    (< [p=助詞-接続助詞 s=から])
+    [p=助動詞 l=とく s=とか]{blank}
+    (> [p=助動詞 l=だ s=じゃ|で])
+
+rule toka_listing.reason_after_state =
+    (< [p=形状詞|名詞-普通名詞-形状詞可能] [p=助動詞 l=だ s=だ] [p=助詞-接続助詞 s=から])
+    [p=助詞-格助詞 s=と]{blank}
+    [p=助詞-副助詞 s=か]{blank}
+    (> [EOS | p=補助記号])
+
+rule toka_listing.reason_after_progressive =
+    (< [p=助動詞 l=てる] [p=助詞-接続助詞 s=から])
+    [p=助詞-格助詞 s=と]{blank}
+    [p=助詞-副助詞 s=か]{blank}
+    (> [EOS | p=補助記号])
+
+rule toka_listing.denied_reason_split =
+    (< [p=助詞-接続助詞 s=から])
+    [p=助詞-格助詞 s=と]{blank}
+    [p=助詞-副助詞 s=か]{blank}
+    (> [p=助動詞 l=だ s=じゃ|で])

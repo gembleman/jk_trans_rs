@@ -1,0 +1,28 @@
+phase lexical
+
+rule tail_variants.only_seems =
+    (< [p=動詞|形容詞|助動詞|形状詞] [p=助詞-副助詞 l=だけ])
+    [p=助動詞 l=らしい f=終止形|連体形]{token(s=みたい p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ)}
+
+rule tail_variants.only_state_seems =
+    (< [p=助動詞 l=だ s=な] [p=助詞-副助詞 l=だけ])
+    [p=助動詞 l=らしい f=終止形|連体形]{token(s=みたい p=形状詞-助動詞語幹 l=みたい t= f= k=ミタイ)}
+
+rule tail_variants.might_be =
+    (< [p=助詞-副助詞 l=だけ] [p=助詞-副助詞|助詞-終助詞 s=か] [p=助詞-係助詞 s=も])
+    [p=動詞-一般 l=知る f=未然形]{token(s=知れ l=知れる t=下一段-ラ行 k=シレ)}
+    (> [p=助動詞 l=ず|ない])
+
+rule tail_variants.hate_if =
+    [p=助動詞 l=ちゃう s=ちゃい]{token(s=ちゃ p=助詞-接続助詞 l=て t= f= k=チャ)}
+    [p=形状詞 l=嫌 s=や]{token(s=嫌 k=イヤ)}
+
+rule tail_variants.not_doing_and =
+    (< [p=動詞|助動詞 f=未然形])
+    [p=助動詞 l=ない s=なく]{token(s=ず l=ず t=助動詞-ヌ f=連用形-一般 k=ズ)}
+    (> [p=名詞|代名詞])
+
+rule tail_variants.alternating =
+    (< [p=助詞-副助詞 l=たり])
+    [p=助詞-格助詞 s=を]{blank}
+    (> [l=繰り返す])

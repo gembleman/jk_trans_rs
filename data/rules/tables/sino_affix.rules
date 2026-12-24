@@ -1,0 +1,229 @@
+phase tables
+
+shape SinoSuffixRow(
+    key hanja: Whole
+) -> SinoSuffix
+
+table sino_suffix : SinoSuffixRow select unique {
+    row sino_suffix_001: "さ" => Suffix(-, =, "ㅁ")
+    row sino_suffix_002: "化" => Suffix("화", =, =)
+    row sino_suffix_003: "性" => Suffix("성", =, =)
+    row sino_suffix_004: "部" => Suffix("부", =, -)
+    row sino_suffix_005: "用" => Suffix("용", =, -)
+    row sino_suffix_006: "液" => Suffix("액", =, -)
+    row sino_suffix_007: "学" => Suffix("학", =, -)
+    row sino_suffix_008: "器" => Suffix("기", =, -)
+    row sino_suffix_009: "体" => Suffix("체", =, -)
+    row sino_suffix_010: "品" => Suffix("품", =, -)
+    row sino_suffix_011: "率" => Suffix("률", "율", -)
+    row sino_suffix_012: "量" => Suffix("량", =, -)
+    row sino_suffix_013: "層" => Suffix("층", =, -)
+    row sino_suffix_014: "点" => Suffix("점", =, -)
+    row sino_suffix_015: "機" => Suffix("기", =, -)
+    row sino_suffix_016: "剤" => Suffix("제", =, -)
+    row sino_suffix_017: "物" => Suffix("물", =, -)
+    row sino_suffix_018: "者" => Suffix("자", =, -)
+    row sino_suffix_019: "法" => Suffix("법", =, -)
+    row sino_suffix_020: "式" => Suffix("식", =, -)
+    row sino_suffix_021: "型" => Suffix("형", =, -)
+    row sino_suffix_022: "費" => Suffix("비", =, -)
+    row sino_suffix_023: "力" => Suffix("력", =, -)
+    row sino_suffix_024: "感" => Suffix("감", =, -)
+    row sino_suffix_025: "度" => Suffix("도", =, =)
+    row sino_suffix_026: "症" => Suffix("증", =, -)
+    row sino_suffix_027: "書" => Suffix("서", =, -)
+    row sino_suffix_028: "権" => Suffix("권", =, -)
+    row sino_suffix_029: "料" => Suffix("료", =, -)
+    row sino_suffix_030: "税" => Suffix("세", =, -)
+    row sino_suffix_031: "業" => Suffix("업", =, -)
+    row sino_suffix_032: "場" => Suffix("장", =, -)
+    row sino_suffix_033: "店" => Suffix("점", =, -)
+    row sino_suffix_034: "館" => Suffix("관", =, -)
+    row sino_suffix_035: "室" => Suffix("실", =, -)
+    row sino_suffix_036: "会" => Suffix("회", =, -)
+    row sino_suffix_037: "所" => Suffix("소", =, -)
+    row sino_suffix_038: "院" => Suffix("원", =, -)
+    row sino_suffix_039: "車" => Suffix("차", =, -)
+    row sino_suffix_040: "線" => Suffix("선", =, -)
+    row sino_suffix_041: "板" => Suffix("판", =, -)
+    row sino_suffix_042: "庫" => Suffix("고", =, -)
+    row sino_suffix_043: "類" => Suffix("류", =, -)
+    row sino_suffix_044: "波" => Suffix("파", =, -)
+    row sino_suffix_045: "製" => Suffix("제", =, -)
+    row sino_suffix_046: "側" => Suffix("측", =, -)
+    row sino_suffix_047: "帯" => Suffix("대", =, -)
+    row sino_suffix_048: "先" => Suffix("처", =, -)
+    row sino_suffix_049: "術" => Suffix("술", =, -)
+    row sino_suffix_050: "職" => Suffix("직", =, -)
+    row sino_suffix_051: "長" => Suffix("장", =, -)
+    row sino_suffix_052: "制" => Suffix("제", =, -)
+    row sino_suffix_053: "界" => Suffix("계", =, -)
+    row sino_suffix_054: "別" => Suffix("별", =, -)
+    row sino_suffix_055: "地" => Suffix("지", =, -)
+    row sino_suffix_056: "額" => Suffix("액", =, -)
+    row sino_suffix_057: "産" => Suffix("산", =, -)
+    row sino_suffix_058: "網" => Suffix("망", =, -)
+    row sino_suffix_059: "末" => Suffix("말", =, -)
+    row sino_suffix_060: "表" => Suffix("표", =, -)
+    row sino_suffix_061: "種" => Suffix("종", =, -)
+    row sino_suffix_062: "曲" => Suffix("곡", =, -)
+    row sino_suffix_063: "群" => Suffix("군", =, -)
+    row sino_suffix_064: "士" => Suffix("사", =, -)
+    row sino_suffix_065: "台" => Suffix("대", =, -)
+    row sino_suffix_066: "値" => Suffix("치", =, -)
+    row sino_suffix_067: "炉" => Suffix("로", =, -)
+    row sino_suffix_068: "病" => Suffix("병", =, -)
+}
+
+shape PlaceSuffixRow(
+    key hanja: Whole
+) -> Realization
+
+table place_suffix : PlaceSuffixRow select unique {
+    row place_suffix_001: "市" => Word("시")
+    row place_suffix_002: "県" => Word("현")
+    row place_suffix_003: "州" => Word("주")
+    row place_suffix_004: "区" => Word("구")
+    row place_suffix_005: "郡" => Word("군")
+    row place_suffix_006: "産" => Word("산")
+    row place_suffix_007: "都" => Word("도")
+    row place_suffix_008: "府" => Word("부")
+}
+
+shape SinoPrefixRow(
+    key hanja: Whole
+) -> Realization
+
+table sino_prefix : SinoPrefixRow select unique {
+    row sino_prefix_001: "非" => Word("비")
+    row sino_prefix_002: "再" => Word("재")
+    row sino_prefix_003: "新" => Word("신")
+    row sino_prefix_004: "超" => Word("초")
+    row sino_prefix_005: "無" => Word("무")
+    row sino_prefix_006: "未" => Word("미")
+    row sino_prefix_007: "低" => Word("저")
+    row sino_prefix_008: "高" => Word("고")
+    row sino_prefix_009: "大" => Word("대")
+    row sino_prefix_010: "片" => Word("편")
+    row sino_prefix_011: "総" => Word("총")
+    row sino_prefix_012: "副" => Word("부")
+    row sino_prefix_013: "準" => Word("준")
+    row sino_prefix_014: "反" => Word("반")
+    row sino_prefix_015: "多" => Word("다")
+    row sino_prefix_016: "小" => Word("소")
+    row sino_prefix_017: "最" => Word("최")
+    row sino_prefix_018: "半" => Word("반")
+    row sino_prefix_019: "不" => Word("불")
+    row sino_prefix_020: "過" => Word("과")
+    row sino_prefix_021: "脱" => Word("탈")
+    row sino_prefix_022: "純" => Word("순")
+    row sino_prefix_023: "抗" => Word("항")
+    row sino_prefix_024: "汎" => Word("범")
+    row sino_prefix_025: "老" => Word("노")
+}
+
+shape FormerPrefixRow(
+    key hanja: Whole
+) -> Realization
+
+table former_prefix : FormerPrefixRow select unique {
+    row former_prefix_001: "前" => Word("전")
+}
+
+shape LoanPrefixRow(
+    key hanja: Whole
+) -> Realization
+
+table loan_prefix : LoanPrefixRow select unique {
+    row loan_prefix_001: "大" => Word("대")
+    row loan_prefix_002: "高" => Word("고")
+    row loan_prefix_003: "低" => Word("저")
+    row loan_prefix_004: "超" => Word("초")
+    row loan_prefix_005: "反" => Word("반")
+}
+
+shape LoanSuffixRow(
+    key hanja: Whole
+) -> Realization
+
+table loan_suffix : LoanSuffixRow select unique {
+    row loan_suffix_001: "曲" => Word("곡")
+    row loan_suffix_002: "群" => Word("군")
+    row loan_suffix_003: "層" => Word("층")
+    row loan_suffix_004: "化" => Word("화")
+    row loan_suffix_005: "感" => Word("감")
+    row loan_suffix_006: "型" => Word("형")
+    row loan_suffix_007: "式" => Word("식")
+    row loan_suffix_008: "台" => Word("대")
+    row loan_suffix_009: "量" => Word("양")
+    row loan_suffix_010: "病" => Word("병")
+}
+
+shape BoundSuffixRow(
+    key hanja: Whole
+) -> Realization
+
+table bound_suffix : BoundSuffixRow select unique {
+    row bound_suffix_001: "型" => Word("형")
+    row bound_suffix_002: "用" => Word("용")
+    row bound_suffix_003: "当たり" => Word("쯤")
+    row bound_suffix_004: "毎" => Word("마다")
+    row bound_suffix_005: "向け" => Word("용")
+    row bound_suffix_006: "中" => Word(" 중")
+    row bound_suffix_007: "表" => Word("표")
+    row bound_suffix_008: "中_전체" => Word(" 전체")
+    row bound_suffix_009: "中_내내" => Word(" 내내")
+}
+
+shape ExtentHeadRow(
+    key head: Whole
+) -> Realization
+
+table extent_head : ExtentHeadRow select unique {
+    row extent_head_001: "집" => Word("온 집안")
+    row extent_head_002: "방" => Word("방 안")
+    row extent_head_003: "몸" => Word("온몸")
+    row extent_head_004: "세계" => Word("전 세계")
+}
+
+shape ExtentPrefixRow(
+    key suffix: Whole
+) -> Realization
+
+table extent_prefix : ExtentPrefixRow select unique {
+    row extent_prefix_001: "中_전체" => Word("온 ")
+}
+
+shape QuantitySuffixRow(
+    key hanja: Whole
+) -> Realization
+
+table quantity_suffix : QuantitySuffixRow select unique {
+    row quantity_suffix_001: "当たり" => Word("당")
+    row quantity_suffix_002: "置き" => Word(" 간격")
+}
+
+shape OrdinalPrefixRow(
+    key hanja: Whole
+) -> Realization
+
+table ordinal_prefix : OrdinalPrefixRow select unique {
+    row ordinal_prefix_001: "第" => Word("제")
+}
+
+shape OrdinalUnitRow(
+    key hanja: Whole
+) -> Realization
+
+table ordinal_unit : OrdinalUnitRow select unique {
+    row ordinal_unit_001: "章" => Word("장")
+    row ordinal_unit_002: "幕" => Word("막")
+}
+
+shape OrdinalBareRow(
+    key hanja: Whole
+) -> Realization
+
+table ordinal_bare : OrdinalBareRow select unique {
+    row ordinal_bare_001: "年代" => Word("년대")
+}

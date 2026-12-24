@@ -1,0 +1,13 @@
+phase analysis
+
+rule meku.te =
+    (< [p=名詞])
+    め:[s=めい]
+    て:[p=助詞-接続助詞 s=て adj]
+    => め, て => merge(s=$s p=形容詞-一般 l=っぽい t=形容詞 f=連用形-一般 k=メイテ fresh)
+
+rule meku.teru =
+    (< [p=名詞])
+    め:[s=めい]
+    てる:[p=助動詞 l=てる s=てる|てた adj]
+    => め, てる => merge(s=$s p=形容詞-一般 l=っぽい t=形容詞 f=終止形-一般 k=メイテル fresh)

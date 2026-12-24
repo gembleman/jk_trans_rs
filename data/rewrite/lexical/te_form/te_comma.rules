@@ -1,0 +1,34 @@
+phase lexical
+
+use common::pos::{%OWN_OBJECT_HOST}
+
+rule te_comma.benefactive =
+    (!< [p=形容詞] [p=助詞-接続助詞 s=て|で])
+    (< [p=助詞-接続助詞 s=て|で])
+    pause:[p=補助記号-読点 s=、 adj]{blank}
+    (> [p=動詞-非自立可能 l=呉れる|下さる adj])
+
+rule te_comma.helper =
+    (!< [p=形容詞] [p=助詞-接続助詞 s=て|で])
+    (< [p=助詞-接続助詞 s=て|で])
+    pause:[p=補助記号-読点 s=、 adj]{blank}
+    (> [p=動詞-非自立可能|形容詞-非自立可能 l=欲しい|貰う|頂く|仕舞う adj])
+    (!> [p=動詞-非自立可能|形容詞-非自立可能] [p=助動詞]*2 [p=形容詞]? [%OWN_OBJECT_HOST])
+
+rule te_comma.kana_helper =
+    (!< [p=形容詞] [p=助詞-接続助詞 s=て|で])
+    (< [p=助詞-接続助詞 s=て|で])
+    pause:[p=補助記号-読点 s=、 adj]{blank}
+    (> [p=動詞-非自立可能 l=上げる|差し上げる|見る s=あげ|あげる|あげれ|あげよ|さしあげ|差し上げ|み|みる|みれ|みよ adj])
+    (!> [p=動詞-非自立可能] [p=助動詞]*2 [p=形容詞]? [%OWN_OBJECT_HOST])
+
+rule te_comma.verdict =
+    (< [p=助詞-接続助詞 s=て|で])
+    pause:[p=補助記号-読点 s=、 adj]{blank}
+    (> [s=大丈夫|だいじょうぶ|平気|構わ|構い|かまわ|かまい adj])
+
+rule te_comma.ii =
+    (!< [l=約束] [p=動詞 l=為る] [p=助詞-接続助詞 s=て])
+    (< [p=助詞-接続助詞 s=て])
+    pause:[p=補助記号-読点 s=、 adj]{blank}
+    (> [p=形容詞-非自立可能 l=良い s=いい|良い|よい f=終止形-一般|連体形-一般 adj] [EOS | p=助詞-接続助詞|助詞-終助詞|助詞-準体助詞|助詞-副助詞|助動詞|補助記号-句点|補助記号-一般])

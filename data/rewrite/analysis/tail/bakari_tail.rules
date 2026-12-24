@@ -1,0 +1,14 @@
+phase analysis
+
+rule bakari_tail.topic =
+    (< [p=助動詞 l=た])
+    ばっかり:[p=助詞-副助詞 l=ばかり s=ばっかり|ばっか|ばかり]
+    (> [p=助詞-係助詞 l=は])
+    => ばっかり => token(p=名詞-普通名詞-副詞可能 l=直後 t= f= k=チョクゴ fresh)
+
+rule bakari_tail.dasu_mizen_n =
+    (< [p=動詞 f=連用形 !fk=fused])
+    出:[p=接尾辞-名詞的-一般 s=出]
+    さん:[p=接尾辞-名詞的-一般 s=さん adj]
+    (> [p=助詞-副助詞 l=ばかり])
+    => 出, さん => split(token(s=出さ p=動詞-非自立可能 l=出す t=五段-サ行 f=未然形-一般 k=ダサ fresh=漢) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ f=終止形-撥音便 k=ン fresh=和))

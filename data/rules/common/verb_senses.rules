@@ -1,0 +1,210 @@
+phase common
+
+use common::pos::{@CAUSATIVE_AUX, @PASSIVE_AUX, %NEGATION_AUX, %TE_HELD_VERB, %TE_LINK}
+use common::spellings::{@CHODAI_SPELLINGS}
+
+list UNITS_ASKED_WITH_NANI = 種類|次元|学年|年生|世代|段階|等級|級|段|章|節|期|拍子|箱|口|レベル|問|問目|連勝|連敗|カップ
+
+cond BODY_PARTS_TO_REST = wc=1.56|1.3000 | l=お腹|おなか|声|からだ
+
+list HONORIFIC_PREFIX = お|ご|御
+
+list COMPOUND_PARTICLE_HOST_VERBS = 付く|つく|対する|関する|因る|取る|応ずる|基づく|伴う|沿う|従う|向ける|限る|於く|通ずる|通す
+
+list WRITING_VERBS = 書く|描く|綴る|記す|打つ
+
+pat TE_WA_PAIR_HEAD =
+    [p=動詞 !l=@COMPOUND_PARTICLE_HOST_VERBS|過ぎる f=連用形]
+    [p=助詞-接続助詞 s=て|で]
+    [p=助詞-係助詞 s=は]
+
+list STATIVE_VERBS = 違う|異なる|似る|分かる|知る|困る|疲れる|参る|呆れる|痺れる|滅入る|見える|聞こえる|変わる|揃う|足りる|済む
+
+list STATIVE_ICHIDAN_VERBS = 見える|聞こえる|出来る|足りる|見れる|進める|知れる|得る|切る|思える|考えられる
+
+list APPROACH_VERBS = 近付く|寄る|付く|持つ|押し掛ける|抱き付く|入れる|突っ掛かる|突っかかる|絡む|寄せる|迫る|飛び込む|突っ込む|突き込む|割り込む|乗り込む|攻める|噛み付く|飛び掛かる|襲い掛かる|話し掛ける|擦り寄る|張り付く|引っ付く|くっ付く|戻る|帰る|出る|入る|上がる|押し寄せる|歩み寄る|詰め寄る|寄り添う|纏わり付く|覗く|触る|触れる
+
+cond NANTE_QUOTE_VERB = p=動詞 sc=quote_verb_nante
+
+cond UCHI_HOST = BOS | p=補助記号 | p=感動詞 | p=接続詞 | p=名詞-普通名詞-副詞可能 | p=助詞 !(p=助詞-格助詞 s=の)
+
+list UCHI_MOTION_VERBS = 来る|返る|泊まる|遊ぶ|入る|入れる|寄る|戻る
+
+cond UCHI_GROUP_NOUN = p=名詞|接尾辞 s=部|会社|クラス|チーム|店|屋 | p=名詞|接尾辞 s=店$ s:any[2:]
+
+cond SURU_LIKE = p=動詞 l=為る|致す f:any
+
+list SHOUCHI_ACCEPT_OBJECTS = 結婚|申し出|頼み|依頼|提案|縁談|生き方|願い|申し込み
+
+pat ICHIMO_NIMO_NAKU = [p=名詞 s=一] [p=助詞-係助詞 s=も] [p=名詞 s=二] [p=助詞-係助詞 s=も] [p=形容詞 l=無い k=ナク]
+
+pat SUGU_NI = [p=副詞 l=直ぐ k=スグ] [p=助詞-格助詞 s=に]
+
+pat IKIKATA_WO = [s=生き] [s=方] [p=助詞-格助詞 s=を]
+
+pat ACCEPT_OBJECT_WO = [p=名詞 s=@SHOUCHI_ACCEPT_OBJECTS] [p=助詞-格助詞 s=を]
+
+list AGERU_OBJECTS = 声|悲鳴|奇声|嬌声|叫び|産声|歓声|喚声|大声|雄叫び|うめき声|呻き声|喘ぎ声|泣き声|笑い声|鳴き声|咆哮|唸り声|勝ち鬨|鬨|手|顔|頭|腕|足|腰|尻|目線|視線|成果|レベル|スピード|速度|精度|温度|値段|値|料金|祝杯|式|功|手柄|白旗|音|煙|湯気|火の手|旗|花火|髪|裾|スカート|布団|腹|膝|脚|両手|片手|ペース|ギア|テンション|ボリューム|音量|火力|出力|効率|評価|名|名声|腕前|実績|利益|売上|点数|得点|順位|ランク|地位|価値|気温|熱|狼煙|のろし|凱歌|気勢|経験値|戦果|武功|首|首級|顎|あご|眉|瞼|体温|精力|例|名前|候補|理由|例え|一例|右足|左足|勝鬨|御簾|簾|呻き|喘ぎ|うめき|あえぎ|功績|男ぶり|株|評判|知名度|血祭り|総力|全力|舟|船
+
+cond VERB_STEM_FRAGMENT = s=ズリ|ずり|たくし|まくり|マクリ|すくい|スクイ | p=名詞|副詞 s:kana|"ー"[1:4] s[-1:]:"りいしきちみびぎじリ"
+
+pat AGERU_OBJECT_NEAR =
+    [p=名詞|接尾辞-名詞的 s=@AGERU_OBJECTS | p=名詞|接尾辞-名詞的 l=@AGERU_OBJECTS]
+    [!p=補助記号-句点]*5?
+
+list KURAU_ATTACK = 攻撃|一撃|反撃|パンチ|キック|コンボ|ダメージ|拳|蹴り|ビンタ|不意打ち
+
+list KURAU_PUNISH = 天罰|罰|お仕置き|仕置き|呼び出し|説教|同じ手
+
+list KURAU_RECEIVE = おあずけ|お預け
+
+cond NASAI_COMMAND = p=動詞-非自立可能 f=命令形$ (l=為さる s=なさい$|なされ$ | l=為る s=せい)
+
+list NASAI_AUX_VERBS = 来る|置く|行く|仕舞う|上げる|差し上げる|居る|貰う|遣る|見せる|呉れる
+
+list TTE_IKU_MOTION_VERBS = 飛ぶ|歩く|走る|泳ぐ|逃げる|帰る|返る|出る|連れる|持つ|乗せる|持ち出す|追い出す
+
+list TTE_REQUEST_QUOTE_VERBS = 為る|待つ|止まる|止める|触る|離れる|教える|守る|求める|負ける
+
+list DEICTIC_ADVERB_SURFACES = ああ|こう|そう|どう
+
+list BENEFACTIVE_VERBS = 呉れる|下さる|貰う|頂く|遣る|上げる|差し上げる
+
+cond TE_AUX_VERB = sc=techain_aux_lemma | sc=pattern_hoshii_lemma | sc=soft_break_giving_verb | sc=teaux_godan_potential_lemma | sc=teaux_benefactive_give_lemma | sc=teaux_benefactive_honorific_lemma | p=形容詞-非自立可能 | l=良い s=いい|よい|良い
+
+list REQUEST_BENEFACTIVE_VERBS = 下さる|呉れる|貰う|頂く
+
+list NAIDE_BENEFACTIVE_VERBS = 上げる|差し上げる|遣る|呉れる|貰う|頂く
+
+list TE_ASPECT_HELPER_VERBS = 行く|来る|居る|置く|見る|仕舞う
+
+list DATTA_REGRET_VERBS = おく|とく|どく|置く
+
+list TE_AUX_IMPERATIVE_VERBS = 来る|見る|置く|行く|上げる|差し上げる
+
+list SAHEN_LIGHT_VERBS = 為る|致す|下さる|出来る
+
+cond NARU_TE_HELPER = p=動詞-非自立可能 l=@BENEFACTIVE_VERBS|@TE_ASPECT_HELPER_VERBS | p=形容詞-非自立可能 | p=助動詞 | p=補助記号
+
+cond NARU_TE_PLAIN_FOLLOW = !%NARU_TE_HELPER !p=助詞
+
+pat TE_MOTION_AUX = [p=助詞-接続助詞 s=て] [p=動詞 l=来る|行く|参る]
+
+pat TE_IRU_PROGRESSIVE = [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=居る]
+
+pat FOCUS_SURU_PLAIN = [p=動詞-非自立可能 l=為る f=終止|連体]
+
+pat FOCUS_SURU_NEGATED = [p=動詞-非自立可能 l=為る f=未然] [%NEGATION_AUX | l=まい]
+
+pat FOCUS_SURU_CAUSATIVE_NEGATED = [p=動詞-非自立可能 l=為る f=未然] [p=助動詞 l=@CAUSATIVE_AUX] [%TE_LINK]? [%TE_HELD_VERB]? [%NEGATION_AUX]
+
+pat FOCUS_SURU_PASSIVE_NEGATED = [p=動詞-非自立可能 l=為る f=未然] [p=助動詞 l=@PASSIVE_AUX] [%TE_LINK]? [%TE_HELD_VERB]? [%NEGATION_AUX]
+
+pat FOCUS_SURU_CAUSATIVE_PASSIVE_NEGATED = [p=動詞-非自立可能 l=為る f=未然] [p=助動詞 l=@CAUSATIVE_AUX] [p=助動詞 l=@PASSIVE_AUX] [%TE_LINK] [%TE_HELD_VERB] [%NEGATION_AUX]
+
+pat FOCUS_SURU_RENYOU_AUX = [p=動詞-非自立可能 l=為る f=連用] [l=た|ます|たい]
+
+pat FOCUS_SURU_TE_IRU = [p=動詞-非自立可能 l=為る f=連用] [l=て] [l=居る]
+
+pat TE_BENEFACTIVE = [p=助詞-接続助詞 s=て|で] [p=動詞 l=@BENEFACTIVE_VERBS | p=名詞 s=@CHODAI_SPELLINGS]
+
+pat TE_HOSHII = [p=助詞-接続助詞 s=て|で] [p=形容詞-非自立可能 sc=pattern_hoshii_lemma]
+
+pat COST_PREDICATE = [p=動詞 l=掛かる|かかる|要る|役立つ|使う | p=形容詞 l=いらない]
+
+pat PRICE_TRADE_CUE = [p=動詞 l=買う|購入|払う|売る | p=形容詞 l=欲しい|安い]
+
+pat TERU_CONTRACTED = [p=助動詞 l=てる|でる]
+
+pat TE_UNCONTRACTED = [p=助詞-接続助詞 s=て|で]
+
+cond NEGATING_TAIL = p=助動詞 l=ない|ず|へん
+
+pat TE_NASASOU = [p=助詞-接続助詞 s=て|で] [p=形容詞-非自立可能 l=無い f=語幹-サ] [p=形状詞-助動詞語幹 l=そう-様態]
+
+pat TEKU_CONTRACTED = [p=助動詞 l=てく]
+
+list DEPARTURE_ERRAND_NOUNS = 散歩|買い物|仕事|戦場|遠征|出張|見回り|パトロール|デート|冒険|任務|海|沖|宇宙
+
+cond EVENT_ENTRY_NOUNS = wc=1.3510|1.3374|1.3542|1.3551|1.3580|1.3360|1.3133|1.3161|1.4450.07 !s=オリンピック | l=フェス|闘い|選挙|前線
+
+list SURU_PLAIN_FORMS = し|する|すれ|しろ|せよ|せ
+
+list SURU_PASSIVE_HONORIFIC_FORMS = さ|され|なさ|なさら|なさり|なさい|なさっ|なさる
+
+list HUMBLE_FOLLOW_VERBS = 為る|致す|下さる|頂く|願う|申し上げる|差し上げる
+
+cond NI_PURPOSE_MOTION = p=動詞 l=出る|出掛ける | p=動詞 l=行く|来る|戻る|帰る|返る|向かう|参る|伺う !t=下一段-カ行|下一段-ラ行|下一段-ア行|下一段-マ行
+
+list HEADING_MOTION_VERBS = 返る|帰る|行く|来る|戻る|向かう|入る|出る
+
+list SPEECH_REPORT_VERBS = 言う|聞く|話す|呼ぶ|書く|知る
+
+list NAKUNAI_SPLIT_EXEMPT_VERBS = 下る|要る|居る|間に合う|堪る
+
+list NARU_SURU_LEMMAS = 成る|為る
+
+list EASY_HARD_SUFFIXES = 易い|難い|辛い
+
+list EXHAUSTIVE_AUX_VERBS = 熟す|尽くす|渡る|通す|抜ける|合う
+
+list EXIST_VERBS = 有る|御座る
+
+list COMPOUND_V2_SUFFIXES = 損なう|損ねる|終わる|終える|続ける|始める|忘れる|飛ばす|散らす|付ける|上げる|直す|回す|回る|込む|出す|潰す|合う|切る|散る|落ちる|落とす|入れる|下りる|降りる|下る|越える|行く|ゆく|進む|進める|与える|足す|集める|倒す|捨てる|戻る|比べる|疲れる|飽きる|止む|漁る|足りる|掛ける|返す|分ける|出る|尽くす|果てる|過ぎる|殺す|立てる|取る|入る|歩く|掛かる|通す|切れる|遅れる|そびれる|果たす
+
+list NATURAL_EVENT_CAUSE_NOUNS = 雪|大雪|雨|大雨|豪雨|豪雪|台風|地震|雷|洪水|火事|事故|災害|停電|渋滞|嵐|吹雪|津波|噴火|故障|病気|風邪|怪我|寝不足|不況|悪天候|強風|濃霧|霧|干ばつ|日照り|大風|暴風|暴風雨|竜巻
+list ILLNESS_TENDENCY_NOUNS = 風邪|かぜ|熱|花粉症|寝不足|運動不足|太り
+list OTHERS_OWNED_NOUNS = 失敗|家|仕事|悪口|噂|成功|不幸|秘密|荷物|部屋|席|机|話|所有物|持ち物|財布|車
+list PERCEIVED_NOUN_ENDINGS = 音|声|匂い|匂|臭い|におい|ニオイ|香り|臭|味
+list MOCKED_OBJECT_NOUNS = 失敗|ミス|間違い|欠点|過ち|人|夢|弱点|貧乏|無知
+cond CONTAINER_NOUNS = wc=1.4510|1.4511|1.4512|1.4513|1.4514 | l=庫|冷蔵庫|冷凍庫|かばん|ポケット
+list PERFORMANCE_CUE_NOUNS = 歌手|アイドル|ライブ|コンサート|バンド|ステージ|歌|演奏|ファン|公演|歌姫
+list FORMER_COMPANION_NOUNS = 友達|友人|恋人|彼女|彼氏|仲間|知り合い|同僚|同級生|親友|先生|上司|教え子|相棒|職場|家
+cond INANIMATE_EMERGING_NOUN = p=名詞-普通名詞 nc=place|vehicle|container|tool|material|medium|ability|event|activity|cause|emotion|time|setting|manner|quantity|abstract|weather|device|food|garment|footwear !nc=person|animal|formal
+cond INANIMATE_EMERGING_ENTITY_NOUN = p=名詞-普通名詞 !p=名詞-普通名詞-副詞可能|名詞-普通名詞-助数詞可能 nc=emotion|event|ability|medium|weather|activity|tool|device|vehicle|container|material|food|garment|footwear !nc=person|animal|formal
+
+cond CROP_NOUN = wc=1.5402.06.01|1.5402.14.04|1.5402.14.06|1.4020.03 | l=米
+
+cond ELECTRIC_APPLIANCE_NOUN = wc=1.4600|1.4620.01|1.4620.02|1.4620.03|1.4620.04|1.4620.05|1.4620.17|1.4470.13 !l=線香
+
+cond MEASURING_INSTRUMENT_NOUN = wc=1.4640
+
+cond MIND_STATE_NOUN = wc=1.3000|1.3002|1.3010|1.3011|1.3012|1.3013|1.3014|1.3020|1.3021|1.3040|1.3041|1.3042|1.3045|1.3046|1.3047|1.3060
+
+cond FEELING_NOUN = p=名詞 nc=emotion | p=名詞 %MIND_STATE_NOUN | p=名詞 wc=1.3061.17 | p=接尾辞 s=さ|み|感
+
+cond QUANTITY_NOUN = p=名詞 nc=quantity | p=名詞 wc=1.1900|1.1901|1.1902|1.1910|1.1930|1.1931
+
+cond KURUU_COLLOCATION_HOST_NOUN = wc=1.1302|1.1710.11
+
+cond MISALIGNING_ABSTRACT_NOUN = wc=1.11|1.12|1.13|1.14|1.15|1.1650|1.1651|1.1652|1.17|1.18|1.19|1.3|1.5030 !%MIND_STATE_NOUN !%KURUU_COLLOCATION_HOST_NOUN !wc=1.2|1.55|1.56
+
+cond MALFUNCTIONING_ARTIFACT_NOUN = wc=1.4 !wc=1.2|1.55|1.56
+
+pat DEGREE_CLAUSE_TAIL = [p=形状詞-助動詞語幹 l=そう-様態]? [p=助動詞 l=だ]? [p=助詞-副助詞 s=ほど|くらい|ぐらい]
+
+pat SIMILE_MANNER_TAIL = [p=助動詞 l=た]? [p=助詞-副助詞 s=か]? [p=助詞-格助詞 s=の]? [p=形状詞-助動詞語幹 l=様]
+
+cond EDGE_HOST_NOUN = wc=1.17|1.4|1.5
+
+cond LIMB_JOINT_NOUN = wc=1.5603|1.5604|1.5602.02|1.5602.03|1.5602.13
+
+cond FACE_PART_NOUN = wc=1.5601
+
+cond PASSENGER_VEHICLE_NOUN = wc=1.4650|1.4660|1.4670
+
+cond ABSTRACT_QUALITY_NOUN = wc=1.3|1.13|1.14|1.50 !wc=1.56|1.4|1.2|1.17|1.3000.02
+
+cond GARMENT_NOUN = wc=1.4210|1.4220|1.4230|1.4240
+
+cond SHAKEN_OFF_DEBRIS_NOUN = wc=1.5112|1.5153.11
+
+cond DOUSED_MATERIAL_NOUN = wc=1.5112|1.5153.11|1.5130|1.5111.10
+
+cond HEADWEAR_NOUN = wc=1.4250|1.4570.05|1.4570.07
+
+cond TE_FORM_PARTICLE = p=助詞-接続助詞 l=て
+
+cond CLAUSE_GAP_MARK = p=補助記号|記号|感動詞
+
+cond HONORIFIC_O_PREFIX = p=接頭辞 s=お|御

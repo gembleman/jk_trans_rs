@@ -1,0 +1,7 @@
+phase lexical
+
+rule kokoro_yori.courtesy_act =
+    (< [BOS | p=助詞 !s=の | p=補助記号 | p=副詞 | p=接続詞])
+    kokoro:[p=名詞 s=心]{retag(副詞, 心から_진심)}
+    yori:[p=助詞-格助詞 s=より]{blank}
+    (> [!p=補助記号|動詞|助動詞|形容詞|助詞-接続助詞]*4? [p=名詞 nf=courtesy_act | p=動詞|形容詞 sc=wish_verb|courtesy_act_predicate])

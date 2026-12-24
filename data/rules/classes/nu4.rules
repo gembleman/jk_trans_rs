@@ -1,0 +1,7 @@
+phase common
+
+class particle_nominalizer_copula_surface = です だ でした だった
+class particle_bakari_surface = ばかり ばっかり ばっか
+class particle_degree_word = ほど くらい ぐらい
+class particle_quote_degree_lemma = ほど くらい
+class particle_honorific_head = さん さま 様 ちゃん くん 君 クン ちゃま たん ちん 殿 嬢

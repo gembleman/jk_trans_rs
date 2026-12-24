@@ -1,0 +1,7 @@
+phase analysis
+
+rule speaker_tag.native_word =
+    (< [BOS] [p=補助記号-括弧開 s=< adj])
+    a:[p=名詞-普通名詞 s:kata adj]{token(p=名詞-固有名詞-人名-名 l=$s t= f=)}
+    (> [p=補助記号-括弧閉 s=> adj])
+    anchor a: s=*

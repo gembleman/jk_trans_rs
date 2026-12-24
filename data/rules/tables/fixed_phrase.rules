@@ -1,0 +1,189 @@
+phase tables
+
+use common::fixed_phrase::{
+    %FP_CASE_NO_GA,
+    %FP_CLAUSE_END,
+    %FP_CLAUSE_START,
+    %FP_GOZAI,
+    %FP_MASHI,
+    %FP_MASU_FINAL,
+    %FP_NAKU,
+    %FP_NAKU_ADVERB_FOLLOWER,
+    %FP_NA_COPULA_MISPARSE,
+    %FP_NA_NE_PARTICLE,
+    %FP_NA_PARTICLE,
+    %FP_NI,
+    %FP_NOT_FOLLOWER,
+    %FP_ORPHAN_DA,
+    %FP_POLITE_COPULA,
+    %FP_PUNCT,
+    %FP_STATEMENT_FINAL_PARTICLE,
+    %FP_TA,
+    %FP_TO_PARTICLE,
+    %FP_TTE_QUOTE,
+}
+use common::idiom_tail::{
+    @IKURA_PIECES,
+    %IT_DESU,
+    %IT_NA_OR_NE_PARTICLE,
+    %IT_NA_PARTICLE,
+    %IT_NOT_AFTER_KA,
+    %IT_NOT_NA_OR_NE_PARTICLE,
+    %IT_THINK_ASPECT,
+    %IT_THINK_FORM_END,
+    %IT_THINK_FORM_RENYOU,
+    %IT_THINK_VERB,
+    %IT_TONE_JAN,
+    %IT_TONE_NANEYO,
+    %IT_TONE_NE,
+    %IT_TONE_NOYO,
+    %IT_TONE_TAIL,
+    %IT_TONE_TAIL_PLAIN,
+    %IT_TONE_YO,
+    %SK_ARU,
+    %SK_CHA,
+    %SK_DE,
+    %SK_JA,
+    %SK_KOTO,
+    %SK_MASU,
+    %SK_NAI,
+    %SK_SHIRU,
+    %SK_TA,
+    %SK_TAIL_PARTICLE,
+    %SK_WA,
+    %SK_ZU,
+}
+
+shape FixedPhraseRow(
+    choose run: PhraseRun,
+    key window: Tokens(prefix),
+    choose before2: Token,
+    choose before: Token,
+    choose after: Token? = after(window),
+    choose fit: PhraseFit = after(window),
+    choose when: Facts(PhraseGuard)
+) -> FixedPhrase
+
+table fixed_phrase : FixedPhraseRow gaps select first {
+    row fp_mizushirazu: Mizushirazu ; [l=見る p=動詞 ; adj l=ず p=助動詞 ; adj l=知る p=動詞 ; adj l=ず p=助動詞 ; adj s=の p=助詞-格助詞] ; _ ; _ ; _ ; _ ; _ => Phrase(Word, "생판 모르는", "lex.mizushirazu")
+    row fp_kitai_bare: KitaiGreeting ; [s=楽しみ] ; _ ; _ ; _ ; _ ; FixedPredicateOp SingleTokenSegment => Phrase(Word, "기대돼", "lex.kitai_bare")
+    row fp_greeting_dou_mo_arigatou: KitaiGreeting ; [p=副詞 l=どう ; p=助詞-係助詞 s=も ; p=感動詞 l=有り難う ; %FP_GOZAI ; %FP_MASU_FINAL ; adj %FP_STATEMENT_FINAL_PARTICLE{0,4} ; peek %FP_CLAUSE_END | !@adj] ; _ ; _ ; _ ; _ ; _ => Phrase(WordGapped, "정말 감사합니다", "lex.greeting_gozaimasu")
+    row fp_greeting_dou_mo_arigatou_past: KitaiGreeting ; [p=副詞 l=どう ; p=助詞-係助詞 s=も ; p=感動詞 l=有り難う ; %FP_GOZAI ; %FP_MASHI ; %FP_TA ; adj %FP_STATEMENT_FINAL_PARTICLE{0,4} ; peek %FP_CLAUSE_END | !@adj] ; _ ; _ ; _ ; _ ; _ => Phrase(WordGapped, "정말 감사했습니다", "lex.greeting_gozaimasu")
+    row fp_greeting_arigatou: KitaiGreeting ; [p=感動詞 l=有り難う ; %FP_GOZAI ; %FP_MASU_FINAL ; adj %FP_STATEMENT_FINAL_PARTICLE{0,4} ; peek %FP_CLAUSE_END | !@adj] ; _ ; _ ; _ ; _ ; _ => Phrase(WordGapped, "감사합니다", "lex.greeting_gozaimasu")
+    row fp_greeting_arigatou_past: KitaiGreeting ; [p=感動詞 l=有り難う ; %FP_GOZAI ; %FP_MASHI ; %FP_TA ; adj %FP_STATEMENT_FINAL_PARTICLE{0,4} ; peek %FP_CLAUSE_END | !@adj] ; _ ; _ ; _ ; _ ; _ => Phrase(WordGapped, "감사했습니다", "lex.greeting_gozaimasu")
+    row fp_greeting_medetou: KitaiGreeting ; [p=接頭辞 l=御 ; p=形容詞 l=めでたい f=連用形-ウ音便$ ; %FP_GOZAI ; (#plain [%FP_MASU_FINAL] | #past [%FP_MASHI ; %FP_TA]) ; adj %FP_STATEMENT_FINAL_PARTICLE{0,4} ; peek %FP_CLAUSE_END | !@adj] ; _ ; _ ; _ ; _ ; _ => Phrase(WordGapped, "축하합니다", "lex.greeting_gozaimasu")
+    row fp_greeting_ohayou: KitaiGreeting ; [p=感動詞 l=御早う ; %FP_GOZAI ; (#plain [%FP_MASU_FINAL] | #past [%FP_MASHI ; %FP_TA]) ; adj %FP_STATEMENT_FINAL_PARTICLE{0,4} ; peek %FP_CLAUSE_END | !@adj] ; _ ; _ ; _ ; _ ; _ => Phrase(WordGapped, "안녕하세요", "lex.greeting_gozaimasu")
+    row fp_da_to_elongation: DaToStutter ; [s=ー ; adj s=う] ; %FP_ORPHAN_DA ; %FP_TO_PARTICLE ; %FP_PUNCT ; _ ; _ => Phrase(Stutter, "-", "lex.da_to_elongation")
+    row fp_andato: DaToStutter ; [s=あ p=動詞 ; adj s=ん ; adj %FP_ORPHAN_DA ; adj %FP_TO_PARTICLE] ; _ ; %FP_CLAUSE_START ; %FP_CLAUSE_END ; _ ; _ => Phrase(Word, "뭐라고", "lex.andato")
+    row fp_tokoro_de: TokoroDe ; [s=ところ ; s=で p=助詞-格助詞] ; _ ; p=助動詞 l=た ; !EOS !%FP_PUNCT ; Whole ; NominalSegment => Phrase(SegmentCounted, "김에", "lex.tokoro_de")
+    row fp_nan_da_after_comma: CommaIdioms ; [s=なん p=代名詞 ; %FP_ORPHAN_DA] ; _ ; p=補助記号-読点 ; %FP_CLAUSE_END ; Whole ; NominalSegment CommaPreviousNominalHost => Phrase(SegmentOrphanComma, "뭐야", "lex.orphan_comma")
+    row fp_ka_dou_ka_tte: CommaIdioms ; [s=どう ; s=か p=助詞-終助詞 ; %FP_TTE_QUOTE] ; _ ; s=か p=助詞-副助詞 ; _ ; Whole ; AdverbialSegment NextIsComma => Phrase(Segment, "어떤지는", "lex.ka_dou_ka_tte")
+    row fp_wonder_koto_de: WonderKotoDe ; [l=事 p=名詞 ; s=で p=助詞-格助詞 | s=で p=助動詞 l=だ] ; s=か p=助詞-終助詞 ; s=って ; _ ; Whole ; NominalSegment AfterChainPredicate => Phrase(SegmentCountedMerged, "해서", "lex.wonder_koto_de")
+    row fp_douiu_koto: DouiuKoto ; [s=どう p=副詞 l=どう ; s=いう|ゆう p=動詞 l=言う ; s=こと|事 p=名詞] ; _ ; _ ; %FP_CLAUSE_END ; _ ; _ => Phrase(WordGapped, "어떻게 된 거야", "lex.douiu_koto")
+    row fp_na_naruhodo: InterjectionNa ; [s=なるほど p=副詞|感動詞 ; %FP_NA_PARTICLE] ; _ ; _ ; %FP_NOT_FOLLOWER ; NaStretch ; _ => Phrase(WordGapped, "그렇군", "lex.interjection_na")
+    row fp_na_naruhodo_misparse: InterjectionNa ; [s=なるほど p=副詞|感動詞 ; %FP_NA_COPULA_MISPARSE] ; _ ; _ ; %FP_NOT_FOLLOWER ; _ ; _ => Phrase(WordGapped, "그렇군", "lex.interjection_na")
+    row fp_idiom_naruhodo_end: IdiomTail ; [l=成る程 p=副詞|感動詞] ; _ ; _ ; %FP_CLAUSE_END ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "그렇구나", "lex.idiom_tail")
+    row fp_idiom_orei_ni: IdiomTail ; [p=接頭辞 l=御 ; l=礼 p=名詞 ; s=に p=助詞-格助詞] ; _ ; _ ; !p=助詞-係助詞 !l=成る ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "답례로", "lex.idiom_tail")
+    row fp_idiom_orei_ni_quote: IdiomTail ; [p=接頭辞 l=御 ; l=礼 p=名詞 ; s=に p=助詞-格助詞 ; s=と p=助詞 | s=って p=助詞] ; _ ; _ ; _ ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "답례로", "lex.idiom_tail")
+    row fp_na_arigato: InterjectionNa ; [s=ありがと p=感動詞 ; %FP_NA_PARTICLE] ; _ ; _ ; %FP_NOT_FOLLOWER ; NaStretch ; _ => Phrase(WordGapped, "고마워", "lex.interjection_na")
+    row fp_na_arigato_misparse: InterjectionNa ; [s=ありがと p=感動詞 ; %FP_NA_COPULA_MISPARSE] ; _ ; _ ; %FP_NOT_FOLLOWER ; _ ; _ => Phrase(WordGapped, "고마워", "lex.interjection_na")
+    row fp_na_yoroshiku: InterjectionNa ; [s=よろしく p=副詞 ; %FP_NA_PARTICLE] ; _ ; _ ; %FP_NOT_FOLLOWER ; NaStretch ; _ => Phrase(WordGapped, "잘 부탁해", "lex.interjection_na")
+    row fp_na_yoroshiku_misparse: InterjectionNa ; [s=よろしく p=副詞 ; %FP_NA_COPULA_MISPARSE] ; _ ; _ ; %FP_NOT_FOLLOWER ; _ ; _ => Phrase(WordGapped, "잘 부탁해", "lex.interjection_na")
+    row fp_na_gomen: InterjectionNa ; [s=ごめん p=名詞 ; %FP_NA_PARTICLE] ; _ ; _ ; %FP_NOT_FOLLOWER ; NaStretch ; _ => Phrase(WordGapped, "미안해", "lex.interjection_na")
+    row fp_na_gomen_misparse: InterjectionNa ; [s=ごめん p=名詞 ; %FP_NA_COPULA_MISPARSE] ; _ ; _ ; %FP_NOT_FOLLOWER ; _ ; _ => Phrase(WordGapped, "미안해", "lex.interjection_na")
+    row fp_na_ano: InterjectionNa ; [s=あの p=感動詞|連体詞 ; %FP_NA_PARTICLE] ; _ ; _ ; %FP_NOT_FOLLOWER ; NaStretch ; _ => Phrase(WordGapped, "있잖아", "lex.interjection_na")
+    row fp_na_ano_misparse: InterjectionNa ; [s=あの p=感動詞|連体詞 ; %FP_NA_COPULA_MISPARSE] ; _ ; _ ; %FP_NOT_FOLLOWER ; _ ; _ => Phrase(WordGapped, "있잖아", "lex.interjection_na")
+    row fp_na_jaa: InterjectionNa ; [s=じゃあ|じゃぁ|じゃ p=接続詞 ; %FP_NA_PARTICLE] ; _ ; %FP_CLAUSE_START ; %FP_NOT_FOLLOWER ; NaStretch ; _ => Phrase(WordGapped, "그럼 잘 가", "lex.interjection_na")
+    row fp_na_jaa_misparse: InterjectionNa ; [s=じゃあ|じゃぁ|じゃ p=接続詞 ; %FP_NA_COPULA_MISPARSE] ; _ ; %FP_CLAUSE_START ; %FP_NOT_FOLLOWER ; _ ; _ => Phrase(WordGapped, "그럼 잘 가", "lex.interjection_na")
+    row fp_na_chotto: InterjectionNa ; [s=ちょっと p=副詞 ; %FP_NA_PARTICLE] ; _ ; _ ; %FP_CLAUSE_END ; NaStretch ; _ => Phrase(WordGapped, "좀 그래", "lex.interjection_na")
+    row fp_na_maa: InterjectionNa ; [s=まあ|まぁ p=副詞|感動詞 ; %FP_NA_PARTICLE] ; _ ; %FP_CLAUSE_START ; %FP_CLAUSE_END ; NaStretch ; _ => Phrase(WordGapped, "뭐, 그렇지", "lex.interjection_na")
+    row fp_na_sore_jaa: InterjectionNa ; [s=それ|そん p=代名詞 ; s=じゃあ|じゃぁ|じゃ p=助詞-格助詞 ; %FP_NA_PARTICLE] ; _ ; %FP_CLAUSE_START ; %FP_CLAUSE_END ; NaStretch ; _ => Phrase(WordGapped, "그럼 잘 가", "lex.interjection_na")
+    row fp_na_saa: InterjectionNa ; [s=さあ|さぁ p=感動詞|助詞-終助詞 | s=さ p=助詞-終助詞 k=サァ|サア ; %FP_NA_NE_PARTICLE] ; _ ; %FP_CLAUSE_START ; %FP_CLAUSE_END ; NaStretch ; _ => Phrase(WordGapped, "글쎄", "lex.interjection_na")
+    row fp_na_sou_sa: InterjectionNa ; [s=そう p=副詞 ; s=さ p=助詞-終助詞 ; %FP_NA_PARTICLE] ; _ ; %FP_CLAUSE_START ; %FP_CLAUSE_END ; NaStretch ; _ => Phrase(WordGapped, "글쎄다", "lex.interjection_na")
+    row fp_na_n_marked: InterjectionNa ; [s=ん p=感動詞 ; %FP_NA_PARTICLE] ; _ ; %FP_CLAUSE_START ; %FP_PUNCT s=^!|^? ; NaStretch ; _ => Phrase(WordGapped, "뭐야", "lex.interjection_na")
+    row fp_idiom_sate: IdiomTail ; [s=さて p=接続詞 ; s=は p=助詞-係助詞] ; _ ; _ ; _ ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "보아하니", "lex.idiom_tail")
+    row fp_idiom_iza_naru: IdiomTail ; [s=いざ p=感動詞 ; s=と p=助詞] ; _ ; _ ; p=動詞 l=成る ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "막상 그렇게", "lex.idiom_tail")
+    row fp_idiom_iza_iu: IdiomTail ; [s=いざ p=感動詞 ; s=と p=助詞 ; p=動詞 l=言う f=連体形] ; _ ; _ ; p=名詞 ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "막상 그럴", "lex.idiom_tail")
+    row fp_idiom_eh_tsu: IdiomTail ; [s=ええっ|えぇっ p=感動詞 ; s=と p=助詞] ; _ ; _ ; !p=動詞 ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "음", "lex.idiom_tail")
+    row fp_idiom_eh_tto: IdiomTail ; [s=ええ|えぇ p=感動詞 ; s=っと p=助詞] ; _ ; _ ; !p=動詞 ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "음", "lex.idiom_tail")
+    row fp_idiom_yeongcha: IdiomTail ; [s=よいしょっ|よっこらせっ|よっこいしょっ p=感動詞 ; s=と p=助詞] ; _ ; _ ; _ ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "영차", "lex.idiom_tail")
+    row fp_idiom_eit: IdiomTail ; [s=えいやっ p=感動詞 ; s=と p=助詞] ; _ ; _ ; _ ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "에잇", "lex.idiom_tail")
+    row fp_idiom_ano_desu: IdiomTail ; [s=あの p=感動詞 ; s=です p=助動詞 ; p=助詞-終助詞 l=ね !s=ね] ; _ ; _ ; _ ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "저기요", "lex.idiom_tail")
+    row fp_idiom_sou_polite_ka: IdiomTail ; [s=そう p=副詞 ; %FP_POLITE_COPULA ; s=か p=助詞 ; s=と p=助詞 | s=って p=助詞-副助詞] ; _ ; _ ; _ ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "그렇군요 하고", "lex.idiom_tail")
+    row fp_idiom_sou_to_mo_closed: IdiomTail ; [s=そう p=副詞 ; s=と p=助詞 ; s=も p=助詞-係助詞] ; _ ; _ ; _ ; ReachingClosed|ReachingOpen ; ClosedThreeAhead => Phrase(WordGapped, "그렇고말고", "lex.idiom_tail")
+    row fp_idiom_sou_to_mo_iu: IdiomTail ; [s=そう p=副詞 ; s=と p=助詞 ; s=も p=助詞-係助詞] ; _ ; _ ; p=動詞 l=言う ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "그렇다고도", "lex.idiom_tail")
+    row fp_idiom_tte_yuu_ka: IdiomTail ; [s=って p=助詞 ; s=ゆー|ゆう p=感動詞 ; s=か p=助詞] ; _ ; %FP_CLAUSE_START ; _ ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "그보다", "lex.idiom_tail")
+    row fp_idiom_yuu_after_tte: IdiomTail ; [s=ゆー|ゆう p=感動詞 ; s=か p=助詞] ; _ ; p=助詞 s=って ; _ ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "할까", "lex.idiom_tail")
+    row fp_idiom_ou: IdiomTail ; [s=おう p=感動詞 ; %IT_TONE_YO] ; _ ; _ ; _ ; ReachingClosed ; _ => Phrase(WordGapped, "그래", "lex.idiom_tail")
+    row fp_idiom_ii_jan: IdiomTail ; [s=いー|いぃ p=感動詞 ; %IT_TONE_JAN] ; _ ; _ ; _ ; ReachingClosed ; _ => Phrase(WordGapped, "괜찮잖아", "lex.idiom_tail")
+    row fp_idiom_ii_noyo: IdiomTail ; [s=いー|いぃ p=感動詞 ; %IT_TONE_NOYO] ; _ ; _ ; _ ; ReachingClosed ; _ => Phrase(WordGapped, "괜찮아", "lex.idiom_tail")
+    row fp_idiom_ii_jan_repeat_long: IdiomTail ; [s=いー p=感動詞 ; %IT_TONE_JAN] ; _ ; _ ; s=いー p=感動詞 ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "괜찮잖아", "lex.idiom_tail")
+    row fp_idiom_ii_noyo_repeat_long: IdiomTail ; [s=いー p=感動詞 ; %IT_TONE_NOYO] ; _ ; _ ; s=いー p=感動詞 ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "괜찮아", "lex.idiom_tail")
+    row fp_idiom_ii_jan_repeat_short: IdiomTail ; [s=いぃ p=感動詞 ; %IT_TONE_JAN] ; _ ; _ ; s=いぃ p=感動詞 ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "괜찮잖아", "lex.idiom_tail")
+    row fp_idiom_ii_noyo_repeat_short: IdiomTail ; [s=いぃ p=感動詞 ; %IT_TONE_NOYO] ; _ ; _ ; s=いぃ p=感動詞 ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "괜찮아", "lex.idiom_tail")
+    row fp_idiom_thanks_hai: IdiomTail ; [s=はい p=感動詞 ; %IT_TONE_TAIL{1,4}] ; _ ; _ ; _ ; ReachingClosed ; _ => Phrase(WordGapped, "네", "lex.idiom_tail")
+    row fp_idiom_thanks_polite_1: IdiomTail ; [s=ありがとう|ありがと p=感動詞 ; %IT_DESU ; %IT_TONE_TAIL{0,3}] ; _ ; _ ; _ ; ReachingClosed ; _ => Phrase(WordGapped, "고마워요", "lex.idiom_tail")
+    row fp_idiom_thanks_polite_2: IdiomTail ; [s=ありがとう|ありがと p=感動詞 ; %IT_TONE_TAIL_PLAIN ; %IT_DESU ; %IT_TONE_TAIL{0,2}] ; _ ; _ ; _ ; ReachingClosed ; _ => Phrase(WordGapped, "고마워요", "lex.idiom_tail")
+    row fp_idiom_thanks_polite_3: IdiomTail ; [s=ありがとう|ありがと p=感動詞 ; %IT_TONE_TAIL_PLAIN{2} ; %IT_DESU ; %IT_TONE_TAIL{0,1}] ; _ ; _ ; _ ; ReachingClosed ; _ => Phrase(WordGapped, "고마워요", "lex.idiom_tail")
+    row fp_idiom_thanks_polite_4: IdiomTail ; [s=ありがとう|ありがと p=感動詞 ; %IT_TONE_TAIL_PLAIN{3} ; %IT_DESU] ; _ ; _ ; _ ; ReachingClosed ; _ => Phrase(WordGapped, "고마워요", "lex.idiom_tail")
+    row fp_idiom_thanks_plain: IdiomTail ; [s=ありがとう|ありがと p=感動詞 ; %IT_TONE_TAIL_PLAIN{1,4}] ; _ ; _ ; _ ; ReachingClosed ; _ => Phrase(WordGapped, "고마워", "lex.idiom_tail")
+    row fp_idiom_unto_ne: IdiomTail ; [s=うんと p=感動詞 ; %IT_TONE_NE] ; _ ; _ ; _ ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "음", "lex.idiom_tail")
+    row fp_idiom_unto_end: IdiomTail ; [s=うんと p=感動詞] ; _ ; _ ; %FP_CLAUSE_END ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "음", "lex.idiom_tail")
+    row fp_idiom_unto_adverb: IdiomTail ; [s=うんと p=感動詞] ; _ ; _ ; p=形容詞|形状詞|副詞 ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "아주", "lex.idiom_tail")
+    row fp_idiom_unto_verb: IdiomTail ; [s=うんと p=感動詞] ; _ ; _ ; p=動詞 !l=言う ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "잔뜩", "lex.idiom_tail")
+    row fp_idiom_shikashi: IdiomTail ; [s=しかし p=接続詞 ; %IT_TONE_NANEYO] ; _ ; %FP_CLAUSE_START ; !p=助詞 !p=助動詞 ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "하지만 말이야", "lex.idiom_tail")
+    row fp_idiom_kedo: IdiomTail ; [s=けど p=接続詞 ; %IT_TONE_NANEYO] ; _ ; %FP_CLAUSE_START ; !p=助詞 !p=助動詞 ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "근데 말이야", "lex.idiom_tail")
+    row fp_idiom_ja_ga_na: IdiomTail ; [s=じゃ p=接続詞 ; s=が p=助詞-格助詞 ; %IT_NA_PARTICLE] ; _ ; %FP_CLAUSE_START ; _ ; ReachingClosed ; _ => Phrase(WordGapped, "하지만 말이야", "lex.idiom_tail")
+    row fp_idiom_ja_ga: IdiomTail ; [s=じゃ p=接続詞 ; s=が p=助詞-格助詞] ; _ ; %FP_CLAUSE_START ; !(p=名詞 s=芋|いも|イモ) ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "하지만", "lex.idiom_tail")
+    row fp_idiom_dou_think: IdiomTail ; [s=どう p=副詞 ; s=か p=助詞 ; ([s=と p=助詞] | [%FP_TTE_QUOTE]) ; ([peek %IT_THINK_FORM_END] | [peek %IT_THINK_FORM_RENYOU ; peek %IT_THINK_ASPECT])] ; _ ; %IT_NOT_AFTER_KA ; _ ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "좀 아닌가 하고", "lex.idiom_tail")
+    row fp_idiom_dou_think_to_other: IdiomTail ; [s=どう p=副詞 ; s=か p=助詞 ; s=と p=助詞 ; peek %IT_THINK_VERB] ; _ ; %IT_NOT_AFTER_KA ; _ ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "어떨까 하고", "lex.idiom_tail")
+    row fp_idiom_dou_think_to_wa: IdiomTail ; [s=どう p=副詞 ; s=か p=助詞 ; s=と p=助詞 ; %SK_WA ; (#end [peek %IT_THINK_FORM_END] | #renyou [peek %IT_THINK_FORM_RENYOU ; peek %IT_THINK_ASPECT])] ; _ ; %IT_NOT_AFTER_KA ; _ ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "좀 아닌가 하고는", "lex.idiom_tail")
+    row fp_idiom_dou_think_to_wa_other: IdiomTail ; [s=どう p=副詞 ; s=か p=助詞 ; s=と p=助詞 ; %SK_WA ; peek %IT_THINK_VERB] ; _ ; %IT_NOT_AFTER_KA ; _ ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "어떨까 하고는", "lex.idiom_tail")
+    row fp_idiom_dou_think_to_mo: IdiomTail ; [s=どう p=副詞 ; s=か p=助詞 ; s=と p=助詞 ; p=助詞-係助詞 s=も ; (#end [peek %IT_THINK_FORM_END] | #renyou [peek %IT_THINK_FORM_RENYOU ; peek %IT_THINK_ASPECT])] ; _ ; %IT_NOT_AFTER_KA ; _ ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "좀 아닌가 하고도", "lex.idiom_tail")
+    row fp_idiom_dou_think_to_mo_other: IdiomTail ; [s=どう p=副詞 ; s=か p=助詞 ; s=と p=助詞 ; p=助詞-係助詞 s=も ; peek %IT_THINK_VERB] ; _ ; %IT_NOT_AFTER_KA ; _ ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "어떨까 하고도", "lex.idiom_tail")
+    row fp_idiom_dou_think_tte_other: IdiomTail ; [s=どう p=副詞 ; s=か p=助詞 ; %FP_TTE_QUOTE ; peek %IT_THINK_VERB] ; _ ; %IT_NOT_AFTER_KA ; _ ; ReachingClosed|ReachingOpen ; _ => Phrase(WordGapped, "어떨까 하고", "lex.idiom_tail")
+    row fp_idiom_dou_ka_tte_noun: IdiomTail ; [s=どう p=副詞 ; s=か p=助詞 ; %FP_TTE_QUOTE] ; _ ; %IT_NOT_AFTER_KA ; p=名詞 ; ReachingOpen ; _ => Phrase(WordGapped, "어떠냐는", "lex.idiom_tail")
+    row fp_idiom_dou_ka_tte: IdiomTail ; [s=どう p=副詞 ; s=か p=助詞 ; %FP_TTE_QUOTE] ; _ ; %IT_NOT_AFTER_KA ; _ ; ReachingOpen ; _ => Phrase(WordGapped, "어떠냐고", "lex.idiom_tail")
+    row fp_idiom_dou_da_ka_na: IdiomTail ; [s=どう p=副詞 ; p=助動詞 s=だ ; s=か|かー p=助詞 ; %IT_NA_OR_NE_PARTICLE] ; _ ; %IT_NOT_AFTER_KA ; _ ; ReachingClosed ; _ => Phrase(WordGapped, "글쎄", "lex.idiom_tail")
+    row fp_idiom_dou_da_ka: IdiomTail ; [s=どう p=副詞 ; p=助動詞 s=だ ; s=か|かー p=助詞] ; _ ; %IT_NOT_AFTER_KA ; %IT_NOT_NA_OR_NE_PARTICLE ; ReachingClosed ; _ => Phrase(WordGapped, "글쎄", "lex.idiom_tail")
+    row fp_teki_na_end: TekiNa ; [p=接尾辞-形状詞的 s=的 ; %FP_NA_COPULA_MISPARSE] ; _ ; _ ; %FP_CLAUSE_END ; _ ; _ => Phrase(WordGapped, "같은 거", "lex.teki_na")
+    row fp_teki_na_kanji: TekiNa ; [p=接尾辞-形状詞的 s=的 ; %FP_NA_COPULA_MISPARSE] ; _ ; _ ; p=名詞 s=感じ ; _ ; _ => Phrase(WordGapped, "같은", "lex.teki_na")
+    row fp_teki_na_clause: TekiNa ; [p=接尾辞-形状詞的 s=的 ; %FP_NA_COPULA_MISPARSE] ; _ ; %FP_CLAUSE_START | p=動詞 | p=助動詞 | p=形容詞 | p=助詞 ; p=名詞|代名詞 ; _ ; _ => Phrase(WordGapped, "같은", "lex.teki_na")
+    row fp_teki_na_noun: TekiNa ; [p=接尾辞-形状詞的 s=的 ; %FP_NA_COPULA_MISPARSE] ; _ ; _ ; p=名詞|代名詞 ; _ ; _ => Phrase(WordGapped, "적인", "lex.teki_na")
+    row fp_teki_na_ne: TekiNa ; [p=接尾辞-形状詞的 s=的 ; %FP_NA_COPULA_MISPARSE ; p=助詞-終助詞 l=ね] ; _ ; _ ; %FP_CLAUSE_END ; _ ; _ => Phrase(WordGapped, "같은 거지", "lex.teki_na")
+    row fp_teki_na_no: TekiNa ; [p=接尾辞-形状詞的 s=的 ; %FP_NA_COPULA_MISPARSE ; s=の p=助詞] ; _ ; _ ; %FP_CLAUSE_END ; _ ; _ => Phrase(WordGapped, "같은 거야", "lex.teki_na")
+    row fp_okitai: OkitaiIiKo ; [p=接頭辞 l=御 ; s=楽しみ p=名詞 ; %FP_NI] ; _ ; _ ; %FP_CLAUSE_END ; Reaching ; _ => Phrase(WordGapped, "기대해 주세요", "lex.otanoshimi")
+    row fp_ii_ko_repeat_trailing: OkitaiIiKo ; [p=形容詞 l=良い f=連体形 ; p=名詞 s=子 ; p=形容詞 l=良い f=連体形 ; p=名詞 s=子 ; p=助詞 s=って|と|を|は] ; _ ; !%FP_CASE_NO_GA ; _ ; Reaching ; _ => Phrase(WordGapped, "착하지 착하지", "lex.ii_ko")
+    row fp_ii_ko_repeat: OkitaiIiKo ; [p=形容詞 l=良い f=連体形 ; p=名詞 s=子 ; p=形容詞 l=良い f=連体形 ; p=名詞 s=子] ; _ ; !%FP_CASE_NO_GA ; %FP_CLAUSE_END | p=助詞 | p=動詞 l=為る ; Reaching ; _ => Phrase(WordGapped, "착하지 착하지", "lex.ii_ko")
+    row fp_ii_ko: OkitaiIiKo ; [p=形容詞 l=良い f=連体形] ; _ ; !%FP_CASE_NO_GA ; p=名詞 s=子 ; Reaching ; !NiSuruAfterTwo => Phrase(WordGapped, "착한", "lex.ii_ko")
+    row fp_nanchara: Nanchara ; [s=なん p=代名詞 ; s=ちゃら p=助詞-副助詞] ; _ ; _ ; _ ; Whole ; _ => Phrase(WordGapped, "뭐시기", "lex.nanchara")
+    row fp_nani_tatte: NaniIdiom ; [s=なん p=代名詞 ; adj s=たって p=助詞-接続助詞] ; _ ; _ ; _ ; Reaching ; _ => Phrase(WordGapped, "뭐니 뭐니 해도", "lex.nani_idiom")
+    row fp_nani: NaniIdiom ; [s=なん|何 p=代名詞 ; (#tsuu_ka [adj p=助動詞 l=つう s=つー|つう|つ] | #te_yuu_ka [adj s=て p=助詞-副助詞 ; adj s=ゆー|いう|ゆう]) ; adj s=か p=助詞] ; _ ; _ ; _ ; Reaching ; _ => Phrase(WordGapped, "뭐랄까", "lex.nani_idiom")
+    row fp_nani_kashira_no: NaniIdiom ; [s=なん|何 p=代名詞 ; adj s=かしら p=助詞-副助詞 ; adj s=の p=助詞-格助詞] ; _ ; _ ; _ ; Reaching ; _ => Phrase(WordGapped, "어떤", "lex.nani_idiom")
+    row fp_naku_machigai: NakuIdiom ; [l=間違い k=マチガイ p=名詞 ; %FP_NAKU] ; _ ; _ ; %FP_NAKU_ADVERB_FOLLOWER ; _ ; NominalSegment LoneContentSegment => Phrase(WordGappedCounted, "틀림없이", "lex.naku_idiom")
+    row fp_naku_yousha: NakuIdiom ; [l=容赦 k=ヨウシャ p=名詞 ; %FP_NAKU] ; _ ; _ ; %FP_NAKU_ADVERB_FOLLOWER ; _ ; NominalSegment LoneContentSegment => Phrase(WordGappedCounted, "가차 없이", "lex.naku_idiom")
+    row fp_naku_enryo: NakuIdiom ; [l=遠慮 k=エンリョ p=名詞 ; %FP_NAKU] ; _ ; _ ; %FP_NAKU_ADVERB_FOLLOWER ; _ ; NominalSegment LoneContentSegment => Phrase(WordGappedCounted, "사양 말고", "lex.naku_idiom")
+    row fp_naku_shikata: NakuIdiom ; [l=仕方 k=シカタ p=名詞 ; %FP_NAKU] ; _ ; _ ; %FP_NAKU_ADVERB_FOLLOWER ; _ ; NominalSegment LoneContentSegment => Phrase(WordGappedCounted, "어쩔 수 없이", "lex.naku_idiom")
+    row fp_naku_mondai: NakuIdiom ; [l=問題 k=モンダイ p=名詞 ; %FP_NAKU] ; _ ; _ ; %FP_NAKU_ADVERB_FOLLOWER ; _ ; NominalSegment LoneContentSegment => Phrase(WordGappedCounted, "문제없이", "lex.naku_idiom")
+    row fp_naku_reigai: NakuIdiom ; [l=例外 k=レイガイ p=名詞 ; %FP_NAKU] ; _ ; _ ; %FP_NAKU_ADVERB_FOLLOWER ; _ ; NominalSegment LoneContentSegment => Phrase(WordGappedCounted, "예외 없이", "lex.naku_idiom")
+    row fp_naku_mayoi: NakuIdiom ; [l=迷い k=マヨイ p=名詞 ; %FP_NAKU] ; _ ; _ ; %FP_NAKU_ADVERB_FOLLOWER ; _ ; NominalSegment LoneContentSegment => Phrase(WordGappedCounted, "망설임 없이", "lex.naku_idiom")
+    row fp_naku_yasumi: NakuIdiom ; [l=休み k=ヤスミ p=名詞 ; %FP_NAKU] ; _ ; _ ; %FP_NAKU_ADVERB_FOLLOWER ; _ ; NominalSegment LoneContentSegment => Phrase(WordGappedCounted, "쉬지 않고", "lex.naku_idiom")
+    row fp_ikura_nani_demo: IkuraNaniDemo ; [l=幾ら ; s=@IKURA_PIECES{1,4} until "いくら何でも"|"いくらなにでも"|"いくらなんでも"|"幾ら何でも"|"幾らなんでも"] ; _ ; _ ; _ ; _ ; _ => Phrase(WordGapped, "아무리 그래도", "lex.ikura_nani_demo")
+    row fp_nakanaka_negated: NegativeAdverb ; [s=なかなか|中々 p=副詞] ; _ ; _ ; _ ; _ ; AdverbialSegment LoneContentSegment AdverbHeadVerbalNegated => Phrase(WordGapped, "좀처럼", "lex.negative_adverb")
+    row fp_mattaku_negated: NegativeAdverb ; [l=全く p=副詞] ; _ ; _ ; !p=補助記号|副詞 ; _ ; AdverbialSegment LoneContentSegment AdverbHeadNegated => Phrase(WordGapped, "전혀", "lex.negative_adverb")
+    row fp_totemo_potential_negated: NegativeAdverb ; [s=とても p=副詞] ; _ ; _ ; _ ; _ ; AdverbialSegment LoneContentSegment AdverbHeadPotentialNegated => Phrase(WordGapped, "도저히", "lex.negative_adverb")
+    row fp_amari_affirmative: NegativeAdverb ; [l=余り p=副詞] ; _ ; _ ; _ ; _ ; AdverbialSegment LoneContentSegment AdverbHeadVerbalAffirmative => Phrase(WordGapped, "너무", "lex.amari_affirmative")
+    row fp_zenzen_affirmative: NegativeAdverb ; [sc=polarity_comparative_adverb p=副詞] ; _ ; _ ; _ ; _ ; AdverbialSegment LoneContentSegment AdverbHeadAffirmative !AfterComparisonMarker !WrittenLine => Phrase(WordGapped, "완전", "lex.zenzen_affirmative")
+    row fp_iyoiyo_degree_growth: NegativeAdverb ; [l=愈 p=副詞] ; _ ; _ ; _ ; _ ; AdverbialSegment LoneContentSegment AdverbHeadDegreeGrowth => Phrase(WordGapped, "점점 더", "lex.iyoiyo_degree_growth")
+    row fp_dare_mo_negated: NegativeAdverb ; [p=代名詞 l=誰 ; p=助詞-係助詞 s=も] ; _ ; _ ; _ ; Whole ; _ => Phrase(WordGapped, "아무도", "lex.indefinite_mo")
+    row fp_nani_mo_negated: NegativeAdverb ; [p=代名詞 l=何 ; p=助詞-係助詞 s=も] ; _ ; _ ; _ ; Whole ; _ => Phrase(WordGapped, "아무것도", "lex.indefinite_mo")
+    row fp_doko_mo_affirmative: NegativeAdverb ; [p=代名詞 l=何処 ; p=助詞-係助詞 s=も] ; _ ; _ ; _ ; Whole ; IndefiniteHeadAffirmative => Phrase(WordGapped, "어디나", "lex.indefinite_mo")
+    row fp_doko_mo_negated: NegativeAdverb ; [p=代名詞 l=何処 ; p=助詞-係助詞 s=も] ; _ ; _ ; _ ; Whole ; _ => Phrase(WordGapped, "아무 데도", "lex.indefinite_mo")
+    row fp_shitta_koto_plain: ShittaKoto ; [%SK_SHIRU ; %SK_TA ; ([%SK_KOTO ; %SK_JA] | [p=名詞 l=事 s=こっ ; %SK_CHA] | [%SK_KOTO ; %SK_DE ; %SK_WA]) ; %SK_NAI ; adj %SK_TAIL_PARTICLE{0,4} ; peek %FP_CLAUSE_END | !@adj] ; _ ; _ ; _ ; _ ; _ => Phrase(WordGapped, "알 바 아니야", "lex.shitta_koto")
+    row fp_shitta_koto_nai_desu: ShittaKoto ; [%SK_SHIRU ; %SK_TA ; ([%SK_KOTO ; %SK_JA] | [p=名詞 l=事 s=こっ ; %SK_CHA] | [%SK_KOTO ; %SK_DE ; %SK_WA]) ; %SK_NAI ; %FP_POLITE_COPULA ; adj %SK_TAIL_PARTICLE{0,4} ; peek %FP_CLAUSE_END | !@adj] ; _ ; _ ; _ ; _ ; _ => Phrase(WordGapped, "알 바 아니에요", "lex.shitta_koto")
+    row fp_shitta_koto_nakatta_desu: ShittaKoto ; [%SK_SHIRU ; %SK_TA ; ([%SK_KOTO ; %SK_JA] | [p=名詞 l=事 s=こっ ; %SK_CHA] | [%SK_KOTO ; %SK_DE ; %SK_WA]) ; p=形容詞-非自立可能 l=無い f=連用形-促音便$ ; %FP_TA ; %FP_POLITE_COPULA ; adj %SK_TAIL_PARTICLE{0,4} ; peek %FP_CLAUSE_END | !@adj] ; _ ; _ ; _ ; _ ; _ => Phrase(WordGapped, "알 바 아니었어요", "lex.shitta_koto")
+    row fp_shitta_koto_nakatta: ShittaKoto ; [%SK_SHIRU ; %SK_TA ; ([%SK_KOTO ; %SK_JA] | [p=名詞 l=事 s=こっ ; %SK_CHA] | [%SK_KOTO ; %SK_DE ; %SK_WA]) ; p=形容詞-非自立可能 l=無い f=連用形-促音便$ ; %FP_TA ; adj %SK_TAIL_PARTICLE{0,4} ; peek %FP_CLAUSE_END | !@adj] ; _ ; _ ; _ ; _ ; _ => Phrase(WordGapped, "알 바 아니었어", "lex.shitta_koto")
+    row fp_shitta_koto_ka: ShittaKoto ; [%SK_SHIRU ; %SK_TA ; %SK_KOTO ; s=か p=助詞-終助詞 ; peek %FP_CLAUSE_END | !@adj] ; _ ; _ ; _ ; _ ; _ => Phrase(WordGapped, "알 게 뭐야", "lex.shitta_koto")
+    row fp_shitta_koto_desu_ka: ShittaKoto ; [%SK_SHIRU ; %SK_TA ; %SK_KOTO ; %FP_POLITE_COPULA ; s=か p=助詞-終助詞 ; peek %FP_CLAUSE_END | !@adj] ; _ ; _ ; _ ; _ ; _ => Phrase(WordGapped, "알 게 뭐예요", "lex.shitta_koto")
+    row fp_shitta_koto_polite: ShittaKoto ; [%SK_SHIRU ; %SK_TA ; ([%SK_KOTO ; %SK_JA] | [p=名詞 l=事 s=こっ ; %SK_CHA] | [%SK_KOTO ; %SK_DE ; %SK_WA]) ; %SK_ARU ; %SK_MASU ; %SK_ZU ; adj %SK_TAIL_PARTICLE{0,4} ; peek %FP_CLAUSE_END | !@adj] ; _ ; _ ; _ ; _ ; _ => Phrase(WordGapped, "알 바 아니에요", "lex.shitta_koto")
+}

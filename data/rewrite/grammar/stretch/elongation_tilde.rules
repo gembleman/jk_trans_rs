@@ -1,0 +1,7 @@
+phase grammar
+
+rule elongation_tilde =
+    (< [s[-1:]:kana|"ー"])
+    tilde:[p=補助記号 s=~|〜]{token(s=$tilde.s)}
+    (> [EOS | p=補助記号 | s[:1]:kana])
+    => mark tilde elongation_tilde

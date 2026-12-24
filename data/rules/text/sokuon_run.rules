@@ -1,0 +1,9 @@
+phase text
+
+table sokuon_run select first log sokuon_run gate "っ" "ッ" {
+    row sokuon_run_hira: peek back((kana - [っッ])) "っ" [っッ]+ peek((kana - [っッてでテデ])) => "っ"
+    row final_shi_sokuon: peek back(alnum [うくすつぬるただい]) !peek back("おい") !peek back("くる") !peek back("とう") "しっ" !peek(alnum) => "し"
+    row final_wa_sokuon: peek back(alnum [るいただす]) "わっ" !peek(alnum) => "わ"
+    row final_wa_sokuon_u: peek back(kanji "う") "わっ" !peek(alnum) => "わ"
+    row sokuon_run_kata: peek back((kana - [っッ])) "ッ" [っッ]+ peek((kana - [っッてでテデ])) => "ッ"
+}

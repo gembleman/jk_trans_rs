@@ -1,0 +1,58 @@
+phase lexical
+
+rule tari_adverb.to =
+    tari:[p=形状詞-タリ s:kanji]{retag(副詞, $tari.l"_タリ")}
+    (> [p=助詞-格助詞 s=と])
+    (!> [p=助詞-格助詞 s=と] [p=動詞-非自立可能 l=為る])
+    anchor tari: s=*
+
+rule tari_adverb.to_shita =
+    tari:[p=形状詞-タリ l:kanji]{retag(連体詞, $tari.l"_タリ")}
+    [p=助詞-格助詞 s=と]{blank}
+    [p=動詞-非自立可能 l=為る]{blank}
+    [p=助動詞 l=た f=連体形]{blank}
+    (> [p=名詞])
+
+rule tari_adverb.to_shita_hada =
+    tari:[p=名詞-普通名詞-形状詞可能|副詞 s:kanji ex=hada_adjective_listed]{retag(連体詞, $tari.l"_タリ")}
+    [p=助詞-格助詞 s=と]{blank}
+    [p=動詞-非自立可能 l=為る]{blank}
+    [p=助動詞 l=た f=連体形]{blank}
+    (!< [p=助詞-格助詞 s=を])
+    (> [p=名詞])
+
+rule tari_adverb.to_shita_adverb =
+    tari:[p=副詞 s=々$ s:kanji]{retag(連体詞, $tari.l"_タリ")}
+    [p=助詞-格助詞 s=と]{blank}
+    [p=動詞-非自立可能 l=為る]{blank}
+    [p=助動詞 l=た f=連体形]{blank}
+    (> [p=名詞])
+
+rule tari_adverb.to_shite =
+    tari:[p=形状詞-タリ l:kanji]{retag(副詞, $tari.l"_タリ")}
+    [p=助詞-格助詞 s=と]{blank}
+    [p=動詞-非自立可能 l=為る f=連用形]{blank}
+    [p=助詞-接続助詞 s=て]{blank}
+    (> [p=動詞-一般|形容詞-一般])
+
+rule tari_adverb.to_shite_adverb =
+    tari:[p=副詞 s=々$ s:kanji]{retag(副詞, $tari.l"_タリ")}
+    [p=助詞-格助詞 s=と]{blank}
+    [p=動詞-非自立可能 l=為る f=連用形]{blank}
+    [p=助詞-接続助詞 s=て]{blank}
+    (> [p=動詞-一般|形容詞-一般])
+
+rule adverb_sugiru.state_root =
+    adverb:[p=副詞 s:kanji d=形状詞]{retag(形状詞-一般, "=")}
+    (> [p=動詞-非自立可能 l=過ぎる])
+    anchor adverb: s=*
+
+rule adverb_predicate.shape_before_kamo =
+    adverb:[p=副詞 d=形状詞]{retag(形状詞-一般, "=")}
+    (> [p=助詞-副助詞 s=か] [p=助詞-係助詞 s=も])
+    anchor adverb: s=*
+
+rule adverb_predicate.noun_before_kamo =
+    adverb:[p=副詞 d=名詞 !d=形状詞]{retag(名詞-普通名詞-一般, "=")}
+    (> [p=助詞-副助詞 s=か] [p=助詞-係助詞 s=も])
+    anchor adverb: s=*

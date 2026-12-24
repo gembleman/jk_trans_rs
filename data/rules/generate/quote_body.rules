@@ -1,0 +1,15 @@
+phase generate
+
+table quote_body : ending(mood: QuoteMood) -> Text {
+    rule generate.quote_body.declarative_copula =
+        where mood: Declarative && stem.is_copula_like && tense: NonPast
+        => attach(stem, "라")
+
+    rule generate.quote_body.declarative = where mood: Declarative => quotative_declarative_plain(stem, tense)
+
+    rule generate.quote_body.question = where mood: Question => attach(folded, "냐")
+
+    rule generate.quote_body.imperative = where mood: Imperative => attach_eu(stem, "으라")
+
+    rule generate.quote_body.propositive = where mood: Propositive => attach(stem, "자")
+}

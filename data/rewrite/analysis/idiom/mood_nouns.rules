@@ -1,0 +1,15 @@
+phase analysis
+
+rule mood_nouns.fukigen =
+    fu:[p=接頭辞 l=不]
+    kigen:[p=名詞 l=機嫌 s=機嫌 adj]
+    => fu, kigen => merge(s=$s p=形状詞-一般 l=不機嫌 t= f= k=フキゲン)
+
+rule mood_nouns.jiyuu_kimama =
+    jiyuu:[p=名詞|形状詞 l=自由 s=自由]
+    kimama:[p=名詞|形状詞 l=気侭|気まま adj]
+    => jiyuu, kimama => merge(s=$s p=形状詞-一般 l=気まま t= f= k=ジユウキママ)
+
+rule mood_nouns.seeming =
+    (< [p=形状詞-一般 l=不機嫌|気まま])
+    [p=副詞 s=そう adj]{retag(形状詞-助動詞語幹, そう-様態)}

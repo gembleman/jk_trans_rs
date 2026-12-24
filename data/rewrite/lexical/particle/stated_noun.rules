@@ -1,0 +1,63 @@
+phase lexical
+
+use common::marks::{%NOUN_FIRST_NA}
+
+rule stated_noun.owned =
+    (< [p=名詞|代名詞|接尾辞] [p=助詞-格助詞|助詞-準体助詞 s=の])
+    noun:[%NOUN_FIRST_NA]{token(p=名詞-普通名詞-一般)}
+    (> [p=助動詞 l=だ|です !s=な !s=に !s=だっ !s=で])
+    anchor noun: s=*
+    => mark noun stated_noun
+
+rule stated_noun.owned_joined =
+    (< [p=名詞|代名詞|接尾辞] [p=助詞-格助詞|助詞-準体助詞 s=の])
+    noun:[%NOUN_FIRST_NA]{token(p=名詞-普通名詞-一般)}
+    (> [p=助動詞 l=だ s=で] [p=補助記号-読点]? [!p=補助記号-読点 !p=形状詞|形容詞|名詞-普通名詞-形状詞可能 | p=形容詞-非自立可能])
+    anchor noun: s=*
+    => mark noun stated_noun
+
+rule stated_noun.owned_past =
+    (< [p=名詞|代名詞|接尾辞] [p=助詞-格助詞|助詞-準体助詞 s=の])
+    noun:[%NOUN_FIRST_NA]{token(p=名詞-普通名詞-一般)}
+    (> [p=助動詞 l=だ s=だっ] [p=助動詞 l=た] [!p=名詞|代名詞])
+    anchor noun: s=*
+    => mark noun stated_noun
+
+rule stated_noun.owner_particle =
+    (< [p=名詞|代名詞|接尾辞])
+    [p=助詞-準体助詞 s=の adj]{token(p=助詞-格助詞)}
+    (> [%NOUN_FIRST_NA] [p=助動詞 l=だ|です !s=な !s=に])
+
+rule stated_noun.needed_thing =
+    (< [p=形容詞|形状詞|名詞 l=欲しい|大切|大事|重要|必要|肝心] [p=助動詞]* [p=助詞-準体助詞 s=の] [p=助詞-係助詞 s=は])
+    noun:[%NOUN_FIRST_NA]{token(p=名詞-普通名詞-一般)}
+    (> [p=助動詞 l=だ|です !s=な !s=に !s=で])
+    anchor noun: s=*
+    => mark noun stated_noun
+
+rule stated_noun.wanted_thing =
+    (< [!s=を] [p=動詞 l=求める|望む|願う] [p=助詞-接続助詞 s=て]? [p=動詞 l=居る]? [p=助動詞]* [p=助詞-準体助詞 s=の] [p=助詞-係助詞 s=は])
+    noun:[%NOUN_FIRST_NA]{token(p=名詞-普通名詞-一般)}
+    (> [p=助動詞 l=だ|です !s=な !s=に !s=で])
+    anchor noun: s=*
+    => mark noun stated_noun
+
+rule stated_noun.needed_thing_joined =
+    (< [p=形容詞|形状詞|名詞 l=欲しい|大切|大事|重要|必要|肝心] [p=助動詞]* [p=助詞-準体助詞 s=の] [p=助詞-係助詞 s=は])
+    noun:[%NOUN_FIRST_NA]{token(p=名詞-普通名詞-一般)}
+    (> [p=助動詞 l=だ s=で] [p=助詞-係助詞 s=は|も | l=有る|無い])
+    anchor noun: s=*
+    => mark noun stated_noun
+
+rule stated_noun.wanted_thing_joined =
+    (< [!s=を] [p=動詞 l=求める|望む|願う] [p=助詞-接続助詞 s=て]? [p=動詞 l=居る]? [p=助動詞]* [p=助詞-準体助詞 s=の] [p=助詞-係助詞 s=は])
+    noun:[%NOUN_FIRST_NA]{token(p=名詞-普通名詞-一般)}
+    (> [p=助動詞 l=だ s=で] [p=助詞-係助詞 s=は|も | l=有る|無い])
+    anchor noun: s=*
+    => mark noun stated_noun
+
+rule stated_noun.freedom_to_act =
+    (< [p=助詞-準体助詞 s=の] [p=助詞-係助詞 s=は])
+    noun:[p=名詞-普通名詞-形状詞可能 l=自由]{token(p=名詞-普通名詞-一般)}
+    (> [p=助動詞 l=だ|です !s=な !s=に])
+    => mark noun stated_noun

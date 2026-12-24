@@ -1,0 +1,59 @@
+phase context
+
+extern enum NoKaNext { Other, End, Continues, Inverted, Interjection, DotsPlain, DotsEmbedded }
+extern enum MainClause { Other, PastPlain, PastNegated, PastRegret, PastSurprise, PastPerceiving, PastUnrealised, Conjecture }
+extern enum AdjacentMainClause { Other, Finding, Action, Ongoing, Consequent, Descriptive }
+extern enum ThoughtFollow { Tara, Past, Held, Joined, Unforeseen, Other }
+extern enum PoliteCloseCode { Plain, Past, Negative, PastNegative, Renyou, RenyouPast, RenyouNegative, RenyouPastNegative }
+
+extern fact no_ka_next_shape(seg: Seg) -> NoKaNext pure
+extern fact main_clause_after(seg: Seg) -> MainClause pure
+extern fact adjacent_main_clause_after(seg: Seg) -> AdjacentMainClause pure
+extern fact thought_follow_class(seg: Seg) -> Option<ThoughtFollow> pure
+extern fact comma_desu_close(seg: Seg) -> Option<PoliteCloseCode> pure
+extern fact te_morau_skips_adjective_adverbial(seg: Seg) -> bool pure
+extern fact te_morau_predicate_ok(seg: Seg) -> bool pure
+extern fact te_hoshii_recipient_verb(seg: Seg) -> bool pure
+extern fact te_morau_causative_function(seg: Seg) -> bool pure
+extern fact te_morau_receive_verb(seg: Seg) -> bool pure
+
+fact no_ka_next : NoKaNext @next = no_ka_next_shape(self)
+fact main_clause : MainClause @next = main_clause_after(self)
+fact adjacent_main_clause : AdjacentMainClause @next = adjacent_main_clause_after(self)
+fact thought_follow :Option<ThoughtFollow> @next = thought_follow_class(self)
+fact comma_desu_follows : Option<PoliteCloseCode> @seg = comma_desu_close(self)
+
+fact comma_after_kara : bool @next = at_comma && prev.function.first: [s=から]
+
+fact te_morau_between : bool @seg =
+    self.kind == Nominal|Adverbial
+        || (self.kind == Independent && self.content.last: [p=連体詞])
+        || (self.kind == Predicate && te_morau_skips_adjective_adverbial(self))
+
+scan te_morau_plain : Seg @next = ahead over seg from self
+    skip te_morau_between
+    stop !(self.kind == Predicate)
+    stop !te_morau_predicate_ok(self)
+    yield self
+
+scan te_morau_after_comma : Seg @next = ahead over seg from next
+    skip te_morau_between
+    stop !(self.kind == Predicate)
+    stop !te_morau_predicate_ok(self)
+    yield self
+
+fact te_morau_target : Seg @next = if comma_after_kara then te_morau_after_comma else te_morau_plain
+
+scan te_hoshii_target : Seg @next = ahead over seg from self
+    skip te_morau_between
+    stop !(self.kind == Predicate)
+    stop !(self.function starts [p=助詞-接続助詞 s=て|で] [p=形容詞-非自立可能 l=欲しい]
+        || self.function starts [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=来る|行く] [p=助詞-接続助詞 s=て|で] [p=形容詞-非自立可能 l=欲しい])
+    stop te_hoshii_recipient_verb(self)
+    yield self
+
+fact next_is_te_morau : bool @next = te_morau_target.exists
+fact next_is_te_hoshii : bool @next = te_hoshii_target.exists
+fact te_morau_causative : bool @next = te_morau_target.exists && te_morau_causative_function(te_morau_target)
+fact te_morau_receive : bool @next =
+    te_morau_target.exists && !te_morau_causative && te_morau_receive_verb(te_morau_target)

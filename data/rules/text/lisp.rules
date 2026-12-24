@@ -1,0 +1,95 @@
+phase text
+
+cond lisp_h_before = peek back within 0..=3 ([ひふ]) | peek back within 0..=5 ("らして")
+
+cond lisp_after_mark = peek back((alnum - [っーぁぃぅぇぉ]) [、…])
+
+cond lisp_desu_alone = !%lisp_after_mark !peek back(alnum) !peek back([♡♥♪])
+
+cond lisp_desu_blocked = %lisp_desu_alone | peek back("なん") | peek back("へんたい") | peek back("へーき") | %lisp_h_before
+
+cond lisp_tail_narrow = !peek(alnum) | peek([ぅうーっよねわ]) | peek("か") !peek("か" alnum) | peek("か" [ぅうーっよねわならも])
+cond lisp_tail_wide = %lisp_tail_narrow | peek([ぃぇいえのぁあ])
+
+cond lisp_tail_closed = !peek(alnum) | peek([ーよねわの]) | peek("っ") !peek("っ" alnum)
+
+cond lisp_chuu_blocked = peek([ぅうっー]* "ちゅ") | peek("ー")
+
+cond lisp_dechi_end = !peek(alnum) | peek([よねわ]) | peek("か") !peek("か" alnum) | peek("か" [ねよな])
+
+cond lisp_masu_te_ok = !peek back("れて") | peek back((alnum - [っ]) "れて")
+
+cond lisp_after_stem = peek back([いてしきりげえけせへれびみにちじぎぃ]) !peek back(break "れ") %lisp_masu_te_ok !%lisp_h_before !peek back("射精てき")
+
+table lisp_elong part select first {
+    row lisp_elong_i: [いぃ] [いうえぃぅぇ]* %lisp_tail_closed => "ぃ"
+    row lisp_elong_u: [うぅ] [いうえぃぅぇ]* %lisp_tail_closed => "ぅ"
+    row lisp_elong_e: [えぇ] [いうえぃぅぇ]* %lisp_tail_closed => "ぇ"
+}
+
+table lisp select first log lisp gate "ら" "れ" "ち" "ふ" "ひ" "ゅ" "ょ" "ゃ" "ぇ" "くだ" "っつ" {
+    row lisp_wake_nya: peek back("わけ") "にゃ" peek("いか") => "には"
+    row lisp_nya_ikan: peek back([らかさたまわがなばじくれえけせてねめべぜきしちにみりひびぎこいゃ]) "にゃ" peek("いかん") => "なきゃ"
+    row lisp_nya_ikanee: peek back([らかさたまわがなばじくれえけせてねめべぜきしちにみりひびぎこいゃ]) "にゃ" peek("いかね") => "なきゃ"
+    row lisp_nya_ikena: peek back([らかさたまわがなばじくれえけせてねめべぜきしちにみりひびぎこいゃ]) "にゃ" peek("いけな") => "なきゃ"
+    row lisp_nya_ikema: peek back([らかさたまわがなばじくれえけせてねめべぜきしちにみりひびぎこいゃ]) "にゃ" peek("いけま") => "なきゃ"
+    row lisp_nya_ikenee: peek back([らかさたまわがなばじくれえけせてねめべぜきしちにみりひびぎこいゃ]) "にゃ" peek("いけね") => "なきゃ"
+    row lisp_kanji_nya_ikan: peek back(kanji) "にゃ" peek("いかん") => "なきゃ"
+    row lisp_kanji_nya_ikena: peek back(kanji) "にゃ" peek("いけな") => "なきゃ"
+    row lisp_kanji_nya_ikema: peek back(kanji) "にゃ" peek("いけま") => "なきゃ"
+    row lisp_kanji_nya_ikenee: peek back(kanji) "にゃ" peek("いけね") => "なきゃ"
+    row lisp_kanji_nya_iru: peek back((kanji - [死見観視診看出寝来居得経着煮似射])) "にゃ" !peek("ありゃ") peek([あい] [らりるなね]) => "には"
+    row lisp_kanji_nya_kanji: peek back((kanji - [死見観視診看出寝来居得経着煮似射])) "にゃ" [ぁあ]? peek(kanji) => "には"
+    row lisp_kanji_nya_kata: peek back((kanji - [死見観視診看出寝来居得経着煮似射])) "にゃ" [ぁあ]? !peek("ー") peek((kana - hiragana)) => "には"
+    row lisp_nyai: peek back([らかさたまわがなばじくれえけせてねめべぜきしちにみりひびぎこいゃ]) "にゃい" [いぃ]* => "ない"
+    row lisp_nyakatta: peek back([らかさたまわがなばじくれえけせてねめべぜきしちにみりひびぎこいゃ]) "にゃ" peek("かっ") => "な"
+    row lisp_nyakute: peek back([らかさたまわがなばじくれえけせてねめべぜきしちにみりひびぎこいゃ]) "にゃ" peek("くて") => "な"
+    row lisp_konnya: peek back([こそど]) "んにゃ" !peek([くろ]) !peek((kana - hiragana)) => "んな"
+    row lisp_rarya: peek back([えけせてげねめべれ]) "りゃれ" !peek([ゅょゃ]) => "られ"
+    row lisp_shu_suki: !peek back("うい") !peek back([しち] "ゅき") "しゅき" !peek([しち] "ゅき") !peek("っ" [だへ]) !peek([まょゃゅ]) @lisp_elong? => "好き" @lisp_elong
+    row lisp_chu_suki: !peek back(alnum) !peek back("しゅき") "ちゅき" !peek([まょゃゅ]) !peek("ね" [ぇえ]) !peek("しゅき") !peek("ちゅ") @lisp_elong? => "好き" @lisp_elong
+    row lisp_shugoi: [しひ] "ゅごい" !peek("しか") @lisp_elong? => "凄い" @lisp_elong
+    row lisp_shugo: [しひ] "ゅご" peek([くか]) => "凄"
+    row lisp_shuteki: "しゅてき" => "素敵"
+    row lisp_daishuki: [だら] "い" [しち] "ゅき" !peek([まょゃゅ]) @lisp_elong? => "大好き" @lisp_elong
+    row lisp_rame_alone: !peek back(alnum) "らめ" !peek([ぇえ]) => "駄目"
+    row lisp_rame_mou: peek back("も" [うぅぉー]) "らめ" => "駄目"
+    row lisp_rame_repeat: peek back("め") "らめ" !peek([ぇえら]) => "駄目"
+    row lisp_rame_again: peek back("らめ") "らめ" !peek([ぇえ]) => "駄目"
+    row lisp_datte_alone: !peek back(alnum) "らって" !peek("っ") => "だって"
+    row lisp_datte_repeat: peek back("らめ") "らって" !peek("っ") => "だって"
+    row lisp_shama: peek back(alnum) !peek back([っおー]) "しゃま" => "様"
+    row lisp_shenpai: "しぇんぱい" => "先輩"
+    row lisp_shensei_long: "しぇんしぇ" peek("ー") => "先生"
+    row lisp_shensei_i: "しぇんしぇい" => "先生"
+    row lisp_shonna: "しょんな" => "そんな"
+    row lisp_shore: "しょれ" => "それ"
+    row lisp_shoko: !peek back(alnum) "しょこ" !peek("ら") => "そこ"
+    row lisp_hochii: "ほちい" @lisp_elong? => "欲しい" @lisp_elong
+    row lisp_nashai: "なしゃい" @lisp_elong? => "なさい"
+    row lisp_kudashai: "くだしゃい" @lisp_elong? => "ください"
+    row lisp_tsuka: !peek back([っん]) "っつ" [ーう] "か" => "っていうか"
+    row lisp_kuda_sa: "くださ" !peek("い") [ぃいぁー]+ => "ください"
+    row lisp_kuda_hya: "くだひゃ" [ぃいぁー]+ => "ください"
+    row lisp_kuda_sha: "くだしゃ" [ぃいぁー]+ => "ください"
+    row lisp_kuda_cha: "くだちゃ" [ぃいぁー]+ => "ください"
+    row lisp_kuda_fa: "くだふぁ" [ぃいぁー]+ => "ください"
+    row lisp_ureshii: "うれひ" [いぃ] => "嬉しい"
+    row lisp_resu_shu: !peek back("う") !%lisp_desu_blocked "れしゅ" %lisp_tail_wide @lisp_elong? => "です"
+    row lisp_resu: !peek back((hiragana - [いうめきぶぃぅったかし])) !%lisp_desu_blocked "れ" [すふ] %lisp_tail_narrow @lisp_elong? => "です"
+    row lisp_deshu: !%lisp_desu_blocked "でしゅ" !peek("っしゅ") %lisp_tail_wide @lisp_elong? => "です"
+    row lisp_dechu: !%lisp_desu_blocked "でちゅ" !%lisp_chuu_blocked %lisp_tail_wide @lisp_elong? => "です"
+    row lisp_dechita: !%lisp_desu_blocked "でちた" !peek("っ") %lisp_tail_narrow => "でした"
+    row lisp_dechi: !%lisp_desu_blocked "でち" !peek([ゅゃょっ]) %lisp_dechi_end @lisp_elong? => "です"
+    row lisp_defu: peek back([いうめぃぅっー]) !%lisp_desu_blocked "でふ" %lisp_tail_narrow @lisp_elong? => "です"
+    row lisp_mashu: "ましゅ" %lisp_tail_wide @lisp_elong? => "ます"
+    row lisp_machu: "まちゅ" !%lisp_chuu_blocked %lisp_tail_wide @lisp_elong? => "ます"
+    row lisp_mahyu: %lisp_after_stem "まひゅ" %lisp_tail_narrow @lisp_elong? => "ます"
+    row lisp_mafu: %lisp_after_stem "まふ" %lisp_tail_narrow @lisp_elong? => "ます"
+    row lisp_mahita: %lisp_after_stem "まひた" => "ました"
+    row lisp_frag_shu: !peek back(alnum) "しゅ" peek("、" @lisp) => "す"
+    row lisp_frag_sho: !peek back(alnum) "しょ" peek("、" @lisp) => "そ"
+    row lisp_frag_she: !peek back(alnum) "しぇ" peek("、" @lisp) => "せ"
+    row lisp_frag_chu: !peek back(alnum) "ちゅ" peek("、" @lisp) => "つ"
+    row lisp_frag_ra: !peek back(alnum) "ら" peek("、" @lisp) => "だ"
+}

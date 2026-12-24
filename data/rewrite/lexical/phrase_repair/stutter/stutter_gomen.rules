@@ -1,0 +1,68 @@
+phase lexical
+
+use common::marks::{%NASAI_PAUSE_RUN}
+use common::spellings::{@GOMEN_SPELLINGS}
+
+rule stutter.gomen.split_nasai =
+    (< [BOS | p=補助記号])
+    gomen:[p=名詞|感動詞 s=@GOMEN_SPELLINGS]{token(s=ごめん p=感動詞-一般 l=御免-미안 t= f=)}
+    gap:[%NASAI_PAUSE_RUN]
+    nasai:[p=動詞 l=為さる k=ナサイ f=命令形]{token(s=なさい p=感動詞-一般 l=御免-해요 t= f=)}
+
+rule stutter.gomen.clipped =
+    (< [BOS | p=補助記号])
+    gome:[p=動詞 l=込める s=ごめ]{token(s=ごめ p=感動詞-一般 l=御免-미 t= f=)}
+    gap:[%NASAI_PAUSE_RUN]
+    nasai:[p=動詞 l=為さる k=ナサイ f=命令形]{token(s=ごめんなさい p=感動詞-一般 l=御免-미안해요 t= f=)}
+
+rule stutter.gomen.nasaimase =
+    gomen:[p=名詞|感動詞 s=@GOMEN_SPELLINGS]{blank}
+    nasai:[p=動詞 l=為さる k=ナサイ]{blank}
+    mase:[p=助動詞 l=ます s=ませ|まし]{token(s=ごめんなさいませ p=感動詞-一般 l=御免-미안해요 t= f=)}
+
+rule stutter.gomen.clipped_noun =
+    (< [BOS | p=補助記号])
+    gome:[p=名詞 l=米 k=ゴメ]{token(s=ごめ p=感動詞-一般 l=御免-미 t= f=)}
+    gap:[%NASAI_PAUSE_RUN]
+    nasai:[p=動詞 l=為さる k=ナサイ f=命令形]{token(s=なさい p=感動詞-一般 l=御免-해요 t= f=)}
+
+rule stutter.greeting.okaeri =
+    (< [BOS | p=補助記号])
+    o:[p=接頭辞|感動詞 s=お|御]{blank}
+    kaeri:[p=名詞|動詞 s=帰り|かえり]{blank}
+    gap:[%NASAI_PAUSE_RUN]{blank}
+    nasai:[p=動詞 l=為さる k=ナサイ f=命令形]{token(s=おかえりなさい p=感動詞-一般 l=おかえりなさい t= f=)}
+
+rule stutter.greeting.oyasumi =
+    (< [BOS | p=補助記号])
+    o:[p=接頭辞|感動詞 s=お|御]{blank}
+    yasumi:[p=名詞|動詞 s=休み|やすみ]{blank}
+    gap:[%NASAI_PAUSE_RUN]{blank}
+    nasai:[p=動詞 l=為さる k=ナサイ f=命令形]{token(s=おやすみなさい p=感動詞-一般 l=おやすみなさい t= f=)}
+
+rule stutter.gomen.go_run =
+    (< [BOS | p=補助記号])
+    go:[p=接頭辞 l=御 k=ゴ]{token(s=ご p=感動詞-一般 l=御免-미 t= f=)}
+    [p=接頭辞 l=御 k=ゴ]*{token(s=ご p=感動詞-一般 l=御免-미 t= f=)}
+    (> [p=名詞 l=御免 k=ゴメン])
+
+rule stutter.gomen.go_mark_run =
+    (< [BOS | p=補助記号])
+    go:[p=接頭辞 s=ご]{token(s=ご p=感動詞-一般 l=御免-미 t= f=)}
+    pause:[%NASAI_PAUSE_RUN]
+    [p=接頭辞 s=ご]*{token(s=ご p=感動詞-一般 l=御免-미 t= f=)}
+    (> [p=名詞 s=@GOMEN_SPELLINGS])
+
+rule stutter.gomen.gokko_run =
+    (< [BOS | p=補助記号])
+    gokko:[p=副詞 l=ごご k=ゴッゴ]{token(s=ごっご p=感動詞-一般 l=御免-미 t= f=)}
+    [p=接頭辞 l=御 k=ゴ]*{token(s=ご p=感動詞-一般 l=御免-미 t= f=)}
+    (> [p=名詞 l=御免 k=ゴメン])
+
+rule stutter.gomen.clipped_go_me_n =
+    (< [BOS | p=補助記号])
+    go:[p=接頭辞 l=御 k=ゴ]{token(s=ごめんなさい p=感動詞-一般 l=御免-미안해요 t= f=)}
+    me:[p=感動詞 l=めっ k=メッ]{blank}
+    n:[p=感動詞 s=んっ]{blank}
+    gap:[%NASAI_PAUSE_RUN]{blank}
+    nasai:[p=動詞 l=為さる k=ナサイ f=命令形]{blank}

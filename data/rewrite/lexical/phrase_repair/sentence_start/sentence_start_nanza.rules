@@ -1,0 +1,163 @@
+phase lexical
+
+use common::boundary::{
+    %NOT_STRETCH_START,
+    %SENTENCE_OR_COMMA_BOUNDARY,
+    %SENTENCE_OR_COMMA_BOUNDARY_NO_ELLIPSIS,
+    %STRICT_SENTENCE_BOUNDARY,
+}
+use common::marks::{@PAUSE_MARKS}
+use common::spellings::{@JAA_SPELLINGS}
+
+rule ss.nanza = (< [p=名詞-普通名詞-副詞可能 | p=名詞-普通名詞-形状詞可能]) [p=助詞-副助詞 s=なんざ|なんぞ adj]{retag(名詞-普通名詞-一般, なんざ_따위)}
+
+rule ss.hesitation =
+    (< [%SENTENCE_OR_COMMA_BOUNDARY])
+    [p=感動詞 s=んー|ん|んーっ]{retag(感動詞-一般, んーと_음)}
+    [p=助詞 l=と adj]{blank}
+    (> [EOS | p=補助記号 %NOT_STRETCH_START])
+
+rule ss.nan.copula =
+    (< [p=名詞 | p=代名詞])
+    [p=補助記号 s=@PAUSE_MARKS]
+    [p=補助記号 s=…|‥]*
+    な:[p=助動詞 s=な]{retag(接続詞, なんですから_이니까요)}
+    ん:[p=助詞-準体助詞 s=ん adj]
+    です:[p=助動詞 s=です adj]
+    から:[p=助詞-接続助詞 s=から adj]
+    => ん, です, から => blank
+       mark な polite
+
+rule ss.nanoni =
+    (< [BOS | p=補助記号])
+    [p=助動詞 s=な]{retag(接続詞, なのに줄머리_인데)}
+    の:[p=助詞-準体助詞 s=の adj]
+    に:[p=助詞-格助詞 s=^に adj]
+    (> [p=助動詞])
+    => の, に => blank
+
+rule ss.sorede.nakutomo =
+    [p=代名詞 l=其れ k=ソレ]{retag(副詞, "それでなくとも_그렇지 않아도")}
+    で:[p=助動詞 s=で adj]
+    なく:[p=形容詞 s=なく adj]
+    とも:[p=助詞 s=とも adj]
+    => で, なく, とも => blank
+
+rule ss.dewa.sore.start =
+    (< [%SENTENCE_OR_COMMA_BOUNDARY])
+    [p=代名詞 l=其れ k=ソレ]{retag(接続詞, それでは_그럼)}
+    で:[p=助詞 s=で adj]
+    は:[p=助詞-係助詞 l=は adj]
+    (> [p=動詞 !s=^ござ|^あり|^ない|^いけ|^いか|^だめ|^ダメ|^駄目|^なり | p=助詞 !s=^ござ|^あり|^ない | p=助動詞 !s=^ござ|^あり|^ない])
+    => で, は => blank
+
+rule ss.dewa.sore =
+    [p=代名詞 l=其れ k=ソレ]{retag(接続詞, それでは_그래서는)}
+    で:[p=助詞 s=で adj]
+    は:[p=助詞-係助詞 l=は adj]
+    (> [p=動詞|助詞|助動詞 !s=^ござ|^あり|^ない])
+    => で, は => blank
+
+rule ss.dewa.kore_are =
+    これ:[p=代名詞 s=これ|あれ]{retag(接続詞, $これ.sでは)}
+    で:[p=助詞 s=で adj]
+    は:[p=助詞-係助詞 l=は adj]
+    (> [!adj | !s=^ござ|^あり|^ない])
+    => で, は => blank
+
+rule ss.nasage.ni =
+    (< [!p=名詞-普通名詞-サ変可能])
+    [p=形容詞 l=無い k=ナ]{retag(副詞, "なさげに_없는 듯이")}
+    さ:[p=接尾辞 s=さ adj]
+    げ:[p=接尾辞 s=げ adj]
+    に:[p=助動詞 s=に adj]
+    => さ, げ, に => blank
+
+rule ss.nasage =
+    (< [!p=名詞-普通名詞-サ変可能])
+    [p=形容詞 l=無い k=ナ]{retag(副詞, "なさげ_없는 듯")}
+    さ:[p=接尾辞 s=さ adj]
+    げ:[p=接尾辞 s=げ adj]
+    => さ, げ => blank
+
+rule ss.farewell.rep =
+    (< [%SENTENCE_OR_COMMA_BOUNDARY_NO_ELLIPSIS])
+    じゃあ:[s=@JAA_SPELLINGS]{retag(接続詞, "じゃあね_그럼 말이야")}
+    [p=助詞-終助詞 l=ね adj]{blank}
+    [p=補助記号 s=、|, adj]
+    じゃあ2:[s=@JAA_SPELLINGS]{retag(接続詞, "じゃあね_그럼 말이야")}
+    [p=助詞-終助詞 l=ね adj]{blank}
+    (> [EOS | p=補助記号 !s=^?])
+    => mark じゃあ colloquial
+       mark じゃあ2 colloquial
+
+rule ss.farewell.hes =
+    (< [%SENTENCE_OR_COMMA_BOUNDARY_NO_ELLIPSIS])
+    じゃあ:[s=@JAA_SPELLINGS]{retag(接続詞, "じゃあね_그럼 말이야")}
+    [p=助詞-終助詞 l=ね adj]{blank}
+    [p=補助記号 s=、|, adj]
+    [s=^じゃ|^えっと|^えーと|^ええと|^えと|^ねえ|^ねぇ|^うーん|^うーむ|^んー|^あの]
+    => mark じゃあ colloquial
+
+rule ss.farewell =
+    (< [%SENTENCE_OR_COMMA_BOUNDARY_NO_ELLIPSIS])
+    じゃあ:[s=@JAA_SPELLINGS]{retag(接続詞, "じゃあね_그럼 안녕")}
+    [p=助詞-終助詞 l=ね adj]{blank}
+    (> [EOS | p=補助記号 !s=^? | p=名詞 | p=接頭辞 | p=代名詞])
+    => mark じゃあ colloquial
+
+rule ss.mata.ne =
+    (< [%SENTENCE_OR_COMMA_BOUNDARY_NO_ELLIPSIS])
+    また:[p=接続詞 l=又 k=マタ]{retag(接続詞, "またね_또 봐")}
+    [p=助詞-終助詞 l=ね adj]{blank}
+    (> [EOS | p=補助記号 !s=^? | p=名詞 | p=接頭辞 | p=代名詞])
+    => mark また colloquial
+
+rule ss.mata.addition =
+    (< [%STRICT_SENTENCE_BOUNDARY])
+    [p=接続詞 l=又 k=マタ]{retag(接続詞, "また_또한")}
+    (> [p=補助記号-読点])
+
+rule ss.mata.mo_addition =
+    (< [!p=名詞-普通名詞-副詞可能])
+    [p=助詞-係助詞 l=も s=も]{blank}
+    [p=副詞|接続詞 l=又 k=マタ adj]{retag(接続詞, "もまた_또한")}
+    (> [p=補助記号-読点])
+
+rule ss.mata.mo_likeness =
+    (< [p=名詞|代名詞|接尾辞 !p=名詞-普通名詞-副詞可能])
+    [p=助詞-係助詞 l=も s=も adj]{blank}
+    [p=副詞|接続詞 l=又 k=マタ adj]{retag(接続詞, "もまた_또한")}
+    (> [!EOS !l=来る|行く|会う|戻る|帰る|遣る|始める|始まる])
+
+rule ss.anone.noun =
+    (< [%SENTENCE_OR_COMMA_BOUNDARY])
+    あの:[p=連体詞 l=彼の k=アノ | p=感動詞 l=あの k=アノ]{retag(感動詞-一般, あのね_있잖아)}
+    [p=助詞-終助詞 s=ね adj]{blank}
+    (> [p=名詞 | p=接頭辞 | p=代名詞])
+    => mark あの colloquial
+
+rule ss.de.ne.comma =
+    (< [%SENTENCE_OR_COMMA_BOUNDARY])
+    で:[p=接続詞 s=で | p=助詞 s=で]{token(s=でね p=感動詞-一般 l=あのね_있잖아 t= f=)}
+    [p=助詞-終助詞 s=ね adj]{blank}
+    (> [p=補助記号 s=、|,])
+    => mark で colloquial
+
+rule ss.de.ne =
+    (< [%SENTENCE_OR_COMMA_BOUNDARY])
+    で:[p=接続詞 s=で | p=助詞 s=で]{token(s=でね p=接続詞 l="でね_그래서 말이야" t= f=)}
+    [p=助詞-終助詞 s=ね adj]{blank}
+    (> [EOS | p=補助記号 !s=、|,])
+    => mark で colloquial
+
+rule ss.kato.itte =
+    (< [%SENTENCE_OR_COMMA_BOUNDARY])
+    か:[p=助詞-終助詞 s=か]{token(s=かといって p=接続詞 l="かといって_그렇다고 해서" t= f=)}
+    と:[p=助詞-格助詞 s=と adj]
+    言って:[p=動詞 l=言う s=言っ|いっ adj]
+    て:[p=助詞-接続助詞 s=て adj]
+    => と, 言って, て => blank
+       mark か colloquial
+
+rule gotoki.de = (< [p=助動詞 l=ごとし]) で:[p=接続詞 s=で adj]{retag(助詞-格助詞, で)}

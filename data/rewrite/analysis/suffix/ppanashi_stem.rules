@@ -1,0 +1,18 @@
+phase analysis
+
+rule ppanashi_stem.nagashi = [p=名詞 l=流し k=ナガシ]{token(p=動詞-一般 l=流す t=五段-サ行 f=連用形-一般)} (> [p=接尾辞-形状詞的 l=放し])
+
+rule ppanashi_stem.ikiri = [p=名詞 l=イキリ k=イキリ]{token(p=動詞-一般 l=イキる t=五段-ラ行 f=連用形-一般)} (> [p=接尾辞-形状詞的 l=放し])
+
+rule ppanashi_stem.natchau =
+    なっ:[p=動詞 l=成る s=なっ]
+    ちゃい:[p=助動詞 l=ちゃう s=ちゃい adj]
+    (> [p=接尾辞-形状詞的 l=放し])
+    => なっ, ちゃい => merge(s=$s p=動詞-一般 l=成っちゃう t=五段-ワア行 f=連用形-一般 k=ナッチャイ fresh=和)
+
+rule ppanashi_stem.tasuketemorau =
+    助け:[p=動詞 l=助ける s=助け]
+    て:[p=助詞-接続助詞 s=て adj]
+    もらい:[p=動詞-非自立可能 l=貰う k=モライ adj]
+    (> [p=接尾辞-形状詞的 l=放し])
+    => 助け, て, もらい => merge(s=$s p=動詞-一般 l=助けてもらう t=五段-ワア行 f=連用形-一般 k=タスケテモライ fresh=和)

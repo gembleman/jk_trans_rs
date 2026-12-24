@@ -1,0 +1,44 @@
+phase grammar
+
+use common::marks::{%NON_ENDING_MARK}
+
+rule stutter_dame =
+    だ:[p=助動詞 l=だ s=だ]{token(p=感動詞-一般 l="駄(前)" f=)}
+    [%NON_ENDING_MARK]
+    [%NON_ENDING_MARK]*3
+    め:[(s=め | s=^め s[1:]:"ぇえっッーぁぉぃ") p=名詞|接尾辞|感動詞]
+    [s:"ぇえっッーぁぉぃ"]*
+    (> [p=補助記号 | EOS] [p=補助記号]* [!p=助詞|助動詞])
+    => め => token(p=感動詞-一般 l="目(後)")
+
+rule stutter_dame.copula =
+    だ:[p=助動詞 l=だ s=だ]{token(p=感動詞-一般 l="駄(前)" f=)}
+    [%NON_ENDING_MARK]
+    [%NON_ENDING_MARK]*3
+    め:[(s=め | s=^め s[1:]:"ぇえっッーぁぉぃ") p=名詞|接尾辞|感動詞]
+    [s:"ぇえっッーぁぉぃ"]*
+    (> [p=補助記号]* [s=だ|です|じゃ])
+    => め => token(p=感動詞-一般 l="目(後)")
+
+rule stutter_dame.clipped =
+    だ:[p=助動詞 l=だ s=だ]{token(p=感動詞-一般 l="駄(前)" f=)}
+    め:[p=感動詞-一般 s=めっ|めッ adj]{token(p=感動詞-一般 l="目(後)")}
+    (> [EOS | p=補助記号])
+    (!< [s=「$])
+
+rule pronoun_ga =
+    [p=代名詞]
+    comma:[p=補助記号-読点 s=、|, adj]{blank(moved)}
+    ga:[p=助詞-格助詞 s=が adj]
+    => comma, ga => order(ga, comma)
+       mark comma drop_merge_tail
+
+rule stutter_rare =
+    [p=動詞]
+    comma:[p=補助記号-読点 s=、|, adj]{blank(comma moved)}
+    rare:[p=助動詞 l=られる f=未然形 !fk=fused adj]
+    nai:[p=助動詞 l=ない adj]
+    run:[adj (p=助動詞 | p=助詞)]*
+    (> [EOS | p=補助記号 | s=っ|ッ|ー])
+    => comma, rare, nai, run => order(rare, nai, run, comma)
+       mark comma drop_merge_tail

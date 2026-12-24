@@ -1,0 +1,10 @@
+phase analysis
+
+rule kuna_naru_split.naku_natte =
+    [p=助動詞 l=くなって t=助動詞-ナイ s=くなって]{split(token(s=く p=助動詞 l=ない t=助動詞-ナイ f=連用形-一般) + token(s=なっ p=動詞-非自立可能 l=成る t=五段-ラ行 f=連用形-促音便) + token(s=て p=助詞-接続助詞 l=て t= f=))}
+
+rule mo_nakunaru.merge =
+    (< [p=名詞|代名詞|接尾辞-名詞的 !l=仕様|仕方] [p=助詞-係助詞 s=も])
+    naku:[l=無い s=なく|無く f=連用形-一般]
+    naru:[p=動詞 l=成る adj]
+    => naku, naru => merge(s=$s p=動詞-一般 l=無くなる t=五段-ラ行 f=$naru.f k=ナク$naru.k)

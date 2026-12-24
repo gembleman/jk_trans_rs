@@ -1,0 +1,43 @@
+phase analysis
+
+use common::analysis_tails::{%GE_SOU_HOST, %GE_SOU_TAIL, %TAGE_NAI, %TAGE_SOU_TAIL, %TAGE_TOKEN}
+use common::forms::{%STEM_CONTINUATIVE}
+
+rule ge_tage.ge =
+    host:[%GE_SOU_HOST]
+    ge:[p=接尾辞-形状詞的 l=気 s=げ|気 adj]{token(s=$s p=形状詞-助動詞語幹 l=そう-様態 t= f= k=ソウ fresh=和)}
+    (> [%GE_SOU_TAIL])
+    (!> [s=に] [p=助詞])
+
+rule ge_tage.ari =
+    (< [!l=意味])
+    [p=動詞-非自立可能 l=有る %STEM_CONTINUATIVE]
+    ge:[p=接尾辞-形状詞的 l=気 s=げ adj]{token(s=げ p=形状詞-助動詞語幹 l=そう-様態 t= f= k=ソウ fresh=和)}
+    (> [%GE_SOU_TAIL])
+    (!> [s=に] [p=助詞])
+
+rule ge_tage.sa =
+    stem:[p=形容詞 f=語幹 !l=無い]
+    sa:[p=接尾辞-名詞的 s=さ adj]
+    ge:[p=接尾辞-形状詞的 l=気 s=げ adj]{token(s=げ p=形状詞-助動詞語幹 l=そう-様態 t= f= k=ソウ fresh=和)}
+    (> [%GE_SOU_TAIL])
+    (!> [s=に] [p=助詞])
+    => stem, sa => merge(s=$s p=$stem.p l=$stem.l t=$stem.t f=語幹-サ k=$stem.k$sa.k)
+
+rule ge_tage.sou_tail =
+    prev:[p=動詞 %STEM_CONTINUATIVE]
+    tage:[%TAGE_TOKEN s=たげ f=連用形 !fk=fused]
+    (> [%TAGE_SOU_TAIL])
+    => tage => split(token(s=た p=助動詞 l=たい t=助動詞-タイ f=語幹-一般 k=タ fresh=和) + token(s=げ p=形状詞-助動詞語幹 l=そう-様態 t= f= k=ソウ fresh=和))
+
+rule ge_tage.sou_tail_na =
+    prev:[p=動詞 %STEM_CONTINUATIVE]
+    tage:[%TAGE_TOKEN s=たげ f=連用形 !fk=fused]
+    (> [adj !p=形容詞 s=^な] [EOS | p=補助記号])
+    => tage => split(token(s=た p=助動詞 l=たい t=助動詞-タイ f=語幹-一般 k=タ fresh=和) + token(s=げ p=形状詞-助動詞語幹 l=そう-様態 t= f= k=ソウ fresh=和))
+
+rule ge_tage.plain =
+    prev:[p=動詞|助動詞]
+    tage:[%TAGE_TOKEN]
+    (> [!%TAGE_NAI])
+    => tage => split(token(s=た p=助詞-接続助詞 l=て t= f= k=テ fresh=和) + token(s=$tage.s[1:] p=動詞-非自立可能 l=上げる k=ア$tage.k[1:] fresh=和))

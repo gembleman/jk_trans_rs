@@ -1,0 +1,99 @@
+phase lexical
+
+extern guard arise_subject_noun(tok: Tok) -> bool pure
+extern guard time_span_noun(tok: Tok) -> bool pure
+extern guard hada_adjective_listed(tok: Tok) -> bool pure
+extern guard ku_adverb_adjective_listed(tok: Tok) -> bool pure
+extern guard nai_idiom_noun_listed(tok: Tok) -> bool pure
+extern guard godan_potential_form(tok: Tok) -> bool pure
+
+mod predicate::comma_quote
+mod predicate::line_end_de, predicate::lone_particle
+mod predicate::pause_aux
+mod word::nan_to_iu select longest
+mod word::everyday_phrase
+mod word::tamaru
+mod word::tamaru_tail
+mod word::tsutte
+mod word::kata_manner
+mod word::ari_acceptable
+mod word::honorific_advice
+mod idiom::waste
+mod idiom::idiom_table select longest
+mod idiom::shomen_kiru select longest
+mod idiom::ai_compound select longest
+mod idiom::grammar_table select longest
+mod idiom::ni_suginai select longest
+mod idiom::comment_phrase select longest
+mod phrase_repair select longest
+mod particle::toka_listing, predicate::zu_nimo, predicate::tail_variants, predicate::particle_guess
+mod predicate::spoken_tails, predicate::fixed_openers
+mod word::elong_lex, word::orikaeshi, te_form::te_nai, word::ni_datte, word::zo_tsusu, word::chige_nee
+mod te_form::te_comma, te_form::pause_desu, te_form::te_tamo, particle::pair_ka, te_form::te_wa_irarenai, idiom::yamo_shirenu, idiom::kara_tte_wake, idiom::de_aritai
+mod word::uchi_dialect, word::state_sound
+mod dialect::west_word, dialect::west_copula, dialect::west_final, dialect::kyushu_final
+mod dialect::east_final, dialect::okinawa_final, dialect::role_final
+mod dialect::dialect_copula select longest
+mod particle::limit_particle select longest
+mod dialect::regional_aspect, dialect::regional_conj, dialect::regional_final, predicate::ta_tail
+mod dialect::dialect_aux, classical::classical_forms, classical::classical_aux
+mod predicate::retag_tail, predicate::adj_gozaimasu, dialect::dialect_residue
+mod predicate::adj_stem_repair
+rust NanteKotoNai
+mod particle::nante select longest
+mod particle::equal_degree select longest
+mod particle::to_iu_fuu_ni
+mod particle::wh_demo select longest
+mod particle::genitive_subject
+mod particle::stated_noun
+mod particle::which_ka select longest
+rust FormalNounRetag
+rust RepeatedNounConcur
+rust StageDirectionRenyou
+mod word::double_negation
+mod word::yokatta_dake, word::hidden_sense
+mod phrase_repair::spoken_frames
+mod phrase_repair::spoken_stacks
+mod phrase_repair::spoken_turns
+mod te_form::de_shite, word::iyaiya, word::aruiwa
+mod word::kagiri select longest
+mod word::itari select longest
+mod word::kiri select longest
+mod word::hitori select longest
+mod word::everyone_topic
+mod idiom::kega_suru select longest
+mod idiom::wari_ni select longest
+mod particle::noun_ka_douka select longest
+mod idiom::tochu_de, word::yara, particle::no_de_instrumental, word::desho_emphatic
+mod contraction::cha_prohib, contraction::kara_ja_topic, word::vocative, word::kana_ikeru, contraction::cha_clipped, contraction::kocchaa
+mod particle::na_to select longest
+mod word::hai_fill, nya, word::seoul, predicate::desire_tail
+mod idiom::omatase select longest
+mod idiom::omachi, word::sou_kawaranai, word::jibun_volunteer
+mod word::chimau select longest
+mod dialect::akan_n select longest
+mod predicate::neg_mu select longest
+mod word::nasai_misc, word::tail_forms, particle::question, predicate::re_stem, particle::toha_no
+mod particle::kata_tail_particle select longest
+mod particle::kata_particle, particle::postposition, idiom::tokoro_scene, predicate::mitai_tail
+mod word::butsu, idiom::iza_tte, word::kudasare, contraction::nanzaa, contraction::sonja, word::muku
+mod te_form::tcha_pair, predicate::tagari_noun, predicate::tte_koto_end, particle::ne_quote, predicate::morai_tagaru
+mod word::praise, predicate::pause_nai, contraction::ru_contracted, nashi, word::among
+mod idiom::ka_nai_ka_uchi, word::tari_adverb, word::paired_action, word::uchi_pronoun, word::jibun_pronoun, word::kana_one, word::mama_orth, word::michi_route, word::noun_sense, word::yukkuri_rest, word::weather_predicate, word::sugu, predicate::suffix_form
+mod word::yatara, word::biku, word::goku_gulp, word::dekiru_sense, word::koto_talk, word::verb_sense, word::goro_counter, word::gozonji, idiom::ikaga_adverb, idiom::noun_set_phrases, te_form::te_kuru
+mod te_form::te_permission, te_form::te_reaction
+mod word::everyday_sense, word::kigae_noun, word::kara_ga, word::kusai_tail, word::set_saying, word::ukagau_visit, word::action_sounds
+mod particle::adj_ne_final
+mod idiom::tomo_kagiranai select longest
+mod idiom::hara_suku, word::doke_object, idiom::ammari_predicate, te_form::te_unbearable, te_form::te_substitute
+mod idiom::made_mo_nai, idiom::moushi_de, idiom::uso_tsukeru, idiom::nani_yori, idiom::kawaisou_ni, idiom::kokoro_yori
+mod idiom::baka_na, idiom::oyasui_goyou, idiom::namaiki_iu
+mod word::modifier_sense, word::sou_response, predicate::entrust_declaration
+mod word::distal_sense
+mod word::judged_words, predicate::rhetorical_janai
+mod word::rough_speech
+mod word::yori_source
+mod word::naka_amid
+mod word::sumu_without
+mod word::to_naru_report
+mod predicate::explanatory_comma

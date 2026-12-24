@@ -1,0 +1,47 @@
+phase lexical
+
+rule wh_demo.exists =
+    [p=代名詞 l=何処]{retag(副詞, 何処にでも_어디에나)}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=助詞|助動詞|接続詞 s=で|でも adj]{blank}
+    [p=助詞-係助詞 s=も adj]?{blank}
+    (> [p=動詞|助動詞 l=有る|居る|居られる|転がる])
+
+rule wh_demo.place =
+    [p=代名詞 l=何処]{retag(副詞, 何処へでも_어디든)}
+    [p=助詞-格助詞 s=に|へ adj]{blank}
+    [p=助詞|助動詞|接続詞 s=で|でも adj]{blank}
+    [p=助詞-係助詞 s=も adj]?{blank}
+    (!> [p=助動詞|形容詞 l=ない|無い])
+
+rule wh_demo.place_from =
+    [p=代名詞 l=何処]{retag(副詞, 何処からでも_어디서든)}
+    [p=助詞-格助詞 s=から adj]{blank}
+    [p=助詞|助動詞|接続詞 s=で|でも adj]{blank}
+    [p=助詞-係助詞 s=も adj]?{blank}
+    (!> [p=助動詞|形容詞 l=ない|無い])
+
+rule wh_demo.person_from =
+    [p=代名詞 l=誰]{retag(副詞, 誰からでも_누구에게서든)}
+    [p=助詞-格助詞 s=から adj]{blank}
+    [p=助詞|助動詞|接続詞 s=で|でも adj]{blank}
+    [p=助詞-係助詞 s=も adj]?{blank}
+    (!> [p=助動詞|形容詞 l=ない|無い])
+
+rule wh_demo.with =
+    [p=代名詞 l=誰]{retag(副詞, 誰とでも_누구와도)}
+    [p=助詞-格助詞 s=と adj]{blank}
+    [p=助詞|助動詞|接続詞 s=で|でも adj]{blank}
+    [p=助詞-係助詞 s=も adj]?{blank}
+    (!> [p=助動詞|形容詞 l=ない|無い])
+
+rule wh_demo.modified_noun =
+    (< [p=連体詞|形状詞 l=どんな|何の|どの|如何] [s=な|いう]? [p=名詞|接尾辞])
+    [p=助詞-格助詞 s=に|へ|と|から]
+    [s=で adj]{blank}
+    [p=助詞-係助詞 s=も adj]
+
+rule wh_demo.someone =
+    (< [p=助詞-副助詞|助詞-終助詞 s=か] [p=助詞-格助詞 s=と])
+    [p=助詞-格助詞 s=で adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    (> [p=助詞-係助詞 s=も adj])

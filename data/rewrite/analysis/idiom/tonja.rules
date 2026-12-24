@@ -1,0 +1,83 @@
+phase analysis
+
+rule tonja.jau =
+    と:[p=助詞|感動詞 s=と]
+    ん:[p=助詞-準体助詞 s=ん adj]
+    じゃ:[p=助詞-接続助詞 s=じゃ adj]
+    う:[p=感動詞|副詞 s=う adj]
+    => と, ん => merge(s=$s p=動詞-一般 l=飛ぶ t=五段-バ行 f=連用形-撥音便 k=トン fresh)
+       じゃ, う => merge(s=$s p=助動詞 l=ちゃう t=五段-ワア行 f=終止形-一般 k=ジャウ fresh)
+
+rule tonja.jai =
+    と:[p=助詞|感動詞 s=と]
+    ん:[p=助詞-準体助詞 s=ん adj]
+    じゃ:[p=助詞-接続助詞 s=じゃ adj]
+    い:[p=感動詞 l=いー k=イ adj]
+    => と, ん => merge(s=$s p=動詞-一般 l=飛ぶ t=五段-バ行 f=連用形-撥音便 k=トン fresh)
+       じゃ, い => merge(s=$s p=助動詞 l=ちゃう t=五段-ワア行 f=連用形-一般 k=ジャイ fresh)
+
+rule tonja.jae_exclaim =
+    と:[p=助詞|感動詞 s=と]
+    ん:[p=助詞-準体助詞 s=ん adj]
+    じゃ:[p=助詞-接続助詞 s=じゃ adj]{token(p=助動詞 l=ちゃう t=五段-ワア行 f=命令形 k=ジャ)}
+    (> [p=感動詞 s=えっ|えぇ|えぇっ])
+    => と, ん => merge(s=$s p=動詞-一般 l=飛ぶ t=五段-バ行 f=連用形-撥音便 k=トン fresh)
+
+rule tonja.jae =
+    と:[p=助詞|感動詞 s=と]
+    ん:[p=助詞-準体助詞 s=ん adj]
+    じゃ:[p=助詞-接続助詞 s=じゃ adj]
+    え:[p=感動詞 s=え adj]
+    => と, ん => merge(s=$s p=動詞-一般 l=飛ぶ t=五段-バ行 f=連用形-撥音便 k=トン fresh)
+       じゃ, え => merge(s=$s p=助動詞 l=ちゃう t=五段-ワア行 f=命令形 k=ジャエ fresh)
+
+rule tonja.jau_exclaim =
+    と:[p=助詞|感動詞 s=と]
+    ん:[p=助詞-準体助詞 s=ん adj]
+    じゃ:[p=助詞-接続助詞 s=じゃ adj]{token(p=助動詞 l=ちゃう t=五段-ワア行 f=終止形-一般 k=ジャ)}
+    (> [p=感動詞|副詞 s=^う|^ぅ])
+    => と, ん => merge(s=$s p=動詞-一般 l=飛ぶ t=五段-バ行 f=連用形-撥音便 k=トン fresh)
+
+rule tonde.verb =
+    と:[p=助詞|感動詞 s=と]
+    ん:[p=助詞-準体助詞 s=ん adj]
+    [p=助詞-接続助詞 s=で adj]
+    け:[p=感動詞 s=けー|けえ|けぇ adj]{token(p=動詞-非自立可能 l=行く t=五段-カ行 f=命令形 k=ケ fresh)}
+    => と, ん => merge(s=$s p=動詞-一般 l=飛ぶ t=五段-バ行 f=連用形-撥音便 k=トン fresh)
+
+rule sumu.teru =
+    す:[p=動詞 l=済む s=す]
+    ん:[p=助詞-準体助詞 s=ん adj]
+    で:[p=助動詞 l=だ s=で adj]{token(p=助動詞 l=てる t=下一段-ダ行 f=連用形-一般 k=デ fresh)}
+    (> [p=助動詞 l=ます|た])
+    => す, ん => merge(s=$s p=動詞-一般 l=済む t=五段-マ行 f=連用形-撥音便 k=スン fresh)
+
+rule sumu.te =
+    す:[p=動詞 l=済む s=す]
+    ん:[p=助詞-準体助詞 s=ん adj]
+    で:[p=助動詞 l=だ s=で adj]{token(p=助詞-接続助詞 l=て t= f= k=デ fresh)}
+    (> [p=形容詞 l=良い])
+    => す, ん => merge(s=$s p=動詞-一般 l=済む t=五段-マ行 f=連用形-撥音便 k=スン fresh)
+
+rule yorokobu.verb =
+    ヨロコ:[p=名詞 s=ヨロコ|よろこ]
+    ん:[p=助詞-準体助詞 s=ん adj]
+    で:[p=助動詞 l=だ s=で adj]{token(p=助動詞 l=てる t=下一段-ダ行 f=連用形-一般 k=デ fresh)}
+    => ヨロコ, ん => merge(s=$s p=動詞-一般 l=喜ぶ t=五段-バ行 f=連用形-撥音便 k=ヨロコン fresh)
+
+rule ude.verb =
+    腕:[p=名詞 s=腕]
+    組:[p=名詞 s=組 adj]
+    ん:[p=助詞-準体助詞 s=ん adj]
+    => 組, ん => merge(s=$s p=動詞-一般 l=組む t=五段-マ行 f=連用形-撥音便 k=クン fresh)
+
+rule adj.stem_e.attributive =
+    stem:[p=形容詞 f=語幹]
+    e:[p=感動詞|補助記号 s=ぇ adj]
+    (> [p=助詞-準体助詞 | p=名詞])
+    => stem, e => merge(s=$s p=$stem.p l=$stem.l t=$stem.t f=連体形-一般 k=$stem.kェ fresh)
+
+rule adj.stem_e =
+    stem:[p=形容詞 f=語幹]
+    e:[p=感動詞|補助記号 s=ぇ adj]
+    => stem, e => merge(s=$s p=$stem.p l=$stem.l t=$stem.t f=終止形-一般 k=$stem.kェ fresh)

@@ -1,0 +1,9 @@
+phase lexical
+
+rule limit_particle.te_nominalized =
+    v:[p=動詞 f=連用形 !sc=ntail_compound_host_lemma]{token(s=$v.l f=連体形-一般)}
+    [p=助詞-接続助詞 s=て|で]{token(p=名詞-普通名詞-一般 s=こと l=事 t= f=)}
+    [p=助詞-副助詞 s=さえ|すら]
+    (!> [p=動詞-非自立可能])
+    (!> [!p=補助記号]*8? [f=仮定形 | s=ば|りゃ])
+    where !(+0: l=為る && -1: s=と)

@@ -1,0 +1,136 @@
+phase lexical
+
+use common::iyaiya_kagiri::{
+    %KAGIRI_ADJ_MOUSHIWAKE_NO,
+    %KAGIRI_ADJ_PLAIN,
+    %KAGIRI_VERB_NA,
+    %KAGIRI_VERB_PLAIN,
+}
+use common::spellings::{@KAGIRI_SPELLINGS}
+
+rule kagiri.knower =
+    (< [p=代名詞|名詞|接尾辞])
+    [p=助詞-格助詞 s=の]{token(s=が p=助詞-格助詞 l=が)}
+    (> [p=動詞 l=知る|思い付く|考え付く|出来る|持てる|思い出す] [p=助動詞]? [p=名詞 l=限り] [p=助詞-格助詞 s=の])
+
+rule kagiri.only_what_is_known =
+    (< [p=動詞|助動詞 f=連体形])
+    [p=名詞 l=限り s=@KAGIRI_SPELLINGS]{blank}
+    [p=助詞-格助詞 s=の adj]{blank}
+    (> [p=名詞 l=事] [p=助詞 s=しか])
+
+rule kagiri.fullest_ability =
+    (< [p=動詞 l=出来る|持てる|叶う f=連体形 | p=助動詞 l=得る f=連体形 | l=可能 | p=助動詞 l=だ s=な])
+    (!< [!l=可能] [p=助動詞 l=だ s=な])
+    [(p=名詞 l=限り | p=動詞 l=限る f=連用形) s=@KAGIRI_SPELLINGS]{token(s=限りの p=連体詞 l=限りの_최대한의 t= f=)}
+    [p=助詞-格助詞 s=の adj]{blank}
+    (> [p=名詞|接頭辞 !l=事|全て|全部])
+
+rule kagiri.everything_within =
+    (< [p=動詞 l=出来る|持てる|知る|存ずる|思い付く|考え付く|思い出す|叶う f=連体形 | p=助動詞 l=られる|れる|てる|得る f=連体形 | p=助動詞 l=だ s=な | l=可能])
+    (!< [!l=可能] [p=助動詞 l=だ s=な])
+    [(p=名詞 l=限り | p=動詞 l=限る f=連用形) s=@KAGIRI_SPELLINGS]{token(s=限りの p=連体詞 l=限りの_모든 t= f=)}
+    [p=助詞-格助詞 s=の adj]{blank}
+    (> [p=名詞|接頭辞 !l=全て|全部])
+
+rule kagiri.everything_doubled =
+    (< [p=動詞|助動詞 f=連体形])
+    [p=名詞 l=限り s=@KAGIRI_SPELLINGS]{blank}
+    [p=助詞-格助詞 s=の adj]{blank}
+    (> [l=有らゆる|全て|全部])
+
+rule kagiri.cond.adj_nai =
+    (< [p=形容詞 l=無い f=終止形|連体形 !fk=fused])
+    [(p=名詞 l=限り | p=動詞 l=限る f=連用形) s=@KAGIRI_SPELLINGS]{token(p=名詞-普通名詞-副詞可能 l=限り_한 f=)}
+    (!< [s=申し訳] [_])
+    (!< [s=申し訳] [p=助詞-格助詞 s=の] [_])
+
+rule kagiri.cond.verb =
+    (< [p=動詞 f=連体形 | p=助動詞 !l=だ f=連体形])
+    [p=名詞 l=限り s=@KAGIRI_SPELLINGS]{token(p=名詞-普通名詞-副詞可能 l=限り_한 f=)}
+
+rule kagiri.adj =
+    head:[%KAGIRI_ADJ_PLAIN | %KAGIRI_ADJ_MOUSHIWAKE_NO]
+    kagiri:[p=名詞 l=限り k=カギリ]{token(p=形容詞-一般 l=限り_그지 f=終止形-一般)}
+    (> [EOS | p=補助記号 | p=助動詞 s=です | p=助詞-終助詞])
+
+rule kagiri.adj.da_end =
+    head:[%KAGIRI_ADJ_PLAIN]
+    kagiri:[p=名詞 l=限り k=カギリ]{token(p=形容詞-一般 l=限り_그지 f=終止形-一般)}
+    [p=助動詞 s=だ]{token(s= p=空白)}
+    (> [EOS | p=補助記号])
+
+rule kagiri.adj.da_particle =
+    head:[%KAGIRI_ADJ_PLAIN]
+    kagiri:[p=名詞 l=限り k=カギリ]{token(p=形容詞-一般 l=限り_그지 f=終止形-一般)}
+    da:[p=助動詞 s=だ]{copy(particle)}
+    particle:[p=助詞-終助詞]{token(s= p=空白)}
+
+rule kagiri.ne.adj = head:[%KAGIRI_ADJ_PLAIN] kagiri:[p=形容詞 l=限り無い k=カギリネ]{token(l=限り_그지 f=終止形-一般)}
+
+rule kagiri.ne.verb =
+    head:[%KAGIRI_VERB_PLAIN | %KAGIRI_VERB_NA]
+    kagiri:[p=形容詞 l=限り無い k=カギリネ]{token(p=名詞-普通名詞-副詞可能 l=限り_한 f=)}
+
+rule kagiri.nakatta.verb = head:[%KAGIRI_VERB_PLAIN] kagiri:[p=形容詞 l=限り無い s=^限りなか]{token(l=限り_한없)}
+
+rule kagiri.once_only =
+    [p=名詞-数詞 s=一|1]{blank}
+    [s=回|度 adj]{blank}
+    kagiri:[p=名詞 l=限り s=@KAGIRI_SPELLINGS adj]{token(p=名詞-普通名詞-一般 l=限り_일회성 f=)}
+    [p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞])
+
+rule kagiri.with_all_strength =
+    [p=名詞 l=力]{blank}
+    kagiri:[p=名詞 l=限り s=@KAGIRI_SPELLINGS adj]{token(p=副詞 l=力一杯 t= f=)}
+    [p=助詞-格助詞 s=の|に]?{blank}
+    anchor kagiri
+
+rule kagiri.after_noun_adnominal =
+    (< [p=名詞|接尾辞-名詞的 !l=力|命|声])
+    kagiri:[p=名詞 l=限り s=@KAGIRI_SPELLINGS adj]{token(s=きり p=助詞-副助詞 l=きり f= k=キリ)}
+    (> [p=助詞-格助詞 s=の] [!p=補助記号])
+
+rule kagiri.after_noun_predicate =
+    (< [p=名詞|接尾辞-名詞的])
+    kagiri:[p=名詞 l=限り s=@KAGIRI_SPELLINGS adj]{token(s=だけ p=助詞-副助詞 l=だけ f= k=ダケ)}
+    (> [p=助動詞 l=だ|です !s=で|に|な])
+
+rule kagiri.after_noun_even =
+    (< [p=名詞|接尾辞-名詞的])
+    kagiri:[p=名詞 l=限り s=@KAGIRI_SPELLINGS adj]{token(s=だけ p=助詞-副助詞 l=だけ f= k=ダケ)}
+    (> [p=助詞-格助詞|助動詞 s=で] [p=助詞-係助詞 s=も])
+
+rule kagiri.after_noun_until =
+    (< [p=名詞|接尾辞-名詞的])
+    kagiri:[p=名詞 l=限り s=@KAGIRI_SPELLINGS adj]{blank}
+    (> [p=助詞-格助詞 s=で] [!(p=助詞-係助詞) !(p=空白)])
+
+rule kagiri.kiri_after_noun_predicate =
+    (< [p=名詞-普通名詞-副詞可能 !l=一人|二人|独り | s=回|度])
+    kagiri:[p=助詞-副助詞 l=きり s=きり adj | p=接尾辞-名詞的 l=切り s=きり adj]{token(s=だけ p=助詞-副助詞 l=だけ f= k=ダケ)}
+    (> [p=助動詞 l=だ|です !s=で|に|な])
+
+rule kagiri.kiri_after_noun_even =
+    (< [p=名詞-普通名詞-副詞可能 !l=一人|二人|独り | s=回|度])
+    kagiri:[p=助詞-副助詞 l=きり s=きり adj | p=接尾辞-名詞的 l=切り s=きり adj]{token(s=だけ p=助詞-副助詞 l=だけ f= k=ダケ)}
+    (> [p=助詞-格助詞|助動詞 s=で] [p=助詞-係助詞 s=も])
+
+rule kagiri.kiri_after_noun_until =
+    (< [p=名詞-普通名詞-副詞可能 !l=一人|二人|独り | s=回|度])
+    kagiri:[p=助詞-副助詞 l=きり s=きり adj | p=接尾辞-名詞的 l=切り s=きり adj]{blank}
+    (> [p=助詞-格助詞 s=で] [!(p=助詞-係助詞) !(p=空白)])
+
+rule kagiri.two_alone =
+    [p=名詞-普通名詞-副詞可能 l=二人 !s=二人]{token(s=二人)}
+    (> [p=助詞-副助詞 l=きり])
+
+rule kagiri.alone_adverbial =
+    (< [p=名詞-普通名詞-副詞可能 l=二人|一人] [p=助詞-副助詞 l=きり])
+    [p=助動詞 l=だ s=で f=連用形]{token(p=助詞-格助詞 l=で t= f=)}
+    (> [EOS | p=補助記号])
+
+rule kagiri.role_play =
+    [p=接尾辞-名詞的-一般 s=なり]{blank}
+    [p=助詞-副助詞 l=きり s=きり adj]{token(p=名詞-普通名詞-一般 l=成り切り_롤플레이 f=)}

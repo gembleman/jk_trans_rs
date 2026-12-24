@@ -1,0 +1,95 @@
+phase analysis
+
+rule ugoku.ka.na =
+    動:[p=名詞 l=動 k=ドウ]
+    か:[p=助詞 s=か|が adj]
+    な:[p=助詞-終助詞 s=な adj]{token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+    => 動, か => merge(s=$s p=動詞-一般 l=動く t=五段-カ行 f=未然形-一般 k=ウゴカ fresh)
+
+rule ugoku.ka.sa =
+    動:[p=名詞 l=動 k=ドウ]
+    か:[p=助詞-副助詞 s=か adj]
+    さ:[p=助詞-終助詞 s=さ adj]
+    (> [p=補助記号-読点 | p=形容詞 l=無い | p=助動詞 l=ない])
+    => 動, か, さ => merge(s=$s p=動詞-一般 l=動かす t=五段-サ行 f=未然形-一般 k=ウゴカサ fresh)
+
+rule ugoku.ga.cut = (< [p=助詞-格助詞 s=が]) [p=名詞 l=動 k=ドウ]{token(p=動詞-一般 l=動く t=五段-カ行 f=終止形-一般)} (> [p=補助記号 s=…])
+
+rule ugoku.ki.kata = 動:[p=名詞|接尾辞-名詞的 s=動] キ:[p=名詞 s=キ adj] => 動, キ => merge(s=$s p=名詞-普通名詞-一般 l=動き t= f= k=ウゴキ fresh)
+
+rule karai.stretch.ii =
+    辛:[p=名詞 s=辛]
+    い:[p=感動詞 s=いぃ|いー|い adj]
+    ぃぃ:[p=形容詞 s=ぃぃ|ぃ|ぃぃぃ adj]
+    => 辛, い, ぃぃ => merge(s=$s p=形容詞-一般 l=辛い_매운 t=形容詞 f=終止形-一般 k=カライ fresh)
+
+rule karai.stretch.wave =
+    辛:[p=名詞 s=辛]
+    ぁ:[p=補助記号 s=ぁ|あ|ぁぁ adj]
+    (> [p=補助記号 s=~|〜 adj])
+    => 辛, ぁ => merge(s=$s p=形容詞-一般 l=辛い_매운 t=形容詞 f=終止形-一般 k=カライ fresh)
+
+rule karai.cut = [p=名詞 s=辛]{token(p=形容詞-一般 l=辛い_매운 t=形容詞 f=終止形-一般)} (> [p=補助記号 s=っ adj])
+
+rule chikazuke.sase =
+    近:[p=接頭辞 l=近 k=キン]
+    づ:[p=名詞 s=づ adj]
+    ケ:[p=名詞 s=ケ|け adj]
+    さ:[p=動詞-非自立可能 l=為る s=さ adj]
+    せ:[p=助動詞 l=せる s=せ adj]
+    => 近, づ, ケ => merge(s=$s p=動詞-一般 l=近づける t=下一段-カ行 f=連用形-一般 k=チカヅケ fresh)
+       さ, せ => merge(s=$s p=助動詞 l=させる t=下一段-サ行 f=未然形-一般 k=サセ fresh)
+
+rule kuttsuku.mixed_script =
+    くっ:[p=副詞 s=くっ]
+    ツイ:[p=動詞 l=付く s=ツイ adj]
+    => くっ, ツイ => merge(s=$s p=動詞-一般 l=くっ付く t=$ツイ.t f=$ツイ.f k=$k fresh=和)
+
+rule cut_verbs.paused_jau =
+    v:[p=動詞 f=連用形-撥音便]
+    pause:[p=補助記号 s=、|,|…|‥ adj]*3
+    jau:[p=助動詞 l=じゃ s=じゃっ adj]{token(p=助動詞 l=ちゃう t=五段-ワア行)}
+    anchor v: s=*
+
+rule sa_verb_potential.of_suru =
+    stem:[p=動詞-一般 l=する$ t=五段-サ行 f=連体形-省略]
+    seru:[p=助動詞 l=せる adj]
+    => stem, seru => merge(s=$s p=動詞-一般 l=$stem.sす t=下一段-サ行 f=$seru.f k=$k fresh=和)
+
+rule sa_verb_potential.whole =
+    stem:[p=動詞-一般 t=五段-サ行 f=連体形-省略]
+    seru:[p=助動詞 l=せる adj]
+    => stem, seru => merge(s=$s p=動詞-一般 l=$stem.l t=下一段-サ行 f=$seru.f k=$k fresh=和)
+
+rule sa_verb_potential.past =
+    [p=動詞-一般 t=五段-サ行 f=未然形 s=せ$]{token(t=下一段-サ行 f=連用形-一般)}
+    ta:[p=助動詞 l=た s=た adj]
+
+rule sa_verb_potential.negated =
+    [p=動詞-一般 t=五段-サ行 f=未然形 s=せ$]{token(t=下一段-サ行 f=未然形-一般)}
+    nai:[p=助動詞 l=ない|ず adj]
+
+rule cut_verbs.hitomebore =
+    hitome:[p=名詞 l=一目]
+    hore:[p=名詞 l=惚れ adj]
+    => hitome, hore => merge(s=$s p=名詞-普通名詞-サ変可能 l=一目惚れ k=$k fresh=和)
+
+rule cut_verbs.sasuru =
+    (< [p=助詞-格助詞 s=を])
+    sa:[p=助詞-終助詞 s=さ]
+    suru:[p=動詞 l=為る s=する adj]
+    => sa, suru => merge(s=$s p=動詞-一般 l=摩る t=五段-ラ行 f=連体形-一般 k=サスル fresh=和)
+
+rule cut_verbs.dou_no_kou_no =
+    dou:[p=副詞 s=どう]
+    no:[p=助詞-格助詞 s=の adj]
+    kou:[p=副詞 s=こう adj]
+    nott:[p=動詞 l=乗る s=のっ adj]
+    te:[p=助詞-接続助詞 s=て adj]
+    (> [p=名詞])
+    => dou, no, kou, nott, te => merge(s=$s p=連体詞 l=どうのこうのって_이러쿵저러쿵하는 t= f= k=ドウノコウノッテ fresh=和)
+
+rule cut_verbs.baramaku =
+    bara:[p=副詞|名詞 s=ばら|バラ]
+    maku:[p=動詞 l=撒く|蒔く|播く adj]
+    => bara, maku => merge(s=$s p=動詞-一般 l=ばら蒔く t=$maku.t f=$maku.f k=$k fresh=和)

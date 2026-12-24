@@ -1,0 +1,53 @@
+phase analysis
+
+rule te_yo.te_yokka =
+    v:[p=動詞 t=上一段|下一段 f=連用形]
+    て:[p=助動詞 l=てる t=下一段-タ行 s=てよっ f=意志推量形 adj]
+    (> [p=助詞-終助詞|助詞-副助詞 s=か])
+    => v, て => merge(v s=$s f=意志推量形)
+
+rule te_yo.te_request =
+    [p=助動詞 l=てる t=下一段-タ行 s=てっ f=終止形-促音便]{split(token(s=て p=助詞-接続助詞 l=て t= f=) + token(s=っ p=補助記号-一般 l=っ t= f=))}
+    (> [EOS | p=補助記号])
+
+rule te_yo.kuryare =
+    (< [p=助詞-接続助詞 l=て])
+    くりゃ:[p=動詞-非自立可能 l=来る s=くりゃ f=仮定形-融合]
+    れ:[p=助動詞 l=れる s=れ adj]
+    => くりゃ, れ => merge(s=$s p=動詞-非自立可能 l=呉れる t=下一段-ラ行 f=命令形 k=クレ fresh=和)
+
+rule te_yo.honorific_reyo =
+    [p=動詞 t=五段- f=未然形 !fk=fused]{token(f=命令形)}
+    れ:[p=助動詞 l=れる s=れ f=連用形 !fk=fused]
+    よ:[p=助詞-終助詞 s=よ adj]
+    (> [EOS | p=補助記号])
+    => れ, よ => merge(s=$s p=助詞-終助詞 l=よ t= f= k=ヨ fresh=和)
+
+rule te_yo.te_sou_de =
+    (< [p=動詞 f=連用形])
+    て:[p=助詞-接続助詞 s=て]{token(p=助動詞 l=てる t=下一段-タ行 f=連用形-一般 k=テ fresh)}
+    そう:[p=副詞 s=そう]{token(p=形状詞-助動詞語幹 l=そう-様態 t= f= k=ソウ fresh)}
+    で:[p=助詞-格助詞 s=で]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ fresh)}
+
+rule te_yo.te_sou =
+    (< [p=動詞 f=連用形])
+    て:[p=助詞-接続助詞 s=て]{token(p=助動詞 l=てる t=下一段-タ行 f=連用形-一般 k=テ fresh)}
+    そう:[p=副詞 s=そう]{token(p=形状詞-助動詞語幹 l=そう-様態 t= f= k=ソウ fresh)}
+    (> [EOS | p=補助記号-句点 | p=助詞-終助詞])
+
+rule te_yo.de_sou_de =
+    (< [p=動詞 f=連用形])
+    で:[p=助詞-接続助詞 s=で]{token(p=助動詞 l=てる t=下一段-ダ行 f=連用形-一般 k=デ fresh)}
+    そう:[p=副詞 s=そう]{token(p=形状詞-助動詞語幹 l=そう-様態 t= f= k=ソウ fresh)}
+    dk:[p=助詞-格助詞 s=で]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ fresh)}
+
+rule te_yo.de_sou =
+    (< [p=動詞 f=連用形])
+    で:[p=助詞-接続助詞 s=で]{token(p=助動詞 l=てる t=下一段-ダ行 f=連用形-一般 k=デ fresh)}
+    そう:[p=副詞 s=そう]{token(p=形状詞-助動詞語幹 l=そう-様態 t= f= k=ソウ fresh)}
+    (> [EOS | p=補助記号-句点 | p=助詞-終助詞])
+
+rule te_yo.te_okure =
+    (< [p=助詞-接続助詞 s=て|で])
+    a:[p=動詞 l=遅れる s=おくれ|おくれよ]{token(p=動詞-非自立可能 l=呉れる t=下一段-ラ行 f=命令形)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞])

@@ -1,0 +1,50 @@
+phase lexical
+
+rule pause_nai.negated_verb =
+    v:[p=動詞 f=未然|仮定形-融合]{blank}
+    pause:[p=補助記号 s=、|,|…|‥ adj]{copy(v f=未然形-一般)}
+    [p=補助記号 s=、|,|…|‥ adj]?{blank}
+    nai:[p=形容詞-非自立可能 l=無い s=ない|なく|なかっ !fk=fused adj]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+    de:[p=助動詞 l=だ s=で adj]?{token(p=助詞-接続助詞 l=て t= f=)}
+    anchor pause: s=、|,|…|‥
+
+rule pause_nai.negated_verb.aux =
+    v:[p=動詞 f=未然]{blank}
+    pause:[p=補助記号 s=、|,|…|‥ adj]{copy(v f=未然形-一般)}
+    [p=補助記号 s=、|,|…|‥ adj]?{blank}
+    nai:[p=助動詞 l=ない]
+    anchor pause: s=、|,|…|‥
+
+rule pause_nai.negated_ichidan_te =
+    v:[p=動詞 t=^下一段|^上一段 f=未然|連用]{blank}
+    pause:[p=補助記号 s=、|,|…|‥ adj]{copy(v f=未然形-一般)}
+    [p=補助記号 s=、|,|…|‥ adj]?{blank}
+    nai:[p=形容詞-非自立可能 l=無い s=ない !fk=fused adj]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+    de:[p=助動詞 l=だ s=で adj]{token(p=助詞-接続助詞 l=て t= f=)}
+    anchor pause: s=、|,|…|‥
+
+rule pause_nai.negated_ichidan_te.aux =
+    v:[p=動詞 t=^下一段|^上一段 f=未然|連用]{blank}
+    pause:[p=補助記号 s=、|,|…|‥ adj]{copy(v f=未然形-一般)}
+    [p=補助記号 s=、|,|…|‥ adj]?{blank}
+    nai:[p=助動詞 l=ない]
+    [p=助詞-接続助詞 s=で]
+    anchor pause: s=、|,|…|‥
+
+rule pause_na.prohibition =
+    v:[p=動詞 f=終止|連体 !l=成る|有る|居る|出来る|限る | p=接尾辞-動詞的 l=がる f=終止|連体]{blank}
+    comma:[p=補助記号-読点 s=、 adj]{copy(v f=終止形-一般)}
+    na:[p=助詞-終助詞 s=な adj]{token(s=な p=助詞-終助詞 l=な t= f=)}
+    (> [p=助詞-終助詞 s=よ | p=補助記号 s=!|っ|ッ])
+
+rule pause_na.prohibition_nayo =
+    v:[p=動詞 f=終止|連体 !l=成る|有る|居る|出来る|限る | p=接尾辞-動詞的 l=がる f=終止|連体]{blank}
+    comma:[p=補助記号-読点 s=、 adj]{copy(v f=終止形-一般)}
+    nayo:[p=副詞 s=なよ adj]{token(s=な p=助詞-終助詞 l=な t= f=)}
+    (> [EOS | p=補助記号])
+
+rule pause_na.prohibition_sokuon =
+    v:[p=動詞 f=終止形-一般|連体形-一般 !l=成る|有る|居る|出来る|限る | p=接尾辞-動詞的 l=がる f=終止|連体]{blank}
+    comma:[p=補助記号-読点 s=、 adj]{copy(v f=終止形-一般)}
+    na:[p=感動詞 s=なっ adj]{token(s=な p=助詞-終助詞 l=な t= f=)}
+    (> [EOS | p=補助記号 !s=?])

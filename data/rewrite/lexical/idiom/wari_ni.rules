@@ -1,0 +1,36 @@
+phase lexical
+
+rule wari_ni.sono =
+    sono:[p=連体詞 l=其の k=ソノ]{token(s= p=空白)}
+    wari:[p=名詞 l=割 s=割]{token(s= p=空白)}
+    ni:[p=助詞-格助詞 l=に s=に]{token(p=名詞-普通名詞-一般 l=に_그것치고)}
+
+rule wari_ni.attributive_wa =
+    (< [p=動詞|形容詞|助動詞|連体詞 f=連体形 !fk=fused])
+    wari:[p=名詞 l=割 s=割|わり]{token(p=名詞-普通名詞-一般 l=割_것치고는 t= f=)}
+    ni:[p=助詞-格助詞 l=に s=に]{token(s= p=空白)}
+    wa:[p=助詞-係助詞 l=は]{token(s= p=空白)}
+
+rule wari_ni.attributive =
+    (< [p=動詞|形容詞|助動詞|連体詞 f=連体形 !fk=fused])
+    wari:[p=名詞 l=割 s=割|わり]{token(p=名詞-普通名詞-一般 l=割_것치고 t= f=)}
+    ni:[p=助詞-格助詞 l=に s=に]{token(s= p=空白)}
+
+rule wari_ni.no_wa =
+    (< [p=名詞|接尾辞|代名詞])
+    no:[p=助詞-格助詞 l=の s=の]{token(s=に l=に k=ニ)}
+    wari:[p=名詞 l=割 s=割|わり]{token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般 k=シ)}
+    ni:[p=助詞-格助詞 l=に s=に]{token(s=て p=助詞-接続助詞 l=て k=テ)}
+    (> [p=助詞-係助詞 l=は])
+
+rule wari_ni.no =
+    (< [p=名詞|接尾辞|代名詞])
+    no:[p=助詞-格助詞 l=の s=の]{token(s=に l=に k=ニ)}
+    wari:[p=名詞 l=割 s=割|わり]{token(s=し p=動詞-非自立可能 l=成す t=五段-サ行 f=連用形-一般 k=シ)}
+    ni:[p=助詞-格助詞 l=に s=に]{token(s=て p=助詞-接続助詞 l=て k=テ)}
+
+rule wari_ni.bare_wa =
+    (< [BOS | p=補助記号])
+    wari:[p=名詞 l=割 s=割]{token(s= p=空白)}
+    ni:[p=助詞-格助詞 l=に s=に]{token(p=名詞-普通名詞-一般 l=に_그것치고)}
+    (> [p=助詞-係助詞 l=は])

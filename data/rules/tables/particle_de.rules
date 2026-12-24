@@ -1,0 +1,65 @@
+phase tables
+
+use common::pos::{%NOMINAL_HOST}
+use common::sino_ue::{%ABSTRACT_UE_SUFFIX}
+
+shape ParticleDeRow(
+    key window: Tokens(prefix),
+    choose before2: Token,
+    choose before: Token,
+    choose head: Token,
+    choose after: Token? = after(window),
+    choose function_end: Token,
+    choose when: Facts(ParticleDeCond)
+) -> DeSense
+
+table particle_de_opening : ParticleDeRow gaps select first {
+    row pdo_choice: [p=助詞-格助詞 ; lx=は p=助詞-係助詞] ; _ ; _ ; _ ; _ ; _ ; ChoiceWhRange => Found(Enumerate(" 중에서는", " 중에서는"))
+    row pdo_degree_topic: [!EOS ; lx=は p=助詞-係助詞] ; _ ; p=助詞-副助詞 sc=particle_quote_degree_lemma ; _ ; _ ; _ ; _ => Found(Kind(Topic))
+    row pdo_koso: [!EOS ; s=こそ p=助詞-係助詞] ; _ ; _ ; _ ; _ ; _ ; DativePersonalHead => Found(Enumerate("이어야", "여야"))
+    row pdo_why: [!EOS] ; _ ; _ ; lx=何 p=代名詞 ; !s=は !s=も | !p=助詞-係助詞 ; _ ; _ => Found(Kind(WhyIdiom))
+    row pdo_until_also_additive: [!EOS ; s=も p=助詞-係助詞] ; _ ; lx=まで p=助詞-副助詞 ; _ ; _ ; _ ; UntilNowHead => Found(Kind(Additive))
+    row pdo_until_also_even: [!EOS ; s=も p=助詞-係助詞] ; _ ; lx=まで p=助詞-副助詞 ; _ ; _ ; _ ; _ => Found(Kind(EvenCopula))
+}
+
+table particle_de_context : ParticleDeRow gaps select first {
+    row pdc_pronoun_non_instrumental: [!EOS] ; _ ; !sc=dake_bakari_lemma | !p=助詞-副助詞 ; p=代名詞 !sc=deictic_place_pronoun_near ; _ ; _ ; !PersonalPronounHead !DeicticYatsuPronoun !FirstPersonSura => Reject
+    row pdc_tokoro_non_instrumental: [!EOS] ; _ ; !sc=dake_bakari_lemma | !p=助詞-副助詞 ; _ ; _ ; _ ; TokokoroNotPlace => Reject
+    row pdc_pronoun_even_copula: [!EOS ; s=も p=助詞-係助詞] ; _ ; _ ; p=代名詞 ; _ ; _ ; PronounTailOk => Found(Kind(EvenCopula))
+    row pdc_person_enough: [!EOS ; lx=は p=助詞-係助詞 ; l=飽き足りる|飽き足る|飽きる|不満|物足りない|足りる] ; _ ; _ ; p=代名詞 | lx=自身 | p=接尾辞 lx=達|さん|様|君 ; _ ; _ ; _ => Found(Kind(Instrumental))
+    row pdc_pronoun_as_personal: [!EOS ; lx=は p=助詞-係助詞] ; _ ; _ ; p=代名詞 ; _ ; _ ; PronounTailOk => Found(Kind(Topic))
+    row pdc_pronoun_place_instrumental: [!EOS] ; _ ; _ ; p=代名詞 !sc=deictic_place_pronoun_near !sc=first_person_plural_lemma ; _ ; _ ; FunctionEndsHere => Found(Kind(Instrumental))
+    row pdc_pronoun_place_after_dake: [!EOS] ; _ ; lx=だけ p=助詞-副助詞 ; p=代名詞 sc=deictic_place_pronoun_near ; _ ; _ ; FunctionEndsHere => Found(Kind(Instrumental))
+    row pdc_pronoun_personal_reject: [!EOS] ; _ ; _ ; p=代名詞 !sc=first_person_plural_lemma ; !p=助詞-副助詞 | !lx=すら !lx=しか ; _ ; PersonalPronounHead => Reject
+    row pdc_topic_iku_instrumental: [!EOS] ; _ ; _ ; _ ; lx=は p=助詞-係助詞 ; lx=行く p=動詞-非自立可能 ; GodanIkuInstrumental => Found(Kind(Instrumental))
+    row pdc_abstract_ue_means: [!EOS] ; _ ; %ABSTRACT_UE_SUFFIX ; _ ; s=は|も p=助詞-係助詞 ; _ ; _ => Found(Kind(Instrumental))
+    row pdc_self_topic: [!EOS ; lx=は p=助詞-係助詞] ; _ ; _ ; lx=自身 ; _ ; _ ; _ => Found(Kind(Topic))
+    row pdc_person_suffix_topic: [!EOS ; lx=は p=助詞-係助詞] ; _ ; _ ; p=接尾辞 lx=達|さん|様|君 | p=接尾辞 s=ら ; _ ; _ ; _ => Found(Kind(Topic))
+    row pdc_topic_heart: [p=助詞-格助詞|助動詞 ; lx=は p=助詞-係助詞] ; _ ; _ ; lx=本心|本気|内心 ; !lx=無い ; _ ; _ => Found(Text("으로는"))
+    row pdc_topic_together: [p=助詞-格助詞|助動詞 ; lx=は p=助詞-係助詞] ; _ ; _ ; lx=一緒 ; !lx=無い ; _ ; _ => Found(Text("라면"))
+    row pdc_topic_at: [!EOS ; lx=は p=助詞-係助詞] ; _ ; _ ; _ ; _ ; _ ; _ => Found(Kind(TopicAt))
+    row pdc_also_idiom: [!EOS ; s=も p=助詞-係助詞] ; _ ; _ ; _ ; p=動詞 lx=有る | l=無い ; _ ; _ => Found(Kind(AlsoAt))
+    row pdc_also_additive_now: [!EOS ; s=も p=助詞-係助詞] ; _ ; _ ; p=名詞-普通名詞-副詞可能 lx=今 ; _ ; _ ; _ => Found(Kind(Additive))
+    row pdc_also_in_bawai: [!EOS ; s=も p=助詞-係助詞] ; _ ; _ ; lx=場合 ; _ ; _ ; _ => Found(Kind(AlsoIn))
+    row pdc_also_in_daypart: [!EOS ; s=も p=助詞-係助詞] ; _ ; _ ; _ ; _ ; _ ; SeasonDaypartSurface => Found(Kind(AlsoIn))
+    row pdc_also_at_not_noun: [!EOS ; s=も p=助詞-係助詞] ; _ ; _ ; !%NOMINAL_HOST !p=副詞 ; _ ; _ ; _ => Found(Kind(AlsoAt))
+    row pdc_also_at_place: [!EOS ; s=も p=助詞-係助詞] ; _ ; _ ; _ ; _ ; _ ; AlsoAtPlace => Found(Kind(AlsoAt))
+    row pdc_also_even_copula: [!EOS ; s=も p=助詞-係助詞] ; _ ; _ ; _ ; _ ; _ ; _ => Found(Kind(EvenCopula))
+    row pdc_aux_sura_text: [!EOS] ; _ ; _ ; !p=形状詞 !p=名詞-普通名詞-形状詞可能 ; lx=すら p=助詞-副助詞 ; _ ; AuxiliaryDe => Found(Text(""))
+    row pdc_aux_reject: [!EOS] ; _ ; _ ; _ ; _ ; _ ; AuxiliaryDe !AuxDeCaseReading => Reject
+    row pdc_sura_locative: [!EOS] ; _ ; _ ; _ ; lx=すら p=助詞-副助詞 ; _ ; PlaceHead => Found(Kind(Locative))
+    row pdc_sura_text: [!EOS] ; _ ; _ ; _ ; lx=すら p=助詞-副助詞 ; _ ; _ => Found(Text(""))
+    row pdc_shika_text: [!EOS] ; _ ; _ ; p=代名詞 ; lx=しか p=助詞-副助詞 ; _ ; PersonalHead => Found(Text(""))
+    row pdc_bakari_means: [!EOS] ; _ ; lx=ばかり p=助詞-副助詞 ; !sc=deictic_place_pronoun_near ; !p=助詞-係助詞 ; _ ; !AfterNai !PlaceHead => Found(Kind(Instrumental))
+    row pdc_dake_instrumental: [!EOS] ; _ ; lx=だけ p=助詞-副助詞 ; _ ; !s=の | !p=助詞-格助詞 ; _ ; _ => Found(Kind(Instrumental))
+    row pdc_nominalizer_no_instrumental: [p=助詞-格助詞] ; _ ; lx=の p=助詞-準体助詞 ; _ ; !s=の | !p=助詞-格助詞 ; _ ; _ => Found(Kind(Instrumental))
+    row pdc_before_particle_locative: [!EOS] ; _ ; p=助詞 ; _ ; _ ; _ ; _ => Found(Kind(Locative))
+    row pdc_before_no_locative: [!EOS] ; _ ; _ ; _ ; s=の p=助詞-格助詞 ; _ ; _ => Found(Kind(Locative))
+    row pdc_percent_level: [!EOS] ; _ ; _ ; s=% ; _ ; lx=止まる|維持|ストップ ; _ => Found(Kind(Locative))
+    row pdc_percent: [!EOS] ; _ ; _ ; s=% ; _ ; _ ; _ => Found(Kind(Instrumental))
+    row pdc_bracketed_identity: [!EOS] ; _ ; _ ; _ ; _ ; _ ; BracketedIdentity => Found(Kind(Instrumental))
+    row pdc_copula_comma: [!EOS] ; _ ; _ ; _ ; _ ; _ ; CopulaComma => Found(Enumerate("이고", "고"))
+    row pdc_org_head: [!EOS] ; _ ; _ ; _ ; _ ; _ ; OrgSuffixHead => Found(Kind(Locative))
+    row pdc_event_cause: [!EOS] ; _ ; _ ; _ ; _ ; _ ; EventCause => Found(Kind(Instrumental))
+    row pdc_event_venue: [!EOS] ; _ ; _ ; _ ; _ ; _ ; EventVenue => Found(Kind(Locative))
+}

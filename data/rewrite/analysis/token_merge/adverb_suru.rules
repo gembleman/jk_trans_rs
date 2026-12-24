@@ -1,0 +1,15 @@
+phase analysis
+
+use common::suru_adverbs::{@SURU_ADVERBS, @SURU_ADVERBS_ONGOING}
+
+rule adverb_suru.verb =
+    adv:[p=副詞|名詞-普通名詞-副詞可能 l=@SURU_ADVERBS !l=@SURU_ADVERBS_ONGOING]
+    suru:[p=動詞 l=為る adj]
+    (> [!(p=助動詞 l=れる|られる) !(p=接尾辞 l=過ぎ) !(p=動詞 l=過ぎる)])
+    => adv, suru => merge(suru s=$s p=動詞-一般 l=$adv.lbする k=)
+
+rule adverb_suru.ongoing =
+    adv:[p=副詞 l=@SURU_ADVERBS_ONGOING]
+    suru:[p=動詞 l=為る adj]
+    (> [!(p=助動詞 l=れる|られる) !(p=接尾辞 l=過ぎ) !(p=動詞 l=過ぎる) !(p=助動詞 l=た f=連体形)])
+    => adv, suru => merge(suru s=$s p=動詞-一般 l=$adv.lbする k=)

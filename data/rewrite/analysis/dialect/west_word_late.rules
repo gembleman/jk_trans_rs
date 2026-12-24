@@ -1,0 +1,39 @@
+phase analysis
+
+rule west_word_late.aho =
+    a:[p=感動詞 s=あ]
+    b:[p=名詞 s=ほ adj]
+    (> [p=助詞-終助詞 s=か])
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=馬鹿 t= f= k=アホ fresh=和)
+
+rule west_word_late.yotte =
+    (< [p=助動詞 l=た])
+    a:[p=助詞 s=よ|よっ !mk=elongated]
+    b:[p=助詞 s=って|て adj]
+    (> [p=補助記号 s=、|,])
+    => a, b => merge(s=$s p=助詞-接続助詞 l=から t= f= k=カラ fresh=和)
+
+rule west_word_late.seyakara =
+    (< [BOS | p=補助記号])
+    a:[p=名詞 l=セヤ k=セヤ]
+    b:[p=助詞 s=から adj]
+    => a, b => merge(s=$s p=接続詞 l=だから t= f= k=セヤカラ fresh=和)
+
+rule west_word_late.arigato_san =
+    a:[p=感動詞 l=有り難う k=アリガト|アリガトウ]
+    b:[p=接尾辞 s=さん adj]
+    (> [EOS | p=補助記号 | p=助動詞 s=どす|です|でし])
+    => a, b => merge(s=$s p=感動詞-一般 l=有り難う t= f= k=アリガトサン fresh=和)
+
+rule west_word_late.matsushi =
+    (< [p=動詞 f=連用形 | p=助動詞 f=連用形])
+    a:[p=助動詞 l=ます s=まっ]
+    b:[p=助詞 s=し adj]
+    (> [EOS | p=補助記号])
+    => a, b => merge(s=$s p=動詞-非自立可能 l=為さる t=五段-ラ行 f=命令形 k=マッシ fresh=和)
+
+rule west_word_late.anyatosan_deshita =
+    (< [p=感動詞 s=あんやとさん])
+    a:[p=助動詞 l=です s=でし]
+    b:[p=助動詞 l=た s=た adj]
+    => a => split(token(s=で p=動詞-非自立可能 l=御座る t=五段-ラ行 f=連用形-イ音便 fresh) + token(s=し p=助動詞 l=ます t=助動詞-マス f=連用形-一般 fresh))

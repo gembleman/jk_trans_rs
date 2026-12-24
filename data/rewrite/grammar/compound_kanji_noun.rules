@@ -1,0 +1,25 @@
+phase grammar
+
+rule compound_kanji_noun.noun =
+    [p=名詞|接頭辞 s:han]
+    kanji:[p=動詞|形容詞 s:han[1:2] f=終止形|連体形 adj]{token(p=名詞-普通名詞-一般 l=$s t= f=)}
+    の:[p=助詞-格助詞|助詞-準体助詞 s=の]{retag(助詞-格助詞, "=")}
+
+rule compound_kanji_noun.verb_pair_sahen =
+    head:[p=動詞 s:kanji (t=五段 | t=上一段|下一段 !l~_ !l[:-1]:kanji | t=上一段|下一段 !l~_ !l=る$)]{token(p=名詞-普通名詞-一般 l=$s t= f=)}
+    tail:[p=動詞 s:kanji (t=五段 | t=上一段|下一段 !l~_ !l[:-1]:kanji | t=上一段|下一段 !l~_ !l=る$)]{token(p=名詞-普通名詞-サ変可能 l=$s t= f=)}
+    (> [p=動詞|助動詞 l=為る|れる|られる])
+    anchor head: s=*
+
+rule compound_kanji_noun.verb_pair =
+    head:[p=動詞 s:kanji (t=五段 | t=上一段|下一段 !l~_ !l[:-1]:kanji | t=上一段|下一段 !l~_ !l=る$)]{token(p=名詞-普通名詞-一般 l=$s t= f=)}
+    tail:[p=動詞 s:kanji (t=五段 | t=上一段|下一段 !l~_ !l[:-1]:kanji | t=上一段|下一段 !l~_ !l=る$)]{token(p=名詞-普通名詞-一般 l=$s t= f=)}
+    (!> [p=補助記号-括弧開 | p=助動詞 l=させる|せる])
+    anchor head: s=*
+
+rule compound_kanji_noun.verb_before_kanji =
+    kanji:[p=動詞 s:kanji (t=五段 | t=上一段|下一段 !l~_ !l[:-1]:kanji | t=上一段|下一段 !l~_ !l=る$)]{token(p=名詞-普通名詞-一般 l=$s t= f=)}
+    (> [p=接尾辞|接頭辞|動詞|名詞-普通名詞-サ変可能|名詞-普通名詞-助数詞可能 s:kanji])
+    (!> [p=補助記号-括弧開 | p=助動詞 l=させる|せる])
+    (!> [p=動詞 s:kanji] [p=助動詞 l=させる|せる])
+    anchor kanji: s=*

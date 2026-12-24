@@ -1,0 +1,212 @@
+phase lexical
+
+use common::pos::{%TE_DE_CONJ}
+
+rule iranaku_naru =
+    [p=動詞 l=要る f=未然形]{blank}
+    [p=助動詞 l=ない f=連用形 adj]{token(s=必要 p=名詞-普通名詞-一般 l=必要 t= f= k=ヒツヨウ no_orth)}
+    [p=動詞 l=成る adj]{lemma(要らなくなる_없어지다)}
+
+rule iranai =
+    (< [!s=か])
+    いら:[p=動詞 l=要る f=未然 s=いら|要ら]{blank}
+    [p=助動詞 l=ない]{token(s=いらない p=形容詞-一般 l=いらない t=形容詞 k=イラナイ)}
+    anchor いら: l=要る
+
+rule nari.no =
+    [p=名詞 !p=名詞-普通名詞-形状詞可能 !l=近く|悠久]
+    なる:[p=助動詞 l=なり-断定 s=なる f=連体]{token(s=の p=助詞-格助詞 l=の t= f=)}
+    (> [p=名詞 | p=形状詞])
+    anchor なる: l=なり-断定
+
+rule dou.shita.mo =
+    [p=副詞 s=どう]{retag(副詞, "どうしたもこうしたも_어떻게 된 거고 뭐고")}
+    為る:[p=動詞 l=為る]
+    た:[p=助動詞 l=た]
+    も:[p=助詞-係助詞 s=も]
+    こう:[p=副詞 l=こう k=コウ]
+    為る2:[p=動詞 l=為る]
+    た2:[p=助動詞 l=た]
+    も2:[p=助詞-係助詞 s=も]
+    => 為る, た, も, こう, 為る2, た2, も2 => blank
+
+rule kyushu.ba = [p=名詞-普通名詞] [p=助詞-接続助詞|助詞-係助詞 s=ば]{token(s=を p=助詞-格助詞 l=を t= f=)} (> [p=動詞 !l=有る|居る])
+
+rule meirei.ya_imperative =
+    [p=動詞 t=下一段|上一段 f=連用 | p=動詞 t=五段 f=仮定]{token(s=$s f=命令形)}
+    [p=助詞-副助詞 s=や]{blank}
+    (> [p=補助記号 | p=名詞 | p=感動詞 | EOS])
+
+rule soiu.yatsu =
+    [p=動詞 l=言う s=いう|言う]
+    や:[p=助詞-副助詞 s=や]{token(s=やつ p=名詞-普通名詞-一般 l=奴 t= f=)}
+    [p=動詞 l=付く s=つい f=連用形-イ音便]{token(s=い p=動詞-非自立可能 l=居る t=上一段-ア行 f=連用形-一般)}
+    anchor や
+
+rule shoshou.no = [p=形容詞 s=拙 f=終止]{retag(代名詞, 拙_소인)} [p=助詞-格助詞 s=の] (> [p=名詞])
+
+rule onomato.tte = [p=副詞 !s=^ぎゅ|^きゅ|^ギュ|^キュ] [p=助詞-接続助詞 s=て|てぇ|てえ]{token(s=って p=助詞-副助詞 l=って t= f=)} (> [p=補助記号 | EOS])
+
+rule nante.quote =
+    [p=代名詞 s=なん|何]
+    て:[p=助詞-副助詞 s=て|って | p=助詞-接続助詞 s=てぇ|てえ]{token(s=と p=助詞-格助詞 l=と t= f=)}
+    (> [p=動詞 l=言う|書く|呼ぶ|読む|答える|訳す|名乗る|呼べる|書ける|読める])
+
+rule nante.part =
+    (< [p=補助記号-読点])
+    [p=代名詞 l=何 k=ナン]{blank}
+    て:[p=助詞-副助詞 s=て|って | p=助詞-接続助詞 s=てぇ|てえ]{token(s=なんて p=助詞-副助詞 l=なんて t= f=)}
+    (> [p=補助記号 | EOS])
+
+rule tachi.toha =
+    [p=名詞 | p=代名詞]
+    [p=助詞-格助詞 s=たぁ|たあ|たー]{token(s=って p=助詞-副助詞 l=って t= f=)}
+    (> [p=補助記号-読点 | p=副詞 | p=代名詞 | p=連体詞])
+
+rule chitta.a = [p=副詞 l=ちっ k=チッ]{token(s=ちょっと p=副詞 l=一寸 t= f=)} [p=助詞-格助詞 s=たぁ|たあ|たー]{blank}
+
+rule gomen.te = [p=名詞 l=御免 k=ゴメン] て:[p=助詞-副助詞 s=て l=って]{token(s=って p=助詞-副助詞 l=って t= f=)} (> [p=補助記号 | EOS])
+
+rule miria = [p=動詞 l=見る s=み]{token(s=みりあ p=名詞-固有名詞-人名-名 l=みりあ t= f=)} り:[p=助動詞 l=り s=り] あ:[p=感動詞 s=あ] => り, あ => blank
+
+rule dare.demo.wa = [p=代名詞 l=誰] [p=助詞-格助詞 s=で] [p=助詞-係助詞 s=も] [p=助詞-係助詞 l=は]{blank}
+
+rule nante.mo =
+    (< [!s=か])
+    [p=助詞-係助詞 s=も]{token(s=なんて p=助詞-副助詞 l=なんて t= f=)}
+    なん:[p=代名詞 l=何 k=ナン]
+    て:[p=助詞-副助詞 s=て|って | p=助詞-接続助詞 s=てぇ|てえ]
+    (> [!p=動詞])
+    => なん, て => blank
+
+rule kyushu.ken = [p=動詞 f=終止|連体] [p=名詞-固有名詞-人名-名 l=ケン k=ケン]{token(s=から p=助詞-接続助詞 l=から t= f=)} (> [EOS | p=補助記号])
+
+rule kyushu.ba.comma =
+    [p=名詞-普通名詞]
+    [p=助詞-接続助詞|助詞-係助詞 s=ば]{token(s=を p=助詞-格助詞 l=を t= f=)}
+    [p=補助記号-読点]
+    (> [(p=動詞 | p=名詞 | p=副詞) !l=有る|居る])
+
+rule kyushu.ba.ga = [p=名詞-普通名詞] [p=助詞-接続助詞|助詞-係助詞 s=ば]{token(s=が p=助詞-格助詞 l=が t= f=)} (> [p=動詞 l=有る|居る])
+
+rule kyushu.ba.comma.ga =
+    [p=名詞-普通名詞]
+    [p=助詞-接続助詞|助詞-係助詞 s=ば]{token(s=が p=助詞-格助詞 l=が t= f=)}
+    [p=補助記号-読点]
+    (> [p=動詞 l=有る|居る])
+
+rule bessa = [p=助詞-終助詞 s=べ]{token(s=よ p=助詞-終助詞 l=よ t= f=)} [p=助詞-終助詞 s=さ]{blank} (> [EOS | p=補助記号])
+
+rule aranu.koto =
+    [p=動詞 l=有る s=あら|有ら f=未然]{retag(名詞-普通名詞-一般, 有らんことを_있기를)}
+    ん:[p=助動詞 l=む s=ん]
+    こと:[p=名詞 l=事 s=こと]
+    を:[p=助詞-格助詞 s=を]
+    => ん, こと, を => blank
+
+rule youganai.verb =
+    [p=動詞|助動詞 f=連用]{token(s=$s f=連体形-一般)}
+    you:[p=接尾辞 l=様 s=よう|様]
+    particle:[p=助詞-格助詞 s=が|の | p=助詞-接続助詞 s=が | p=助詞-係助詞 s=も|は]
+    pred:[(p=形容詞-非自立可能 l=無い | p=動詞 l=有る) !f=意志推量]
+    => you if pred: l=無い => retag(名詞-普通名詞-一般, 様_수)
+       you => retag(名詞-普通名詞-一般, 様_방법)
+       particle if s=の | p=助詞-接続助詞 => token(s=が p=助詞-格助詞 l=が t= f=)
+       pred if l=無い => retag(形容詞-非自立可能, 無い_수없)
+
+rule youganai.noun =
+    head:[p=名詞 s[-1:]:"いきぎしちにびみりえけげせてねべめれ"]{token(p=動詞-一般 l=$head.s|dict t=$head.s|row f=連体形-一般)}
+    you:[p=接尾辞 l=様 s=よう]
+    particle:[p=助詞-格助詞 s=が|の | p=助詞-係助詞 s=も|は]
+    pred:[(p=形容詞-非自立可能 l=無い | p=動詞 l=有る) !f=意志推量]
+    => you if pred: l=無い => retag(名詞-普通名詞-一般, 様_수)
+       you => retag(名詞-普通名詞-一般, 様_방법)
+       particle if s=の => token(s=が p=助詞-格助詞 l=が t= f=)
+       pred if l=無い => retag(形容詞-非自立可能, 無い_수없)
+
+rule youganai.sahen_no =
+    [p=名詞-普通名詞-サ変可能]
+    no:[p=助詞-格助詞 s=の adj]{token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連体形-一般 k=シ no_orth)}
+    you:[p=名詞 l=仕様 s=しよう adj]
+    particle:[p=助詞-格助詞 s=が|の | p=助詞-係助詞 s=も|は]
+    pred:[(p=形容詞-非自立可能 l=無い | p=動詞 l=有る) !f=意志推量]
+    => you if pred: l=無い => retag(名詞-普通名詞-一般, 様_수)
+       you => retag(名詞-普通名詞-一般, 様_방법)
+       particle if s=の => token(s=が p=助詞-格助詞 l=が t= f=)
+       pred if l=無い => retag(形容詞-非自立可能, 無い_수없)
+
+rule youganai.beku =
+    [p=動詞 f=終止|連体]{token(s=$s f=連体形-一般)}
+    beku:[p=助動詞 l=べし s=べく]
+    [p=助詞-係助詞 s=も|は]
+    pred:[(p=形容詞-非自立可能 l=無い | p=動詞 l=有る) !f=意志推量]
+    => beku if pred: l=無い => retag(名詞-普通名詞-一般, 様_수)
+       beku => retag(名詞-普通名詞-一般, 様_방법)
+       pred if l=無い => retag(形容詞-非自立可能, 無い_수없)
+
+rule gayue.copula =
+    [p=助動詞 l=だ s=で]
+    [p=動詞 l=有る adj]{token(f=連体形-一般)}
+    [p=助動詞 l=た adj]?{token(f=連体形-一般)}
+    [p=助詞-格助詞 s=が | p=助詞-接続助詞 s=が]?{blank}
+    [p=名詞 l=故 k=ユエ|ユヱ | p=形容詞 l=古い s=故]{token(s=ため p=名詞-普通名詞-副詞可能 l=為 t= f=)}
+
+rule gayue.pred =
+    [p=動詞 f=終止|連体 | p=形容詞 f=終止|連体 | p=助動詞 l=た f=終止|連体]
+    [p=助詞-格助詞 s=が | p=助詞-接続助詞 s=が]{blank}
+    [p=名詞 l=故 k=ユエ|ユヱ | p=形容詞 l=古い s=故]{retag(名詞-普通名詞-副詞可能, 故_때문)}
+
+rule habu.katakana = [p=動詞 l=はぶる s=^ハブ]{lemma(ハブる)}
+
+rule dono.noun.no =
+    (< [p=名詞 | p=助詞-格助詞 s=乃|之])
+    [p=連体詞 k=ドノ l=何の]{retag(接尾辞-名詞的-一般, 殿)}
+    [p=助詞-準体助詞 s=の]{retag(助詞-格助詞, の)}
+
+rule konno.tsu = [p=代名詞 l=此れ k=コン]{token(s=この p=連体詞 l=此の t= f=)} の:[p=助詞-格助詞 s=の] っ:[p=補助記号-一般 s=っ] => の, っ => blank
+
+rule tsuke.ka = [p=助動詞 l=た s=た] っけ:[p=助詞-終助詞 s=っけ] [p=助詞-終助詞 s=か]{blank}
+
+rule dono.name = (< [p=名詞-固有名詞]) [p=連体詞 k=ドノ l=何の]{retag(接尾辞-名詞的-一般, 殿)}
+
+rule dono.noun = (< [p=名詞 | p=助詞-格助詞 s=乃|之]) [p=連体詞 k=ドノ l=何の]{retag(接尾辞-名詞的-一般, 殿)} (> [p=助詞 | p=補助記号 | EOS])
+
+rule kanochin.split =
+    か:[p=助詞-副助詞 s=か]
+    のち:[p=名詞 l=後 k=ノチ]
+    ん:[s=ん]{token(s=かのちん p=名詞-普通名詞-一般 l=かのちん_카노쨩 t= f=)}
+    => か, のち => blank
+
+rule kanochin.kano = [p=連体詞 l=彼の k=カノ]{blank} [p=接尾辞|副詞 s=ちん]{token(s=かのちん p=名詞-普通名詞-一般 l=かのちん_카노쨩 t= f=)}
+
+rule toka.tte =
+    (< [p=動詞 | p=形容詞 | p=助動詞])
+    [p=助詞-格助詞 s=と]
+    [p=助詞-副助詞 s=か]
+    [p=助動詞 l=つう s=って f=連体]{token(s=いう p=動詞-一般 l=言う t=五段-ワア行 f=連体形-一般)}
+
+rule yobawari.sahen = [p=名詞 l=呼ばわり k=ヨバワリ]{retag(名詞-普通名詞-サ変可能, 呼ばわり)}
+
+rule toka.tte.noun =
+    (< [!p=動詞 !p=形容詞 !p=助動詞 !p=代名詞])
+    [p=助詞-格助詞 s=と]
+    [p=助詞-副助詞 s=か]
+    [p=助動詞 l=つう s=って f=連体]{token(s=いう p=動詞-一般 l=言う t=五段-ワア行 f=連体形-一般)}
+    (> [!s=事|こと|やつ|奴])
+
+rule chaa.te = (< [!s=と]) [p=動詞 | %TE_DE_CONJ] [p=助詞-接続助詞 s=ちゃあ]{token(s=ちゃ p=助詞-接続助詞 l=て t= f=)}
+
+rule mimetic.gyuu_embrace =
+    (!< [p=名詞|助詞-格助詞])
+    (!< [s=が|で] [p=補助記号])
+    [p=副詞 s=^ぎゅ|^ギュ]
+    する:[p=動詞 l=為る]{token(p=動詞-一般 l=抱き締める t=下一段-マ行)}
+    anchor する: l=為る
+
+rule mimetic.gyuu_tte_embrace =
+    (!< [p=名詞|助詞-格助詞])
+    (!< [s=が|で] [p=補助記号])
+    [p=副詞 s=^ぎゅ|^ギュ]
+    [p=助詞 s=て|って|と]
+    する:[p=動詞 l=為る]{token(p=動詞-一般 l=抱き締める t=下一段-マ行)}
+    anchor する: l=為る

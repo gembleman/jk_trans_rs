@@ -1,0 +1,3 @@
+phase lexical
+
+rule karai.wave.i = 辛:[p=形容詞 l=辛い_매운] wave:[p=補助記号 s=~|〜 adj]* い:[p=助詞-終助詞 s=い adj]{blank}

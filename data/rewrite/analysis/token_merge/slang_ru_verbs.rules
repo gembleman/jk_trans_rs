@@ -1,0 +1,135 @@
+phase analysis
+
+use common::marks::{@PAUSE_MARKS}
+
+rule slang_ru_verbs.chibiru.renyou =
+    チビ:[p=名詞 l=ちび k=チビ]
+    り:[p=助動詞 s=り adj]
+    => チビ, り => merge(s=$s p=動詞-一般 l=チビる t=五段-ラ行 f=連用形-一般 k=チビリ fresh=和)
+
+rule slang_ru_verbs.numaru =
+    沼:[p=名詞 s=沼]
+    る:[p=助動詞 s=る adj]
+    => 沼, る => merge(s=$s p=動詞-一般 l=沼る t=五段-ラ行 f=終止形-一般 k=ヌマル fresh=和)
+
+rule slang_ru_verbs.kuru =
+    ク:[p=名詞|動詞 s=ク]
+    る:[p=助動詞 s=る adj]
+    => ク, る => merge(s=$s p=動詞-非自立可能 l=来る t=カ行変格 f=終止形-一般 k=クル fresh=和)
+
+rule slang_ru_verbs.nyaru =
+    ニャ:[p=名詞 s=ニャ|にゃ | p=助詞-格助詞 s=にゃ]
+    る:[p=助動詞 s=る adj]
+    => ニャ, る => merge(s=$s p=動詞-一般 l=成る t=五段-ラ行 f=終止形-一般 k=ナル fresh=和)
+
+rule slang_ru_verbs.shasei_ru =
+    射精:[p=名詞 l=射精 k=シャセイ]
+    る:[p=助動詞 s=る adj]
+    => 射精, る => merge(s=$s p=動詞-一般 l=出る t=下一段-ダ行 f=終止形-一般 k=デル fresh=和)
+
+rule slang_ru_verbs.utsuru =
+    伝染:[p=名詞 l=伝染 k=デンセン]
+    る:[p=助動詞 s=る adj]
+    => 伝染, る => merge(s=$s p=動詞-一般 l=伝染る t=五段-ラ行 f=終止形-一般 k=ウツル fresh=和)
+
+rule slang_ru_verbs.hairu.renyou =
+    挿:[p=名詞|動詞 s=挿入|挿]
+    り:[p=助動詞 s=り adj]
+    => 挿, り => merge(s=$s p=動詞-一般 l=入る t=五段-ラ行 f=連用形-一般 k=ハイリ fresh=和)
+
+rule slang_ru_verbs.hairu.rentai =
+    挿:[p=名詞 l=挿入 k=ソウニュウ]
+    る:[p=助動詞 s=る adj]
+    => 挿, る => merge(s=$s p=動詞-一般 l=入る t=五段-ラ行 f=連体形-一般 k=ハイル fresh=和)
+
+rule slang_ru_verbs.hairu.teru =
+    挿:[p=名詞 l=挿入 k=ソウニュウ]{token(p=動詞-一般 l=入る t=五段-ラ行 f=連用形-促音便 k=ハイッ)}
+    って:[p=助詞 s=って adj]
+    る:[p=助動詞 s=る adj]
+    => って, る => merge(s=$s p=助動詞 l=てる t=下一段-タ行 f=連体形-一般 k=テル fresh=和)
+
+rule slang_ru_verbs.deru.doubled_ru =
+    出る:[p=動詞 l=出る k=デル]
+    る:[p=助動詞 s=る adj]
+    => 出る, る => merge(s=$s p=動詞-一般 l=出る t=下一段-ダ行 f=終止形-一般 k=デル fresh=和)
+
+rule slang_ru_verbs.lisp.rare_passive =
+    (< [p=動詞 f=未然形 !fk=fused])
+    り:[p=助動詞 s=り]
+    ぇ:[p=補助記号 s=ぇ adj]
+    => り, ぇ => merge(s=$s p=助動詞 l=れる t=助動詞-レル f=連用形-一般 k=レ fresh=和)
+
+rule slang_ru_verbs.te_iru.after_tte_pause =
+    (< [p=助詞-副助詞 s=て|で|って] [p=補助記号 s=@PAUSE_MARKS]*2? [p=補助記号 s=@PAUSE_MARKS])
+    る:[p=助動詞 s=る]{token(p=動詞-非自立可能 l=居る t=上一段-ア行 f=終止形-一般 k=イル)}
+    (!< [p=動詞] [p=補助記号 s=、]? [p=助詞-副助詞 s=て|で|って] [p=補助記号 s=@PAUSE_MARKS]*2? [p=補助記号 s=@PAUSE_MARKS])
+
+rule slang_ru_verbs.te_iru.after_te_pause_ri =
+    (< [p=助詞 s=て|で|って] [p=補助記号 s=@PAUSE_MARKS]*2? [p=補助記号 s=@PAUSE_MARKS])
+    る:[p=助動詞 l=り s=る]{token(p=動詞-非自立可能 l=居る t=上一段-ア行 f=連体形-一般 k=イル)}
+    (> [p=助詞 | p=名詞 | p=助動詞])
+
+rule slang_ru_verbs.te_iru.before_particle =
+    (< [p=助詞-接続助詞 s=て|で] [p=補助記号 s=@PAUSE_MARKS]*2? [p=補助記号 s=@PAUSE_MARKS])
+    る:[p=助動詞 s=る]{token(p=動詞-非自立可能 l=居る t=上一段-ア行 f=終止形-一般 k=イル)}
+    (> [p=助詞 | p=名詞])
+
+rule slang_ru_verbs.arigatou =
+    (< [BOS | p=補助記号])
+    り:[p=助動詞 s=り]
+    が:[p=助詞 s=が adj]
+    とう:[p=名詞 s=とう adj]
+    => り, が, とう => merge(s=$s p=感動詞-一般 l=ありがとう t= f= k=アリガトウ fresh=和)
+
+rule slang_ru_verbs.risou =
+    (< [p=助詞])
+    り:[p=助動詞 s=り]
+    そう:[p=副詞 l=そう k=ソウ adj]
+    (> [p=助詞-格助詞 | p=助詞-係助詞])
+    => り, そう => merge(s=$s p=名詞-普通名詞-一般 l=理想 t= f= k=リソウ fresh=和)
+
+rule slang_ru_verbs.kanri =
+    かん:[p=動詞 s=かん]
+    り:[p=助動詞 s=り adj]
+    (> [p=動詞 l=為る adj])
+    => かん, り => merge(s=$s p=名詞-普通名詞-サ変可能 l=管理 t= f= k=カンリ fresh=和)
+
+rule slang_ru_verbs.zurii =
+    ずっ:[p=動詞 l=ずる k=ズッ]
+    り:[p=助動詞 s=り adj]
+    ー:[p=補助記号 s=ー adj]
+    => ずっ, り, ー => merge(s=$s p=形容詞-一般 l=ずるい t=形容詞 f=終止形-一般 k=ズリー fresh=和)
+
+rule slang_ru_verbs.oshimu.raku =
+    惜しむ:[p=動詞 l=惜しむ k=オシム]
+    らく:[p=助動詞 s=らく adj]
+    => 惜しむ, らく => merge(s=$s p=名詞-普通名詞-一般 l=惜しむらく t= f= k=オシムラク fresh=和)
+
+rule slang_ru_verbs.nasu.rentai =
+    なせ:[p=動詞 l=成す k=ナセ t=文語四段-サ行 f=命令形]
+    る:[p=助動詞 l=り s=る adj]
+    => なせ, る => merge(s=$s p=動詞-一般 l=成す t=五段-サ行 f=連体形-一般 k=ナセル fresh=和)
+
+rule slang_ru_verbs.nikaime =
+    (< [p=補助記号])
+    に:[p=助詞 s=に]
+    かい:[p=動詞 s=かい adj]
+    め:[p=助動詞 s=め adj]
+    (> [p=補助記号])
+    => に, かい, め => merge(s=$s p=名詞-普通名詞-一般 l=二回目 t= f= k=ニカイメ fresh=和)
+
+rule slang_ru_verbs.perou =
+    ペロ:[p=名詞 l=ペロ k=ペロ]
+    る:[p=助動詞 s=る adj]
+    => ペロ, る => merge(s=$s p=動詞-一般 l=ペロる t=五段-ラ行 f=終止形-一般 k=ペロル fresh=和)
+
+rule slang_ru_verbs.gerou =
+    ゲロ:[p=名詞 l=げろ k=ゲロ]
+    る:[p=助動詞 s=る adj]
+    => ゲロ, る => merge(s=$s p=動詞-一般 l=ゲロる t=五段-ラ行 f=終止形-一般 k=ゲロル fresh=和)
+
+rule slang_ru_verbs.okoru =
+    お:[p=接頭辞 l=御 k=オ]
+    こ:[p=接頭辞 l=小 k=コ adj]
+    る:[p=助動詞 s=る adj]
+    => お, こ, る => merge(s=$s p=動詞-一般 l=オコる t=五段-ラ行 f=終止形-一般 k=オコル fresh=和)

@@ -1,0 +1,20 @@
+phase grammar
+
+rule mimetic_shaped.copula =
+    adverb:[p=副詞 ex=mimetic_shaped_adverb]{token(p=形状詞-一般)}
+    [p=助動詞 l=だ|です !(l=だ f=連用形-融合$)]
+    (!< [f=連体形])
+    (!< [p=連体詞])
+
+rule mimetic_shaped.no_noun join =
+    adverb:[p=副詞 ex=mimetic_shaped_adverb]{token(p=形状詞-一般)}
+    [p=助詞-格助詞 s=の]
+    (> [p=名詞-普通名詞|代名詞])
+    (!< [f=連体形])
+
+rule mimetic_shaped.suru join =
+    adverb:[p=副詞 ex=mimetic_shaped_adverb]{token(p=形状詞-一般)}
+    shi:[p=動詞 s=し l=為る adj]{token(s=な l=だ p=助動詞 t=助動詞-ダ f=連体形-一般)}
+    ta:[p=助動詞 s=た f=連体形 !fk=fused adj]{blank(ta moved)}
+    (> [p=名詞-普通名詞|代名詞])
+    (!< [f=連体形])

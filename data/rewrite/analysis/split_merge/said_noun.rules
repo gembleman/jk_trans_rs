@@ -1,0 +1,7 @@
+phase analysis
+
+rule said_noun.join =
+    a:[p=名詞-固有名詞 s=^該 s:han[2:3]]
+    b:[p=接尾辞-名詞的 s:han adj]
+    anchor a: s=*
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=$a.s$b.s t= f= k=$a.k$b.k fresh=漢)

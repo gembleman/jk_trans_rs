@@ -1,0 +1,31 @@
+phase lexical
+
+rule sore_ga.doushita =
+    sore:[p=代名詞 l=其れ k=ソレ]
+    ga:[p=助詞-格助詞 s=が]
+    [p=副詞 s=どう]{retag(副詞, "それがどうした_그게 어쨌다는 거야")}
+    suru:[p=動詞 l=為る]
+    ta:[p=助動詞 l=た]
+    (> [p=補助記号 | EOS])
+    => sore, ga, suru, ta => blank
+
+rule sore_ga.doushita_no =
+    sore:[p=代名詞 l=其れ k=ソレ]
+    ga:[p=助詞-格助詞 s=が]
+    [p=副詞 s=どう]{retag(副詞, "それがどうした_그게 어쨌다는 거야")}
+    suru:[p=動詞 l=為る]
+    ta:[p=助動詞 l=た]
+    nano:[p=助詞 s=の]
+    (> [p=補助記号 | EOS])
+    => sore, ga, suru, ta, nano => blank
+
+rule sore_ga.doushita_no_particle =
+    sore:[p=代名詞 l=其れ k=ソレ]
+    ga:[p=助詞-格助詞 s=が]
+    [p=副詞 s=どう]{retag(副詞, "それがどうした_그게 어쨌다는 거야")}
+    suru:[p=動詞 l=為る]
+    ta:[p=助動詞 l=た]
+    nano:[p=助詞 s=の]
+    final:[p=助詞-終助詞 s=よ|さ]
+    (> [p=補助記号 | EOS])
+    => sore, ga, suru, ta, nano, final => blank

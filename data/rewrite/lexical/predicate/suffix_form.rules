@@ -1,0 +1,30 @@
+phase lexical
+
+use common::people::{@FIRST_PERSON_TACHI_PRONOUNS}
+
+rule suffix_form.ra_plural =
+    (< [p=名詞-普通名詞 | p=接尾辞-名詞的 !p=接尾辞-名詞的-助数詞])
+    (!< [p=名詞-固有名詞-人名] [p=名詞-普通名詞 | p=接尾辞-名詞的]*)
+    (!> [s=へん|辺])
+    ra:[p=接尾辞-名詞的-一般 l=等 s=ら]{token(l=達)}
+    (> [!(p=名詞-数詞)])
+
+rule suffix_form.person_pronoun_ra_plural =
+    (< [p=代名詞 s=@FIRST_PERSON_TACHI_PRONOUNS | p=代名詞 sc=second_person_pronoun | p=代名詞 sc=person_pronoun !sc=first_person_pronoun_lemma])
+    ra:[p=接尾辞-名詞的-一般 l=等 s=ら]{token(s=達 l=達)}
+
+rule suffix_form.numeral_and_more =
+    (< [p=名詞-数詞 s=0$])
+    c:[p=名詞-普通名詞-助数詞可能|接尾辞-名詞的-助数詞|接尾辞-名詞的-一般 s=年|人|件|名|日|回|個|社|本|枚|台|ヶ月|カ月|か月|時間|月|歳|円|ドル|ウォン|種|校|店|km|kg]{token(s=余 p=接尾辞-名詞的-一般 l=余)}
+    [p=名詞-普通名詞-一般|接尾辞-名詞的-一般 l=余り s=余り|あまり adj]{token(s=$c.s p=$c.p l=$c.l)}
+
+rule suffix_form.more_than_cases =
+    (< [p=名詞-数詞] [s=余])
+    [l=件 s=件 adj]{lemma(件_건)}
+
+rule suffix_form.amari_counted =
+    (< [p=名詞-数詞|接尾辞-名詞的-助数詞|名詞-普通名詞-助数詞可能])
+    amari:[p=名詞-普通名詞-一般|副詞 l=余り s=余り]{token(p=名詞-普通名詞-一般 l=余り_남짓)}
+    (> [!(p=名詞-数詞)])
+
+rule suffix_form.amari_people = (< [p=接尾辞-名詞的-一般 s=人]) amari:[p=名詞-普通名詞-一般|副詞 l=余り s=余り]{token(p=名詞-普通名詞-一般 l=余り_남짓)}

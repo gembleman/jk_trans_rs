@@ -1,0 +1,18 @@
+phase tables
+
+shape BenefactiveTailRow(
+    choose benefactive: Benefactive,
+    choose form: BenefactiveForm
+) -> FixedTail
+
+table benefactive_tail : BenefactiveTailRow select first {
+    row give_te: Give ; Te => Tail(A, " 주")
+    row give_te_respaced: Give ; TeRespaced => Tail(Special, " 주")
+    row honorific_te_kudasaru: GiveHonorific ; TeKudasaru => Tail(A, " 주시")
+    row humble_go_suru: GiveHumble ; GoSuru => Tail(A, " 드리")
+    row humble_go_suru_noun: GiveHumble ; GoSuruNoun => Tail(Text, "드리")
+    row humble_go_suru_after_ju: GiveHumble ; GoSuruAfterJu => Tail(Text, " 드리")
+    row receive_te_morau: Receive ; TeMorau => Tail(A, " 받")
+    row request_te_morau_demand: Request ; TeMorauDemand => Tail(Text, " 달라고 하")
+    row request_te_morau_demand_plain: Request ; TeMorauDemandPlain => Tail(A, " 달라고 하")
+}

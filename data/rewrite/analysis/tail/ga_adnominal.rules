@@ -1,0 +1,20 @@
+phase analysis
+
+rule ga_adnominal.before_mama_gotoshi =
+    pred:[p=動詞|形容詞|助動詞 f=終止形|連体形 !fk=fused]
+    ga:[p=助詞-格助詞|助詞-接続助詞 s=が adj]
+    (> [p=名詞-普通名詞-副詞可能 l=侭 adj | p=助動詞 l=ごとし adj])
+    => pred, ga => merge(pred s=$s f=連体形-一般)
+
+rule ga_adnominal.before_yue =
+    (< [!p=形状詞|名詞-普通名詞-形状詞可能 !t=助動詞-ダ !l=有る])
+    pred:[p=動詞|形容詞|助動詞 f=終止|連体 !t=助動詞-デス|助動詞-ダ|文語助動詞-ナリ-断定 !fk=fused]
+    ga:[p=助詞-格助詞|助詞-接続助詞 s=が adj]
+    (> [p=名詞-普通名詞-副詞可能 l=故 adj])
+    => pred, ga => merge(pred s=$s f=連体形-一般)
+
+rule ga_adnominal.nominal_before_gotoshi =
+    (< [!p=動詞|形容詞|助動詞|助詞|接尾辞-動詞的|接尾辞-形容詞的])
+    ga:[p=助詞-格助詞 s=が adj]
+    (> [p=助動詞 l=ごとし adj])
+    => ga => token(l=の k=ノ)

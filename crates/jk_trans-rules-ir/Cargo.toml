@@ -1,0 +1,13 @@
+[package]
+name = "jk_trans-rules-ir"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+bumpalo = "3.20"
+jk_trans-text = { path = "../jk_trans-text" }
+strum = { version = "0.28", features = ["derive"] }
+winnow = "1.0.5"

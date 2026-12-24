@@ -1,0 +1,45 @@
+phase lexical
+
+use common::pos::{@WH_QUESTION_SURFACES, %NOMINAL_POS}
+
+rule noun_ka_douka.whether_noun =
+    (< [%NOMINAL_POS | p=接尾辞-名詞的 !s=@WH_QUESTION_SURFACES])
+    ka:[p=助詞-副助詞 l=か s=か]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ダ)}
+    dou:[p=副詞 l=どう s=どう]{token(s=か p=助詞-副助詞 l=か t= f= k=カ)}
+    douka:[p=助詞-副助詞|助詞-終助詞 l=か s=か]{blank}
+    (> [!(p=助詞-終助詞 s=な) !(p=助動詞 l=だ|です) !(EOS | p=補助記号-句点|補助記号-一般) !s=の|と|って|も|で|なんて])
+
+rule noun_ka_douka.whether =
+    (< [%NOMINAL_POS | p=接尾辞-名詞的 !s=@WH_QUESTION_SURFACES])
+    ka:[p=助詞-副助詞 l=か s=か]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ダ)}
+    dou:[p=副詞 l=どう s=どう]{token(s=か p=助詞-副助詞 l=か t= f= k=カ)}
+    douka:[p=助詞-副助詞|助詞-終助詞 l=か s=か]{token(s=どうか p=名詞-普通名詞-一般 l=どうか_어떤지 t= f= k=ドウカ)}
+    (> [!(p=助詞-終助詞 s=な) !(p=助動詞 l=だ|です)])
+
+rule noun_ka_douka.whether_copula =
+    (< [%NOMINAL_POS | p=接尾辞-名詞的 !s=@WH_QUESTION_SURFACES])
+    ka:[p=助詞 l=か s=か]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ダ)}
+    dou:[p=副詞 l=どう]{token(s=か p=助詞-副助詞 l=か t= f= k=カ)}
+    douka:[p=助詞 l=か s=か]{token(s=どうか p=名詞-普通名詞-一般 l=どうか_아닌지 t= f= k=ドウカ)}
+    (> [p=助動詞 l=だ|です])
+
+rule noun_ka_douka.whether_after_comma =
+    (< [p=助詞 l=か s=か] [p=補助記号-読点])
+    [p=副詞 l=どう]{retag(名詞-普通名詞-一般, どうか_아닌지)}
+    か:[p=助詞 s=か]{blank}
+    (> [p=助動詞 l=だ|です])
+
+rule noun_ka_douka.whether_choice =
+    (< [p=動詞 t=五段-|サ行変格|カ行変格 !l=有る|居る|成る|要る|分かる|出来る|降る|違う|当たる|足りる|受かる|合う|助かる] [p=助詞 s=か])
+    [l=どうか_어떨지]{lemma("どうか_말지")}
+    (> [p=助詞|助動詞 !s=と])
+
+rule noun_ka_douka.whether_told =
+    (< [p=助詞 s=か])
+    [l=どうか_어떨지|どうか_어떤지]{lemma("どうか_아닌지")}
+    (> [p=助動詞 l=だ|です])
+
+rule noun_ka_douka.whether_alone =
+    (< [p=助詞 s=か])
+    [l=どうか_어떨지|どうか_어떤지]{blank}
+    (> [!(EOS | p=補助記号) !s=の|と|って|なんて])

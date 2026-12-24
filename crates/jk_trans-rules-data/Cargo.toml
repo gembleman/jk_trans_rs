@@ -1,0 +1,21 @@
+[package]
+name = "jk_trans-rules-data"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "jk_trans-skeleton-check"
+path = "src/bin/skeleton_check.rs"
+
+[dependencies]
+jk_trans-rules-ir = { path = "../jk_trans-rules-ir" }
+
+[build-dependencies]
+jk_trans-build-support = { path = "../jk_trans-build-support" }
+jk_trans-rules-ir = { path = "../jk_trans-rules-ir" }
+jk_trans-rules-lang = { path = "../jk_trans-rules-lang" }
+jk_trans-text = { path = "../jk_trans-text" }
+tempfile = "3"

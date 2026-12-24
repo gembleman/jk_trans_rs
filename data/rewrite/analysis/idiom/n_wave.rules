@@ -1,0 +1,23 @@
+phase analysis
+
+rule n_wave.nami = (< [s=ん$]) [s=ん〜 adj]{split(token(s=ん) + token(s=〜 p=補助記号-一般 l=〜 t= f= k= fresh))}
+
+rule n_wave.mon =
+    も:[p=助詞-係助詞 s=も]
+    波:[p=補助記号 s=~|〜 adj]
+    ん:[p=感動詞 s=ん|んっ|んッ adj]
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | s=っ|ッ])
+    => も, 波, ん => merge(s=$s p=助詞-終助詞 l=もの t= f= k=モン fresh)
+
+rule n_wave.mono =
+    (< [p=助動詞 l=だ|です])
+    も:[p=助詞-係助詞 s=も adj]
+    の:[p=助詞 s=の adj]
+    => も, の => merge(s=$s p=助詞-終助詞 l=もの t= f= k=モノ fresh)
+
+rule n_wave.jan =
+    じゃ:[p=助動詞 s=じゃ]
+    波:[p=補助記号 s=~|〜 adj]
+    ん:[p=感動詞 s=ん adj]
+    (> [EOS | p=補助記号 | p=助詞-終助詞])
+    => じゃ, 波, ん => merge(s=$s p=助詞-終助詞 l=じゃん t= f= k=ジャン fresh)

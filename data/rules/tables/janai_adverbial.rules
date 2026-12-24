@@ -1,0 +1,16 @@
+phase tables
+
+shape JanaiNounRow(
+    key word: Whole
+) -> Realization
+
+table janai_adverbial_lemma : JanaiNounRow select first {
+    row jan_dake_bakari: "だけ"|"ばかり" => Word("만")
+    row jan_hodo_kurai_dokoro: "ほど"|"くらい"|"どころ" => Word("정도")
+    row jan_nanka: "なんか" => Word("같은 것")
+    row jan_kiri: "きり" => Word("뿐")
+}
+
+table janai_adverbial_surface : JanaiNounRow select first {
+    row jan_gurai_surface: "ぐらい" => Word("정도")
+}

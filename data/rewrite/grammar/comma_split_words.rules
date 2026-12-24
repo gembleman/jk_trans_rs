@@ -1,0 +1,117 @@
+phase grammar
+
+rule comma_split_words.watashi =
+    わた:[p=名詞 s=わた]{token(p=代名詞 l=私 t= f= k=ワタシ)}
+    pause:[p=補助記号 s=、|,|…|‥ adj]*3{blank}
+    し:[s=し|しっ adj]{blank}
+
+rule comma_split_words.watashi_mo =
+    わた:[p=名詞 s=わた]{token(p=代名詞 l=私 t= f= k=ワタシ)}
+    pause:[p=補助記号 s=、|,|…|‥ adj]*3{blank}
+    し:[s=しも adj]{token(s=も p=助詞-係助詞 l=も t= f= k=モ)}
+
+rule comma_split_words.watashi_no =
+    わた:[p=名詞 s=わた]{token(p=代名詞 l=私 t= f= k=ワタシ)}
+    pause:[p=補助記号 s=、|,|…|‥ adj]*3{blank}
+    し:[s=しの adj]{token(s=の p=助詞-格助詞 l=の t= f= k=ノ)}
+
+rule comma_split_words.kimochi =
+    き:[p=助動詞 l=き s=き]{blank}
+    pause:[p=補助記号 s=、|,|…|‥ adj]*3{blank}
+    もち:[p=名詞-普通名詞-一般 l=餅 s=もち adj]{token(p=名詞-普通名詞-一般 l=気持ち k=キモチ)}
+
+rule comma_split_words.ureshii =
+    うれ:[s=うれ]{blank}
+    pause:[p=補助記号 s=、|,|…|‥ adj]*3{blank}
+    しい:[s=しい|しぃ|し|しっ adj]{token(p=形容詞-一般 l=嬉しい t=形容詞 f=終止形-一般 k=ウレシイ)}
+
+rule comma_split_words.tsuzuki =
+    つづ:[p=名詞-普通名詞-一般 l=つづ k=ツヅ]{blank}
+    pause:[p=補助記号 s=、|,|…|‥ adj]*3{blank}
+    き:[p=助動詞 l=き s=き adj]{token(p=名詞-普通名詞-一般 l=続き t= f= k=ツヅキ)}
+
+rule comma_split_words.hai =
+    (< [BOS | p=補助記号])
+    は:[p=助詞-係助詞|感動詞 s=は|ハ]{token(p=感動詞-一般 l=はい t= f= k=ハイ)}
+    pause:[p=補助記号 s=、|,|…|‥ adj]*3{blank}
+    い:[!p=動詞 s=い|いっ|いぃ adj]{blank}
+
+rule comma_split_words.sugoi =
+    すご:[p=形容詞-一般 l=凄い s=すご|しゅご|スゴ|シュゴ]{blank}
+    pause:[p=補助記号 s=、|,|…|‥ adj]*3{blank}
+    いっ:[s=いっ|い|いぃ adj]{token(p=形容詞-一般 l=凄い t=形容詞 f=終止形-一般 k=スゴイ)}
+
+rule comma_split_words.ippai =
+    いっ:[p=形容詞|動詞|感動詞 s=いっ]{token(p=副詞 l=一杯 t= f= k=イッパイ)}
+    pause:[p=補助記号 s=、|,|…|‥ adj]*3{blank}
+    ぱい:[s=ぱい|パイ adj]{blank}
+
+rule comma_split_words.no_ni =
+    no:[p=助詞-準体助詞|助詞-終助詞 s=の]{token(s=の p=助詞-準体助詞 l=の t= f= k=ノ)}
+    pause:[p=補助記号 s=、|,|…|‥ adj]{token(s=に p=助詞-格助詞 l=に t= f= k=ニ)}
+    more:[p=補助記号 s=、|,|…|‥ adj]*2{blank}
+    ni:[p=助詞-格助詞 s=に adj]{blank}
+
+rule comma_split_words.chau =
+    v:[p=動詞 f=連用形 !l=為る !fk=fused]
+    pause:[p=補助記号 s=、|,|…|‥ adj]*3{blank}
+    chau:[p=動詞 l=違う s=^ちゃ adj]{token(p=助動詞 l=ちゃう)}
+    anchor v: s=*
+
+rule comma_split_words.nai =
+    v:[p=動詞 f=連用形-一般 t=上一段|下一段 !fk=fused]{token(f=未然形-一般)}
+    pause:[p=補助記号 s=、|,|…|‥ adj]*3{blank}
+    nai:[p=形容詞 l=無い s=ない|なかっ adj]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | p=助動詞])
+    anchor v: s=*
+
+rule comma_split_words.irrealis_dots_nai =
+    v:[p=動詞 f=未然形-一般 !fk=fused]
+    pause:[p=補助記号 s=. adj]*3{blank}
+    nai:[p=形容詞 l=無い s=ない|なかっ adj]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | p=助動詞])
+    anchor v: s=*
+
+rule comma_split_words.mie_nai =
+    v:[p=名詞 s=見え]{token(p=動詞-一般 l=見える t=下一段-ア行 f=未然形-一般)}
+    pause:[p=補助記号 s=、|,|…|‥|. adj]*3{blank}
+    nai:[p=形容詞 l=無い s=ない|なかっ adj]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | p=助動詞])
+    anchor v: s=*
+
+rule comma_split_words.mie_masu =
+    v:[p=名詞 s=見え]{token(p=動詞-一般 l=見える t=下一段-ア行 f=連用形-一般)}
+    (> [p=補助記号 s=、|,|…|‥|. adj]*3 [p=助動詞 l=ます adj])
+    anchor v: s=*
+
+rule comma_split_words.te_nai =
+    v:[p=動詞 !l=除く !fk=fused]
+    te:[p=助詞-接続助詞 s=て adj]{token(p=助動詞 l=てる t=下一段-タ行 f=未然形-一般)}
+    pause:[p=補助記号 s=、|,|…|‥ adj]*3{blank}
+    nai:[p=形容詞 l=無い s=ない|なかっ adj]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+    (!> [p=助動詞 l=た] [s=こと|事])
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | p=助動詞])
+    anchor v: s=*
+
+rule comma_split_words.de_nai =
+    v:[p=動詞 !l=除く !fk=fused]
+    te:[p=助詞-接続助詞 s=で adj]{token(p=助動詞 l=てる t=下一段-ダ行 f=未然形-一般)}
+    pause:[p=補助記号 s=、|,|…|‥ adj]*3{blank}
+    nai:[p=形容詞 l=無い s=ない|なかっ adj]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+    (!> [p=助動詞 l=た] [s=こと|事])
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | p=助動詞])
+    anchor v: s=*
+
+rule comma_split_words.jau =
+    v:[p=動詞 f=連用形-撥音便]
+    pause:[p=補助記号 s=、|,|…|‥ adj]*3{blank}
+    jau:[s=じゃう|じゃっ|じゃい|じゃえ|じゃお adj]{token(p=助動詞 l=ちゃう t=五段-ワア行)}
+    anchor v: s=*
+
+rule comma_split_words.kamo_shirenai =
+    ka:[p=助詞-副助詞 l=か s=か]
+    mo:[p=助詞-係助詞 s=も adj]
+    pause:[p=補助記号 s=、|,|…|‥ adj]*4{blank}
+    shire:[p=動詞-一般 l=知れる f=未然形|連用形 adj]
+    (> [p=助動詞 l=ない|ます|ん|ず])
+    anchor ka: l=か

@@ -1,0 +1,115 @@
+phase lexical
+
+use common::spellings::{@NOU_SPELLINGS}
+
+rule spoken_tails.decide_to =
+    (< [p=動詞|助動詞 f=終止形|連体形 !l=貰う|頂く|居る|てる])
+    [p=助詞-格助詞 s=と]{blank}
+    [p=動詞-非自立可能 l=為る s=する|すっ]{blank}
+    [p=助詞-終助詞 s=か]
+    [p=助詞-終助詞 l=な|ね]?
+    (> [EOS | s=。|!|…|~|♪])
+
+rule spoken_tails.decide_to_elder =
+    (< [p=動詞|助動詞 f=終止形|連体形 !l=貰う|頂く|居る|てる])
+    [p=助詞-格助詞 s=と]{blank}
+    [p=動詞-非自立可能 l=為る s=する|すっ]{blank}
+    [p=助詞 s=か]
+    [p=助詞 s=@NOU_SPELLINGS]{blank}
+    (> [EOS | p=補助記号])
+
+rule spoken_tails.as_if_saying =
+    [p=助詞-格助詞 s=と]
+    [p=助詞 s=でも]?{blank}
+    [p=動詞 l=言う t=五段 f=連体形]
+    [p=形状詞-助動詞語幹 l=様]{token(s=ふう p=名詞-普通名詞-形状詞可能 l=風)}
+    [p=助動詞 l=だ s=に]{token(s=で p=助詞-格助詞 l=で t= f=)}
+    (> [!s=は|も|、 !l=成る|為る|頼む|言う|命じる|命令|指示|伝える|強制|強要|強いる|説得|勧める|促す|求める|迫る|教える|仕向ける|要求|要請|誘導|注意])
+
+rule spoken_tails.how_about =
+    (< [!p=助詞 | !s=か])
+    [p=副詞 s=どう]{token(p=副詞 l="どうかと_어떨까 하고" t= f=)}
+    [p=助詞-終助詞 s=か]{blank}
+    [p=助詞-格助詞 s=と]{blank}
+    (> [!l=思う|存じる|言う !s=は|も !(p=補助記号)])
+
+rule spoken_tails.even_after_that =
+    [p=代名詞 l=其れ]{token(p=副詞 l="それからでも_그 뒤에라도" t= f=)}
+    [p=助詞-格助詞 s=から]{blank}
+    [s=で]{blank}
+    [p=助詞-係助詞 s=も]{blank}
+
+rule spoken_tails.person_matter =
+    (< [p=代名詞 | l=自分 | p=名詞-固有名詞-人名 | p=接尾辞-名詞的 l=さん|ちゃん|君|様])
+    [p=助詞-格助詞 s=の]{blank}
+    [p=名詞 l=事]{blank}
+    (> [p=助詞-格助詞 s=より])
+
+rule spoken_tails.person_matter_side =
+    (< [p=代名詞 | l=自分 | p=名詞-固有名詞-人名 | p=接尾辞-名詞的 l=さん|ちゃん|君|様])
+    [p=助詞-格助詞 s=の]{blank}
+    [p=名詞 l=事]{blank}
+    (> [p=助詞-格助詞 s=の] [p=名詞 l=方])
+
+rule spoken_tails.not_that_bad =
+    [p=名詞|形状詞 l=駄目]{blank}
+    [s=じゃ|で]{blank}
+    [p=助詞-係助詞 s=は]?{blank}
+    [p=形容詞-非自立可能 l=無い]{token(p=形容詞-一般 l="駄目じゃない_안 되는 건 아니다" t=形容詞)}
+    (> [p=助詞-接続助詞 l=けれど|が|し])
+
+rule spoken_tails.notice_command =
+    (< [BOS | p=副詞 | p=補助記号 | p=形容詞 f=連用形 | p=助詞-格助詞])
+    [p=名詞 l=気付け]{token(p=動詞-一般 l=気付く t=五段-カ行 f=命令形)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | p=助動詞 l=つう])
+
+rule spoken_tails.such_thing_as =
+    (< [p=名詞|接尾辞 !p=名詞-固有名詞-人名|名詞-普通名詞-副詞可能])
+    [p=助詞-副助詞 l=なんて s=なんて]{token(s=みたいな p=連体詞 l="なんて_같은" t= f=)}
+    (> [p=名詞 l=物 s=もの|モノ])
+
+rule spoken_tails.nothing_like =
+    (< [p=動詞|助動詞 f=終止形|連体形])
+    [p=助詞-副助詞 l=なんて s=なんて]{token(s=って p=助詞-副助詞 l=って t= f=)}
+    (> [p=名詞 l=事] [p=助詞-係助詞]? [p=形容詞 l=無い])
+
+rule spoken_tails.topic_even =
+    (< [p=代名詞])
+    [p=助詞-係助詞 s=は]
+    [p=助動詞 l=だ s=だ]{blank}
+    [p=助詞-副助詞 s=って]{blank}
+    (> [s=、])
+
+rule spoken_tails.as_far_as =
+    (< [p=動詞 f=連体形|終止形])
+    [p=名詞 l=限り]
+    [p=助動詞 l=だ s=だ]{token(s=で p=助詞-格助詞 l=で t= f=)}
+    [p=助詞 s=と]{token(s=は p=助詞-係助詞 l=は)}
+
+rule spoken_tails.time_filler =
+    (< [p=名詞-普通名詞-副詞可能 | p=代名詞])
+    [p=助詞-終助詞 s=ね]{blank}
+    (> [s=、])
+
+rule spoken_tails.at_filler =
+    [p=動詞 l=於く s=おい|於い]
+    [p=助詞-接続助詞 s=て]
+    [p=助詞-終助詞 s=ね]{blank}
+
+rule spoken_tails.if_saying_so_formal =
+    (< [s=そう|こう|ああ] [p=動詞 l=言う s=言う])
+    [p=助詞-準体助詞 s=の|ん]{blank}
+    [p=助動詞 l=だ s=で]{token(s=なら p=助動詞 l=だ t=助動詞-ダ f=仮定形-一般)}
+    [p=動詞 l=有る s=あれ]{blank}
+    [p=助詞-接続助詞 s=ば]{blank}
+
+rule spoken_tails.if_saying_so =
+    (< [s=そう|こう|ああ] [p=動詞 l=言う s=言う])
+    [p=助詞-準体助詞 s=の|ん]{blank}
+    (> [p=助動詞 l=だ s=なら])
+
+rule spoken_tails.if_saying_so_casual =
+    (< [s=そう|こう|ああ] [p=動詞 l=言う s=言う])
+    [p=助詞-準体助詞 s=の|ん]{blank}
+    [p=助動詞 l=だ s=だっ]{token(s=なら p=助動詞 l=だ t=助動詞-ダ f=仮定形-一般)}
+    [p=助動詞 s=たら]{blank}

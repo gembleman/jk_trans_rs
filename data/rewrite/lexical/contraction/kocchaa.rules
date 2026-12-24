@@ -1,0 +1,19 @@
+phase lexical
+
+use common::cha::{%CHA_FUSED}
+
+rule kocchaa.da = (< [p=助動詞 l=つう | p=動詞 l=言う f=連体形]) [p=名詞 l=事 k=コッ] [%CHA_FUSED]{token(s=だ f=終止形-一般)}
+
+rule kocchaa.to.cha =
+    (< [p=代名詞 | p=名詞 !l=事 !s:nohan])
+    と:[p=助詞-格助詞 s=と]
+    [p=動詞-非自立可能 l=為る f=連用形 !fk=fused]
+    cha:[p=助詞-接続助詞 l=て s=ちゃ|ちゃあ|ちゃぁ]
+    => と if cha: s=ちゃ => token(s=じゃ p=助詞-格助詞 l=で)
+       と => token(s=じゃあ p=助詞-格助詞 l=で)
+
+rule kocchaa.blank =
+    (< [p=代名詞 | p=名詞 !l=事 !s:nohan])
+    [p=助詞-格助詞 s=と]
+    [p=動詞-非自立可能 l=為る f=連用形 !fk=fused]{token(s= p=空白)}
+    cha:[p=助詞-接続助詞 l=て s=ちゃ|ちゃあ|ちゃぁ]{token(s= p=空白)}

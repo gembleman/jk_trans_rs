@@ -1,0 +1,57 @@
+phase analysis
+
+use common::forms::{%STEM_CONTINUATIVE}
+use common::spellings::{@NA_SPELLINGS}
+
+rule tai_tail.polite_stem =
+    [p=助動詞 l=たい s=とう f=連用形-ウ音便]{token(f=終止形-一般)}
+    (> [p=動詞-非自立可能 l=御座る k=ゴザイ] [p=助動詞 l=ます s=ます f=終止形|連体形 !fk=fused])
+
+rule tai_tail.polite =
+    (< [p=助動詞 l=たい])
+    ござい:[p=動詞-非自立可能 l=御座る k=ゴザイ]
+    ます:[p=助動詞 l=ます s=ます f=終止形|連体形 !fk=fused]
+    => ござい, ます => merge(s=$s p=助動詞 l=です t=助動詞-デス f=終止形-一般)
+
+rule tai_tail.past =
+    (< [p=助動詞 l=たい])
+    ござい:[p=動詞-非自立可能 l=御座る k=ゴザイ]
+    まし:[p=助動詞 l=ます s=まし f=連用形 !fk=fused]
+    (> [p=助動詞 l=た s=た])
+    => ござい, まし => merge(s=$s p=助動詞 l=です t=助動詞-デス f=連用形-一般)
+
+rule tai_tail.ha_aru =
+    (< [p=助動詞 l=たい] [p=助詞-係助詞 l=は|も])
+    [p=動詞-非自立可能 l=御座る k=ゴザイ f=連用形-イ音便]{token(l=有る f=連用形-一般)}
+    (> [p=助動詞 l=ます s=ませ] [p=助動詞 l=ず])
+
+rule tai_tail.ha_naku_natta =
+    (< [p=助動詞 l=たい] [p=助詞-係助詞 l=は|も])
+    [p=動詞-一般 l=無くなる s=なくなっ]{split(token(s=なく p=形容詞-非自立可能 l=無い t=形容詞 f=連用形-一般) + token(s=なっ p=動詞-非自立可能 l=成る t=五段-ラ行 f=連用形-促音便))}
+
+rule tai_tail.naku_naru_attributive =
+    (< [p=助動詞 l=たい])
+    [p=動詞-一般 l=無くなる s=なくなる f=連体形 !fk=fused]{split(token(s=なく p=形容詞-非自立可能 l=無い t=形容詞 f=連用形-一般) + token(s=なる p=動詞-非自立可能 l=成る t=五段-ラ行 f=連体形-一般))}
+
+rule tai_tail.katakana_shi = [p=名詞-数詞|接尾辞-名詞的-一般 s=シ]{token(p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般)} (> [p=助動詞 l=たい])
+
+rule tai_tail.na_quote_wa =
+    たい:[p=助動詞 l=たい f=終止形 !fk=fused]
+    な:[p=助詞-終助詞 s=@NA_SPELLINGS]
+    [p=助詞-格助詞 s=と]
+    (> [p=助詞-係助詞 l=は])
+    => たい, な => merge(s=$s p=助動詞 l=たい t=助動詞-タイ f=終止形-一般)
+
+rule tai_tail.na_quote_noun =
+    たい:[p=助動詞 l=たい f=終止形 !fk=fused]
+    な:[p=助詞-終助詞 s=@NA_SPELLINGS]
+    [p=助詞-副助詞 s=って | p=助動詞 l=つう s=って]
+    (> [p=名詞])
+    => たい, な => merge(s=$s p=助動詞 l=たい t=助動詞-タイ f=終止形-一般)
+
+rule tai_tail.nanka =
+    (< [p=助動詞 l=たい %STEM_CONTINUATIVE])
+    なん:[p=代名詞 l=何 k=ナン]
+    か:[p=助詞-副助詞 s=か]
+    (> [p=形容詞 l=無い])
+    => なん, か => merge(s=$s p=助詞-副助詞 l=なんか)

@@ -1,0 +1,13 @@
+phase grammar
+
+rule ippou_de.contrast =
+    [p=形容詞|助動詞 f=連体形]
+    ippou:[p=名詞 l=一方 adj]{token(l=反面)}
+    de:[p=助詞-格助詞 s=で adj]{blank}
+    (> [p=補助記号 s=、|,])
+
+rule ippou_de.parallel =
+    [p=動詞 f=連体形]
+    [p=名詞 l=一方 adj]
+    de:[p=助詞-格助詞 s=で adj]{blank}
+    (> [p=補助記号 s=、|,])

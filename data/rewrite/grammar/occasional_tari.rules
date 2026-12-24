@@ -1,0 +1,48 @@
+phase grammar
+
+rule occasional_tari.verb =
+    (< [BOS | !p=助詞-接続助詞 !l=だ])
+    [p=動詞 f=連用形 | p=助動詞 l=れる|られる|せる|させる f=連用形]{token(f=連用形-一般)}
+    [p=助詞-副助詞 l=たり adj]{token(s=も p=助詞-係助詞 l=も k=モ)}
+    [p=動詞-非自立可能 l=為る adj]
+    (> [p=助動詞 l=ます|た]*2? [EOS | p=補助記号 | p=助詞-終助詞 !s=か | p=助詞-準体助詞 | p=助詞-接続助詞 s=けど|し|が])
+
+rule occasional_tari.verb_state =
+    (< [BOS | !p=助詞-接続助詞 !l=だ])
+    [p=動詞 f=連用形 | p=助動詞 l=れる|られる|せる|させる f=連用形]{token(f=連用形-一般)}
+    [p=助詞-副助詞 l=たり adj]{token(s=も p=助詞-係助詞 l=も k=モ)}
+    [p=動詞-非自立可能 l=為る adj]
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=動詞-非自立可能 l=居る f=連用形-一般 adj]{blank}
+    (> [p=助動詞 l=ます|た]*2? [EOS | p=補助記号 | p=助詞-終助詞 !s=か | p=助詞-準体助詞 | p=助詞-接続助詞 s=けど|し|が])
+
+rule occasional_tari.verb_contracted_state =
+    (< [BOS | !p=助詞-接続助詞 !l=だ])
+    [p=動詞 f=連用形 | p=助動詞 l=れる|られる|せる|させる f=連用形]{token(f=連用形-一般)}
+    [p=助詞-副助詞 l=たり adj]{token(s=も p=助詞-係助詞 l=も k=モ)}
+    [p=動詞-非自立可能 l=為る adj]
+    [p=助動詞 l=てる f=連用形 adj]{blank}
+    (> [p=助動詞 l=ます|た]*2? [EOS | p=補助記号 | p=助詞-終助詞 !s=か | p=助詞-準体助詞 | p=助詞-接続助詞 s=けど|し|が])
+
+rule occasional_tari.adjective =
+    [p=形容詞 !l=無い f=連用形]{token(f=連用形-一般)}
+    [p=助詞-副助詞 l=たり adj]{token(s=も p=助詞-係助詞 l=も k=モ)}
+    [p=動詞-非自立可能 l=為る adj]{token(l=有る t=五段-ラ行)}
+    (> [p=助動詞 l=ます|た]*2? [EOS | p=補助記号 | p=助詞-終助詞 !s=か | p=助詞-準体助詞 | p=助詞-接続助詞 s=けど|し|が])
+
+rule occasional_tari.denied =
+    (!< [p=助詞-副助詞 l=たり] [!p=補助記号-句点]*8?)
+    [p=動詞 f=連用形 | p=助動詞 l=せる|させる f=連用形]{token(f=未然形-一般)}
+    [p=助詞-副助詞 l=たり adj]{blank}
+    [p=助詞-係助詞 s=は adj | p=助詞-副助詞 s=なんか|なんて|など adj]?{blank}
+    [p=動詞-非自立可能 l=為る f=未然形 adj]{blank}
+    (> [p=助動詞 l=ない|ず|ぬ])
+    (!> [p=助動詞 l=ない] [p=形状詞-助動詞語幹] [s=に] [p=助詞-終助詞])
+
+rule occasional_tari.denied_polite =
+    (!< [p=助詞-副助詞 l=たり] [!p=補助記号-句点]*8?)
+    [p=動詞 f=連用形 | p=助動詞 l=せる|させる f=連用形]{token(f=連用形-一般)}
+    [p=助詞-副助詞 l=たり adj]{blank}
+    [p=助詞-係助詞 s=は adj | p=助詞-副助詞 s=なんか|なんて|など adj]?{blank}
+    [p=動詞-非自立可能 l=為る f=連用形 adj]{blank}
+    (> [p=助動詞 l=ます f=未然形])

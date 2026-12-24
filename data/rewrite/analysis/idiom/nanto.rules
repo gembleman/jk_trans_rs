@@ -1,0 +1,105 @@
+phase analysis
+
+rule nanto.repeated =
+    なん:[p=代名詞 s=なん]
+    と:[p=助詞-格助詞 s=と adj]
+    again:[p=副詞 l="なんと_놀랍게도" adj]
+    => なん, と, again => merge(s=$s p=副詞 l="なんと_놀랍게도" t= f= k=ナント fresh)
+
+rule nanto.repeated_number =
+    なん:[p=代名詞 s=なん]
+    と:[p=助詞-格助詞 s=と adj]
+    again:[p=副詞 l="なんと_무려" adj]
+    => なん, と, again => merge(s=$s p=副詞 l="なんと_무려" t= f= k=ナント fresh)
+
+rule nanto.sigh =
+    なん:[p=代名詞 s=なん|何]
+    と:[p=助詞-格助詞 s=と adj]
+    まあ:[l=まあ adj]
+    (> [EOS | p=補助記号])
+    => なん, と, まあ => merge(s=$s p=感動詞-一般 l="なんとまあ_이런" t= f= k=ナントマア fresh)
+
+rule nanto.sigh_state =
+    なん:[p=代名詞 s=なん|何]
+    と:[p=助詞-格助詞 s=と adj]
+    まあ:[l=まあ adj]
+    (> [!p=補助記号])
+    => なん, と, まあ => merge(s=$s p=副詞 l="なんと_정말" t= f= k=ナントマア fresh)
+
+rule nanto.asked =
+    なん:[p=代名詞 s=なん|何]
+    と:[p=助詞-格助詞 s=と adj]
+    (> [EOS | p=補助記号-句点 s=?])
+    => なん, と => merge(s=$s p=副詞 l="なんと_뭐라고" t= f= k=ナント fresh)
+
+rule nanto.thanked =
+    なん:[p=代名詞 s=なん|何]
+    と:[p=助詞-格助詞 s=と adj]
+    (> [p=接頭辞]? [l=礼|お礼|詫び|お詫び|感謝|挨拶|返事|言い訳|名前|名])
+    => なん, と => merge(s=$s p=副詞 l="なんと_뭐라고" t= f= k=ナント fresh)
+
+rule nanto.surprise =
+    なん:[p=代名詞 s=なん]
+    と:[p=助詞-格助詞 s=と adj]
+    (> [p=連体詞 | p=補助記号-括弧開])
+    (!> [p=連体詞] [p=名詞] [s=を] [l=混ぜる|混ぜ合わせる|合わせる|組み合わせる|比べる|取り替える|交換])
+    => なん, と => merge(s=$s p=副詞 l="なんと_놀랍게도" t= f= k=ナント fresh)
+
+rule nanto.surprise_role =
+    なん:[p=代名詞 s=なん]
+    と:[p=助詞-格助詞 s=と adj]
+    (> [p=名詞-普通名詞-サ変可能] [s=の])
+    => なん, と => merge(s=$s p=副詞 l="なんと_놀랍게도" t= f= k=ナント fresh)
+
+rule nanto.surprise_object =
+    なん:[p=代名詞 s=なん]
+    と:[p=助詞-格助詞 s=と adj]
+    (> [p=名詞 !p=名詞-普通名詞-サ変可能] [s=を] [p=動詞 !l=言う|申す|呼ぶ|付ける|書く|為る|比べる])
+    => なん, と => merge(s=$s p=副詞 l="なんと_놀랍게도" t= f= k=ナント fresh)
+
+rule nanto.surprise_state =
+    なん:[p=代名詞 s=なん]
+    と:[p=助詞-格助詞 s=と adj]
+    (> [p=接頭辞 !s=お|ご] [p=名詞|形状詞])
+    => なん, と => merge(s=$s p=副詞 l="なんと_정말" t= f= k=ナント fresh)
+
+rule nanto.surprise_ingrate =
+    なん:[p=代名詞 s=なん]
+    と:[p=助詞-格助詞 s=と adj]
+    (> [p=名詞] [p=動詞] [p=助動詞 l=ず s=ず])
+    => なん, と => merge(s=$s p=副詞 l="なんと_정말" t= f= k=ナント fresh)
+
+rule nanto.vaguely =
+    なん:[p=代名詞 s=なん|何]
+    と:[p=助詞-格助詞 s=と adj]
+    無く:[p=形容詞 l=無い s=無く adj]
+    (!> [p=助詞 | l=成る])
+    => なん, と, 無く => merge(s=$s p=副詞 l=何となく t= f= k=ナントナク fresh)
+
+rule nanto.unhurt =
+    なん:[p=代名詞 s=なん|何]
+    と:[p=助詞-格助詞 s=と adj]
+    も:[p=助詞-係助詞 s=も adj]
+    あり:[p=動詞 l=有る s=あり adj]
+    (> [p=助動詞 l=ます s=ませ])
+    => なん, と, も, あり => merge(s=$s p=動詞-一般 l="何ともある_아무렇다" t=五段-ラ行 f=連用形-一般 k=ナントモアリ fresh)
+
+rule nanto.indescribable =
+    なん:[p=代名詞 s=なん|何]
+    と:[p=助詞-格助詞 s=と adj]
+    も:[p=助詞-係助詞 s=も adj]
+    (> [l=形容|表現|説明])
+    => なん, と, も => merge(s=$s p=副詞 l="何とも_뭐라" t= f= k=ナントモ fresh)
+
+rule nanto.truly =
+    なん:[p=代名詞 s=なん|何]
+    と:[p=助詞-格助詞 s=と adj]
+    も:[p=助詞-係助詞 s=も adj]
+    (> [p=名詞|形状詞|形容詞|副詞|動詞 !l=形容|表現|説明|無い|有る|御座る|言う|申す|思う|感じる|成る|為る|比べる|比較|変える|代える|替える|換える|交換|似る|違う|答える|関係|関わり|関わる|繋がり|縁|関連])
+    => なん, と, も => merge(s=$s p=副詞 l="なんと_정말" t= f= k=ナントモ fresh)
+
+rule nanto.shouted =
+    なん:[p=代名詞 s=なん]
+    と:[p=助詞-格助詞 s=と adj]
+    (> [p=補助記号-一般 s=っ|ー|〜] [p=補助記号])
+    => なん, と => merge(s=$s p=副詞 l="なんと_놀랍게도" t= f= k=ナント fresh)

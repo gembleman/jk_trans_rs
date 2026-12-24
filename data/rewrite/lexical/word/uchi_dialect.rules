@@ -1,0 +1,8 @@
+phase lexical
+
+use common::dialect::{%WEST_SPEECH_CUE}
+
+rule uchi_dialect.self =
+    (< [!(p=助詞-格助詞 s=の) !p=連体詞|名詞-数詞 !(p=動詞|形容詞|助動詞 f=連体形) !p=接頭辞])
+    [p=名詞 l=内|家 s=うち]{token(s=私 p=代名詞 l=私 t= f=)}
+    (> [p=助詞-係助詞 l=は] [!EOS]*20? [%WEST_SPEECH_CUE])

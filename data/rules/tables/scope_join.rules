@@ -1,0 +1,22 @@
+phase tables
+
+shape ScopeJoinRow(
+    choose first: Frames,
+    choose first_neg: Polarity,
+    choose head: Token,
+    choose head_neg: Polarity
+) -> ScopeJoin
+
+table scope_join : ScopeJoinRow select first {
+    row permit_even_good: [Relation(Even)] ; _ ; l=良い|宜しい|大丈夫 ; Aff => Join(PERMIT)
+    row permit_even_kamau: [Relation(Even)] ; _ ; l=構う ; Neg => Join(PERMIT)
+    row permit_even_kamau_lexical: [Relation(Even)] ; _ ; l=構う ; Aff => Join(PERMIT)
+    row oblige_cond_naru: [Relation(Condition)] ; Neg ; l=成る | l=行く s=^いけ | l=いけない_안되다 ; Neg => AbsorbNeg(OBLIGE)
+    row oblige_cond_dame: [Relation(Condition)] ; Neg ; l=駄目 ; Aff => AbsorbNeg(OBLIGE)
+    row prohibit_cond_naru: [Relation(Condition)] ; Aff ; l=成る | l=行く s=^いけ | l=いけない_안되다 ; Neg => Join(PROHIBIT)
+    row prohibit_cond_dame: [Relation(Condition)] ; Aff ; l=駄目 ; Aff => Join(PROHIBIT)
+    row oblige_tewa_naru: [Relation(Sequence) Focus(Topic)] ; Neg ; l=成る | l=行く s=^いけ | l=いけない_안되다 ; Neg => AbsorbNeg(OBLIGE)
+    row oblige_tewa_dame: [Relation(Sequence) Focus(Topic)] ; Neg ; l=駄目 ; Aff => AbsorbNeg(OBLIGE)
+    row prohibit_tewa_naru: [Relation(Sequence) Focus(Topic)] ; Aff ; l=成る | l=行く s=^いけ | l=いけない_안되다 ; Neg => Join(PROHIBIT)
+    row prohibit_tewa_dame: [Relation(Sequence) Focus(Topic)] ; Aff ; l=駄目 ; Aff => Join(PROHIBIT)
+}

@@ -1,0 +1,19 @@
+phase lexical
+
+rule game_kana.chikushou = [p=名詞-普通名詞-一般 l=畜生 s=ちくしょう|ちくしょー|ちくしょお|ちくしょぉ]{retag(感動詞-一般, ちくしょう)}
+
+rule game_kana.shiko =
+    (< [BOS | p=補助記号 | p=感動詞 | p=副詞])
+    [p=動詞-一般 l=敷く s=しこ]{retag(感動詞-一般, しこ)}
+    (> [EOS | p=補助記号 | p=感動詞 | p=副詞])
+
+rule game_kana.haya_exclaim = (< [BOS | p=補助記号 | p=感動詞]) [p=動詞-一般 l=流行る s=はやっ]{retag(感動詞-一般, はやっ)} (> [EOS | p=補助記号])
+
+rule game_kana.aga_gasp =
+    (< [BOS | p=補助記号 | p=感動詞])
+    [p=動詞-一般 l=上がる s=あがっ]{retag(感動詞-一般, あがっ)}
+    (> [EOS | p=補助記号 | p=感動詞])
+
+rule game_kana.kai_worth = (< [p=動詞 | p=助動詞]) [p=名詞-固有名詞-人名 l=カイ s=甲斐]{retag(名詞-普通名詞-一般, 甲斐)}
+
+rule game_kana.naru_name = [p=副詞 l=なる k=ナル]{retag(名詞-固有名詞-人名-一般, ナル-日本人)}

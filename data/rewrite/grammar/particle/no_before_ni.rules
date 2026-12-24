@@ -1,0 +1,31 @@
+phase grammar
+
+rule no_before_ni.copula_judgement =
+    na:[p=助動詞 l=だ s=な]{token(s=で f=連用形-一般 k=デ)}
+    no:[p=助詞-準体助詞 s=の]{token(s=ある p=動詞-非自立可能 l=有る t=五段-ラ行 f=連体形-一般 k=アル)}
+    (> [p=助詞-格助詞 s=に] [l=違い|相違] [p=形容詞-非自立可能 l=無い | p=動詞-非自立可能 l=有る])
+
+rule no_before_ni.copula_certain =
+    na:[p=助動詞 l=だ s=な]{token(s=で f=連用形-一般 k=デ)}
+    no:[p=助詞-準体助詞 s=の]{token(s=ある p=動詞-非自立可能 l=有る t=五段-ラ行 f=連体形-一般 k=アル)}
+    (> [p=助詞-格助詞 s=に] [p=動詞 l=決まる])
+
+rule no_before_ni.copula_only =
+    na:[p=助動詞 l=だ s=な]{token(s=で f=連用形-一般 k=デ)}
+    no:[p=助詞-準体助詞 s=の]{token(s=ある p=動詞-非自立可能 l=有る t=五段-ラ行 f=連体形-一般 k=アル)}
+    (> [p=助詞-格助詞 s=に] [p=動詞-非自立可能 l=過ぎる] [p=助動詞 l=ない|ず|ます])
+
+rule no_before_ni.copula_despite =
+    na:[p=助動詞 l=だ s=な]{token(s=で f=連用形-一般 k=デ)}
+    no:[p=助詞-準体助詞 s=の]{token(s=ある p=動詞-非自立可能 l=有る t=五段-ラ行 f=連体形-一般 k=アル)}
+    (> [p=助詞-格助詞 s=に] [p=助詞-係助詞 s=も] [p=動詞 l=関わる|拘わる] [p=助動詞 l=ず])
+
+rule no_before_ni.verb_judgement =
+    (< [p=動詞|形容詞|助動詞 f=連体形-一般|終止形-一般 !s=な])
+    no:[p=助詞-準体助詞 s=の]{blank}
+    (> [p=助詞-格助詞 s=に] [l=違い|相違] [p=形容詞-非自立可能 l=無い | p=動詞-非自立可能 l=有る])
+
+rule no_before_ni.other_pronoun =
+    [p=名詞|形状詞 l=他|別]{retag(名詞-普通名詞-一般, "他の物_다른 것")}
+    [p=助詞-準体助詞 s=の]{blank}
+    (> [p=助詞 !s=の | p=助動詞 l=だ|です | p=補助記号 s=?])

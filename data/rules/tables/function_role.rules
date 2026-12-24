@@ -1,0 +1,91 @@
+phase tables
+
+shape FunctionRoleNounRow(
+    choose token: Token,
+    choose quote_next: Truth,
+    choose after_interrogative: Truth
+) -> FunctionJosa
+
+table function_role_noun : FunctionRoleNounRow select first {
+    row noun_ga: p=助詞-格助詞$ l=が s=が ; _ ; _ => Josa("이", "가", Alone)
+    row noun_wo: p=助詞-格助詞$ l=を s=を ; _ ; _ => Josa("을", "를", Alone)
+    row noun_no: p=助詞-格助詞$ l=の s=の ; _ ; _ => Josa("의", "의", Alone)
+    row noun_ni: p=助詞-格助詞$ l=に s=に ; _ ; _ => Josa("에", "에", First)
+    row noun_he: p=助詞-格助詞$ l=へ s=へ ; _ ; _ => Josa("으로", "로", First)
+    row noun_to: p=助詞-格助詞$ l=と s=と ; Fails ; _ => Josa("과", "와", First)
+    row noun_yori: p=助詞-格助詞$ l=より s=より ; _ ; _ => Josa("보다", "보다", First)
+    row noun_wa: p=助詞-係助詞$ l=は s=は ; _ ; _ => Josa("은", "는", Second)
+    row noun_mo: p=助詞-係助詞$ l=も s=も ; _ ; Fails => Josa("도", "도", Second)
+    row noun_koso: p=助詞-係助詞$ l=こそ s=こそ ; _ ; _ => Josa("이야말로", "야말로", Second)
+    row noun_made: p=助詞-副助詞$ l=まで s=まで ; _ ; _ => Josa("까지", "까지", Second)
+    row noun_dake: p=助詞-副助詞$ l=だけ s=だけ ; _ ; _ => Josa("만", "만", Second)
+    row noun_shika: p=助詞-副助詞$ l=しか s=しか ; _ ; _ => Josa("밖에", "밖에", Alone)
+    row noun_bakari: p=助詞-副助詞$ l=ばかり s=ばかり|ばっかり|ばかし ; _ ; _ => Josa("만", "만", Alone)
+    row noun_nomi: p=助詞-副助詞$ l=のみ s=のみ ; _ ; _ => Josa("뿐", "뿐", Alone)
+    row noun_sae: p=助詞-副助詞$ l=さえ s=さえ ; _ ; _ => Josa("조차", "조차", Alone)
+    row noun_sura: p=助詞-副助詞$ l=すら s=すら ; _ ; _ => Josa("조차", "조차", Alone)
+    row noun_shimo: p=助詞-副助詞$ l=しも s=しも ; _ ; _ => Josa("이나", "나", Alone)
+}
+
+shape FunctionRoleQuoteRow(
+    choose token: Token,
+    choose position: QuoteUse
+) -> QuoteForm
+
+table function_role_quote : FunctionRoleQuoteRow select first {
+    row quote_tte: p=助詞-副助詞$ l=って s=って ; Host => Josa("이라고", "라고")
+    row quote_tsuu: p=助動詞$ l=つう s=って ; Host => Josa("이라고", "라고")
+    row quote_to: p=助詞-格助詞$ l=と s=と ; Host => Josa("이라고", "라고")
+    row nominal_tte: p=助詞-副助詞$ l=って s=って ; Nominal => Josa("이라는", "라는")
+    row nominal_tsuu: p=助動詞$ l=つう s=って ; Nominal => Josa("이라는", "라는")
+    row link_no: p=助詞-準体助詞$ l=の s=の ; Link => Marker
+    row end_wa: p=助詞-係助詞$ l=は s=は ; End => Word("건")
+    row end_ga: p=助詞-格助詞$ l=が s=が ; End => Word("게")
+    row end_mo: p=助詞-係助詞$ l=も s=も ; End => Word("것도")
+    row end_wo: p=助詞-格助詞$ l=を s=を ; End => Word("걸")
+    row list_to: p=助詞-格助詞$ l=と s=と ; List => Josa("이라든가", "라든가")
+    row list_end_ka: p=助詞-副助詞$ l=か s=か ; ListEnd => Marker
+    row tail_shika: p=助詞-副助詞$ l=しか s=しか ; ListTail => Attached("밖에", "밖에")
+    row tail_mo: p=助詞-係助詞$ l=も s=も ; ListTail => Attached("도", "도")
+    row tail_wa: p=助詞-係助詞$ l=は s=は ; ListTail => Attached("는", "는")
+    row tail_de_case: p=助詞-格助詞$|助詞-接続助詞$ l=で s=で ; ListTail => Attached("로", "로")
+    row tail_da_de: p=助動詞$ l=だ s=で ; ListTail => Attached("로", "로")
+    row tail_ga: p=助詞-格助詞$ l=が s=が ; ListTail => Attached("가", "가")
+    row tail_no: p=助詞-格助詞$ l=の s=の ; ListTail => Attached(" 하는", " 하는")
+    row tail_na: p=助詞-終助詞$ l=な s=な ; ListTail => Attached(" 말이야", " 말이야")
+    row tail_yo: p=助詞-終助詞$ l=よ s=よ ; ListTail => Attached(" 말이야", " 말이야")
+}
+
+shape FunctionRolePredicateRow(
+    choose token: Token,
+    choose follows: PredicateRole,
+    choose host: Token
+) -> PredicateRole
+
+table function_role_predicate : FunctionRolePredicateRow select first {
+    row pred_te: p=助詞-接続助詞 l=て s=て|で ; _ ; f=連用形 => Te
+    row pred_ga: p=助詞-接続助詞 l=が s=が ; _ ; f=終止形|連体形 => Contrast
+    row pred_kedo: p=助詞-接続助詞 l=けれど ss=conj_head_kedo ; _ ; f=終止形|連体形 => Contrast
+    row pred_kara: p=助詞-接続助詞 l=から s=から ; _ ; f=終止形|連体形 => Reason
+    row pred_shi: p=助詞-接続助詞 l=し s=し ; _ ; f=終止形|連体形 => Listing
+    row pred_ba: p=助詞-接続助詞 l=ば s=ば ; _ ; f=仮定形 => Cond
+    row pred_nagara: p=助詞-接続助詞 l=ながら s=ながら ; _ ; f=連用形 => While
+    row pred_tomo: p=助詞-接続助詞 l=とも s=とも ; _ ; f=連用形 => Even
+    row pred_do: p=助詞-接続助詞 l=ど|ども s=ど|ども ; _ ; p=動詞 f=仮定形|已然形 => Even
+    row pred_tatte: p=助詞-接続助詞 l=たって s=たって ; _ ; f=連用形 => Even
+    row pred_mo_also: p=助詞-係助詞 l=も s=も ; Te|Even ; _ => Also
+    row pred_ta: p=助動詞 l=た s=た|だ ; _ ; f=連用形 => Past
+    row pred_nai: p=助動詞 l=ない s=ない|なく|なかっ ; _ ; f=未然形 => Negate
+    row pred_masu: p=助動詞 l=ます s=ます|ませ|まし ; _ ; f=連用形 => Polite
+    row pred_zu_n: p=助動詞 l=ず s=ん ; Polite ; _ => Negate
+    row pred_deshi: p=助動詞 l=です s=でし ; Negate ; _ => Polite
+    row pred_no: p=助詞-準体助詞 l=の ss=tail_nominalizer ; Start|Past|Negate|Polite ; f=連体形|終止形 => Nominal
+    row pred_dake: p=助詞-副助詞 l=だけ s=だけ ; Start|Past|Negate|Polite ; f=連体形|終止形 => Only
+    row pred_ja: p=助動詞 l=だ s=じゃ ; _ ; f=連体形|終止形 => Copula
+    row pred_ja_after: p=助動詞 l=だ s=じゃ ; Nominal|Only ; _ => Copula
+    row pred_de_copula: p=助動詞 l=だ s=で ; Nominal|Only ; _ => Copula
+    row pred_wa_tail: p=助詞-係助詞 l=は s=は ; Copula ; _ => Tail
+    row pred_mo_tail: p=助詞-係助詞 l=も s=も ; Copula ; _ => Tail
+    row pred_nai_adj: p=形容詞 l=ない|無い k=ナイ|ナク|ナカッ ; Nominal|Only|Tail|Copula ; _ => Nai
+    row pred_tail_marker: p=助詞|助動詞 ; Nominal|Only|Tail|Nai ; _ => Tail
+}

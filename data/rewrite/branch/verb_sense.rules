@@ -1,0 +1,78 @@
+phase branch
+
+use common::people::{%ANIMATE, %PERSON_WLSP}
+use common::verb_senses::{%INANIMATE_EMERGING_ENTITY_NOUN, %INANIMATE_EMERGING_NOUN}
+
+rule verb_sense.umareru_inanimate_subject =
+    [p=動詞 l=生まれる|産まれる|うまれる !l=^生まれる_|^産まれる_]{lemma(生じる)}
+    (dep [!p=補助記号]*? [p=名詞 %INANIMATE_EMERGING_NOUN !%ANIMATE] [p=助詞-格助詞 s=が])
+
+rule verb_sense.umareru_inanimate_topic =
+    [p=動詞 l=生まれる|産まれる|うまれる !l=^生まれる_|^産まれる_]{lemma(生じる)}
+    (dep [!p=補助記号]*? [p=名詞 %INANIMATE_EMERGING_ENTITY_NOUN !%ANIMATE] [p=助詞-係助詞 s=は|も])
+    (!dep [!p=補助記号]*? [p=助詞-格助詞 s=が])
+    (!> [p=助詞-接続助詞 s=て] [p=名詞|副詞 l=初め|初めて])
+
+rule verb_sense.sugosu_wo =
+    [p=動詞 l=過ごす !t=下一段]{lemma(過ごす_보내)}
+    (dep [!s=を]*? [p=助詞-格助詞 s=を])
+
+rule verb_sense.kiku_ask_person_dative =
+    [p=動詞 l=聞く|訊く t=五段 f=終止形|連体形|仮定形|意志推量形|命令形]{lemma(聞く_물어보다)}
+    (dep [!p=補助記号]*? [p=名詞-固有名詞-人名 | p=名詞|代名詞 %PERSON_WLSP | p=接尾辞 s=さん|ちゃん|くん|君|様|先生] [p=助詞-格助詞 s=に])
+    (!dep [!s=を]*? [s=を])
+    (!> [p=助動詞 l=れる|られる|せる|させる])
+    (!> [p=助動詞|助詞-接続助詞|動詞-非自立可能]*3? [p=名詞])
+
+rule verb_sense.aru_contact_came_kara =
+    (< [p=名詞 l=電話|連絡] [p=助詞-格助詞 s=が])
+    [p=動詞 l=有る]{token(s=来 p=動詞-一般 l=来る t=カ行変格)}
+    (dep [!p=補助記号]*? [p=名詞|代名詞] [p=助詞 s=から])
+
+rule verb_sense.hairu_potential_condition =
+    (< [p=助詞-格助詞|助詞-接続助詞 s=と|ば])
+    [p=動詞 l=入れる !l=^入れる_ t=下一段-ラ行 f=未然形|連用形]{lemma(入る)}
+    (!dep [!s=を]*? [s=を])
+    (> [p=助動詞 l=ない|ます])
+
+rule verb_sense.hairu_potential_never =
+    [p=動詞 l=入れる !l=^入れる_ t=下一段-ラ行 f=未然形|連用形]{lemma(入る)}
+    (dep [p=副詞 l=二度と])
+    (!dep [!s=を]*? [s=を])
+    (> [p=助動詞 l=ない|ます])
+
+rule verb_sense.hairu_potential_place =
+    [p=動詞 l=入れる !l=^入れる_ t=下一段-ラ行 f=未然形|連用形]{lemma(入る)}
+    (dep [!p=補助記号]*? [p=名詞 sc=de_place] [p=助詞-格助詞 s=に|へ])
+    (!dep [!s=を]*? [s=を])
+    (> [p=助動詞 l=ない|ます])
+
+rule verb_sense.kiku_ask_unknown_request =
+    [p=動詞 l=聞く|訊く f=連用形]{lemma(聞く_물어보다)}
+    (dep [!p=補助記号]*? [p=動詞 l=分かる|解る|判る])
+    (!dep [!s=を]*? [s=を])
+    (!dep [!p=補助記号]*? [p=助詞-格助詞 s=と|って])
+    (> [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=下さる|呉れる])
+
+rule verb_sense.kiku_ask_unknown_request_nested =
+    [p=動詞 l=聞く|訊く f=連用形]{lemma(聞く_물어보다)}
+    (dep+ (dep [!p=補助記号]*? [p=動詞 l=分かる|解る|判る]))
+    (!dep [!s=を]*? [s=を])
+    (!dep [!p=補助記号]*? [p=助詞-格助詞 s=と|って])
+    (> [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=下さる|呉れる])
+
+rule verb_sense.kiku_ask_after_unknown =
+    [p=動詞 l=聞く|訊く f=連用形]{lemma(聞く_묻다)}
+    (dep [!p=補助記号]*? [p=動詞 l=分かる|解る|判る])
+    (!dep [!s=を]*? [s=を])
+    (!dep [!p=補助記号]*? [p=助詞-格助詞 s=と|って])
+    (> [p=助詞-接続助詞 s=て|で])
+    (!> [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=呉れる|くれる|貰う|もらう] [p=助動詞 l=た|ない])
+
+rule verb_sense.kiku_ask_after_unknown_nested =
+    [p=動詞 l=聞く|訊く f=連用形]{lemma(聞く_묻다)}
+    (dep+ (dep [!p=補助記号]*? [p=動詞 l=分かる|解る|判る]))
+    (!dep [!s=を]*? [s=を])
+    (!dep [!p=補助記号]*? [p=助詞-格助詞 s=と|って])
+    (> [p=助詞-接続助詞 s=て|で])
+    (!> [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=呉れる|くれる|貰う|もらう] [p=助動詞 l=た|ない])

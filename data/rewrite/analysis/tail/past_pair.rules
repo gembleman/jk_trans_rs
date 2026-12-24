@@ -1,0 +1,53 @@
+phase analysis
+
+rule past_pair.kachi_make.no =
+    勝っ:[p=動詞 l=勝つ s=勝っ]
+    た1:[p=助動詞 l=た s=た adj]
+    負け:[p=動詞 l=負ける k=マケ adj]
+    た2:[p=助動詞 l=た s=た adj]
+    no:[p=助詞 s=の adj]
+    => 勝っ, た1, 負け, た2, no => merge(s=$s p=連体詞 l=勝った負けた t= f= k=$k fresh)
+
+rule past_pair.kachi_make =
+    勝っ:[p=動詞 l=勝つ s=勝っ]
+    た1:[p=助動詞 l=た s=た adj]
+    負け:[p=動詞 l=負ける k=マケ adj]
+    た2:[p=助動詞 l=た s=た adj]
+    => 勝っ, た1, 負け, た2 => merge(s=$s p=連体詞 l=勝った負けた t= f= k=$k fresh)
+
+rule past_pair.hore_hare.no =
+    惚れ:[p=動詞 l=惚れる k=ホレ]
+    た1:[p=助動詞 l=た s=た adj]
+    腫れ:[p=動詞 l=腫れる s=腫れ adj]
+    た2:[p=助動詞 l=た s=た adj]
+    no:[p=助詞 s=の adj]
+    => 惚れ, た1, 腫れ, た2, no => merge(s=$s p=連体詞 l=惚れた腫れた t= f= k=$k fresh)
+
+rule past_pair.hore_hare.tada_no =
+    惚れ:[p=動詞 l=惚れる k=ホレ]
+    た1:[p=助動詞 l=た s=た adj]
+    腫れ:[p=動詞 l=腫れる s=腫れ adj]
+    ただ:[p=名詞 l=只 k=タダ adj]
+    no:[p=助詞 s=の adj]
+    => 惚れ, た1, 腫れ, ただ, no => merge(s=$s p=連体詞 l=惚れた腫れた t= f= k=$k fresh)
+
+rule past_pair.kiri_hari =
+    切っ:[p=動詞 l=切る s=切っ]
+    た1:[p=助動詞 l=た s=た adj]
+    張っ:[p=動詞 l=張る s=張っ adj]
+    た2:[p=助動詞 l=た s=た adj]
+    => 切っ, た1, 張っ, た2 => merge(s=$s p=名詞-普通名詞-一般 l=切った張った t= f= k=$k fresh)
+
+rule past_pair.itta_iwanai.no =
+    言っ:[p=動詞 l=言う s=言っ]
+    た:[p=助動詞 l=た s=た adj]
+    言わ:[p=動詞 l=言う s=言わ adj]
+    ない:[p=助動詞 l=ない s=ない adj]
+    no:[p=助詞 s=の adj]
+    => 言っ, た, 言わ, ない, no => merge(s=$s p=連体詞 l=言った言わない t= f= k=$k fresh)
+
+rule past_pair.ni_hitoshii =
+    (< [p=助動詞 f=終止|連体 | p=動詞-非自立可能 f=終止|連体])
+    に:[p=助詞-格助詞 s=に]
+    等しい:[p=形容詞 l=等しい adj]
+    => に, 等しい => merge(s=$s l=に等しい k=$k)

@@ -1,0 +1,13 @@
+phase common
+
+list MAE_SPATIAL_VERBS = 出る|進む|出す|動く|寄る|行く|立つ|座る|並ぶ
+
+list MAE_PLACE_NOUNS = ところ|所|場所|位置|方|辺り|あたり
+
+cond MAE_NOT_PLACE_CLASS = !sc=sem_place_ext|sem_locrel_ext !ss=sem_place_ext|sem_locrel_ext
+
+cond MAE_EVENT_ACTION_NOUN = p=名詞-普通名詞-サ変可能 !nc=person|animal|place|setting|adverbial|manner %MAE_NOT_PLACE_CLASS
+
+pat MAE_SPATIAL_VERB_TAIL = [p=助詞 s=に|まで] [p=動詞|名詞-普通名詞-サ変可能 l=@MAE_SPATIAL_VERBS]
+
+pat MAE_PLACE_NOUN_TAIL = [p=助詞-格助詞 s=の] [s=@MAE_PLACE_NOUNS]

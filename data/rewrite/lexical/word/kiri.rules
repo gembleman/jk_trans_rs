@@ -1,0 +1,13 @@
+phase lexical
+
+rule kiri.bedridden =
+    ne:[p=動詞-一般 l=寝る s=寝]{token(s= p=空白)}
+    ta:[p=助動詞 l=た s=た]{token(s= p=空白)}
+    kiri:[p=助詞-副助詞 l=きり s=きり]{token(p=名詞-普通名詞-一般 l=寝たきり_상태 f=)}
+
+rule kiri.last =
+    (< [p=助動詞 l=た f=連体形])
+    kiri:[p=助詞-副助詞 l=きり s=きり|っきり]{token(p=名詞-普通名詞-一般 l=きり_마지막 f=)}
+    (> [p=助動詞 s=だ|です|だっ|でし])
+
+rule kiri.as_is = (< [p=助動詞 l=た f=連体形]) kiri:[p=助詞-副助詞 l=きり s=きり|っきり]{token(p=名詞-普通名詞-副詞可能 l=きり_채 f=)} (> [!s=で])

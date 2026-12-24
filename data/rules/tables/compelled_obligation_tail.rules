@@ -1,0 +1,20 @@
+phase tables
+
+shape CompelledObligationTailRow(
+    choose form: CompelledForm,
+    choose tense: CompelledTense,
+    choose ending: CompelledEnding
+) -> Truth
+
+table compelled_obligation_tail : CompelledObligationTailRow select first {
+    row short_nonpast_close: Short ; Nonpast ; Close => Holds
+    row short_past_close: Short ; Past ; Close => Holds
+    row short_past_final_particle: Short ; Past ; FinalParticle => Holds
+    row short_past_conjunctive: Short ; Past ; Conjunctive => Holds
+    row short_past_adnominal: Short ; Past ; Adnominal => Holds
+    row long_past_close: Long ; Past ; Close => Holds
+    row long_past_final_particle: Long ; Past ; FinalParticle => Holds
+    row long_past_conjunctive: Long ; Past ; Conjunctive => Holds
+    row long_past_adnominal: Long ; Past ; Adnominal => Holds
+    row obligation_not_listed: _ ; _ ; _ => Fails
+}

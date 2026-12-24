@@ -1,0 +1,34 @@
+phase context
+
+extern enum grammar::nominal_chain::TameRole { Purpose, PurposeFinal, Cause, Fault }
+extern enum grammar::nominal_chain::DeMoRole { Negative, NegativeDescriptive, NegativeAction, Also, Existential, Choice }
+extern enum grammar::nominal_chain::LexRole { SoreNi, SoreYoriMo, SakiFirst, SakiForward, KoreKaraSaki, MaeTime, NanTomo, TabiNi }
+extern enum super::facts_native_u14::TooriKind { As, DemoSore, DemoKono, DemoAno, DemoDono, Following, Street }
+extern enum super::facts_native_u14::DouKaSuruKind { Event, EventHonorific, Strange }
+extern enum super::facts_native_u14::SonnaKotoKind { Plain, Topic }
+extern enum super::facts_native_u14::NyanNounKind { Bare, Copula }
+
+extern fact tame_role_value(seg: Seg) -> Option<TameRole> reads(at_comma)
+extern fact de_mo_role_value(seg: Seg) -> Option<DeMoRole> pure
+extern fact lex_role_value(seg: Seg) -> Option<LexRole> pure
+extern fact toori_kind_value(seg: Seg) -> Option<TooriKind> pure
+extern fact dou_ka_suru_kind_value(seg: Seg) -> Option<DouKaSuruKind> pure
+extern fact sonna_koto_kind_value(seg: Seg) -> Option<SonnaKotoKind> pure
+extern fact nyan_noun_kind_value(seg: Seg) -> Option<NyanNounKind> pure
+extern fact until_koto_found(seg: Seg) -> bool pure
+
+fact tame_role : Option<TameRole> @seg = tame_role_value(self)
+
+fact de_mo_role : Option<DeMoRole> @seg = de_mo_role_value(self)
+
+fact lex_role : Option<LexRole> @seg = lex_role_value(self)
+
+fact toori_kind : Option<TooriKind> @seg = toori_kind_value(self)
+
+fact dou_ka_suru_kind : Option<DouKaSuruKind> @seg = dou_ka_suru_kind_value(self)
+
+fact sonna_koto_kind : Option<SonnaKotoKind> @seg = sonna_koto_kind_value(self)
+
+fact nyan_noun_kind : Option<NyanNounKind> @seg = nyan_noun_kind_value(self)
+
+fact until_koto : bool @seg = until_koto_found(self)

@@ -1,0 +1,60 @@
+phase grammar
+
+rule wish_think.polite =
+    [p=助動詞 l=たい s=たい]
+    [p=助詞-格助詞 s=と adj]{blank}
+    [p=動詞 l=思う f=連用形-一般 adj]{blank}
+    (> [p=助動詞 l=ます s=ます|まし adj])
+
+rule wish_think.past =
+    [p=助動詞 l=たい s=たい]{token(s=たかっ f=連用形-促音便)}
+    [p=助詞-格助詞 s=と adj]{blank}
+    [p=動詞 l=思う f=連用形-促音便 adj]{blank}
+    (> [p=助動詞 l=た adj])
+
+rule wish_think.plain =
+    [p=助動詞 l=たい s=たい]
+    [p=助詞-格助詞 s=と adj]{blank}
+    [p=動詞 l=思う f=終止形|連体形 adj]{blank}
+
+rule wish_think.state_polite =
+    [p=助動詞 l=たい s=たい]
+    [p=助詞-格助詞 s=と adj]{blank}
+    [p=動詞 l=思う f=連用形-促音便 adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=動詞-非自立可能 l=居る f=連用形-一般 adj]{blank}
+    (> [p=助動詞 l=ます s=ます|まし adj])
+
+rule wish_think.state_plain =
+    [p=助動詞 l=たい s=たい]
+    [p=助詞-格助詞 s=と adj]{blank}
+    [p=動詞 l=思う f=連用形-促音便 adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=動詞-非自立可能 l=居る f=終止形|連体形 adj]{blank}
+
+rule wish_think.state_past =
+    [p=助動詞 l=たい s=たい]{token(s=たかっ f=連用形-促音便)}
+    [p=助詞-格助詞 s=と adj]{blank}
+    [p=動詞 l=思う f=連用形-促音便 adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=動詞-非自立可能 l=居る f=連用形-一般 adj]{blank}
+    (> [p=助動詞 l=た adj])
+
+rule wish_think.contracted_state =
+    [p=助動詞 l=たい s=たい]
+    [p=助詞-格助詞 s=と adj]{blank}
+    [p=動詞 l=思う f=連用形-促音便 adj]{blank}
+    [p=助動詞 l=てる f=終止形|連体形 adj]{blank}
+
+rule wish_think.contracted_state_past =
+    [p=助動詞 l=たい s=たい]{token(s=たかっ f=連用形-促音便)}
+    [p=助詞-格助詞 s=と adj]{blank}
+    [p=動詞 l=思う f=連用形-促音便 adj]{blank}
+    [p=助動詞 l=てる f=連用形 adj]{blank}
+    (> [p=助動詞 l=た adj])
+
+rule wish_think.reason =
+    [p=助動詞 l=たい s=たい]{token(s=たく f=連用形-一般)}
+    [p=助詞-格助詞 s=と adj]{blank}
+    [p=動詞 l=思う f=連用形-促音便 adj]{blank}
+    (> [p=助詞-接続助詞 s=て adj] [!(p=動詞 l=居る|仕舞う|呉れる|下さる|貰う) !p=助詞 !EOS])

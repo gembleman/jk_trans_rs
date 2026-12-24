@@ -1,0 +1,15 @@
+phase analysis
+
+rule kaneru_hard.volitional_ga =
+    (< [p=動詞|助動詞 f=連用形])
+    kane:[p=接尾辞-動詞的|動詞 l=兼ねる s=^兼 f=意志推量形]{token(p=接尾辞-形容詞的 l=難い t=形容詞)}
+    ga:[p=助詞-格助詞 l=が adj]{token(p=助詞-接続助詞)}
+
+rule kaneru_hard.imperative =
+    (< [p=動詞|助動詞 f=連用形])
+    kane:[p=接尾辞-動詞的|動詞 l=兼ねる s=^兼 f=命令形]{token(p=接尾辞-形容詞的 l=難い t=形容詞 f=終止形-一般)}
+
+rule kaneru_hard.fused =
+    (< [p=動詞|助動詞 f=連用形])
+    kane:[p=接尾辞-動詞的|動詞 l=兼ねる f=仮定形 fk=fused]
+    => kane => split(token(s=$kane.s[:-1] p=接尾辞-形容詞的 l=難い t=形容詞 f=仮定形-一般 k=$kane.k[:-1]) + token(s=ゃ p=助詞-接続助詞 l=ば t= f= k=バ fresh=和))

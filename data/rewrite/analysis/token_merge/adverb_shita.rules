@@ -1,0 +1,111 @@
+phase analysis
+
+use common::shita_adverbs::{@SHITA_MODIFIER_ADVERBS}
+
+rule adverb_shita.person =
+    (!< [p=連体詞|助詞-格助詞])
+    adv:[p=副詞 l=確り]
+    suru:[p=動詞 l=為る s=し adj]
+    ta:[p=助動詞 l=た s=た adj]
+    (> [sc=person | s=性格|人柄|人物|印象])
+    => adv, suru, ta => merge(s=$s p=連体詞 l=確りした_착실한 t= f= k=$k fresh=和)
+
+rule adverb_shita.refreshed =
+    (!< [p=連体詞|助詞-格助詞])
+    adv:[p=副詞 l=すっきり|さっぱり]
+    suru:[p=動詞 l=為る s=し adj]
+    ta:[p=助動詞 l=た s=た adj]
+    (> [s=顔|表情|気分|気持ち|気持|頭|様子|意識|目|目つき])
+    => adv, suru, ta => merge(s=$s p=連体詞 l=$adv.lbした_개운한 t= f= k=$k fresh=和)
+
+rule adverb_shita.to_refreshed =
+    (!< [p=連体詞|助詞-格助詞])
+    adv:[p=副詞 l=すっきり|さっぱり]
+    to:[p=助詞-格助詞 s=と adj]
+    suru:[p=動詞 l=為る s=し adj]
+    ta:[p=助動詞 l=た s=た adj]
+    (> [s=顔|表情|気分|気持ち|気持|頭|様子|意識|目|目つき])
+    => adv, to, suru, ta => merge(s=$s p=連体詞 l=$adv.lbした_개운한 t= f= k=$k fresh=和)
+
+rule adverb_shita.dazed =
+    (!< [p=連体詞|助詞-格助詞])
+    adv:[p=副詞 l=ぼんやり]
+    suru:[p=動詞 l=為る s=し adj]
+    ta:[p=助動詞 l=た s=た adj]
+    (> [s=顔|表情|気分|気持ち|気持|頭|様子|意識|目|目つき])
+    => adv, suru, ta => merge(s=$s p=連体詞 l=$adv.lbした_멍한 t= f= k=$k fresh=和)
+
+rule adverb_shita.to_dazed =
+    (!< [p=連体詞|助詞-格助詞])
+    adv:[p=副詞 l=ぼんやり]
+    to:[p=助詞-格助詞 s=と adj]
+    suru:[p=動詞 l=為る s=し adj]
+    ta:[p=助動詞 l=た s=た adj]
+    (> [s=顔|表情|気分|気持ち|気持|頭|様子|意識|目|目つき])
+    => adv, to, suru, ta => merge(s=$s p=連体詞 l=$adv.lbした_멍한 t= f= k=$k fresh=和)
+
+rule adverb_shita.rest =
+    (!< [p=連体詞|助詞-格助詞])
+    adv:[p=副詞 l=のんびり|ゆっくり|ゆったり|まったり]
+    suru:[p=動詞 l=為る s=し adj]
+    ta:[p=助動詞 l=た s=た adj]
+    (> [p=名詞|代名詞 !s=方|ほう|こと|後|あと|時|とき|まま])
+    => adv, suru, ta => merge(s=$s p=連体詞 l=$adv.lbした t= f= k=$k fresh=和)
+
+rule adverb_shita.to_rest =
+    (!< [p=連体詞|助詞-格助詞])
+    adv:[p=副詞 l=のんびり|ゆっくり|ゆったり|まったり]
+    to:[p=助詞-格助詞 s=と adj]
+    suru:[p=動詞 l=為る s=し adj]
+    ta:[p=助動詞 l=た s=た adj]
+    (> [p=名詞|代名詞 !s=方|ほう|こと|後|あと|時|とき|まま])
+    => adv, to, suru, ta => merge(s=$s p=連体詞 l=$adv.lbした t= f= k=$k fresh=和)
+
+rule adverb_shita.settled =
+    (!< [p=連体詞|助詞-格助詞])
+    adv:[p=副詞 l=すっきり|さっぱり]
+    suru:[p=動詞 l=為る s=し adj]
+    ta:[p=助動詞 l=た s=た adj]
+    (> [p=名詞|代名詞 !s=方|ほう|こと|後|あと|時|とき|まま|ところ])
+    => adv, suru, ta => merge(s=$s p=連体詞 l=$adv.lbした t= f= k=$k fresh=和)
+
+rule adverb_shita.to_settled =
+    (!< [p=連体詞|助詞-格助詞])
+    adv:[p=副詞 l=すっきり|さっぱり]
+    to:[p=助詞-格助詞 s=と adj]
+    suru:[p=動詞 l=為る s=し adj]
+    ta:[p=助動詞 l=た s=た adj]
+    (> [p=名詞|代名詞 !s=方|ほう|こと|後|あと|時|とき|まま|ところ])
+    => adv, to, suru, ta => merge(s=$s p=連体詞 l=$adv.lbした t= f= k=$k fresh=和)
+
+rule adverb_shita.modifier =
+    (!< [p=連体詞|助詞-格助詞])
+    adv:[p=副詞 l=@SHITA_MODIFIER_ADVERBS !l=こう|そう|のんびり|ゆっくり|ゆったり|まったり|すっきり|さっぱり]
+    suru:[p=動詞 l=為る s=し adj]
+    ta:[p=助動詞 l=た s=た adj]
+    (> [p=名詞|代名詞 !s=方|ほう])
+    => adv, suru, ta => merge(s=$s p=連体詞 l=$adv.lbした t= f= k=$k fresh=和)
+
+rule adverb_shita.to_modifier =
+    (!< [p=連体詞|助詞-格助詞])
+    adv:[p=副詞 l=@SHITA_MODIFIER_ADVERBS !l=こう|そう|のんびり|ゆっくり|ゆったり|まったり|すっきり|さっぱり]
+    to:[p=助詞-格助詞 s=と adj]
+    suru:[p=動詞 l=為る s=し adj]
+    ta:[p=助動詞 l=た s=た adj]
+    (> [p=名詞|代名詞 !s=方|ほう])
+    => adv, to, suru, ta => merge(s=$s p=連体詞 l=$adv.lbした t= f= k=$k fresh=和)
+
+rule adverb_shita.demonstrative =
+    adv:[p=副詞 l=こう|そう]
+    suru:[p=動詞 l=為る s=し adj]
+    ta:[p=助動詞 l=た s=た adj]
+    (> [p=名詞|代名詞 !s=方|ほう|場合|後|あと|時|とき|まま|つもり|はず|わけ|ところ|理由|せい|おかげ|お陰|だけ|途端|瞬間|人|奴|やつ|者|中|なか])
+    => adv, suru, ta => merge(s=$s p=連体詞 l=$adv.lbした t= f= k=$k fresh=和)
+
+rule adverb_shita.meanwhile =
+    adv:[p=副詞 l=こう|そう]
+    suru:[p=動詞 l=為る s=し adj]
+    ta:[p=助動詞 l=た s=た adj]
+    naka:[p=名詞 s=中|なか adj]
+    (> [p=補助記号 | p=助詞-格助詞 s=で])
+    => adv, suru, ta, naka => merge(s=$s p=副詞 l=$adv.lbした中 t= f= k=$k fresh=和)

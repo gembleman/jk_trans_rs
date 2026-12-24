@@ -1,0 +1,59 @@
+phase analysis
+
+use common::forms::{%STEM_CONTINUATIVE}
+
+rule verb_pair.neg =
+    a:[p=動詞|形容詞 !l=言う|無い f=終止形|連体形 !fk=fused s:any[1:]]
+    b:[p=動詞|形容詞 !l=言う (f=未然形 !fk=fused | %STEM_CONTINUATIVE) adj]
+    n:[p=助動詞|形容詞-非自立可能 l=ない|無い s=ない f=終止形|連体形 !fk=fused adj]
+    (> [p=助詞|助動詞 s=の|は|も|じゃ|を])
+    => a => split(token(s=$a.s[:-1] inherit) + token(s=$a.s[-1:] p=助詞-副助詞 l=か fresh))
+       n => split(token(s=な f=終止形-一般 inherit) + token(s=い p=助詞-副助詞 l=か fresh))
+
+rule verb_pair.tte =
+    a:[p=動詞|形容詞 !l=言う|無い f=終止形|連体形 !fk=fused s:any[1:]]
+    b:[p=動詞|形容詞 !l=言う (f=未然形 !fk=fused | %STEM_CONTINUATIVE) adj]
+    n:[p=助動詞|形容詞-非自立可能 l=ない|無い s=ない f=終止形|連体形 !fk=fused adj]
+    (> [p=助詞-副助詞 s=って])
+    => a => split(token(s=$a.s[:-1] inherit) + token(s=$a.s[-1:] p=助詞-副助詞 l=か fresh))
+       n => split(token(s=な f=終止形-一般 inherit) + token(s=い p=助詞-終助詞 l=か fresh))
+
+rule verb_pair.toiu =
+    a:[p=動詞|形容詞 !l=言う|無い f=終止形|連体形 !fk=fused s:any[1:]]
+    b:[p=動詞|形容詞 !l=言う (f=未然形 !fk=fused | %STEM_CONTINUATIVE) adj]
+    n:[p=助動詞|形容詞-非自立可能 l=ない|無い s=ない f=終止形|連体形 !fk=fused adj]
+    (> [p=助詞-格助詞 s=と] [p=動詞 l=言う])
+    => a => split(token(s=$a.s[:-1] inherit) + token(s=$a.s[-1:] p=助詞-副助詞 l=か fresh))
+       n => split(token(s=な f=終止形-一般 inherit) + token(s=い p=助詞-終助詞 l=か fresh))
+
+rule verb_pair.de =
+    a:[p=動詞|形容詞 !l=言う|無い f=終止形|連体形 !fk=fused s:any[1:]]
+    b:[p=動詞|形容詞 !l=言う (f=未然形 !fk=fused | %STEM_CONTINUATIVE) adj]
+    n:[p=助動詞|形容詞-非自立可能 l=ない|無い s=ない f=終止形|連体形 !fk=fused adj]
+    de:[p=助詞-接続助詞 l=て s=で]{token(p=助詞-格助詞 l=で)}
+    => a => split(token(s=$a.s[:-1] inherit) + token(s=$a.s[-1:] p=助詞-副助詞 l=か fresh))
+       n => split(token(s=な f=終止形-一般 inherit) + token(s=い p=助詞-副助詞 l=か fresh))
+
+rule verb_pair.passive_neg =
+    [p=動詞 f=未然形]
+    a:[p=助動詞 l=れる|られる f=終止形|連体形 !fk=fused]
+    [p=動詞 !l=言う|無い f=未然形]
+    [p=助動詞 l=れる|られる f=未然形 !fk=fused adj]
+    n:[p=助動詞|形容詞-非自立可能 l=ない|無い s=ない f=終止形|連体形 !fk=fused adj]
+    (> [p=助詞|助動詞 s=の|は|も|じゃ])
+    => a => split(token(s=$a.s[:-1] inherit) + token(s=$a.s[-1:] p=助詞-副助詞 l=か fresh))
+       n => split(token(s=な f=終止形-一般 inherit) + token(s=い p=助詞-副助詞 l=か fresh))
+
+rule verb_pair.comma_neg =
+    a:[p=動詞|形容詞 !l=言う|無い f=終止形|連体形 !fk=fused s:any[1:]]
+    [p=補助記号-読点]
+    b:[p=動詞|形容詞 !l=言う (f=未然形 !fk=fused | %STEM_CONTINUATIVE) adj]
+    n:[p=助動詞|形容詞-非自立可能 l=ない|無い s=ない f=終止形|連体形 !fk=fused adj]
+    (> [p=助詞 s=を|は])
+    => a => split(token(s=$a.s[:-1] inherit) + token(s=$a.s[-1:] p=助詞-副助詞 l=か fresh))
+       n => split(token(s=な f=終止形-一般 inherit) + token(s=い p=助詞-副助詞 l=か fresh))
+
+rule verb_pair.tariru_aux = v:[p=動詞 %STEM_CONTINUATIVE] tari:[p=動詞-一般 l=足りる adj]{token(p=動詞-非自立可能)}
+
+rule verb_pair.sashiageru_aux =
+    (< [p=助詞-接続助詞 s=て|で]) [p=動詞-一般 l=差し上げる]{token(p=動詞-非自立可能)}

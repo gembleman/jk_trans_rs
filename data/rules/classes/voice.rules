@@ -1,0 +1,287 @@
+phase common
+
+class tame_cause = 病気 事故 雨 雪 台風 故障 工事 天候 悪天候 不足 渋滞 混雑 影響 地震 火事 停電 怪我 風邪 寝不足 水
+
+class victim_passive = 痴漢 無視 攻撃 批判 非難 差別 逮捕 誤解 翻弄 ナンパ 拘束 束縛 監禁 強姦 レイプ 縁切 スルー パコ パシ リム 丸投げ 抜け駆け 泥はね
+    凌辱 陵辱 討伐 犯す 汚す
+
+class action_noun_without_vs = 対策
+
+class sahen_resultative = 禁止 構成 設置 接続 用意 準備 保管 指定 配置 所蔵 保存 造成 許可 表記 表示 記載 記述 設計 装飾 登録 固定 収録 掲載 装備 完備
+    整備 建設 設定 収納 展示 併設 完成 内蔵 搭載 装着 印刷 包装 区分 区画 形成 限定 含有 封印 拘束 監禁 封鎖 記録 添付 内包 口止め 予定 保証 公開 保護 制限 明記 配備
+    規定 隔離 整理 分類 破壊 放置
+
+class sahen_progressive_past = 結婚
+
+class sahen_observation = 緊張 興奮 感心 感動 安心 納得 心配 満足 後悔 共感 反応 尊敬 断言 否定 一致 影響 変化 成長 存在 勘違い 誤解 失敗 同情 苦労
+    辟易 値 該当 相当
+
+class sahen_reru_own_act = 心配 思考
+
+class sahen_reru_person_act = 出張 入室 出演 参加 結婚 到着 活動 出勤 活躍 宿泊 旅行 努力 滞在 登場 出発 帰国 入院 卒業 妊娠 成功 生活 引退 退職 出席 食事 赴任
+    勤務 就任 仕事 合格 就職 退院 留学 入国 外出 搭乗 退社 欠席 入場 優勝 登山 避難 来店 進出 転勤 入社 尽力 演技
+    喫煙 帰宅 出場 入賞 逝去 入学 転職 散歩 通話 商売 入居 落選 入門 恋愛 散策 奉仕 貢献 勝利 来訪 出動 入会 行動 死亡
+    気絶 当直 従事 服従 休憩 専念 長居 精通 参戦 謙遜 参列 通勤 会話 退任 自責 帰省 驚愕 奮闘 出馬 勝訴 完走 早退 絶叫
+    登板 隠居 進級 主演 来日 飲酒 残業 徹夜 自首 服役 出頭 同居 出社 禁煙 参拝 勇退 訪日 遠征 外食 帰京 立腹 交際 散髪 在宅
+    殉職 昏睡 帰化 会見 熱中 婚約 闘争 油断 居住 入所 生還 上京 療養 再婚 苦心 下野 善戦 登校 助力 入閣 渡航
+
+class progressive_result_state = 入る_들 変わる 残る ウキウキする うきうきする 生きる 座る 倒れる 隠れる 締まる 付く 決まる 繋がる 止まる 詰まる 広がる 偏る 積もる 済む
+    整う 備わる 並ぶ 立つ 建つ 集まる 濡れる 乾く 開く 落ちる 壊れる 割れる 折れる 汚れる 破れる 成る_눕 外れる 曲がる 凍る 腫れる 溜まる 埋まる 散らかる 揃う 入る 溢れる
+    映る すっこむ 着く 浮かぶ_맺히 "夢中になる_푹 빠지" いなくなる_없어지 空く 空しい 出来る_생기다 出来る_되다 開く_뜨다 開く_열
+    籠もる 籠る 引き籠もる 閉じ籠もる 枯れる 荒れる 朽ちる 欠ける 冷える 窶れる 色褪せる 黄ばむ
+    狂う_틀어지 狂う_이상해지 狂う_틀리
+
+class passive_result_state = 書く 描く 置く 含む 隠す 包む 刻む 残す 囲む 記す 結ぶ 閉じ込める 知る 張る 敷く 施す 飾る 繋ぐ 縛る 挟む 禁ずる 封ずる 閉ざす
+    組み込む 詰め込む 込める 向ける 満たす 塗る 覆う 巻き込む 纏める 捨てる 捕らえる 受け継ぐ 仕込む 雇う 匿う 与える 断つ 締める 開ける 落とす 刻み込む 埋め込む 張り巡らす
+    晒す 組む 伏せる 並べる 掲げる 添える 割り当てる 定める 決める 閉じる 立てる 染める 囲う 預ける 仕舞う 開ける_뜨다 向ける_겨누
+    設ける 備える 取り付ける 盛り込む 植える 積む 祭る 彫る 乗せる 巻く 整える 当てる 分ける 塞ぐ 埋める 掘る 備え付ける 合わせる 合わす 遮る 張り付ける
+    尽くす 配する 差し込む 付する 握る 取り囲む 通す 抱く 嵌め込む 組み立てる 書き込む 引き出す 削る 組み合わす 編む 仕切る 委ねる 鏤める 綴る 巻き取る 蓄える 折り畳む
+    重ねる 積み重ねる 折り曲げる 区切る 吊り下げる 敷き詰める 隔てる 積み込む 揃える 織り込む 束ねる 詰める 曲げる 嵌める 切り離す 打ち込む 巻き付ける 取り残す 織る 挿す 被せる 縫い付ける
+    縛り付ける 浸す 割り振る 締め付ける 綴じる 取り外す 積み上げる 結び付ける 紐付ける 取り憑く 貼る 貼り付ける
+
+class progressive_stative : de_state_predicate = 不足 困る
+
+class progressive_present_state = 向く_맞다 出る_다니 似合う 異なる 違う 優れる
+
+class ga_object_shaped = 好き 大好き 嫌い 大嫌い
+
+class ga_skill_shaped = 上手 下手 得意
+
+class transitive_sahen = 期待 確認 把握 理解 排除 想像 運転 操作 説明 準備 用意 予想 予測 判断 発見 確保 信用 信頼 計算 提供 証明 補給 特定 体験 発揮 維持
+    供給 制御 解析 採取 採掘 解決 清算 サポート 獲得 断言 形成 結成 撃退 消去 拒否 実現 実行 使用 利用 入手 管理 再現 回避 認識 発動 召喚 治療 修復 破壊 評価 保存
+    開催 選択 指定 注文 変更 追跡 記憶 目撃 観測 判別 区別 発射 輸送 修理 設置 承認 阻止 防止 達成 処理 習得
+
+class ga_potential_intransitive = 破く 窺う 省く 伺う 思い出す
+
+class ga_potential_transitive = 頂く 戴く 割く 休む 持つ
+
+class forced_manner = 無理やり 無理矢理 無理に 無理強い 強引に 強制的に 嫌々 いやいや 渋々 しぶしぶ
+
+class agentive_adverbial = 自ら わざわざ 態々 敢えて あえて わざと
+
+class sa_causative_verb = 飲ます 待たす
+
+class compulsion_neutral_verb = 聞く 聞かす 知る 知らす 気づく 気付く 気づかす 気付かす 思う 思い知る 思い知らす 考える 感ずる 悟る 悟らす
+    行く イく イかす 逝く 逝かす 行く_있다 行く_되다 負う 負わす
+
+class compulsion_adverbless_verb = 待つ 待たす
+
+class ability_denial_adverb = 迚も とても 到底
+
+class rareru_passive_verb = 強いる 罰する 科する 課する 処する 科す 課す 設ける 巻き付ける 巻きつける 咎める 用いる 命ずる 虐げる 貶める 例える 喩える
+
+class directed_object_noun = 声 視線 敵意 好意 殺意 悪意 疑い 嫌疑 非難 注目 期待 痛み 苦痛 罵声 暴言 暴力 レッテル 汚名 烙印
+
+class directed_transfer_verb = 掛ける 向ける 浴びせる 寄せる 突き付ける 突きつける 投げ掛ける 投げかける 与える 負わせる
+
+class ga_subject_passive_verb = 与える 授ける 届ける 贈る 掛ける 投げる 加える 向ける
+
+class passive_resemblance_verb = 捨てる
+
+class subject_loss_verb = 奪う 狙う 脅かす 襲う
+
+class round_trip_verb = 出掛ける 行く 出迎える
+
+class subject_own_noun = 命 寿命 生命 財産 金 地位 自由 座 王位 王座 領地 土地 貞操 純潔 弱み
+
+class object_sense_passive_verb = 流す 注ぐ 外す 落とす 染める 交わす
+
+class person_deceived_verb = ごまかす 誤魔化す
+
+class subject_only_passive_stem = 걸리 향하 잘리 찍히
+
+class agentless_adversity_verb = 死ぬ
+
+class person_judging_verb = 信ずる 許す
+
+class judging_group_lemma = 我々 我々-代名詞
+
+class object_keeping_adversity_verb = 思う
+
+class tame_cause_verb = 成る 出来る 分かる 要る 見える 聞こえる 思える 掛かる 足りる 違う 異なる 出来る_생기다 出来る_되다
+
+class nonvolitional = 絡まる 遭難 儲かる 焼き上がる 居る 有る 出来る 思う 成る 御座る 分かる 過ぎる 見える 聞こえる 違う 要る 感ずる 開く 似る 済む 終わる 始まる 決まる 困る 傷付く 取れる
+    いけない 助かる 消える 落ちる 死ぬ 降る 掛かる 足りる 知る 存ずる 増える 減る 変わる 続く 異なる 信ずる 願う 望む 着く 疲れる 傷つく 堪える 欠ける
+    好む 笑える 思い出す 絶する 見つかる 見付かる 感謝 緊張 同情 安心 直面 ワクワク わくわく ドキドキ どきどき 苛々 ムカつく むかつく 照れる 匂う 苦労
+    落ち着く 響く 驚く 慣れる 興奮 怒る 引っ掛かる 引っかかる 燃える 苛つく 呆れる 高ぶる 滾る 染みる 現われる 後悔 うんざりする 狂う 余る 出来る_생기다 出来る_되다
+    開く_뜨다 開く_열
+
+class undergone_verb = 後悔する 失望する 心配する 取る 溜める 合わす 欠く がっかりする 泣く 飢える 苦しむ 悲しむ 怖がる 飽きる 曇る 満ちる 震える 煩う 悩む 迷う 恐れる 怯える 眠る 失う 倒れる 滅びる 枯れる 冷える 汚れる 濡れる 壊れる 折れる 気付く 気づく 感じる 忘れる 恥じる 腐る 途切れる 絶える 溢れる 乾く 凍える 凍る 老いる 病む 痛む 絶望 失望 退屈
+
+class promise_exempt_act = 言う 申す 起きる 約束 賛成 切り替える 祈る
+    きらきらする がっかりする ほっとする ぐったりする すっきりする どきどきする わくわくする はらはらする そわそわする むかむかする びくびくする ぞくぞくする むずむずする じんじんする ぴくぴくする ひくひくする ぞっとする ぎょっとする うっとりする しょんぼりする ふらふらする ずきずきする ぶるぶるする ぷるぷるする がくがくする 苛々する びりびりする ぴりぴりする ぽかぽかする ひりひりする うずうずする うとうとする くらくらする
+
+class te_state_change = 成る "気が遠くなる_정신이 아득해지" "目の色を変える_눈빛이 달라지" "目を丸くする_눈이 휘둥그레지" "目が点になる_어안이 벙벙해지"
+    "足が棒になる_다리가 뻐근해지" "顔から火が出る_얼굴이 화끈거리" "胸がいっぱいになる_가슴이 벅차오르" "夢中になる_푹 빠지" ムキになる_발끈하 いなくなる_없어지
+
+class result_head_verb = 成る 分かる 気付く 治る 直る
+
+class te_location_change_verb = 起きる 立つ 行く 来る 返る 下りる 集まる 着く 出掛ける 出る 上がる 寄る 寝転がる 腰掛ける
+
+class ku_gohou_observation = 見る 思う 聞く 接する 考える 察する 到り見る 按ずる 案ずる せっする 願う 言う 為る 嘆く
+
+class rareru_potential_verb = 考える 信ずる 耐える 堪える 抑える 逃げる 生きる 続ける 決める 答える 応える 起きる 寝る 出る 来る 居る 浴びる
+    借りる 着る 降りる 出来る 覚える 数える 受ける 受け入れる 迎える 届ける 抜ける 見付ける 乗り越える 越える 変える 伝える 調べる 比べる 始める 上げる 開ける 得る
+    加える 集める 止める 生き延びる 避ける 差し上げる 出来る_생기다 出来る_되다 開ける_뜨다 下りる
+
+class rareru_thing_passive_verb sense =考える 伝える 上げる 調べる 届ける 続ける
+
+class rareru_evaluative_verb = 考える 見る 認める 捉える 受け止める 位置付ける 感ずる 捕らえる
+
+class rareru_ability_verb = 食べる 見る 信ずる 感ずる 忘れる 掛ける 見せる 任せる 染め上げる 持ち堪える
+
+class rareru_passive_leaning_verb sense =伝える 上げる 引き上げる 引き下げる 認める 立てる 進める 繰り広げる 設ける 込める 分ける 定める 支える 捕らえる
+    整える
+
+class rareru_condition_marker = なら ならば
+
+class rareru_means_demonstrative = これ それ
+
+class rareru_potential_head_noun = 方 自分 奴
+
+class rareru_ability_head_noun = こと もの はず 努力
+
+class rareru_colloquial_quote = って なんて だって
+
+class rareru_object_potential_verb = 上げる 上げる_주다 届ける 伝える 任せる
+
+class rareru_object_gain_verb = 得る 受ける 受け入れる 感ずる 感じる 見付ける 見つける 迎える 集める 乗り越える 忘れる 叶える 始める 終える 食べる 確かめる 覚える 借りる 高める 深める 進める 持ち上げる 占める 見掛ける 揃える 遠ざける 浮かべる 捕まえる 捕らえる
+class rareru_harmed_object_verb = 止める 変える 加える
+class rareru_scenery_noun = 景色 風景 光景 夜景 絶景 花火 星 星空 虹 桜 紅葉 夕日 朝日 日の出 オーロラ 夢 映画 ライブ 試合
+class rareru_glad_evaluation = 嬉しい 幸せ 楽しい
+class rareru_trouble_evaluation = 困る 困惑 迷惑 当惑 戸惑う 悔しい 腹立たしい
+class rareru_person_target_verb = 助ける 止める
+class rareru_settled_matter_noun = けり 決着 区切り けじめ 踏ん切り 折り合い 始末
+class reply_manner_noun = 直球 ストレート 素直 正論 マジ 即答
+
+class become_verb = 成る 無くなる 慣れる 疲れる 増える 減る
+
+class change_come_verb = 分かる 見える
+
+class weather_onset_verb = 降る 吹く 曇る
+
+class weather_noun = 雨 小雨 大雨 霧雨 俄雨 通り雨 夕立 雪 大雪 粉雪 吹雪 霰 雹 霙 風 突風 微風 嵐 雷 空
+
+class contained_state_verb = 入る
+
+class come_verb = 出直す
+
+class plain_potential_verb = 言う 塗る 従う 入る
+
+class ga_subject_attribute_noun = 目 背 頭 髪 声 顔 体 足 手 腕 肌 瞳 気 値段 背丈 毛 鼻 耳 口 首 色 形 大きさ 長さ 太さ 重さ 味 匂い 腹
+    胸 心 性格 音
+
+class sahen_ready = 準備 用意 支度 覚悟
+
+class arise_subject = 彼女 彼氏 恋人 友達 友人 赤ちゃん 赤ん坊 子供 味方 仲間 機会 用事 急用 余裕 時間 借り 目標 願い事 妹 弟 娘 息子 子 部下 弟子
+    彼氏さん 彼女さん 店 お店 道 場所 学園 トンネル 塔 山 列 行列 渋滞 お金 金 思い出 想い出 縁
+
+class complete_subject = 準備 用意 支度 ご飯 朝ご飯 昼ご飯 夕飯 晩ご飯 弁当 食事 朝食 夕食 昼食 お昼 原稿 デザート 御飯 朝御飯 昼御飯 晩御飯 夕御飯 御昼 宿題
+
+class sahen_becoming = 悪化 増悪 付属 共通 従属 相反 矛盾 硬直 通用 鎮火
+
+class progressive_past = 似る 死ぬ 亡くなる 疲れる 怒る_화나 太る 痩せる 老ける 錆びる
+
+class progressive_negation_state = 思う 考える 愛する 望む 願う 期待 後悔 存在 一致 意味 含む 住む 似合う 気にする 予想 要求 求める 使う 信ずる
+    慣れる 間違う 滞在 欲しがる 動く 売る 扱う 取り扱う
+
+class progressive_negation_resultative = 残る 空く 立つ 建つ 付く 開く 開く_열 開く_뜨다 生きる 座る 並ぶ 浮かぶ_맺히 溢れる 散らかる 濡れる
+    乾く 汚れる 凍る 腫れる 溜まる 埋まる 積もる 曲がる 広がる 偏る 備わる 外れる
+
+class active_recipient_objectless_verb = 掛ける 返す 下す
+
+class active_recipient_verb = 与える 渡す 見せる 送る 授ける 贈る 配る 預ける 届ける 示す 差し出す 任せる 伝える 見せつける 差し上げる 上げる 遣る 呉れる 課す 科す 課する 負わす 負わせる 捧げる 譲る 貸す 売る 委ねる 許す 残す 託す 受け継ぐ 引き継ぐ 継ぐ 埋め込む 刻む 刻み込む 植え付ける 組み込む 取り付ける 伸ばす 差し伸べる 向ける 支払う 払う 振り込む 収める 見せ付ける 科する 託する 戻す
+
+class ni_goal_verb_ext = 仕掛ける 突き付ける 突きつける 差し向ける
+
+class rareru_negated_recipient_verb = 教える 見せる 伝える 渡す 贈る 送る 届ける 話す 告げる 与える 上げる_주다 差し上げる
+class active_benefactive_verb = 守る 撫でる 教える 鍛える 選ぶ 起こす 甘やかす 可愛がる 慰める 励ます 手伝う 迎える 送る 誉める 褒める
+class active_lexical_passive_verb = 見る 言う 逃げる 呼ぶ
+class active_adversity_verb = 逃げる 泣く 死ぬ 来る 帰る 返る 怒る 寝る 行く 越す
+class movement_from_verb = 離れる 逃げる 別れる 去る 抜ける 外れる 降りる 下りる 逃れる 出る
+class rareru_passive_any_tail_verb = 褒める 誉める 撫でる 求める 苛める 虐める 責める 突き上げる 閉じ込める 痛め付ける
+class rareru_passive_any_tail_compound_verb = 押し付ける 擦り付ける 打ち付ける 叩き付ける 突き付ける 締め付ける 踏み付ける 投げ付ける 刻み付ける 決め付ける 睨み付ける
+class rareru_agent_object_excluded_verb = 与える 教える 預ける 授ける 告げる 命じる 命ずる
+class rareru_passive_conditional_or_nominal_tail_verb = 嘗める 舐める 捨てる 見詰める 見つめる
+class rareru_passive_tail_fallthrough_verb = 攻める 抱き締める 入れる 掛ける
+
+class agent_active_first_person_verb sense = 言う 求める
+
+class already_passive_vocab_verb sense = 取り憑く 憑く
+
+class rareru_conditional_tail_verb sense = 入れる 掛ける
+
+class bully_verb sense = 苛める 虐める
+
+class voice_quote_marker_surface = と ように
+
+class voice_concessive_te_surface = ても でも
+
+class voice_tsukeru_verb sense = 付ける つける
+
+class voice_eat_drink_verb sense = 食べる 飲む
+
+class tatte_surface = たって だって
+
+class voice_good_adjective_lemma sense = 良い いい
+
+class good_wish_lemma sense = 良い_되다 良い_좋겠 "良い_좋을 테"
+
+class voice_ireru_noun_surface = 手 お茶 茶 紅茶 コーヒー 珈琲
+
+class voice_conditional_tail_surface = たら ば とも
+
+class voice_concessive_tail_surface = ても でも たって
+
+class voice_hearsay_break_aux_lemma sense = た たら ない たい ぬ
+
+class voice_formal_noun_surface = 言葉 話 事 こと 台詞 セリフ 内容 意味 声 理由 せりふ の ん
+
+class voice_koto_negated_host_particle sense = が も
+
+class voice_announcement_particle = ので から んで
+
+class voice_conditional_particle = と ば なら
+
+class voice_koto_need_tail_aux_lemma = まい らしい
+
+class voice_koto_need_tail_surface = はず みたい よう
+
+class voice_wakaru_lemma sense = 分かる 解る
+
+class voice_chai_nai_attitude_verb sense = 気にする 望む 思う 考える 求める 期待 信ずる 信用 恨む 好む 欲する 許す 認める 受け入れる
+
+class voice_chai_nai_ongoing_verb sense = 聞く 持つ 見る
+
+class dake_kurai_hodo_lemma sense = くらい ほど
+
+class ending_desu_surface = です っす す
+
+class ending_kara_shi_surface = から し
+
+class ru_ta_surface = る た
+
+class reru_lemma sense = れる られる
+
+class morau_permit_extra = 結構
+class morau_wish_lemma = たい 欲しい
+class morau_obligation_head = 成る 行ける
+class morau_intent_noun = 積り
+class morau_hearsay_lemma = らしい そう
+class morau_negation_aux = ない ぬ ず
+class morau_question_particle = か かしら
+class morau_confirming_particle = ね
+class morau_conditional_particle = と ば
+class morau_quoting_particle = と
+class morau_sentence_end = 。 ! ? …
+class morau_scan_bracket = 「 『 」 』
+class morau_exclaim_nominal = こと 事
+class morau_ni_idiom = 手 色 役 自体 家
+
+class opinion_verb sense = 思う 言う 考える
+
+class asked_opinion_manner = どう 如何 なんて
+
+class asked_opinion_marker = と て って を なんて
+
+class opinion_holder_noun = 周り 周囲 世間 世の中

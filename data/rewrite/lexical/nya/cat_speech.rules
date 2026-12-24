@@ -1,0 +1,55 @@
+phase lexical
+
+use common::nante_nya::{
+    %NYA_KONNA_HEAD,
+    %NYA_KONNA_NEXT,
+    %NYA_PREV_KA,
+    %NYA_PREV_NOMINAL,
+    %NYA_PREV_VERBAL_ONE,
+    %NYA_TAIL,
+    %NYA_TAIL_NO_COMMA,
+    %NYA_TOKEN,
+    %NYA_VOICE_STEM,
+}
+
+rule nya.ka = (< [!BOS !(p=助動詞 l=です|ます)]) ka:[p=助詞-副助詞 s=か]{token(p=助詞-終助詞)} %NYA_TOKEN (> %NYA_TAIL)
+
+rule nya.konna.head = head:[%NYA_KONNA_HEAD]{blank} [p=助詞-格助詞 s=にゃ] [%NYA_KONNA_NEXT]
+
+rule nya.konna.ni = [%NYA_KONNA_HEAD] [p=助詞-格助詞 s=にゃ] ni:[p=助詞-格助詞 s=に]{blank}
+
+rule nya.nasai.sai_blank = [p=名詞|感動詞|動詞] nya:[p=助詞-格助詞 s=にゃ] sai:[s=さい]{blank} (> [EOS | p=補助記号])
+
+rule nya.konna.no = [%NYA_KONNA_HEAD] [p=助詞-格助詞 s=にゃ] no:[p=助詞-格助詞 s=の]{token(p=助詞-準体助詞)} (> [EOS | p=補助記号])
+
+rule nya.head.konna =
+    head:[%NYA_KONNA_HEAD]
+    nya:[p=助詞-格助詞 l=に s=にゃ]
+    next:[%NYA_KONNA_NEXT]
+    => nya if next: p=助詞-格助詞 s=に => token(s=$head.sなに p=副詞 l=$head.sなに t= f=)
+       nya => token(s=$head.sな p=連体詞 l=$head.sな)
+
+rule nya.head.nasai =
+    (< [p=名詞|感動詞|動詞])
+    nya:[p=助詞-格助詞 l=に s=にゃ]{token(s=なさい p=動詞-非自立可能 l=為さる t=五段-ラ行 f=命令形)}
+    [s=さい]
+    (> [EOS | p=補助記号])
+
+rule nya.head.zu_nai = (< [%NYA_VOICE_STEM]) nya:[p=助動詞 l=ず s=にゃ f=仮定形-融合$]{token(l=ない t=助動詞-ナイ)} (> [!(p=助詞-終助詞 s=い)])
+
+rule nya.final.verbal =
+    (< (%NYA_PREV_VERBAL_ONE | %NYA_PREV_KA))
+    nya:%NYA_TOKEN{token(p=助詞-終助詞 l=な t= f=)}
+    (> %NYA_TAIL)
+    anchor nya: s=*
+
+rule nya.final.nominal =
+    (< [%NYA_PREV_NOMINAL])
+    nya:%NYA_TOKEN{token(p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (> %NYA_TAIL_NO_COMMA)
+    anchor nya: s=*
+
+rule nya.head.na_noun =
+    (< [p=形状詞 | p~形状詞可能])
+    nya:[p=助詞-格助詞 l=に s=にゃ]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)}
+    (> [p=名詞|代名詞])

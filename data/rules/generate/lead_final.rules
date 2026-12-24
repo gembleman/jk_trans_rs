@@ -1,0 +1,187 @@
+phase generate
+
+table lead_final : predicate(frames: Frames) -> Lead entry {
+    rule generate.lead_final.adnominal_only_final
+        = frames[mood @ Final(Declarative|Question|Assertive|Exclamative|Confirm)]
+        where stem.is_adnominal_only
+        => emit call copula_final(noun=text(attach_eu(stem, "ㄴ") ++ space ++ literal("것")), frame=mood, wh_head=typed.wh_head)?
+
+    rule generate.lead_final.adnominal_only_modal
+        = frames[mood @ Modal(Wonder|Recall|Reminder|Hearsay)]
+        where stem.is_adnominal_only
+        => emit call copula_final(noun=text(attach_eu(stem, "ㄴ") ++ space ++ literal("것")), frame=mood, wh_head=typed.wh_head)?
+
+    rule generate.lead_final.rhetorical_question
+        = frames[Final(Question)]
+        where typed.rhetorical
+        => "{adnominal(stem, tense)}가" ++ if register: Haeyo|Hapsyo { "요" } else { "" }
+
+    rule generate.lead_final.offer_question
+        = frames[Final(Question)]
+        where register: Haeyo && tense: NonPast && stem.humble: Offer && (typed.unmarked_ask || typed.asked_by_mark)
+        => attach_eu(stem, "ㄹ까요")
+
+    rule generate.lead_final.unmarked_ask_action
+        = frames[Final(Question)]
+        where register: Casual && typed.unmarked_ask && typed.deliberative && tense: NonPast && stem.korean_kind: Action && !stem.imperative_homograph
+        => attach_eu(folded, "ㄹ까")
+
+    rule generate.lead_final.unmarked_ask_descriptive
+        = frames[Final(Question)]
+        where (register: Casual || register: Haeyo && !stem.ends_with_ss_coda) && typed.unmarked_ask && tense: NonPast && stem.korean_kind: Descriptive
+        => "{adnominal(stem, tense)}가" ++ if register: Haeyo { "요" } else { "" }
+
+    rule generate.lead_final.unmarked_ask_copula
+        = frames[Final(Question)]
+        where register: Haeyo && typed.unmarked_ask && tense: NonPast && stem.is_copula_like
+        => attach_eu(folded, "ㄴ가요")
+
+    rule generate.lead_final.unmarked_ask
+        = frames[Final(Question)]
+        where register: Casual|Haeyo && typed.unmarked_ask
+        => if folded.outer_is_copula_neg { attach_eu(folded, "ㄴ가") } else { attach(folded, "나") } ++ if register: Haeyo { "요" } else { "" }
+
+    rule generate.lead_final.progressive_stand_in
+        = frames[Final(Declarative|Assertive|Question)]
+        where register: Casual && tense: NonPast && stem.imperative_homograph && !typed.asked_by_mark
+        => attach(stem, "고 있") ++ "어"
+
+    rule generate.lead_final.mood_final
+        = frames[mood @ Final(Declarative|Question|Assertive|Exclamative|Confirm|Imperative|Propositive|Prohibitive|Request)]
+        => emit call final_text(stem=folded, frame=mood, wh_head=typed.wh_head)?
+
+    rule generate.lead_final.mood_modal
+        = frames[mood @ Modal(Wonder|Recall|Reminder|Hearsay|ObligationReminder|Resolve|Presumed)]
+        => emit call final_text(stem=folded, frame=mood, wh_head=typed.wh_head)?
+
+    rule generate.lead_final.guess_fold
+        = frames[Modal(Guess)]
+        where typed.fold_tense
+        => if register: Haeyo|Hapsyo { attach(folded, "겠죠") } else { attach(folded, "겠지") }
+
+    rule generate.lead_final.guess
+        = frames[Modal(Guess)]
+        => if register: Haeyo|Hapsyo { attach(stem, "겠죠") } else { attach(stem, "겠지") }
+
+    rule generate.lead_final.copula_guess
+        = frames[Copula Modal(Guess)]
+        => if register: Haeyo|Hapsyo { attach(folded, "겠죠") } else { attach(folded, "겠지") }
+
+    rule generate.lead_final.guess_background
+        = frames[Modal(Guess) Relation(Background)]
+        where !typed.fold_tense
+        => attach_eu(stem, "ㄹ") ++ "{space}텐데"
+
+    rule generate.lead_final.surprise = frames[Modal(Surprise)] => attach(folded, "다") ++ "니"
+
+    rule generate.lead_final.wonder_question
+        = frames[Modal(Wonder) Final(Question)]
+        => attach_eu(stem, "ㄹ까") ++ "{space}보냐"
+
+    rule generate.lead_final.topic = frames[Focus(Topic)] => name_topic(stem)
+
+    rule generate.lead_final.also = frames[Focus(Also)] => name_also(stem)
+
+    rule generate.lead_final.also_not_and = frames[Focus(Also) Copula Negate Relation(And)] => attach(folded, "도 아니고")
+
+    rule generate.lead_final.not_past_question_haeyo_ask
+        = frames[Negate Past Final(Question)]
+        where register: Haeyo && typed.unmarked_ask
+        => attach(stem, "지 않았나요")
+
+    rule generate.lead_final.not_past_question_haeyo
+        = frames[Negate Past Final(Question)]
+        where register: Haeyo
+        => attach(stem, "지 않았어요")
+
+    rule generate.lead_final.not_past_question
+        = frames[Negate Past Final(Question)]
+        => if register: Hapsyo { attach(stem, "지 않았습니까") } else { attach(stem, "지 않았느냐") }
+
+    rule generate.lead_final.replace_question = frames[word @ Fixed{_,Replace} Final(Question)] => word.text
+
+    rule generate.lead_final.promise
+        = frames[Fixed{"ㄹ게",_} Final(Assertive)]
+        => attach_eu(stem, "ㄹ") ++ "게" ++ if register: Haeyo|Hapsyo { "요" } else { "" }
+
+    rule generate.lead_final.imperative_ara = frames[Fixed{"아라",_} Final(Imperative)] => "{a_form(stem)}라"
+
+    rule generate.lead_final.na_question
+        = frames[Fixed{"나",_} Final(Question)]
+        => if folded.outer_is_copula_neg { attach_eu(folded, "ㄴ가") } else { attach(folded, "나") } ++ if register: Haeyo|Hapsyo { "요" } else { "" }
+
+    rule generate.lead_final.nya_question
+        = frames[Fixed{"냐",_} Final(Question)]
+        => attach(folded, "냐") ++ if register: Haeyo|Hapsyo { "요" } else { "" }
+
+    rule generate.lead_final.ini_prefix
+        = frames[Fixed{"(이)니",_} rest..]
+        => "{quotative_declarative_plain(stem, tense)}느니"
+        leave(rest)
+
+    rule generate.lead_final.attach_word
+        = frames[word @ Fixed{_,Attach}]
+        where word.text: !"고말고"
+        => attach(stem, word.text)
+
+    rule generate.lead_final.background_also_quote
+        = frames[Copula Relation(Background) Focus(Also)]
+        => quotative_declarative_plain(stem, tense)
+
+    rule generate.lead_final.means_topic_quote
+        = frames[Focus(Means) Focus(Topic)]
+        => quotative_declarative_plain(stem, tense)
+
+    rule generate.lead_final.empty_compat
+        = frames([Copula Negate Relation(Even) Fixed{"돼",_}] | [Copula Negate Relation(Replace) Polite]
+            | [Copula Negate Relation(Sequence) Fixed{"다행",_}])
+        => literal("")
+
+    rule generate.lead_final.not_to_mention
+        = frames[Copula Negate Nominal(Gi) Focus(Topic) Fixed{"커녕",_}]
+        => attach(folded, "기는커녕")
+
+    rule generate.lead_final.cannot_bear
+        = frames[Relation(Sequence) Fixed{"견딜 수 없다",_}]
+        => "{a_form(stem)}서 견딜 수{space}{cannot_bear_end()?}"
+
+    rule generate.lead_final.wish_and
+        = frames[Copula Relation(And) Fixed{"싶다",_}]
+        => attach(stem, "") ++ "고 싶{wish_be_end()?}"
+
+    rule generate.lead_final.wish_quote
+        = frames[Copula Relation(And) Fixed{"싶다고",_}]
+        => attach(stem, "") ++ "고 " ++ if past() { "싶었다고" } else { "싶다고" }
+
+    rule generate.lead_final.wish_modifier
+        = frames[Copula Relation(And) Fixed{"싶은",_}]
+        => attach(stem, "") ++ "고 " ++ if past() { "싶었던" } else { "싶은" }
+
+    rule generate.lead_final.wish_wonder
+        = frames[Copula Modal(Wonder) Fixed{"싶다",_}]
+        => attach_eu(folded, "ㄹ까") ++ "{space}싶{wonder_wish_end()?}"
+
+    rule generate.lead_final.thing_guess
+        = frames[Adnominal(Tensed) Head("것") Copula Modal(Guess)]
+        => "{adnominal(stem, tense)}{space}거" ++ if register: Haeyo|Hapsyo { "겠죠" } else { "겠지" }
+
+    rule generate.lead_final.wonder_geon
+        = frames[Adnominal(Tensed) Head("건") Copula Modal(Wonder)]
+        => adnominal(stem, tense) ++ space ++ call wonder_head_tail(head=text(literal("건")))?
+
+    rule generate.lead_final.wonder_geol
+        = frames[Adnominal(Tensed) Head("걸") Copula Modal(Wonder)]
+        => adnominal(stem, tense) ++ space ++ call wonder_head_tail(head=text(literal("걸")))?
+
+    rule generate.lead_final.copula_wonder
+        = frames[Copula Modal(Wonder)]
+        => adnominal(stem, tense) ++ space ++ call wonder_head_tail(head=text(literal("건")))?
+
+    rule generate.lead_final.copula_negate_question
+        = frames[Copula Negate Final(Question)]
+        => "{adnominal(stem, tense)}{space}것이 아닌가"
+
+    rule generate.lead_final.means_locative_mal_iya
+        = frames[Focus(Means|Locative) Fixed{"말이야",Word}]
+        => call rust sequence_then(space ++ literal("말이야"))
+}

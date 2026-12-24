@@ -1,0 +1,208 @@
+phase lexical
+
+use common::boundary::{%LEAD_BOUNDARY}
+use common::forms::{%STEM_CONTINUATIVE}
+use common::greeting::{%IWA, %TOME}
+use common::pos::{@HONORIFIC_PREFIXES}
+
+rule iware.said_by_others =
+    (< [BOS | p=補助記号|接続詞|感動詞|副詞])
+    [p=名詞 l=人 s=人]{token(l=人_남)}
+    (> [p=助詞-格助詞 s=に] [p=代名詞 l=何] [p=助詞-格助詞 s=と|を] [p=動詞 l=言う|思う f=未然形] [p=助動詞 l=れる])
+
+rule iware.nanto_by_person =
+    (< [p=名詞|代名詞|接尾辞-名詞的 !p=名詞-普通名詞-副詞可能 | l=皆|一人|周り|周囲|他])
+    に:[p=助詞-格助詞 s=に]{token(s=が l=が)}
+    何:[p=代名詞 l=何]
+    と:[p=助詞-格助詞 s=と]
+    iwa:[%IWA]
+    れる:[p=助動詞 l=れる f=意志推量]
+    が:[p=助詞-接続助詞 s=が|と | p=助詞-格助詞 s=と]
+    => 何, と, iwa, れる => blank
+       が => retag(副詞, "なんと言われようが_뭐라 하든")
+
+rule iware.what_thought =
+    (< [p=助詞-格助詞 s=に|から])
+    [p=代名詞 l=何]{token(s=どう p=副詞 l=どう t= f= k=ドウ)}
+    [p=助詞-格助詞 s=を]{blank}
+    (> [p=動詞 l=思う f=未然形] [p=助動詞 l=れる])
+
+rule iware.whatever_thought_te_mo =
+    (< [!(p=助詞-格助詞 s=に|から)])
+    何:[p=代名詞 l=何]
+    を:[p=助詞-格助詞 s=を]
+    思わ:[p=動詞 l=思う f=未然形]
+    れる:[p=助動詞 l=れる]
+    て:[p=助詞-接続助詞 s=て]
+    も:[p=助詞-係助詞 s=も]
+    => 何, を, 思わ, れる, て => blank
+       も => retag(副詞, "何を思われても_누가 어떻게 생각해도")
+
+rule iware.whatever_thought_volitional =
+    (< [!(p=助詞-格助詞 s=に|から)])
+    何:[p=代名詞 l=何]
+    を:[p=助詞-格助詞 s=を]
+    思わ:[p=動詞 l=思う f=未然形]
+    れる:[p=助動詞 l=れる f=意志推量形]
+    が:[p=助詞-接続助詞 s=が|と | p=助詞-格助詞 s=と]
+    => 何, を, 思わ, れる => blank
+       が => retag(副詞, "何を思われようが_누가 어떻게 생각하든")
+
+rule iware.nanto =
+    何:[p=代名詞 l=何]
+    と:[p=助詞-格助詞 s=と]
+    iwa:[%IWA]
+    れる:[p=助動詞 l=れる f=意志推量]
+    が:[p=助詞-接続助詞 s=が|と | p=助詞-格助詞 s=と]
+    => 何, と, iwa, れる => blank
+       が => retag(副詞, "なんと言われようが_누가 뭐라 하든")
+
+rule iware.kikareru =
+    聞か:[p=動詞 l=聞く s=聞か|訊か|きか]
+    れる:[p=助動詞 l=れる f=連体]
+    まで:[p=助詞-副助詞 s=まで]
+    も:[p=助詞-係助詞 s=も]{retag(名詞-普通名詞-一般, "聞かれるまでも_물을 것도")}
+    [p=形容詞 l=無い]
+    => 聞か, れる, まで => blank
+
+rule iware.sewa =
+    (< [!p=接頭辞])
+    御:[p=接頭辞 l=@HONORIFIC_PREFIXES]?
+    世話:[p=名詞 l=世話]
+    に:[p=助詞-格助詞 s=に]
+    成る:[p=動詞 l=成る %STEM_CONTINUATIVE]
+    放し:[p=接尾辞-形状詞的 l=放し]
+    => 御, 世話, に, 成る => blank
+       放し => retag(名詞-普通名詞-一般, "世話になりっぱなし_신세만 지는 처지")
+       mark 放し derived_nominal
+
+rule iware.mademo.agent =
+    (< [p=助詞-格助詞 s=に|から])
+    iwa:[%IWA]
+    れる:[p=助動詞 l=れる f=連体]
+    まで:[p=助詞-副助詞 s=まで]
+    も:[p=助詞-係助詞 s=も]{retag(名詞-普通名詞-一般, "言われるまでも_들을 것도")}
+    [p=形容詞 l=無い]
+    => iwa, れる, まで => blank
+
+rule iware.mademo =
+    iwa:[%IWA]
+    れる:[p=助動詞 l=れる f=連体]
+    まで:[p=助詞-副助詞 s=まで]
+    も:[p=助詞-係助詞 s=も]{retag(名詞-普通名詞-一般, "言われるまでも_말할 것도")}
+    [p=形容詞 l=無い]
+    => iwa, れる, まで => blank
+
+rule iware.gamama =
+    iwa:[%IWA]
+    れる:[p=助動詞 l=れる s=れるが]
+    まま:[p=名詞 s=まま|儘|侭]
+    に:[p=助詞-格助詞 s=に]?
+    => iwa, れる => blank
+       まま if に => blank
+       まま => retag(副詞, "言われるがまま_시키는 대로")
+       に => retag(副詞, "言われるがまま_시키는 대로")
+
+rule iware.temiru.ba =
+    (< [!(p=副詞 s=そう)])
+    iwa:[%IWA]
+    れる:[p=助動詞 l=れる f=連用]
+    て:[p=助詞-接続助詞 s=て]
+    見る:[p=動詞 l=見る f=仮定]
+    ば:[p=助詞-接続助詞 s=ば]{retag(副詞, "言われてみれば_듣고 보니")}
+    (> [p=助動詞])
+    => iwa, れる, て, 見る => blank
+
+rule iware.temiru.tara =
+    (< [!(p=副詞 s=そう)])
+    iwa:[%IWA]
+    れる:[p=助動詞 l=れる f=連用]
+    て:[p=助詞-接続助詞 s=て]
+    見る:[p=動詞 l=見る f=連用]
+    たら:[p=助動詞 l=たら s=たら]{retag(副詞, "言われてみれば_듣고 보니")}
+    => iwa, れる, て, 見る => blank
+
+rule iware.ureyou =
+    (< [p=連体詞 | p=助詞-格助詞 s=の | p=形容詞|動詞|助動詞 f=連体形])
+    [%IWA]{retag(連体詞, 言われよう_듣는)}
+    [p=助動詞 l=れる f=意志推量]{retag(名詞-普通名詞-一般, 言われよう_말)}
+
+rule iware.ppanashi =
+    iwa:[%IWA]
+    れる:[p=助動詞 l=れる f=連用]
+    放し:[p=接尾辞-形状詞的 l=放し]
+    (> [EOS | p=補助記号 | p=助詞])
+    => iwa, れる => blank
+       放し => token(p=動詞-一般 l="言われっぱなし_듣기만 하다" t=五段-ワア行 f=終止形-一般)
+
+rule tome.todome = [p=名詞 l=止め k=トドメ]{lemma(止め_결정타)}
+
+rule tome.nai =
+    tome:[%TOME]
+    は:[p=助詞-係助詞 l=は]
+    為る:[p=動詞-非自立可能 l=為る]
+    ない:[p=助動詞 l=ない f=終止|連体 | p=助動詞 l=ます s=ませ]
+    ん:[p=助動詞 s=ん]?
+    anchor tome: l=止め
+    => tome, は, 為る => blank
+       ない => token(s=ない p=形容詞-一般 l="止めはしない_말리지는 않다" t=形容詞 f=連体?連体形-一般:終止形-一般)
+       ん if ない: s=ませ => token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)
+
+rule tome.yame =
+    tome:[%TOME]
+    に:[p=助詞-格助詞 s=に]
+    為る:[p=動詞-非自立可能 l=為る]{retag(動詞-一般, やめにする_그만두다)}
+    anchor tome: l=止め
+    => tome, に => blank
+
+rule conj.nao.sara_ni = なお:[p=接続詞|副詞 l=猶 k=ナオ]{retag(副詞, "なおさらに_더욱 더")} さらに:[p=副詞 l=更に k=サラニ adj]{blank}
+
+rule conj.nao.addition =
+    (< [%LEAD_BOUNDARY | p=名詞-普通名詞-サ変可能 !s:han !s:kana !s:ascii !s:digit])
+    [p=接続詞|副詞 l=猶 k=ナオ]{retag(接続詞, なお_덧붙여)}
+    (> [p=補助記号-読点])
+
+rule conj.nao.addition_bare =
+    (< [BOS | p=補助記号 !p=補助記号-読点 !s=っ|ッ | p=感動詞 | p=名詞-普通名詞-サ変可能 !s:han !s:kana !s:ascii !s:digit])
+    [p=接続詞 l=猶 k=ナオ]{retag(接続詞, なお_또한)}
+    (> [p=名詞|接頭辞|代名詞|連体詞|記号])
+
+rule conj.nao.still_after_comma = (< [p=補助記号-読点]) [p=接続詞 s=なお|猶]{retag(副詞, なお_여전히)} (> [p=名詞|接頭辞|代名詞|連体詞|記号])
+
+rule conj.nao.still_before_verb = (< [p=助詞-係助詞|助詞-格助詞]) [p=副詞 l=猶 k=ナオ]{retag(副詞, なお_여전히)} (> [p=動詞])
+
+rule conj.nao.further_adjective = [p=接続詞 l=猶 k=ナオ]{retag(副詞, なお_더욱)} (> [p=形容詞 | s=よし|良し])
+
+rule conj.nao.still = (< [s=て|で]) [p=接続詞|副詞 l=猶 k=ナオ]{retag(副詞, なお_여전히)}
+
+rule conj.nja =
+    (< [%LEAD_BOUNDARY])
+    [p=接続詞 s=んじゃ|んじゃあ|じゃぁ|じゃー|じゃっ]{lemma($s_그럼)}
+    (!> [(p=補助記号 | !s:any | s:"ぁぃぅぇぉあいうえおーっッ〜~")]* [EOS])
+    (!> [s=^ん|^ン|^じゃ|^かまし|^どん])
+
+rule conj.nde = (< [%LEAD_BOUNDARY]) [p=接続詞 l=で k=ンデ]{lemma(んで_그래서)} (!< [s~○|●|〇|◯])
+
+rule conj.tonda = [p=連体詞 l=とんだ k=トンダ]{lemma(とんだ_터무니없는)} (> [p=名詞|接頭辞|形状詞])
+
+rule conj.son = [p=連体詞 l=其の k=ソン]{lemma(そん_그)} (> [p=名詞|接頭辞|形状詞])
+
+rule conj.sono = [p=連体詞 s=ソノ]{lemma(ソノ_그)} (> [p=名詞|接頭辞|形状詞]) (!> [s=^ン])
+
+rule conj.ina = [p=連体詞 s=異な]{lemma(異な_이상한)}
+
+rule conj.ikana = [p=連体詞 l=如何な k=イカナ]{lemma(如何な_어떤)} (> [p=名詞|接頭辞|形状詞])
+
+rule conj.ui = [p=連体詞 l=うい k=ウイ]{lemma(うい_기특한)} (> [s=やつ|ヤツ|奴])
+
+rule conj.saru = (< [!(p=助詞-格助詞 s=を)]) [p=連体詞 s=さる|然る]{lemma(然る_어느)} (> [p=名詞|接頭辞|形状詞]) (!> [s=こと] [s=^なが])
+
+rule fragment =
+    [p=動詞 k=モゴ|モゴッ l=もぐ f=意志推量形 | p=動詞 k=スゴッ l=素扱く f=終止形-促音便 | p=動詞 k=ウッシ l=鬱する]{retag(感動詞-一般, $s)}
+    (> [EOS | p=補助記号 !s=っ|ッ])
+
+rule fragment.mo_go_merge =
+    (< [%LEAD_BOUNDARY])
+    [p=助詞-係助詞 s=も]{token(s=もご p=感動詞-一般 l=もご)}
+    [p=接頭辞 l=御 k=ゴ]{blank}
+    (> [EOS | p=補助記号 !s=っ|ッ])

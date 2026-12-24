@@ -1,0 +1,221 @@
+phase generate
+
+table copula_basic : predicate(noun: Text, negative: Bool, orphan: CopulaOrphan, rest: Frames) -> Lead entry {
+    rule generate.copula_basic.surprise
+        = rest[Modal(Surprise)]
+        => emit call copula_declarative_quote(noun=noun, closing=text(literal("니")), negative=negative, orphan=orphan)?
+
+    rule generate.copula_basic.sequence_maliya_geot
+        = rest[Relation(Sequence) Fixed{"말이야",Word}]
+        where noun: "것" || ends(noun, " 것")
+        => replace_end(noun, "것", "거라서 말이야")
+
+    rule generate.copula_basic.sequence_maliya = rest[Relation(Sequence) Fixed{"말이야",Word}] => "{noun}{:이/-}라서 말이야"
+
+    rule generate.copula_basic.means_maliya = rest[Focus(Means) Fixed{"말이야",Word}] => "{noun}{:으로/로} 말이야"
+
+    rule generate.copula_basic.locative_maliya = rest[Focus(Locative) Fixed{"말이야",Word}] => "{noun}에서 말이야"
+
+    rule generate.copula_basic.background_geo
+        = rest[Relation(Background)]
+        where !negative && !past() && (noun: "거" || ends(noun, " 거"))
+        => replace_end(noun, "거", "건데")
+
+    rule generate.copula_basic.background_geot
+        = rest[Relation(Background)]
+        where !negative && !past() && register: Casual|Haeyo && (noun: "것" || ends(noun, " 것"))
+        => replace_end(noun, "것", "건데")
+
+    rule generate.copula_basic.background_also = rest[Copula Relation(Background) Focus(Also)] => "{noun}인데도"
+
+    rule generate.copula_basic.means_topic = rest[Focus(Means) Focus(Topic)] => "{noun}{:으로/로}는"
+
+    rule generate.copula_basic.copula_replace = rest[word @ Fixed{_,CopulaReplace}] => word.text
+
+    rule generate.copula_basic.ini
+        = rest[Fixed{"(이)니",_} tail..]
+        => call rust append_tail(noun ++ if past() { josa(noun, "이었다", "였다") ++ literal("느니") } else { josa(noun, "이", "") ++ literal("니") }, tail)
+
+    rule generate.copula_basic.attach = rest[word @ Fixed{_,Attach}] where word.text: !"고말고" => noun ++ word.text
+
+    rule generate.copula_basic.wish_and = rest[Copula Relation(And) Fixed{"싶다",_}] => "{noun}이고 싶{wish_be_end()?}"
+
+    rule generate.copula_basic.wish_quote = rest[Copula Relation(And) Fixed{"싶다고",_}]
+        => "{noun}이고 " ++ if past() { "싶었다고" } else { "싶다고" }
+
+    rule generate.copula_basic.wish_modifier = rest[Copula Relation(And) Fixed{"싶은",_}]
+        => "{noun}이고 " ++ if past() { "싶었던" } else { "싶은" }
+
+    rule generate.copula_basic.wish_wonder_hada
+        = rest[Copula Modal(Wonder) Fixed{"싶다",_}]
+        where !negative && ends(noun, "하다")
+        => replace_end(noun, "하다", "한") ++ "가 싶{wonder_wish_end()?}"
+
+    rule generate.copula_basic.wish_wonder
+        = rest[Copula Modal(Wonder) Fixed{"싶다",_}]
+        where !negative
+        => "{noun}인가 싶{wonder_wish_end()?}"
+
+    rule generate.copula_basic.cannot_bear
+        = rest[Relation(Sequence) Fixed{"견딜 수 없다",_}]
+        => "{noun}{:이라/라}서 견딜 수{space}{cannot_bear_end()?}"
+
+    rule generate.copula_basic.also_not_and = rest[Focus(Also) Copula Negate Relation(And)] => "{noun}도 아니고"
+
+    rule generate.copula_basic.wonder_what
+        = rest[Copula Modal(Wonder)]
+        where noun: "뭐"
+        => "뭔가" ++ if register: Haeyo|Hapsyo { "요" } else { "" }
+
+    rule generate.copula_basic.wonder
+        = rest[Copula Modal(Wonder)]
+        => "{noun}인가" ++ if register: Haeyo|Hapsyo { "요" } else { "" }
+
+    rule generate.copula_basic.wonder_head_what
+        = rest[Adnominal(Tensed) Head("걸") Copula Modal(Wonder)]
+        where !negative && (noun: "뭐" || ends(noun, " 뭐"))
+        => replace_end(noun, "뭐", "뭘까") ++ if register: Haeyo|Hapsyo { "요" } else { "" }
+
+    rule generate.copula_basic.wonder_head
+        = rest[Adnominal(Tensed) head @ Head("건"|"걸") Copula Modal(Wonder)]
+        where !negative
+        => "{noun}인{space}{wonder_head_tail(head=text(head.text))?}"
+
+    rule generate.copula_basic.guess
+        = rest[Copula Modal(Guess)]
+        where !negative
+        => noun ++ if past() { "{noun:이었/였}" } else { "{noun:이/-}" } ++ "겠" ++ if register: Haeyo|Hapsyo { "죠" } else { "지" }
+
+    rule generate.copula_basic.negative_ask_past
+        = rest[Final(Question)]
+        where negative && register: Haeyo && typed.unmarked_ask && past()
+        => emit call copula_negative_wrap(noun=noun, body=text(literal("아니었나요")), orphan=orphan, particled=typed.copula_particled)?
+
+    rule generate.copula_basic.negative_ask
+        = rest[Final(Question)]
+        where negative && register: Haeyo && typed.unmarked_ask
+        => emit call copula_negative_wrap(noun=noun, body=text(literal("아닌가요")), orphan=orphan, particled=typed.copula_particled)?
+
+    rule generate.copula_basic.negative =
+        where negative
+        => emit call copula_negative_wrap(noun=noun, body=text(call copula_negative_body(rest=rest, wh_head=typed.wh_head, tense_folded=typed.fold_tense)?), orphan=orphan, particled=typed.copula_particled)?
+
+    rule generate.copula_basic.prospective_past
+        = rest[Adnominal(Prospective)]
+        where typed.fold_tense && past()
+        => "{noun}{:이었/였}을"
+
+    rule generate.copula_basic.prospective_fold = rest[Adnominal(Prospective)] where typed.fold_tense => "{noun}일"
+
+    rule generate.copula_basic.tensed_past = rest[Adnominal(Tensed)] where past() => "{noun}{:이었/였}던"
+
+    rule generate.copula_basic.tensed = rest[Adnominal(Tensed)] => "{noun}인"
+
+    rule generate.copula_basic.prospective = rest[Adnominal(Prospective)] => "{noun}일"
+
+    rule generate.copula_basic.adverbial = rest[Adverbial(None)] => "{noun}{:으로/로}"
+
+    rule generate.copula_basic.adverbial_topic = rest[Adverbial(Topic)] => "{noun}{:으로/로}는"
+
+    rule generate.copula_basic.adverbial_also = rest[Adverbial(Also)] => "{noun}{:으로/로}도"
+
+    rule generate.copula_basic.adverbial_only = rest[Adverbial(Only)] => "{noun}{:으로/로}만"
+
+    rule generate.copula_basic.adverbial_only_negative = rest[Adverbial(Bakke)] => "{noun}{:으로/로}밖에"
+
+    rule generate.copula_basic.adverbial_until = rest[Adverbial(Until)] => "{noun}{:으로/로}까지"
+
+    rule generate.copula_basic.adverbial_even = rest[Adverbial(EvenJocha)] => "{noun}{:으로/로}조차"
+
+    rule generate.copula_basic.adverbial_at_least = rest[Adverbial(EvenRado)] => "{noun}{:으로/로}라도"
+
+    rule generate.copula_basic.unmarked_ask_geo
+        = rest[Final(Question)]
+        where register: Casual|Haeyo && typed.unmarked_ask && !past() && (noun: "거" || ends(noun, " 거"))
+        => replace_end(noun, "거", "건가") ++ if register: Haeyo { "요" } else { "" }
+
+    rule generate.copula_basic.unmarked_ask_what
+        = rest[Final(Question)]
+        where register: Haeyo && typed.unmarked_ask && !past() && (noun: "뭐" || ends(noun, " 뭐"))
+        => replace_end(noun, "뭐", "뭔가요")
+
+    rule generate.copula_basic.unmarked_ask
+        = rest[Final(Question)]
+        where register: Casual|Haeyo && typed.unmarked_ask
+        => if past() { "{noun}{:이었/였}나" } else { "{noun}인가" } ++ if register: Haeyo { "요" } else { "" }
+
+    rule generate.copula_basic.final_mood
+        = rest[mood @ Final(Declarative|Question|Assertive|Exclamative|Confirm|Imperative|Propositive|Prohibitive|Request)]
+        => emit call copula_final(noun=noun, frame=mood, wh_head=typed.wh_head)?
+
+    rule generate.copula_basic.modal_mood
+        = rest[mood @ Modal(Wonder|Recall|Reminder|Hearsay|ObligationReminder|Resolve)]
+        => emit call copula_final(noun=noun, frame=mood, wh_head=typed.wh_head)?
+}
+
+table copula_negative_body : ending(rest: Frames, wh_head: Bool, tense_folded: Bool) -> Text {
+    rule generate.copula_negative_body.adnominal
+        = rest[Adnominal(Tensed)]
+        => if past() { "아니었던" } else { "아닌" }
+
+    rule generate.copula_negative_body.adverbial = rest[Adverbial(None)] => "아니게"
+
+    rule generate.copula_negative_body.adverbial_topic = rest[Adverbial(Topic)] => "아니게는"
+
+    rule generate.copula_negative_body.adverbial_also = rest[Adverbial(Also)] => "아니게도"
+
+    rule generate.copula_negative_body.question = rest[Copula Negate Final(Question)] => "아닌가"
+
+    rule generate.copula_negative_body.even_allowed
+        = rest[Copula Negate Relation(Even) Fixed{"돼",_}]
+        => select register {
+            Plain => "아니어도 된다"
+            Casual => "아니어도 돼"
+            Haeyo => "아니어도 돼요"
+            Hapsyo => "아니어도 됩니다"
+        }
+
+    rule generate.copula_negative_body.replace_polite = rest[Copula Negate Relation(Replace) Polite] => "아니라요"
+
+    rule generate.copula_negative_body.not_to_mention
+        = rest[Copula Negate Nominal(Gi) Focus(Topic) Fixed{"커녕",_}]
+        => "아니기는커녕"
+
+    rule generate.copula_negative_body.relief
+        = rest[Copula Negate Relation(Sequence) Fixed{"다행",_}]
+        => select register {
+            Plain => "아니어서 다행이다"
+            Casual => "아니어서 다행이야"
+            Haeyo => "아니어서 다행이에요"
+            Hapsyo => "아니어서 다행입니다"
+        }
+
+    rule generate.copula_negative_body.guess
+        = rest[Copula Modal(Guess)]
+        => if past() { "아니었겠" } else { "아니겠" } ++ if register: Haeyo|Hapsyo { "죠" } else { "지" }
+
+    rule generate.copula_negative_body.wish_wonder
+        = rest[Copula Modal(Wonder) Fixed{"싶다",_}]
+        => "아닐까 싶{wonder_wish_end()?}"
+
+    rule generate.copula_negative_body.prospective
+        = rest[Adnominal(Prospective)]
+        => if past() { "아니었을" } else { "아닐" }
+
+    rule generate.copula_negative_body.folded_nominal
+        = rest[Nominal(Gi)]
+        where tense_folded
+        => if past() { "아니었기" } else { "아니기" }
+
+    rule generate.copula_negative_body.declarative
+        = rest[Nominal(Gi)]
+        => emit call copula_negative_declarative()?
+
+    rule generate.copula_negative_body.final_mood
+        = rest[mood @ Final(Declarative|Question|Assertive|Exclamative|Confirm|Imperative|Propositive|Prohibitive|Request)]
+        => emit call copula_negative_final(frame=mood, wh_head=wh_head)?
+
+    rule generate.copula_negative_body.modal_mood
+        = rest[mood @ Modal(Wonder|Recall|Reminder|Hearsay|ObligationReminder|Resolve)]
+        => emit call copula_negative_final(frame=mood, wh_head=wh_head)?
+}

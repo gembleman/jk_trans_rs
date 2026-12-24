@@ -1,0 +1,32 @@
+phase analysis
+
+use common::pos::{@VOICE_AUX}
+
+rule te_takai_split.question_tail =
+    (< [p=動詞 f=連用 | p=助動詞 l=@VOICE_AUX f=連用])
+    te:[p=助詞-接続助詞 l=て s=て|で adj]
+    takai:[p=形容詞 l=高い s=たかい adj]
+    (> [EOS | !adj | p=助詞-終助詞 | p=補助記号 !p=補助記号-読点 !p=補助記号-括弧開])
+    => te if s=で => token(p=助動詞 l=てる t=下一段-ダ行 f=連用形-一般)
+       te => token(p=助動詞 l=てる t=下一段-タ行 f=連用形-一般)
+       takai => split(token(s=た p=助動詞 l=た t=助動詞-タ f=終止形-一般 k=タ fresh=和) + token(s=か p=助詞-終助詞 l=か t= f= k=カ fresh=和) + token(s=い p=助詞-終助詞 l=い t= f= k=イ fresh=和))
+
+rule ichidan_split.naa_kan =
+    [p=動詞 t=下一段-|上一段-|サ行変格 f=連用形 !fk=fused]{token(f=未然形-一般)}
+    naa:[p=助詞-終助詞 s=なあ adj]
+    kan:[p=代名詞 s=かん adj]
+    => naa, kan => split(token(s=な p=助動詞 l=ず t=助動詞-ヌ f=仮定形-融合 k=ナ fresh=和) + token(s=あか p=動詞-一般 l=明く t=五段-カ行 f=未然形-一般 k=アカ fresh=和) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ f=終止形-撥音便 k=ン fresh=和))
+
+rule datte_split.after_finite =
+    (< [p=動詞 f=終止形])
+    [p=助詞-接続助詞 l=たって s=だって]{split(token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ダ fresh=和) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh=和))}
+    (> [p=補助記号-句点|補助記号-一般|補助記号-括弧閉 | EOS])
+
+rule te_takai_split.past_copula =
+    (< [p=動詞 f=連用 | p=助動詞 l=@VOICE_AUX f=連用])
+    te:[p=助詞-接続助詞 l=て s=て|で adj]
+    tada:[s=ただ p=名詞-普通名詞-一般|副詞 adj]
+    (> [p=助詞 s=なんて|だって|って|ってば | p=助詞-格助詞 s=と | p=補助記号 s=?|!])
+    => te if s=で => token(p=助動詞 l=てる t=下一段-ダ行 f=連用形-一般)
+       te => token(p=助動詞 l=てる t=下一段-タ行 f=連用形-一般)
+       tada => split(token(s=た p=助動詞 l=た t=助動詞-タ f=終止形-一般 k=タ fresh=和) + token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ダ fresh=和))

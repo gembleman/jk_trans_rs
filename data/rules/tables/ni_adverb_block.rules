@@ -1,0 +1,23 @@
+phase tables
+
+shape NiAdverbBlockRow(
+    key phrase: Whole,
+    choose next: Lexeme,
+    choose fact: Facts(NiAdverbCond)
+) -> Truth
+
+table ni_adverb_block : NiAdverbBlockRow select first {
+    row nab_tonari_naru: "隣に"|"お隣に" ; l=成る ; _ => Holds
+    row nab_hoka_after_no: "他に"|"ほかに" ; _ ; PrevNo => Holds
+    row nab_kuse_mama_ni_naru: "くせに"|"クセに"|"ままに"|"乱暴に" ; l=成る|為る ; _ => Holds
+    row nab_jibun_katte_naru: "自分勝手に"|"身勝手に" ; l=成る ; _ => Holds
+    row nab_moto_ni_not_modoru: "元に" ; !l=戻る|戻す ; _ => Holds
+    row nab_sono_mama_ni_suru: "そのままに"|"このままに" ; l=為る ; _ => Holds
+    row nab_mama_de_after_nonadnominal: "ままで" ; _ ; !PrevAdnominalPredicate => Holds
+    row nab_sono_mama_de_iru: "そのままで"|"このままで" ; l=居る|いる ; _ => Holds
+    row nab_shin_ni_ukeru: "真に" ; l=受ける ; _ => Holds
+    row nab_yue_ni_not_at_start: "ゆえに"|"故に" ; _ ; !PrevPunctOrStart => Holds
+    row nab_goto_ni_after_predicate: "ごとに" ; _ ; PrevPredicate => Holds
+    row nab_tori_ni_not_linked: "通りに" ; _ ; !PrevNo !PrevAdnominalPredicate !PrevMadeParticle => Holds
+    row nab_tori_ni_mensuru: "通りに" ; l=面する ; _ => Holds
+}

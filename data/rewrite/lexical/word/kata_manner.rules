@@ -1,0 +1,49 @@
+phase lexical
+
+rule kata_manner.so_do =
+    demo:[p=連体詞 s=そんな|こんな|どんな]{token(s=$demo.s[:-2]う p=副詞 l=$demo.s[:-2]う t= f= k=$demo.k[:-2]ウ)}
+    v:[p=動詞|動詞-非自立可能 f=連用形 !l=言う]{blank}
+    [p=接尾辞 l=方]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
+    do:[p=動詞-非自立可能 l=為る f=終止形|連体形|連用形|未然形|仮定形|命令形|意志推量形]{copy(v f=$do.f)}
+    (!> [p=助動詞 l=れる|せる|られる|させる])
+
+rule kata_manner.so_do_short =
+    demo:[p=連体詞 s=その|この|どの]{token(s=$demo.s[:-1]う p=副詞 l=$demo.s[:-1]う t= f= k=$demo.k[:-1]ウ)}
+    v:[p=動詞|動詞-非自立可能 f=連用形 !l=言う]{blank}
+    [p=接尾辞 l=方]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
+    do:[p=動詞-非自立可能 l=為る f=終止形|連体形|連用形|未然形|仮定形|命令形|意志推量形]{copy(v f=$do.f)}
+    (!> [p=助動詞 l=れる|せる|られる|させる])
+
+rule kata_manner.so_do_passive =
+    demo:[p=連体詞 s=そんな|こんな|どんな]{token(s=$demo.s[:-2]う p=副詞 l=$demo.s[:-2]う t= f= k=$demo.k[:-2]ウ)}
+    [p=動詞|動詞-非自立可能 f=未然形]
+    [p=助動詞 l=れる|られる f=連用形]{token(f=$do.f)}
+    [p=接尾辞 l=方]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
+    do:[p=動詞-非自立可能 l=為る f=終止形|連体形|連用形|未然形|仮定形|命令形|意志推量形]{blank}
+    (!> [p=助動詞 l=れる|せる|られる|させる])
+
+rule kata_manner.passive =
+    [p=動詞|動詞-非自立可能 f=未然形]
+    [p=助動詞 l=れる|られる f=連用形]{token(l=れる f=連体形-一般)}
+    [p=接尾辞-名詞的-一般|名詞-普通名詞-助数詞可能 l=方 s=方|かた]{token(s=方式 p=名詞-普通名詞-一般 l=方式 t= f= k=ホウシキ)}
+
+rule kata_manner.causative =
+    [p=動詞|動詞-非自立可能 f=未然形]
+    [p=助動詞 l=せる f=連用形]{token(f=連体形-一般)}
+    [p=接尾辞-名詞的-一般|名詞-普通名詞-助数詞可能 l=方 s=方|かた]{token(s=方式 p=名詞-普通名詞-一般 l=方式 t= f= k=ホウシキ)}
+
+rule kata_manner.fused_passive =
+    (< [p=名詞-普通名詞-一般 s~れ])
+    [p=接尾辞-名詞的-一般|名詞-普通名詞-助数詞可能 l=方 s=方|かた]{token(p=接尾辞-名詞的-一般 l=方_방식)}
+
+rule kata_manner.judged_demonstrative =
+    (< [s=そんな|こんな|あんな|どんな] [p=動詞|名詞-普通名詞-一般])
+    [p=接尾辞 l=方]{token(l=方_방식)}
+
+rule kata_manner.judged_predicate =
+    (< [p=動詞|名詞-普通名詞-一般])
+    [p=接尾辞 l=方]{token(l=方_방식)}
+    (> [p=助詞 s=が|は|も] [p=副詞]? [l=酷い|可笑しい|嫌らしい|エロい|可愛い|雑|変|下手|妙|特殊|独特|露骨|えげつない|凄い])

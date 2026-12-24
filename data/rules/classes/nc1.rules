@@ -1,0 +1,30 @@
+phase common
+
+class particle_ni = に
+class particle_to = と
+class particle_kke = っけ
+class particle_kara = から
+class particle_made = まで
+class particle_de = で
+class particle_ka = か
+class particle_nante_case = に へ で から と
+class particle_datte_case = に へ で から まで
+class particle_nya_surface = にゃ にゃあ にゃぁ
+class particle_kkara_surface = っから
+class particle_basic_case_surface = は が を も へ より や に
+class particle_no = の
+class particle_nari_surface = なり
+class particle_limit_surface = など だけ しか ずつ ばかり ばっかり ばっか のみ
+class particle_n_surface = ん
+class particle_emphasis_surface = さえ すら おろか どころ
+class particle_tara_surface = たら ったら
+class particle_degree_surface = きり っきり ほど くらい ぐらい にて こそ
+class particle_tari_surface = たり
+class particle_tte_surface = って て
+class particle_ka_yara_surface = か やら といい
+
+class scan_nante = なんて
+class scan_nanka = なんか
+class scan_nanka_disparaging = なんぞ なんか
+class scan_limit_nante = だけ まで
+class scan_only_ni = だけ のみ

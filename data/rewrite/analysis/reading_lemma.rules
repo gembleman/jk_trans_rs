@@ -1,0 +1,61 @@
+phase analysis
+
+rule reading_lemma.anta =
+    [p=代名詞 l=貴方 s=あんた|アンタ]{token(l=あんた)}
+
+rule reading_lemma.anta_gata =
+    [p=代名詞 l=貴方方 s=あんた方|アンタ方|あんたがた|アンタがた]{token(l=あんた方)}
+
+rule reading_lemma.sonata =
+    [p=代名詞 l=其方 s=そなた|ソナタ]{token(l=そなた)}
+
+rule reading_lemma.odokasu = [p=動詞 l=脅かす s=^おどか]{lemma(驚かす)}
+
+rule reading_lemma.kashige = [p=動詞 l=傾ぐ s=かしげ|傾げ f=命令形]{token(l=傾げる t=下一段-ガ行 f=連用形-一般)}
+
+rule reading_lemma.potential_se = [p=動詞 t=五段-サ行 f=未然形-一般 s=せ$]{token(t=下一段-サ行)} reru:[p=助動詞 l=れる adj] anchor reru: l=れる
+
+rule reading_lemma.potential_without_ra =
+    verb:[p=動詞 t=^下一段|^上一段 f=未然形-一般|連用形-一般 l=いる$|きる$|ぎる$|じる$|ちる$|びる$|みる$|りる$|える$|ける$|げる$|せる$|ぜる$|てる$|でる$|ねる$|べる$|める$|れる$]
+    reru:[p=助動詞 l=れる s=^れ adj]
+    anchor reru: l=れる
+    => verb, reru => merge(s=$s p=$verb.p l=$verb.l t=下一段-ラ行 f=$reru.f k=$verb.k$reru.k)
+
+rule reading_lemma.potential_zuru =
+    verb:[p=動詞 t=サ行変格 f=未然形-一般 l=ずる$ s=じ$]
+    reru:[p=助動詞 l=れる s=^れ adj]
+    (!> [s=^ふ|^す adj])
+    anchor reru: l=れる
+    => verb, reru => merge(s=$s p=$verb.p l=$verb.sる t=下一段-ラ行 f=$reru.f k=$verb.k$reru.k)
+
+rule reading_lemma.potential_shinjireru = [p=動詞 l=信ずる t=下一段-ラ行 s=^信じれ]{token(l=信じる)}
+
+rule reading_lemma.potential_kanjireru = [p=動詞 l=感ずる t=下一段-ラ行 s=^感じれ]{token(l=感じる)}
+
+rule reading_lemma.dereru =
+    de:[p=動詞 l=出る s=デ] reru:[p=助動詞 l=れる adj]
+    => de, reru => merge(s=$s p=動詞-一般 l=デレる t=下一段-ラ行 f=$reru.f k=$de.k$reru.k)
+
+rule reading_lemma.dere_past =
+    [p=名詞 s=デレ]{token(p=動詞-一般 l=デレる t=下一段-ラ行 f=連用形-一般)} [p=助動詞 l=た|てる adj]
+
+rule reading_lemma.hiku_in_kana =
+    (!< [l=豆|珈琲|コーヒー|粉|肉|木] [p=助詞-格助詞 s=を]?)
+    [p=動詞 l=挽く s=^ひ]{lemma(引く-他動詞)}
+
+rule reading_lemma.catch_cold_seems =
+    [p=名詞 l=風邪引き]{token(p=動詞-一般 l="風邪引く_감기에 걸리다" t=五段-カ行 f=連用形-一般)}
+    [p=副詞 l=そう k=ソウ adj]{token(p=形状詞-助動詞語幹 l=そう-様態)}
+
+rule reading_lemma.that_is_fate =
+    (< [p=代名詞 s=それ|これ|あれ] [p=助詞-格助詞 s=が])
+    [p=動詞 l=定める s=定めよ f=命令形]{split(token(s=定め p=名詞-普通名詞-一般 l=定め t= f= k=サダメ fresh) + token(s=よ p=助詞-終助詞 l=よ t= f= k=ヨ fresh))}
+
+rule reading_lemma.even_if_not_parts =
+    (< [p=動詞 f=未然形] [p=助動詞 l=ず|ない s=ぬ|なく adj])
+    [p=助詞-接続助詞 s=とも adj]{split(token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh) + token(s=も p=助詞-係助詞 l=も t= f= k=モ fresh))}
+    (!> [EOS | p=補助記号-句点 | p=助詞-終助詞])
+
+rule reading_lemma.more_than_people =
+    (< [p=名詞-数詞])
+    [p=名詞 s=余人 adj]{split(token(s=余 p=接尾辞-名詞的-一般 l=余 t= f= k=ヨ fresh) + token(s=人 p=接尾辞-名詞的-一般 l=人 t= f= k=ニン fresh))}

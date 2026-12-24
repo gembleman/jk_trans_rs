@@ -1,0 +1,26 @@
+phase analysis
+
+use common::forms::{%STEM_CONTINUATIVE}
+
+rule na_tte.after_stem =
+    [p=動詞-一般 %STEM_CONTINUATIVE]
+    なっ:[p=動詞-非自立可能 l=成る s=なっ]
+    て:[p=助詞-接続助詞|助動詞 s=て adj]
+    => なっ, て => split(token(s=な p=助詞-終助詞 l=な t= f= k=ナ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
+
+rule na_tte.after_suru =
+    [p=動詞-非自立可能 l=為る %STEM_CONTINUATIVE]
+    なっ:[p=動詞-非自立可能 l=成る s=なっ]
+    て:[p=助詞-接続助詞|助動詞 s=て adj]
+    => なっ, て => split(token(s=な p=助詞-終助詞 l=な t= f= k=ナ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
+
+rule na_tte.shina =
+    しなっ:[p=動詞-一般 l=撓う s=しなっ]
+    て:[p=助詞-接続助詞|助動詞 s=て adj]
+    => しなっ, て => split(token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般 k=シ fresh) + token(s=な p=助詞-終助詞 l=な t= f= k=ナ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
+
+rule na_tte.plural_people =
+    (< [p=代名詞|名詞|接尾辞])
+    達っ:[s=達っ adj]
+    て:[s=て adj]
+    => 達っ, て => split(token(s=達 p=接尾辞-名詞的-一般 l=達 t= f= k=タチ fresh=和) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))

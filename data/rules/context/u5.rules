@@ -1,0 +1,52 @@
+phase context
+
+extern fact symbol_has_question(seg: Seg) -> bool pure
+extern fact symbol_only_skippable(seg: Seg) -> bool pure
+extern fact symbol_only_lengthening(seg: Seg) -> bool pure
+extern fact symbol_only_ellipsis(seg: Seg) -> bool pure
+extern fact symbol_terminal_mask(seg: Seg) -> bool pure
+extern fact symbol_literal_newline(seg: Seg) -> bool pure
+extern fact symbol_shift_tail_follows(seg: Seg) -> bool pure
+
+fact at_terminal_punct : bool @next = self.kind == Symbol && (symbol_terminal_mask(self) || symbol_literal_newline(self))
+
+scan symbol_run_has_question : bool @next = ahead over seg from self
+    stop !(self.kind == Symbol)
+    find first symbol_has_question(self)
+
+scan symbol_run_asks_after_pause : bool @next = ahead over seg from self
+    stop !(self.kind == Symbol)
+    find first symbol_has_question(self)
+    stop !symbol_only_skippable(self)
+
+scan symbol_run_exclaim_first : bool @next = ahead over seg from self
+    stop !(self.kind == Symbol)
+    find first symbol_has_exclaim(self)
+    stop !symbol_only_lengthening(self)
+
+scan symbol_run_reaction_after_ellipsis : bool @next = ahead over seg from self
+    stop !(self.kind == Symbol)
+    find first symbol_has_exclaim(self) || symbol_has_question(self)
+    stop !symbol_only_skippable(self)
+
+scan symbol_run_all_ellipsis : bool @next = ahead over seg from self
+    stop self.kind == Symbol && !symbol_only_ellipsis(self)
+    find first !(self.kind == Symbol)
+    else yes
+
+scan symbol_run_to_end : bool @next = ahead over seg from self
+    stop !(self.kind == Symbol)
+    else yes
+
+scan symbol_run_has_emphasis : bool @next = ahead over seg from self
+    stop !(self.kind == Symbol)
+    find first symbol_has_emphasis(self)
+
+fact punct_run_has_question : bool @next = self.kind == Symbol && symbol_run_has_question
+fact punct_run_has_emphasis : bool @next = self.kind == Symbol && symbol_run_has_emphasis
+fact asks_after_pause : bool @next = self.kind == Symbol && symbol_run_asks_after_pause
+fact exclaim_first_in_run : bool @next = self.kind == Symbol && !symbol_run_has_question && symbol_run_exclaim_first
+fact reaction_after_ellipsis : bool @next = self.kind == Symbol && symbol_run_reaction_after_ellipsis
+fact ellipsis_only_next : bool @next = self.kind == Symbol && symbol_run_all_ellipsis
+fact symbols_to_end : bool @next = self.kind == Symbol && symbol_run_to_end
+fact comma_before_shift_tail : bool @next = at_comma && symbol_shift_tail_follows(self)

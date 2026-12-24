@@ -1,0 +1,207 @@
+phase lexical
+
+use common::concession::{
+    %CONCESSION_COPULA_DEMO,
+    %CONCESSION_DO_DOMO,
+    %CONCESSION_TATTE,
+    %CONCESSION_TE_MO,
+    %CONCESSION_TOKORO_DE,
+    %CONCESSION_TO_IE_DO,
+    %CONCESSION_TO_WA_IE,
+    %CONCESSION_VOLITIONAL_LINKER,
+    %CONCESSION_YOUGA,
+    %IEBA_DO,
+    %PLAIN_IEBA_DO,
+}
+use common::greeting::{
+    %AKE_MASHI_TE_O_MEDETO,
+    %GOZAI_MASU,
+    %O_MEDE_TO,
+    %O_ME_DE_TO,
+    %O_TEYAWARAKA_NI,
+    %SAN_SUFFIX,
+    %SA_NN,
+    %SA_N_NE,
+}
+use common::verb_senses::{@KURAU_ATTACK, @KURAU_PUNISH, @KURAU_RECEIVE, %BODY_PARTS_TO_REST}
+
+rule ikani.doushite =
+    いかに:[p=副詞 l=如何に k=イカニ]{retag(副詞, 如何に_어떻게)}
+    し:[p=動詞 l=為る f=連用形]
+    て:[p=助詞-接続助詞 s=て]
+    (> [!(p=助詞-係助詞 s=も)])
+    => し, て => blank
+
+rule ikani.concession =
+    いかに:[p=副詞 l=如何に k=イカニ]{retag(副詞, 如何に_아무리)}
+    [!p=補助記号]*12?
+    tail:[%CONCESSION_TE_MO | %CONCESSION_DO_DOMO | %CONCESSION_TO_IE_DO | %CONCESSION_TO_WA_IE]
+
+rule donnani.concession =
+    どんな:[p=形状詞 l=どんな k=ドンナ]{retag(副詞, どんなに_아무리)}
+    に:[p=助動詞 l=だ s=に adj]{blank}
+    [!p=補助記号]*12?
+    tail:[%CONCESSION_TE_MO | %CONCESSION_DO_DOMO | %CONCESSION_COPULA_DEMO | %CONCESSION_TATTE | %CONCESSION_TOKORO_DE | %CONCESSION_VOLITIONAL_LINKER | %CONCESSION_YOUGA]
+
+rule donnani.concession_noun =
+    どんな:[p=形状詞 l=どんな k=ドンナ]{retag(副詞, どんなに_아무리)}
+    に:[p=助動詞 l=だ s=に adj]{blank}
+    [!p=補助記号-句点 !p=補助記号-読点 !s=か]*14?
+    tail:[s=も|でも|だって]
+
+rule donnani.concession_datte =
+    どんな:[p=形状詞 l=どんな k=ドンナ]{retag(副詞, どんなに_아무리)}
+    に:[p=助動詞 l=だ s=に adj]{blank}
+    [!p=補助記号-句点 !p=補助記号-読点 !s=か]*14?
+    [p=助動詞 s=だ]
+    tail:[p=助詞-副助詞 s=って adj]
+
+rule donnani.degree =
+    どんな:[p=形状詞 l=どんな k=ドンナ]{retag(副詞, どんなに_얼마나)}
+    に:[p=助動詞 l=だ s=に adj]{blank}
+
+rule donnani.degree_question =
+    どんな:[p=形状詞 l=どんな k=ドンナ]{retag(副詞, どんなに_얼마나)}
+    に:[p=助動詞 l=だ s=に adj]{blank}
+    [!p=補助記号 !(p=助詞-係助詞 s=も) !(p=助詞-接続助詞 s=が|けど|けれど|けれども|ば|のに|ても|でも)]*12?
+    tail:[p=助詞-終助詞|助詞-副助詞|助詞-係助詞 s=か]
+
+rule amari.no_noun = あまり:[p=形状詞 l=余り k=アマリ]{retag(連体詞, あまりの_엄청난)} の:[p=助詞-格助詞 s=の adj]{blank} (> [p=名詞|接頭辞|形容詞|動詞])
+
+rule uso.tsuke_imperative =
+    嘘:[p=名詞 s=嘘|ウソ|うそ]{retag(感動詞-一般, "嘘つけ_거짓말 마")}
+    つけ:[p=動詞 l=付く|付ける s=つけ|付け f=命令形|連用形 adj]{blank}
+    (> [EOS | p=補助記号 | p=助詞-終助詞])
+
+rule ieba.nominal =
+    (< [p=名詞|代名詞|接尾辞 | p=助動詞 l=だ])
+    と:[p=助詞-格助詞 s=と]{token(s=で l=で)}
+    いえ:[p=動詞 s=^いえ]{token(s=も p=助詞-係助詞 l=も t= f=)}
+    tail:[%IEBA_DO]
+    => tail => blank
+
+rule ieba.plain.wa =
+    head:[p=動詞|助動詞|形容詞|名詞|代名詞|接尾辞|形状詞]
+    [p=助詞-格助詞 s=と]
+    [p=助詞-係助詞 l=は]
+    いえ:[p=動詞 l=言う s=^いえ|^言え f=已然形]{retag(副詞, 言う_해도)}
+    (> [!p=助動詞 !s=ん])
+
+rule ieba.plain.wa.tail =
+    head:[p=動詞|助動詞|形容詞|名詞|代名詞|接尾辞|形状詞]
+    [p=助詞-格助詞 s=と]
+    [p=助詞-係助詞 l=は]
+    いえ:[p=動詞 l=言う s=^いえ|^言え f=已然形]
+    tail:[%PLAIN_IEBA_DO]
+    => tail => blank
+
+rule sachi = [p=名詞-普通名詞 s=幸い l=幸い]{lemma(幸い_다행)}
+
+rule kurau.attack = (< run:[_]*3) [p=助詞-格助詞 s=を] v:[p=動詞 l=食らう|喰らう]{lemma(食らう_맞다)} text run trim(の): s=@KURAU_ATTACK$
+
+rule kurau.punish =
+    (< run:[_]*3)
+    [p=助詞-格助詞 s=を | p=助詞-係助詞 l=は]
+    v:[p=動詞 l=食らう|喰らう]{lemma(食らう_당하다)}
+    text run trim(の): s=@KURAU_PUNISH$
+
+rule kurau.receive = (< run:[_]*3) [p=助詞-格助詞 s=を] v:[p=動詞 l=食らう|喰らう]{lemma(食らう_받다)} text run trim(の): s=@KURAU_RECEIVE$
+
+rule koremade.imamade = これ:[p=代名詞 l=此れ|これ k=コレ]{retag(名詞-普通名詞-副詞可能, 今)} [p=助詞-副助詞 s=まで] (!> [s=の]? [l=みたい|様|らしい] [EOS | p=補助記号 | p=助動詞 !s=な|に | p=助詞-接続助詞 | p=助詞-終助詞])
+
+rule otaku.katakana = オタク:[p=代名詞 s=オタク]{retag(名詞-普通名詞-一般, オタク)}
+
+rule kurau.te = [s=同じ] 手:[p=名詞 s=手]{retag(名詞-普通名詞-一般, 手_수)} [p=助詞-係助詞 l=は] [p=動詞 l=食らう|喰らう] anchor 手
+
+rule shikyuu.ko = しきゅう:[p=名詞 l=至急 s=しきゅう|シキュウ]{retag(名詞-普通名詞-一般, 子宮)} anchor しきゅう: l=至急
+
+rule shikyuu.adv = 至急:[p=名詞 l=至急 k=シキュウ]{retag(副詞, 至急_급히)} (> [p=補助記号-読点 | p=動詞])
+
+rule yohodo.no = [p=副詞|形状詞 l=余程]{retag(連体詞, 余程_어지간한)} [p=助詞-格助詞 s=の]{blank}
+
+rule yohodo.koto = [p=副詞|形状詞 l=余程] [p=助詞-格助詞 s=の] [p=名詞 l=事 s=こと|事]{retag(名詞-普通名詞-一般, 事_일)}
+
+rule omedeto.akeome_gozaimasu =
+    head:[%AKE_MASHI_TE_O_MEDETO]
+    御座る:[p=動詞 l=御座る]
+    ます:[p=助動詞 l=ます f=終止形]
+    => head[0] => retag(感動詞-一般, あけましておめでと)
+       head[1:], 御座る, ます => blank
+
+rule omedeto.akeome_plain = head:[%AKE_MASHI_TE_O_MEDETO] => head[0] => retag(感動詞-一般, あけましておめでと) ; head[1:] => blank
+
+rule omedeto.medetou_end =
+    [p=接頭辞 l=御 k=オ]{token(s=おめでと p=感動詞-一般 l=おめでと)}
+    めでとう:[p=形容詞 l=めでたい k=メデトウ]{blank}
+    (> [EOS | p=名詞 | p=代名詞 | p=感動詞])
+
+rule omedeto.medetou_punct =
+    [p=接頭辞 l=御 k=オ]{token(s=おめでと p=感動詞-一般 l=おめでと k=オメデト)}
+    めでとう:[p=形容詞 l=めでたい k=メデトウ]{blank}
+    (> [p=補助記号])
+    where !(+3: p=助動詞|助詞)
+
+rule omedeto.san =
+    head:[%O_ME_DE_TO]
+    san_suffix:[%SAN_SUFFIX]
+    => head[0] => token(s=おめでと p=感動詞-一般 l=おめでと)
+       head[1:], san_suffix => blank
+
+rule omedeto.san_ne_nn =
+    head:[%O_ME_DE_TO | %O_MEDE_TO]
+    tail:[%SA_N_NE | %SA_NN]
+    => head[0] => token(s=おめでと p=感動詞-一般 l=おめでと)
+       head[1:], tail => blank
+
+rule omedeto.gozai =
+    head:[%O_ME_DE_TO]
+    tail:[%GOZAI_MASU]
+    => head[0] => token(s=おめでと p=感動詞-一般 l=おめでと_합니다)
+       head[1:], tail => blank
+
+rule omedeto.o_me_de_to = head:[%O_ME_DE_TO] => head[0] => token(s=おめでと p=感動詞-一般 l=おめでと) ; head[1:] => blank
+
+rule omedeto.o_mede_to_not_particle =
+    head:[%O_MEDE_TO]
+    (> [!p=助詞-格助詞|助詞-係助詞])
+    => head[0] => token(s=おめでと p=感動詞-一般 l=おめでと)
+       head[1:] => blank
+
+rule omedeto.mederu = [p=動詞 l=愛でる s=^愛]{lemma(愛でる_예뻐)}
+
+rule yasumeru.body = [p=名詞 %BODY_PARTS_TO_REST] [p=助詞-格助詞 s=を] 休む:[p=動詞 l=休む t=下一段]{lemma(休める_쉬게)}
+
+rule kiwamaru.kan_verb = [p=名詞 l=感 k=カン]{blank} 極ま:[p=動詞 s=^極ま l=極まる]{token(s=感$s p=動詞-一般 l=感極まる)}
+
+rule kiwamaru.mareri_noun = (< [!s=感]) [p=動詞 l=極まる s=極まれ]{retag(名詞-普通名詞-一般, 極まれり_극치로다)} [p=助動詞 l=り]{blank}
+
+rule otejiyawaraka.ne =
+    head:[%O_TEYAWARAKA_NI]
+    ね:[p=助詞-終助詞 s=ね]
+    (> [EOS | p=補助記号])
+    => head[0] => blank
+       head[1] => retag(感動詞-一般, お手柔らかにね_살살해줘)
+       head[2], ね => blank
+
+rule otejiyawaraka = head:[%O_TEYAWARAKA_NI] => head[0] => blank ; head[1] => retag(副詞, お手柔らかに_살살) ; head[2] => blank
+
+rule yarinokoshita =
+    [p=動詞 l=遣り残す f=連用形]{retag(連体詞, "遣り残す_못다 한")}
+    [p=助動詞 l=た s=た f=連体形]{blank}
+    [p=名詞 l=事]{retag(名詞-普通名詞-一般, 事_일)}
+
+rule goshouchi.zonji =
+    [p=接頭辞 s=ご|御]{blank}
+    存じ:[p=動詞 l=存ずる k=ゾンジ]{retag(副詞, ご承知の通り_아시다시피)}
+    の:[p=助詞-格助詞 s=の]
+    通り:[p=名詞 s=通り|とおり|どおり]
+    (> [!p=助動詞|助詞])
+    => の, 通り => blank
+
+rule goshouchi.zonchi =
+    [p=接頭辞 s=ご|御]{blank}
+    存知:[p=名詞 s=存知]{retag(副詞, ご承知の通り_아시다시피)}
+    の:[p=助詞-格助詞 s=の]
+    通り:[p=名詞 s=通り|とおり|どおり]
+    (> [!p=助動詞|助詞])
+    => の, 通り => blank

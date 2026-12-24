@@ -1,0 +1,172 @@
+phase generate
+
+table copula_body : ending(noun: Text) -> Text {
+    rule generate.copula_body.past = where past() => "{noun}{:이었/였}"
+
+    rule generate.copula_body.nonpast => "{noun}{:이/-}"
+}
+
+table copula_special : predicate(noun: Text, plain: Bool, rest: Frames) -> Lead entry {
+    rule generate.copula_special.noun_clause
+        = rest[Adnominal(Tensed) head @ Head("것"|"거") tail..]
+        => if past() { "{noun}{:이었/였}던" } else { "{noun}인" } ++ space ++ call noun_clause_tail(head=text(head.text), follow=tail)?
+
+    rule generate.copula_special.question_past
+        = rest([Adnominal(Prospective) EmbeddedQuestion tail..] | [EmbeddedQuestion tail..])
+        where plain && past()
+        => call rust append_tail(noun ++ josa(noun, "이었", "였") ++ literal("는지"), tail)
+
+    rule generate.copula_special.question_mwo
+        = rest([Adnominal(Prospective) EmbeddedQuestion tail..] | [EmbeddedQuestion tail..])
+        where plain && noun == "뭐"
+        => call rust append_tail(literal("뭔지"), tail)
+
+    rule generate.copula_special.question
+        = rest([Adnominal(Prospective) EmbeddedQuestion tail..] | [EmbeddedQuestion tail..])
+        where plain
+        => call rust append_tail(noun ++ literal("인지"), tail)
+
+    rule generate.copula_special.sequence
+        = rest[Relation(Sequence)]
+        where plain
+        => emit call copula_body(noun=noun)? ++ if past() { "어서" } else { "라서" }
+
+    rule generate.copula_special.reason
+        = rest[Relation(Reason)]
+        where plain
+        => emit call copula_body(noun=noun)? ++ if past() { "으니까" } else { "니까" }
+
+    rule generate.copula_special.concessive =rest[Relation(Concessive)] where plain => "{copula_body(noun=noun)?}지만"
+
+    rule generate.copula_special.concessive_quote
+        = rest[Relation(Concessive) Quote(_)]
+        where plain
+        => "{copula_body(noun=noun)?}지만, 하고"
+
+    rule generate.copula_special.guess_concessive
+        = rest[Modal(Guess) Relation(Concessive)]
+        where plain
+        => "{copula_body(noun=noun)?}겠지만"
+
+    rule generate.copula_special.guess_reason
+        = rest[Modal(Guess) Relation(Reason)]
+        where plain
+        => if past() { "{noun}{:이었/였}을 테니까" } else { "{noun}일 테니까" }
+
+    rule generate.copula_special.guess_and
+        = rest[Modal(Guess) Relation(And)]
+        where plain
+        => if past() { "{noun}{:이었/였}을 테고" } else { "{noun}일 테고" }
+
+    rule generate.copula_special.wonder_quote
+        = rest[Modal(Wonder) Quote(_)]
+        where plain && !past() && (noun: "뭐" || ends(noun, " 뭐"))
+        => replace_end(noun, "뭐", "뭘까 하고")
+
+    rule generate.copula_special.wonder_quote_topic
+        = rest[Modal(Wonder) Quote(_) Focus(Topic)]
+        where plain && !past() && (noun: "뭐" || ends(noun, " 뭐"))
+        => replace_end(noun, "뭐", "뭘까 하고는")
+
+    rule generate.copula_special.wonder_quote_also
+        = rest[Modal(Wonder) Quote(_) Focus(Also)]
+        where plain && !past() && (noun: "뭐" || ends(noun, " 뭐"))
+        => replace_end(noun, "뭐", "뭘까 하고도")
+
+    rule generate.copula_special.guess_background = rest[Modal(Guess) Relation(Background)]
+        => if past() { "{noun}{:이었/였}을 텐데" } else { "{noun}일 텐데" }
+
+    rule generate.copula_special.guess_quote_verb
+        = rest[Modal(Guess) Quote(_)]
+        where typed.split_next: QuoteVerb
+        => if past() { "{noun}{:이었/였}겠지 하고" } else { "{noun}{:이/-}겠지 하고" }
+
+    rule generate.copula_special.guess_either = rest[Modal(Guess) Relation(Either)]
+        where plain
+        => if past() { "{noun}{:이었/였}든" } else { "{noun}{:이/-}든" }
+
+    rule generate.copula_special.cond_declarative_past
+        = rest[Relation(CondDeclarative)]
+        where plain && past()
+        => "{noun}{:이었/였}다면"
+
+    rule generate.copula_special.cond_declarative = rest[Relation(CondDeclarative)] where plain => "{noun}{:이/-}라면"
+
+    rule generate.copula_special.even = rest[Relation(Even)]
+        where plain
+        => if past() { "{noun}{:이었/였}어도" } else { "{noun}{:이/-}라도" }
+
+    rule generate.copula_special.gomalgo = rest[Fixed{"고말고",Attach}]
+        where plain
+        => if past() { "{noun}{:이었/였}고말고" } else { "{noun}{:이/-}고말고" }
+
+    rule generate.copula_special.background_past = rest[Relation(Background)] where plain && past() => "{noun}{:이었/였}는데"
+
+    rule generate.copula_special.background_geo = rest[Relation(Background)]
+        where plain && (noun: "거" || ends(noun, " 거"))
+        => replace_end(noun, "거", "건데")
+
+    rule generate.copula_special.reason_geodeun
+        = rest[Relation(Reason) Fixed{"거든",_}]
+        where plain
+        => "{copula_body(noun=noun)?}거든"
+
+    rule generate.copula_special.reason_hago
+        = rest[Relation(Reason) Fixed{"하고",Word}]
+        where plain
+        => emit call copula_body(noun=noun)? ++ if past() { "으니까" } else { "니까" } ++ " 하고"
+
+    rule generate.copula_special.reason_irago
+        = rest[Relation(Reason) Fixed{"라고",Attach}]
+        where plain
+        => emit call copula_body(noun=noun)? ++ if past() { "으니까" } else { "니까" } ++ "라고"
+
+    rule generate.copula_special.exclaim_quote
+        = rest[Modal(Exclaim) Quote(_)]
+        where plain
+        => "{copula_body(noun=noun)?}구나 하고"
+
+    rule generate.copula_special.wonder_omou
+        = rest[Modal(Wonder) Quote(_)]
+        where typed.na_form && typed.split_next: OmouChoice
+        => if past() { "{noun}{:이었/였}나" } else { "{noun}인가" }
+
+    rule generate.copula_special.jul = rest[Adnominal(Tensed) Head("줄")] where plain => "{noun}인 줄"
+
+    rule generate.copula_special.quote_sequence
+        = rest[Quote(_) Relation(Sequence)]
+        where plain
+        => emit call copula_declarative_quote(noun=noun, closing=text(literal("고")), negative=false, orphan=CopulaOrphan.Hosted)? ++ " 해서"
+
+    rule generate.copula_special.ppun = rest[Adnominal(Prospective) Head("뿐")] => "{noun}{:이었/였}을 뿐"
+
+    rule generate.copula_special.geot_subject = rest[Adnominal(Prospective) Head("것") Focus(Subject)] => "{noun}일 게"
+
+    rule generate.copula_special.mankeum = rest[Adnominal(Prospective) Head("만큼")] => "{noun}일 만큼"
+
+    rule generate.copula_special.sequence_question
+        = rest[Relation(Sequence) Copula EmbeddedQuestion]
+        where plain
+        => emit call copula_body(noun=noun)? ++ if past() { "어서인지" } else { "라서인지" }
+
+    rule generate.copula_special.sequence_wonder
+        = rest[Relation(Sequence) Copula Modal(Wonder)]
+        where plain
+        => if past() { "{noun}{:이었/였}기 때문일까" } else { "{noun}{:이/-}라서일까" }
+
+    rule generate.copula_special.condition_baram
+        = rest[Relation(Condition) Fixed{"바람",_} tail..]
+        => "{noun}{:이었/였}으면{word_tail(tail)}"
+
+    rule generate.copula_special.condition
+        = rest[Relation(Condition) word @ Fixed{_,Word} tail..]
+        => "{noun}{:이/-}면{space}{word.text}{word_tail(tail)}"
+
+    rule generate.copula_special.cond_declarative_word
+        = rest[Relation(CondDeclarative) word @ Fixed{_,Word} tail..]
+        => "{noun}{:이/-}라면{space}{word.text}{word_tail(tail)}"
+
+    rule generate.copula_special.cond_declarative_hamyeon
+        = rest[Relation(CondDeclarative) said @ Fixed{"하면",_} tail..]
+        => if past() { "{noun}{:이었/였}다" } else { "{noun}{:이/-}라" } ++ "{space}{said.text}{word_tail(tail)}"
+}

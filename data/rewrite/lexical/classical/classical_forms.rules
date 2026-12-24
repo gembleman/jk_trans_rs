@@ -1,0 +1,44 @@
+phase lexical
+
+rule classical_forms.zarashimu =
+    ざら:[p=助動詞 l=ず t=文語助動詞-ズ$ f=未然形 s=ざら]{token(s=なく l=ない t=助動詞-ナイ f=連用形-一般)}
+    し:[p=動詞-非自立可能 l=為る t=文語サ行変格 f=連用形 s=し adj]{token(s=する t=サ行変格 f=終止形-一般)}
+    む:[p=助動詞 l=む t=文語助動詞-ム$ f=終止形 s=む adj]{blank}
+
+rule classical_forms.ashikarazu_adj_final =
+    あしから:[p=形容詞 l=悪しい s=あしから]{retag(副詞, "あしからず_양해 바랍니다")}
+    ず:[p=助動詞 l=ず s=ず adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule classical_forms.ashikarazu_kanji_final =
+    (< [p=補助記号-読点])
+    悪しから:[p=形容詞 l=悪しい s=悪しから]{retag(副詞, "悪しからず_양해 바랍니다")}
+    ず:[p=助動詞 l=ず s=ず adj]{blank}
+    (> [EOS | p=補助記号-句点])
+
+rule classical_forms.torasu_give = (< [p=助詞-格助詞 s=を]) [p=動詞 l=取らす f=意志推量形 !fk=fused]{token(l=与える t=下一段-ア行)}
+
+rule classical_forms.are_concessive =
+    (< [p=名詞] [p=助詞-係助詞 l=は])
+    あれ:[p=動詞 l=有る f=已然形 s=あれ]{token(s=ある t=五段-ラ行 f=終止形-一般)}
+    読点:[p=補助記号-読点 adj]{token(s=が p=助詞-接続助詞 l=が t= f=)}
+
+rule classical_forms.mo_concessive.aux =
+    (< [p=助動詞 l=た|れる|られる|せる|させる f=終止形 !fk=fused])
+    も:[p=助詞-係助詞 s=も]{token(s=が p=助詞-接続助詞 l=が t= f=)}
+    (> [p=補助記号-読点])
+    (!> [p=補助記号-読点] [p=名詞 l=同然|同様])
+
+rule classical_forms.mo_concessive.auxiliary_verb =
+    (< [p=動詞-非自立可能 !l=為る|成る f=終止形 !fk=fused])
+    も:[p=助詞-係助詞 s=も]{token(s=が p=助詞-接続助詞 l=が t= f=)}
+    (> [p=補助記号-読点])
+
+rule classical_forms.mo_concessive.clause =
+    (< [p=動詞 !l=見る|聞く|語る|言う|有る|居る f=終止形|連体形 !fk=fused])
+    も:[p=助詞-係助詞 s=も]{token(s=が p=助詞-接続助詞 l=が t= f=)}
+    (> [!(p=補助記号 | p=助詞 | p=助動詞 | p=名詞-数詞 | l=同然|同様|同じ|何|何も|為る|地獄|自由|勝手|良い|無い|否|及ぶ|又 | l=へったくれ | s=よし|なし)])
+    (!> [p=動詞] [p=助動詞]? [p=助詞-係助詞 s=も])
+    (!< [p=動詞] [p=助詞-係助詞 s=も] [p=動詞])
+
+rule classical_forms.kure_sae_continuative = kure:[p=動詞-非自立可能 l=呉れる f=命令形 s=くれ]{token(f=連用形-一般)} (> [p=助詞-副助詞 s=さえ])

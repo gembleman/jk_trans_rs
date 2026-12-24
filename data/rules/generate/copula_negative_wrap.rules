@@ -1,0 +1,32 @@
+phase generate
+
+table copula_negative_wrap : ending(noun: Text, body: Text, orphan: CopulaOrphan, particled: Bool) -> Text entry {
+    rule generate.copula_negative_wrap.spoken_geot =
+        where particled && register: Plain|Casual|Haeyo && (noun: "것" || ends(noun, " 것"))
+        => replace_end(noun, "것", "거") ++ space ++ body
+
+    rule generate.copula_negative_wrap.particled =
+        where particled && !(noun: "")
+        => noun ++ space ++ body
+
+    rule generate.copula_negative_wrap.geo = where noun: "거" => "게{space}{body}"
+
+    rule generate.copula_negative_wrap.geureon_geon = where noun: "그런 건" => "그런 건{space}{body}"
+
+    rule generate.copula_negative_wrap.subject
+        => emit call negative_clause(subject=text(call negative_subject(noun=text(noun))?), body=text(body), orphan=orphan)?
+}
+
+table copula_declarative_quote : ending(noun: Text, closing: Text, negative: Bool, orphan: CopulaOrphan) -> Text {
+    rule generate.copula_declarative_quote.negative =
+        where negative
+        => emit call negative_clause(subject=text(call negative_subject(noun=text(noun))?), body=text(if past() { literal("아니었다") } else { literal("아니라") } ++ closing), orphan=orphan)?
+
+    rule generate.copula_declarative_quote.past_hada =
+        where past() && ends(noun, "하다")
+        => replace_end(noun, "하다", "했다") ++ closing
+
+    rule generate.copula_declarative_quote.past = where past() => "{noun}{:이었다/였다}{closing}"
+
+    rule generate.copula_declarative_quote.nonpast => "{noun}{:이라/라}{closing}"
+}

@@ -1,0 +1,65 @@
+phase lexical
+
+rule tail_forms.dokoro_ka_end =
+    (< [p=動詞|助動詞|形容詞])
+    [p=名詞 l=所 s=どころ adj]{token(s=どころ p=助詞-副助詞 l=どころ t= f=)}
+    [p=助詞-終助詞|助詞-副助詞 s=か adj]{token(s=か p=助詞-副助詞 l=か t= f=)}
+    (> [EOS | p=補助記号])
+
+rule tail_forms.wake_ni_wa_cut =
+    (< [p=動詞|助動詞 f=連体形|終止形])
+    [p=名詞 l=訳 s=わけ|訳 adj]{token(s=よう p=名詞-普通名詞-一般 l=様_수 t= f= k=ヨウ)}
+    [p=助詞-格助詞 s=に adj]{blank}
+    (> [p=助詞-係助詞 l=は] [p=補助記号]*? [EOS])
+
+rule tail_forms.te_mo_nee =
+    (< [p=助詞-接続助詞 s=て|で] [p=助詞-係助詞 s=も])
+    (!< [p=助動詞 l=ず] [p=助詞-接続助詞 s=で] [p=助詞-係助詞 s=も])
+    [p=形容詞-非自立可能 l=無い s=ねえ|ねぇ|ねー adj]{token(s=ね p=助詞-終助詞 l=ね t= f=)}
+    (> [EOS | p=補助記号])
+
+rule tail_forms.te_oite_kure =
+    [p=動詞-非自立可能 l=置く s=おい|置い|といて]{token(s=おけ f=命令形)}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=動詞-非自立可能 l=呉れる f=命令形 s=くれ adj]{blank}
+    (< [p=助詞-接続助詞 s=て|で])
+
+rule tail_forms.sou_ni_arimasen =
+    (< [p=動詞|助動詞 f=連用形] [p=形状詞-助動詞語幹 l=そう-様態] [p=助動詞 l=だ s=に] [p=助詞-係助詞 s=も|は]?)
+    [p=動詞-非自立可能 l=有る s=あり adj]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    [p=助動詞 l=ます s=ませ adj]{token(s=です l=です t=助動詞-デス f=終止形-一般)}
+    [p=助動詞 l=ず s=ん adj]{blank}
+    (!> [p=助動詞])
+
+rule tail_forms.sou_ni_arimasen_deshita =
+    (< [p=動詞|助動詞 f=連用形] [p=形状詞-助動詞語幹 l=そう-様態] [p=助動詞 l=だ s=に] [p=助詞-係助詞 s=も|は]?)
+    [p=動詞-非自立可能 l=有る s=あり adj]{token(s=なかっ p=形容詞-非自立可能 l=無い t=形容詞 f=連用形-促音便)}
+    [p=助動詞 l=ます s=ませ adj]{token(s=た l=た t=助動詞-タ f=終止形-一般)}
+    [p=助動詞 l=ず s=ん adj]{token(s=です l=です t=助動詞-デス f=終止形-一般)}
+    [p=助動詞 l=です s=でし adj]{blank}
+    [p=助動詞 l=た adj]{blank}
+
+rule tail_forms.te_toite_kure =
+    [p=助動詞 l=とく s=とい]{token(f=命令形 s=とけ)}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=動詞-非自立可能 l=呉れる f=命令形 s=くれ adj]{blank}
+
+rule tail_forms.yatte_nokeru =
+    [p=動詞 l=遣る s=やっ]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=動詞 l=退ける|除ける adj]{lemma(遣り遂げる)}
+
+rule tail_forms.shiru_yoshi_mo_nai =
+    (< [p=動詞 l=知る s=知る|しる])
+    [p=名詞 l=由 adj]{token(s=よう p=名詞-普通名詞-一般 l=様_수 t= f= k=ヨウ)}
+
+rule tail_forms.nado_no_you_ni =
+    (< [p=助詞-副助詞 l=など])
+    [p=助詞-格助詞 s=の adj]{token(s=と l=と)}
+    [p=形状詞-助動詞語幹 l=様 s=よう adj]{blank}
+    [p=助動詞 l=だ s=に adj]{token(s=ともに p=副詞 l=など_같이 t= f=)}
+
+rule tail_forms.da_koto_exclaim =
+    (< [p=助動詞 l=だ|です s=だ|です f=終止形])
+    [p=名詞 l=事 s=こと adj]{token(s=ね p=助詞-終助詞 l=ね t= f=)}
+    (> [EOS | p=補助記号-句点|補助記号-読点|補助記号-一般])

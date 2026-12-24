@@ -1,0 +1,7 @@
+phase analysis
+
+rule kko_stem.noun_renyou =
+    stem:[p=名詞-普通名詞-一般 s[-1:]:"り"]{token(p=動詞-一般 l=$stem.s|udan t=五段-ラ行 f=連用形-一般)}
+    [p=接尾辞-名詞的-一般 s=っこ adj]
+    (> [p=形容詞 l=無い | p=動詞 l=有る])
+    anchor stem: s=*

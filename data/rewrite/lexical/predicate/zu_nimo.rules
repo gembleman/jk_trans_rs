@@ -1,0 +1,12 @@
+phase lexical
+
+rule zu_nimo.even_without =
+    (< [p=動詞|助動詞 f=未然形])
+    [p=助動詞 l=ず s=ず]{token(s=なく l=ない t=助動詞-ナイ f=連用形-一般 k=ナク)}
+    [p=助詞-格助詞 s=に]{token(s=て p=助詞-接続助詞 l=て k=テ)}
+    (> [p=助詞-係助詞 s=も] [!s=程|ほど !l=居る])
+
+rule zu_nimo.cannot_help =
+    (< [p=助動詞 l=ず s=ず] [p=助詞-格助詞 s=に])
+    [p=助詞-係助詞 s=も]{blank}
+    (> [l=居る])

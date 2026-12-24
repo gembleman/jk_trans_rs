@@ -1,0 +1,121 @@
+phase grammar
+
+use common::boundary::{%HEADLESS_PREV}
+use common::pos::{%ARU_RENYOU, %COPULA_DE, %DE_OR_CONJUNCTION}
+
+rule headless_de_aru.arou =
+    (< [!BOS])
+    de:[%COPULA_DE]
+    aru:[p=動詞-非自立可能 l=有る k=アロ f=命令形$]{token(s=あろう f=意志推量形 k=アロウ)}
+    => de => token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)
+
+rule headless_de_aru.volitional_final join =
+    (< [p=名詞|代名詞|形状詞|助動詞])
+    de:[%COPULA_DE]
+    aru:[p=動詞-非自立可能 l=有る k=アロウ|アラウ f=意志推量形 !fk=fused]{blank(de moved)}
+    (> [EOS | p=補助記号-句点])
+    => de => token(s=だろう p=助動詞 l=だ t=助動詞-ダ f=意志推量形 k=ダロウ)
+
+rule headless_de_aru.filler_arimasu join =
+    (< [p=感動詞 !p=感動詞-フィラー])
+    de:[%COPULA_DE]
+    aru:[l=有る s=あり | l=御座る s=ござい|御座い]
+    masu:[p=助動詞 l=ます s=ます]
+    => de, aru, masu => blank(de moved)
+
+rule headless_de_aru.filler_gozaru join =
+    (< [p=感動詞 !p=感動詞-フィラー])
+    de:[%COPULA_DE]
+    aru:[l=御座る s=ござる f=終止形 !fk=fused]
+    => de, aru => blank(de moved)
+
+rule headless_de_aru.desu join =
+    (< [%HEADLESS_PREV])
+    de:[%COPULA_DE]
+    aru:[%ARU_RENYOU]
+    masu:[p=助動詞 l=ます s=ます]
+    f1:[p=助詞-終助詞]?
+    (> [!p=助詞-終助詞])
+    => de => copy(masu s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)
+       aru if f1 => copy(f1)
+       aru, masu, f1 => blank(de moved)
+
+rule headless_de_aru.deshou.one_particle join =
+    (< [%HEADLESS_PREV])
+    de:[%COPULA_DE]
+    aru:[%ARU_RENYOU]
+    masu:[p=助動詞 l=ます s=ましょう]
+    f1:[p=助詞-終助詞]
+    (> [!p=助詞-終助詞])
+    => de => copy(masu s=でしょう p=助動詞 l=です t=助動詞-デス f=意志推量形)
+       aru => copy(f1)
+       masu, f1 => blank(de moved)
+
+rule headless_de_aru.gozaru join =
+    (< [%HEADLESS_PREV])
+    de:[%COPULA_DE]
+    gozaru:[p=動詞-非自立可能 l=御座る k=ゴザル f=終止形|連体形 !fk=fused]
+    f1:[p=助詞-終助詞]?
+    (> [!p=助詞-終助詞])
+    => de => copy(gozaru s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)
+       gozaru if f1 => copy(f1)
+       gozaru, f1 => blank(de moved)
+
+rule conjunctive_de_aru.areba.koso =
+    (< [%HEADLESS_PREV])
+    de:[%DE_OR_CONJUNCTION]
+    aru:[p=動詞-非自立可能 l=有る k=アレ f=仮定形 !fk=fused]
+    ba:[p=助詞-接続助詞 s=ば]
+    koso:[s=こそ]{token(s=であればこそ p=接続詞 l=であればこそ t= f=)}
+    => de, aru, ba => blank(de moved)
+
+rule conjunctive_de_aru.areba join =
+    (< [%HEADLESS_PREV])
+    de:[%DE_OR_CONJUNCTION]
+    aru:[p=動詞-非自立可能 l=有る k=アレ f=仮定形 !fk=fused]
+    ba:[p=助詞-接続助詞 s=ば]{token(s=であれば p=接続詞 l=であれば t= f=)}
+    (> [!s=こそ])
+    => de, aru => blank(de moved)
+
+rule host_de_aru.ba_koso =
+    (< [p=名詞|代名詞|形状詞|接尾辞])
+    da:[%COPULA_DE | p=助動詞 l=だ s=なら f=仮定形 !fk=fused]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ダ)}
+    aru:[p=動詞-非自立可能 l=有る k=アレ f=仮定形 !fk=fused]?{token(s=から p=助詞-接続助詞 l=から t= f= k=カラ)}
+    ba:[p=助詞-接続助詞 s=ば]
+    koso:[p=助詞-係助詞 s=こそ]
+    => ba if aru => token(s=こそ p=助詞-係助詞 l=こそ t= f= k=コソ)
+       ba => token(s=から p=助詞-接続助詞 l=から t= f= k=カラ)
+       koso if aru => blank
+
+rule conjunctive_de_aru.naraba join =
+    (< [%HEADLESS_PREV])
+    de:[%DE_OR_CONJUNCTION]
+    aru:[p=動詞-非自立可能 l=有る k=アル f=終止形|連体形 !fk=fused]
+    nara:[p=助動詞 l=だ s=なら f=仮定形 !fk=fused]
+    ba:[p=助詞-接続助詞 s=ば]{token(s=であるならば p=接続詞 l=であるならば t= f=)}
+    => de, aru, nara => blank(de moved)
+
+rule conjunctive_de_aru.nara join =
+    (< [%HEADLESS_PREV])
+    de:[%DE_OR_CONJUNCTION]
+    aru:[p=動詞-非自立可能 l=有る k=アル f=終止形|連体形 !fk=fused]
+    nara:[p=助動詞 l=だ s=なら f=仮定形 !fk=fused]{token(s=であるなら p=接続詞 l=であるなら t= f=)}
+    (> [!(p=助詞-接続助詞 s=ば)])
+    => de, aru => blank(de moved)
+
+rule conjunctive_de_aru.noni join =
+    (< [%HEADLESS_PREV])
+    de:[%DE_OR_CONJUNCTION]
+    aru:[p=動詞-非自立可能 l=有る k=アル f=終止形|連体形 !fk=fused]
+    の:[p=助詞-準体助詞 s=の]
+    に:[p=助詞-格助詞 s=に]{token(s=であるのに p=接続詞 l=であるのに t= f=)}
+    => de, aru, の => blank(de moved)
+
+rule conjunctive_de_aru.karashite join =
+    (< [%HEADLESS_PREV])
+    de:[%DE_OR_CONJUNCTION]
+    aru:[p=動詞-非自立可能 l=有る k=アル f=終止形|連体形 !fk=fused]
+    kara:[p=助詞-接続助詞 s=から]
+    shi:[p=動詞 l=為る s=し]
+    te:[p=助詞-接続助詞 s=て]{token(s=であるからして p=接続詞 l=であるからして t= f=)}
+    => de, aru, kara, shi => blank(de moved)

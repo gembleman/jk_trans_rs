@@ -1,0 +1,9 @@
+phase analysis
+
+rule nanto_reading.how_much =
+    nanto:[p=副詞 l="なんと_정말"]{lemma("なんと_얼마나")}
+    (> [p=接頭辞]? [p=形容詞|形状詞|名詞-普通名詞-サ変形状詞可能] [p=助動詞 l=だ]? [p=助詞-準体助詞] [p=助動詞 l=です|だ s=でしょう|だろう])
+
+rule nanto_reading.said_after_pause =
+    nanto:[p=副詞 l="なんと_놀랍게도"]{lemma("なんと_뭐라고")}
+    (> [p=補助記号 s=…|―|──] [p=補助記号]? [l=言う|仰る|おっしゃる|申す])

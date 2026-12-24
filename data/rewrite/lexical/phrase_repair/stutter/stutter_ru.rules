@@ -1,0 +1,17 @@
+phase lexical
+
+rule stutter.ru.stem = verb:[p=動詞 t=上一段|下一段 f=連用形]{token(f=終止形-一般)} gap:[p=補助記号 s=、] ru:[p=助動詞 s=る] => gap, ru => blank
+
+rule stutter.ru.voice =
+    (< [p=動詞])
+    verb:[p=助動詞 t=助動詞-レル f=連用形]{token(f=終止形-一般)}
+    gap:[p=補助記号 s=、]
+    ru:[p=助動詞 s=る]
+    => gap, ru => blank
+
+rule stutter.ru.te_iru =
+    te:[p=助詞-接続助詞 s=て]
+    cut:[p=補助記号 s=っ]
+    more:[p=補助記号 s=っ|、|…]*2
+    ru:[p=助動詞 s=る]{token(s=いる p=動詞-非自立可能 l=居る t=上一段-ア行 f=終止形-一般 k=イル)}
+    => cut, more => blank

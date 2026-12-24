@@ -1,0 +1,7 @@
+phase grammar
+
+rule no_de_nai.contrast =
+    (< [p=動詞|助動詞|形容詞 f=連体形])
+    [p=助詞-準体助詞 l=の adj]
+    [p=助動詞 l=だ s=で adj]{token(s=じゃ f=連用形-融合)}
+    (> [p=形容詞 l=無い adj])

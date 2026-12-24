@@ -1,0 +1,7 @@
+phase grammar
+
+rule restore_verb_tsukusu =
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎしちにびみり" ex=renyou_noun_verb_listed]
+    tsukusu:[p=動詞-非自立可能 l=尽くす f=連用形 !fk=fused]
+    anchor tsukusu
+    => noun => token(p=動詞-一般 l=$noun.s|dict t=$noun.s|row f=連用形-一般)

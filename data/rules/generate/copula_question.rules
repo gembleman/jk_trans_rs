@@ -1,0 +1,11 @@
+phase generate
+
+table copula_question : ending(noun: Text) -> Text {
+    rule generate.copula_question.question
+        => select register {
+            Plain => "{noun}니"
+            Casual => "{noun}야"
+            Haeyo => "{noun}예요"
+            Hapsyo => "{noun}입니까"
+        }
+}

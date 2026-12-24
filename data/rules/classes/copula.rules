@@ -1,0 +1,40 @@
+phase common
+
+class da_desu_ja_lemma sense = だ です じゃ
+class copula_da_to_surface = だ と
+class copula_sou_surface = っす っス ッス ッす でっす
+class desu_ssu_surface = です っす
+class copula_no_e_final_surface = の え
+class copula_sa_na_final_surface = さ な
+class copula_circumstance_head_surface = まま 調子
+class copula_ground_head_surface = 様子 話 感じ 予想 計算 噂 見立て
+class copula_kuchiburi_surface = 口ぶり 口振り
+class copula_final_ka_ne_lemma sense = か ね
+class head_nai_aru_lemma sense = 無い 有る ない ある
+class ja_surface = じゃ じゃあ じゃぁ じゃー
+class sa_na_yo_final_surface = さ な よ
+class shika_place_pronoun_surface = ここ そこ あそこ どこ
+class degree_particle_surface = くらい ぐらい ほど すぎ 過ぎ
+class quote_verb_lemma sense = 言う いう 呼ぶ
+class quote_noun_surface = 人 の こと 感じ やつ 名前 言葉 話
+class de_wa_nai_surface = ではありません ではありませんか ではありませんかな ではない ではないか
+class na_no_surface = なの なのね なのよ なのよね なのか なのかな なのに なのにぃ
+class nan_copula_surface = なんですか なんだ なんだよ なんですから
+
+class desu_masu_lemma sense = です ます
+
+class deshou_base = でしょ でしょう
+
+class na_da_surface = な だ
+
+class desu_da_lemma sense = です だ
+
+class da_ja_lemma sense = だ じゃ
+
+class ja_dewa_surface = じゃ では
+
+class da_desu_surface = だ です
+
+class copula_na_no_clause_case_surface = が を と
+
+class copula_naku_even_surface = とも たって

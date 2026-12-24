@@ -1,0 +1,34 @@
+phase grammar
+
+rule nari.select.left = (< [p=助詞 s=なり l=なり|なり-選択] [!p=補助記号-句点]*?) [p=助詞 s=なり l=なり]{token(p=助詞-副助詞 l=なり-選択)}
+
+rule nari.select.right join = [p=助詞 s=なり l=なり]{token(p=助詞-副助詞 l=なり-選択)} (> [!p=補助記号-句点]*? [p=助詞 s=なり l=なり|なり-選択])
+
+rule nari.single join =
+    [p=助詞 !p=助詞-副助詞 s=なり l=なり]{retag(助詞-副助詞, "=")}
+    (!< [p=助詞 s=なり l=なり|なり-選択] [!p=補助記号-句点]*?)
+    (!> [!p=補助記号-句点]*? [p=助詞 s=なり l=なり|なり-選択])
+
+rule nari.suffix.ni_no =
+    (< [p=名詞 | p=代名詞 !s=それ|これ|あれ|どれ|ここ|そこ|あそこ])
+    [p=接尾辞-名詞的-一般 s=なり l=形]{token(p=助詞-副助詞 l=なり)}
+    (> [p=助詞-格助詞 s=に|の])
+
+rule nari.suffix.to join =
+    (< [p=代名詞 l=何|何処|誰|何時|何れ|何方])
+    [p=接尾辞-名詞的-一般 s=なり l=形]{token(p=助詞-副助詞 l=なり)}
+    (> [p=助詞-格助詞 s=と])
+
+rule nari.final.copula join =
+    (< [p=名詞|代名詞])
+    [p=助動詞 s=なり l=なり-断定 f=終止形 !fk=fused]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (> [EOS | p=補助記号])
+    (!< [s=なり] [_]*?)
+    (!> [_]*? [s=なり])
+
+rule nari.final.suffix join =
+    (< [p=名詞])
+    [p=接尾辞-名詞的-一般 s=なり l=形]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (> [EOS | p=補助記号])
+    (!< [s=なり] [_]*?)
+    (!> [_]*? [s=なり])

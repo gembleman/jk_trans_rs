@@ -1,0 +1,25 @@
+phase lexical
+
+rule uso_tsukeru.negative_potential =
+    (< [p=名詞 s=嘘|ウソ|うそ] [p=助詞-格助詞|助詞-係助詞 s=を|は]?)
+    tsuke:[p=動詞 l=付ける s=つけ f=未然形]{token(l=つく)}
+    (> [p=助動詞 l=ない])
+
+rule uso_tsukeru.dictionary_potential =
+    (< [p=名詞 s=嘘|ウソ|うそ] [p=助詞-格助詞|助詞-係助詞 s=を|は]?)
+    tsukeru:[p=動詞 l=付ける s=つける f=終止形|連体形]{token(l=つく)}
+
+rule uso_tsukeru.compound_aspect =
+    (< [p=名詞 s=嘘|ウソ|うそ] [p=助詞-格助詞|助詞-係助詞 s=を|は]?)
+    tsuki:[p=動詞 l=付く|つく|吐く|突く f=連用形]{token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般 k=シ)}
+    (> [p=動詞 l=続ける|始める])
+
+rule uso_tsukeru.imperative_after_object =
+    (< [p=名詞 s=嘘|ウソ|うそ] [p=助詞-格助詞 s=を])
+    [p=動詞 l=付ける s=つけ|つけよ|つけっ]{token(l=付く t=五段-カ行 f=命令形)}
+    (> [EOS | p=補助記号 | s=よ|っ|と|って])
+
+rule uso_tsukeru.split_kana =
+    u:[p=感動詞-フィラー l=うー k=ウ]{blank}
+    so:[p=副詞 l=そう k=ソ]{token(s=嘘 p=名詞-普通名詞-一般 l=嘘 t= f= k=ウソ)}
+    tsuku:[p=動詞 l=付く|つく|吐く|突く f=連用形]

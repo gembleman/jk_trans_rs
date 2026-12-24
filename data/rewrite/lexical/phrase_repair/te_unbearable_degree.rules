@@ -1,0 +1,14 @@
+phase lexical
+
+use common::forms::{%STEM_CONTINUATIVE}
+use common::unbearable_tail::{%DEGREE_HOST, %DEGREE_LINK}
+
+rule te_unbearable_degree.split =
+    (< [%DEGREE_HOST] [%DEGREE_LINK])
+    [p=名詞 s=仕方|しかた|仕様|しょう|しょーが]{blank}
+    [p=助詞-格助詞 s=が adj]?{blank}
+    [p=形容詞 l=無い adj !%STEM_CONTINUATIVE]{retag(形容詞-一般, "仕方無い_견딜 수 없")}
+
+rule te_unbearable_degree.single =
+    (< [%DEGREE_HOST] [%DEGREE_LINK])
+    [p=形容詞 l=仕方無い !%STEM_CONTINUATIVE]{retag(形容詞-一般, "仕方無い_견딜 수 없")}

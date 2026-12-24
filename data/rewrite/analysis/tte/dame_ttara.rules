@@ -1,0 +1,8 @@
+phase analysis
+
+rule dame_ttara.plain =
+    ダメ:[p=名詞-普通名詞-形状詞可能 l=駄目 k=ダメ]
+    っ:[p=助動詞 l=つう s=っ adj]
+    たら:[p=助動詞 l=たら s=たら adj]
+    (> [!s=ダメ|だめ])
+    => ダメ, っ, たら => merge(s=$s p=感動詞-一般 l=ダメったら t= f= k=ダメッタラ fresh)

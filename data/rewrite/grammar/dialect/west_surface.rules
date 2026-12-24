@@ -1,0 +1,13 @@
+phase grammar
+
+rule west_surface.jake_kara_e = da:[p=助動詞 l=だ s=じゃ]{token(s=だ)} kara:[p=助詞-接続助詞 l=から s=けえ|けー|けぇ adj]{token(s=から)}
+
+rule west_surface.charo_te_yaru = te:[p=助詞-接続助詞 l=て s=ちゃ]{token(s=て)} yaru:[p=動詞-非自立可能 l=遣る s=ろう|ろ adj]{token(s=やろう)}
+
+rule west_surface.toru_hen =
+    toru:[p=助動詞 l=とる]{token(s=とら f=未然形-一般)}
+    へん:[p=助動詞 l=へん f=終止形|連体形 !fk=fused]{token(s=ない l=ない t=助動詞-ナイ)}
+
+rule west_surface.toru_hen_katta =
+    toru:[p=助動詞 l=とる]{token(s=とら f=未然形-一般)}
+    へんかっ:[p=助動詞 l=へん s=へんかっ f=連用形 !fk=fused]{token(s=なかっ l=ない t=助動詞-ナイ f=連用形-促音便)}

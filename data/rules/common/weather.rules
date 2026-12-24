@@ -1,0 +1,4 @@
+phase common
+
+list WEATHER_PREDICATE_NOUNS = 雨|雪|晴れ|曇り|霧|嵐
+list WEATHER_BECOME_NOUNS = 大雨|大雪

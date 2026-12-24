@@ -1,0 +1,16 @@
+phase grammar
+
+rule interrogative_tte.nani = (< [BOS | p=補助記号]) [p=代名詞 l=何]{retag(感動詞-一般, "何って_뭐긴")}
+    [p=助詞-副助詞 s=って adj]{blank} (> [p=補助記号 s=、|…])
+
+rule interrogative_tte.dare = (< [BOS | p=補助記号]) [p=代名詞 l=誰]{retag(感動詞-一般, "誰って_누구긴")}
+    [p=助詞-副助詞 s=って adj]{blank} (> [p=補助記号 s=、|…])
+
+rule interrogative_tte.doko = (< [BOS | p=補助記号]) [p=代名詞 l=何処]{retag(感動詞-一般, "どこって_어디긴")}
+    [p=助詞-副助詞 s=って adj]{blank} (> [p=補助記号 s=、|…])
+
+rule interrogative_tte.itsu = (< [BOS | p=補助記号]) [p=代名詞 l=何時]{retag(感動詞-一般, "いつって_언제긴")}
+    [p=助詞-副助詞 s=って adj]{blank} (> [p=補助記号 s=、|…])
+
+rule interrogative_tte.docchi = (< [BOS | p=補助記号]) [p=代名詞 l=何方]{retag(感動詞-一般, "どっちって_어느 쪽이긴")}
+    [p=助詞-副助詞 s=って adj]{blank} (> [p=補助記号 s=、|…])

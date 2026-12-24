@@ -1,0 +1,23 @@
+phase analysis
+
+rule toi_pair.listing =
+    [p=名詞|代名詞|接尾辞-名詞的|接尾辞-形状詞的]
+    to1:[p=助詞-格助詞 s=と adj]
+    ii1:[s=いい p=形容詞|動詞 adj]
+    comma:[p=補助記号-読点 adj]?
+    det:[p=連体詞 adj]?
+    [p=名詞|代名詞|接尾辞-名詞的|接尾辞-形状詞的 adj]
+    to2:[p=助詞-格助詞 s=と adj]
+    ii2:[s=いい p=形容詞|動詞 adj]
+    anchor to1
+    => to1, ii1 => merge(s=$s p=助詞-副助詞 l=といい k=$k fresh)
+       to2, ii2 => merge(s=$s p=助詞-副助詞 l=といい k=$k fresh)
+
+rule toi_pair.listing_next =
+    (< [p=名詞|代名詞|接尾辞-名詞的|接尾辞-形状詞的 adj] [p=助詞-格助詞 s=と adj] [s=いい p=形容詞|動詞 adj] [p=補助記号-読点 adj])
+    det:[p=連体詞 adj]?
+    [p=名詞|代名詞|接尾辞-名詞的|接尾辞-形状詞的 adj]
+    to:[p=助詞-格助詞 s=と adj]
+    ii:[s=いい p=形容詞|動詞 adj]
+    anchor to
+    => to, ii => merge(s=$s p=助詞-副助詞 l=といい k=$k fresh)

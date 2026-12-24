@@ -1,0 +1,10 @@
+phase analysis
+
+rule gotoni.predicate_tabi =
+    v:[p=動詞|形容詞 f=終止形|連体形 !fk=fused]{token(f=連体形-一般)}
+    ごと:[p=接尾辞-名詞的 l=毎 s=ごと|毎 adj]{token(p=名詞-普通名詞-助数詞可能 l=度 t= f= k=ゴト)}
+    に:[p=助詞-格助詞 s=に adj]
+
+rule gotoni.adjectival_koto =
+    [p=名詞-普通名詞-形状詞可能|名詞-普通名詞-サ変形状詞可能]
+    ごと:[p=接尾辞-名詞的 l=毎 s=ごと adj]{retag(名詞-普通名詞-一般, 事_일)}

@@ -1,0 +1,143 @@
+phase analysis
+
+rule cut_words.senpa_stretch =
+    せん:[p=名詞-数詞 l=千 k=セン]
+    ぱ:[p=接尾辞-名詞的-助数詞 s=ぱ adj]
+    のび1:[p=感動詞|補助記号 s=あ|ああ|あぁ|ああぁ|あい|あいっ|いっ|ひっ adj]
+    のび2:[p=感動詞|補助記号 s=あ|ああ|あぁ|ああぁ|あい|あいっ|いっ adj]?
+    のび3:[p=感動詞|補助記号 s=あ|ああ|あぁ|ああぁ|あい|あいっ|いっ|いー adj]?
+    => せん, ぱ, のび1, のび2, のび3 => merge(s=$s p=名詞-普通名詞-一般 l=先輩 t= f= k=センパイ fresh=漢)
+
+rule cut_words.senpa_before_cut_mark =
+    せん:[p=名詞-数詞 l=千 k=セン]
+    ぱ:[p=接尾辞-名詞的-助数詞 s=ぱ adj]
+    (> [p=補助記号 | p=感動詞])
+    (!> [p=補助記号 s=ぁ|あ] [p=補助記号]*3? [s=い|いっ|いぃ|いー])
+    (!> [p=補助記号 s=…|、|‥|―|ッ|っ] [p=補助記号]*2? [s=い|いっ|いぃ|いー|ぃ|ぃっ])
+    => せん, ぱ => merge(s=$s p=名詞-普通名詞-一般 l=先輩 t= f= k=センパイ fresh=漢)
+
+rule cut_words.senpa_kata_before_mark = [p=名詞 l=センパ k=センパ]{token(p=名詞-普通名詞-一般 l=先輩 t= f= k=センパイ)} (> [p=補助記号])
+
+rule cut_words.ippa_lisp_ending =
+    いっ:[p=名詞-数詞 s=いっ|イッ]
+    ぱ:[p=接尾辞-名詞的-助数詞 s=ぱ adj]
+    おわり:[p=名詞|感動詞|副詞|記号 s=ひ|ひっ|ひら|イ|ぃ adj]
+    => いっ, ぱ, おわり => merge(s=$s p=副詞 l=一杯 t= f= k=イッパイ fresh=和)
+
+rule cut_words.ippa_before_cut_mark =
+    いっ:[p=名詞-数詞 s=いっ|イッ]
+    ぱ:[p=接尾辞-名詞的-助数詞 s=ぱ adj]
+    (> [p=補助記号 s=…|―|‥|っ|ッ])
+    (!> [p=補助記号]*3? [s=い|いい|いっ|いぃ|ぃ|ぃい])
+    => いっ, ぱ => merge(s=$s p=副詞 l=一杯 t= f= k=イッパイ fresh=和)
+
+rule cut_words.kupa_stretch =
+    く:[p=名詞-数詞 l=九 k=ク]
+    ぱ:[p=接尾辞-名詞的-助数詞 s=ぱ adj]
+    (> [p=補助記号 s=ぁ|あ adj])
+    => く, ぱ => merge(s=$s p=副詞 l=くぱぁ_쩍 t= f= k=クパア fresh=和)
+
+rule cut_words.kupa_before_tte_or_suru =
+    く:[p=名詞-数詞 l=九 k=ク]
+    ぱ:[p=接尾辞-名詞的-助数詞 s=ぱ adj]
+    (> [p=助詞 s=って adj | p=動詞 l=為る adj])
+    => く, ぱ => merge(s=$s p=副詞 l=くぱぁ_쩍 t= f= k=クパア fresh=和)
+
+rule cut_words.sokuon_renyo_before_ppanashi = 語幹:[p=動詞 f=連用形-促音便]{token(f=連用形-一般)} ぱなし:[p=接尾辞-形状詞的 l=放し s=ぱなし adj]
+
+rule cut_words.chigau_before_cut_mark =
+    (< [BOS | p=副詞 | p=助詞 | p=補助記号 | p=感動詞])
+    [p=名詞 l=違 k=イ]{token(p=動詞-一般 l=違う t=五段-ワア行 f=終止形-一般)}
+    (> [p=補助記号 s=…|‥|―|─|、|ッ|っ])
+    (!> [p=補助記号]*4? [s=わ | l=ない])
+
+rule cut_words.kakaritsuke_i =
+    kakari:[p=動詞 l=掛かる f=連用形]
+    tsuke:[p=動詞 l=付ける f=連用形 adj]
+    i:[p=接尾辞-名詞的|名詞 s=医 adj]
+    => kakari, tsuke, i => merge(s=$s p=名詞-普通名詞-一般 l=掛かり付け医 t= f= k=カカリツケイ fresh=和)
+
+rule cut_words.iine_mark =
+    (< [BOS | p=補助記号 | p=助詞])
+    ii:[p=形容詞 l=良い s=いい f=終止形]
+    ne:[p=助詞-終助詞 s=ね adj]
+    (> [p=助詞-係助詞|助詞-格助詞 s=も|の|が|を|は])
+    => ii, ne => merge(s=$s p=名詞-普通名詞-一般 l=いいね_좋아요 t= f= k=イイネ fresh=和)
+
+rule cut_words.hyoushinuke =
+    hyoushi:[p=名詞 l=拍子]
+    nuke:[p=動詞 l=抜ける f=連用形 adj]
+    (> [l=為る])
+    => hyoushi, nuke => merge(s=$s p=名詞-普通名詞-サ変可能 l=拍子抜け t= f= k=ヒョウシヌケ fresh=和)
+
+rule cut_words.adjective_cry_two =
+    (< [BOS | p=補助記号 | p=感動詞])
+    stem:[p=名詞|接頭辞|接尾辞|形容詞 s=高|寒|熱|暑|強|甘|軽|痛|重|早|速|弱|安|薄|濃|辛|臭|遅|近|遠|狭|若|怖]
+    stop:[p=補助記号 s=っ|ッ adj]
+    (> [EOS | p=補助記号])
+    => stem, stop => merge(s=$s p=形容詞-一般 l=$stem.sい t=形容詞 f=終止形-一般 k=$k fresh=和)
+
+rule cut_words.adjective_cry_one =
+    (< [BOS | p=補助記号 | p=感動詞])
+    cry:[p=動詞|名詞 s=早っ|速っ|重っ|弱っ|熱っ|臭っ|早ッ|速ッ|重ッ|弱ッ|熱ッ|臭ッ]{token(p=形容詞-一般 l=$cry.s[:-1]い t=形容詞 f=終止形-一般)}
+    (> [EOS | p=補助記号])
+
+rule cut_words.yogi_naku_sareru =
+    yogi:[p=名詞 l=余儀]
+    naku:[p=形容詞 l=無い s=なく adj]
+    sa:[p=動詞 l=為る s=さ adj]
+    re:[p=助動詞 l=れる adj]
+    => yogi, naku, sa, re => merge(re s=$s p=動詞-一般 l=余儀無くされる_강요받다 t=下一段-ラ行 k=$k)
+
+rule cut_words.nante_noun =
+    (< [BOS | !p=名詞|代名詞|接尾辞 !s=も|でも])
+    nan:[p=代名詞 l=何 s=なん|何]
+    te:[p=助詞-副助詞|助動詞 s=て adj]
+    (> [p=名詞-普通名詞-一般|名詞-普通名詞-副詞可能 !l=事|物|所|嘘|先生|母|父|親 adj] [EOS | !s=に|へ|って])
+    => nan, te => merge(s=$s p=連体詞 l=何て_무슨 t= f= k=ナンテ fresh=和)
+
+rule cut_words.nante_noun_ni =
+    (< [BOS | !p=名詞|代名詞|接尾辞 !s=も|でも])
+    nan:[p=代名詞 l=何 s=なん|何]
+    te:[p=助詞-副助詞|助動詞 s=て adj]
+    (> [p=名詞-普通名詞-一般|名詞-普通名詞-副詞可能 !l=事|物|所|嘘|先生|母|父|親 adj] [s=に|へ] [!l=言う|伝える|答える|返す|説明|話す|聞く|謝る|報告|書く|頼む|相談])
+    => nan, te => merge(s=$s p=連体詞 l=何て_무슨 t= f= k=ナンテ fresh=和)
+
+rule cut_words.deshita_noun =
+    (< [p=名詞-普通名詞-一般])
+    [p=助動詞 l=です s=でし adj]{split(token(s=で p=助詞-格助詞 l=で t= f= k=デ fresh) + token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般 k=シ fresh))}
+    [p=助動詞 l=た f=連体形-一般 adj]
+    (> [p=名詞-普通名詞-一般 adj])
+
+rule cut_words.hasamiuchi_sareru =
+    (< [p=名詞 l=挟み打ち] [p=助詞-格助詞 s=に])
+    sa:[p=動詞 l=為る s=さ adj]
+    re:[p=助動詞 l=れる adj]
+    => sa, re => merge(re s=$s p=動詞-一般 l=遭う t=下一段-ラ行 k=$k)
+
+rule cut_words.te_no_hodokoshi =
+    te:[p=名詞 l=手]
+    no:[p=助詞-格助詞 s=の adj]
+    verb:[p=動詞 l=施す f=連用形 adj]
+    (> [l=様 s=よう])
+    => te, no, verb => merge(verb s=$s l=手を施す_손쓰다 k=$k)
+
+rule cut_words.nante_koto_da =
+    (< [BOS | p=補助記号 | p=感動詞])
+    nan:[p=代名詞 l=何 s=なん|何]
+    te:[p=助詞|助動詞 s=て adj]
+    koto:[l=事 s=こと|事 adj]
+    da:[p=助動詞 l=だ s=だ adj]
+    (> [EOS | p=補助記号])
+    => nan, te, koto, da => merge(s=$s p=感動詞-一般 l=何て事だ_세상에 t= f= k=ナンテコトダ fresh=和)
+
+rule cut_words.kikoe_ga_ii =
+    (< [BOS | !s=の])
+    kikoe:[p=名詞|動詞 l=聞こえ|聞こえる s=聞こえ|きこえ]
+    ga:[p=助詞-格助詞 s=が|の adj]
+    ii:[p=形容詞 l=良い adj]
+    => kikoe, ga, ii => merge(ii s=$s p=形容詞-一般 l="聞こえが良い_듣기 좋다" k=$k)
+
+rule cut_words.ossharu_polite =
+    [p=動詞 l=仰ぐ s=仰い]{retag(動詞-一般, 仰る)}
+    (> [p=助動詞 l=ます adj])

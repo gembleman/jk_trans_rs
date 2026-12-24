@@ -1,0 +1,4 @@
+phase analysis
+
+rule tara.conditional_lemma =
+    [p=助動詞 l=た s=たら|だら]{token(l=たら f=仮定形-一般)}

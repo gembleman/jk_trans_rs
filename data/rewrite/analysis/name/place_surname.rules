@@ -1,0 +1,7 @@
+phase analysis
+
+use common::people::{@PERSON_HONORIFIC_SUFFIXES}
+
+rule place_surname.suffix =
+    place:[p=名詞-固有名詞-地名 s=大田|金海|河北|城山]{token(p=名詞-固有名詞-人名-姓)}
+    (> [p=接尾辞-名詞的-一般 s=@PERSON_HONORIFIC_SUFFIXES adj])

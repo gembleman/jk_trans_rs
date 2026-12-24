@@ -1,0 +1,12 @@
+phase lexical
+
+rule kara_ga.korekara =
+    [p=代名詞 l=此れ s=これ]{token(s=これから p=副詞 l="これから_이제부터" t= f=)}
+    [p=助詞-格助詞 s=から adj]{blank}
+    (> [p=助詞-格助詞 s=が | p=助詞-終助詞 | p=助詞-副助詞 s=か])
+
+rule kara_ga.gokurou_past =
+    (< [p=接頭辞 l=御])
+    [p=名詞 l=苦労]{lemma(苦労_수고)}
+    [p=助動詞 l=だ|じゃ s=だっ|じゃっ adj]{token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般)}
+    (> [p=助動詞 l=た])

@@ -1,0 +1,15 @@
+phase tables
+
+shape ConjectureTailRow(
+    choose conjecture: Conjecture,
+    choose form: ConjectureForm
+) -> FixedTail
+
+table conjecture_tail : ConjectureTailRow select first {
+    row seems_plain: Seems ; Plain => Tail(Eu, "ㄹ 것 같")
+    row seems_adnominal: Seems ; Adnominal => Tail(Text, " 것 같")
+    row seems_become_ni_naru: SeemsBecome ; NiNaru => Tail(Eu, "ㄹ 것 같아지")
+    row unsure_kamo: Unsure ; Kamo => Tail(Eu, "ㄹ지도 모르")
+    row as_if_stative: AsIf ; Stative => Tail(Eu, "ㄴ 듯이")
+    row as_if_prospective: AsIf ; Prospective => Tail(Eu, "ㄹ 듯이")
+}

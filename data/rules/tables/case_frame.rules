@@ -1,0 +1,260 @@
+phase tables
+
+shape CaseBaseRow(
+    choose particle: BaseKey,
+    choose verb: Lexeme,
+    choose verb_cond: Facts(VerbCond),
+    choose head: Facts(BaseCond)
+) -> BaseRole
+
+table case_base : CaseBaseRow select first {
+    row 0005: Ni ; sc=ni_occupation_verb ; _ ; !PersonDono !WhoKa => DativePlace
+    row 0007: Ni ; l=に過ぎない ; _ ; !PersonDono !WhoKa => DativePlace
+    row 0010: Ni ; sc=ni_nondative_verb ; _ ; NondativeNoun !PersonDono !WhoKa => DativePlace
+    row 0015: Ni ; l=例える|喩える ; _ ; _ => DativePlace
+    row 0016: NiWa | NiMo | Nya ; sc=ni_experiencer_verb ; !Passive !Causative !TeMorau !TeHoshii !AdjectivalSuffix ; NiPersonal | PersonDono => Experiencer
+    row 0014: NiWa | NiMo | Nya ; _ ; AbilityGoverns !Causative !TeMorau !TeHoshii !AdjectivalSuffix ; NiPersonal | PersonDono => Experiencer
+    row 0018: NiWa | NiMo | Nya ; sc=perception_visible_verb ; !Passive !Causative !TeMorau !TeHoshii !AdjectivalSuffix ; PersonalPronounHead !SubjectBefore => Experiencer
+    row 0017: Ni ; sc=ni_goal_motion_verb ; !Passive !Causative !TeMorau !TeHoshii ; p=名詞-固有名詞-人名 !PersonDono !WhoKa => DativePlace
+    row 0019: Ni ; _ ; AbilityGoverns !Passive !Causative !TeMorau !TeHoshii !AdjectivalSuffix ; NiPersonal | PersonDono => Experiencer
+    row ni_count_reached: Ni ; l=達する|及ぶ|上る|至る|成る|迫る | sc=ni_count_change_verb ; _ ; p=接尾辞-名詞的-助数詞 | CountedPerson => DativePlace
+    row 0020: Ni ; _ ; _ ; NiPersonal | PersonDono | WhoKa => DativePerson
+    row 0030: Ni ; _ ; _ ; _ => DativePlace
+    row 0040: NiWa | NiMo | Nya ; sc=ni_nondative_verb ; _ ; NondativeNoun !PersonDono => DativePlace
+    row 0050: NiWa | NiMo ; _ ; _ ; NiPersonal | PersonDono => DativePerson
+    row 0060: NiWa | NiMo ; _ ; _ ; _ => DativePlace
+    row 0070: Nya ; _ ; _ ; DativePersonal | PersonDono => DativePerson
+    row 0080: Nya ; _ ; _ ; _ => DativePlace
+}
+
+shape FromSenseRow(
+    choose verb: Lexeme,
+    choose verb_cond: Facts(VerbCond),
+    choose head: Facts(FromCond)
+) -> FromSense
+
+table from_sense : FromSenseRow select first {
+    row from_genitive: _ ; _ ; GenitivePerson => PersonSource
+    row from_naru: _ ; _ ; AdjacentNaru => Material
+    row from_counted_person_change: _ ; _ ; CountedPersonChange => Place
+    row from_speaker_copula: _ ; _ ; FromPerson FirstPerson CopulaFollows => Time
+    row from_listener_copula: _ ; _ ; Pronoun sc=second_person_pronoun_surface CopulaFollows => Time
+    row from_person_range: _ ; _ ; FromPerson PersonRangeOrFirst => Time
+    row from_first_person_side: sc=from_side_verb ; _ ; FromPerson FirstPerson !NoFollows => Side
+    row from_first_person_view: l=見る ; !Passive !Causative ; FromPerson FirstPerson !NoFollows !PassiveFollows => Agent
+    row from_first_person_agent: !sc=from_learn_verb ; GovernsWithoutSource !Passive !Causative ; FromPerson FirstPerson !NoFollows !PassiveFollows => Agent
+    row from_person: _ ; _ ; FromPerson => Person
+    row from_agent: !sc=from_agent_blocker !sc=from_shield_verb ; !Passive ; !PassiveFollows CommonNounOrSuffix DativePersonal => Person
+    row from_shield: sc=from_shield_verb ; _ ; !QuantityHead => PersonSource
+    row from_basis: !sc=from_shield_verb sc=from_basis_verb ; _ ; _ => Material
+    row from_cause: !sc=from_shield_verb !sc=from_learn_verb ; _ ; sc=from_cause_noun => Material
+    row from_where_copula: _ ; _ ; Pronoun l=何処 CopulaFollows => PlaceShort
+    row from_pronoun_place_short: _ ; _ ; Pronoun sc=deictic_place_pronoun_near !PlaceStart !RangeAhead !MazuBefore !CopulaFollows => PlaceShort
+    row from_pronoun_place: _ ; _ ; Pronoun sc=deictic_place_pronoun_near => Time
+    row from_pronoun_direction: _ ; _ ; Pronoun sc=deictic_direction_pronoun => Place
+    row from_pronoun: _ ; _ ; Pronoun => Time
+    row from_etc: _ ; _ ; l=等 => Place
+    row from_table_place: _ ; _ ; TablePlaceSource !MazuBefore => Place
+    row from_result: !l=言う|話す|伝える|教える|報告|発表|始める ; _ ; l=結果 !CopulaFollows !RangeAhead !MazuBefore => Material
+    row from_spot: _ ; _ ; l=所 !PlaceStart !RangeAhead !MazuBefore => Place
+    row from_around_time: _ ; _ ; l=頃 => Time
+    row from_vanish: l=消える|無くなる|居なくなる|消え去る|去る ; _ ; l=世|此の世|この世|前|歴史|世の中 !RangeAhead !MazuBefore => Place
+    row from_quantity: _ ; _ ; QuantityHead | CountedOrdinal => Time
+    row from_range: _ ; _ ; RangeAhead !PhysicalPlace | MazuBefore => Time
+    row from_pure_time: _ ; _ ; PureTimeSource => Time
+    row from_person_hou: _ ; _ ; HouPerson => Person
+    row from_person_noun: _ ; _ ; PersonSourceNoun => Person
+    row from_default: _ ; _ ; _ => Place
+}
+
+shape DeKindRow(
+    choose verb: Lexeme,
+    choose verb_cond: Facts(DeVerbCond),
+    choose head: Facts(DeCond)
+) -> DeKind
+
+table de_kind : DeKindRow select first {
+    row de_answers_in_kind: _ ; _ ; !DePlaceHead AnswersInKind => Instrumental
+    row de_group_subject_place: !sc=de_material_verb !sc=de_connect_verb !sc=de_state_predicate ; Action !Passive ; GroupHead !Totality SubjectPlace Counted | GroupHead !Totality SubjectPlace People !Org => Instrumental
+    row de_group_counted: !sc=de_material_verb !sc=de_connect_verb !sc=de_state_predicate ; Action !Passive ; GroupHead !Totality Counted => Each
+    row de_group_people: !sc=de_material_verb !sc=de_connect_verb !sc=de_state_predicate ; Action !Passive ; GroupHead !Totality People !Org => Together
+    row de_route_motion: sc=de_route_verb ; Action ; sc=de_route_noun => Instrumental
+    row de_on_top: _ ; _ ; !DefaultInstrumental l=上 => Locative
+    row de_not_default: _ ; _ ; !DefaultInstrumental => Keep
+    row de_not_eligible: _ ; _ ; !NominalHead | DePlaceHead | MeansOrStateHead => Keep
+    row de_unclassified: _ ; _ ; !Classified => Keep
+    row de_place: _ ; _ ; Place => Locative
+    row de_venue_activity: !sc=de_state_predicate !sc=de_outcome_verb ; Action ; VenueActivity => Locative
+    row de_venue_keep: _ ; Action ; VenueActivity => Keep
+    row de_vehicle_progressive: _ ; Action Progressive ; Vehicle => Locative
+    row de_vehicle_inside: sc=de_vehicle_inside_verb ; Action ; Vehicle => Locative
+    row de_vehicle_keep: _ ; Action ; Vehicle => Keep
+    row de_container_takes_no_object: _ ; Action TakesNoObject ; Container => Locative
+    row de_container_keep: _ ; Action ; Container => Keep
+    row de_activity: !sc=de_state_predicate ; Action Sahen !HasObject !Passive ; ActivityOrEvent => Locative
+    row de_default: _ ; _ ; _ => Keep
+}
+
+shape DeDefaultRow(
+    choose scope: DeDefaultScope,
+    choose head: Facts(DeDefaultCond)
+) -> DeDefault
+
+table de_default : DeDefaultRow select first {
+    row de_default_answers_in_kind: _ ; !DePlaceHead AnswersInKind => Instrumental
+    row de_default_state_name: Full ; StateNameCompound => Locative
+    row de_default_means: Full ; !DePlaceHead MeansOrStateHead => Instrumental
+    row de_default_tsu: _ ; TsuLemma CounterSuffix => Instrumental
+    row de_default_time: Full ; LexicalTimeHead => Locative
+    row de_default_place: _ ; DePlaceHead => Locative
+    row de_default_latin_name: Full ; sc=de_latin_place_name | NumberOfLatinName => Locative
+    row de_default_instrumental_pos: _ ; InstrumentalPos => Instrumental
+    row de_default_keep: _ ; _ => Locative
+}
+
+shape DeFinishRow(
+    choose kind: DeMid,
+    choose verb: Lexeme,
+    choose head: Facts(DeFinishCond)
+) -> DeFinish
+
+table de_finish : DeFinishRow select first {
+    row de_finish_dokoka: _ ; _ ; DokokaPlace => Locative
+    row de_finish_ordinal: _ ; _ ; HeadAdjacent OrdinalSuffix => Ni
+    row de_finish_final_stretch: _ ; _ ; HeadAdjacent FinalStretchDistance => Eseo
+    row de_finish_limit: _ ; _ ; HeadAdjacent NounOrSuffix LimitNoun => Instrumental
+    row de_finish_fraction: _ ; _ ; HeadAdjacent HasPredicate NounOrSuffix FractionQuantity => Instrumental
+    row de_finish_remaining: _ ; _ ; HeadAdjacent HasPredicate CountedSpan !SpanModified RemainingPrefix => After
+    row de_finish_lodging: _ ; _ ; HeadAdjacent HasPredicate CountedSpan !SpanModified LodgingCount => Instrumental
+    row de_finish_span: _ ; _ ; HeadAdjacent HasPredicate CountedSpan !SpanModified | HeadAdjacent HasPredicate SingleSpan !SpanModified => Within
+    row de_finish_boundary: _ ; _ ; HeadAdjacent BoundaryTimeNoun => Instrumental
+    row de_finish_instant: _ ; _ ; HeadAdjacent HasPredicate NounOrSuffix InstantNoun => Ni
+    row de_finish_time: Locative ; _ ; HeadAdjacent HasPredicate LexicalTimeHead => Ni
+    row de_finish_place_pronoun: Locative ; _ ; PlacePronoun => Seo
+    row de_finish_material: Locative ; sc=de_material_verb ; _ => Instrumental
+    row de_finish_connect: Locative ; sc=de_connect_verb ; !PlaceWithoutMeans => Instrumental
+    row de_finish_keep: _ ; _ ; _ => Keep
+}
+
+shape CaseFrameRow(
+    choose particle: CaseParticle,
+    choose verb: Lexeme,
+    choose verb_cond: Facts(VerbCond),
+    choose head: Facts(HeadCond)
+) -> CaseResult
+
+table case_frame : CaseFrameRow select first {
+    row 0100: Ni | To ; l=成る|化する ; Bare ; !sc=case_naru_exempt => Role(Complement)
+    row 0150: Ni ; !sc=ni_reach_verb ; _ ; sc=ni_comparison_standard_noun => Role(Choice)
+    row 0200: Ni | Kara ; _ ; MorauListener ; SecondPerson => Role(ListenerSubject)
+    row 0250: Ni | Kara ; _ ; TeMorauReceive ; _ => NoChange
+    row 0290: Ni ; sc=active_recipient_noun ; TeMorau Causative ; _ => NoChange
+    row 0295: Ni ; l=為る|就く|付く ; TeMorau ; RoleTitle => Role(Choice)
+    row 0296: Ni ; sc=ni_result_verb ; TeMorau !Passive !Causative ; !PersonLike => Role(Choice)
+    row 0297: Ni ; sc=ni_form_verb ; TeMorau !Causative ; ObjectBefore OrdinaryThing => Role(Choice)
+    row 0298: Ni ; _ ; TeMorau GovernsIns !Passive !Causative ; ObjectOpen !PersonLike OrdinaryThing => Role(Choice)
+    row 0302: Ni ; sc=ni_goal_motion_verb ; TeMorau ; !PersonEvidence => NoChange
+    row 0299: Ni ; _ ; TeMorau Causative MayGovernNi ; !FirstPerson => NoChange
+    row 0303: Ni ; _ ; TeMorau ; p=名詞-固有名詞-地名 => NoChange
+    row 0309: Ni ; l=入る|入れる|加わる|加える|参加|加入|入会 ; TeMorau ; sc=ni_nondative_noun | wc=1.25|1.26|1.27 => NoChange
+    row 0311: Ni ; l=伝える|任せる|知らせる|連絡|報告|相談|通報|電話 ; TeMorau ; _ => NoChange
+    row 0300: Ni ; _ ; TeMorau ; PersonEvidence => Role(Subject)
+    row 0301: Ni ; _ ; TeMorau ; p=名詞-固有名詞-人名 | p=名詞-固有名詞-一般 | wc=1.20|1.21|1.22|1.23|1.24 !TimeNoun !LocativeOrAdverbial !nc=body !sc=morau_ni_idiom => Role(Subject)
+    row 0304: Kara ; _ ; TeMorau ; _ => Role(Subject)
+    row 0306: Ni ; _ ; TeMorau ; _ => NoChange
+    row 0305: Ni ; _ ; TeHoshii ; PersonLike !FirstPerson => Role(Subject)
+    row 0307: Ni ; l=欠ける_부족하|溢れる_넘치 ; _ ; !PersonLike => Role(Complement)
+    row 0308: Ni ; l=満ちる|満ち満ちる|満ち溢れる ; _ ; wc=1.3|1.13|1.14|1.50 !wc=1.56|1.4|1.2|1.17|1.3000.02 => Role(Instrumental)
+    row 0310: Ni ; _ ; GovernsCmp !Passive !Causative ; !TimeNoun => Role(Comparative)
+    row 0350: Ni ; sc=ni_shape_verb ; _ ; ResultHead | sc=color_noun => Role(Choice)
+    row 0351: Ni ; _ ; GovernsIns !Causative ; ResultHead => Role(Choice)
+    row 0352: Ni ; sc=ni_price_verb ; !Causative ; sc=price_noun => Role(Choice)
+    row 0353: Ni ; !sc=motion_verb !sc=ni_stimulus_verb ; !Passive !Causative ; sc=ni_purpose_role_noun => Role(Choice)
+    row 0354: Ni ; !sc=ni_reach_verb ; !Passive !Causative ; sc=ni_degree_limit_noun => Role(Choice)
+    row idiom_object: Ni ; _ ; ObjectIdiom ; !ListedNiAdverb !TimeNoun !sc=spatial_adverbial_noun !sc=case_ni_exempt => Role(Object)
+    row 0355: Ni ; !l=為る|出来る ; !Passive !Causative ; RoleTitle WoAdjacent ObjectAfter !NiAfterObject | OrdinaryThing !nc=body !sc=direction_noun WoAdjacent ObjectAfter !NiAfterObject | wc=1.1700.07.05 WoAdjacent ObjectAfter !NiAfterObject => Role(Choice)
+    row 0356: Ni ; !l=為る|出来る ; !TakesAccusative !Passive !Causative ; RoleTitle WoAdjacent | OrdinaryThing !nc=body !sc=direction_noun WoAdjacent | wc=1.1700.07.05 WoAdjacent => Role(Choice)
+    row 0390: Ni ; sc=ni_result_verb|ni_reschedule_verb ; !Passive !Causative ; ObjectBefore !ObjectAfter ScheduleObject TimeNoun => Role(Choice)
+    row 0391: Ni ; _ ; GovernsIns !Passive !Causative ; ObjectOpen !ObjectAfter ScheduleObject TimeNoun => Role(Choice)
+    row 0392: Ni ; sc=ni_divide_verb ; !Passive !Causative ; AdverbialNoun !PersonLike => Role(Choice)
+    row 0399: Ni ; l=為る|決める ; !Passive !Causative !Past !Adnominal !TeLink ; AdverbialNoun !ObjectAfter !sc=nisuru_nonchoice_noun => Role(Choice)
+    row 0397: Ni ; l=比べる ; !TeLink !Passive !Causative ; _ => Role(Comitative)
+    row ni_settle_on: Ni ; l=決まる ; !Causative ; !ListedNiAdverb !ShapedNoun !nc=body !sc=case_ni_exempt !sc=spatial_adverbial_noun !sc=remote_past_time !sc=yori_time_reference_noun !l=前半|後半|去年|昨年|一昨年|昨日|一昨日|先日|先週|先月|昨夜|昨晩|今朝|心 => Role(Choice)
+    row 0400: Ni ; _ ; _ ; sc=case_ni_exempt | TimeNoun => NoChange
+    row 0405: Ni ; _ ; GovernsIns !Passive !Causative ; ObjectOpen OrdinaryThing !LocativeOrAdverbial => Role(Choice)
+    row 0406: Ni ; _ ; GovernsIns !Passive !Causative ; ObjectOpen RoleTitle => Role(Choice)
+    row ni_appear_as: Ni ; l=見える ; !Passive !Causative ; PersonSubjectBefore !Pronoun !AdverbialNoun !PlaceSense !nc=body => Role(AppearAs)
+    row 0407: Ni ; l=見える ; !Passive !Causative ; !Pronoun !AdverbialNoun !PlaceSense => Role(Instrumental)
+    row 0440: Ni ; l=向かう|向ける|戻る|戻す ; !Passive !Causative ; !ListedNiAdverb !PersonLike => Role(Instrumental)
+    row 0441: Ni ; l=戻る ; !Passive !Causative ; PersonLike => Role(Instrumental)
+    row 0450: Ni ; sc=motion_verb ; _ ; sc=direction_noun => Role(Instrumental)
+    row 0451: Ni ; sc=motion_verb ; _ ; !PersonLike sc=direction_noun_unsuffixed => Role(Instrumental)
+    row 0452: Ni ; sc=ni_goal_verb ; !Passive !Causative ; LocativeOrAdverbial | !OrdinaryThing !PersonLike !TimeNoun => Role(Instrumental)
+    row 0453: Ni ; sc=ni_sway_verb ; !Passive !Causative ; sc=direction_noun => Role(Instrumental)
+    row 0500: Ni ; l=遭われる ; _ ; _ => Role(Object)
+    row 0600: Ni ; l=気付く ; Passive ; _ => Role(ObjectImpersonal)
+    row 0700: Ni ; l=会う|出会う|巡り会う|巡り合う|乗る|触る|触れる_언급하|恐れる|怖がる|憧れる|怯える|脅える|逆らう|背く|代わる_대신 ; Passive ; _ => NoChange
+    row 0790: Ni ; l=会う ; _ ; nc=time !PersonLike => NoChange
+    row 0800: Ni ; l=会う|出会う|巡り会う|巡り合う|乗る|気付く|触れる_언급하|仕える ; _ ; !ListedNiAdverb !sc=spatial_adverbial_noun | PersonLike => Role(Object)
+    row 0805: Ni ; l=触る ; !Causative ; !ListedNiAdverb => Role(Object)
+    row 0810: Ni ; l=怯える|脅える|怖がる|恐れる|憧れる|逆らう|背く|代わる_대신 ; _ ; !ListedNiAdverb => Role(ObjectKeepTopic)
+    row 0900: Ni ; l=似る|出会す_마주치 ; _ ; _ => Role(Comitative)
+    row 0910: Ni ; sc=ni_attribute_verb ; !Causative ; !PersonLike => Role(Complement)
+    row 1000: Ni ; l=勝つ ; _ ; _ => Role(Katsu)
+    row 1050: Ni ; _ ; GovernsNiAcc ; !ListedNiAdverb !ObjectBefore !ObjectAfter !sc=spatial_adverbial_noun => Role(Object)
+    row 1100: Ni ; l=為さる ; _ ; _ => Role(Instrumental)
+    row ni_tell: Ni ; l=為る ; !Passive !Causative ; SpeechObject PersonLike | SpeechObject Pronoun => NoChange
+    row 1200: Ni ; l=為る|決める ; _ ; Pronoun | Katakana => Role(Choice)
+    row 1205: Ni ; l=為る|決める ; _ ; ShapedNoun => NoChange
+    row 1210: Ni ; l=為る|決める ; !Passive ; !PersonLike | RoleTitle => Role(Choice)
+    row 1211: Ni ; l=為る|決める ; !Passive !Causative ; ObjectBefore => Role(Choice)
+    row 1212: Ni ; l=為る ; Passive !Causative ; !ObjectBefore !ObjectAfter !LocativeOrAdverbial !PersonLike | !ObjectBefore !ObjectAfter RoleTitle => Role(Choice)
+    row 1213: Ni ; l=為る ; Passive !Causative ; ObjectBefore OrdinaryThing !PersonLike !LocativeOrAdverbial => Role(Choice)
+    row ni_count_change: Ni ; sc=ni_count_change_verb ; !TeMorau ; p=接尾辞-名詞的-助数詞 | CountedPerson => Role(Choice)
+    row ni_made_into: Ni ; l=出来る ; !Passive !Causative !TeMorau ; ObjectBefore !Pronoun !l=口|目|手|手中|耳 => Role(Choice)
+    row ni_role_causative: Ni ; sc=ni_role_verb ; Causative !TeMorau ; RoleTitle => Role(Choice)
+    row ni_role: Ni ; sc=ni_role_verb ; !Causative !TeMorau ; RoleTitle | PersonLike !Pronoun !p=名詞-固有名詞-人名 !p=接尾辞 | l=者|員|手|役 => Role(Choice)
+    row ni_role_chosen: Ni ; l=選ぶ ; !Passive !Causative !TeMorau ; ObjectBefore RoleTitle | ObjectBefore PersonLike !Pronoun !p=名詞-固有名詞-人名 !p=接尾辞 | ObjectBefore l=者|員|手|役 => Role(Choice)
+    row ni_role_active: Ni ; sc=ni_role_active_verb ; !Passive !Causative !TeMorau ; RoleTitle | PersonLike !Pronoun !p=名詞-固有名詞-人名 !p=接尾辞 | l=者|員|手|役 => Role(Choice)
+    row ni_role_passive: Ni ; sc=ni_role_active_verb !l=育てる|迎える|迎え入れる ; Passive !Causative !TeMorau ; RoleTitle => Role(Choice)
+    row ni_hostage: Ni ; l=取る ; !TeMorau ; l=人質 => Role(Choice)
+    row ni_decided_on: Ni ; l=決まる ; !Passive !Causative !TeMorau ; _ => Role(Choice)
+    row 1240: Ni ; sc=ni_result_verb ; Causative ; _ => NoChange
+    row 1241: Ni ; sc=ni_become_verb ; !Passive !Causative !TeMorau ; OrdinaryThing !LocativeOrAdverbial => Role(Choice)
+    row 1242: Ni ; sc=ni_become_verb ; !Passive !Causative !TeMorau ; RoleTitle | sc=ni_nondative_noun | sc=direction_noun => Role(Choice)
+    row 1248: Ni ; sc=ni_become_verb !l=変わる ; !Passive !Causative !TeMorau ; PersonLike !LocativeOrAdverbial !TimeNoun => Role(Choice)
+    row 1249: Ni ; sc=ni_become_verb !l=育つ ; !Passive !Causative !TeMorau ; !OrdinaryThing !PersonLike !TimeNoun => Role(Choice)
+    row 1243: Ni ; sc=ni_result_verb ; !Causative ; sc=ni_nondative_noun => Role(Choice)
+    row 1244: Ni ; sc=ni_result_verb ; _ ; RoleTitle => Role(Choice)
+    row 1246: Ni ; l=貰う|引き取る ; Passive ; RoleTitle => Role(Choice)
+    row 1245: Ni ; l=選ぶ|選出|指名|任命 ; Passive ; _ => NoChange
+    row 1250: Ni ; sc=ni_result_verb ; !Passive ; !PersonLike => Role(Choice)
+    row 1260: Ni ; sc=ni_result_verb ; Passive ; !PersonLike => Role(Choice)
+    row 1270: Ni ; sc=ni_title_verb ; !Passive !Causative ; RoleTitle !ObjectAfter => Role(Choice)
+    row 1280: Ni ; sc=ni_form_verb ; !Causative ; ObjectBefore OrdinaryThing => Role(Choice)
+    row 1285: Ni ; sc=ni_imitate_verb ; !Causative ; !PersonLike OrdinaryThing => Role(Choice)
+    row 1300: Ni ; _ ; GovernsIns !Passive !Causative ; AbstractResultHead !Katakana !PersonLike !TimeNoun !ObjectAfter !sc=non_action_noun => Role(Choice)
+    row 2990: To ; l=為る ; Passive !Causative ; l=可能|不可能 => Role(Adverbial)
+    row 2995: To ; l=為る ; Passive !Causative ; Adjectival | ShapedNoun => Role(QuoteAdjective)
+    row 3000: To ; l=為る ; Bare ; !Pronoun | !sc=case_suru_exempt => Role(Instrumental)
+    row 3090: To ; l=申す|言える ; Bare ; Adjectival Sole => Role(QuoteAdjective, StemHa)
+    row 3100: To ; l=申す|言える ; Bare ; !sc=case_moushi_exempt => Role(Quote, StemHa)
+    row 3200: To ; sc=quote_verb_say|quote_verb_name|quote_verb_think|quote_verb_perceive ; KaSuffix ; _ => NoChange
+    row 3201: To ; sc=quote_verb_say ; YuSingle ; _ => NoChange
+    row 3202: To ; sc=quote_verb_say ; NegativeZu ; _ => NoChange
+    row 3203: To ; sc=quote_verb_think ; Zonbun ; _ => NoChange
+    row 3204: To ; sc=quote_verb_say|quote_verb_name|quote_verb_think|quote_verb_perceive ; SahenNonthink ; _ => NoChange
+    row 3210: To ; sc=quote_verb_say|quote_verb_name|quote_verb_think|quote_verb_perceive ; _ ; AdverbTo => NoChange
+    row 3220: To ; sc=quote_verb_say|quote_verb_name|quote_verb_think|quote_verb_perceive ; _ ; AfterTo !Adjectival => NoChange
+    row 3230: To ; sc=quote_verb_say|quote_verb_name|quote_verb_think|quote_verb_perceive ; _ ; ChanNonperson => NoChange
+    row 3240: To ; sc=quote_verb_perceive ; _ ; PersonLike => NoChange
+    row 3300: To ; sc=quote_verb_say ; _ ; Adjectival Sole => Role(QuoteAdjective, StemHa)
+    row 3305: To ; sc=quote_verb_name|quote_verb_think|quote_verb_perceive|quote_verb_inscribe ; _ ; Adjectival Sole => Role(QuoteAdjective)
+    row 3306: To ; sc=quote_verb_think|quote_verb_perceive ; _ ; ShapedNoun Sole => Role(QuoteAdjective)
+    row 3310: To ; sc=quote_verb_say ; _ ; Sole => Role(Quote, StemHa)
+    row 3312: To ; l=仰る ; _ ; TimeNoun => NoChange
+    row 3315: To ; sc=quote_verb_name|quote_verb_think|quote_verb_perceive ; _ ; Sole => Role(Quote)
+    row 3316: To ; sc=quote_verb_factive ; !KaSuffix ; Sole !Adjectival !AdverbTo !AfterTo !ChanNonperson => Role(Quote)
+    row 3318: To ; sc=quote_verb_inscribe ; !KaSuffix ; Sole !Adjectival !AdverbTo !AfterTo !ChanNonperson !PersonLike => Role(Quote)
+    row 3320: To ; _ ; GovernsQuote !GovernsComitative !KaSuffix !Passive !Causative ; Sole !Adjectival !AdverbTo !AfterTo !ChanNonperson !PersonLike => Role(Quote)
+}

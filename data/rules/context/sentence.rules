@@ -1,0 +1,30 @@
+phase context
+
+extern fact repeated_predicate_follows(seg: Seg) -> bool pure
+extern fact comma_te_yo(seg: Seg) -> bool pure
+extern fact comma_te_ne(seg: Seg) -> bool pure
+extern fact comma_vocative_nominal(seg: Seg) -> bool pure
+extern fact final_particle_before_nominal(seg: Seg) -> bool pure
+extern fact te_before_vocative(seg: Seg) -> bool pure
+extern fact te_particle_new_clause(seg: Seg) -> bool pure
+extern fact final_before_terminal_punctuation(seg: Seg) -> bool pure
+
+scan before_request_blocker : bool @seg = back over tok from self limit 16 tok
+    stop guard(sentence_end)
+    find latest [p=代名詞|形容詞|形状詞|助動詞] | [p=名詞-普通名詞] | [p=助詞 !p=助詞-終助詞|助詞-接続助詞] | [p=動詞 !sc=te_pause_request_verb] | [p=助詞-接続助詞 !s=て|で]
+
+fact te_pause_request : bool @seg =
+    self.kind == Predicate && self.content.last: [p=動詞 sc=te_pause_request_verb] && self.function == [p=助詞-接続助詞 s=て|で]
+    && next.span.first: [p=補助記号-読点 | s=…|……|‥|‥‥] && !before_request_blocker
+
+fact contextual_sentence_final : bool @seg =
+    next.exists && (
+        repeated_predicate_follows(self)
+        || comma_te_yo(self)
+        || comma_te_ne(self)
+        || comma_vocative_nominal(self)
+        || final_particle_before_nominal(self)
+        || te_before_vocative(self)
+        || te_particle_new_clause(self)
+        || final_before_terminal_punctuation(self)
+        || te_pause_request)

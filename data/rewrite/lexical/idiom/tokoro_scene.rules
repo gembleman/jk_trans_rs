@@ -1,0 +1,101 @@
+phase lexical
+
+use common::boundary::{%MIDLINE_SENTENCE_END}
+use common::tokoro::{
+    @TOKORO_SCENE_SEEN,
+    @TOKORO_SCENE_TIME,
+    @TOKORO_THOUGHT_VERBS,
+    %CONDITIONAL_CUE,
+    %TOKORO_KOREKARA_CUE,
+    %TOKORO_LEFT_PLAIN_AUX,
+    %TOKORO_LEFT_PLAIN_DESIRE,
+    %TOKORO_LEFT_PLAIN_PAST,
+    %TOKORO_LEFT_PLAIN_VERB,
+    %TOKORO_LEFT_TERU,
+    %TOKORO_LEFT_TE_IRU,
+    %TOKORO_LEFT_TE_ITA,
+    %TOKORO_NOW_CUE,
+}
+
+rule tokoro_scene.seen =
+    (< (%TOKORO_LEFT_TE_IRU | %TOKORO_LEFT_TERU | %TOKORO_LEFT_TE_ITA | %TOKORO_LEFT_PLAIN_VERB | %TOKORO_LEFT_PLAIN_AUX | %TOKORO_LEFT_PLAIN_PAST))
+    tokoro:[p=名詞 s=ところ|所]{retag(名詞-普通名詞-一般, 所_모습)}
+    (> [p=助詞-格助詞 s=を|が | p=助詞-係助詞 l=は|も | p=補助記号 s=、|…]? [p=副詞]? [p=動詞|名詞 l=@TOKORO_SCENE_SEEN])
+    (!> [p=助詞-格助詞 s=を|が | p=助詞-係助詞 l=は|も | p=補助記号 s=、|…]? [p=副詞]? [p=動詞 l=見る|見付ける|聞く] [p=助詞-格助詞 s=に])
+    (!> [p=助詞-格助詞 s=を] [p=動詞 l=見る f=終止形] [p=助詞-接続助詞 s=と])
+
+rule tokoro_scene.inferred =
+    (< (%TOKORO_LEFT_TE_IRU | %TOKORO_LEFT_TERU | %TOKORO_LEFT_TE_ITA | %TOKORO_LEFT_PLAIN_VERB | %TOKORO_LEFT_PLAIN_AUX | %TOKORO_LEFT_PLAIN_PAST))
+    tokoro:[p=名詞 s=ところ|所]{retag(名詞-普通名詞-一般, 所_걸)}
+    (> [p=助詞-格助詞 s=を] [p=動詞 l=見る f=終止形] [p=助詞-接続助詞 s=と])
+
+rule tokoro_scene.interrupted =
+    (< (%TOKORO_LEFT_TE_IRU | %TOKORO_LEFT_TERU | %TOKORO_LEFT_TE_ITA))
+    tokoro:[p=名詞 s=ところ|所]{retag(名詞-普通名詞-一般, 所_때)}
+    (> [p=助詞-格助詞 s=を|が] [p=副詞]? [p=動詞|名詞 l=@TOKORO_SCENE_TIME])
+
+rule tokoro_scene.progress_now =
+    (< [%TOKORO_NOW_CUE | %TOKORO_KOREKARA_CUE] [!%MIDLINE_SENTENCE_END !s=の]*10? [%TOKORO_LEFT_TE_IRU | %TOKORO_LEFT_TERU | %TOKORO_LEFT_TE_ITA])
+    tokoro:[p=名詞 s=ところ|所]{retag(名詞-普通名詞-一般, 所_중)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞])
+
+rule tokoro_scene.imminent_now =
+    (!< [s=たら|なら|ば|ならば] [!%MIDLINE_SENTENCE_END]*10? [p=動詞|助動詞 f=連体形])
+    (< [%TOKORO_NOW_CUE | %TOKORO_KOREKARA_CUE] [!%MIDLINE_SENTENCE_END !s=の]*10? [%TOKORO_LEFT_PLAIN_VERB | %TOKORO_LEFT_PLAIN_AUX])
+    tokoro:[p=名詞 s=ところ|所]{retag(名詞-普通名詞-一般, 所_참)}
+    (> [EOS | p=補助記号 | p=助動詞 l=だ|です | p=助詞-終助詞 s=よ|さ|ね])
+
+rule tokoro_scene.imminent_past =
+    (< (%TOKORO_LEFT_PLAIN_VERB | %TOKORO_LEFT_PLAIN_AUX))
+    tokoro:[p=名詞 s=ところ|所]{retag(名詞-普通名詞-一般, 所_참)}
+    (> [p=助動詞 l=だ|です s=だっ|でし])
+
+rule tokoro_scene.counterfactual =
+    (< [%CONDITIONAL_CUE] [!%MIDLINE_SENTENCE_END]*10? [%TOKORO_LEFT_PLAIN_VERB | %TOKORO_LEFT_PLAIN_AUX | %TOKORO_LEFT_PLAIN_DESIRE | %TOKORO_LEFT_TE_IRU | %TOKORO_LEFT_TERU | %TOKORO_LEFT_TE_ITA])
+    tokoro:[p=名詞 s=ところ|所]{token(s=はず l=筈 k=ハズ)}
+    (> [p=助動詞 l=だ|です s=だ|な|です | p=助詞-接続助詞 s=が|けど|けれど|のに])
+
+rule tokoro_scene.estimate =
+    (< [p=名詞-数詞|名詞-普通名詞-助数詞可能|接尾辞 | p=補助記号 s=、|…] [p=助詞-格助詞 s=と] [p=動詞 l=言う s=いう|言う f=連体形])
+    tokoro:[p=名詞 s=ところ|所]{retag(名詞-普通名詞-一般, 所_정도)}
+    (> [p=助動詞 l=だ|です s=だ|です|でしょう|だっ])
+
+rule tokoro_scene.thought =
+    (< [p=動詞 l=@TOKORO_THOUGHT_VERBS f=連体形 !fk=fused])
+    tokoro:[p=名詞 s=ところ|所]{retag(名詞-普通名詞-一般, 所_바)}
+    (> [p=助詞-格助詞 s=を|が | p=助詞-係助詞 l=は|も | p=助動詞 l=だ|です])
+
+rule tokoro_scene.moment_at =
+    (< (%TOKORO_LEFT_TE_IRU | %TOKORO_LEFT_TERU | %TOKORO_LEFT_TE_ITA))
+    tokoro:[p=名詞 s=ところ|所]{retag(名詞-普通名詞-一般, 所_참)}
+    (> [p=助詞-格助詞 s=に] [p=補助記号 s=、])
+
+rule tokoro_scene.moment_toward =
+    (< (%TOKORO_LEFT_TE_IRU | %TOKORO_LEFT_TERU | %TOKORO_LEFT_TE_ITA))
+    tokoro:[p=名詞 s=ところ|所]{token(p=助詞-準体助詞 s=の l=の t= f= k=ノ)}
+    he:[p=助詞-格助詞 s=へ]{token(s=に l=に k=ニ)}
+    (> [p=補助記号 s=、])
+
+rule tokoro_scene.moment_object =
+    (< (%TOKORO_LEFT_TE_IRU | %TOKORO_LEFT_TERU | %TOKORO_LEFT_TE_ITA))
+    tokoro:[p=名詞 s=ところ|所]{retag(名詞-普通名詞-一般, 所_걸)}
+    (> [p=助詞-格助詞 s=を] [p=補助記号 s=、])
+
+rule tokoro_scene.in_progress =
+    (< (%TOKORO_LEFT_TE_IRU | %TOKORO_LEFT_TERU))
+    tokoro:[p=名詞 s=ところ|所]{retag(名詞-普通名詞-一般, 所_중)}
+    (> [p=助動詞 l=だ|です s=だ|な|です])
+
+rule tokoro_scene.caught_found =
+    (< (%TOKORO_LEFT_TE_IRU | %TOKORO_LEFT_TERU | %TOKORO_LEFT_TE_ITA) [p=名詞 s=ところ|所] [p=助詞-格助詞 s=を] [!%MIDLINE_SENTENCE_END]*10?)
+    [p=動詞 l=見付かる|見つかる]{lemma(見付かる_들키)}
+
+rule tokoro_scene.caught_seen =
+    (< (%TOKORO_LEFT_TE_IRU | %TOKORO_LEFT_TERU | %TOKORO_LEFT_TE_ITA) [p=名詞 s=ところ|所] [p=助詞-格助詞 s=を] [!%MIDLINE_SENTENCE_END]*10? [p=助詞-格助詞 s=に|から] [!p=補助記号 !%MIDLINE_SENTENCE_END]*5?)
+    stem:[p=動詞 l=見る|見付ける f=未然形]{blank}
+    aux:[p=助動詞 l=られる]{token(p=動詞-一般 l=見られる_들키 t=下一段-ラ行)}
+
+rule tokoro_scene.caught_scene =
+    (< (%TOKORO_LEFT_TE_IRU | %TOKORO_LEFT_TERU | %TOKORO_LEFT_TE_ITA))
+    tokoro:[p=名詞 s=ところ|所]{retag(名詞-普通名詞-一般, 所_모습)}
+    (> [p=助詞-格助詞 s=を] [!p=補助記号 !%MIDLINE_SENTENCE_END]*10? [p=動詞 l=見る|見付ける|見付かる|見つかる])

@@ -1,0 +1,10 @@
+phase grammar
+
+use common::forms::{%STEM_CONTINUATIVE}
+
+rule o_noun_wo_kudasai =
+    o:[p=接頭辞 l=御 s=お|御]{copy(noun)}
+    noun:[p=名詞 adj]{copy(wo)}
+    wo:[p=助詞-格助詞 s=を adj]{copy(verb)}
+    verb:[p=動詞 %STEM_CONTINUATIVE adj]{copy(o s=て p=助詞-接続助詞 l=て t= f=)}
+    [p=動詞 l=下さる adj]

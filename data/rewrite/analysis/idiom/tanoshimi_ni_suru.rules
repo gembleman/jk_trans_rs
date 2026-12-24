@@ -1,0 +1,8 @@
+phase analysis
+
+rule tanoshimi_ni_suru.merge =
+    raku:[p=名詞 l=楽しみ k=タノシミ]
+    ni:[s=に p=助詞-格助詞|助動詞 adj]
+    shi:[p=動詞-非自立可能 l=為る adj]
+    where !(-1: p=接頭辞 l=御) && !(-1: p=連体詞) && !(-1: p=動詞|形容詞 !f=連用形) && !(-1: p=助詞-格助詞 s=の)
+    => raku, ni, shi => merge(s=$s p=動詞-一般 l=楽しみにする t=$shi.t f=$shi.f k=$k)

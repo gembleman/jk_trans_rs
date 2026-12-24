@@ -1,0 +1,43 @@
+phase lexical
+
+use common::distal::{
+    @DISTAL_REMEMBERED_CUES,
+    %DISTAL_SHOWN_ASKING,
+    %DISTAL_SHOWN_SEEING,
+    %DISTAL_SHOWN_WORD,
+}
+
+rule ano.shown.ahead =
+    [p=連体詞 l=彼の s=あの]{retag(連体詞, 彼の_저)}
+    (!> [l=様])
+    (> [p=接頭辞|形容詞|連体詞|形状詞|副詞 | p=助動詞 l=だ]*3
+       [p=名詞 !nf=time !wc=1.16 | p=助詞-準体助詞 s=の]
+       [_]*?
+       (%DISTAL_SHOWN_WORD | %DISTAL_SHOWN_SEEING | %DISTAL_SHOWN_ASKING))
+    (!> [_]*? [p=助動詞 l=た !f=仮定形])
+    (!< [p=助動詞 l=た !f=仮定形] [_]*?)
+
+rule ano.shown.behind =
+    (< (%DISTAL_SHOWN_WORD | %DISTAL_SHOWN_SEEING | %DISTAL_SHOWN_ASKING)
+       [_]*?)
+    [p=連体詞 l=彼の s=あの]{retag(連体詞, 彼の_저)}
+    (!> [l=様])
+    (> [p=接頭辞|形容詞|連体詞|形状詞|副詞 | p=助動詞 l=だ]*3
+       [p=名詞 !nf=time !wc=1.16 | p=助詞-準体助詞 s=の])
+    (!> [_]*? [p=助動詞 l=た !f=仮定形])
+    (!< [p=助動詞 l=た !f=仮定形] [_]*?)
+
+rule ano.visible_object =
+    [p=連体詞 l=彼の s=あの]{retag(連体詞, 彼の_저)}
+    (!> [l=様])
+    (> [p=接頭辞|形容詞|連体詞|形状詞|副詞 | p=助動詞 l=だ]*3
+       [p=名詞 wc=1.17|1.27|1.41|1.44|1.45|1.46|1.47|1.50|1.51|1.52|1.54|1.55|1.56 !nf=time !nf=person])
+    (!> [_]*? [p=助動詞 l=た !f=仮定形])
+    (!< [p=助動詞 l=た !f=仮定形] [_]*?)
+    (!> [_]*? [l=@DISTAL_REMEMBERED_CUES])
+    (!< [l=@DISTAL_REMEMBERED_CUES] [_]*?)
+
+rule are.predicate =
+    [p=代名詞 l=彼れ s=あれ|アレ]{retag(代名詞, 彼れ_그)}
+    (> [p=助動詞 s=だ|な|です|だっ|だろ|でし|でしょ | p=助詞-終助詞|助詞-副助詞 s=か|な|ね|よ])
+    (!> [s=か] [p=代名詞 l=此れ])

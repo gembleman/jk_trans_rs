@@ -1,0 +1,7 @@
+phase lexical
+
+rule sou_kawaranai.degree =
+    [p=副詞 l=そう s=そう]{token(s=別に l=別に_별로)}
+    [p=動詞 l=変わる f=未然形 adj]{token(s=違わ l=違う t=五段-ワア行)}
+    (> [p=助動詞 l=ない|ず|ぬ])
+    (!> [p=助動詞 l=ない] [p=助詞-接続助詞 s=で])

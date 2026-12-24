@@ -1,0 +1,39 @@
+phase analysis
+
+rule onbin_te.de_teru_negation =
+    (< [p=動詞 f=連用形-イ音便|連用形-撥音便])
+    [p=助動詞 l=だ s=で f=連用形]{token(p=助動詞 l=てる t=下一段-ダ行 f=未然形-一般)}
+    [p=形容詞-非自立可能 l=無い]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+
+rule onbin_te.doi_ta =
+    (< [p=動詞 f=連用形-イ音便|連用形-撥音便])
+    do:[p=助詞-接続助詞 s=ど]
+    i:[p=動詞-非自立可能 l=居る s=い]
+    (> [p=助動詞 l=た])
+    => do, i => merge(s=$s p=助動詞 l=とく t=五段-カ行 f=連用形-イ音便)
+
+rule onbin_te.toka_negation =
+    (< [p=動詞 f=連用形-一般|連用形-促音便|連用形-イ音便|連用形-撥音便])
+    to:[p=助詞-格助詞 s=と]{token(p=助詞-接続助詞 l=て t= f= k=テ)}
+    ka:[p=助詞-副助詞 s=か]{token(p=動詞-非自立可能 l=置く t=五段-カ行 f=未然形-一般 k=オ)}
+    [p=形容詞-非自立可能 l=無い]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+
+rule onbin_te.noun_stem_toka_obligation =
+    stem:[p=名詞-普通名詞 s[-1:]:"けげせぜてでねべぺめれえへ寝見"]
+    to:[p=助詞-格助詞 s=と adj]{token(p=助詞-接続助詞 l=て t= f= k=テ)}
+    ka:[p=助詞-副助詞 s=か adj]{token(p=動詞-非自立可能 l=置く t=五段-カ行 f=未然形-一般 k=オ)}
+    nai:[p=形容詞-非自立可能 l=無い s=なきゃ|なきゃあ adj]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+    => stem => token(p=動詞-一般 l=$stem.sる t=下一段-ラ行 f=連用形-一般 k=$stem.k)
+
+rule onbin_te.stem_noun_toite =
+    (< [p=名詞-普通名詞-一般 s[-2:-1]:kanji s[-1:]:"けげせぜてでねべぺめれえ"])
+    to:[p=助詞-格助詞 s=と adj]
+    i:[p=動詞-非自立可能 l=居る s=い adj]
+    (> [p=助詞-接続助詞 s=て])
+    => to, i => merge(s=$s p=助動詞 l=とく t=五段-カ行 f=連用形-イ音便)
+
+rule onbin_te.stem_compound_split =
+    stem:[p=名詞-普通名詞-一般 s[-2:-1]:kanji s[-1:]:"けげせぜてでねべぺめれえ"]
+    (> [p=助詞-格助詞 s=と] [p=動詞-非自立可能 l=居る s=い] [p=助詞-接続助詞 s=て])
+    anchor stem: s=*
+    => stem => split(token(s=$stem.s[:-2] p=名詞-普通名詞-一般 l=$stem.s[:-2] t= f= k=$stem.k[:-2] fresh=和) + token(s=$stem.s[-2:] p=動詞-一般 l=$stem.s[-2:]る t=下一段-カ行 f=連用形-一般 k=$stem.k[-2:] fresh=和))

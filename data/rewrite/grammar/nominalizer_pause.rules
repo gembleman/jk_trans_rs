@@ -1,0 +1,17 @@
+phase grammar
+
+rule nominalizer_pause.comma =
+    n:[p=助詞-準体助詞|助詞-終助詞 l=の s=ん]{token(p=助詞-準体助詞)}
+    pause:[p=補助記号-読点]{blank(moved)}
+    copula:[p=助動詞 l=だ|です]
+    tail:[p=助詞-終助詞]*2
+    (> [EOS | p=補助記号])
+    => n, pause, copula, tail => order(n, copula, tail, pause)
+
+rule nominalizer_pause.ellipsis =
+    n:[p=助詞-準体助詞|助詞-終助詞 l=の s=ん]{token(p=助詞-準体助詞)}
+    pause:[p=補助記号 s=…|‥]*3
+    copula:[p=助動詞 l=だ|です]
+    tail:[p=助詞-終助詞]*2
+    (> [EOS | p=補助記号])
+    => n, pause, copula, tail => order(n, copula, tail, pause)

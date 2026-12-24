@@ -1,0 +1,5 @@
+phase lexical
+
+rule portmanteau.urayama_nikui =
+    urayama:[p=形状詞 l=羨ま k=ウラヤマ]{token(s=羨ましく p=形容詞-一般 l=羨ましい t=形容詞 f=連用形-一般 k=ウラヤマシク)}
+    (> [p=形容詞 l=憎い])

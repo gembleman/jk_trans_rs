@@ -1,0 +1,41 @@
+phase analysis
+
+use common::marks::{@NASAI_PAUSE_EXCLUDED_HEADS, @NASAI_PAUSE_MARKS}
+use common::verb_senses::{%NASAI_COMMAND}
+
+rule nasai_pause.absorb =
+    (< [p=名詞|動詞|副詞|形容詞|助動詞|接尾辞|助詞|感動詞 !s=@NASAI_PAUSE_EXCLUDED_HEADS] [p=補助記号 s=@NASAI_PAUSE_MARKS]*6)
+    pause:[p=補助記号 s=@NASAI_PAUSE_MARKS]
+    nasai:[%NASAI_COMMAND]
+    => pause, nasai => merge(nasai s=$s)
+
+rule nasai_stem.kureru =
+    o:[p=接頭辞 l=御 k=オ]
+    kun:[p=動詞-非自立可能 l=呉れる s=くん]
+    (> [%NASAI_COMMAND])
+    => o, kun => merge(s=$s p=動詞-一般 l=呉れる t=下一段-ラ行 f=連用形-一般 k=オクン)
+
+rule nasai_stem.mune_haru =
+    mune:[p=名詞 s=胸]
+    haru:[p=接尾辞 s=張り]
+    (> [%NASAI_COMMAND])
+    => mune, haru => merge(s=$s p=動詞-一般 l=胸張る t=五段-ラ行 f=連用形-一般 k=ムネハリ)
+
+rule nasai_stem.kokoro_kakaru =
+    kokoro:[p=名詞 s=心]
+    shi:[p=動詞 s=し]
+    te:[p=助詞 s=て]
+    kakari:[p=動詞 l=掛かる t=五段-ラ行]
+    => kokoro, shi, te, kakari => merge(s=$s p=動詞-一般 l=心してかかる t=五段-ラ行 f=$kakari.f k=ココロシテ$kakari.k)
+
+rule nasai_stem.kuyashigaru =
+    stem:[p=形容詞 l=悔しい k=クヤシ]
+    gari:[p=接尾辞-動詞的 l=がる s=がり]
+    (> [%NASAI_COMMAND])
+    => stem, gari => merge(s=$s p=動詞-一般 l=悔しがる t=五段-ラ行 f=連用形-一般 k=クヤシガリ)
+
+rule nasai_stem.ureshigaru =
+    stem:[p=形容詞 l=嬉しい k=ウレシ]
+    gari:[p=接尾辞-動詞的 l=がる s=がり]
+    (> [%NASAI_COMMAND])
+    => stem, gari => merge(s=$s p=動詞-一般 l=嬉しがる t=五段-ラ行 f=連用形-一般 k=ウレシガリ)

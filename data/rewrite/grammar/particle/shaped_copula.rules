@@ -1,0 +1,12 @@
+phase grammar
+
+use common::concession::{%NI_KAKAWARAZU_HOST}
+
+rule shaped_copula.de =
+    [p=形状詞-一般 ex=shaped_predicate_head]
+    [s=で p=助詞-格助詞 adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+
+rule shaped_copula.ni =
+    [p=形状詞-一般 ex=shaped_predicate_head]
+    [s=に p=助詞-格助詞 adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ)}
+    (!> [%NI_KAKAWARAZU_HOST] [p=助動詞 l=ず])

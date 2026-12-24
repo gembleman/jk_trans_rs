@@ -1,0 +1,121 @@
+phase analysis
+
+rule set_phrase.noun_drawl =
+    (< [p=名詞|代名詞|形状詞])
+    [p=感動詞 s=ぇ|ぇぇ]{token(p=補助記号-一般)}
+
+rule set_phrase.nani_kore =
+    (< [BOS | p=補助記号])
+    な:[p=代名詞 s=なに|何]
+    こ:[s=これ|コレ]
+    伸:[s=ぁ|ぃ|ぅ|ぇ|ぉ|ぇぇ|え|ええ]?
+    延:[s=ぁ|ぃ|ぅ|ぇ|ぉ|ぇぇ|え|ええ]?
+    (> [EOS | p=補助記号])
+    => な, こ, 伸, 延 => merge(s=$s p=感動詞-一般 l=何これ_뭐야이거 t= f= k= fresh)
+
+rule set_phrase.nani_sore =
+    (< [BOS | p=補助記号])
+    な:[p=代名詞 s=なに|何]
+    そ:[s=それ|ソレ]
+    伸:[s=ぁ|ぃ|ぅ|ぇ|ぉ|ぇぇ|え|ええ]?
+    延:[s=ぁ|ぃ|ぅ|ぇ|ぉ|ぇぇ|え|ええ]?
+    (> [EOS | p=補助記号])
+    => な, そ, 伸, 延 => merge(s=$s p=感動詞-一般 l=何それ_뭐야그거 t= f= k= fresh)
+
+rule set_phrase.nani_are =
+    (< [BOS | p=補助記号])
+    な:[p=代名詞 s=なに|何]
+    あ:[s=あれ|あれぇ|あれぇぇ]
+    伸:[s=ぁ|ぃ|ぅ|ぇ|ぉ|ぇぇ|え|ええ]?
+    延:[s=ぁ|ぃ|ぅ|ぇ|ぉ|ぇぇ|え|ええ]?
+    (> [EOS | p=補助記号])
+    => な, あ, 伸, 延 => merge(s=$s p=感動詞-一般 l=何あれ_뭐야저거 t= f= k= fresh)
+
+rule set_phrase.souieba =
+    (< [BOS | p=補助記号])
+    そ:[s=そう]
+    い:[s=いや|いやあ|いやぁ]
+    (!> [s=て|って])
+    => そ, い => merge(s=$s p=接続詞 l=そういや_그러고보니 t= f= k= fresh)
+
+rule set_phrase.sorya =
+    (< [BOS | p=補助記号])
+    [s=そりゃ|そりゃあ|そりゃぁ]{token(p=感動詞-一般 l=そりゃ_그야)}
+    (> [p=補助記号 s=、|, | p=副詞 l=そう | s=もう])
+
+rule set_phrase.demo_drawl =
+    (< [BOS | p=補助記号])
+    で:[s=で]
+    も:[s=もぉ|もお|もー]
+    => で, も => merge(s=$s p=接続詞 l=でも t= f= k= fresh)
+
+rule set_phrase.reply_before_demo =
+    (< [BOS | p=補助記号 | p=接続詞])
+    [s=まあ|まぁ|なるほど]{token(p=感動詞-一般 l=$s t= f= k=$k)}
+    (> [s=で] [s=も])
+
+rule set_phrase.iya_before_demo =
+    (< [BOS | p=補助記号 !p=補助記号-読点])
+    [s=いや]{token(p=感動詞-一般 l=$s t= f= k=$k)}
+    (> [s=で] [s=も] [p=補助記号|代名詞|連体詞|感動詞|副詞|接続詞])
+
+rule set_phrase.uso_split =
+    (< [BOS | p=補助記号])
+    う:[s=う]
+    そ:[s=そっ]
+    (> [EOS | p=補助記号])
+    => う, そ => merge(s=$s p=感動詞-一般 l=嘘っ_거짓말 t= f= k= fresh)
+
+rule set_phrase.suki_kana =
+    (< [BOS | p=補助記号 | s=が])
+    [p=名詞 l=隙 s=すき|スキ|すきぃ]{token(p=形状詞-一般 l=好き)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 l=よ])
+
+rule set_phrase.kimochi_yo =
+    [s=気持ち|きもち]
+    [p=助詞-終助詞 s=よ]{token(p=形容詞-非自立可能 l=良い t=形容詞 f=語幹-一般)}
+    (> [l=過ぎる])
+
+rule set_phrase.ima_no_wa =
+    (< [BOS | p=補助記号])
+    い:[s=今]
+    の:[s=の]
+    (> [s=は])
+    => い, の => merge(s=$s p=名詞-普通名詞-一般 l=今の_방금것 t= f= k= fresh)
+
+rule set_phrase.sono_toori =
+    (< [BOS | p=補助記号])
+    そ:[s=その]
+    と:[s=通り|とおり]
+    伸:[s=ぁ|ぃ|ぅ|ぇ|ぉ|ぇぇ|え|ええ]?
+    延:[s=ぁ|ぃ|ぅ|ぇ|ぉ|ぇぇ|え|ええ]?
+    (> [EOS | p=補助記号])
+    => そ, と, 伸, 延 => merge(s=$s p=感動詞-一般 l=その通り_맞아 t= f= k= fresh)
+
+rule set_phrase.sono_toori_da =
+    (< [BOS | p=補助記号])
+    そ:[s=その]
+    と:[s=通り|とおり]
+    だ:[s=だ]
+    よ:[p=助詞-終助詞 s=よ|ね]?
+    (> [EOS | p=補助記号])
+    => そ, と, だ, よ => merge(s=$s p=感動詞-一般 l=その通り_맞아 t= f= k= fresh)
+
+rule set_phrase.sono_toori_desu =
+    (< [BOS | p=補助記号])
+    そ:[s=その]
+    と:[s=通り|とおり]
+    で:[s=です]
+    (> [EOS | p=補助記号])
+    => そ, と, で => merge(s=$s p=感動詞-一般 l=その通りです_맞아요 t= f= k= fresh)
+
+rule set_phrase.mou_clipped =
+    (< [BOS | p=補助記号])
+    も:[s=もぉ]
+    つ:[s=っ]
+    => も, つ => merge(s=$s p=感動詞-一般 l=もぉっ_아진짜 t= f= k= fresh)
+
+rule set_phrase.mou_alone =
+    (< [BOS | p=補助記号 | s=もぉ|ああ|いや | p=副詞 l=全く | p=助詞-終助詞 | p=助動詞 l=だ f=終止形])
+    [p=感動詞 s=もぉ]{retag(感動詞-一般, もぉ_아진짜)}
+    (> [EOS | p=補助記号 | s=もぉ])

@@ -1,0 +1,884 @@
+phase lexical
+
+rule hidden.omoitsukanai =
+    (!< [p=助詞-格助詞 s=を] [!p=補助記号]*4?)
+    [p=動詞 l=思い付く f=未然形|連用形]{lemma(思いつく)}
+    (> [p=助動詞 l=ない|ず|ぬ | p=助動詞 l=ます f=未然形])
+
+rule hidden.douiu_trailing =
+    [p=副詞 s=どう]{token(p=連体詞 l="どういう_무슨" t= f=)}
+    [p=動詞 l=言う s=いう|ゆう|言う adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule hidden.nanto_prefixed =
+    (< [BOS | p=補助記号])
+    [p=代名詞 l=何 s=なん|何]{retag(副詞, どうも_정말)}
+    [p=助詞-格助詞 s=と adj]{blank}
+    (> [p=接頭辞]? [p=名詞|形状詞] [p=接尾辞-形状詞的]? [p=助動詞 l=だ f=連体形])
+
+rule hidden.konna_tokoro_degree =
+    (< [BOS | p=補助記号|副詞|感動詞 | p=助詞 s=は|が|も])
+    [p=連体詞 l=こんな]{blank}
+    [p=名詞 l=所 s=ところ|とこ|所 adj]{lemma("こんなところ_이 정도")}
+    (> [p=助動詞 l=だ|です f=終止形|意志推量形|仮定形 | p=助詞-終助詞|助詞-副助詞 l=か]
+       [p=助動詞 | p=助詞-終助詞]*3? [EOS | p=補助記号])
+
+rule hidden.ikesou =
+    (< [BOS | p=補助記号|副詞 | p=助詞-係助詞 s=は|も | p=助動詞 l=だ f=仮定形])
+    [p=動詞-非自立可能 l=行く t=下一段 s=いけ|イケ f=連用形]{token(l=行く_되다 t=五段-カ行 f=連用形-一般)}
+    (> [p=形状詞-助動詞語幹 l=そう-様態])
+
+rule hidden.regret_caused =
+    [p=名詞 s=後悔]{blank}
+    [p=助詞-係助詞 s=は adj]{blank}
+    [p=動詞 l=為る s=さ]{token(l=後悔する)}
+    (> [p=助動詞 l=せる] [p=助動詞 l=ない|ます|ず|ぬ])
+
+rule hidden.disappointment_caused =
+    [p=名詞 s=失望]{blank}
+    [p=助詞-係助詞 s=は adj]{blank}
+    [p=動詞 l=為る s=さ]{token(l=失望する)}
+    (> [p=助動詞 l=せる] [p=助動詞 l=ない|ます|ず|ぬ])
+
+rule hidden.worry_caused =
+    [p=名詞 s=心配]{blank}
+    [p=助詞-係助詞 s=は adj]{blank}
+    [p=動詞 l=為る s=さ]{token(l=心配する)}
+    (> [p=助動詞 l=せる] [p=助動詞 l=ない|ます|ず|ぬ])
+
+rule hidden.ano_ne =
+    [p=感動詞 l=あの]{retag(感動詞-一般, あのね_있잖아)}
+    [p=補助記号]*3{blank}
+    [p=助詞-終助詞 l=ね adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule hidden.not_attempting =
+    (< [p=動詞|助動詞 f=意志推量形] [p=助詞 s=と])
+    [p=動詞 l=為る f=連用形]{token(f=未然形-一般)}
+    [p=助動詞 l=てる f=未然形 adj]{blank}
+    (> [p=助動詞 l=ない])
+    (!> [p=助動詞 l=ない f=終止形|連体形] [s=か|?|の|よね])
+
+rule hidden.not_attempting_full =
+    (< [p=動詞|助動詞 f=意志推量形] [p=助詞 s=と])
+    [p=動詞 l=為る f=連用形]{token(f=未然形-一般)}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=動詞 l=居る f=未然形 adj]{blank}
+    (> [p=助動詞 l=ない])
+    (!> [p=助動詞 l=ない f=終止形|連体形] [s=か|?|の|よね])
+
+rule hidden.attempting_doubt_full =
+    (< [p=動詞|助動詞 f=意志推量形] [p=助詞 s=と])
+    [p=動詞 l=為る f=連用形]{token(s=する f=連体形-一般)}
+    [p=助詞-接続助詞 s=て adj]{token(s=ん p=助詞-準体助詞 l=の t= f=)}
+    [p=動詞 l=居る f=未然形 adj]{token(s=じゃ p=助動詞 l=だ t=助動詞-ダ f=連用形-融合)}
+    [p=助動詞 l=ない f=終止形|連体形 adj]{token(p=形容詞-非自立可能 l=無い t=形容詞)}
+    (> [s=か|?])
+
+rule hidden.nani_itteru_contracted =
+    (!< [p=助詞-格助詞 s=が])
+    [p=代名詞|名詞-数詞|副詞 s=何|なに|なん]{retag(名詞-普通名詞-一般, "何言ってる_무슨 소리")}
+    [p=助詞-格助詞 s=を adj]?{blank}
+    [p=動詞 l=言う f=連用形 adj]{blank}
+    [p=助動詞 l=てる adj]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    [p=助詞 l=の adj]{blank}
+    [p=助動詞 l=だ s=だ adj]?{blank}
+    (> [p=助詞-終助詞 s=よ|い]? [EOS | p=補助記号])
+
+rule hidden.nani_itteru_full =
+    (!< [p=助詞-格助詞 s=が])
+    [p=代名詞|名詞-数詞|副詞 s=何|なに|なん]{retag(名詞-普通名詞-一般, "何言ってる_무슨 소리")}
+    [p=助詞-格助詞 s=を adj]?{blank}
+    [p=動詞 l=言う f=連用形 adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=動詞 l=居る adj]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    [p=助詞 l=の adj]{blank}
+    [p=助動詞 l=だ s=だ adj]?{blank}
+    (> [p=助詞-終助詞 s=よ|い]? [EOS | p=補助記号])
+
+rule hidden.kore_nara =
+    [p=代名詞 l=此れ]{lemma("此れ_이거")}
+    (> [p=助動詞 l=だ f=仮定形 | p=助動詞 l=だ f=連用形-促音便])
+
+rule hidden.sore_nandesuga =
+    (< [BOS | p=補助記号|感動詞])
+    [p=代名詞 l=其れ]{lemma("其れ_그거 말")}
+    (> [p=助動詞 l=だ s=な] [p=助詞-準体助詞 l=の] [p=助動詞 l=だ|です] [p=助詞 s=が|けど|けれど])
+
+rule hidden.unaccustomed =
+    [p=動詞 l=慣れる f=未然形]{lemma("慣れる_익숙하다")}
+    (> [p=助動詞 l=ない f=連体形|終止形] [p=名詞|代名詞])
+
+rule hidden.accustomed =
+    (!< [p=動詞 f=連用形])
+    [p=動詞 l=慣れる f=連用形]{lemma("慣れる_익숙하다")}
+    (> [p=助詞-接続助詞 s=て adj]? [p=動詞-非自立可能|助動詞 l=居る|てる adj])
+
+rule hidden.dore_look =
+    (< [BOS | p=補助記号])
+    [p=代名詞|感動詞 s=どれ]{retag(感動詞-一般, どれ_어디)}
+    (> [p=補助記号 !s=?])
+
+rule hidden.douiu_intent =
+    [p=副詞 s=どう]{token(p=連体詞 l="どういう_무슨" t= f=)}
+    [p=動詞 l=言う s=いう|ゆう|言う adj]{blank}
+    (> [p=名詞 s=つもり|積もり|関係|事情|了見|冗談])
+
+rule hidden.made_de_ii =
+    (< [p=助詞-副助詞 s=まで])
+    [s=で p=助詞-格助詞|助動詞]{token(s=なら p=助動詞 l=だ t=助動詞-ダ f=仮定形-一般)}
+    (> [p=形容詞 l=良い | p=形状詞 l=結構|十分|大丈夫])
+
+rule hidden.not_versed_field_topic =
+    [p=助詞-格助詞 s=に]{blank}
+    (> [p=助詞-係助詞 s=は|も] [p=副詞 s=あまり|あんまり|全然|全く]? [p=形容詞 l=詳しい f=連用形] [p=助詞-係助詞 s=は]? [p=形容詞-非自立可能|助動詞 l=無い|ない])
+
+rule hidden.not_versed_field =
+    (!< [p=名詞 l=説明|記述|内容|解説|描写|地図|資料|情報|報告])
+    [p=助詞-格助詞 s=に|が]{token(s=を l=を)}
+    (> [p=副詞 s=あまり|あんまり|全然|全く]? [p=形容詞 l=詳しい f=連用形] [p=助詞-係助詞 s=は]? [p=形容詞-非自立可能|助動詞 l=無い|ない])
+
+rule hidden.not_versed_much =
+    [p=副詞 s=あまり|あんまり]{blank}
+    [p=補助記号-読点 adj]?{blank}
+    (> [!p=助詞-接続助詞|補助記号-句点]*5? [p=形容詞 l=詳しい f=連用形] [p=助詞-係助詞 s=は]? [p=形容詞-非自立可能|助動詞 l=無い|ない])
+
+rule hidden.not_known_at_all =
+    (< [p=副詞 s=全然|全く|ぜんぜん|まったく] [!p=助詞-接続助詞|補助記号-句点]*4?)
+    [p=形容詞 l=詳しい f=連用形]{token(s=知ら p=動詞-一般 l=知る t=五段-ラ行 f=未然形-一般)}
+    [p=助詞-係助詞 s=は adj]?{blank}
+    [p=形容詞-非自立可能|助動詞 l=無い|ない adj]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+
+rule hidden.not_versed =
+    (!< [p=名詞 l=説明|記述|内容|解説|描写|地図|資料|情報|報告] [p=助詞 s=が|は|も])
+    [p=形容詞 l=詳しい f=連用形]{blank}
+    [p=助詞-係助詞 s=は adj]?{blank}
+    [p=形容詞-非自立可能|助動詞 l=無い|ない adj]{token(p=形容詞-一般 l="詳しくない_잘 모르다" t=形容詞)}
+
+rule hidden.nothing_to_do =
+    [p=副詞 s=どう]{token(s=何 p=代名詞 l=何)}
+    (> [p=助詞-係助詞 s=も] [p=動詞 l=為る] [p=助動詞 l=ない f=連用形] [p=助詞-接続助詞 s=て])
+
+rule hidden.nothing_wrong =
+    [p=副詞 s=どう]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    [p=動詞 l=為る adj]{blank}
+    [p=助詞-接続助詞 s=て adj]?{blank}
+    [p=動詞 l=居る | p=助動詞 l=てる]?{blank}
+    [p=助動詞 l=ない adj]{token(p=形容詞-一般 l="どうもしない_아무렇지도 않다" t=形容詞)}
+    (!> [p=助詞-接続助詞 s=て])
+
+rule hidden.what_kind_of_deed =
+    [p=副詞 s=どう]{token(p=連体詞 l="どういう_무슨" t= f=)}
+    [p=動詞 l=言う s=いう|ゆう|言う adj]{blank}
+    (> [p=名詞 l=事] [p=助詞-格助詞 s=を]? [p=動詞 l=為る|遣る|致す|為さる])
+
+rule hidden.only_person_in_mind =
+    (< [p=名詞|接尾辞|代名詞 !l=此れ|其れ|彼れ|何|為|筈])
+    [p=助詞-格助詞 s=の]{blank}
+    [p=名詞 l=事 adj]{blank}
+    (> [p=助詞-副助詞 s=だけ|ばかり] [p=助詞-格助詞 s=を]? [p=動詞 l=考える|見る|思う|想う|見詰める|愛する|信ずる])
+
+rule hidden.both_somehow =
+    (< [p=接尾辞 l=共 | p=名詞 l=両方|二人|皆])
+    [p=助詞-副助詞 l=なんか]{retag(副詞, 何か)}
+    (> [p=補助記号-読点 | p=形容詞|動詞|名詞|形状詞|副詞])
+
+rule hidden.beaten_to_the_word =
+    (< [p=名詞 l=先] [p=助詞-格助詞 s=に])
+    [p=動詞 l=言う f=未然形]{token(s=言い f=連用形-一般)}
+    [p=助動詞 l=れる f=連用形 adj]{blank}
+    (> [p=助動詞 l=ちゃう])
+
+rule hidden.beaten_to_the_word_shimau =
+    (< [p=名詞 l=先] [p=助詞-格助詞 s=に])
+    [p=動詞 l=言う f=未然形]{token(s=言い f=連用形-一般)}
+    [p=助動詞 l=れる f=連用形 adj]{blank}
+    (> [p=助詞-接続助詞 s=て] [p=動詞 l=仕舞う])
+
+rule hidden.attack_toward_here =
+    (< [p=助詞-格助詞 s=から] [p=名詞|代名詞]? [p=助詞-格助詞 s=に|へ|を]? [p=動詞 l=攻める|襲う|攻め込む|押し寄せる|迫る f=連用形] [p=助詞-接続助詞 s=て])
+    [p=動詞-非自立可能 l=参る]{lemma(来る)}
+
+rule hidden.oh_no =
+    (< [BOS | p=補助記号|感動詞] [p=助詞-終助詞|感動詞 s=な] [p=補助記号-読点])
+    [p=代名詞|名詞|副詞 s=なん|何]{retag(感動詞-一般, なんてこった)}
+    [s=て adj]{blank}
+    [p=名詞 l=事 adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule hidden.leave_it_to =
+    (< [p=助詞-格助詞 s=に])
+    [p=接頭辞 l=御]{blank}
+    [p=動詞 l=任せる f=連用形 adj]
+    [p=助動詞 l=だ|た s=だ adj]{token(s=て p=助詞-接続助詞 l=て t= f=)}
+    (> [p=助詞-終助詞 s=よ|ね|な|わ|ぜ|ぞ]? [EOS | p=補助記号])
+
+rule hidden.good_words =
+    (!< [l=都合] [s=の|が])
+    [p=形容詞 l=良い f=連体形]
+    [p=名詞 l=事 adj]{token(s=言葉 p=名詞-普通名詞-一般 l=言葉)}
+    [p=助詞-格助詞 s=を adj]?
+    [p=動詞 l=言う adj]{lemma("言う_하")}
+
+rule hidden.in_earnest =
+    (< [p=名詞|形状詞 s=本気])
+    [p=助動詞 l=だ s=で]{token(p=助詞-格助詞 l=で t= f=)}
+    (> [p=形状詞|形容詞|名詞|副詞 !l=無い])
+
+rule hidden.honorific_being =
+    [p=助詞-格助詞 s=に]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    [s=あらせられ l=いらっしゃる]{token(s=いらっしゃい)}
+
+rule hidden.experience_no_nai =
+    (< [p=助動詞 l=た f=連体形] [p=名詞 l=事])
+    [p=助詞-格助詞 s=の]{token(s=が)}
+    (> [p=形容詞 l=無い f=連体形] [p=名詞|代名詞|接頭辞])
+
+rule hidden.belly_growls =
+    (< [p=名詞 l=御腹|腹] [p=助詞 s=が|も|は]?)
+    [p=動詞 l=成る s=なっ|なり|なる]{lemma(鳴る)}
+    (!> [p=助詞-接続助詞 s=て] [p=動詞 l=来る|行く])
+
+rule hidden.from_the_view_of =
+    (< [p=代名詞|名詞|接尾辞 !l=事|試し])
+    (!< [p=助詞-格助詞 s=を] [!p=補助記号]*3? [p=代名詞|名詞|接尾辞])
+    [p=助詞-格助詞 s=に]
+    [p=動詞 l=為る s=し adj]{token(s=とっ p=動詞-一般 l=取る t=五段-ラ行 f=連用形-促音便)}
+    [p=助詞-接続助詞 s=て adj]
+    [p=動詞 l=見る s=みれ|見れ adj]{token(s=は p=助詞-係助詞 l=は t= f=)}
+    [p=助詞-接続助詞 s=ば adj]{blank}
+    (!> [p=副詞|形容詞 l=どう|如何|良い])
+
+rule hidden.from_the_view_of_tara =
+    (< [p=代名詞|名詞|接尾辞 !l=事|試し])
+    (!< [p=助詞-格助詞 s=を] [!p=補助記号]*3? [p=代名詞|名詞|接尾辞])
+    [p=助詞-格助詞 s=に]
+    [p=動詞 l=為る s=し adj]{token(s=とっ p=動詞-一般 l=取る t=五段-ラ行 f=連用形-促音便)}
+    [p=助詞-接続助詞 s=て adj]
+    [p=動詞 l=見る s=み|見 adj]{token(s=は p=助詞-係助詞 l=は t= f=)}
+    [p=助動詞 l=た|たら f=仮定形 adj]{blank}
+    (!> [p=副詞|形容詞 l=どう|如何|良い])
+
+rule hidden.another_thing =
+    (!< [p=名詞|接尾辞|接頭辞 adj])
+    [p=名詞 s=別]{retag(連体詞, 別の_다른)}
+    (> [p=名詞-普通名詞 !s=府|れ|人|物|件|格|個|途|荘|館|冊|表|紙|名|記|室|棟|便|居|離|段|腹|世界 !l=行動|人格|料金|問題 adj])
+
+rule hidden.reckon =
+    (< [p=助詞-格助詞 s=と])
+    [p=動詞 l=踏む f=連用形]{lemma(考える)}
+    (> [p=助詞-接続助詞 s=で | p=助動詞 l=てる])
+
+rule hidden.nani_itteru_done =
+    (!< [p=助詞-格助詞 s=が])
+    [p=代名詞|名詞-数詞|副詞 s=何|なに]{retag(名詞-普通名詞-一般, "何言ってる_무슨 소리")}
+    [p=助詞-格助詞 s=を adj]?{blank}
+    [p=動詞 l=言う f=連用形 adj]{blank}
+    [p=助動詞 l=ちゃう f=連用形 adj]{blank}
+    [p=助動詞 l=てる adj]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    [p=助詞 l=の adj]{blank}
+    [p=助動詞 l=だ s=だ adj]?{blank}
+    (> [p=助詞-終助詞 s=よ|い]? [EOS | p=補助記号])
+
+rule hidden.brew_any =
+    (< [p=名詞 l=コーヒー-coffee|コーヒー|茶|紅茶|ココア|珈琲] [p=助詞-格助詞 s=で] [p=助詞-係助詞 s=も])
+    [p=動詞 l=入れる]{lemma(淹れる)}
+
+rule hidden.need_another_helping =
+    (< [p=接頭辞 l=御]? [p=名詞 l=代わり|御代わり])
+    [p=動詞 l=居る s=いる]{lemma(要る)}
+
+rule hidden.liked_noun_no_koto =
+    (< [p=名詞-普通名詞 !sc=person !l=為|筈|方|物|事 | s=ねえ|ねぇ|にい|にぃ])
+    [p=助詞-格助詞 s=の]{blank}
+    [p=名詞 l=事 adj]{blank}
+    (> [p=助詞-格助詞 s=が|を | p=助詞-係助詞 s=は|も] [p=副詞]? [p=形状詞|名詞 l=好き|大好き|嫌い|大嫌い])
+
+rule hidden.datte_mono =
+    (< [BOS | p=補助記号] [p=助動詞 s=だ] [p=助詞-副助詞 s=って] [!p=補助記号]*6? [p=動詞|助動詞|形容詞 f=連体形|終止形])
+    [p=名詞 l=物 s=もの|もん]{token(p=助詞-終助詞 l=もの t= f=)}
+    (> [EOS | p=補助記号-句点])
+
+rule hidden.koto_nante_nai =
+    (< [p=動詞|助動詞 f=連体形] [p=名詞 l=事])
+    [p=助詞-副助詞 s=なんて|なんか]{token(s=は p=助詞-係助詞 l=は t= f=)}
+    (> [p=形容詞 l=無い f=終止形|連用形] [p=助動詞 l=です | p=助詞-終助詞]? [EOS | p=補助記号 | p=助詞-接続助詞])
+
+rule hidden.wake_ni_wa_pause =
+    [p=名詞 l=訳]
+    [p=助詞-格助詞 s=に adj]
+    [p=助詞-係助詞 s=は|も adj]
+    [p=補助記号-読点 adj]{blank}
+    (> [p=動詞 l=行く f=未然形|連用形])
+
+rule hidden.odd_somewhat =
+    (< [p=副詞 s=ちょっと|かなり|だいぶ|相当|少し|随分|ずいぶん|結構|本当に|ホント])
+    [p=動詞 l=変わる f=連用形]{token(p=形状詞-一般 l=風変わり t= f=)}
+    [p=助動詞 l=てる adj]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (!> [p=助動詞 l=ます])
+
+rule hidden.odd_person =
+    (< [p=名詞|代名詞 l=人|奴|方|子|貴方|君|御前|貴女] [p=補助記号-読点 | p=助詞 s=は|って|も])
+    [p=動詞 l=変わる f=連用形]{token(p=形状詞-一般 l=風変わり t= f=)}
+    [p=助動詞 l=てる adj]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (!> [p=助動詞 l=ます])
+
+rule hidden.old_i_pronoun =
+    (< [BOS | p=補助記号|助詞|感動詞])
+    [p=名詞 s=妾]{token(s=わし p=代名詞 l=儂 t= f=)}
+    (> [p=助詞-格助詞 s=が|の|に|を|と | p=助詞-係助詞 s=は|も])
+    (!> [p=助詞-格助詞 s=の] [p=名詞 l=子|子供|娘|息子])
+
+rule hidden.inherit =
+    [p=動詞 l=譲り受ける]{lemma(受け継ぐ)}
+
+rule hidden.carry_toward =
+    (< [p=名詞 !p=名詞-固有名詞-人名 !p=名詞-普通名詞-副詞可能 !l=同時|実際|一緒|別々|慎重|自由])
+    [p=助詞-格助詞 s=に]{token(s=へ l=へ)}
+    (> [p=名詞|接尾辞 !l=足]? [p=助詞-格助詞 s=を]? [p=動詞 l=運ぶ])
+
+rule hidden.that_matter =
+    (< [p=助詞-格助詞 s=の | p=連体詞 s=この|その|あの])
+    [p=名詞-数詞 s=一]{blank}
+    [p=名詞 s=件 adj]{retag(名詞-普通名詞-一般, 事_일)}
+    (!> [p=助詞-副助詞 s=のみ|だけ|ずつ | p=接尾辞])
+
+rule hidden.ah_even_this =
+    (< [p=補助記号-読点])
+    [p=副詞 s=ああ]{retag(感動詞-一般, ああ)}
+    (> [p=名詞|代名詞])
+
+rule hidden.praise_received =
+    (< [p=名詞 l=褒め])
+    [p=助詞-格助詞 s=に]{token(s=を)}
+    [p=動詞 s=預かり|あずかり|与り adj]{token(s=受け p=動詞-一般 l=受ける t=下一段-カ行 f=連用形-一般)}
+
+rule hidden.leave_behind =
+    [p=動詞 l=於く f=連用形]{lemma(置く)}
+    (> [p=助詞-接続助詞 s=て] [p=動詞 l=行く|来る|帰る|逃げる])
+
+rule hidden.ticklish_cut =
+    [p=動詞 l=擽る f=連用形]{token(s=くすぐったい p=形容詞-一般 l=擽ったい t=形容詞 f=終止形-一般)}
+    [p=助動詞 l=た adj]{blank}
+    (> [p=補助記号-一般])
+
+rule hidden.danger_into =
+    [p=名詞 l=危険]
+    [s=に adj]{token(s=に p=助詞-格助詞 l=に t= f=)}
+    (> [p=動詞 l=陥る|晒す|曝す|遭う])
+
+rule hidden.no_time_for =
+    (< [p=動詞|助動詞 f=連体形] [p=名詞 l=場合|時])
+    [s=で]{blank}
+    [p=助詞-係助詞 s=は adj]{token(s=が p=助詞-格助詞 l=が t= f=)}
+    (> [EOS | p=補助記号-一般])
+
+rule hidden.well_i_wonder =
+    (< [BOS | p=補助記号])
+    [s=はて|はてさて|ハテ]{retag(感動詞-一般, さあ_글쎄)}
+    (> [p=補助記号])
+
+rule hidden.sorry_sight =
+    [p=名詞 l=様 s=ザマ]{lemma(始末_꼴)}
+
+rule hidden.now_now =
+    (< [BOS | p=補助記号-句点])
+    [s=まま]{token(s=まあ p=感動詞-一般 l=まあ t= f=)}
+    (> [p=補助記号-読点])
+
+rule hidden.convenient_enough =
+    [p=名詞 s=都合]{blank}
+    [p=助詞-格助詞 s=の|が adj]{blank}
+    [p=形容詞 l=良い adj]{blank}
+    [p=名詞 l=事 adj]{retag(副詞, 都合よく_때마침)}
+    [p=助詞-格助詞 s=に adj]{blank}
+    (> [p=補助記号-読点])
+
+rule hidden.convenient_time =
+    [p=名詞 s=都合]{retag(形状詞-一般, 楽)}
+    [p=助詞-格助詞 s=の|が adj]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)}
+    [p=形容詞 l=良い f=連体形 adj]{blank}
+    (> [p=名詞 l=時|時間|日|日時|時刻|場所|頃|日程])
+
+rule hidden.convenient_thing =
+    [p=名詞 s=都合]{retag(形状詞-一般, 便利)}
+    [p=助詞-格助詞 s=の|が adj]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)}
+    [p=形容詞 l=良い f=連体形 adj]{blank}
+    (> [p=名詞 !l=時|時間|日|日時|時刻|場所|頃|日程])
+
+rule hidden.roof_way =
+    (< [p=名詞 l=屋根伝い])
+    [p=助詞-格助詞 s=に]{blank}
+
+rule hidden.roof_way_modifier =
+    (< [p=名詞 l=屋根伝い])
+    [p=助詞-格助詞 s=の]{token(s=行く p=動詞-一般 l=行く t=五段-カ行 f=連体形-一般)}
+
+rule hidden.while_being =
+    (< [p=名詞-普通名詞-形状詞可能|形状詞])
+    [p=接尾辞|助詞 s=ながら]{token(s=ながら p=助詞-接続助詞 l=ながら)}
+    [p=助詞-格助詞 s=に adj]{token(s=も p=助詞-係助詞 l=も)}
+
+rule hidden.keep_doing_polite =
+    (!< [p=助動詞 l=れる|られる|せる|させる])
+    [p=接尾辞 l=捲り]{token(s=まくり p=動詞-非自立可能 l=捲る t=五段-ラ行 f=連用形-一般)}
+    [p=助動詞 l=です f=終止形|連体形 adj]{token(s=ます p=助動詞 l=ます t=助動詞-マス)}
+
+rule hidden.keep_doing_plain =
+    (!< [p=助動詞|動詞 l=れる|られる|せる|させる|有る])
+    [p=接尾辞 l=捲り]{token(s=まくる p=動詞-非自立可能 l=捲る t=五段-ラ行 f=終止形-一般)}
+    [p=助動詞 l=だ s=だ adj]{blank}
+
+rule hidden.keep_doing_past =
+    (!< [p=助動詞 l=れる|られる|せる|させる])
+    [p=接尾辞 l=捲り]{token(s=まくっ p=動詞-非自立可能 l=捲る t=五段-ラ行 f=連用形-促音便)}
+    [p=助動詞 l=だ s=だっ adj]{blank}
+
+rule hidden.keep_doing_modifier =
+    (!< [p=助動詞 l=れる|られる|せる|させる])
+    [p=接尾辞 l=捲り]{token(s=まくる p=動詞-非自立可能 l=捲る t=五段-ラ行 f=連体形-一般)}
+    [p=助詞-格助詞 s=の | p=助動詞 l=だ s=な adj]{blank}
+    (!> [EOS | p=補助記号|助詞-終助詞])
+
+rule hidden.keep_being_done =
+    (< [p=助動詞 l=れる|られる|せる|させる f=連用形])
+    [p=動詞 l=捲る f=連用形]{blank}
+    (> [p=助動詞 l=た|ます|てる|ちゃう | p=助詞-接続助詞 s=て])
+
+rule hidden.keep_being_done_polite =
+    (< [p=助動詞 l=れる|られる|せる|させる f=連用形])
+    [p=接尾辞 l=捲り]{blank}
+    [p=助動詞 l=です adj]{token(s=ます p=助動詞 l=ます t=助動詞-マス)}
+
+rule hidden.has_plenty =
+    [p=動詞 l=有る f=連用形]{token(s=ある p=動詞-非自立可能 l=有る t=五段-ラ行 f=終止形-一般)}
+    [p=接尾辞 l=捲り adj]{blank}
+    [p=助動詞 l=だ s=だ adj]{blank}
+
+rule hidden.worry_whether =
+    (< [p=動詞|形容詞|助動詞])
+    [p=助詞 s=か]{token(s=か p=助詞-副助詞 l=か)}
+    [p=助詞-格助詞 s=と adj]?{blank}
+    (> [p=補助記号-読点]? [p=副詞]? [p=名詞|形状詞 l=心配|不安])
+
+rule hidden.receive_money =
+    (< [sc=price_noun | l=金] [p=助詞-係助詞 s=は|も])
+    [p=動詞 l=頂く]{retag(動詞-一般, 受け取る)}
+
+rule hidden.not_end_with =
+    (< [p=助詞-格助詞|助動詞 s=で] [p=助詞-係助詞 s=は] [p=副詞])
+    [p=動詞 l=済む s=済ま|すま]{token(s=終わら p=動詞-一般 l=終わる t=五段-ラ行 f=未然形-一般)}
+    (> [p=助動詞 l=ない])
+
+rule hidden.sorry_kanji =
+    (< [BOS | p=補助記号|副詞|感動詞 | p=助詞-格助詞 s=に])
+    [p=動詞 l=済む s=済ま]{token(s=すま)}
+    (> [p=助動詞 l=ない])
+
+rule hidden.small_token =
+    [p=副詞 s=せめて]{blank}
+    [p=名詞 s=もの adj]{token(s=小さい p=形容詞-一般 l=小さい t=形容詞 f=連体形-一般)}
+    (> [p=名詞|接頭辞])
+
+rule hidden.put_conversely =
+    (< [p=名詞 s=逆])
+    [p=助詞-格助詞 s=を]{token(s=に l=に)}
+    (> [p=動詞 l=言う])
+
+rule hidden.see_with_leave =
+    (< [p=名詞 l=拝見])
+    [p=動詞 l=為る s=さ]{token(s=いたし l=為る t=五段-サ行 f=連用形-一般)}
+    [p=助動詞 l=せる adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=動詞 l=貰う|頂く f=連用形 adj]{blank}
+
+rule hidden.see_with_leave_final =
+    (< [p=名詞 l=拝見])
+    [p=動詞 l=為る s=さ]{token(s=する l=為る f=終止形-一般)}
+    [p=助動詞 l=せる adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=動詞 l=貰う|頂く f=終止形|連体形 adj]{blank}
+    (> [!p=名詞])
+
+rule hidden.see_with_leave_modifier =
+    (< [p=名詞 l=拝見])
+    [p=動詞 l=為る s=さ]{token(s=する l=為る f=連体形-一般)}
+    [p=助動詞 l=せる adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=動詞 l=貰う|頂く f=終止形|連体形 adj]{blank}
+    (> [p=名詞])
+
+rule hidden.yes_sir =
+    (< [BOS | p=補助記号])
+    [p=名詞 s=ハイ]{token(s=はい p=感動詞-一般 l=はい)}
+    [p=助動詞 l=です adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule hidden.after_doing =
+    (< [p=助詞-接続助詞 s=て|で] [s=から])
+    [p=助詞-格助詞 s=の]{blank}
+    [p=名詞 l=方 adj]{blank}
+    (> [p=助詞-格助詞 s=が])
+
+rule hidden.even_if_so =
+    (< [p=助動詞|形容詞|動詞])
+    [p=助詞-接続助詞 s=から]{blank}
+    (> [p=助詞-副助詞 s=って] [p=動詞 l=言う] [p=助詞-接続助詞 s=て] [p=助詞-係助詞 s=も])
+
+rule hidden.worth_watching =
+    (< [p=助詞-係助詞 s=は|も])
+    [p=名詞 s=見物]{retag(動詞-一般, 見るに値する_볼만하다)}
+    [p=助動詞 l=だ s=だ adj]{blank}
+
+rule hidden.thoroughly =
+    [p=名詞 s=徹底]
+    [p=動詞 l=為る s=し adj]{token(s=的 p=接尾辞-形状詞的 l=的 t= f=)}
+    [p=助詞-接続助詞 s=て adj]{token(s=に p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ)}
+    (> [!l=居る|下さる|呉れる|来る|行く !p=補助記号])
+
+rule hidden.unlike_someone =
+    (< [p=助詞-格助詞 s=と])
+    [p=動詞 l=違う s=違っ|ちがっ]{token(s=異なり p=副詞 l=異なり_달리 t= f=)}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    (> [p=名詞|代名詞] [p=接尾辞]*1? [p=助詞-係助詞 s=は|も])
+
+rule hidden.unlike_someone_pause =
+    (< [p=助詞-格助詞 s=と])
+    [p=動詞 l=違う s=違っ|ちがっ]{token(s=異なり p=副詞 l=異なり_달리 t= f=)}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    (> [p=補助記号-読点])
+
+rule hidden.hence_opening =
+    (< [BOS | p=補助記号-句点])
+    [p=動詞 l=付く s=つい]{token(s=だから p=接続詞 l=だから_그래서 t= f=)}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=助詞-係助詞 s=は adj]{blank}
+    (> [p=補助記号-読点 | p=名詞|代名詞|接頭辞])
+
+rule hidden.hence_opening_polite =
+    (< [BOS | p=補助記号-句点])
+    [p=動詞 l=付く|つく s=つき]{token(s=だから p=接続詞 l=だから_그래서 t= f=)}
+    [p=助動詞 l=ます adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=助詞-係助詞 s=は adj]{blank}
+
+rule hidden.from_now_here =
+    (< [BOS | p=補助記号])
+    [p=代名詞 l=此処]{token(s=今 p=名詞-普通名詞-副詞可能 l=今)}
+    (> [s=から] [p=助詞-係助詞 s=は])
+    (!> [!p=補助記号]*8? [l=見える|見渡す|眺める|一望|見下ろす|聞こえる|近い|遠い|歩く|行く|届く|出る|出す|入る|離れる|動く|車|バス|道|距離])
+
+rule hidden.put_before_one =
+    (< [p=助詞-格助詞 s=を] [p=名詞 l=前] [p=助詞-格助詞 s=に])
+    [p=動詞 l=為る s=し]{token(s=置い l=置く p=動詞-一般 t=五段-カ行 f=連用形-イ音便)}
+    (> [p=助動詞 s=たら])
+
+rule hidden.put_before_one_even =
+    (< [p=助詞-格助詞 s=を] [p=名詞 l=前] [p=助詞-格助詞 s=に])
+    [p=動詞 l=為る s=し]{token(s=置い l=置く p=動詞-一般 t=五段-カ行 f=連用形-イ音便)}
+    (> [p=助詞-接続助詞 s=て] [p=助詞-係助詞 s=も])
+
+rule hidden.return_gift =
+    [p=接頭辞 l=御]{blank}
+    [p=名詞 l=礼 adj]{token(s=返礼 l=返礼)}
+    (> [p=助詞-格助詞 s=を] [p=名詞 l=用意|準備])
+
+rule hidden.and_everything =
+    (< [p=名詞|接尾辞])
+    [p=助詞-格助詞 s=と]{blank}
+    [p=助詞-副助詞 s=か adj]{token(s=なんか l=なんか)}
+    [p=代名詞 l=何 adj]{retag(名詞-普通名詞-副詞可能, 全部)}
+    [s=も adj]{blank}
+    [s=か adj]{blank}
+    [s=も adj]{blank}
+
+rule hidden.no_need_to =
+    [p=代名詞 l=何]{retag(副詞, 敢えて)}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (> [l=其処|其れ|此処|そんな|こんな|そう|こう] [!p=補助記号]*8? [l=必要|事] [p=助詞-係助詞 s=は] [p=形容詞 l=無い])
+
+rule hidden.place_unfit =
+    (< [p=代名詞|名詞] [p=助詞-格助詞 s=で] [p=助詞-係助詞 s=は])
+    [p=代名詞 l=何 s=なん|何]{token(s=ちょっと p=副詞 l=ちょっと)}
+    [p=助動詞 l=だ s=だ adj]{token(p=動詞-一般 l=有る_그렇다 t=五段-ラ行 f=終止形-一般)}
+    (> [EOS | p=補助記号 !s=? | p=助詞-接続助詞 s=から|し|が|けど])
+
+rule hidden.curious_thing =
+    [p=名詞 l=気]{token(s=聞く p=動詞-一般 l=聞く_궁금하다 t=五段-カ行 f=連体形-一般)}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=動詞 l=成る s=なっ adj]{blank}
+    [p=助動詞 l=た adj]{blank}
+    [p=名詞 l=事 adj]{lemma(物)}
+    (> [p=助詞-格助詞|助詞-係助詞 s=が|は|も] [l=有る|無い])
+
+rule hidden.needed_noun =
+    (< [p=名詞 l=必要])
+    [p=助詞-格助詞 s=と]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)}
+    [p=動詞 l=成る f=連体形 adj]{blank}
+    (> [p=名詞])
+    (!> [p=名詞 l=事] [p=助詞-格助詞 s=から])
+
+rule hidden.needed_polite =
+    (< [p=名詞 l=必要])
+    [p=助詞-格助詞 s=と]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)}
+    [p=動詞 l=成る s=なり adj]{blank}
+    [p=助動詞 l=ます f=終止形 adj]{blank}
+    (> [EOS | p=補助記号-句点])
+
+rule hidden.needed_plain =
+    (< [p=名詞 l=必要])
+    [p=助詞-格助詞 s=と]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    [p=動詞 l=成る f=終止形 adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule hidden.it_is_alright =
+    (< [BOS | p=補助記号])
+    [p=形容詞 l=良い s=いい]{lemma(良い_괜찮다)}
+    (> [p=助詞-準体助詞 s=の] [p=助詞-終助詞 s=よ] [EOS | p=補助記号])
+
+rule hidden.without_telling =
+    (< [p=代名詞|名詞|接尾辞])
+    [p=助詞-格助詞 s=に]{blank}
+    [p=動詞 l=黙る s=黙っ adj]{retag(副詞, こっそり)}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    (> [!l=居る|呉れる|下さる|置く|貰う|頂く !p=補助記号])
+
+rule hidden.while_at_it =
+    (< [p=接尾辞 l=がてら])
+    [p=助詞-格助詞 s=に]{blank}
+
+rule hidden.only_us_present =
+    (< [p=名詞|代名詞|接尾辞] [p=助詞-副助詞 s=だけ])
+    [p=助詞-格助詞 s=の]{token(s=いる p=動詞-非自立可能 l=居る t=上一段-ア行 f=連体形-一般)}
+    (> [p=名詞 l=時])
+
+rule hidden.borrow_bath =
+    [p=名詞 l=風呂|御風呂]{lemma(浴室)}
+    (> [p=助詞-格助詞 s=を]*1? [p=動詞 l=借りる|貸す])
+
+rule hidden.what_a_noun =
+    (< [p=名詞|接尾辞 !l=時|時-名詞|事|兄|姉|父|母|人])
+    [p=助詞-格助詞 s=と]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    [p=助詞-係助詞 s=は adj]{token(s=なんて p=助詞-副助詞 l=なんて)}
+    (> [p=助詞-終助詞 s=ね|な]*1? [p=補助記号-句点 !s=?])
+
+rule hidden.what_a_noun_surprise =
+    (< [s=まさか|よもや] [!p=補助記号-句点]*6? [p=名詞|接尾辞])
+    [p=助詞-格助詞 s=と]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    [p=助詞-係助詞 s=は adj]{token(s=なんて p=助詞-副助詞 l=なんて)}
+    (> [p=助詞-終助詞 s=ね|な]*1? [EOS | p=補助記号 !p=補助記号-読点 !s=?])
+
+rule hidden.overwhelming =
+    [p=名詞 l=ぶっちぎり]{token(s=圧倒的 p=形状詞-一般 l=圧倒的)}
+
+rule hidden.far_away =
+    [p=形容詞 l=遠い s=遠く]{token(s=遠くに p=副詞 l=遠くに t= f=)}
+    (> [EOS | p=補助記号 !p=補助記号-読点])
+
+rule hidden.our_country_kanji =
+    [p=連体詞 l=我が s=わが]{token(s=我が p=連体詞 l=我が)}
+    (> [p=名詞 s=国])
+
+rule hidden.our_place =
+    [p=連体詞 l=我が]{token(s=我々 p=代名詞 l=我々)}
+    (> [p=名詞|接尾辞 sc=org_country_noun !s=国 | p=名詞|接尾辞 l=県|町|村|街|市|家|軍|社|校|部|隊|団|党|学園|一族|一門|陣営|領土|故郷])
+
+rule hidden.pause_before_that_noun =
+    (< [p=動詞|助動詞 !l=遣る|仕舞う|違う] [p=助動詞 l=た s=た|だ])
+    pause:[p=補助記号-読点 s=、]{blank}
+    (> [p=連体詞 l=彼の|其の] [p=名詞 !l=後|時|前|為|うち|代わり|場|日|夜|瞬間|通り] [p=助詞])
+    anchor pause: s=、
+
+rule hidden.strayed_noun =
+    [p=動詞 l=逸れる k=ハグレ f=連用]{token(s=はぐれ者 p=名詞-普通名詞-一般 l=はぐれ者 t= f=)}
+    (> [p=名詞|接頭辞])
+
+rule hidden.strayed =
+    [p=動詞 l=逸れる k=ハグレ]{lemma(離れる_떨어지)}
+
+rule hidden.even_though_said =
+    (< [p=助動詞 l=た|ない|たい | p=動詞|形容詞 f=終止形])
+    [p=助詞-格助詞 s=と]{blank}
+    [p=動詞 l=言う s=いう adj]{blank}
+    (> [p=助詞-準体助詞 s=の] [s=に])
+
+rule hidden.no_big_deal =
+    [p=副詞 l=どう]{blank}
+    [s=って adj]{blank}
+    [p=名詞 l=事 adj]{blank}
+    [p=助詞-係助詞 s=は]*1?{blank}
+    [p=形容詞 l=無い]{token(p=形容詞-一般 l="たいしたことじゃない_별거 아니다" t=形容詞)}
+
+rule hidden.not_much =
+    [p=連体詞 l=大した]{blank}
+    [p=名詞 l=事 adj]{blank}
+    [p=形容詞 l=無い adj]{token(p=形容詞-一般 l="たいしたことじゃない_별거 아니다" t=形容詞)}
+
+rule hidden.adult_that_is_me =
+    (< [p=名詞-普通名詞 sc=person !l=皆|人々|客|二人|相手 | p=名詞-普通名詞 l=大人|子供|素人|人間|部外者|凡人])
+    [p=助詞-格助詞 s=の]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)}
+    (> [p=代名詞 sc=first_person_pronoun_lemma | p=代名詞 sc=second_person_pronoun])
+    (!> [p=代名詞] [p=助詞-格助詞 s=に] [p=動詞 l=対する|関する|向ける])
+    (!> [p=代名詞] [p=助詞-格助詞 s=へ] [p=助詞-格助詞 s=の])
+
+rule hidden.from_the_heart =
+    [p=名詞 l=心]{retag(副詞, 心から)}
+    [p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 l=底 adj]{blank}
+    [p=助詞-格助詞 s=から adj]{blank}
+
+rule hidden.all_the_more =
+    [p=形状詞 l=余計]{retag(副詞, なお_더욱)}
+    [p=助動詞 s=に adj]{blank}
+    (> [p=形容詞])
+
+rule hidden.of_help =
+    [p=名詞 l=手伝い]{lemma(助け_도움)}
+    [p=助詞-格助詞 s=が adj]{token(s=が)}
+    [p=動詞 l=出来る s=出来れ|できれ adj]{token(s=なれ l=成る t=五段-ラ行)}
+
+rule hidden.hardly_related =
+    [p=副詞 l=余り s=あまり|あんまり|余り]{token(s=別に p=副詞 l=別に)}
+    (> [p=名詞 l=関係] [p=助詞]? [p=形容詞 l=無い])
+
+rule hidden.regardless =
+    [p=名詞 l=関係]{token(s=関係なく p=副詞 l=関係なく_상관없이 t= f=)}
+    [p=形容詞 l=無い s=なく|無く adj]{blank}
+    (!> [s=て|は|も|さ | p=動詞 l=成る | l=ない|無い | s=ねえ|ねぇ|ねー])
+    (!> [s=ね] [s=?])
+
+rule hidden.no_relation =
+    [p=名詞 l=関係]{blank}
+    [p=形容詞 l=無い adj]{lemma(構わない)}
+
+rule hidden.not_even =
+    (< [p=助詞-接続助詞 s=て|で])
+    [p=助詞-副助詞 s=すら|さえ]{token(s=も p=助詞-係助詞 l=も)}
+    (> [p=動詞 l=居る] [p=助動詞 l=ない])
+
+rule hidden.make_fuss =
+    [p=形状詞 l=大袈裟]{lemma(大仰)}
+    (> [p=助動詞 s=に] [p=動詞 l=成る])
+
+rule hidden.under_the_mark =
+    (< [l=後|残り|まで] [!p=補助記号]*4? [p=名詞-普通名詞-助数詞可能 | p=接尾辞-名詞的-助数詞])
+    [p=助詞-格助詞 s=を]{token(s=未満 p=名詞-普通名詞-一般 l=未満)}
+    [p=動詞 l=切る s=切っ adj]{token(s=なっ l=成る t=五段-ラ行)}
+    (> [p=助動詞 l=た])
+
+rule hidden.under_the_mark_polite =
+    (< [l=後|残り|まで] [!p=補助記号]*4? [p=名詞-普通名詞-助数詞可能 | p=接尾辞-名詞的-助数詞])
+    [p=助詞-格助詞 s=を]{token(s=未満 p=名詞-普通名詞-一般 l=未満)}
+    [p=動詞 l=切る s=切り adj]{token(s=なり l=成る t=五段-ラ行)}
+    (> [p=助動詞 l=ます])
+
+rule hidden.drawn_sono =
+    (< [p=連体詞 l=其の|彼の])
+    [p=感動詞 s=ぅ|ぉ|う]{blank}
+
+rule hidden.own_fault_explained_polite =
+    (< [p=代名詞 sc=first_person_pronoun_lemma | p=代名詞 sc=second_person_pronoun])
+    [p=助詞-格助詞 s=が]{token(s=の l=の)}
+    [p=形容詞 l=悪い s=悪い|わるい adj]{token(s=過ち p=名詞-普通名詞-一般 l=過ち t= f=)}
+    [p=助詞-準体助詞 l=の adj]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)}
+    [p=助動詞 l=です s=です adj]{token(s=よ p=助詞-終助詞 l=よ t= f=)}
+    (> [EOS | p=補助記号])
+
+rule hidden.own_fault_explained =
+    (< [p=代名詞 sc=first_person_pronoun_lemma | p=代名詞 sc=second_person_pronoun])
+    [p=助詞-格助詞 s=が]{token(s=の l=の)}
+    [p=形容詞 l=悪い s=悪い|わるい adj]{token(s=過ち p=名詞-普通名詞-一般 l=過ち t= f=)}
+    [p=助詞-準体助詞 l=の adj]{blank}
+    (> [p=助動詞 l=だ|です])
+
+rule hidden.own_fault_final =
+    (< [p=代名詞 sc=first_person_pronoun_lemma | p=代名詞 sc=second_person_pronoun])
+    [p=助詞-格助詞 s=が]{token(s=の l=の)}
+    [p=形容詞 l=悪い s=悪い|わるい adj]{token(s=過ち p=名詞-普通名詞-一般 l=過ち t= f=)}
+    [p=助詞-終助詞 l=の adj]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (> [p=助詞-終助詞 s=よ|ね]*1? [EOS | p=補助記号])
+
+rule hidden.odd_somewhat_modifier =
+    (< [p=副詞 s=ちょっと|かなり|だいぶ|相当|少し|随分|ずいぶん|結構|なかなか|一風])
+    [p=動詞 l=変わる s=変わっ|かわっ]{token(p=形状詞-一般 l=風変わり t= f=)}
+    [p=助動詞 l=た adj]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)}
+    (> [p=名詞])
+
+rule hidden.not_so_weak =
+    [p=形状詞 l=柔 s=やわ|ヤワ|柔]{lemma(軟弱)}
+    (> [p=助動詞 s=で|じゃ])
+
+rule hidden.silly =
+    [p=名詞 l=馬鹿]{blank}
+    [l=臭い adj]{token(p=形容詞-一般 l=馬鹿らしい t=形容詞)}
+
+rule hidden.how_have_you_been =
+    [p=名詞|形状詞 l=元気]{retag(副詞, 良く)}
+    [p=動詞 l=為る s=し adj]{token(s=過ごし l=過ごす t=五段-サ行)}
+    (> [p=助動詞 l=てる])
+
+rule hidden.salt_added =
+    [p=名詞 s=加塩]{token(s=加塩 p=名詞-普通名詞-サ変可能 l=加塩 t= f=)}
+
+rule hidden.what_a_day =
+    [p=代名詞 l=何 s=なん|何]{token(s=何の p=連体詞 l=何の t= f=)}
+    [p=助詞-副助詞|助動詞 s=て adj]{blank}
+    (> [p=名詞 s=日|奴|やつ|ヤツ] [p=助動詞 l=だ|です s=だ|です] [EOS | p=補助記号 !s=? | p=助詞-終助詞 !s=か])
+
+rule hidden.what_a_thing =
+    (< [BOS | p=補助記号|感動詞])
+    [p=代名詞|名詞|副詞 s=なん|何]{retag(感動詞-一般, なんてこった)}
+    [s=て adj]{blank}
+    [p=名詞 l=事 adj]{blank}
+    [p=助動詞 l=だ|です s=だ|です adj]{blank}
+    (> [EOS | p=補助記号 !s=?])
+
+rule hidden.fortune_follows =
+    (< [p=名詞 s=幸運|運|好機|機会|チャンス])
+    [p=助詞-格助詞|助動詞 s=に]{token(s=が p=助詞-格助詞 l=が t= f=)}
+    [p=動詞 l=恵まれる adj]{lemma(従う)}
+
+rule hidden.born_with =
+    (< [p=名詞 s=才能|素質|美貌|容姿|体格|健康])
+    [p=助詞-格助詞|助動詞 s=に]{token(s=を p=助詞-格助詞 l=を t= f=)}
+    [p=動詞 l=恵まれる adj]{lemma(生まれ持つ)}
+
+rule hidden.nature_as_noun =
+    [p=形状詞 s=自然]{retag(名詞-普通名詞-一般, 自然)}
+    (> [s=に] [p=動詞 l=恵まれる])
+
+rule hidden.blessed_being =
+    (< [p=名詞|形状詞 s=天候|天気|友|友人|仲間|友達|家族|環境|自然|両親|上司|部下|師|パートナー])
+    [p=助詞-格助詞|助動詞|助詞 s=に]{token(s=が p=助詞-格助詞 l=が t= f=)}
+    [p=動詞 l=恵まれる f=連用 adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=動詞-非自立可能 l=居る f=終止|連体 adj]{token(s=良い p=形容詞-一般 l=良い t=形容詞 f=連体形-一般)}
+
+rule hidden.blessed_was =
+    (< [p=名詞|形状詞 s=天候|天気|友|友人|仲間|友達|家族|環境|自然|両親|上司|部下|師|パートナー])
+    [p=助詞-格助詞|助動詞|助詞 s=に]{token(s=が p=助詞-格助詞 l=が t= f=)}
+    [p=動詞 l=恵まれる f=連用 adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=動詞-非自立可能 l=居る f=連用 adj]{token(s=良かっ p=形容詞-一般 l=良い t=形容詞 f=連用形-促音便)}
+    (> [p=助動詞 l=た])
+
+rule hidden.blessed_noun =
+    (< [p=名詞|形状詞 s=天候|天気|友|友人|仲間|友達|家族|環境|自然|両親|上司|部下|師|パートナー])
+    [p=助詞-格助詞|助動詞|助詞 s=に]{token(s=が p=助詞-格助詞 l=が t= f=)}
+    [p=動詞 l=恵まれる f=連用 adj]{blank}
+    [p=助動詞 l=た s=た adj]{token(s=良い p=形容詞-一般 l=良い t=形容詞 f=連体形-一般)}
+    (> [p=名詞|接頭辞|代名詞])
+
+rule hidden.blessed_te =
+    (< [p=名詞|形状詞 s=天候|天気|友|友人|仲間|友達|家族|環境|自然|両親|上司|部下|師|パートナー])
+    [p=助詞-格助詞|助動詞|助詞 s=に]{token(s=が p=助詞-格助詞 l=が t= f=)}
+    [p=動詞 l=恵まれる f=連用 adj]{token(s=良く p=形容詞-一般 l=良い t=形容詞 f=連用形-一般)}
+    (> [p=助詞-接続助詞 s=て])
+    (!> [p=助詞-接続助詞 s=て] [p=動詞 l=居る])
+
+rule hidden.blessed_past =
+    (< [p=名詞|形状詞 s=天候|天気|友|友人|仲間|友達|家族|環境|自然|両親|上司|部下|師|パートナー])
+    [p=助詞-格助詞|助動詞|助詞 s=に]{token(s=が p=助詞-格助詞 l=が t= f=)}
+    [p=動詞 l=恵まれる f=連用 adj]{token(s=良かっ p=形容詞-一般 l=良い t=形容詞 f=連用形-促音便)}
+    (> [p=助動詞 l=た])

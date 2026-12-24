@@ -1,0 +1,6 @@
+phase lexical
+
+rule nani_yori.predicate =
+    nani:[p=代名詞 l=何]{blank}
+    yori:[p=助詞-格助詞 l=より]{token(p=名詞-普通名詞-一般 l=何より_다행 t= f=)}
+    (> [p=助動詞 l=だ|です|じゃ | p=助詞-終助詞 l=よ|ね|わ])

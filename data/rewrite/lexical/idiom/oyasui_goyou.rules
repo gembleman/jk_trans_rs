@@ -1,0 +1,7 @@
+phase lexical
+
+rule oyasui_goyou.noun =
+    o:[p=接頭辞 l=御 k=オ]{blank}
+    yasui:[p=形容詞-一般 l=安い]{blank}
+    go:[p=接頭辞 l=御 k=ゴ]{blank}
+    you:[p=名詞-普通名詞-一般 l=用]{token(p=名詞-普通名詞-一般 l="お安いご用_식은 죽 먹기" t= f=)}

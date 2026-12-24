@@ -1,0 +1,9 @@
+phase analysis
+
+rule bare_re_command.hairu =
+    (!< [p=接頭辞 | p=助詞-格助詞 s=を])
+    入れ:[p=動詞 l=入れる s=入れ f=連用形]
+    (> [EOS | p=補助記号-句点 s=。|! | p=補助記号 s=っ|ッ])
+    anchor 入れ: s=入れ
+    where !(入れ: adj && -1: s=に && -2: s=手) && !(入れ: adj && -2: s=を) && !(入れ: adj && -3: s=を) && !(入れ: adj && -4: s=を)
+    => 入れ => token(p=動詞-非自立可能 l=入る t=五段-ラ行 f=命令形 k=ハイレ fresh=和)

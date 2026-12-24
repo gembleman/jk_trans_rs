@@ -1,0 +1,8 @@
+phase grammar
+
+rule hazu_no.de_aru = (< [p=名詞|代名詞|形状詞]) de_aru:[p=助動詞 l=だ s=である]{token(s=な f=連体形-一般)} (> [p=名詞 l=筈])
+
+rule hazu_no.attributive =
+    hazu:[p=名詞-普通名詞-一般 l=筈]
+    no:[p=助詞-格助詞 s=の adj]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)}
+    (> [p=名詞|代名詞|接頭辞])

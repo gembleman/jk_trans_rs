@@ -1,0 +1,17 @@
+phase analysis
+
+use common::analysis_tails::{%NAN_DA_KAN_DA}
+
+rule nandakanda.de =
+    head:[%NAN_DA_KAN_DA]
+    で:[p=助詞|助動詞|接続詞 s=で adj]
+    => head, で => merge(s=$s p=副詞 l=なんだかんだで t= f= k=ナンダカンダデ fresh)
+
+rule nandakanda.to =
+    head:[%NAN_DA_KAN_DA]
+    と:[p=助詞|感動詞 s=と adj]
+    => head, と => merge(s=$s p=副詞 l=なんだかんだと t= f= k=ナンダカンダト fresh)
+
+rule nandakanda.iu = [%NAN_DA_KAN_DA]{merge(s=$s p=副詞 l=なんだかんだ t= f= k=ナンダカンダ fresh)} (> [p=動詞 l=言う])
+
+rule nandakanda.plain = [%NAN_DA_KAN_DA]{merge(s=$s p=副詞 l=なんだかんだで t= f= k=ナンダカンダデ fresh)}

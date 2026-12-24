@@ -1,0 +1,98 @@
+phase lexical
+
+use common::forms::{%STEM_CONTINUATIVE}
+use common::marks::{@PAUSE_MARKS}
+use common::people::{@NAME_HONORIFIC_SUFFIXES}
+use common::pos::{@VOICE_AUX}
+use common::spellings::{@MOAN_MARKS, @MOAN_MARKS_WITH_SOKUON}
+
+rule moan.ga = (< [BOS]) [p=接続詞 l=が k=ガ]{retag(感動詞-一般, が_신음)} (> [p=感動詞 s=^あ|^ぁ|^う|^ぅ | p=補助記号 s=ぁ|ぃ|ぅ|ァ|ィ|ゥ|!|?])
+
+rule moan.ga.ellipsis =
+    (< [BOS])
+    [p=接続詞 l=が k=ガ]{retag(感動詞-一般, が_신음)}
+    (> [p=補助記号 s=…|‥] [p=補助記号 s=…|‥]*2 [EOS | p=補助記号 !s=…|‥ | p=感動詞 s=^あ|^ぁ|^う|^ぅ])
+
+rule moan.ga.comma =
+    (< [BOS])
+    [p=接続詞 l=が k=ガ]{retag(感動詞-一般, が_신음)}
+    (> [p=補助記号 s=、] [p=感動詞 s=あ|^あっ|^ああ|^あぁ|^あッ|^はっ|^はぁ|^ぐ|^う])
+
+rule moan.te_kiai = (< [BOS]) [p=接続詞 s=て]{retag(感動詞-一般, て_기합)} (> [p=感動詞 s=^え|^ぇ|^あ !s=^えい | p=補助記号 s=ぁ|ぇ|ッ|ァ|ェ])
+
+rule opener.nde_conj =
+    (< [BOS | p=補助記号 | p=接続詞 l=で k=ンデ])
+    [p=接続詞 l=で k=ンデ]{retag(接続詞, んで_그래서)}
+    (> [p=補助記号 | p=接続詞 l=で k=ンデ | p=名詞 | p=代名詞 | p=副詞 | p=形容詞])
+
+rule stutter.temee.three_pieces =
+    (< [BOS | p=補助記号])
+    て:[p=接続詞 s=て]{token(s=てめえ p=代名詞 l=てまえ t= f= k=テメエ)}
+    ん:[p=感動詞-フィラー s=ん adj]{blank}
+    め:[p=感動詞|副詞 s=めっ|めー|めえ|めぇ adj]{blank}
+
+rule name.nao =
+    (< [BOS | p=補助記号])
+    [p=接続詞 l=猶 k=ナオ]{token(p=名詞-固有名詞-人名-名 l=なお t= f=)}
+    (> [p=助詞 s=は|が|の|を|に|と|や adj | p=接尾辞 s=くん|ちゃん|さん|君 adj])
+
+rule moan.ru =
+    (< [BOS | (p=補助記号 | p=感動詞 | p=副詞) !s=ぁ|ぃ|ぅ|ぇ|ぉ|〜|~|ッ|ァ|ィ|ゥ|ェ|ォ|ー$])
+    [p=助動詞 s=る]{retag(感動詞-一般, る_신음)}
+    (> [EOS | p=補助記号])
+    (!< [p=動詞|助詞|助動詞|形容詞|名詞] [p=補助記号]*3)
+
+rule moan.ri =
+    (< [BOS | p=補助記号 !s=ぁ|ぃ|ぅ|ぇ|ぉ|〜|~|ッ|ァ|ィ|ゥ|ェ|ォ|ー$])
+    [p=助動詞 l=り s=り]{retag(感動詞-一般, り_신음)}
+    (> [EOS | p=補助記号])
+    (!< [p=動詞|助詞|助動詞|形容詞|名詞] [p=補助記号]*3)
+
+rule counter.tsu_after_number = (< [p=名詞-数詞]) [p=補助記号|助動詞 s=つ]{token(p=接尾辞-名詞的-助数詞 l=つ t= f= k=ツ)}
+
+rule stutter.renyou_comma_ru =
+    v:[p=動詞 t=上一段|下一段|サ行変格 %STEM_CONTINUATIVE]{token(s=$v.sる f=終止形-一般)}
+    [p=補助記号 s=@PAUSE_MARKS]*3
+    る:[p=助動詞 l=る s=る f=終止形 !fk=fused]{blank}
+    (> [EOS | p=補助記号 | p=感動詞])
+    anchor v: s=*
+
+rule stutter.o_prefix =
+    (< [!s=@MOAN_MARKS !(p=接頭辞 s=お)])
+    [p=接頭辞 l=御 k=オ]{retag(感動詞-一般, お_말더듬)}
+    (> [p=補助記号 !s=@MOAN_MARKS_WITH_SOKUON])
+    (!> [p=補助記号]*3 [k=^オ])
+
+rule stutter.go_prefix =
+    (< [!s=@MOAN_MARKS !(p=接頭辞 s=ご)])
+    [p=接頭辞 l=御 k=ゴ]{retag(感動詞-一般, ご_말더듬)}
+    (> [p=補助記号 !s=@MOAN_MARKS_WITH_SOKUON])
+    (!> [p=補助記号]*3 [k=^ゴ])
+
+rule stutter.ochinchin_split =
+    [p=接頭辞 l=御 k=オ]
+    ちん:[p=接尾辞 s=ちん adj]{token(p=名詞-普通名詞-一般 l=ちんちん t= f=)}
+    [p=補助記号-読点]
+    ちん2:[p=副詞|名詞|接尾辞 s=^ちん adj]{token(p=名詞-普通名詞-一般 l=ちんちん t= f=)}
+
+rule stutter.go_long = [p=接頭辞 l=御 k=ゴ]{retag(感動詞-一般, ご_말더듬)} (> [p=補助記号 s=ー] [EOS | p=補助記号 !s=ー])
+
+rule cutoff.chika_adj = [p=接頭辞 l=近 k=キン]{token(p=形容詞-一般 l=近い t=形容詞 f=終止形-一般)} (> [p=補助記号])
+
+rule name.ui_suffix = [p=連体詞 l=うい k=ウイ]{token(p=名詞-固有名詞-人名-名 l=うい t= f=)} (> [p=接尾辞 s=@NAME_HONORIFIC_SUFFIXES])
+
+rule name.kano_suffix = [p=連体詞 l=彼の k=カノ]{token(p=名詞-固有名詞-人名-名 l=$s t= f=)} (> [p=接尾辞 s=@NAME_HONORIFIC_SUFFIXES])
+
+rule name.shan_after_ri = (< [p=助動詞 l=り]) [p=助動詞 l=しゃる s=しゃん]{retag(接尾辞-名詞的-一般, さん)}
+
+rule name.shan_after_noun = (< [p=名詞]) [p=助動詞 l=しゃる s=しゃん]{retag(接尾辞-名詞的-一般, さん)} (> [p=助詞 | p=補助記号])
+
+rule stutter.oru_after_causative =
+    (< [p=助動詞 l=@VOICE_AUX f=連用形])
+    お:[p=接頭辞 l=御 k=オ]{token(s=おっ p=動詞-非自立可能 l=居る t=五段-ラ行 f=連用形-促音便 k=オッ)}
+    て:[p=助詞 s=って]{token(s=て p=助詞-接続助詞 l=て t= f= k=テ)}
+
+rule name.otoo_father =
+    お:[p=接頭辞|感動詞-フィラー s=お]{token(p=接頭辞 l=御 t= f= k=オ)}
+    とー:[p=感動詞|助詞 s=とー]{token(p=名詞-普通名詞-一般 l=父 t= f= k=トー)}
+    (> [p=接尾辞 s=さん|さま|様|ちゃん])

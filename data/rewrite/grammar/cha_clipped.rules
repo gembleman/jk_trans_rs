@@ -1,0 +1,26 @@
+phase grammar
+
+use common::cha::{%CHA_CLIP_COMMA, %CHA_CLIP_HOST}
+use common::people::{%ANI_NOUN}
+
+rule cha_clip.glue =
+    (< [%CHA_CLIP_HOST])
+    comma:[%CHA_CLIP_COMMA]
+    cha:[p=助動詞 l=ちゃう]
+    tail:[p=助動詞 | p=助詞-接続助詞]*3
+    (> [!p=補助記号 !EOS])
+    => comma, cha, tail => order(cha, tail, comma)
+
+rule cha_clip.glue_before_mark =
+    (< [%CHA_CLIP_HOST])
+    comma:[%CHA_CLIP_COMMA]{blank(moved)}
+    cha:[p=助動詞 l=ちゃう]
+    tail:[p=助動詞 | p=助詞-接続助詞]*3
+    (> [EOS | p=補助記号])
+    => comma, cha, tail => order(cha, tail, comma)
+
+rule cha_clip.glue_vocative =
+    (< [p=接頭辞 l=御 k=オ] [%ANI_NOUN])
+    comma:[%CHA_CLIP_COMMA]{blank(moved)}
+    cha:[p=接尾辞-名詞的-一般 l=ちゃん s=ちゃん k=チャ]
+    => comma, cha => order(cha, comma)

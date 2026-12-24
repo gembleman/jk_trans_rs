@@ -1,0 +1,32 @@
+phase analysis
+
+use common::pos::{@HONORIFIC_PREFIXES}
+
+rule verb_noun_suru.classical_tai =
+    verb:[p=動詞 f=連用形 !fk=fused]
+    taki:[p=名詞-普通名詞-一般 l=滝 s=たき adj]{token(p=助動詞 l=たい t=助動詞-タイ f=連体形-一般 k=タキ)}
+    (> [p=名詞|接尾辞-名詞的|代名詞])
+
+rule verb_noun_suru.classical_past =
+    verb:[p=動詞-一般 f=連用形 !fk=fused]
+    shi:[p=動詞-非自立可能 l=為る s=し f=連用形 !fk=fused adj]
+    (> [p=名詞|代名詞 !s=たき])
+    where !(-1: s=@HONORIFIC_PREFIXES && verb: adj)
+    => shi => token(p=助動詞 l=た t=助動詞-タ f=連体形-一般)
+
+rule verb_noun_suru.pretense =
+    modifier:[p=助詞-格助詞 s=の | f=連体形]
+    furi:[p=動詞-一般 l=振る s=振り f=連用形 !fk=fused adj]
+    (> [p=動詞-非自立可能 l=為る])
+    => furi => token(p=名詞-普通名詞-助数詞可能 l=振り t= f= k=フリ)
+
+rule verb_noun_suru.merge =
+    verb:[p=動詞-一般 f=連用形 !fk=fused]
+    suru:[p=動詞-非自立可能 l=為る s=し f=連用形 !fk=fused adj]
+    (> [!(p=名詞|代名詞)])
+    where !(-1: s=@HONORIFIC_PREFIXES && verb: adj)
+    => verb, suru => merge(s=$s p=$verb.p l=$verb.l t=$verb.t f=$suru.f k=$verb.k$suru.k)
+
+rule verb_noun_suru.furi_after_negation =
+    (< [p=助動詞 l=ず s=ん|ぬ])
+    x:[p=接尾辞-名詞的 l=振り s=ぶり]{token(p=名詞-普通名詞-助数詞可能)}

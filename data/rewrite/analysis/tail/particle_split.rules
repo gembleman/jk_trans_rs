@@ -1,0 +1,50 @@
+phase analysis
+
+rule particle_split.lord_ni =
+    omo:[p=副詞 l=主に s=主に]
+    (> [p=動詞 l=取り次ぐ|仕える|逆らう|背く|誓う | p=名詞 l=報告|進言|忠誠])
+    => omo => split(token(s=主 p=名詞-普通名詞-一般 l=主 t= f= k=アルジ fresh) + token(s=に p=助詞-格助詞 l=に t= f= k=ニ fresh))
+
+rule particle_split.hoka_naranu =
+    hoka:[p=名詞 l=他|外 s=他|ほか|外]
+    nara:[p=動詞 l=成る s=なら]
+    nu:[p=助動詞 s=ぬ]
+    => hoka, nara, nu => merge(s=$s p=連体詞 l=他ならぬ t= f= k=ホカナラヌ fresh)
+
+rule particle_split.noun_naranu =
+    (< [p=名詞|接尾辞 !l=他|外|事|物|我慢|只|為|時|侭|駄目|無駄])
+    nara:[p=動詞 l=成る s=なら]
+    nu:[p=助動詞 s=ぬ]
+    (> [p=補助記号 s=、]? [p=名詞|接頭辞|代名詞])
+    => nara, nu => merge(s=$s p=連体詞 l=ならぬ t= f= k=ナラヌ fresh)
+
+rule particle_split.suman_name =
+    (< [BOS | p=補助記号|感動詞])
+    suma:[p=動詞 l=済む s=すま|済ま]
+    n:[p=助動詞 s=ん]
+    (> [p=名詞|代名詞 !l=事] [EOS | p=補助記号])
+    => suma, n => merge(s=$s p=感動詞-一般 l=すまん_미안하다 t= f= k=スマン fresh)
+
+rule particle_split.nonde_nai =
+    non:[p=名詞-固有名詞 s=のん]
+    de:[p=助動詞 s=で]
+    nai:[p=形容詞 l=無い s=ない]
+    => non => token(s=のん p=動詞-一般 l=飲む t=五段-マ行 f=連用形-撥音便 k=ノン fresh)
+       de => token(s=で p=助動詞 l=てる t=下一段-タ行 f=未然形-一般 k=デ fresh)
+       nai => token(s=ない p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般 k=ナイ fresh)
+
+rule particle_split.mogaku =
+    (< [p=助詞-格助詞 s=で | p=名詞|補助記号|助詞])
+    mo:[p=助詞-係助詞 s=も]
+    ga:[p=助詞 s=が]
+    i:[p=動詞 l=居る s=い]
+    (> [s=た|て])
+    => mo, ga, i => merge(s=$s p=動詞-一般 l=藻掻く t=五段-カ行 f=連用形-イ音便 k=モガイ fresh)
+
+rule particle_split.iwareru_ga_mama =
+    iwa:[p=動詞 l=言う s=言わ|いわ]
+    re:[p=助動詞 l=れる]
+    ga:[p=助詞 s=が]
+    ma:[p=感動詞 s=ま]
+    maa:[p=感動詞 s=ま]
+    => iwa, re, ga, ma, maa => merge(s=$s p=副詞 l=言われるがまま t= f= k=イワレルガママ fresh)

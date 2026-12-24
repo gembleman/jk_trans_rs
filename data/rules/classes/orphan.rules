@@ -1,0 +1,91 @@
+phase common
+
+class orphan_koto_toku sense = 事 訳
+
+class orphan_comma_next_noun_wide sense = 事 訳 感じ 状態 物 話 奴 位 気 風 意味 理由 ヤツ ワケ こと わけ もの やつ くらい ぐらい
+
+class orphan_comma_next_noun_ya sense = 事 訳 感じ 状態 物 ヤツ 奴 ワケ こと わけ もの やつ
+
+class orphan_tte_next_noun sense = 事 訳 感じ 話 物 気 奴 人 車
+
+class orphan_dake_toka_surface = だけ とか
+
+class orphan_omou_lemma sense = 思う 考える 言う
+
+class orphan_interj_a_surface = あっ あ
+
+class orphan_deshou_plain_surface = でしょ だろ だろう
+
+class orphan_ne_na_ka_lemma sense = ね な か
+
+class orphan_demo_mo_yori_surface = でも も より か にか
+
+class orphan_interj_seven_surface = ん あ え う ああ えっ うん
+
+class orphan_u_uu_surface = う うっ
+
+class orphan_quote_modified_noun sense = 時 事 物 話 感じ イメージ 表現 見方 単語 印象 気 噂 気持ち 考え 意見 思い 想い 予感 気分 期待 声 言葉 評判 意味 理由 所 訳 名前 奴 風 感覚 反応 雰囲気 返事 表情 ノリ 調子 感 形 設定 状態 状況 こと もの わけ つもり やつ ふう せりふ 台詞 セリフ
+
+class quote_act_noun = 挨拶 心配 質問 注意 報告 連絡 返事 宣言 約束 忠告 警告 絶叫 説明 自慢 反論 相談 催促 命令 感動 感心 納得 後悔
+
+class orphan_demonstrative_prefix = そんな こんな あんな それ これ ここ
+
+class orphan_yo_wa_sa_zo_surface = よ わ さ ぞ
+
+class orphan_interjectional_sa_surface = さ さあ さぁ
+
+class orphan_exclamatory_particle_surface = は って から けど けれど し
+
+class orphan_de_ja_dewa_surface = で じゃ では
+
+class orphan_connective_te_tari_surface = て で たり だり ば
+
+class orphan_connective_keeps_meaning = なんて なんか なんざ など なぞ って と とか とは くらい ぐらい ばかり ばっかり しか だけ こそ さえ すら まで か
+
+class orphan_front_break_particle = から ので けど けれど し ながら
+
+class orphan_tte_koto_head = こと 事 話 いう 言う わけ 訳
+
+class orphan_volitional_front_particle = が と とも にも も
+
+class orphan_mon_mono_surface = もん もの
+
+class orphan_aux_block_lemma = ない 無い ぬ ず た たら れる られる せる させる ます まい たい たがる
+
+class orphan_kuru_contraction_surface = く てく き 来
+
+class orphan_deshi_surface = でし だっ でしょ だろ なかっ かっ
+
+class orphan_ja_de_dewa_surface = じゃ で では じゃあ は も
+
+class orphan_nai_nu_untagged = ない 無い ぬ ず
+
+class orphan_to_tte_ba_nara_surface = と って ば なら
+
+class orphan_deshi_mashi_surface = でし まし ませ
+
+class orphan_you_surface = よう ような ように ようで
+
+class orphan_no_surface = の のー のぉ
+
+class orphan_da_desu_surface = だ です じゃ で じゃろう だろう
+
+class orphan_kara_shi_kedo_surface = から し けど
+
+class orphan_dou_doo_surface = どう どー
+
+class orphan_tara_ba_nara_reba_surface = たら ば なら れば
+
+class orphan_nante_do_lemma sense = 為る 仕出かす 為出かす 仕舞う
+
+class orphan_nante_say_lemma sense = 言う 聞く 喋る 話す 吐かす 抜かす 囀る ほざく
+
+class orphan_tara_ba_ka_surface = たら ば か かな かしら
+
+class orphan_ka_kana_surface = か かな かしら かも
+
+class orphan_nante_noun_surface = 話 質問 伝説 噂 言葉 台詞 不安 方
+
+class orphan_face_noun sense = 顔 目 空気 口調 態度 言い方
+
+class person_suffix_word = ちゃん さん くん さま たん

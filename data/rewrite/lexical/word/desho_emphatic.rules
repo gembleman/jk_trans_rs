@@ -1,0 +1,7 @@
+phase lexical
+
+rule desho_emphatic.short = [p=助動詞 l=です s=でっしょ]{token(s=でしょ)}
+
+rule desho_emphatic.long = [p=助動詞 l=です s=でっしょー]{token(s=でしょー)}
+
+rule desho_emphatic.full = [p=助動詞 l=です s=でっしょう]{token(s=でしょう)}

@@ -1,0 +1,37 @@
+phase analysis
+
+use common::concession::{@CONCESSION_CUE_ADVERBS}
+
+rule deictic.da_ttatte.split =
+    [p=助動詞 l=だ s=だったって]{split(token(s=だっ p=助動詞 l=だ t=助動詞-ダ f=連用形-促音便 k=ダッ fresh) + token(s=た p=助動詞 l=た t=助動詞-タ f=終止形-一般 k=タ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))}
+
+rule additive.datte.past_te_split =
+    (< [p=名詞|代名詞])
+    だっ:[p=助動詞 l=だ s=だっ f=連用形-促音便]
+    て:[p=助詞-接続助詞 s=て adj]
+    => だっ, て => split(token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ダ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
+
+rule final_imperative.komoru = [p=助詞-格助詞 s=に] 籠もる:[p=動詞 l=籠もる]{lemma(引き籠もる)} (> [!p=名詞]) (!> [p=助動詞 l=た] [p=名詞])
+
+rule final_imperative.nureru = [p=名詞] [p=助詞-格助詞 s=に] 塗れ:[p=動詞 l=塗る s=^塗れ t=下一段-]{lemma(塗れる)}
+
+rule concessive.adjv_datte =
+    (< [s=@CONCESSION_CUE_ADVERBS] [!p=補助記号]*?)
+    stem:[p=形状詞]
+    だ:[p=助動詞 l=だ s=だ]
+    って:[p=助詞-副助詞 s=って]
+    (> [p=補助記号-読点])
+    => だ, って => merge(s=$s p=助詞-接続助詞 l=たって t= f= k=ダッテ fresh)
+
+rule concessive.adjv_noun_datte =
+    (< [s=@CONCESSION_CUE_ADVERBS] [!p=補助記号]*?)
+    stem:[p=名詞-普通名詞-形状詞可能|名詞-普通名詞-サ変形状詞可能]{retag(形状詞-一般, "=")}
+    だ:[p=助動詞 l=だ s=だ]
+    って:[p=助詞-副助詞 s=って]
+    (> [p=補助記号-読点])
+    => だ, って => merge(s=$s p=助詞-接続助詞 l=たって t= f= k=ダッテ fresh)
+
+rule concessive.zutsu_demo =
+    (< [p=助詞-副助詞 s=ずつ])
+    de:[p=助詞-格助詞 s=で]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    (> [p=助詞-係助詞 s=も])

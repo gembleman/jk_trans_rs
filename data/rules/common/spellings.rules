@@ -1,0 +1,51 @@
+phase common
+
+list STOMACH_WORDS = お腹|腹|おなか|オナカ
+
+list THROAT_WORDS = 喉|のど|ノド
+
+list JAA_SPELLINGS = じゃあ|じゃ|じゃー|じゃぁ|では
+
+list CHODAI_SPELLINGS = 頂戴|ちょうだい|ちょーだい|チョウダイ|チョーダイ
+
+list KAGIRI_SPELLINGS = 限り|かぎり|カギリ
+
+list YUU_SPELLINGS = ゆー|ゆう|ゆぅ
+
+list NA_LONG_SPELLINGS = なぁ|なー|なあ
+
+list MA_LONG_SPELLINGS = ま|まー|まぁ|まあ
+
+list GOMEN_SPELLINGS = ごめん|ゴメン|御免|ご免
+
+list BODY_INNER_SUFFIXES = 口|中|腹|胸|奥|膣|宮|体|顔|穴|尻|内
+
+list SCENERY_NOUNS = 景色|風景|夜景|夕日|夕焼け|星空|夜空|星|月|空|眺め|景観|朝日|花火|桜|虹
+
+list PLACE_DEMONSTRATIVES = こちら|そちら|あちら|こっち|そっち|あっち
+
+list DWELLING_NOUNS = 部屋|家|中|うち|屋敷|店|寮
+
+list ONLINE_MEDIA_NOUNS = ネット|SNS|サイト|動画|ブログ
+
+list WELCOME_SPLIT_FOLLOWERS = が|は|を|に|も|の|中|じゅう|、
+
+list THANKS_PRECEDING_TIME_WORDS = それ|これ|あれ|そりゃ|こりゃ|昨日|今朝|先日|この前|こないだ|節|先ほど|さっき|先程|今日|いつも|あの時
+
+cond PAST_REFERENCE_TIME_WORDS = wc=1.1642.03|1.1642.04|1.1642.06|1.1670.10.01 | l=あの時|節
+
+cond PAST_TIME_LEMMAS = wc=1.1642|1.1641.03.01 | l=既に|もう
+
+list SOUL_COMPOUND_HEADS = ジェム|フード|ミュージック|ブラザー|シスター|イーター|ストーン|ハンター|ドラゴン|ブースター|レボリューション|フル|ブレイド|ドロップ
+
+list DEICTIC_ADVERB_SPELLINGS = そう|そー|そ|どう|どー|こう|こー|ああ|あー|もう
+
+list NOU_SPELLINGS = のう|のぅ|のぉ|の|のー|のお
+
+list MOAN_MARKS = ぁ|ぃ|ぅ|ぇ|ぉ|ー|〜|~|ッ|ァ|ィ|ゥ|ェ|ォ
+
+list MOAN_MARKS_WITH_SOKUON = ぁ|ぃ|ぅ|ぇ|ぉ|っ|ー|〜|~|ッ|ァ|ィ|ゥ|ェ|ォ
+
+list NA_SPELLINGS = な|なぁ|なあ|なー|なぁー
+
+list STATE_SOUND_WORDS = かさかさ|がさがさ|かすかす|かぴかぴ|がたがた|がらがら|がりがり|きちきち|ぎちぎち|きんきん|ぐしゃぐしゃ|ぐずぐず|ぐにゃぐにゃ|ぐらぐら|ぐでんぐでん|こちこち|ごりごり|ごわごわ|だぶだぶ|だぼだぼ|ちりちり|てかてか|てらてら|でれでれ|とつとつ|ばさばさ|ぱさぱさ|ぱりぱり|ひたひた|ひょろひょろ|ひらひら|びちゃびちゃ|びちょびちょ|ふらふら|ぶくぶく|ぶらぶら|へなへな|べちゃべちゃ|べろべろ|ぺこぺこ|ほやほや|ほかほか|ぼこぼこ|むきむき|もじゃもじゃ|もりもり

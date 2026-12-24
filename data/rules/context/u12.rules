@@ -1,0 +1,18 @@
+phase context
+
+extern fact invocation_windows(seg: Seg) -> bool pure
+
+scan literary_line : bool @line = ahead over seg from self
+    find first self.span any [s=じゃ|のう|ぞよ|余|わらわ|貴様|汝|其方|そち]
+
+scan spoken_marker_line : bool @line = ahead over seg from self
+    find first self.span any [p=助詞-終助詞 !s=か | p=補助記号 s=!|?|…|♪|♥ | mk=elongation_tilde | p=助詞-準体助詞 s=ん | l=てる|ちゃう|とく|てく|って | p=助詞|助動詞|形容詞 s=ちゃ|きゃ|なきゃ|なくちゃ|なけりゃ | p=助動詞 l=ます|です | p=感動詞]
+
+fact written_line : bool @line = !spoken_marker_line
+
+scan invocation_douka_line : bool @line = ahead over seg from self
+    find first self.span any [s=どうか]
+
+fact invocation_line : bool @line = invocation_douka_line || invocation_windows(self)
+
+fact invocation_in_line : bool @seg = self.span any [l=たまえ] && invocation_line

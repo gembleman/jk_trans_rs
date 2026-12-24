@@ -1,0 +1,98 @@
+phase analysis
+
+rule nan_counter.ji_split =
+    x:[s=なんじ p=代名詞 l=汝]
+    (> [s=に|から|まで|ごろ|頃|くらい|ぐらい|だ|です|か|ー | p=補助記号-句点])
+    => x => split(token(s=なん p=名詞-数詞 l=何 t= f= k=ナン fresh=和) + token(s=じ p=名詞-普通名詞-助数詞可能 l=時 t= f= k=ジ fresh=漢))
+
+rule nan_counter.kai_split =
+    (!< [p=助詞-接続助詞 s=て|で])
+    x:[s=なんかい l=難解]
+    (> [s=も|か|でも|くらい|ぐらい|目|め | p=動詞])
+    => x => split(token(s=なん p=名詞-数詞 l=何 t= f= k=ナン fresh=和) + token(s=かい p=名詞-普通名詞-助数詞可能 l=回 t= f= k=カイ fresh=漢))
+
+rule nan_counter.domo_split =
+    なん:[s=なん l=何]{token(p=名詞-数詞 l=何 t= f= k=ナン)}
+    x:[s=ども p=接尾辞-名詞的 adj]
+    => x => split(token(s=ど p=名詞-普通名詞-助数詞可能 l=度 t= f= k=ド fresh=漢) + token(s=も p=助詞-係助詞 l=も t= f= k=モ fresh=和))
+
+rule nan_counter.dome_split =
+    なん:[s=なん l=何]{token(p=名詞-数詞 l=何 t= f= k=ナン)}
+    x:[s=どめ p=名詞-普通名詞 adj]
+    => x => split(token(s=ど p=名詞-普通名詞-助数詞可能 l=度 t= f= k=ド fresh=漢) + token(s=め p=接尾辞-名詞的-一般 l=目 t= f= k=メ fresh=和))
+
+rule nan_counter.nichi =
+    なん:[s=なん l=何]{token(p=名詞-数詞 l=何 t= f= k=ナン)}
+    head:[s:hira adj]
+    tail:[s:hira adj]*1?
+    where !(なん: p=名詞-数詞 && head: l=^日)
+    text head, tail: s=にち
+    => head, tail => merge(s=$s p=名詞-普通名詞-助数詞可能 l=日-期間 t= f= k=ニチ fresh=漢)
+
+rule nan_counter.nen =
+    なん:[s=なん l=何]{token(p=名詞-数詞 l=何 t= f= k=ナン)}
+    head:[s:hira adj]
+    tail:[s:hira adj]*1?
+    (> [p=名詞|代名詞|動詞|形容詞|副詞|接尾辞|助動詞|助詞-格助詞|助詞-係助詞|助詞-副助詞])
+    where !(なん: p=名詞-数詞 && head: l=年)
+    text head, tail: s=ねん
+    => head, tail => merge(s=$s p=名詞-普通名詞-助数詞可能 l=年 t= f= k=ネン fresh=漢)
+
+rule nan_counter.pun =
+    なん:[s=なん l=何]{token(p=名詞-数詞 l=何 t= f= k=ナン)}
+    head:[s:hira adj]
+    tail:[s:hira adj]*1?
+    where !(なん: p=名詞-数詞 && head: l=分)
+    text head, tail: s=ぷん|ふん
+    => head, tail => merge(s=$s p=名詞-普通名詞-助数詞可能 l=分 t= f= k=プン fresh=漢)
+
+rule nan_counter.nin =
+    なん:[s=なん l=何]{token(p=名詞-数詞 l=何 t= f= k=ナン)}
+    head:[s:hira adj]
+    tail:[s:hira adj]*1?
+    where !(なん: p=名詞-数詞 && head: l=人)
+    text head, tail: s=にん
+    => head, tail => merge(s=$s p=接尾辞-名詞的-一般 l=人 t= f= k=ニン fresh=漢)
+
+rule nan_counter.ko =
+    なん:[s=なん l=何]{token(p=名詞-数詞 l=何 t= f= k=ナン)}
+    head:[s:hira adj]
+    tail:[s:hira adj]*1?
+    where !(なん: p=名詞-数詞 && head: l=個)
+    text head, tail: s=こ
+    => head, tail => merge(s=$s p=接尾辞-名詞的-助数詞 l=個 t= f= k=コ fresh=漢)
+
+rule nan_counter.sai =
+    なん:[s=なん l=何]{token(p=名詞-数詞 l=何 t= f= k=ナン)}
+    head:[s:hira adj]
+    tail:[s:hira adj]*1?
+    where !(なん: p=名詞-数詞 && head: l=歳)
+    text head, tail: s=さい
+    => head, tail => merge(s=$s p=接尾辞-名詞的-助数詞 l=歳 t= f= k=サイ fresh=漢)
+
+rule nan_counter.byou =
+    なん:[s=なん l=何]{token(p=名詞-数詞 l=何 t= f= k=ナン)}
+    head:[s:hira adj]
+    tail:[s:hira adj]*1?
+    where !(なん: p=名詞-数詞 && head: l=秒)
+    text head, tail: s=びょう
+    => head, tail => merge(s=$s p=名詞-普通名詞-助数詞可能 l=秒 t= f= k=ビョウ fresh=漢)
+
+rule nan_counter.kagetsu =
+    なん:[s=なん l=何]{token(p=名詞-数詞 l=何 t= f= k=ナン)}
+    head:[s:hira adj]
+    tail:[s:hira adj]*1?
+    where !(なん: p=名詞-数詞 && head: l=箇月)
+    text head, tail: s=かげつ
+    => head, tail => merge(s=$s p=名詞-普通名詞-助数詞可能 l=箇月 t= f= k=カゲツ fresh=漢)
+
+rule nan_counter.nani_noun =
+    なん:[s=なん l=何 p=名詞-数詞|代名詞]
+    x:[p=名詞-普通名詞-一般 l:kanji s:any[2:]]
+    => なん, x => merge(s=$s p=名詞-普通名詞-一般 l=何$x.l t= f= k=$k fresh=漢)
+
+rule nan_counter.ji_kanji_split =
+    x:[s=何時 p=代名詞 l=何時]
+    (> [p=助詞-格助詞 s=から])
+    (!> [p=助詞-格助詞 s=から] [p=助詞 s=か|も])
+    => x => split(token(s=何 p=名詞-数詞 l=何 t= f= k=ナン fresh=漢) + token(s=時 p=名詞-普通名詞-助数詞可能 l=時 t= f= k=ジ fresh=漢))

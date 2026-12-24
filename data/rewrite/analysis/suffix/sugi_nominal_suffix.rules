@@ -1,0 +1,7 @@
+phase analysis
+
+rule sugi_nominal_suffix.after_shaped =
+    (< [p=形状詞|形容詞 | p=名詞-普通名詞-形状詞可能|名詞-普通名詞-サ変形状詞可能])
+    sugi:[p=接尾辞-名詞的 s=すぎ|過ぎ]
+    (> [p=助詞 s=は|が|も|を])
+    => sugi => retag(接尾辞-形状詞的, 過ぎ)

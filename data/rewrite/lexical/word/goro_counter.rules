@@ -1,0 +1,3 @@
+phase lexical
+
+rule goro_counter.after_count = (< [p=名詞-数詞 | p=名詞-普通名詞-助数詞可能 | p=接尾辞-名詞的-助数詞 | p=代名詞 s=何|なん|なに]) [p=名詞 l=頃]{retag(接尾辞-名詞的-副詞可能, 頃)}

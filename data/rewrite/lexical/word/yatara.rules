@@ -1,0 +1,8 @@
+phase lexical
+
+rule yatara.before_adjective =
+    adverb:[p=副詞 l=矢鱈 k=ヤタラ]{retag(副詞, やたら_엄청)}
+    (> [p=形容詞|形状詞|名詞-普通名詞-形状詞可能])
+    anchor adverb: s=*
+
+rule yatara.ni = adverb:[p=副詞 l=矢鱈 k=ヤタラ] [p=助詞-格助詞 s=に adj]{blank} anchor adverb: s=*

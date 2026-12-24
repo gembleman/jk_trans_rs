@@ -1,0 +1,100 @@
+phase analysis
+
+rule adverb_particle.ni_shite =
+    adv:[p=副詞|名詞 s=往々|幸い|一瞬|突如]
+    particle:[p=助詞-格助詞|助動詞 s=に|と adj]
+    shi:[p=動詞-非自立可能 l=為る f=連用形-一般 adj]
+    te:[p=助詞-接続助詞 s=て adj]
+    => adv, particle, shi, te => merge(s=$s p=副詞 l=$s t= f= k= fresh=和)
+
+rule adverb_particle.ni =
+    adv:[p=副詞 s=すぐ|直ぐ|未だ|いまだ|一向|往々|至極|しきり|頻り|ひたすら]
+    に:[p=助詞-格助詞 s=に adj]
+    (> [!s=で])
+    => adv, に => merge(s=$s p=副詞 l=$s t= f= k= fresh=和)
+
+rule adverb_particle.iterative_ni =
+    adv:[p=副詞 l=次々]
+    に:[p=助詞-格助詞 s=に adj]
+    (> [!s=で])
+    => adv, に => merge(s=$s p=副詞 l=次々に t= f= k= fresh=和)
+
+rule adverb_particle.fui = adv:[p=名詞 s=不意|ふい] に:[p=助動詞 s=に adj] => adv, に => merge(s=$s p=副詞 l=不意に t= f= k= fresh=和)
+
+rule adverb_particle.patto_miru =
+    ぱっ:[p=副詞 l=ぱっ k=パッ]
+    と:[p=助詞-格助詞 s=と adj]
+    (> [p=動詞 l=見る adj])
+    => ぱっ, と => merge(s=$s p=副詞 l=ぱっと t= f= k= fresh=和)
+
+rule adverb_particle.itsumo_nara =
+    wh:[p=代名詞 l=何時]
+    も:[p=助詞-係助詞 s=も adj]
+    (> [p=助動詞 l=だ s=なら adj])
+    => wh, も => merge(s=$s p=副詞 l=いつも_평소 t= f= k= fresh=和)
+
+rule adverb_particle.itsumo_dattara =
+    wh:[p=代名詞 l=何時]
+    も:[p=助詞-係助詞 s=も adj]
+    (> [p=助動詞 l=だ s=だっ adj] [p=助動詞 s=たら adj])
+    => wh, も => merge(s=$s p=副詞 l=いつも_평소 t= f= k= fresh=和)
+
+rule adverb_particle.itsumo_deshitara =
+    wh:[p=代名詞 l=何時]
+    も:[p=助詞-係助詞 s=も adj]
+    (> [p=助動詞 l=です s=でし adj] [p=助動詞 s=たら adj])
+    => wh, も => merge(s=$s p=副詞 l=いつも_평소 t= f= k= fresh=和)
+
+rule adverb_particle.itsumo_deareba =
+    wh:[p=代名詞 l=何時]
+    も:[p=助詞-係助詞 s=も adj]
+    (> [p=助動詞 l=だ s=で adj] [l=有る s=あれ adj])
+    => wh, も => merge(s=$s p=副詞 l=いつも_평소 t= f= k= fresh=和)
+
+rule adverb_particle.itsumo_yori =
+    wh:[p=代名詞 l=何時]
+    も:[p=助詞-係助詞 s=も adj]
+    yori:[s=より adj]{retag(助詞-格助詞, より)}
+    => wh, も => merge(s=$s p=副詞 l=いつも_평소 t= f= k= fresh=和)
+
+rule adverb_particle.itsumo =
+    wh:[p=代名詞 l=何時]
+    も:[p=助詞-係助詞 s=も adj]
+    (> [!p=助詞|助動詞 !l=より|みたい])
+    => wh, も => merge(s=$s p=副詞 l=いつも t= f= k= fresh=和)
+
+rule adverb_particle.mo =
+    adv:[p=副詞 s=もし|若し]
+    も:[p=助詞-係助詞 s=も adj]
+    => adv, も => merge(s=$s p=副詞 l=もしも t= f= k= fresh=和)
+
+rule adverb_particle.to_noun_adverb =
+    adv:[p=名詞|形状詞 s=自然|不思議|点々]
+    と:[p=助詞-格助詞 s=と adj]
+    (!> [p=助詞 | p=接尾辞])
+    (!< [p=助詞 s=の | p=接頭辞 | p=名詞-数詞 | p=形容詞 | p=連体詞])
+    (!> [p=名詞])
+    (!> [l=繋がる|つながる|共存|一体|一つ|言う|云う|思う|呼ぶ|戦う|闘う|触れ合う|向き合う|対峙|共に])
+    => adv, と => merge(s=$s p=副詞 l=$s t= f= k= fresh=和)
+
+rule adverb_particle.strangely_heart =
+    adv:[p=名詞|形状詞 s=不思議]
+    と:[p=助詞-格助詞 s=と adj]
+    (> [p=名詞 l=心|気持ち|気分|体|身体|目|胸|力|勇気|涙|腹|元気])
+    => adv, と => merge(s=$s p=副詞 l=$s t= f= k= fresh=和)
+
+rule adverb_particle.nanteiuka =
+    (!< [p=助詞 s=が|は|も|に])
+    (!< [p=助動詞 f=仮定形])
+    なん:[p=代名詞 l=何 s=何|なん]
+    て:[p=助詞 s=て|って|と adj]
+    いう:[p=動詞 l=言う f=終止形 !fk=fused adj]
+    か:[p=助詞-終助詞 s=か adj]
+    (> [p=補助記号|助詞-終助詞|感動詞|副詞|代名詞 | EOS])
+    => なん, て, いう, か => merge(s=$s p=副詞 l=何て言うか t= f= k= fresh=和)
+
+rule adverb_particle.sassoku_copula =
+    saso:[l=早速]
+    da:[p=助動詞 l=だ|です f=終止形]
+    ga:[p=助詞-接続助詞 s=が|けど|けれど|けれども]
+    => saso, da, ga => merge(s=$s p=副詞 l=早速ですが t= f= k=サッソクデスガ)

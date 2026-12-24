@@ -1,0 +1,6 @@
+phase grammar
+
+rule tone_quote.to_as_tte =
+    (< [p=動詞|形容詞|助動詞] [p=助詞-終助詞 l=よ|ぞ|ぜ|ね|わ|さ])
+    [p=助詞-格助詞 s=と]{token(s=って p=助詞-副助詞 l=って)}
+    (> [!p=助詞])

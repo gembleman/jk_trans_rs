@@ -1,0 +1,16 @@
+phase grammar
+
+rule honorific_noun_after_no.copula =
+    [p=名詞|代名詞|接尾辞-名詞的]
+    no:[p=助詞-格助詞 s=の]
+    [p=接頭辞 s=お|御]
+    verb:[p=動詞-一般 f=連用形-一般]
+    [p=助動詞 l=です|だ]
+    anchor no
+    => verb => token(p=名詞-普通名詞-一般 l=$verb.s t= f=)
+
+rule honorific_noun_after_no.before_greeting =
+    [p=接頭辞 s=お|御]
+    verb:[p=動詞-一般 s=務め|勤め f=連用形-一般]
+    (> [p=接頭辞 s=ご|御|お] [s=苦労|疲れ])
+    => verb => token(p=名詞-普通名詞-一般 l=勤め t= f=)

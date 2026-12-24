@@ -1,0 +1,158 @@
+phase generate
+
+table lead_nominal : predicate(kind: NomKind, rest: Frames) -> Lead {
+    rule generate.nominal.gi_purpose_adnominal
+        = rest[Relation(Purpose) Adnominal(Tensed)]
+        where kind: Gi
+        => attach(stem, "기 위한")
+
+    rule generate.nominal.gi_purpose_topic
+        = rest[Relation(Purpose) Focus(Topic)]
+        where kind: Gi
+        => attach(stem, "기 위해서는")
+
+    rule generate.nominal.gi_purpose_only = rest[Relation(Purpose) Focus(Only)] where kind: Gi => attach(stem, "기 위해서만")
+
+    rule generate.nominal.gi_purpose_also
+        = rest[Relation(Purpose) Focus(Also) tail..]
+        where kind: Gi
+        => attach(stem, "기 위해서도")
+        leave(tail)
+
+    rule generate.nominal.gi_purpose
+        = rest[Relation(Purpose) tail..]
+        where kind: Gi
+        => attach(stem, "기 위해")
+        leave(tail)
+
+    rule generate.nominal.gi_because_koso
+        = rest[Head("때문") Focus(Koso) tail..]
+        where kind: Gi
+        => attach(if typed.fold_tense { folded } else { stem }, "기 때문에")
+        leave(tail)
+
+    rule generate.nominal.gi_reason_confirmed
+        = rest[Head("때문") Copula Final(Confirm)]
+        where kind: Gi && register: Casual|Haeyo && typed.kara_copula
+        => cause_form(stem) ++ " 그런 거" ++ if register: Haeyo { "죠" } else { "지" }
+
+    rule generate.nominal.gi_reason_asked
+        = rest[Head("때문") Copula Final(Exclamative)]
+        where kind: Gi && register: Casual|Haeyo && typed.kara_copula && typed.asked_by_mark
+        => cause_form(stem) ++ " 그런 거" ++ if register: Haeyo { "죠" } else { "지" }
+
+    rule generate.nominal.gi_reason_closes
+        = rest[Head("때문") Copula Final(Declarative|Assertive|Exclamative)]
+        where kind: Gi && register: Casual && typed.kara_copula
+        => if stem.kind: Copula {
+            copula_attach(if typed.fold_tense { folded } else { stem }, "으니까")
+        } else {
+            attach_eu(if typed.fold_tense { folded } else { stem }, "니까")
+        }
+
+    rule generate.nominal.gi_reason_told
+        = rest[Head("때문") Copula Final(Assertive|Exclamative)]
+        where kind: Gi && register: Haeyo && typed.kara_copula
+        => if stem.kind: Copula {
+            copula_attach(if typed.fold_tense { folded } else { stem }, "으니까요")
+        } else {
+            attach_eu(if typed.fold_tense { folded } else { stem }, "니까요")
+        }
+
+    rule generate.nominal.gi_reason_agreed
+        = rest[Head("때문") Copula Final(Confirm)]
+        where kind: Gi && register: Casual && typed.kara_conjecture
+        => if stem.kind: Copula {
+            copula_attach(if typed.fold_tense { folded } else { stem }, "으니까 그렇지")
+        } else {
+            attach_eu(if typed.fold_tense { folded } else { stem }, "니까 그렇지")
+        }
+
+    rule generate.nominal.gi_reason_agreed_polite
+        = rest[Head("때문") Copula Final(Confirm)]
+        where kind: Gi && register: Haeyo && typed.kara_conjecture
+        => if stem.kind: Copula {
+            copula_attach(if typed.fold_tense { folded } else { stem }, "으니까 그렇죠")
+        } else {
+            attach_eu(if typed.fold_tense { folded } else { stem }, "니까 그렇죠")
+        }
+
+    rule generate.nominal.gi_reason_reminded
+        = rest[Head("때문") Copula Modal(Reminder)]
+        where kind: Gi && register: Casual && typed.kara_conjecture
+        => if stem.kind: Copula {
+            copula_attach(if typed.fold_tense { folded } else { stem }, "으니까 그렇잖아")
+        } else {
+            attach_eu(if typed.fold_tense { folded } else { stem }, "니까 그렇잖아")
+        }
+
+    rule generate.nominal.gi_reason_reminded_polite
+        = rest[Head("때문") Copula Modal(Reminder)]
+        where kind: Gi && register: Haeyo && typed.kara_conjecture
+        => if stem.kind: Copula {
+            copula_attach(if typed.fold_tense { folded } else { stem }, "으니까 그렇잖아요")
+        } else {
+            attach_eu(if typed.fold_tense { folded } else { stem }, "니까 그렇잖아요")
+        }
+
+    rule generate.nominal.gi_because
+        = rest[Head("때문") tail..]
+        where kind: Gi
+        => call rust head_tail(attach(if typed.fold_tense { folded } else { stem }, "기"), literal("때문"), tail)
+
+    rule generate.nominal.gi_before
+        = rest[Head("전까지") tail..]
+        where kind: Gi
+        => call rust head_tail(attach(if typed.fold_tense { folded } else { stem }, "기"), literal("전까지"), tail)
+
+    rule generate.nominal.gi_for_purpose
+        = rest[Head("위해서") tail..]
+        where kind: Gi
+        => call rust head_tail(attach(if typed.fold_tense { folded } else { stem }, "기"), literal("위해서"), tail)
+
+    rule generate.nominal.gi_only_adnominal_geot
+        = rest[Focus(Only) Adnominal(Tensed) Head("것") tail..]
+        where kind: Gi
+        => attach(if typed.fold_tense { folded } else { stem }, "기") ++ "만 하는 것"
+        leave(tail)
+
+    rule generate.nominal.gi_only_focus
+        = rest[Focus(Only) particle @ Focus(_) tail..]
+        where kind: Gi
+        => attach(if typed.fold_tense { folded } else { stem }, "기") ++ "만" ++ call focus_after(base=text(literal("만")), particle=particle.payload)?
+        leave(tail)
+
+    rule generate.nominal.gi_only_word
+        = rest[Head("만") word @ Fixed{_,Word} tail..]
+        where kind: Gi
+        => attach(if typed.fold_tense { folded } else { stem }, "기") ++ "만 하는 것 " ++ word.text
+        leave(tail)
+
+    rule generate.nominal.gi_only_head
+        = rest[Head("만") tail..]
+        where kind: Gi
+        => attach(if typed.fold_tense { folded } else { stem }, "기") ++ "만"
+        leave(tail)
+
+    rule generate.nominal.gi_rado_condition
+        = rest[Focus(EvenRado) Relation(Condition) tail..]
+        where kind: Gi
+        => attach(if typed.fold_tense { folded } else { stem }, "기") ++ "라도 하면"
+        leave(tail)
+
+    rule generate.nominal.gi =
+        where kind: Gi
+        => attach(if typed.fold_tense { folded } else { stem }, "기")
+        leave(rest)
+
+    rule generate.nominal.eum_with
+        = rest[Focus(With) tail..]
+        where kind: Eum
+        => attach_eu(folded, "ㅁ") ++ "과"
+        leave(tail)
+
+    rule generate.nominal.eum =
+        where kind: Eum
+        => attach_eu(folded, "ㅁ")
+        leave(rest)
+}

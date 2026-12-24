@@ -1,0 +1,54 @@
+phase lexical
+
+use common::praise::{
+    @PRAISE_DEGREE,
+    %PRAISE_END,
+    %PRAISE_LEAD_ELLIPSIS,
+    %PRAISE_LEAD_NISHITE,
+    %PRAISE_LEAD_NISHITE_FUSED,
+    %PRAISE_LEAD_PAUSE,
+    %PRAISE_LEAD_SENTENCE,
+    %PRAISE_LEAD_SINGLE,
+    %PRAISE_LEAD_TOPIC,
+    %PRAISE_TAIL_JAN,
+    %PRAISE_TAIL_JANAI,
+    %PRAISE_TAIL_JANAI_KA,
+    %PRAISE_TAIL_MASU_NA,
+    %PRAISE_TAIL_MASU_NE,
+    %PRAISE_TAIL_NA,
+    %PRAISE_TAIL_NE,
+    %PRAISE_TAIL_WANE,
+}
+
+rule praise.noun =
+    (< (%PRAISE_LEAD_SINGLE | %PRAISE_LEAD_TOPIC | %PRAISE_LEAD_PAUSE | %PRAISE_LEAD_NISHITE | %PRAISE_LEAD_NISHITE_FUSED | %PRAISE_LEAD_ELLIPSIS | %PRAISE_LEAD_SENTENCE))
+    tail:(%PRAISE_TAIL_NE | %PRAISE_TAIL_WANE | %PRAISE_TAIL_JAN | %PRAISE_TAIL_JANAI_KA)
+    (> [%PRAISE_END])
+    => tail[0] => retag(名詞-普通名詞-一般, 遣る_제법)
+
+rule praise.janai =
+    (< (%PRAISE_LEAD_SINGLE | %PRAISE_LEAD_TOPIC | %PRAISE_LEAD_PAUSE | %PRAISE_LEAD_NISHITE | %PRAISE_LEAD_NISHITE_FUSED | %PRAISE_LEAD_ELLIPSIS | %PRAISE_LEAD_SENTENCE))
+    tail:%PRAISE_TAIL_JANAI
+    (> [%PRAISE_END])
+    => tail[0] => retag(名詞-普通名詞-一般, 遣る_제법)
+       tail[1] => token(s=じゃん p=助詞-終助詞 l=じゃん)
+       tail[2], tail[3] => blank
+
+rule praise.masu =
+    (< (%PRAISE_LEAD_SINGLE | %PRAISE_LEAD_TOPIC | %PRAISE_LEAD_PAUSE | %PRAISE_LEAD_NISHITE | %PRAISE_LEAD_NISHITE_FUSED | %PRAISE_LEAD_ELLIPSIS | %PRAISE_LEAD_SENTENCE))
+    tail:(%PRAISE_TAIL_MASU_NE | %PRAISE_TAIL_MASU_NA)
+    (> [%PRAISE_END])
+    => tail[0] => retag(名詞-普通名詞-一般, 遣る_제법)
+       tail[1] => token(s=です l=です)
+
+rule praise.na =
+    (< (%PRAISE_LEAD_SINGLE | %PRAISE_LEAD_TOPIC | %PRAISE_LEAD_PAUSE | %PRAISE_LEAD_NISHITE | %PRAISE_LEAD_NISHITE_FUSED | %PRAISE_LEAD_ELLIPSIS))
+    tail:%PRAISE_TAIL_NA
+    (> [%PRAISE_END])
+    => tail[0] => retag(名詞-普通名詞-一般, 遣る_제법인데)
+       tail[1] => blank
+
+rule praise.degree =
+    adverb:[p=副詞 s=@PRAISE_DEGREE]{blank}
+    tail:[%PRAISE_TAIL_NE | %PRAISE_TAIL_WANE | %PRAISE_TAIL_JAN | %PRAISE_TAIL_JANAI_KA | %PRAISE_TAIL_JANAI | %PRAISE_TAIL_MASU_NE | %PRAISE_TAIL_MASU_NA | %PRAISE_TAIL_NA]
+    (> [%PRAISE_END])

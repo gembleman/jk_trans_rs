@@ -1,0 +1,5 @@
+phase grammar
+
+rule hedge_polite.saa =
+    [p=感動詞-一般 l=さあ_글쎄]{lemma(さあ_글쎄요)}
+    (> [!p=補助記号-句点]*? [p=助動詞 l=です|ます])

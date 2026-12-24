@@ -1,0 +1,60 @@
+phase tables
+
+shape FinalParticleRow(
+    choose mood: ParticleMood,
+    choose token: Token,
+    choose run_before: Token,
+    choose site: ParticleSite,
+    choose bare: Truth
+) -> ParticleMood
+
+table final_particle : FinalParticleRow select first {
+    row start_soft_after_order: Start ; p=助詞-終助詞 l=ね|な ; f=命令形 ; _ ; _ => Command
+    row start_yo: Start ; p=助詞-終助詞 l=よ ; _ ; _ ; _ => Yo
+    row start_ne: Start ; p=助詞-終助詞 l=ね ; _ ; _ ; _ => Ne
+    row start_ka: Start ; p=助詞-終助詞 l=か ; _ ; _ ; _ => Ka
+    row start_kana: Start ; p=助詞-終助詞 l=かな ; _ ; _ ; _ => Wonder
+    row start_kashira: Start ; p=助詞-終助詞 l=かしら ; _ ; _ ; _ => Kashira
+    row start_jan: Start ; p=助詞-終助詞 l=じゃん ; _ ; _ ; _ => Reminder
+    row start_prohibit: Start ; p=助詞-終助詞 l=な s=な !mk=big_vowel ; _ ; VerbTerminal ; _ => Prohibitive
+    row start_sou_assertive: Start ; p=助詞-終助詞 l=さ|ぜ ; p=副詞 l=そう ; BareCopula ; _ => Assertive
+    row start_sou_wa: Start ; p=助詞-終助詞 l=わ ; p=副詞 l=そう ; BareCopula ; _ => Wa
+    row start_sou_zo: Start ; p=助詞-終助詞 l=ぞ ; p=副詞 l=そう ; BareCopula ; _ => Zo
+    row start_wa: Start ; p=助詞-終助詞 l=わ ; _ ; _ ; Fails => Wa
+    row start_zo: Start ; p=助詞-終助詞|助詞-副助詞 l=ぞ ; _ ; _ ; Fails => Zo
+    row start_assertive: Start ; p=助詞-終助詞 l=さ|や|ぜ|い ; _ ; _ ; Fails => Assertive
+    row start_nasai: Start ; p=助詞-終助詞 l=なさい ; _ ; _ ; Fails => Command
+    row start_yan: Start ; p=助詞-終助詞 l=やん ; _ ; _ ; Fails => Reminder
+    row start_na: Start ; p=助詞-終助詞 l=な|のう ; _ ; _ ; Fails => Exclamative
+    row start_no: Start ; p=助詞-終助詞 l=の ; _ ; _ ; Fails => Question
+    row start_deshou_short: Start ; p=助詞-終助詞 l=でしょ s=でしょ|でしょー|でしょーー|でしょーーー ; _ ; _ ; Fails => Reminder
+    row start_deshou: Start ; p=助詞-終助詞 l=でしょ ; _ ; _ ; Fails => Confirm
+    row start_kke: Start ; p=助詞-終助詞 l=け s=っけ$ ; _ ; _ ; Fails => Recall
+    row start_ka_adverbial: Start ; p=助詞-副助詞 l=か ; _ ; BareCopula ; _ => KaAdverbial
+    row ka_then_na: Ka ; p=助詞-終助詞 l=な ; _ ; _ ; _ => Wonder
+    row ka_then_ne_polite: Ka ; p=助詞-終助詞 l=ね ; p=助動詞 l=ます|です ; _ ; _ => Wonder
+    row ka_then_ne: Ka ; p=助詞-終助詞 l=ね ; _ ; _ ; _ => Question
+    row ka_then_yo: Ka ; p=助詞-終助詞 l=よ ; _ ; Copula|BareCopula ; _ => Question
+    row question_then_soft: Question ; p=助詞-終助詞 l=ね|な ; _ ; Copula|BareCopula ; _ => Question
+    row ka_then_i_ya: Ka ; p=助詞-終助詞 l=い|や ; _ ; _ ; _ => KaI
+    row ka_i_then_soft: KaI ; p=助詞-終助詞 l=な|ね ; _ ; _ ; _ => Question
+    row ka_adverbial_then_no: KaAdverbial ; p=助詞-格助詞|助詞-終助詞 l=の ; _ ; _ ; _ => Wonder
+    row ka_adverbial_then_e: KaAdverbial ; p=感動詞 s=え ; _ ; _ ; _ => Question
+    row kashira_then_soft: Kashira ; p=助詞-終助詞 l=ね|な ; _ ; _ ; _ => Wonder
+    row assertive_then_nou: Assertive ; p=助詞-終助詞 l=のう ; _ ; _ ; _ => Confirm
+    row yo_then_soft_after_order: Yo ; p=助詞-終助詞 l=ね|な ; f=命令形 ; _ ; _ => Command
+    row yo_then_soft: Yo ; p=助詞-終助詞 l=ね|な ; _ ; _ ; _ => Confirm
+    row wa_then_yo: Wa ; p=助詞-終助詞 l=よ ; _ ; _ ; _ => Yo
+    row wa_then_ne: Wa ; p=助詞-終助詞 l=ね ; _ ; _ ; _ => Exclamative
+    row ne_then_ka: Ne ; p=助詞-終助詞 l=か ; _ ; _ ; _ => Exclamative
+    row zo_then_yo: Zo ; p=助詞-終助詞 l=よ ; _ ; _ ; _ => Assertive
+    row yo_then_ka: Yo ; p=助詞-終助詞 l=か ; !f=意志推量 ; _ ; _ => Ka
+    row wa_then_ka: Wa ; p=助詞-終助詞 l=か ; !f=意志推量 ; _ ; _ => Ka
+    row zo_then_ka: Zo ; p=助詞-終助詞 l=か ; !f=意志推量 ; _ ; _ => Ka
+    row command_then_any: Command ; p=助詞-終助詞 l=よ|ね|な ; _ ; _ ; _ => Command
+    row reminder_then_any: Reminder ; p=助詞-終助詞 l=か|ね|よ ; _ ; _ ; _ => Reminder
+    row reminder_then_ka_adverbial: Reminder ; p=助詞-副助詞 l=か ; _ ; _ ; _ => Reminder
+    row reminder_then_soft: Reminder ; p=助詞-終助詞|助詞-準体助詞 l=の|さ|い ; _ ; _ ; _ => Reminder
+    row prohibit_then_any: Prohibitive ; p=助詞-終助詞 l=よ|ね|な ; _ ; _ ; _ => Prohibitive
+    row recall_then_ka: Recall ; p=助詞-終助詞 l=か ; _ ; _ ; Fails => Recall
+}

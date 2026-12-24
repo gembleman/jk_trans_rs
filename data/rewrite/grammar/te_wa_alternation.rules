@@ -1,0 +1,80 @@
+phase grammar
+
+use common::verb_senses::{@WRITING_VERBS, %TE_WA_PAIR_HEAD}
+
+rule te_wa_alternation.godan =
+    [%TE_WA_PAIR_HEAD]
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎしちにびみり" ex=renyou_noun_verb_listed]
+    (> [EOS | p=補助記号 | p=動詞])
+    => noun => token(p=動詞-一般 l=$noun.s|dict t=$noun.s|row f=連用形-一般)
+
+rule te_wa_alternation.godan_object =
+    [%TE_WA_PAIR_HEAD]
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎしちにびみり" ex=renyou_noun_verb_listed]
+    (> [p=助詞-格助詞 s=を] [p=動詞 l=繰り返す|続ける])
+    => noun => token(p=動詞-一般 l=$noun.s|dict t=$noun.s|row f=連用形-一般)
+
+rule te_wa_alternation.godan_adnominal =
+    [%TE_WA_PAIR_HEAD]
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎしちにびみり" ex=renyou_noun_verb_listed]
+    no:[p=助詞-格助詞 s=の]
+    (> [p=名詞 | p=動詞 f=連用形])
+    => noun => token(p=動詞-一般 l=$noun.s|dict t=$noun.s|row f=連用形-一般)
+       no => token(s=する p=動詞-非自立可能 l=為る t=サ行変格 f=連体形-一般 k=スル)
+       mark noun alternation_close
+
+rule te_wa_alternation.keshi_after_inscribing =
+    (< [p=動詞 l=@WRITING_VERBS f=連用形] [p=助詞-接続助詞 s=て|で] [p=助詞-係助詞 s=は])
+    [p=動詞 l=消す]{lemma(消す_지우다)}
+
+rule te_wa_alternation.keshi_before_inscribing =
+    [p=動詞 l=消す]{lemma(消す_지우다)}
+    (> [p=助詞-接続助詞 s=て|で] [p=助詞-係助詞 s=は] [p=動詞 l=@WRITING_VERBS])
+
+rule te_wa_alternation.verb_adnominal =
+    [%TE_WA_PAIR_HEAD]
+    verb:[p=動詞-一般 f=連用形]{lemma("=")}
+    no:[p=助詞-格助詞 s=の]
+    (> [p=名詞 | p=動詞 f=連用形])
+    => no => token(s=する p=動詞-非自立可能 l=為る t=サ行変格 f=連体形-一般 k=スル)
+       mark verb alternation_close
+
+rule te_wa_alternation.ichidan =
+    [%TE_WA_PAIR_HEAD]
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎじちにびみりえけげせてねべめれ" ex=renyou_noun_ichidan_listed]
+    (> [EOS | p=補助記号 | p=動詞])
+    => noun => token(p=動詞-一般 l=$noun.sる t= f=連用形-一般)
+
+rule te_wa_alternation.ichidan_object =
+    [%TE_WA_PAIR_HEAD]
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎじちにびみりえけげせてねべめれ" ex=renyou_noun_ichidan_listed]
+    (> [p=助詞-格助詞 s=を] [p=動詞 l=繰り返す|続ける])
+    => noun => token(p=動詞-一般 l=$noun.sる t= f=連用形-一般)
+
+rule te_wa_alternation.ichidan_adnominal =
+    [%TE_WA_PAIR_HEAD]
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎじちにびみりえけげせてねべめれ" ex=renyou_noun_ichidan_listed]
+    no:[p=助詞-格助詞 s=の]
+    (> [p=名詞 | p=動詞 f=連用形])
+    => noun => token(p=動詞-一般 l=$noun.sる t= f=連用形-一般)
+       no => token(s=する p=動詞-非自立可能 l=為る t=サ行変格 f=連体形-一般 k=スル)
+       mark noun alternation_close
+
+rule te_wa_alternation.close_by_suru =
+    [%TE_WA_PAIR_HEAD]
+    verb:[p=動詞-一般 f=連用形]{lemma("=")}
+    (> [p=動詞 l=為る])
+    => mark verb alternation_close
+
+rule te_wa_alternation.repeat_after =
+    [%TE_WA_PAIR_HEAD]
+    verb:[p=動詞-一般 f=連用形]{lemma("=")}
+    (> [p=助詞-接続助詞 s=て|で]? [p=補助記号-読点]? [p=動詞-一般 f=連用形] [p=助詞-接続助詞 s=て|で] [p=助詞-係助詞 s=は] [p=動詞-一般 f=連用形] [p=補助記号-読点 | p=助詞-接続助詞 s=て|で | p=動詞])
+    => mark verb alternation_close
+
+rule te_wa_alternation.repeat_before =
+    (< [p=動詞-一般 f=連用形] [p=助詞-接続助詞 s=て|で] [p=助詞-係助詞 s=は] [p=動詞-一般 f=連用形] [p=助詞-接続助詞 s=て|で]? [p=補助記号-読点]?)
+    [%TE_WA_PAIR_HEAD]
+    verb:[p=動詞-一般 f=連用形]{lemma("=")}
+    (> [p=補助記号-読点 | p=助詞-接続助詞 s=て|で | p=動詞])
+    => mark verb alternation_close

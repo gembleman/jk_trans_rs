@@ -1,0 +1,135 @@
+phase analysis
+
+use common::forms::{%STEM_CONTINUATIVE}
+use common::pos::{@VOICE_AUX}
+
+rule dialect_aux.yashi_after_predicate =
+    (< [p=助動詞 f=終止形|連体形 !fk=fused | p=形容詞 f=終止形|連体形 !fk=fused | p=動詞 f=終止形|連体形 !fk=fused])
+    [p=助動詞 t=助動詞-ンス$ s=やし f=連用形|命令形 !fk=fused]{token(p=助詞-接続助詞 l=し t= f=)}
+
+rule dialect_aux.yashi_copula =
+    (< [p=名詞|形状詞|代名詞|副詞|接尾辞|感動詞])
+    [p=助動詞 t=助動詞-ンス$ s=やし f=連用形|命令形 !fk=fused]{split(token(s=や p=助動詞 l=や t=助動詞-ヤ f=終止形-一般 k=ヤ fresh) + token(s=し p=助詞-接続助詞 l=し t= f= k=シ fresh))}
+
+rule dialect_aux.yashi_nai =
+    (< [p=動詞|助動詞 f=連用形|未然形])
+    yashi:[p=助動詞 t=助動詞-ンス$ s=やし f=連用形|命令形 !fk=fused]
+    ねえ:[p=助詞-終助詞 os=ねぇ|ねえ|ねー adj]{token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+    => yashi => split(token(s=や p=助詞-係助詞 l=は t= f=) + token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-一般))
+
+rule dialect_aux.stative_te_nee =
+    [p=動詞 sc=progressive_present_state | p=動詞 l=付く s=ツイ]
+    て:[p=助詞-接続助詞 s=て adj]{token(p=助動詞 l=てる t=下一段-タ行 f=未然形-一般)}
+    ねぇ:[p=助詞-終助詞 os=ねぇ|ねえ|ねー adj]{token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+
+rule dialect_aux.te_nee_before_function_word =
+    (< [p=動詞 | p=助動詞 l=@VOICE_AUX])
+    te:[p=助詞-接続助詞 s=て|で adj]
+    nee:[p=助詞-終助詞 os=ねぇ|ねえ|ねー adj]{token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+    (> [p=助詞 | p=助動詞])
+    => te if s=で => token(p=助動詞 l=てる t=下一段-ダ行 f=未然形-一般)
+       te => token(p=助動詞 l=てる t=下一段-タ行 f=未然形-一般)
+
+rule dialect_aux.te_nee_exclaimed =
+    (< [p=動詞 | p=助動詞 l=@VOICE_AUX])
+    te:[p=助詞-接続助詞 s=て|で adj]
+    nee:[p=助詞-終助詞 os=ねぇ|ねえ adj]{token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+    (> [s=!])
+    => te if s=で => token(p=助動詞 l=てる t=下一段-ダ行 f=未然形-一般)
+       te => token(p=助動詞 l=てる t=下一段-タ行 f=未然形-一般)
+
+rule dialect_aux.no_n_doubled =
+    (< [p=動詞|形容詞|助動詞])
+    の:[p=助詞-準体助詞 s=の]
+    ん:[p=助詞-準体助詞 s=ん adj]
+    (> [p=助詞-終助詞 s=か])
+    => の, ん => merge(s=$s p=助詞-準体助詞 l=の t= f= k=$k fresh)
+
+rule dialect_aux.yansu = [p=助動詞|動詞 l=やんす !s=やす|やせ t=助動詞-ンス$]{token(p=助動詞 l=ます t=助動詞-マス)}
+
+rule dialect_aux.zansu = [p=助動詞|動詞 l=ざんす t=助動詞-ンス$]{token(p=助動詞 l=です t=助動詞-デス)}
+
+rule dialect_aux.de_gozansu =
+    で:[p=助動詞 l=だ f=連用形 | p=助詞-格助詞 s=で]
+    ござんす:[p=助動詞|動詞 l=ござんす|がんす|やんす t=助動詞-ンス$|助動詞-ヤス$ adj]
+    => で, ござんす => merge(s=$s p=助動詞 l=です t=助動詞-デス k=$k)
+
+rule dialect_aux.gansu_after_verb = (< [p=動詞 f=終止形|連体形]) [p=助動詞|動詞 l=がんす t=助動詞-ンス$|助動詞-ヤス$]{token(p=助動詞 l=ます t=助動詞-マス)}
+
+rule dialect_aux.gozansu =
+    a:[p=助動詞|動詞 l=ござんす t=助動詞-ンス$ s=^ござ]
+    => a => split(token(s=ござ p=動詞-非自立可能 l=御座る t=五段-ラ行 f=連用形-イ音便) + token(s=$a.s[2:] p=助動詞 l=ます t=助動詞-マス))
+
+rule dialect_aux.gansu =
+    a:[p=助動詞|動詞 l=がんす t=助動詞-ンス$|助動詞-ヤス$ s=^が]
+    => a => split(token(s=が p=動詞-非自立可能 l=御座る t=五段-ラ行 f=連用形-イ音便) + token(s=$a.s[1:] p=助動詞 l=ます t=助動詞-マス))
+
+rule dialect_aux.zama_su =
+    (< [!p=接頭辞])
+    ざま:[p=名詞 l=様 k=ザマ]
+    す:[p=動詞 s=す adj]
+    => ざま, す => merge(s=$s p=助動詞 l=です t=助動詞-デス f=終止形-一般 k=ザマス fresh)
+
+rule dialect_aux.hase_zu =
+    hase:[p=助動詞 l=はす s=はせ f=未然形 !fk=fused]
+    ん:[p=助動詞 l=ず s=ん adj]
+    => hase => split(token(s=は p=助詞-係助詞 l=は t= f=) + token(s=せ p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-一般))
+
+rule dialect_aux.hase_nominal_n =
+    hase:[p=助動詞 l=はす s=はせ f=未然形 !fk=fused]
+    ん:[p=助詞-準体助詞 s=ん adj]{token(p=助動詞 l=ず t=助動詞-ヌ f=終止形-撥音便)}
+    => hase => split(token(s=は p=助詞-係助詞 l=は t= f=) + token(s=せ p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-一般))
+
+rule dialect_aux.desse =
+    で:[p=助動詞 l=だ %STEM_CONTINUATIVE]
+    っせ:[p=助動詞 l=はす s=っせ adj]
+    => で, っせ => merge(s=$s p=助動詞 l=です t=助動詞-デス f=終止形-一般 k=$k)
+
+rule dialect_aux.hen_stretch =
+    v:[p=動詞 %STEM_CONTINUATIVE]
+    ぃ:[s=ぃ adj]
+    (> [p=助動詞 l=へん t=助動詞-ヘン$|助動詞-ヒン$])
+    => v, ぃ => merge(v s=$s f=未然形-一般)
+
+rule dialect_aux.honki_dasu =
+    (< [p=名詞 s=本気|全力|本腰])
+    [p=助動詞 l=だす t=助動詞-ダス$ f=終止形 !fk=fused]{token(p=動詞-非自立可能 l=出す t=五段-サ行)}
+
+rule dialect_aux.dasu_desu = [p=助動詞 l=だす|どす t=助動詞-ダス$|助動詞-ドス$ f=終止形|連体形|連用形|意志推量形 !fk=fused]{token(l=です t=助動詞-デス)}
+
+rule dialect_aux.nanda_terminal =
+    (< [p=動詞|助動詞 f=未然形])
+    a:[p=助動詞 l=なんだ t=助動詞-ナンダ$ f=終止形 !fk=fused]
+    => a => split(token(s=$a.s[:2] l=ない t=助動詞-ナイ f=連用形-促音便) + token(s=$a.s[2:] l=た t=助動詞-タ f=終止形-一般))
+
+rule dialect_aux.nanda_adnominal =
+    (< [p=動詞|助動詞 f=未然形])
+    a:[p=助動詞 l=なんだ t=助動詞-ナンダ$ f=連体形 !fk=fused]
+    => a => split(token(s=$a.s[:2] l=ない t=助動詞-ナイ f=連用形-促音便) + token(s=$a.s[2:] l=た t=助動詞-タ f=連体形-一般))
+
+rule dialect_aux.nanda_conditional =
+    (< [p=動詞|助動詞 f=未然形])
+    a:[p=助動詞 l=なんだ t=助動詞-ナンダ$ f=仮定形 !fk=fused]
+    => a => split(token(s=$a.s[:2] l=ない t=助動詞-ナイ f=連用形-促音便) + token(s=$a.s[2:] l=たら t=助動詞-タ f=仮定形-一般))
+
+rule dialect_aux.hen_e_stretch =
+    v:[p=動詞 f=未然形]
+    ぇ:[p=感動詞|補助記号 s=ぇ adj]
+    (> [p=名詞 l=変 s=へん | p=感動詞 l=へん k=ヘン | p=助動詞 l=へん t=助動詞-ヘン$])
+    => v, ぇ => merge(v s=$s f=未然形-一般)
+
+rule dialect_aux.hen_naru_stem =
+    (< [p=助詞-格助詞 s=に])
+    [p=助動詞 l=だ s=なら f=仮定形 !fk=fused]{token(p=動詞-非自立可能 l=成る t=五段-ラ行 f=未然形-一般)}
+    (> [p=助動詞 l=へん | p=名詞 l=変 s=へん])
+
+rule dialect_aux.hen_aru_stem =
+    [p=代名詞 l=彼れ k=アレ]{token(p=動詞-非自立可能 l=有る t=五段-ラ行 f=未然形-一般)}
+    (> [p=助動詞 l=へん t=助動詞-ヘン$ | p=名詞 l=変 s=へん])
+
+rule dialect_aux.hen_imperative_stem = v:[p=動詞 f=命令形]{token(f=未然形-一般)} へん:[p=助動詞 l=へん t=助動詞-ヘン$ adj]
+
+rule dialect_aux.hen_misread_noun =
+    (< [p=動詞 | p=助動詞 | p=助詞-接続助詞 l=て | p=代名詞 l=彼れ k=アレ | p=感動詞 l=えっ k=ェ])
+    [p=名詞 l=変 s=へん | p=感動詞 l=へん k=ヘン]{token(p=助動詞 l=へん t=助動詞-ヘン f=終止形-一般)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | p=助動詞 l=だ|や | p=助詞-接続助詞 s=けど|し|から|ね])

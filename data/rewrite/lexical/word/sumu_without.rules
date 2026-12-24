@@ -1,0 +1,16 @@
+phase lexical
+
+rule sumu.without_te =
+    (< [p=助動詞 l=ない f=連用形] [p=助詞-接続助詞 s=て|で])
+    sumu:[p=動詞 l=済む s=済む|すむ|済ん|すん|済み|すみ]{token(l=済む_넘어가다)}
+    (!> [p=助動詞 l=ます] [s=ん])
+
+rule sumu.without_zu =
+    (< [p=助動詞 l=ない|ず|ぬ] [p=助詞-格助詞 s=に])
+    sumu:[p=動詞 l=済む s=済む|すむ|済ん|すん|済み|すみ]{token(l=済む_넘어가다)}
+    (!> [p=助動詞 l=ます] [s=ん])
+
+rule sumu.without_de =
+    (< [p=助動詞 l=ない] [s=で])
+    sumu:[p=動詞 l=済む s=済む|すむ|済ん|すん|済み|すみ]{token(l=済む_넘어가다)}
+    (!> [p=助動詞 l=ます] [s=ん])

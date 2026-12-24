@@ -1,0 +1,209 @@
+phase context
+
+extern fact quote_break_segment(seg: Seg) -> bool pure
+extern fact quote_report_verb_head(seg: Seg) -> bool pure
+extern fact consumed_blank_segment(seg: Seg) -> bool pure
+extern fact stutter_segment(seg: Seg) -> bool pure
+extern fact effective_nominal_segment(seg: Seg) -> bool pure
+extern fact effective_predicate_segment(seg: Seg) -> bool pure
+extern fact to_without_cue_before(seg: Seg) -> bool pure
+extern fact to_after_passive_before(seg: Seg) -> bool pure
+extern fact tte_verb_licensed(seg: Seg) -> bool pure
+extern fact tte_verb_needs_cue(seg: Seg) -> bool pure
+extern fact content_first_lemma_untagged_kiku(seg: Seg) -> bool pure
+extern fact nominal_copula_verb_licensed(seg: Seg) -> bool pure
+extern fact nante_break_crossed_here(seg: Seg) -> bool reads(nante_skip_target)
+extern fact nante_verb_after_break(seg: Seg) -> bool reads(nante_skip_target)
+extern fact nante_quote_content(seg: Seg) -> bool pure
+extern fact nante_ask_content(seg: Seg) -> bool pure
+extern fact nante_thought_head(seg: Seg) -> bool pure
+extern fact nante_function_negation(seg: Seg) -> bool pure
+extern fact function_has_potential(seg: Seg) -> bool pure
+extern fact wonder_skippable(seg: Seg) -> bool pure
+extern fact wonder_follow_head(seg: Seg) -> bool pure
+extern fact omou_tara_discovery_scan(seg: Seg) -> bool pure
+extern fact wh_pronoun_head(seg: Seg) -> bool pure
+extern fact function_first_is_darou(seg: Seg) -> bool pure
+extern fact content_first_is_kukuru_kamaeru(seg: Seg) -> bool pure
+extern fact content_first_quote_verb_darou(seg: Seg) -> bool pure
+extern fact content_first_lemma_is_say(seg: Seg) -> bool pure
+extern fact darou_guess_cue_here(seg: Seg) -> bool pure
+extern fact darou_assessment_cue_here(seg: Seg) -> bool pure
+extern fact guess_adverb_before_end(seg: Seg) -> bool pure
+
+scan quote_target : Seg @next = ahead over seg from self
+    skip self.kind == Adverbial && !self.content.first: [l=言う_해도]
+    skip self.kind == Nominal && self.span.last: [p=助詞-格助詞 s=から] && next.kind == Predicate once
+    yield self
+
+fact to_after_received_speech : bool @next =
+    prev.kind == Predicate
+    && prev.span.back(0): [p=助詞 s=と]
+    && prev.span.back(1): [p=助動詞 l=@PASSIVE_AUX]
+    && prev.span.back(2): [p=動詞 l=@SPEECH_REPORT_VERBS]
+
+scan to_subject : Seg @next = ahead over seg from self
+    skip self.kind == Adverbial
+    skip self.kind == Symbol && symbol_comma_span(self)
+    skip self.kind == Nominal && self.function.last: [p=助詞-格助詞 s=の]
+    yield self
+
+scan to_subject_predicate : Seg @next = ahead over seg from to_subject
+    skip self.kind == Nominal && self.function.last: [p=助詞-係助詞 l=は|も | p=助詞-格助詞 s=が] once
+    skip self.kind == Adverbial
+    skip self.kind == Symbol && symbol_comma_span(self)
+    skip self.kind == Nominal && self.function.last: [p=助詞-格助詞 s=に|へ]
+    yield self
+
+fact to_closes_clause_before : bool @next =
+    prev.span.back(0): [p=助詞 s=と]
+    && prev.span.back(1): [p=動詞|形容詞|助動詞|接尾辞-形容詞的|接尾辞-動詞的]
+    && !prev.span.back(1): [f=意志推量形]
+
+fact to_after_bare_verb_before : bool @next = prev.span.back(1): [p=動詞 f=終止形]
+
+fact to_quotes_across_subject : bool @next =
+    to_closes_clause_before
+    && to_subject.kind == Nominal
+    && to_subject.function.last: [p=助詞-係助詞 l=は|も | p=助詞-格助詞 s=が]
+    && !to_subject.span.back(1): [p=助詞 s=と]
+    && !to_subject.function any [p=助動詞 l=だ]
+    && to_subject_predicate.kind == Predicate
+    && to_subject_predicate.content.first: [sc=quote_verb_across_subject]
+    && !to_subject_predicate.function any [p=助動詞 l=ない|ず|れる|られる | p=助動詞 s=ん]
+    && !prev.span.back(1): [p=動詞 l=聞く|見る|気付く f=終止形]
+    && !(prev.span.back(1): [p=動詞 l=為る|成る f=終止形] && prev.span.back(2): [p=助詞 s=と|から])
+    && !(to_after_bare_verb_before
+        && to_subject.function.last: [p=助詞-格助詞 s=が]
+        && !to_subject_predicate.function any [p=動詞])
+    && !(to_after_bare_verb_before
+        && to_subject_predicate.content.first: [f=終止形|連体形]
+        && !to_subject_predicate.function any [p=助動詞|動詞])
+
+fact licenses_tte_quote : bool @next =
+    to_quotes_across_subject
+    || (quote_target.kind == Adverbial && quote_target.content.first: [l=言う_해도])
+    || (quote_target.kind == Predicate && tte_verb_licensed(quote_target)
+        && !(nante_host.span.last: [p=助詞-副助詞 s=なんて] && quote_target.content.first: [p=名詞 l=感謝|尊敬])
+        && !(to_without_cue_before(self)
+            && (tte_verb_needs_cue(quote_target)
+                || (quote_target.function.first: [s=ざる] && quote_target.content.first: [l=信ずる])
+                || (to_after_passive_before(self) && content_first_lemma_untagged_kiku(quote_target))
+                || (to_after_received_speech && quote_target.content.first: [sc=quote_response_noun]))))
+
+fact licenses_nominal_copula_quote : bool @next =
+    to_quotes_across_subject
+    || (quote_target.kind == Adverbial && quote_target.content.first: [l=言う_해도])
+    || (quote_target.kind == Predicate && nominal_copula_verb_licensed(quote_target))
+
+fact quote_target_potential : bool @next =
+    quote_target.kind == Predicate && function_has_potential(quote_target)
+
+scan clause_predicate_target : Seg @next = ahead over seg from self
+    skip self.kind == Nominal|Adverbial
+    stop self.kind == Symbol|Independent
+    yield self
+
+fact main_predicate_directs : bool @next =
+    clause_predicate_target.kind == Predicate
+    && clause_predicate_target.content.first: [sc=directive_speech_verb]
+    && !clause_predicate_target.function.last: [p=助詞-終助詞 l=な]
+
+fact main_predicate_negated : bool @next =
+    clause_predicate_target.kind == Predicate
+    && clause_predicate_target.function any [p=助動詞 l=ない|ず | p=助動詞 s=ん]
+
+fact main_predicate_unmet : bool @next =
+    main_predicate_negated
+    || (clause_predicate_target.kind == Predicate && function_has_potential(clause_predicate_target))
+
+fact main_predicate_passive : bool @next =
+    !main_predicate_negated
+    && clause_predicate_target.kind == Predicate
+    && clause_predicate_target.function any [p=助動詞 l=@PASSIVE_AUX]
+
+fact main_predicate_requests : bool @next =
+    clause_predicate_target.kind == Predicate
+    && (clause_predicate_target.span.back(0): [f=命令形]
+        || (clause_predicate_target.span.back(1): [f=命令形]
+            && clause_predicate_target.span.back(0): [p=助詞-終助詞])
+        || clause_predicate_target.function.last: [p=助詞-接続助詞 s=て|で])
+
+fact main_predicate_addressed : bool @next =
+    main_predicate_requests
+    || ni_nominal
+    || recipient_before_host
+
+scan nante_host : Seg @next = back over seg from prev
+    skip consumed_blank_segment(self)
+    yield self
+
+scan nante_skip_target : Seg @next = ahead over seg from self
+    skip quote_break_segment(self)
+    skip consumed_blank_segment(self)
+    skip self.kind == Adverbial && self.function.empty && !self.content.first: [l=どう]
+    skip stutter_segment(self)
+    yield self
+
+fact nante_proposition : bool @next =
+    nante_host.span.last: [p=助詞-副助詞 s=なんて]
+    && ((nante_host.kind == Predicate && nante_host.span.end(1): [p=動詞|形容詞|助動詞 f=終止形|連体形])
+        || (nante_host.kind == Nominal && nante_host.span.end(1): [p=助動詞 l=だ|た|ない f=終止形|連体形]))
+
+fact nante_crossed_break : bool @next = nante_proposition && nante_break_crossed_here(self)
+
+fact nante_crossed_target : Seg @next = if nante_verb_after_break(self) then nante_skip_target
+
+fact nante_target : Seg @next = if nante_crossed_break then nante_crossed_target else quote_target
+
+fact nante_quote : bool @next = nante_target.kind == Predicate && nante_quote_content(nante_target)
+
+fact nante_ask : bool @next = nante_target.kind == Predicate && nante_ask_content(nante_target)
+
+fact nante_quote_neg_thought : bool @next =
+    nante_quote && nante_thought_head(nante_target) && nante_function_negation(nante_target)
+
+scan break_run_end : Seg @next = ahead over seg from self
+    skip quote_break_segment(self)
+    yield self
+
+scan break_adverb_end : Seg @next = ahead over seg from break_run_end
+    skip self.kind == Adverbial
+    yield self
+
+fact quote_after_break : bool @next =
+    self.kind == Symbol && quote_break_segment(self)
+    && break_adverb_end.kind == Predicate
+    && quote_report_verb_head(break_adverb_end)
+
+scan wonder_target : Seg @next = ahead over seg from self
+    skip wonder_skippable(self)
+    yield self
+
+fact wonder_follow : bool @next = wonder_target.kind == Predicate && wonder_follow_head(wonder_target)
+
+fact omou_discovery : bool @next = omou_tara_discovery_scan(self)
+
+fact darou_pair_follows : bool @next =
+    effective_nominal_segment(self) && wh_pronoun_head(self) && function_first_is_darou(self)
+
+fact darou_pair_follows_head : bool @next = wh_pronoun_head(self) && function_first_is_darou(self)
+
+fact tte_clause_follows : bool @next =
+    effective_predicate_segment(self)
+    || (effective_nominal_segment(self) && self.function.nonempty && next.kind == Predicate)
+
+fact tte_clause_follows_head : bool @next = self.function.nonempty && next.kind == Predicate
+
+fact darou_quote_verb : bool @next =
+    !(effective_predicate_segment(self) && next.kind == Nominal && content_first_lemma_is_say(self) && self.function.empty)
+    && ((effective_nominal_segment(self) && next.kind == Predicate && content_first_is_kukuru_kamaeru(next))
+        || (effective_predicate_segment(self) && (licenses_tte_quote || content_first_quote_verb_darou(self) || self.content.first: [l=出る s=出る|出])))
+
+fact darou_quote_verb_head : bool @next = next.kind == Predicate && content_first_is_kukuru_kamaeru(next)
+
+fact sentence_darou_guess : bool @seg = darou_guess_cue_here(self)
+
+fact sentence_darou_assessment : bool @seg = darou_assessment_cue_here(self)
+
+fact sentence_guess_adverb : bool @seg = guess_adverb_before_end(self)

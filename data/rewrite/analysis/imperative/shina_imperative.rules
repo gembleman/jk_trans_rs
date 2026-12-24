@@ -1,0 +1,6 @@
+phase analysis
+
+rule shina_imperative.split =
+    (< [p=名詞-普通名詞-サ変可能 | p=動詞 f=連用形])
+    [p=接尾辞-名詞的-副詞可能 s=しな]{split(token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般 k=シ fresh) + token(s=な p=助詞-終助詞 l=な t= f= k=ナ fresh))}
+    (> [p=助詞-終助詞 s=よ|ね])

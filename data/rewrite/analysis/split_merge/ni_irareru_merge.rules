@@ -1,0 +1,6 @@
+phase analysis
+
+rule ni_irareru.merge =
+    ら:[p=助動詞 l=られる s=ら f=未然形 !fk=fused adj]
+    れ:[p=助動詞 l=れる s=れる|れよう adj]
+    => ら, れ => merge(れ s=$s p=助動詞 l=られる k=$k fresh=和)

@@ -1,0 +1,18 @@
+phase grammar
+
+use common::sino_ue::{%ABSTRACT_UE_HOST}
+
+rule noun_no_ue_dewa =
+    [%ABSTRACT_UE_HOST]
+    no:[p=助詞-格助詞 s=の adj]{token(s=上 p=接尾辞-名詞的-一般 l=上 k=ジョウ)}
+    ue:[p=名詞-普通名詞-副詞可能 l=上 s=上 adj]{blank}
+    [p=助詞-格助詞 s=で adj]
+    [p=助詞-係助詞 s=は|も adj]
+    anchor ue
+
+rule noun_jou_dewa =
+    [%ABSTRACT_UE_HOST]
+    jou:[p=接尾辞-名詞的-副詞可能 l=上 adj]{retag(接尾辞-名詞的-一般, =)}
+    [p=助詞-格助詞 s=で adj]
+    [p=助詞-係助詞 s=は|も adj]
+    anchor jou

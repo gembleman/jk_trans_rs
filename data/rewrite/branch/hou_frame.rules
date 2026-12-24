@@ -1,0 +1,88 @@
+phase branch
+
+use common::hou_sense::{
+    %HOU_ADNOMINAL_LEFT,
+    %HOU_AMOUNT_WORD,
+    %HOU_CATEGORY_MODIFIER_NOUN,
+    %HOU_CATEGORY_MODIFIER_NOUN_NOT_PLACE,
+    %HOU_MODIFIER_NOUN_NO,
+    %HOU_RELATIVE_CLAUSE_LEFT,
+}
+
+rule hou_person.existence.ga_wa =
+    hou:[p=名詞 l=方 s=方]{token(s=$s)}
+    [p=助詞-格助詞|助詞-係助詞 s=が|は | p=動詞 sc=hou_animate_existence_lemma]
+    (< (%HOU_MODIFIER_NOUN_NO | %HOU_RELATIVE_CLAUSE_LEFT | %HOU_ADNOMINAL_LEFT))
+    (head [p=動詞 sc=hou_animate_existence_lemma])
+    (!head [p=動詞 sc=hou_animate_existence_lemma] (dep [%HOU_AMOUNT_WORD]))
+    (!head [p=動詞 sc=hou_animate_existence_lemma] (dep [!p=補助記号 !l=方] [!p=補助記号 !l=方]*? [p=助詞-格助詞 s=が]))
+    (!head [p=動詞 sc=hou_animate_existence_lemma] [!p=補助記号]*? [p=助動詞 sc=passive_aux_lemma])
+    => mark hou hou_person
+
+rule hou_person.existence.mo =
+    hou:[p=名詞 l=方 s=方]{token(s=$s)}
+    [p=助詞-係助詞 s=も]
+    (< (%HOU_MODIFIER_NOUN_NO | %HOU_RELATIVE_CLAUSE_LEFT | %HOU_ADNOMINAL_LEFT))
+    (head [p=動詞 sc=hou_animate_existence_lemma])
+    (!head [p=動詞 sc=hou_animate_existence_lemma] [!p=補助記号]*? [p=助動詞 sc=passive_aux_lemma])
+    => mark hou hou_person
+
+rule hou_person.existence_demonstrative =
+    hou:[p=名詞 l=方 s=方]{token(s=$s)}
+    [p=助詞-格助詞|助詞-係助詞 s=が|は]
+    (< [p=連体詞 sc=hou_proposition_demonstrative])
+    (head [p=動詞 sc=hou_animate_existence_lemma])
+    (!head [p=動詞 sc=hou_animate_existence_lemma] (dep [%HOU_AMOUNT_WORD]))
+    (!head [p=動詞 sc=hou_animate_existence_lemma] (dep [!p=補助記号 !l=方] [!p=補助記号 !l=方]*? [p=助詞-格助詞 s=が]))
+    (!head [p=動詞 sc=hou_animate_existence_lemma] [!p=補助記号]*? [p=助動詞 sc=passive_aux_lemma])
+    (!head [p=動詞 sc=hou_animate_existence_lemma] [!p=補助記号]*? [p=助詞 s=より])
+    (!head [p=動詞 sc=hou_animate_existence_lemma] (dep [!p=補助記号]*? [p=助詞 s=より]))
+    => mark hou hou_person
+
+rule hou_person.many_few =
+    hou:[p=名詞 l=方 s=方]{token(s=$s)}
+    [p=助詞-係助詞 s=も]
+    (< [%HOU_CATEGORY_MODIFIER_NOUN] [p=助詞-格助詞 s=の])
+    (head [p=形容詞|動詞 sc=hou_people_count_predicate])
+    (!head [p=形容詞|動詞 sc=hou_people_count_predicate] (dep [!p=補助記号]*? [p=助詞-格助詞|助詞-係助詞 s=が|は]))
+    => mark hou hou_person
+
+rule hou_person.many_few.relative =
+    hou:[p=名詞 l=方 s=方]{token(s=$s)}
+    [p=助詞-格助詞|助詞-係助詞 s=が|は]
+    (< %HOU_RELATIVE_CLAUSE_LEFT)
+    (head [p=形容詞|動詞 sc=hou_people_count_predicate])
+    (!head [p=形容詞|動詞 sc=hou_people_count_predicate] (dep [!p=補助記号 !l=方] [!p=補助記号 !l=方]*? [p=助詞-格助詞 s=が]))
+    (!head [p=形容詞|動詞 sc=hou_people_count_predicate] [!p=補助記号]*? [p=助詞 s=より])
+    (!head [p=形容詞|動詞 sc=hou_people_count_predicate] (dep [!p=補助記号]*? [p=助詞 s=より]))
+    => mark hou hou_person
+
+rule hou_person.benefactive_giver =
+    hou:[p=名詞 l=方 s=方]{token(s=$s)}
+    [p=助詞-格助詞 s=に]
+    [p=助詞-係助詞 s=は|も]?
+    (< [%HOU_CATEGORY_MODIFIER_NOUN_NOT_PLACE] [p=助詞-格助詞 s=の])
+    (head [p=接頭辞]? [p=動詞|名詞-普通名詞-サ変可能 !sc=motion_verb|ni_goal_verb|ni_sway_verb] [!p=補助記号]*? [p=動詞-非自立可能 sc=receive_benefactive_verb])
+    => mark hou hou_person
+
+rule hou_direction.motion_to_side.verb =
+    hou:[p=名詞 l=方 s=方]{token(s=$s)}
+    [ss=hou_direction_case_surface p=助詞-格助詞]
+    [p=助詞-係助詞 s=は|も]?
+    (!> [p=助詞-格助詞 s=の])
+    (head [p=動詞 sc=motion_verb|ni_sway_verb !sc=active_recipient_verb !sc=active_recipient_objectless_verb])
+    (!head [p=動詞] [!p=補助記号]*? [p=動詞-非自立可能 sc=receive_benefactive_verb|kudasaru_kureru_lemma])
+    (!head [p=動詞] [!p=補助記号]*? [p=助動詞 sc=passive_aux_lemma])
+    (!head [p=動詞] [!p=補助記号]*? [p=形容詞-非自立可能 l=欲しい])
+    => mark hou hou_side
+
+rule hou_direction.motion_to_side.light_verb =
+    hou:[p=名詞 l=方 s=方]{token(s=$s)}
+    [ss=hou_direction_case_surface p=助詞-格助詞]
+    [p=助詞-係助詞 s=は|も]?
+    (!> [p=助詞-格助詞 s=の])
+    (head [p=名詞-普通名詞-サ変可能 sc=motion_verb|ni_sway_verb !sc=active_recipient_verb !sc=active_recipient_objectless_verb] [p=動詞 l=する|為る])
+    (!head [p=名詞-普通名詞-サ変可能] [!p=補助記号]*? [p=動詞-非自立可能 sc=receive_benefactive_verb|kudasaru_kureru_lemma])
+    (!head [p=名詞-普通名詞-サ変可能] [!p=補助記号]*? [p=助動詞 sc=passive_aux_lemma])
+    (!head [p=名詞-普通名詞-サ変可能] [!p=補助記号]*? [p=形容詞-非自立可能 l=欲しい])
+    => mark hou hou_side

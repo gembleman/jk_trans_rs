@@ -1,0 +1,23 @@
+phase analysis
+
+use common::marks::{@SENTENCE_END_MARKS}
+
+rule causal_nande.noun =
+    (< [p=名詞|接尾辞 !p=名詞-普通名詞-副詞可能])
+    nan:[p=代名詞 l=何 s=なん adj]{split(token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ fresh) + token(s=ん p=助詞-準体助詞 l=の t= f= k=ン fresh))}
+    de:[p=助詞-格助詞 s=で adj]{token(s=$s p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ)}
+    (!> [!s=@SENTENCE_END_MARKS|…]* [s=?|!]*? [s=?])
+    (!> [!s=@SENTENCE_END_MARKS|…]* [s=か|かな|かい|の|かしら|だろ|だろう|でしょ|でしょう] [EOS | s=@SENTENCE_END_MARKS|…])
+    (!> [!s=@SENTENCE_END_MARKS|…]* [s=か] [s=、|と|って])
+    (!> [!s=@SENTENCE_END_MARKS|…]* [s=だろ|だろう] [s=と|って|か])
+    (!> [!s=@SENTENCE_END_MARKS|…]* [p=助詞-準体助詞 s=ん|の] [p=助動詞 l=だ s=だ] [s=よ|ね|な]? [EOS | s=@SENTENCE_END_MARKS|…])
+
+rule causal_nande.modified_adverbial_noun =
+    (< [p=名詞|接尾辞 | p=連体詞 | s=の|が|は|じゃ | (p=動詞|助動詞|形容詞 f=連体形)] [p=名詞-普通名詞-副詞可能])
+    nan:[p=代名詞 l=何 s=なん adj]{split(token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ fresh) + token(s=ん p=助詞-準体助詞 l=の t= f= k=ン fresh))}
+    de:[p=助詞-格助詞 s=で adj]{token(s=$s p=助動詞 l=だ t=助動詞-ダ f=連用形-一般 k=デ)}
+    (!> [!s=@SENTENCE_END_MARKS|…]* [s=?|!]*? [s=?])
+    (!> [!s=@SENTENCE_END_MARKS|…]* [s=か|かな|かい|の|かしら|だろ|だろう|でしょ|でしょう] [EOS | s=@SENTENCE_END_MARKS|…])
+    (!> [!s=@SENTENCE_END_MARKS|…]* [s=か] [s=、|と|って])
+    (!> [!s=@SENTENCE_END_MARKS|…]* [s=だろ|だろう] [s=と|って|か])
+    (!> [!s=@SENTENCE_END_MARKS|…]* [p=助詞-準体助詞 s=ん|の] [p=助動詞 l=だ s=だ] [s=よ|ね|な]? [EOS | s=@SENTENCE_END_MARKS|…])

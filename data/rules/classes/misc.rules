@@ -1,0 +1,171 @@
+phase common
+
+use common::pos::{@PERMISSION_HEAD_CORE, @PERMISSION_HEAD_SAME_SENSE, @TE_VERDICT_HEAD}
+
+class antonym_adj_a = 良い 強い 高い 大きい 多い 長い 速い 早い 新しい 重い 厚い 広い 太い 深い 明るい 美味しい 良い_되다
+
+class antonym_adj_b = 悪い 弱い 低い 小さい 少ない 短い 遅い 古い 軽い 薄い 狭い 細い 浅い 暗い 不味い
+
+class nounlike_sentence_end = ニャ ニャン ニャー にゃ にゃん
+
+class yo_invitation_verb = 寝る 食べる 考える
+
+class volition_masu = 頑張る がんばる 頑張る_노력하
+
+class rhetorical_ka_exclaim = 溜まる 負ける 有る られる れる せる させる
+
+class prospective_head_noun = 際 積り 予定 必要 意向 権利 義務 余地 場合_때 様_수 様_방법 物_할것
+
+class presumptive_head_noun = 可能性 危険性 蓋然性 恐れ 虞 見込み 見通し 公算
+
+class verbal_prospective_head = 計画 方針 機会
+
+class interjected_da_noun = そう 本当 ほんと
+
+class interjected_da_lead = あ ああ ありゃ あれ うん ええ おお へえ
+
+class casual_da_word = や
+
+class permission_head = @PERMISSION_HEAD_CORE
+
+class purpose_evaluated = 十分 充分 容易い 易い 難い 難しい 困難 難 足る 値する 適する 最適 便利 不便 早い 遅い 惜しい 力不足 不十分 足りる 狭い 短い 少ない 多い 大きい 小さい 弱い 勿体無い
+
+class te_verdict_head sense = @TE_VERDICT_HEAD
+
+class te_pause_request_verb sense = 待つ 許す 助ける 任せる 止める 見る
+
+class permission_head_wide = @PERMISSION_HEAD_SAME_SENSE 大丈夫
+
+class te_mo_permission_head = @PERMISSION_HEAD_CORE @PERMISSION_HEAD_SAME_SENSE
+
+class formal_noun = 事 物 訳 筈 こと もの わけ
+
+class nominalizer_noun = 事 訳 筈
+
+class perceive_verb = 見える 思える 聞こえる 映る 感ずる ように思う_같다
+
+class humble_resolve_verb = 預かる 聞かせる 供
+
+class humble_stays_nominal = 仕置き 参り 代わり 祭り 流れ 開き 笑い 化け 返し 呼ばれ 仕舞い しまい
+
+class geot_head_noun = もの 物 こと 事 わけ 訳 はず 筈 の
+
+class hypothetical_adverb = もし もしも 仮に 万が一 万一 若し 若しも
+
+class comparative_much_adverb = ずっと 余程
+
+class comparative_more_adverb = もっと より 更に 一層 もうちょっと
+
+list SMALL_QUANTITY_ADVERB = 少し|一寸|ちょっぴり
+
+class comparative_degree_adverb = 遥か 遥かに @SMALL_QUANTITY_ADVERB 断然 やや
+
+class comparative_degree_intensifier = もう
+
+class comparative_intensifier_follower = @SMALL_QUANTITY_ADVERB ちょっと
+
+class polarity_comparative_adverb = 全然
+
+class difference_predicate = 違う 異なる 別
+
+class negative_evaluation_predicate = 駄目 無理 不可能 不可
+
+class yori_time_reference_noun = 先 前 後 以前 以降 以後
+
+class regret_judgement = 良い 宜しい 駄目 困る 拙い 不味い 良い_되다
+
+class tara_discovery_verb = 考える 気付く 思い出す 思う 聞こえる 見える
+
+class intent_head_noun = 積り 予定 心算 筈
+
+class conjecture_marker = 知れる
+
+class event_cue_adverb = 突然 いきなり 急に 不意に ふと
+
+class conjecture_head = ところだった ところでした とこだった とこでした
+
+class surprise_result = ちゃう 仕舞う ちまう
+
+class habit_adverb = いつも 必ず 常に 毎回 決まっ
+
+class recollection_setting = 昔 頃 ころ 当時 かつて 以前
+
+class remote_past_time = 昔 大昔 その昔 遥か昔 遠い昔 かつて 嘗て 曽て 以前 当時 古代 太古
+
+class definition_noun = 趣味 目標 目的 夢 仕事 役目 特技 願い 課題 狙い 方針 秘訣 コツ 基本 肝心 重要 大事 大切
+
+class hearsay_source = 話 噂 報道 発表 情報 記事 証言 目撃者 関係者 報告 知らせ
+
+class habitual_setting = 毎朝 毎日 毎晩 毎週 毎月 毎年 毎度 いつも 普段 よく 昔 頃 時々 たまに
+
+class non_recurring_setting = 昔 頃 よく
+
+class gradual_change_adverb = だんだん 段々 徐々 次第 どんどん ますます 益々 年々 日々 刻々
+
+class iterative_adverb = 次々 次々に 続々 相次ぐ 相次いで 続け様 立て続け
+
+class not_yet_adverb = 未だ 未だに いまだに
+
+class discourse_marker_verb = 言う いう 云う 考える 思う 話す 述べる 比べる 比較 仮定 例える 喩える 言い訳 話 説明 質問 要約
+
+class look_back_verb = 振り返る
+
+class attributed_manner_verb = 言う 話す 述べる 示す 見る 書く 語る 仰る
+
+class standard_setting_verb = 思う
+
+class wish_verb = 祈る 願う 望む
+
+class courtesy_act_predicate = 祝う 詫びる 謝る 迎える 待つ 悔やむ めでたい
+
+class negative_question_verb = 召す 合う 似合う 湧く 叶う 適う 覚える 浮かぶ 気乗り 思える 思い出せる 折れる 従える 止まる 気付く 見掛ける 火傷 感ずる 沸く 思い付く 思いつく
+
+class invitation_cue = 一緒 折角 せっかく ちょっと 少し どう みんな 皆 皆さん みなさん 良かっ よかっ 良けれ よけれ よろしけれ 宜しけれ 二人 ふたり
+
+class time_head_noun = 時 頃
+
+class adverbial_head_noun = 遅く 早く おそく はやく 毎
+
+class interval_head_noun = 置き
+
+class time_state_noun = 二人 一人 独り 学生 一人_혼자
+
+class spoken_contraction = てる ちゃう とく てく って
+
+class spoken_contraction_form = ちゃ きゃ なきゃ なくちゃ なけりゃ
+
+class means_verb = 利用 使用 活用 駆使 採用
+
+class elder_dialect_speech = おる のう ぬ たまえ 給え 拙者 儂 わらわ 妾 へん ねん やん やで あかん ほんま おおきに せや
+
+class elder_dialect_ending = じゃ や くれ
+
+class negative_feeling : de_state_predicate = 恥ずかしい 恥ずい はずい 嫌 イヤ 嫌がる 苦手 照れる 困る 傷つく 傷付く 怖い 気まずい 不快 勘弁 不公平 まずい 不味い マズイ
+
+class negative_degree_adverb = あまり あんまり それほど そんなに さほど たいして
+
+class degree_cue_lemma = どれだけ どれほど どんなに どんなに_얼마나 どんだけ いかに なんと 何と 如何に
+
+class humble_intent_verb = 伺う 伺う_찾아뵙다 参る 頂く
+
+class will_asked_verb = 食べる 飲む 食う 行く 帰る 寝る 乗る 座る 泊まる 休む 遊ぶ
+
+class yokatta_stem_surface = よかっ 良かっ
+
+class soft_break_request_particle = よ ね な
+
+class tail_run_word = な の だ よ ね わ ぞ ぜ さ です っす
+
+class wonder_indefinite_particle = も でも やら だって
+
+class droppable_final_particle = ね よ よぉ よー わ わぁ ぞ ぜ さ なぁ なあ なー な
+
+class negating_prefix = 無 不 未 非
+
+class sound_fragment = じゅる ちゅる ぷは ちゅぱ あぐ ごくん あむ ぺろ ちゅろ こくん じゅく くちゅる ちゅぷ じゅぽ ちゅく ひゅう にゃあ にゃう ぷう にゅう ごお こほ こほん
+
+class word_interjection = はい いいえ いえ いや ええ ねえ ねぇ ねー あれ あれれ おい ほら さあ よし こら もしもし なあ そう ううん あの あのう まあ
+class not_that_final_light sense = ね よ な さ わ ぞ ぜ い いー
+class light_final_particle sense = ね よ な さ わ わあ ぞ ぜ
+
+class final_yo_ne_na_wa_lemma sense = よ ね な わ ぜ ぞ

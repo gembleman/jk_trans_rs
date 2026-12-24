@@ -1,0 +1,29 @@
+phase common
+
+use common::pos::{@ADNOMINAL_DEMONSTRATIVES, @JA_CONTRACTED_SURFACES, %WH_QUESTION_WORD}
+
+cond DAITAI_TOPIC_NOUN = p=名詞|代名詞 !p=名詞-数詞|名詞-普通名詞-助数詞可能|名詞-普通名詞-副詞可能|名詞-普通名詞-サ変可能 !%WH_QUESTION_WORD
+
+cond DAITAI_TOPIC_CLOSE = p=補助記号 s=、|, | p=助詞-格助詞 s=が | p=助詞-係助詞 s=は|も | p=助詞-副助詞 s=なんて|って|だって | s=@JA_CONTRACTED_SURFACES
+
+cond DAITAI_WH_CASE_PARTICLE = p=助詞-格助詞|助詞-係助詞 s=が|を|で|は|に
+
+pat DAITAI_PREMISE_COMMA = [p=補助記号 s=、|,] [!p=名詞-数詞]
+
+pat DAITAI_PREMISE_TOPIC = [p=連体詞 s=@ADNOMINAL_DEMONSTRATIVES]? [%DAITAI_TOPIC_NOUN] [p=接尾辞-名詞的]? [%DAITAI_TOPIC_CLOSE]
+
+pat DAITAI_PREMISE_TOPIC_PAIR = [%DAITAI_TOPIC_NOUN] [p=助詞-格助詞 s=と] [%DAITAI_TOPIC_NOUN] [p=接尾辞-名詞的]? [%DAITAI_TOPIC_CLOSE]
+
+pat DAITAI_PREMISE_DEMONSTRATIVE_CLAUSE = [p=連体詞 s=@ADNOMINAL_DEMONSTRATIVES] [%DAITAI_TOPIC_NOUN] [p=動詞]
+
+pat DAITAI_PREMISE_WH = [p=代名詞 l=何|誰] [%DAITAI_WH_CASE_PARTICLE]
+
+pat DAITAI_UNIVERSAL_WH = [p=代名詞 %WH_QUESTION_WORD] [p=助詞-係助詞 s=も]
+
+pat DAITAI_UNIVERSAL_ITSUMO = [p=副詞 l=いつも]
+
+pat DAITAI_PREMISE_FILLER = [p=補助記号-一般 s=っ|ッ] [p=補助記号 s=…|‥|、|,]
+
+pat DAITAI_PREMISE_ELLIPSIS_QUOTE = [p=補助記号 s=…|‥] [p=補助記号 s=…|‥]? [p=助詞-副助詞 s=って]
+
+cond DAITAI_ATTRIBUTIVE_HEAD = p=名詞|接頭辞|接尾辞|動詞|形容詞|形状詞|連体詞|代名詞

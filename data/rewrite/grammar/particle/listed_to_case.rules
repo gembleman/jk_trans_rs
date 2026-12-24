@@ -1,0 +1,6 @@
+phase grammar
+
+rule listed_to.case =
+    (< [p=名詞|代名詞|接尾辞-名詞的])
+    to:[p=助詞-格助詞 s=と adj]{blank}
+    (> [p=助詞-格助詞 s=が|を])

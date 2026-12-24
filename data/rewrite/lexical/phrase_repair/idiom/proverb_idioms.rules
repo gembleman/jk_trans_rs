@@ -1,0 +1,74 @@
+phase lexical
+
+rule proverb.ki_ga_tooku_naru =
+    [p=名詞 s=気]{blank}
+    [p=助詞-格助詞 s=が adj]{blank}
+    [p=形容詞 l=遠い f=連用形 adj]{blank}
+    [p=動詞 l=成る adj]{retag(動詞-一般, "気が遠くなる_정신이 아득해지")}
+
+rule proverb.kokoro_wo_oni_ni_suru =
+    [p=名詞 s=心]{blank}
+    [p=助詞-格助詞 s=を adj]{blank}
+    [p=名詞 s=鬼 adj]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=動詞 l=為る adj]{retag(動詞-一般, "心を鬼にする_마음을 독하게 먹")}
+
+rule proverb.me_wo_maruku_suru =
+    [p=名詞 s=目]{blank}
+    [p=助詞-格助詞 s=を adj]{blank}
+    [p=形容詞 l=丸い f=連用形 adj]{blank}
+    [p=動詞 l=為る adj]{retag(動詞-一般, "目を丸くする_눈이 휘둥그레지")}
+
+rule proverb.me_kara_uroko_ga_ochiru =
+    [p=名詞 s=目]{blank}
+    [p=助詞-格助詞 s=から adj]{blank}
+    [p=名詞 s=鱗 adj]{blank}
+    [p=助詞-格助詞 s=が adj]{blank}
+    [p=動詞 l=落ちる adj]{retag(動詞-一般, "目から鱗が落ちる_눈이 번쩍 뜨이")}
+
+rule proverb.me_ni_mono_miseru =
+    [p=名詞 s=目]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=名詞 s=物 adj]{blank}
+    [p=動詞 l=見せる adj]{retag(動詞-一般, "目に物見せる_본때를 보이")}
+
+rule proverb.me_no_iro_wo_kaeru =
+    [p=名詞 s=目]{blank}
+    [p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 l=色 k=イロ adj]{blank}
+    [p=助詞-格助詞 s=を adj]{blank}
+    [p=動詞 l=変える adj]{retag(動詞-一般, "目の色を変える_눈빛이 달라지")}
+
+rule proverb.kao_kara_hi_ga_deru =
+    [p=名詞 s=顔]{blank}
+    [p=助詞-格助詞 s=から adj]{blank}
+    [p=名詞 s=火 adj]{blank}
+    [p=助詞-格助詞 s=が adj]{blank}
+    [p=動詞 l=出る adj]{retag(動詞-一般, "顔から火が出る_얼굴이 화끈거리")}
+
+rule proverb.mushi_no_idokoro_ga_warui =
+    [p=名詞 l=虫 k=ムシ]{blank}
+    [p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 s=居所 adj]{blank}
+    [p=助詞-格助詞 s=が adj]{blank}
+    [p=形容詞 l=悪い adj]{retag(形容詞-一般, "虫の居所が悪い_심기가 불편하")}
+
+rule proverb.mune_ga_ippai_da =
+    [p=名詞 s=胸]{blank}
+    [p=助詞-格助詞 s=が adj]{blank}
+    [p=名詞 l=一杯 adj]{blank}
+    [p=助動詞 l=だ s=だ|な|だっ|だろ adj]{token(p=形容詞-一般 l="胸がいっぱいだ_가슴이 벅차" t=形容詞)}
+
+rule proverb.mune_ga_ippai_desu =
+    [p=名詞 s=胸]{blank}
+    [p=助詞-格助詞 s=が adj]{blank}
+    [p=名詞 l=一杯 adj]{token(p=形容詞-一般 l="胸がいっぱいだ_가슴이 벅차" t=形容詞 f=終止形-一般)}
+    (> [p=助動詞 l=です])
+
+rule proverb.hitohada_nugu = [p=副詞 l=一肌 k=ヒトハダ]{blank} [p=動詞 l=脱ぐ adj]{retag(動詞-一般, "一肌脱ぐ_발 벗고 나서")}
+
+rule proverb.hana_wo_motaseru =
+    [p=名詞 s=花]{blank}
+    [p=助詞-格助詞 s=を adj]{blank}
+    [p=動詞 l=持つ f=未然形 adj]{blank}
+    [p=助動詞 l=せる adj]{retag(動詞-一般, "花を持たせる_공을 돌리")}

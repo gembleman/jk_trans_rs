@@ -1,0 +1,43 @@
+phase grammar
+
+rule restore_verb_sugi.tail =
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎしちにびみり" ex=renyou_noun_verb_listed]
+    sugi:[p=接尾辞-形状詞的 l=過ぎ s=過ぎ|すぎ|スギ]
+    (> [EOS | p=助動詞|助詞|補助記号|形状詞-助動詞語幹])
+    => noun => token(p=動詞-一般 l=$noun.s|dict t=$noun.s|row f=連用形-一般)
+
+rule restore_verb_sugi.ichidan =
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎじちにびみりえけげせてねべめれ" ex=renyou_noun_ichidan_listed]
+    sugi:[p=接尾辞-形状詞的 l=過ぎ s=過ぎ|すぎ|スギ]
+    (> [EOS | p=助動詞|助詞|補助記号|形状詞-助動詞語幹])
+    => noun => token(p=動詞-一般 l=$noun.sる t= f=連用形-一般)
+
+rule restore_verb_sugi.godan_read_as_time =
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎしちにびみり" ex=renyou_noun_verb_listed]
+    sugi:[p=接尾辞-名詞的-副詞可能 l=過ぎ-時間]
+    (> [EOS | p=補助記号|助詞-終助詞 | p=助動詞 s=です|でしょ|でしょう|だ])
+    => noun => token(p=動詞-一般 l=$noun.s|dict t=$noun.s|row f=連用形-一般)
+       sugi => token(p=接尾辞-形状詞的 l=過ぎ)
+
+rule restore_verb_sugi.ichidan_read_as_time =
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎじちにびみりえけげせてねべめれ" ex=renyou_noun_ichidan_listed]
+    sugi:[p=接尾辞-名詞的-副詞可能 l=過ぎ-時間]
+    (> [EOS | p=補助記号|助詞-終助詞 | p=助動詞 s=です|でしょ|でしょう|だ])
+    => noun => token(p=動詞-一般 l=$noun.sる t= f=連用形-一般)
+       sugi => token(p=接尾辞-形状詞的 l=過ぎ)
+
+rule restore_verb_sugi.godan_read_as_time_de =
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎしちにびみり" ex=renyou_noun_verb_listed]
+    sugi:[p=接尾辞-名詞的-副詞可能 l=過ぎ-時間]
+    de:[p=助詞-格助詞 s=で]
+    => noun => token(p=動詞-一般 l=$noun.s|dict t=$noun.s|row f=連用形-一般)
+       sugi => token(p=接尾辞-形状詞的 l=過ぎ)
+       de => token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)
+
+rule restore_verb_sugi.ichidan_read_as_time_de =
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎじちにびみりえけげせてねべめれ" ex=renyou_noun_ichidan_listed]
+    sugi:[p=接尾辞-名詞的-副詞可能 l=過ぎ-時間]
+    de:[p=助詞-格助詞 s=で]
+    => noun => token(p=動詞-一般 l=$noun.sる t= f=連用形-一般)
+       sugi => token(p=接尾辞-形状詞的 l=過ぎ)
+       de => token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)

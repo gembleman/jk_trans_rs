@@ -1,0 +1,65 @@
+phase analysis
+
+use common::analysis_tails::{%IMPERATIVE_END, %IMPERATIVE_TTEBA}
+use common::boundary::{%UTTERANCE_END}
+
+rule final_imperative.potential =
+    v:[p=動詞 t=下一段- f=連用形 !fk=fused s[-1:]:"えけげせてねべめれ" $s.len==$l.len $s[-1:]|edan==$l[-1:] !l=れる$ !(l=行く s=^い)]{token(t=$v.t|godan f=命令形)}
+    (> [p=助詞-終助詞 s=よ]? [none | %IMPERATIVE_TTEBA] [p=補助記号-括弧閉]* [%IMPERATIVE_END])
+    anchor v: s=*
+
+rule final_imperative.potential_comma =
+    (!< [p=助詞-係助詞 s=も | p=助詞-格助詞 s=が])
+    v:[p=動詞 t=下一段- f=連用形 !fk=fused s[-1:]:"えけげせてねべめれ" $s.len==$l.len $s[-1:]|edan==$l[-1:] !l=れる$]{token(t=$v.t|godan f=命令形)}
+    (> [p=助詞-終助詞 s=よ]? [p=補助記号-読点])
+    (!> [p=補助記号-読点] [p=助動詞 | p=形容詞 l=無い])
+    anchor v: s=*
+
+rule potential.godan_mizen_edan_masu =
+    v:[p=動詞 t=五段- f=未然形 !fk=fused s[-1:]:"えけげせてねべめれ" $s.len==$l.len $s[-1:]|edan==$l[-1:]]{token(t=$v.s|row f=連用形-一般)}
+    (> [p=助動詞 l=ます])
+    anchor v: s=*
+
+rule potential.godan_mizen_edan =
+    v:[p=動詞 t=五段- f=未然形 !fk=fused s[-1:]:"えけげせてねべめれ" $s.len==$l.len $s[-1:]|edan==$l[-1:]]{token(t=$v.s|row f=未然形-一般)}
+    (> [p=助動詞 l=ない|ず|ぬ])
+    anchor v: s=*
+
+rule kansai.taru =
+    (< [p=動詞|助動詞 f=連用形])
+    [p=助動詞 l=たる|たり-断定 s=たる adj]{split(token(s=た p=助詞-接続助詞 l=て t= f= k=テ fresh) + token(s=る p=動詞-非自立可能 l=遣る t=五段-ラ行 f=終止形-一般 k=ヤル fresh))}
+    (> [%UTTERANCE_END | p=助詞-接続助詞 s=から|けど|し|ので|のに | p=動詞 l=言う])
+    where !(-2: s=の)
+
+rule irasshaimase.merge =
+    い:[p=動詞 l=いらっしゃる k=イラッシャイ]
+    ませ:[p=助動詞 l=ます s=ませ f=命令形 adj]
+    (> [p=名詞|代名詞|接頭辞])
+    => い, ませ => merge(s=$s p=感動詞-一般 l="いらっしゃいませ_어서 오세요" t= f= k=イラッシャイマセ fresh)
+
+rule irasshaimase.okaeri =
+    お:[p=接頭辞 l=御 k=オ]
+    かえり:[p=動詞 s=かえり|帰り]
+    なさい:[p=動詞-非自立可能 l=為さる k=ナサイ]
+    ませ:[p=助動詞 l=ます s=ませ f=命令形 adj]
+    (> [p=名詞|代名詞|接頭辞])
+    anchor ませ
+    => お, かえり, なさい, ませ => merge(s=$s p=感動詞-一般 l="いらっしゃいませ_어서 오세요" t= f= k=オカエリナサイマセ fresh)
+
+rule mendoumi.yosasou =
+    面倒:[p=名詞 s=面倒]
+    見よ:[p=動詞 l=見る s=見よ f=命令形]
+    さ:[p=助詞-終助詞 s=さ]
+    そう:[p=副詞 s=そう]{token(s=そう p=形状詞-助動詞語幹 l=そう-様態 t= f= k=ソウ fresh=和)}
+    => 面倒, 見よ, さ => merge(s=$s p=形容詞-一般 l=面倒見よい t=形容詞 f=語幹-サ k=メンドウミヨサ fresh=和)
+
+rule soto.noun =
+    そ:[p=副詞 l=そう k=ソ]
+    と:[p=助詞-格助詞 s=と adj]
+    (> [p=動詞])
+    (!> [p=動詞] [p=助詞-係助詞 l=は])
+    => そ, と => merge(s=$s p=名詞-普通名詞-一般 l=外 t= f= k=ソト fresh=和)
+
+rule voice.noun_rare =
+    (< [p=名詞-普通名詞 !s=フ | p=名詞-固有名詞])
+    [p=助動詞 l=られる s=られ f=連用形 !fk=fused]{split(token(s=ら p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-サ k=ラ fresh) + token(s=れ p=助動詞 l=れる t=助動詞-レル f=連用形-一般 k=レ fresh))}

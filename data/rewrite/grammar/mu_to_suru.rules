@@ -1,0 +1,7 @@
+phase grammar
+
+rule mu_to_suru =
+    verb:[p=動詞 f=未然形]{blank}
+    mu:[s=ん t=文語助動詞-ム$|助動詞-ヌ$ f=終止形-撥音便$|連体形-撥音便$ adj]{copy(verb s=$verb.sん f=意志推量形)}
+    [p=助詞-格助詞 s=と adj]
+    [sc=mu_to_intent_verb]

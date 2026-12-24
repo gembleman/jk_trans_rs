@@ -1,0 +1,135 @@
+phase generate
+
+table head_copula : predicate(noun: Text, head: Text, rest: Frames) -> Lead entry {
+    rule generate.head_copula.past_declarative
+        = rest[Past mood @ Final(Declarative)]
+        => emit call copula_final(noun=noun, frame=mood, wh_head=false, tense=Tense.Past)?
+
+    rule generate.head_copula.guess
+        = rest[Modal(Guess)]
+        => "{noun}{:이/-}겠" ++ if register: Haeyo|Hapsyo { "죠" } else { "지" }
+
+    rule generate.head_copula.guess_background = rest[Modal(Guess) Relation(Background)] => "{noun}일 텐데"
+
+    rule generate.head_copula.surprise = rest[Modal(Surprise)] => "{noun}{:이/-}라니"
+
+    rule generate.head_copula.wonder_spoken = rest[Modal(Wonder)] where typed.spoken => "{noun}일까"
+
+    rule generate.head_copula.wonder_word = rest[Modal(Wonder) word @ Fixed{_,Word}] => "{noun}일까{space}{word.text}"
+
+    rule generate.head_copula.confirm_cham
+        = rest[Final(Confirm)]
+        where head: "참"
+        => noun ++ if register: Haeyo|Hapsyo { "이죠" } else { "이지" }
+
+    rule generate.head_copula.unmarked_ask_past
+        = rest[Final(Question)]
+        where register: Haeyo && typed.unmarked_ask && past()
+        => "{noun}{:이었/였}나요"
+
+    rule generate.head_copula.unmarked_ask
+        = rest[Final(Question)]
+        where register: Haeyo && typed.unmarked_ask
+        => "{noun}인가요"
+
+    rule generate.head_copula.question_mark
+        = rest[Final(Question)]
+        where typed.question_mark
+        => "{noun}인가" ++ if register: Haeyo|Hapsyo { "요" } else { "" }
+
+    rule generate.head_copula.and = rest[Relation(And)] => "{noun}{:이/-}고"
+
+    rule generate.head_copula.concessive_ttaemun
+        = rest[Relation(Concessive)]
+        where head: "때문"
+        => emit call cause_but(noun=text(noun))?
+
+    rule generate.head_copula.condition = rest[Relation(Condition)] => "{noun}{:이/-}면"
+
+    rule generate.head_copula.sequence_degree
+        = rest[Relation(Sequence)]
+        where head: "정도" || head: "뿐"
+        => "{noun}{:이/-}라서"
+
+    rule generate.head_copula.sequence = rest[Relation(Sequence)] => "{noun}{:이/-}라"
+
+    rule generate.head_copula.sequence_topic = rest[Relation(Sequence) Focus(Topic)] => "{noun}{:이어/여}서는"
+
+    rule generate.head_copula.embedded_question = rest[EmbeddedQuestion] => "{noun}인지"
+
+    rule generate.head_copula.embedded_question_also = rest[EmbeddedQuestion Focus(Also)] => "{noun}인지도"
+
+    rule generate.head_copula.focus_rado = rest[Focus(EvenRado)] => "{noun}{:이/-}라도"
+
+    rule generate.head_copula.adnominal = rest[Adnominal(Tensed)] => "{noun}인"
+
+    rule generate.head_copula.purpose_negate_replace
+        = rest[Negate Relation(Replace)]
+        where head: "위해서" || head: "때문"
+        => "{noun}{:이/가} 아니라"
+
+    rule generate.head_copula.purpose_negate_final
+        = rest[Negate Final(Declarative)]
+        where head: "위해서" || head: "때문"
+        => "{noun}{:이/가} " ++ if register: Hapsyo { "아닙니다" } else {
+            if register: Haeyo { "아니에요" } else { if register: Casual { "아니야" } else { "아니다" } }
+        }
+
+    rule generate.head_copula.purpose_negate_past_casual
+        = rest[Negate Past Final(Declarative)]
+        where head: "위해서" && register: Casual
+        => "{noun}가 아니었어"
+
+    rule generate.head_copula.negate_replace = rest[Negate Relation(Replace)] => "{noun}만 아니라"
+
+    rule generate.head_copula.negate_question
+        = rest[Negate Final(Question)]
+        => "{noun}{:이/-} 아닌가" ++ if register: Haeyo|Hapsyo { "요" } else { "" }
+
+    rule generate.head_copula.quote_either = rest[Quote(Declarative) Fixed{"든가",_}] => "{noun}{:이/-}라든가"
+
+    rule generate.head_copula.quote_either_tail
+        = rest[Quote(Declarative) Fixed{"든가",_} tail..]
+        => call rust append_tail(noun ++ josa(noun, "이", "") ++ literal("라든가"), tail)
+
+    rule generate.head_copula.quote_topic = rest[Quote(Declarative) Focus(Topic)] => "{noun}{:이/-}라고는"
+
+    rule generate.head_copula.quote_also = rest[Quote(Declarative) Focus(Also)] => "{noun}{:이/-}라고도"
+
+    rule generate.head_copula.quote = rest[Quote(Declarative)] => "{noun}{:이/-}라고"
+
+    rule generate.head_copula.quote_adnominal = rest[Quote(Declarative) Adnominal(Tensed)] => "{noun}{:이/-}라는"
+
+    rule generate.head_copula.quote_background = rest[Quote(Declarative) Relation(Background)] => "{noun}{:이/-}라는데"
+
+    rule generate.head_copula.quote_geot_focus
+        = rest[Quote(Declarative) Adnominal(Tensed) Head("것") particle @ Focus(_)]
+        => "{noun}{:이/-}라는{quote_no_word(particle=particle.payload)?}"
+
+    rule generate.head_copula.final_mood
+        = rest[mood @ Final(Declarative|Question|Assertive|Exclamative|Confirm|Imperative|Propositive|Prohibitive|Request)]
+        => emit call copula_final(noun=noun, frame=mood, wh_head=typed.wh_head, tense=Tense.NonPast)?
+
+    rule generate.head_copula.modal_mood
+        = rest[mood @ Modal(Wonder|Recall|Reminder|Hearsay|ObligationReminder|Resolve)]
+        => emit call copula_final(noun=noun, frame=mood, wh_head=typed.wh_head, tense=Tense.NonPast)?
+
+    rule generate.head_copula.negative_past
+        = rest[Negate Past tail..]
+        where starts(rest, [Negate Past Relation(_)])
+        => call rust hosted_copula_negative(noun, Tense.Past, tail)
+
+    rule generate.head_copula.negative
+        = rest[Negate tail..]
+        where starts(rest, [Negate Relation(_)])
+        => call rust hosted_copula_negative(noun, Tense.NonPast, tail)
+
+    rule generate.head_copula.past
+        = rest[Past tail..]
+        where starts(rest, [Past Relation(_)])
+        => call rust hosted_copula_positive(noun, Tense.Past, tail)
+
+    rule generate.head_copula.positive =
+        where starts(rest, [Relation(_)])
+        => call rust hosted_copula_positive(noun, Tense.NonPast, rest)
+}

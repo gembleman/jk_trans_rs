@@ -1,0 +1,824 @@
+phase lexical
+
+rule judged.kudaranai =
+    [p=動詞 l=下る f=未然形 s=下ら]{blank}
+    [p=助動詞 l=ない adj]{token(p=形容詞-一般 l="下らない_시시하다" t=形容詞)}
+
+rule judged.hokori_takaki =
+    [p=名詞 l=誇り]{retag(連体詞, 誇り高き_자랑스러운)}
+    [s=高 adj]{blank}
+    [s=き adj]{blank}
+
+rule judged.mitame =
+    [p=動詞 l=見る s=見 f=連用形]{blank}
+    [p=助動詞 s=た adj]{blank}
+    [p=名詞 l=目 s=目 adj]{token(s=見た目 p=名詞-普通名詞-一般 l="見た目_겉모습")}
+
+rule judged.mushi_suru =
+    [p=名詞 l=虫 s=ムシ]{retag(名詞-普通名詞-サ変可能, 無視)}
+    (> [s=を]? [p=動詞 l=為る])
+
+rule judged.fusagu_gloomy =
+    (!< [p=助詞-格助詞 s=を])
+    [p=動詞 l=塞ぐ s=^ふさ]{lemma(塞ぐ_우울해하다)}
+
+rule judged.tokubetsu_adverb =
+    [p=形状詞 l=特別]{retag(副詞, 特別に_특별히)}
+    (> [p=形容詞 adj])
+
+rule judged.zoi_ni =
+    (< [p=名詞])
+    [p=接尾辞 l=沿い adj]{token(s=を p=助詞-格助詞 l=を t= f=)}
+    [p=助詞-格助詞 s=に adj]{token(s=沿って p=副詞 l=沿って_따라 t= f=)}
+
+rule judged.mapputatsu_ni =
+    [p=接頭辞 l=真 s=真っ|まっ]{retag(副詞, "真っ二つに_두 동강으로")}
+    [s=二|ニ adj]{blank}
+    [s=つ adj]{blank}
+    [s=に adj]{blank}
+
+rule judged.mapputatsu =
+    [p=接頭辞 l=真 s=真っ|まっ]{retag(名詞-普通名詞-一般, "真っ二つ_두 동강")}
+    [s=二|ニ adj]{blank}
+    [s=つ adj]{blank}
+
+rule judged.to_tatazu =
+    (< [p=名詞-数詞] [p=接尾辞|名詞])
+    [p=助詞-格助詞 s=と adj]{token(s=も p=助詞-係助詞 l=も t= f=)}
+    (> [p=動詞 l=経つ|立つ f=未然形] [l=ず|ない])
+
+rule judged.ichiretsume =
+    [p=名詞-数詞 s=一|1]{retag(名詞-普通名詞-一般, "一列目_첫째 줄")}
+    [p=名詞 l=列 adj]{blank}
+    [s=目 adj]{blank}
+
+rule judged.me_wo_kakeru =
+    [p=助詞-格助詞 s=に]{token(s=を p=助詞-格助詞 l=を t= f=)}
+    [p=名詞 l=目 adj]{blank}
+    [s=を adj]{blank}
+    [p=動詞 l=掛ける adj]{lemma(目をかける_아끼다)}
+    (!> [p=助動詞 l=れる|られる])
+
+rule judged.aa_wa =
+    [p=感動詞|副詞 l=ああ s=ああ]{retag(副詞, ああ_저렇게)}
+    (> [s=は] [p=動詞 l=成る|行く|言う|為る])
+
+rule judged.tokoroga_desu =
+    (< [BOS | p=補助記号|感動詞])
+    [p=名詞 l=所 s=ところ]{retag(感動詞-一般, "ところがです_그런데 말입니다")}
+    [s=が adj]{blank}
+    [p=助動詞 l=です adj]{blank}
+
+rule judged.danjite =
+    (!< [s=と])
+    [p=動詞 l=断ずる s=断じ f=連用形]{retag(副詞, 断じて_결코)}
+    [s=て adj]{blank}
+
+rule judged.gara_ja_nai =
+    [p=名詞 l=柄]{blank}
+    [p=助動詞 l=だ adj]{blank}
+    [s=は adj]?{blank}
+    [p=形容詞 l=無い adj]{token(p=形容詞-一般 l="柄じゃない_어울리지 않다" t=形容詞)}
+
+rule judged.gara_ni_mo_naku =
+    [p=名詞 l=柄]{retag(副詞, "柄にもなく_안 어울리게")}
+    [s=に adj]{blank}
+    [s=も adj]?{blank}
+    [p=形容詞 l=無い f=連用形 adj]{blank}
+
+rule judged.tesaki =
+    (< [p=助詞-格助詞 s=の])
+    [p=名詞 l=手先]{lemma(手先_앞잡이)}
+    (!> [s=が|で|を])
+
+rule judged.hataraki_person =
+    (< [p=代名詞 | nc=person] [s=の])
+    [p=名詞 l=働き]{lemma(働き_활약)}
+
+rule judged.you_ga_nai =
+    [p=名詞 l=用 s=用]{lemma(用_볼일)}
+    (> [s=が|は|も] [l=無い|有る|済む])
+
+rule judged.kireigoto_iu =
+    [l=奇麗|綺麗]{retag(名詞-普通名詞-一般, "綺麗事_입바른 말")}
+    [s=ごと|事|こと adj]{blank}
+    [s=を|ばかり|ばっか|ばっかり adj]?
+    [p=動詞 l=言う adj]{lemma(言う_하다)}
+
+rule judged.kireigoto =
+    [l=奇麗|綺麗]{retag(名詞-普通名詞-一般, "綺麗事_입바른 말")}
+    [s=ごと|事|こと adj]{blank}
+
+rule judged.kimari_monku =
+    [s=決まり]{retag(名詞-普通名詞-一般, "決まり文句_상투적인 말")}
+    [p=名詞 l=文句 adj]{blank}
+
+rule judged.togatta =
+    [p=動詞 l=尖る f=連用形]{retag(連体詞, 尖った_뾰족한)}
+    [p=助動詞 s=た adj]{blank}
+    (> [p=名詞])
+
+rule judged.mono_concrete =
+    (< [BOS | p=補助記号|副詞 | s=が|に|は])
+    [p=名詞 l=物 s=物]{lemma(物_물건)}
+    (> [s=を|が])
+
+rule judged.ofutari_san =
+    [p=接頭辞 l=御]{retag(名詞-普通名詞-一般, "お二人さん_두 분")}
+    [l=二人 adj]{blank}
+    [p=接尾辞 l=さん|様 adj]{blank}
+
+rule judged.donata_ka =
+    [p=代名詞 l=何方 s=どなた]{retag(名詞-普通名詞-一般, どなたか_누군가)}
+    [p=助詞-副助詞 s=か adj]{blank}
+    (!> [p=助詞-係助詞 s=は|も]? [p=副詞]? [p=動詞 l=分かる|知る] [p=助動詞 l=ます]? [p=助動詞 l=ない|ず|ぬ])
+
+rule judged.sokora_juu =
+    [p=代名詞 l=其処|此処 s=そこ|そこい|ここ]{retag(名詞-普通名詞-一般, そこら中_사방)}
+    [s=ら adj]{blank}
+    [s=中|じゅう adj]{blank}
+
+rule judged.maitta_na =
+    (< [BOS | p=補助記号|感動詞|副詞])
+    [p=動詞 l=参る f=連用形]{blank}
+    [p=助動詞 s=た adj]{token(s=困る p=形容詞-一般 l=参った_곤란하다 t=形容詞 f=終止形-一般)}
+    (> [p=助詞-終助詞 s=な|ね|わ|なあ|なぁ|ねえ])
+
+rule judged.ikanimo_yes =
+    (< [BOS | p=補助記号|感動詞])
+    [p=副詞 l=如何に]{retag(感動詞-一般, いかにも_그렇다)}
+    [s=も adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule judged.ikanimo_emphatic = [p=副詞 l=如何に]{token(p=副詞 l="いかにも_정말" t= f=)} [p=助詞-係助詞 s=も adj]{blank} (> [!p=補助記号|助詞|助動詞])
+
+rule judged.ato_ne = (< [BOS | p=補助記号-句点|補助記号-括弧開|感動詞]) [p=名詞 l=後 s=あと]{token(p=接続詞 l="あとね_그리고" t= f=)} [p=助詞-終助詞 s=ね|さ adj]{blank} (> [p=補助記号-読点])
+
+rule judged.matta =
+    (< [BOS | p=補助記号|感動詞])
+    [p=動詞 l=待つ s=待っ|まっ]{retag(感動詞-一般, 待った_잠깐)}
+    [p=助動詞 s=た adj]{blank}
+    (> [p=補助記号 s=、|!|…])
+
+rule judged.mou_ippen =
+    [p=副詞 l=もう]{retag(副詞, もう一度_한번더)}
+    [l=一遍 adj]{blank}
+
+rule judged.mou_ohitokata =
+    [p=副詞 l=もう]{blank}
+    [p=接頭辞 l=御 adj]{blank}
+    [p=名詞 l=一方 adj]{lemma("もうお一方_또 한 분")}
+
+rule judged.madamada_korekara =
+    (< [l=未だ未だ|未だ])
+    [p=代名詞 l=此れ]{token(s=これから p=副詞 l="これから_이제부터" t= f=)}
+    [s=から adj]{blank}
+    (!> [s=の]? [p=形状詞-助動詞語幹 l=みたい|様 | p=助動詞 l=らしい])
+
+rule judged.konna_hazu_dewa =
+    [p=連体詞 l=こんな]{retag(感動詞-一般, "こんなはずでは_이럴 리가")}
+    [p=名詞 l=筈 adj]{blank}
+    [s=で|じゃ adj]{blank}
+    [s=は adj]?{blank}
+    (> [EOS | p=補助記号])
+
+rule judged.uchi_house =
+    (< [p=代名詞|名詞] [s=の])
+    [l=内 s=ウチ]{retag(名詞-普通名詞-一般, 家)}
+
+rule judged.yoku_often =
+    (< [nc=person | p=代名詞|接尾辞] [s=は|も])
+    [p=形容詞 l=良い s=よく]{retag(副詞, よく_자주)}
+    (> [p=補助記号 s=、])
+
+rule judged.ato_ni_tsuite =
+    [l=後 s=後|あと|うしろ]{retag(名詞-普通名詞-一般, 後ろ)}
+    [p=助詞-格助詞 s=に adj]{token(s=を p=助詞-格助詞 l=を t= f=)}
+    [p=動詞 l=付く|つく|着く s=つい|付い|着い adj]{blank}
+    [s=て adj]{blank}
+    [p=動詞 l=行く adj]{lemma(付いて行く_따라가다)}
+
+rule judged.ni_tsuite_iku =
+    (!< [nc=place])
+    [p=助詞-格助詞 s=に]{token(s=を p=助詞-格助詞 l=を t= f=)}
+    [p=動詞 l=付く|つく|着く s=つい|付い|着い adj]{blank}
+    [s=て adj]{blank}
+    [p=動詞 l=行く adj]{lemma(付いて行く_따라가다)}
+
+rule judged.ni_tsuite_kuru =
+    (!< [nc=place])
+    [p=助詞-格助詞 s=に]{token(s=を p=助詞-格助詞 l=を t= f=)}
+    [p=動詞 l=付く|つく|着く s=つい|付い|着い adj]{blank}
+    [s=て adj]{blank}
+    [p=動詞 l=来る adj]{lemma(付いて来る_따라오다)}
+
+rule judged.kokora_de =
+    [p=代名詞 l=此処]{retag(副詞, ここらで_이쯤에서)}
+    [s=ら adj]{blank}
+    [s=で adj]{blank}
+
+rule judged.kakete_mo_ii =
+    (< [BOS | p=補助記号|感動詞])
+    [p=動詞 l=掛ける|賭ける s=賭け]{retag(感動詞-一般, 賭けてもいい_장담하는데)}
+    [s=て adj]{blank}
+    [s=も adj]{blank}
+    [l=良い adj]{blank}
+    (> [p=補助記号 s=、])
+
+rule judged.oozei_iru =
+    (< [p=名詞|副詞 l=大勢|沢山|一杯|誰も])
+    [p=動詞 l=要る]{token(l=居る)}
+
+rule judged.koe_kakeru =
+    [p=名詞 l=声]{lemma(声_말)}
+    (> [p=動詞 l=掛ける adj])
+
+rule judged.nie_kiranai =
+    [p=動詞 l=煮える s=煮え|にえ]{blank}
+    [p=動詞|接尾辞 l=切る adj]{blank}
+    [p=助動詞 l=ない adj]{token(p=形容詞-一般 l="煮え切らない_미적지근하다" t=形容詞 no_orth)}
+
+rule judged.to_betsu_ni =
+    (< [p=助詞-格助詞 s=と] [s=は]?)
+    [l=別 s=別]{retag(副詞, 別_별개로)}
+    [s=に adj]{blank}
+
+rule judged.hitori_gurashi_suru =
+    [p=名詞-数詞 s=1|一]{blank}
+    [p=接尾辞 l=人 adj]{blank}
+    [p=動詞 l=暮らす adj]{lemma("一人暮らし_혼자 살다")}
+
+rule judged.yoku_pause =
+    (!< [p=助詞 s=が|も|は|の])
+    (!< [l=気持ち|気分|具合|調子|仲|都合|手際])
+    (!< [p=助詞-格助詞 s=が|の])
+    [p=形容詞 l=良い s=よく]{retag(副詞, 良く)}
+    (> [p=補助記号 s=、])
+
+rule judged.person_no_moto =
+    (< [nc=person !l=名 | p=代名詞|接尾辞-名詞的 | l=皆|皆さん|みんな] [s=の])
+    [p=名詞 l=下|元|許 s=もと|元|許 adj]{lemma(もと_곁)}
+    (> [p=助詞-格助詞 s=に|へ|から])
+
+rule judged.dou_kou_suru =
+    [p=副詞 l=どうこう]{blank}
+    [p=動詞 l=為る adj]{lemma("どうこうする_어떻게 하다")}
+
+rule judged.dou_kou =
+    [p=副詞 l=どうこう]{lemma(どうこう_이러쿵저러쿵)}
+
+rule judged.magire_mo_naku =
+    [p=名詞 l=紛れ]{retag(副詞, 紛れもなく_틀림없이)}
+    [s=も adj]{blank}
+    [p=形容詞 l=無い f=連用形 adj]{blank}
+
+rule judged.magire_mo_nai =
+    [p=名詞 l=紛れ]{retag(連体詞, 紛れもない_틀림없는)}
+    [s=も adj]{blank}
+    [p=形容詞 l=無い f=連体形 adj]{blank}
+    (> [p=名詞])
+
+rule judged.setsu_ni =
+    [l=切 s=切]{retag(副詞, 切に_간절히)}
+    [s=に adj]{blank}
+    (> [p=動詞])
+
+rule judged.docchi_mo_docchi =
+    [p=代名詞 l=何方]{retag(名詞-普通名詞-一般, どっちもどっち_피차일반)}
+    [s=も adj]{blank}
+    [p=代名詞 l=何方 adj]{blank}
+
+rule judged.migoto_adverb =
+    [p=副詞 l=見事]{lemma(見事_멋지게)}
+
+rule judged.hitosuji_only =
+    (< [nc=person | p=代名詞|接尾辞-名詞的])
+    [p=名詞 l=一筋 adj]{token(s=だけ p=助詞-副助詞 l=だけ t= f= k=ダケ no_orth)}
+    (> [p=助動詞|助詞-終助詞|補助記号 | EOS])
+
+rule judged.gobuji_de_glad =
+    [p=接頭辞 l=御]{blank}
+    [p=形状詞 l=無事 adj]{retag(副詞, ご無事で_무사하셔서)}
+    [p=助動詞 s=で adj]{blank}
+    (> [p=補助記号 s=、]? [l=何より|良い|何])
+
+rule judged.gobuji_de_end =
+    [p=接頭辞 l=御]{blank}
+    [p=形状詞 l=無事 adj]{retag(感動詞-一般, ご無事で_무사하셨군요)}
+    [p=助動詞 s=で adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule judged.joseiki =
+    [p=名詞 l=女性|男性]
+    [p=接尾辞 l=器 adj]{lemma(器_기)}
+
+rule judged.otte_notice =
+    (< [BOS | p=補助記号])
+    [p=動詞 l=追う s=追っ f=連用形]{retag(副詞, 追って_추후)}
+    [s=て adj]{blank}
+    (> [l=沙汰|連絡|知らせる|知らせ|報告|通達|伝える|指示|説明|話す|御])
+
+rule judged.hitokawa_mukeru =
+    [p=名詞 l=一皮]
+    [p=動詞 l=向ける|剝ける|剥ける s=むけ|剥け adj]{lemma(一皮むける_벗겨지다)}
+
+rule judged.nja_good_noun =
+    (< [p=助詞-準体助詞 l=の] [s=じゃ adj])
+    [p=形容詞-非自立可能 l=良い f=連体形 adj]{retag(形容詞-一般, 良い)}
+    (> [p=名詞|接頭辞])
+
+rule judged.shoujiki_na_tokoro =
+    [p=名詞|形状詞 l=正直]{retag(副詞, 正直なところ_솔직히)}
+    [p=助動詞 s=な adj]{blank}
+    [p=名詞 l=所 adj]{blank}
+    (> [p=補助記号|副詞|代名詞|名詞|動詞|形容詞])
+
+rule judged.keiki_zuke =
+    [p=名詞 l=景気]{retag(名詞-普通名詞-一般, "景気付け_기운 북돋기")}
+    [l=付け adj]{blank}
+
+rule judged.koko_no_tokoro =
+    [p=代名詞 l=此処]{retag(副詞, ここのところ_요즘)}
+    [s=の adj]{blank}
+    [p=名詞 l=所 s=ところ adj]{blank}
+    (!> [s=が|を|は|に|で|も|まで|から|だ])
+
+rule judged.shouchi_shinai =
+    (!< [s=を|は])
+    [p=名詞 l=承知]{blank}
+    [p=動詞 l=為る adj]{retag(動詞-一般, "承知する_가만 두다")}
+    (> [p=助動詞 l=ない f=終止形|連体形])
+
+rule judged.nanorinaru_name =
+    (!< [s=と|って|を])
+    [p=動詞 l=名乗る]{lemma("名乗る_이름을 밝히다")}
+
+rule judged.nanimo_kamo =
+    [p=代名詞 l=何 s=何|なに]{retag(名詞-普通名詞-副詞可能, "何もかも_모든 것")}
+    [s=も adj]{blank}
+    [s=か|かも adj]{blank}
+    [s=も adj]{blank}
+    (> [p=助詞-格助詞])
+
+rule judged.doushitemo_to_iu =
+    [p=副詞 l=どう]{retag(副詞, どうしても_정)}
+    [p=動詞 l=為る adj]{blank}
+    [s=て adj]{blank}
+    [s=も adj]{blank}
+    [s=と|って adj]{blank}
+    [p=動詞 l=言う|仰る|申す adj]{lemma("どうしてもと言う_그러겠다고 하다")}
+
+rule judged.doushitemo_to_tanomu = [p=副詞 l=どう]{retag(副詞, どうしても_정)} [p=動詞 l=為る adj]{blank} [s=て adj]{blank} [s=も adj]{blank} [s=と|って adj]{blank} (> [p=動詞 l=頼む])
+
+rule judged.mono_mousu =
+    [p=名詞 l=物 s=物|もの]{blank}
+    [p=動詞 l=申す adj]{lemma("物申す_한마디 하다")}
+
+rule judged.taishita_ude =
+    (< [p=連体詞 l=大した | p=形容詞 l=良い])
+    [p=名詞 l=腕]{lemma(腕_솜씨)}
+
+rule judged.na_wo_nanoru =
+    (< [p=名詞 l=名|名前|本名] [s=を])
+    [p=動詞 l=名乗る]{lemma(名乗る_밝히다)}
+
+rule judged.mise_noun =
+    (< [BOS | p=名詞-普通名詞-副詞可能 | p=助詞|補助記号|連体詞])
+    [p=接尾辞 l=店 s=店]{retag(名詞-普通名詞-一般, 店)}
+
+rule judged.samonai_to =
+    [p=副詞 l=然も]{retag(接続詞, "さもないと_안 그러면")}
+    [p=形容詞 l=無い adj]{blank}
+    [s=と|ければ|きゃ|ば adj]{blank}
+
+rule judged.ikiiki_suru =
+    [p=副詞 l=生き生き]{blank}
+    [s=と adj]?{blank}
+    [p=動詞 l=為る adj]{lemma("生き生きする_생기 넘치다")}
+
+rule judged.member_mentsu =
+    (< [p=助動詞|動詞|形容詞 f=連体形 | p=連体詞])
+    [p=名詞 l=メンツ]{lemma(メンツ_멤버)}
+    (> [s=で|は|が|も])
+
+rule judged.tetori_ashitori =
+    [p=名詞 l=手取り]{retag(副詞, "手取り足取り_하나부터 열까지")}
+    [p=名詞 l=足取り adj]{blank}
+
+rule judged.kanben_shite =
+    [p=名詞 l=勘弁]{blank}
+    [p=動詞 l=為る f=連用形 adj]{lemma(勘弁する_봐주다)}
+    (> [s=て])
+
+rule judged.kurai_wake_nai =
+    (< [p=助詞-副助詞 l=くらい|ぐらい])
+    [p=名詞 l=訳]{blank}
+    [p=形容詞 l=無い adj]{token(p=形容詞-一般 l="わけない_문제없다" t=形容詞 no_orth)}
+
+rule judged.aada_kouda =
+    [s=あー|ああ]{retag(副詞, ああだこうだ_이러쿵저러쿵)}
+    [s=だ adj]{blank}
+    [p=副詞 l=こう adj]{blank}
+    [s=だ adj]{blank}
+    [s=と adj]?{blank}
+
+rule judged.tatte_no_negai =
+    [p=副詞 l=達て]{retag(連体詞, たっての_간곡한)}
+    [s=の adj]{blank}
+
+rule judged.gomeisatsu =
+    [p=接頭辞 l=御]{blank}
+    [p=名詞 l=明察 adj]{lemma(ご明察_정답)}
+
+rule judged.minna_shite =
+    [p=名詞 l=皆]{retag(副詞, "みんなして_다 같이")}
+    [p=動詞 l=為る f=連用形 adj]{blank}
+    [s=て adj]{blank}
+
+rule judged.iu_tokoro_no =
+    [p=助詞-格助詞 s=の]{token(s=が p=助詞-格助詞 l=が t= f=)}
+    [p=動詞 l=言う f=連体形 adj]{lemma(言う_말하다)}
+    [p=名詞 l=所 adj]{blank}
+    [s=の adj]{blank}
+
+rule judged.utare_zuyoi =
+    [p=動詞 l=打つ f=未然形]{blank}
+    [p=助動詞 l=れる f=連用形 adj]{blank}
+    [p=形容詞 l=強い adj]{lemma("打たれ強い_맷집이 좋다")}
+
+rule judged.muscle_falls =
+    (< [p=名詞 l=筋肉|体重|体力|贅肉|肉] [s=が|も|は]?)
+    [p=動詞 l=落ちる]{lemma(落ちる_빠지다)}
+
+rule judged.settle_on_thing =
+    (< [p=名詞 l=物|結論|形|線|案])
+    [p=助詞-格助詞 s=に]{token(s=へ p=助詞-格助詞 l=へ t= f=)}
+    [p=動詞 l=落ち着く adj]{lemma(落ち着く_귀결되다)}
+
+rule judged.koto_alias =
+    (< [p=名詞 !l=自分] )
+    [p=名詞 l=事 s=こと adj]{retag(連体詞, "こと_이라 불리는")}
+    (> [p=名詞-固有名詞])
+
+rule judged.maitta_yare =
+    (< [BOS | p=補助記号|感動詞] [p=補助記号]?)
+    [p=動詞 l=参る s=参っ]{blank}
+    [p=助動詞 s=た adj]{token(s=困る p=形容詞-一般 l=参った_곤란하다 t=形容詞 f=終止形-一般)}
+    (> [p=助詞-終助詞|補助記号 | EOS])
+
+rule judged.data_writing =
+    (< [l=データ|データ-data|ファイル|ディスク|カード|メモリ] [s=の|へ|への]?)
+    [p=名詞 l=書き込み]{lemma(書き込み_쓰기)}
+
+rule judged.kekkou_twice =
+    (< [BOS | p=補助記号])
+    [p=副詞 l=結構]{retag(感動詞-一般, 結構_좋아)}
+    [p=補助記号 s=、 adj]
+    [p=副詞 l=結構 adj]{retag(感動詞-一般, 結構_좋아)}
+    (> [EOS | p=補助記号])
+
+rule judged.futari_shite =
+    (< [p=名詞|接尾辞 l=二人|三人|四人|五人|人])
+    [p=動詞 l=為る s=し adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{token(s=で p=助詞-格助詞 l=で t= f= k=デ no_orth)}
+
+rule judged.yahho =
+    [p=感動詞 s=やっ]{token(s=やっほー p=感動詞-一般 l=やっほー t= f= k=ヤッホー no_orth)}
+    [s=ほー|ほ|ほぉ|ほう|ほ~|ほぉー adj]{blank}
+
+rule judged.failure_mother_of_success =
+    (< [l=成功] [s=の])
+    [p=名詞 l=元|基|本 adj]{lemma(元_어머니)}
+
+rule judged.noun_no_moto_cause =
+    (< [p=名詞 !nc=person !p=名詞-固有名詞 !l=太陽|名|空|光|条件|約束|合意|指導|指揮|協力|了解 | p=接尾辞-名詞的 !nc=person] [s=の])
+    [p=名詞 l=元|基|本|下|許 s=元|もと adj]{token(s=原因 p=名詞-普通名詞-一般 l=原因 t= f= k=ゲンイン no_orth)}
+    (> [p=助動詞 l=だ|です !s=で|に | s=に p=助詞-格助詞|助動詞 | EOS])
+    (!> [s=に] [!l=成る])
+
+rule judged.kannin =
+    [p=名詞 l=堪忍]{lemma(堪忍_용서)}
+    (> [p=動詞 l=為る])
+
+rule judged.mei_ni_gozaimasu =
+    [p=名詞 l=命 s=命]{lemma(命_명)}
+    (> [s=に] [l=御座る])
+
+rule judged.bochibochi_da =
+    [p=副詞 l=ぼちぼち]{lemma(ぼちぼち_그럭저럭)}
+    (> [p=助動詞 l=だ|です | p=助詞-終助詞])
+
+rule judged.shikata_nee =
+    [p=名詞 l=仕方]{blank}
+    [p=助詞-終助詞 os=ねえ|ねぇ|ねー adj]{token(p=形容詞-一般 l="仕方無い_어쩔 수 없" t=形容詞 f=終止形-一般)}
+
+rule judged.shikata_nai_split =
+    [p=名詞 l=仕方]{blank}
+    [p=形容詞 l=無い adj]{retag(形容詞-一般, "仕方無い_어쩔 수 없")}
+
+rule judged.siscon =
+    [p=名詞 s=シスコ]{token(s=シスコン p=名詞-普通名詞-一般 l=シスコン t= f= k=シスコン no_orth)}
+    [p=連体詞 s=ンな adj]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ no_orth)}
+
+rule judged.iikagen_thing =
+    [p=形容詞 l=良い s=いい|イイ]{blank}
+    [p=名詞 l=加減 adj]{retag(形状詞-一般, いい加減_엉성하)}
+    (> [p=助動詞 l=だ f=連体形] [p=名詞 !nc=person])
+
+rule judged.iikagen_split =
+    [p=形容詞 l=良い s=いい|イイ]{blank}
+    [p=名詞 l=加減 adj]{retag(形状詞-一般, いい加減_무책임하)}
+    (> [p=助動詞 l=だ|です])
+
+rule judged.year_ni_times =
+    (!< [p=名詞|接頭辞])
+    [p=名詞 l=年 s=年]{token(s=一年 p=名詞-普通名詞-一般 l=年_1년 t= f= k=イチネン no_orth)}
+    (> [s=に] [p=名詞-数詞] [l=回|度|日])
+
+rule judged.month_ni_times =
+    (!< [p=名詞|接頭辞])
+    [p=名詞 l=月 s=月]{lemma("月_한 달")}
+    (> [s=に] [p=名詞-数詞] [l=回|度|日])
+
+rule judged.week_ni_times =
+    (!< [p=名詞|接頭辞])
+    [p=名詞 l=週 s=週]{lemma(週_일주일)}
+    (> [s=に] [p=名詞-数詞] [l=回|度|日])
+
+rule judged.day_ni_times =
+    (!< [p=名詞|接頭辞])
+    [p=名詞 l=日 s=日]{lemma(日_하루)}
+    (> [s=に] [p=名詞-数詞] [l=回|度|時間])
+
+rule judged.meals_a_day =
+    (< [p=名詞-数詞])
+    [l=度 s=度]{token(s=食 l=食 k=ショク)}
+    [p=助詞-格助詞 s=の adj]{blank}
+    (> [p=接頭辞 l=御 adj]? [p=名詞 l=飯|食事|御飯 adj])
+    (!> [p=接頭辞 l=御 adj]? [p=名詞 l=飯|食事|御飯 adj] [l=会 adj])
+
+rule judged.ato_ni_suru =
+    (< [p=助詞-格助詞 s=を])
+    [p=名詞 l=後 s=あと|後 adj]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=動詞 l=為る adj]{retag(動詞-一般, 後にする_떠나다)}
+
+rule judged.uchi_ni_hairanai =
+    (< [p=助動詞 l=た|だ s=た|だ])
+    [p=名詞 l=内|家 s=うち adj]{token(s=範疇 p=名詞-普通名詞-一般 l=範疇_축 t= f= k=ハンチュウ no_orth)}
+    [s=に adj]
+    [p=助詞-係助詞|助詞-副助詞]?
+    [p=動詞 l=入る adj]{retag(動詞-一般, 入る_들다)}
+    (> [p=助動詞 l=ない|ます|ず])
+
+rule judged.sono_ue =
+    (< [BOS | p=補助記号|助詞-接続助詞])
+    [p=連体詞 l=其の]{retag(接続詞, そのうえ_게다가)}
+    [p=名詞 l=上 s=うえ|上 adj]{blank}
+    (> [p=補助記号 s=、 | p=名詞|副詞|代名詞|連体詞])
+
+rule judged.su_ni_naru =
+    [p=名詞 l=素 s=素]{lemma(素_본모습)}
+    (> [s=に] [l=成る|戻る])
+
+rule judged.ichiban_ni =
+    (!< [p=名詞|接頭辞])
+    [p=副詞|名詞 l=一番]{retag(副詞, "一番に_제일 먼저")}
+    [p=助詞-格助詞 s=に adj]{blank}
+    (> [p=動詞|名詞|副詞|代名詞 !l=成る|為る|愛する|愛])
+
+rule judged.ato_ni_mo_saki_ni_mo =
+    [p=名詞 l=後 s=後|あと]{retag(副詞, "後にも先にも_전에도 앞으로도")}
+    [s=に adj]{blank}
+    [s=も adj]{blank}
+    [p=名詞 l=先 adj]{blank}
+    [s=に adj]{blank}
+    [s=も adj]{blank}
+
+rule judged.tsukiawaseru =
+    [p=動詞 l=付き合う f=未然形]{lemma(付き合う_어울리다)}
+    (> [p=助動詞 l=せる adj])
+
+rule judged.sono_tabi_ni =
+    [p=連体詞 l=其の]{retag(副詞, その度に_그때마다)}
+    [p=名詞 l=度 adj]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+
+rule judged.oyobare_suru =
+    [p=接頭辞 l=御]{blank}
+    [p=名詞 l=呼ばれ adj]{blank}
+    [p=動詞 l=為る adj]{retag(動詞-一般, お呼ばれする_초대받다)}
+
+rule judged.noun_to_kitara =
+    (< [p=名詞|代名詞|接尾辞-名詞的])
+    [p=助詞-格助詞 s=と]{token(s=は p=助詞-係助詞 l=は t= f= k=ハ no_orth)}
+    [p=動詞 l=来る s=き adj]{blank}
+    [p=助動詞 s=たら adj]{blank}
+    (> [p=補助記号])
+
+rule judged.shirete_yokatta =
+    [p=動詞 l=知れる s=知れ f=連用形]{lemma("知れる_알게 되다")}
+    (> [s=て] [l=良い|嬉しい|幸せ|安心|楽しい|助かる])
+
+rule judged.stative_mashou =
+    (< [p=動詞 l=出来る|分かる|見える f=連用形 | p=動詞 l=言う s=言え])
+    [p=助動詞 l=ます f=意志推量形 adj]{token(s=でしょう p=助動詞 l=です t=助動詞-デス f=意志推量形 k=デショウ no_orth)}
+
+rule judged.shoubu_ari =
+    (< [BOS | p=補助記号])
+    [p=名詞 l=勝負]{retag(感動詞-一般, "勝負あり_승부 났다")}
+    [p=動詞 l=有る s=あり adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule judged.genki_zukeru =
+    [p=名詞 l=元気]{blank}
+    [p=動詞 l=付ける s=^づけ|付け adj]{retag(動詞-一般, 元気づける)}
+
+rule judged.washizukami =
+    [p=名詞 l=鷲掴み]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=動詞 l=為る adj]{retag(動詞-一般, 鷲掴みにする_움켜쥐다)}
+
+rule judged.inno =
+    (< [p=助詞-格助詞 s=に|が|で | p=助詞-係助詞 s=は|も | p=副詞|代名詞])
+    [p=動詞 l=要る s=いん]{token(p=動詞-非自立可能 l=居る t=上一段-ア行 f=連体形-一般)}
+    (> [p=助詞-準体助詞|助詞-終助詞 s=の])
+
+rule judged.hanpa_nai =
+    [p=名詞|形状詞 l=半端]{retag(名詞-普通名詞-一般, 半端_장난)}
+    [p=形容詞 l=無い adj]{lemma(無い_아니)}
+
+rule judged.dame_oshi =
+    [p=名詞|形状詞 l=駄目]{retag(名詞-普通名詞-一般, 駄目押し_쐐기)}
+    [p=名詞 l=押し adj]{blank}
+
+rule judged.anikibun =
+    [p=名詞 l=兄貴]{token(s=兄貴分 p=名詞-普通名詞-一般 l=兄貴分_형님뻘 t= f= k=アニキブン no_orth)}
+    [p=名詞|接尾辞 l=分 adj]{blank}
+
+rule judged.so_reply =
+    (< [BOS])
+    [p=副詞 l=そう s=そ]{retag(感動詞-一般, そ_그래)}
+    (> [p=補助記号 s=、] [p=代名詞|接続詞 | s=なら])
+
+rule judged.muri_nai =
+    [p=名詞|形状詞 l=無理]{retag(名詞-普通名詞-一般, 無理_무리도)}
+    [p=形容詞 l=無い f=終止形|連体形 adj]{lemma(無い_아니)}
+    (> [EOS | p=補助記号|助詞-終助詞 | p=助動詞 l=です])
+
+rule judged.de_kekkou =
+    (< [s=で])
+    [p=副詞 l=結構 adj]{token(p=形容詞-一般 l=結構_괜찮다 t=形容詞 f=終止形-一般 no_orth)}
+    (> [EOS | p=補助記号])
+
+rule judged.miokurareru_person =
+    (< [s=で|に])
+    [p=動詞 l=見送る f=未然形]{blank}
+    [p=助動詞 l=れる|られる adj]{retag(動詞-一般, 見送られる_배웅받다)}
+
+rule judged.ichiban_ni_naru =
+    [p=副詞|名詞 l=一番]{token(s=一等 p=名詞-普通名詞-一般 l=一番_1등 t= f= k=イットウ no_orth)}
+    (> [s=に] [l=成る])
+
+rule judged.zutto_mashi =
+    [p=副詞 l=ずっと]{lemma(ずっと_훨씬)}
+    (> [l=増し|増す s=マシ|まし])
+
+rule judged.offer_te_wo_utsu =
+    (< [p=助詞-格助詞 s=で])
+    [p=名詞 l=手 s=手]{blank}
+    [p=助詞-格助詞 s=を adj]{blank}
+    [p=動詞 l=打つ adj]{lemma(手を打つ_타협하다)}
+
+rule judged.atama_ga_sagaru =
+    [p=名詞 l=頭]{lemma(頭_고개)}
+    [p=助詞-格助詞 s=が adj]
+    [p=動詞 l=下がる adj]{lemma(下がる_숙여지다)}
+
+rule judged.kotobuki_retire =
+    [p=名詞 s=寿]{token(s=結婚 p=名詞-普通名詞-サ変可能 l=結婚 t= f= k=ケッコン no_orth)}
+    (> [p=名詞 l=退職|退社])
+
+rule judged.talk_hazumu =
+    (< [p=名詞 l=話|会話|御喋り|話し|トーク] [p=助詞 s=が|は|も])
+    [p=動詞 l=弾む]{lemma(弾む_무르익다)}
+
+rule judged.sumi_ni_okenai =
+    [p=名詞 s=スミ|隅|すみ]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=動詞 l=置く s=置け adj]{retag(名詞-普通名詞-一般, 隅に置けない_보통)}
+    [p=助動詞 l=ます adj]?{blank}
+    [p=助動詞 l=ない|ず adj]{retag(形容詞-一般, 無い_아니)}
+
+rule judged.otsu_na =
+    [p=形状詞 l=乙]{lemma("乙_운치 있")}
+    (> [p=助動詞 l=だ f=連体形])
+
+rule judged.yabusaka =
+    [p=名詞|形状詞 l=吝か]{retag(動詞-一般, "吝かでない_마다하지 않다")}
+    [s=で adj]{blank}
+    [s=は|も adj]?{blank}
+    [p=形容詞 l=無い f=終止形 adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule judged.i_wo_tonaeru =
+    [p=名詞 l=異 s=異]{lemma(異_이의)}
+    [p=助詞-格助詞 s=を adj]
+    [p=動詞 l=唱える adj]{lemma(唱える_제기하다)}
+
+rule judged.ukauka =
+    [p=副詞 l=うかうか]{lemma("うかうか_마음 놓고")}
+
+rule judged.orikaeshi_contact =
+    [p=動詞 l=折り返す f=連用形]{retag(副詞, 折り返し_다시)}
+    (> [p=補助記号 s=、]? [p=接頭辞]? [l=連絡|電話|掛ける|返事|返信])
+
+rule judged.megusuri_wo_sasu =
+    (< [p=名詞 l=目薬] [_]*2?)
+    [p=動詞 l=さす|差す|注す|点す|刺す]{lemma(目薬をさす_넣다)}
+
+rule judged.misebaan_suru =
+    [p=名詞 l=店番]{lemma(店番_가게)}
+    [p=助詞-格助詞 s=を adj]?{blank}
+    [p=動詞 l=為る adj]{retag(動詞-一般, 店番する_보다)}
+
+rule judged.gomen_da =
+    (< [s=は|なんて|など|だけは|も|って | p=副詞 l=真っ平])
+    [p=名詞 l=御免]{lemma(御免_사양)}
+    (> [p=助動詞 l=だ|です !s=で])
+
+rule judged.ki_ga_nukenai =
+    [p=名詞 l=気 s=気]{blank}
+    [p=助詞 s=は|が|を|も adj]{blank}
+    [p=動詞 l=抜ける|抜く f=未然形|連用形 adj]{lemma("気を抜く_방심할 수 있다")}
+    (> [p=助動詞 l=ない|ます|ず])
+
+rule judged.yukuyuku_comma =
+    [p=副詞 l=行く行く]{lemma(行く行く_장차)}
+
+rule judged.mou_choi =
+    [p=副詞 s=もう]{blank}
+    [p=副詞 l=ちょい|^ちょい_ adj]{lemma("ちょい_조금 더")}
+    (!> [p=助詞-副助詞 l=だけ])
+
+rule judged.kore_yori_start =
+    (< [BOS | p=補助記号])
+    [p=代名詞 l=此れ]{retag(副詞, これより_지금부터)}
+    [p=助詞-格助詞 s=より adj]{blank}
+    (> [_]*7? [p=動詞 l=始める|行う|開始|向かう|参る|出発|開く|執り行う|述べる|入る])
+
+rule judged.dou_mo_shinai =
+    (< [BOS | p=助詞 s=は|も | p=補助記号])
+    [p=副詞 l=どう]{retag(名詞-普通名詞-一般, どうもしない_아무렇지도)}
+    [p=助詞-係助詞 s=も adj]{blank}
+    [p=動詞 l=為る adj]{blank}
+    [s=て adj]{blank}
+    [p=動詞 l=居る adj]{blank}
+    [p=助動詞 l=ない adj]{retag(形容詞-一般, 無い_않다)}
+
+rule judged.oioi_call =
+    (< [BOS | p=補助記号])
+    [p=副詞 l=追い追い]{retag(感動詞-一般, おいおい_이봐)}
+
+rule judged.okizukai_naku =
+    [p=接頭辞 l=御]{blank}
+    [p=名詞 l=気遣い|構い|気]{retag(感動詞-一般, "お気遣いなく_신경 쓰지 마세요")}
+    [p=形容詞 l=無い f=連用形 adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule judged.nori_mood =
+    (< [p=形状詞-助動詞語幹|名詞|接尾辞|連体詞 | s=の])
+    [p=名詞 l=乗り s=ノリ]{lemma(ノリ_분위기)}
+
+rule judged.mi_ga_shimaru =
+    [p=名詞 l=身 s=身]{lemma(身_살)}
+    [p=助詞-格助詞 s=が adj]
+    [p=動詞 l=締まる|閉まる adj]{lemma(締まる_탄탄해지다)}
+
+rule judged.makoto_ni_gozaimasu =
+    [p=名詞 l=真|誠 s=まこと|誠|真]{retag(名詞-普通名詞-一般, 本当_정말)}
+    [s=に adj]{blank}
+    [p=動詞 l=御座る s=ござい adj]{blank}
+    [p=助動詞 l=ます s=ます adj]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般 k=デス no_orth)}
+
+rule judged.shaku_long =
+    [p=名詞 l=尺 s=尺]{lemma(尺_분량)}
+    (> [p=助詞] [l=長い|短い|足りる|余る|合う])
+
+rule judged.pants_icchou =
+    [s=パンツ一丁|裸一丁]{retag(副詞, "パンツ一丁で_팬티 차림으로")}
+    [s=で adj]{blank}
+
+rule judged.douzo_please =
+    [p=副詞 l=どうぞ]{lemma(どうぞ_부디)}
+    (> [p=接頭辞 l=御] [l=気遣い|構い|心配|許す|許し|気|慈悲])
+
+rule judged.jitsu_no_child =
+    [p=名詞 l=実 s=実]{retag(連体詞, 実の_친)}
+    [p=助詞-格助詞 s=の adj]{blank}
+    (> [p=接頭辞]? [p=名詞 l=父|母|兄|姉|弟|妹|兄弟|姉妹|親|両親|息子|父親|母親])
+
+rule judged.jitsu_no_ko =
+    [p=名詞 l=実 s=実]{blank}
+    [p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 l=子|子供 adj]{lemma(実の子_친자식)}

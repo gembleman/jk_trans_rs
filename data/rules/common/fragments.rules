@@ -1,0 +1,5 @@
+phase common
+
+list GLOSSED_FRAGMENT_KANA = き|キ|ギ|せ|ゆ|ゅ|ゆっ|ら|め|メ|ぼ|じ|ち|ざ|ザ|しゅ|きょ|じょ|カ|コ|ソ|テ|ナ|フ|ミ|もっ|とっ|たっ|ごめっ|かもっ|ならっ|わた|わたっ|ぃぃ
+
+list FRAGMENT_TAIL_KANA = ぁ|ぃ|ぅ|ぇ|ぉ|っ|ー|ッ

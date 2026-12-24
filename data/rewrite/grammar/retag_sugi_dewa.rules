@@ -1,0 +1,21 @@
+phase grammar
+
+rule retag_sugi_dewa.compound =
+    prev:[ex=sugi_compound_noun_listed]
+    sugi:[p=接尾辞-形状詞的 l=過ぎ s=過ぎ|すぎ|スギ]
+    de:[p=助動詞 l=だ s=で]
+    wa:[p=助詞-係助詞 l=は]
+    (> [EOS | p=補助記号])
+    anchor sugi
+    => de => token(s=だろ f=意志推量形)
+       wa => blank(wa moved)
+
+rule retag_sugi_dewa.plain join =
+    prev:[!ex=sugi_compound_noun_listed]
+    sugi:[p=接尾辞-形状詞的 l=過ぎ s=過ぎ|すぎ|スギ]
+    de:[p=助動詞 l=だ s=で]
+    wa:[p=助詞-係助詞 l=は]
+    (> [EOS | p=補助記号])
+    anchor sugi
+    => de => token(s=じゃ f=連用形-融合)
+       wa => token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)

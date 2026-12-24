@@ -1,0 +1,31 @@
+phase lexical
+
+use common::kana_script::{%OLD_KATA, %OLD_KATA_LAST}
+
+rule kata_particle.small_na = x:[p=助詞|助動詞 s=^な s:any[2:3] s[1:]:"ァィゥェォ"]{token(s=なぁ)} (> [!s=^ー]) anchor x: s=*
+
+rule kata_particle.small =
+    x:[p=助詞|助動詞 s[:1]:hira !s=^な|^の s:any[2:3] s[1:]:"ァィゥェォ"]{token(s=$x.s[:1])}
+    (> [!s=^ー])
+    anchor x: s=*
+
+rule kata_particle.tsu =
+    (< run:[_]*)
+    x:[p=助詞 s=^ッ s[1:]:hira]{token(s=っ$x.s[1:])}
+    anchor x: s=*
+    text run trim(ー〜): !%OLD_KATA_LAST
+
+rule kata_particle.na_name =
+    (< run:[_]* prev:[s=ー$])
+    [p=助詞-終助詞 s=ナ]{token(p=名詞-普通名詞-一般 l=ナ t= f=)}
+    text run, prev trim(ー〜): %OLD_KATA_LAST
+
+rule kata_particle.n_groan =
+    (< [BOS | p=補助記号 !s~●|○|◯|*|×|〇 | s=っ$|ッ$|…$])
+    [p=助詞|助動詞 s=ン]{token(s=ん p=感動詞-一般 l=ん t= f=)}
+    (> [EOS | p=補助記号 | s=^っ|^ッ])
+
+rule kata_particle.hira =
+    x:[(p=助詞 | p=助動詞 s=タ|ダ|デス|マス|ナイ|ダッタ) %OLD_KATA !s=ン]{token(s=$x.s|hira)}
+    anchor x: s=*
+    where !(+0: s=ノ && +1: EOS) && !(+0: s=ノ && +1: p=補助記号) && !(-1: s[-1:]:han && +0: s=ノ|ヶ && +1: s[:1]:han)

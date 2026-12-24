@@ -1,0 +1,47 @@
+phase analysis
+
+use common::school_year::{
+    @SCHOOL_BEFORE_YEAR,
+    @SCHOOL_YEAR_NOUN,
+    @SCHOOL_YEAR_NUMBER,
+    %YEAR_IS_COUNTED,
+}
+
+rule numeral_form.wa_as_hiki = (< [p=名詞-数詞 !s=千]) wa:[p=接尾辞-名詞的-助数詞 s=羽]{token(l=匹)}
+
+rule numeral_form.birth_year =
+    (< [p=名詞-数詞 s:digit] [p=名詞-数詞 s:digit] [p=名詞-数詞 s:digit])
+    nen:[p=名詞-普通名詞-助数詞可能 l=年 k=ネン]
+    sei:[p=接尾辞-名詞的-一般 s=生]
+    => nen, sei => merge(s=$s p=接尾辞-名詞的-助数詞 l=年生_년생 t= f= k=ネンセイ fresh)
+
+rule numeral_form.nensei =
+    (< [p=名詞-数詞])
+    nen:[p=名詞-普通名詞-助数詞可能 l=年 k=ネン]
+    sei:[p=接尾辞-名詞的-一般 s=生]
+    => nen, sei => merge(s=$s p=接尾辞-名詞的-助数詞 l=年生 t= f= k=ネンセイ fresh)
+
+rule numeral_form.zero_symbol =
+    (< [p=名詞-数詞])
+    [p=補助記号 s=〇 adj]{token(p=名詞-数詞 l=零 k=レイ)}
+    [p=補助記号 s=〇 adj]*{token(p=名詞-数詞 l=零 k=レイ)}
+
+rule numeral_form.school_year_of =
+    (!< %YEAR_IS_COUNTED [p=名詞-数詞])
+    (< [p=名詞-数詞 s=@SCHOOL_YEAR_NUMBER])
+    nen:[p=名詞-普通名詞-助数詞可能 l=年 k=ネン]{token(p=接尾辞-名詞的-助数詞 l=年-学年)}
+    (> [p=助詞-格助詞 s=の] [p=名詞-固有名詞 | p=名詞 nf=person | l=@SCHOOL_YEAR_NOUN])
+
+rule numeral_form.school_year_class =
+    (< [p=名詞-数詞 s=@SCHOOL_YEAR_NUMBER])
+    nen:[p=名詞-普通名詞-助数詞可能 l=年 k=ネン]{token(p=接尾辞-名詞的-助数詞 l=年-学年)}
+    (> [_] [l=組])
+
+rule numeral_form.school_class =
+    (< [p=名詞-数詞 s=@SCHOOL_YEAR_NUMBER] [l=年|年-学年] [_ !s=生])
+    [l=組]{token(l=組_반)}
+
+rule numeral_form.school_year_after_school =
+    (< [l=@SCHOOL_BEFORE_YEAR] [p=助詞-格助詞 s=の]? [p=名詞-数詞 s=@SCHOOL_YEAR_NUMBER])
+    nen:[p=名詞-普通名詞-助数詞可能 l=年 k=ネン]{token(p=接尾辞-名詞的-助数詞 l=年-学年)}
+    (!> [l=間|前|後|目|以上|振り])

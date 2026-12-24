@@ -1,0 +1,6 @@
+phase lexical
+
+rule hara_suku.after_comma =
+    (< [p=名詞 l=御腹|腹] [p=補助記号 s=、|,])
+    [p=形状詞-一般 l=好き k=スキ]{token(p=動詞-一般 l=空く t=五段-カ行 f=連用形-一般)}
+    (> [p=助動詞 l=ます])

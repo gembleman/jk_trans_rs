@@ -1,0 +1,15 @@
+phase grammar
+
+use common::marks::{@STRETCH_MARKS}
+
+rule nickname_tail.n_kata =
+    name:[p=名詞-固有名詞-人名 lb:kata|"ー"]{token(s=$sん l=$name.lbン k=$kン)}
+    n:[s=ん adj (p=助詞 | p=感動詞)]{blank}
+    (> [EOS | p=補助記号])
+
+rule nickname_tail.cha join =
+    [p=名詞-固有名詞-人名]
+    cha:[s=ちゃ|ちゃぁ|ちゃあ|ちゃー adj (p=助詞-接続助詞 | p=助動詞)]{token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f=)}
+    [s=@STRETCH_MARKS adj]*
+    n:[s=ん adj (p=感動詞 | p=助詞)]?{blank}
+    (> [EOS | p=補助記号])

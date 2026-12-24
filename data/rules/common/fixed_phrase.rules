@@ -1,0 +1,41 @@
+phase common
+
+cond FP_PUNCT = p=補助記号 | p=記号
+
+cond FP_CLAUSE_END = EOS | p=補助記号 | p=記号
+
+cond FP_CLAUSE_START = BOS | p=補助記号 | p=記号
+
+cond FP_ORPHAN_DA = p=助動詞 l=だ s=だ f=終止形|連体形 !fk=fused
+
+cond FP_TO_PARTICLE = s=と p=助詞-格助詞 | s=と p=助詞-接続助詞
+
+cond FP_TTE_QUOTE = s=って p=助詞-副助詞 | s=って p=助動詞 l=つう
+
+cond FP_GOZAI = p=動詞-非自立可能 l=御座る f=連用形-イ音便$
+
+cond FP_MASU_FINAL = p=助動詞 l=ます f=終止形 !fk=fused
+
+cond FP_MASHI = p=助動詞 l=ます f=連用形 !fk=fused
+
+cond FP_TA = p=助動詞 l=た s=た
+
+cond FP_STATEMENT_FINAL_PARTICLE = p=助詞-終助詞 !l=^か !s~〜
+
+cond FP_NI = s=に p=助詞-格助詞 | s=に p=助動詞 l=だ
+
+cond FP_CASE_NO_GA = p=助詞-格助詞 s=の|が
+
+cond FP_POLITE_COPULA = p=助動詞 l=です s=です f=終止形|連体形 !fk=fused
+
+cond FP_NAKU = p=形容詞-非自立可能 l=無い k=ナク f=連用形
+
+cond FP_NA_PARTICLE = p=助詞-終助詞 l=な
+
+cond FP_NA_NE_PARTICLE = p=助詞-終助詞 l=な|ね
+
+cond FP_NA_COPULA_MISPARSE = p=助動詞 l=だ s=な f=連体形
+
+cond FP_NOT_FOLLOWER = !p=助詞 !p=助動詞 !p=接尾辞
+
+cond FP_NAKU_ADVERB_FOLLOWER = %FP_NOT_FOLLOWER !l=無い

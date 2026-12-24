@@ -1,0 +1,7 @@
+phase analysis
+
+rule clipped_tails.yame =
+    や:[p=感動詞-一般 l=いや s=や]
+    めっ:[p=感動詞-一般 l=めっ k=メッ adj]
+    (!> [p=補助記号] [s=て|てぇ])
+    => や, めっ => merge(s=$s p=動詞-一般 l=止める t=下一段-マ行 f=終止形-促音便 k=ヤメ fresh=和)

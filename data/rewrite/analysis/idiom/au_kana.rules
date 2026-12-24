@@ -1,0 +1,22 @@
+phase analysis
+
+rule au_kana.harm_event =
+    (!< [p=名詞 !nc=person !p=名詞-固有名詞-人名 | p=助詞-準体助詞] [p=助詞-係助詞|助詞-格助詞 s=は|が] [!p=補助記号]*8?)
+    (< [p=名詞 nc=cause !nc=place|setting|emotion|material|weather|animal|medium|ability|manner|abstract|person] [p=助詞-格助詞 s=に])
+    au:[p=動詞-非自立可能 l=有る s=あっ]
+    => au => token(p=動詞-一般 l=会う t=五段-ワア行)
+
+rule au_kana.harm_eye =
+    (< [p=形容詞|形状詞 | p=連体詞 !l=其の|此の|彼の|我が | p=助動詞 l=だ s=な | p=動詞 l=言う] [p=名詞 s=目] [p=助詞-格助詞 s=に])
+    au:[p=動詞-非自立可能 l=有る s=あっ]
+    => au => token(p=動詞-一般 l=会う t=五段-ワア行)
+
+rule au_kana.meet_person =
+    (!< [p=名詞 !nc=person !p=名詞-固有名詞-人名 | p=代名詞 sc=non_person_pronoun|deictic_thing_pronoun | p=助詞-準体助詞] [p=助詞-係助詞|助詞-格助詞 s=は|が] [!p=補助記号]*8?)
+    (< [p=代名詞 !sc=non_person_pronoun|deictic_thing_pronoun|deictic_place_pronoun_near | p=名詞-固有名詞-人名 | p=接尾辞-名詞的 l=さん|君|ちゃん|様 | p=名詞-普通名詞 nc=person] [p=助詞-格助詞 s=に])
+    au:[p=動詞-非自立可能 l=有る s=あっ]
+    (!> [p=助動詞 l=た] [p=名詞|代名詞|形状詞|形容詞|連体詞|接頭辞|副詞|動詞 | p=助詞-準体助詞])
+    (!> [p=助詞-接続助詞 s=て] [p=助詞-係助詞|代名詞 | l=居る|ない])
+    (!> [p=助詞-接続助詞 s=て] [p=補助記号] [p=代名詞])
+    (!> [p=助動詞 l=てる])
+    => au => token(p=動詞-一般 l=会う t=五段-ワア行)

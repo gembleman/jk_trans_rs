@@ -1,0 +1,25 @@
+phase common
+
+class tail_nominalizer = の ん
+class tail_desu = です
+class tail_da = だ
+class tail_ne = ね
+class tail_dokoro = どころ
+class tail_nado = など
+class tail_dake = だけ
+class tail_bakari = ばかり
+class tail_mo = も
+class tail_ha = は
+class tail_na = な
+class tail_yo = よ
+class tail_ga = が
+class tail_kashira = かしら
+class tail_sa = さ
+class tail_tte = って
+class tail_ba = ば
+class tail_ne_sa = ね さ
+class tail_filler_start = ね だ です
+class tail_na_yo = な よ
+class tail_restrictive = しか ばかり
+class tail_case_before_ka = で から に まで へ くらい ぐらい
+class tail_nante_nanka = なんて なんか

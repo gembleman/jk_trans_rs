@@ -1,0 +1,8 @@
+phase lexical
+
+rule te_tamo.request =
+    (< [p=動詞 | p=助動詞 | p=助詞-接続助詞])
+    te:[p=助動詞 l=てる s=て f=連用形 !fk=fused]{token(s=て p=助詞-接続助詞 l=て t= f=)}
+    ta:[p=助動詞 l=た s=た]{token(s=くれ p=動詞-非自立可能 l=呉れる t=下一段-ラ行 f=命令形)}
+    mo:[p=助詞-係助詞 s=も]{blank}
+    (> [EOS | p=補助記号 | p=助詞-終助詞])

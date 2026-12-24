@@ -1,0 +1,187 @@
+phase lexical
+
+use common::dialect::{%DIALECT_STOP}
+
+rule kyushu_final.ka_adjective_ken =
+    a:[p=形容詞 f=連用形-融合 s=か$]{token(s=$a.s[:-1]い f=終止形-一般)}
+    ken:[p=助詞-接続助詞|名詞-固有名詞 s=けん adj]{token(s=から p=助詞-接続助詞 l=から t= f=)}
+    anchor a: s=*
+
+rule kyushu_final.naka_no_ken =
+    no:[p=助詞-格助詞 s=の]{token(s=が p=助詞-格助詞 l=が)}
+    a:[p=名詞 s=なか adj]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    ken:[p=助詞-接続助詞|名詞-固有名詞 s=けん adj]{token(s=から p=助詞-接続助詞 l=から t= f=)}
+
+rule kyushu_final.naka_ken =
+    (< [p=助詞-格助詞 s=が|は|も | p=助詞-係助詞 | p=助動詞 f=連用形])
+    a:[p=名詞 s=なか]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    ken:[p=助詞-接続助詞|名詞-固有名詞 s=けん adj]{token(s=から p=助詞-接続助詞 l=から t= f=)}
+
+rule kyushu_final.naka =
+    (< [p=助詞-格助詞 s=が|は|も | p=助詞-係助詞 | p=助動詞 f=連用形])
+    [p=名詞 s=なか]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | p=助詞-格助詞 s=と | p=接続詞 l=ばってん k=バッテン])
+
+rule kyushu_final.to_question_negative =
+    (< [p=動詞 f=未然形] [p=助動詞 l=ず f=終止形-撥音便])
+    [p=助詞-格助詞|助詞-接続助詞 s=と]{token(s=の p=助詞-終助詞 l=の t= f=)}
+    (> [p=補助記号 s=?])
+
+rule kyushu_final.tai_after_noun =
+    (< [p=副詞 | p=名詞 !p=名詞-固有名詞 | p=形状詞 | p=代名詞])
+    [p=助動詞 l=たい f=終止形]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (> [EOS | p=補助記号])
+
+rule kyushu_final.no_ga_toru =
+    (< [p=名詞])
+    no:[p=助詞-格助詞 s=の]{token(s=が p=助詞-格助詞 l=が)}
+    v:[p=動詞 f=連用形]
+    toru:[p=助動詞 s=とる f=終止形 adj]
+    (> [EOS | p=補助記号])
+
+rule kyushu_final.n_de_negative_request =
+    (< [BOS | p=補助記号 | p=感動詞 | p=助詞-接続助詞 | p=動詞 f=終止形-撥音便] [p=動詞 f=未然形])
+    n:[p=助動詞 l=ず s=ん f=終止形-撥音便]{token(s=ない p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+    de:[p=助詞-終助詞 s=で adj]{token(s=で p=助詞-接続助詞 l=て t= f=)}
+    (> [%DIALECT_STOP])
+
+rule kyushu_final.tou_ken =
+    (< [p=動詞 f=連用形])
+    tou:[p=助動詞 l=たい s=とう f=連用形-ウ音便]{token(s=とる l=とる t=五段-ラ行 f=終止形-一般)}
+    ken:[p=助詞-接続助詞 s=けん|から adj]{token(s=から p=助詞-接続助詞 l=から t= f=)}
+
+rule kyushu_final.tou_final =
+    (< [p=動詞 f=連用形])
+    [p=助動詞 l=たい s=とう f=連用形-ウ音便]{token(s=とる l=とる t=五段-ラ行 f=終止形-一般)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞])
+
+rule kyushu_final.gotaru_nominal = n:[p=助詞-準体助詞 s=ん]{token(s=の p=助詞-格助詞 l=の t= f=)} (> [p=形状詞-助動詞語幹 s=ご])
+
+rule kyushu_final.gotaru_da = (< [p=形状詞-助動詞語幹 s=ご]) [p=助動詞 l=だ s=たる f=終止形]{token(s=だ)}
+
+rule kyushu_final.ga_gotaru = (< [p=名詞]) [p=助詞-格助詞 s=が]{token(s=の p=助詞-格助詞 l=の)} (> [p=形状詞-助動詞語幹 s=ご])
+
+rule kyushu_final.chu_final =
+    (< [p=形容詞 f=終止形|連体形 | p=助動詞 l=ず f=終止形-撥音便])
+    [p=助詞-接続助詞 s=ちゃ]{token(s=よ p=助詞-終助詞 l=よ t= f=)}
+    (> [EOS | p=補助記号])
+
+rule kyushu_final.chu_ga =
+    (< [p=形容詞 f=終止形|連体形 | p=助動詞 l=ず f=終止形-撥音便])
+    cha:[p=助詞-接続助詞 s=ちゃ]{token(s=よ p=助詞-終助詞 l=よ t= f=)}
+    ga:[p=助詞-格助詞 s=が adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule kyushu_final.gena_noun =
+    (< [p=名詞])
+    ge:[p=接尾辞-形状詞的 s=げ]{token(s=らしい p=助動詞 l=らしい t=助動詞-ラシイ f=終止形-一般)}
+    na:[p=助動詞 s=な adj]{token(s=よ p=助詞-終助詞 l=よ t= f=)}
+    (> [EOS | p=補助記号])
+
+rule kyushu_final.gena_after_ta =
+    (< [p=動詞 f=連用形])
+    ta:[p=助詞-接続助詞 s=た]{token(s=た p=助動詞 l=た t=助動詞-タ f=終止形-一般)}
+    ge:[p=動詞-非自立可能 s=げ adj]{token(s=らしい p=助動詞 l=らしい t=助動詞-ラシイ f=終止形-一般)}
+    na:[p=助詞-終助詞 s=な adj]{token(s=よ p=助詞-終助詞 l=よ t= f=)}
+    (> [EOS | p=補助記号])
+
+rule kyushu_final.shain_fused =
+    v:[p=動詞 f=連用形-撥音便 s=ん$]{token(f=連用形-一般)}
+    sha:[p=助動詞 l=しゃ s=しゃい adj]{token(s=なさい p=動詞-非自立可能 l=為さる t=五段-ラ行 f=命令形 k=ナサイ no_orth)}
+    anchor v: s=*
+
+rule kyushu_final.n_ne_after_te_aux =
+    (< [p=助詞-接続助詞 s=て|で])
+    v:[p=動詞-非自立可能 f=連用形]{token(f=命令形)}
+    n:[p=助動詞 l=ず s=ん f=終止形-撥音便|連体形-撥音便 adj]{token(s=よ p=助詞-終助詞 l=よ t= f=)}
+    ne:[p=助詞-終助詞 s=ね adj]{blank}
+    (> [%DIALECT_STOP])
+
+rule kyushu_final.n_ne_imperative =
+    (< [p=動詞 f=連用形 !t=上一段-|下一段-|カ行変格|サ行変格])
+    n:[p=助動詞 l=ず s=ん f=終止形-撥音便|連体形-撥音便]{token(s=なさい p=動詞-非自立可能 l=為さる t=五段-ラ行 f=命令形 k=ナサイ no_orth)}
+    ne:[p=助詞-終助詞 s=ね adj]{blank}
+    (> [%DIALECT_STOP])
+
+rule kyushu_final.jattdo_noun =
+    (< [p=名詞 | p=代名詞 | p=形状詞 | p=副詞])
+    jat:[p=助動詞 s=じゃっ f=連用形-促音便]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    do:[p=助詞-接続助詞 s=ど adj]{token(s=よ p=助詞-終助詞 l=よ t= f=)}
+    (> [EOS | p=補助記号])
+
+rule kyushu_final.jattdo_predicate =
+    (< [p=動詞 f=終止形|連体形 | p=形容詞 f=終止形|連体形])
+    jat:[p=助動詞 s=じゃっ f=連用形-促音便]{blank}
+    do:[p=助詞-接続助詞 s=ど adj]{token(s=よ p=助詞-終助詞 l=よ t= f=)}
+    (> [EOS | p=補助記号])
+
+rule kyushu_final.jattdo_quote =
+    jat:[p=助動詞 s=じゃっ f=連用形-促音便]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    do:[p=助詞-接続助詞 s=ど adj]{blank}
+    (> [p=助詞-格助詞 s=と])
+
+rule kyushu_final.gowasu_verb = [p=動詞 l=ごわす k=ゴワス]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般 k=デス no_orth)}
+
+rule kyushu_final.mohan_negative = (< [p=動詞 f=連用形]) [p=名詞 l=模範 k=モハン]{token(s=ない p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+
+rule kyushu_final.yanse_imperative =
+    (< [p=動詞 f=連用形])
+    [p=助動詞 s=やんせ f=命令形]{token(s=なさい p=動詞-非自立可能 l=為さる t=五段-ラ行 f=命令形 k=ナサイ no_orth)}
+
+rule kyushu_final.ojattamonse =
+    o:[s=お]{blank}
+    jat:[s=じゃっ adj]{blank}
+    ta:[s=た adj]{blank}
+    mon:[s=もん adj]{token(s=いらっしゃい p=動詞-非自立可能 l=いらっしゃる t=五段-ラ行 f=連用形-イ音便 k=イラッシャイ no_orth)}
+    se:[s=せ adj]{token(s=ませ p=助動詞 l=ます t=助動詞-マス f=命令形 k=マセ no_orth)}
+    (> [EOS | p=補助記号])
+
+rule kyushu_final.honnokote = hon:[p=連体詞 l=本の k=ホンノ]{blank} kote:[p=副詞 l=こて k=コテ adj]{token(s=本当に p=副詞 l=本当に)}
+
+rule kyushu_final.keshin = k:[p=名詞 s=けし]{token(s=もっと p=副詞 l=もっと t= f=)} n:[p=感動詞-フィラー s=ん adj]{blank} (> [p=副詞|動詞|形容詞])
+
+rule kyushu_final.ba_object = (< [p=代名詞 | p=名詞]) [p=副詞 l=ばっ k=バ]{token(s=を p=助詞-格助詞 l=を t= f=)} (> [p=動詞])
+
+rule kyushu_final.takaa_baten = (< [p=助動詞 l=たい f=終止形]) [p=接続詞 l=ばってん k=バッテン]{token(s=けど p=助詞-接続助詞 l=けど t= f=)}
+
+rule kyushu_final.no_ga_gotaru =
+    (< [p=名詞])
+    no:[p=助詞-格助詞 s=の]{token(s=が p=助詞-格助詞 l=が)}
+    v:[p=動詞 f=終止形|連体形 adj]
+    (> [p=形状詞-助動詞語幹 s=ご])
+
+rule kyushu_final.yoru_to_question =
+    (< [p=助動詞 l=よる f=連用形-促音便])
+    [p=助詞-格助詞|助詞-接続助詞 s=と]{token(s=の p=助詞-終助詞 l=の t= f=)}
+    (> [p=補助記号 s=? | p=助詞-終助詞 s=ね])
+
+rule kyushu_final.yoru_to_ka =
+    (< [p=助動詞 l=よる f=連用形-促音便])
+    to:[p=助詞-格助詞|助詞-接続助詞 s=と]{token(s=か p=助詞-終助詞 l=か t= f=)}
+    ka:[p=助詞-副助詞 s=か adj]{blank}
+
+rule kyushu_final.kake_n_surface = (< [p=形容詞]) [p=助詞-接続助詞 l=から s=ん]{token(s=から)}
+
+rule kyushu_final.no_ga_yoru =
+    (< [p=名詞])
+    no:[p=助詞-格助詞 s=の]{token(s=が p=助詞-格助詞 l=が)}
+    v:[p=動詞 f=連用形 adj]
+    yoru:[p=動詞 l=因る s=よる adj]
+
+rule kyushu_final.no_ga_ta_ken =
+    (< [p=名詞])
+    no:[p=助詞-格助詞 s=の]{token(s=が p=助詞-格助詞 l=が)}
+    v:[p=動詞 f=連用形 adj]
+    ta:[p=助動詞 l=た f=終止形 adj]
+    ken:[p=助詞-接続助詞 s=けん adj]
+
+rule kyushu_final.sse_imperative =
+    a:[p=動詞 f=終止形-促音便 s=っ$]{token(s=$a.s[:-1] f=連用形-一般)}
+    se:[p=助動詞 l=せる s=せ f=連用形]{token(s=なさい p=動詞-非自立可能 l=為さる t=五段-ラ行 f=命令形)}
+    (> [%DIALECT_STOP])
+    anchor a: s=*
+
+rule kyushu_final.noun_batten_surface =
+    (< [p=形状詞 !s=強か | p=名詞 | p=代名詞])
+    ba:[p=助動詞 l=だ s=ば]{token(s=だ)}
+    tten:[p=助詞-接続助詞 s=ってん]{token(s=けど)}

@@ -1,0 +1,9 @@
+phase lexical
+
+rule ai_compound.matsu =
+    ai:[p=接頭辞 l=相]{blank}
+    matsu:[p=動詞 l=待つ]{token(p=動詞-一般 l="相俟つ_어우러지다")}
+
+rule ai_compound.mieru =
+    ai:[p=接頭辞 l=相]{blank}
+    mieru:[p=動詞 l=見える]{token(p=動詞-一般 l="相見える_만나다")}

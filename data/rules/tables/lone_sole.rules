@@ -1,0 +1,17 @@
+phase tables
+
+shape LoneSoleRow(
+    key surface: Surface
+) -> Realization
+
+table lone_sole : LoneSoleRow select unique {
+    row sole_yo: "よ" => Word("요")
+    row sole_yotto: "よっと" => Word("영차")
+    row sole_zo: "ぞ" => Word("다")
+    row sole_ze: "ぜ" => Word("다고")
+    row sole_desu: "です" => Word("이에요")
+    row sole_desu_no: "ですの" => Word("이에요")
+    row sole_da_yo_ne: "だよね" => Word("그렇지")
+    row sole_da_yo_na: "だよな" => Word("그렇지")
+    row sole_n_da_yo: "んだよ" => Word("그렇다니까")
+}

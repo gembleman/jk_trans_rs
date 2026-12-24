@@ -1,0 +1,114 @@
+phase analysis
+
+use common::analysis_tails::{%MO_NEGATION_CASE, %MO_NEGATION_DIRECT, %MO_NEGATION_FUSED}
+
+rule nai_ha_mo_nai.naku_aux =
+    (< [p=動詞 f=未然形])
+    [p=形容詞-非自立可能 l=無い k=ナク]{token(p=助動詞 l=ない t=助動詞-ナイ f=連用形-一般 k=ナク)}
+    (> [p=助詞-係助詞 l=は|も] [p=形容詞-非自立可能 l=無い | p=動詞-非自立可能 l=有る])
+
+rule nai_ha_mo_nai.koto_mo =
+    ない:[p=助動詞 l=ない f=連体形 !fk=fused]
+    こと:[p=名詞 l=事 s=こと adj]
+    (> [p=助詞-係助詞 s=も adj] [p=形容詞-非自立可能 l=無い f=終止形])
+    => ない, こと => merge(s=$s p=助動詞 l=ない t=助動詞-ナイ f=連用形-一般 k=ナク fresh)
+
+rule nai_ha_mo_nai.koto_ha =
+    (!< [sc=ga_potential_verb|understand_know_verb])
+    (!< [p=助詞-格助詞 s=に|が|の] [!(p=補助記号 | p=助詞-接続助詞)]*8?)
+    ない:[p=助動詞 l=ない f=連体形 !fk=fused]
+    こと:[p=名詞 l=事 s=こと adj]
+    (> [p=助詞-係助詞 l=は adj] [p=形容詞-非自立可能 l=無い f=終止形])
+    => ない, こと => merge(s=$s p=助動詞 l=ない t=助動詞-ナイ f=連用形-一般 k=ナク fresh)
+
+rule nai_ha_mo_nai.koto_ha_hedge_tail =
+    (< [sc=ga_potential_verb|understand_know_verb])
+    (!< [p=助詞-格助詞 s=に|が|の] [!(p=補助記号 | p=助詞-接続助詞)]*8?)
+    ない:[p=助動詞 l=ない f=連体形 !fk=fused]
+    こと:[p=名詞 l=事 s=こと adj]
+    (> [p=助詞-係助詞 l=は adj] [p=形容詞-非自立可能 l=無い f=終止形]
+       [p=助動詞 l=だ|です | p=助詞-接続助詞 s=けど|けれど|けれども|が | p=助詞-終助詞 s=けど|けれど])
+    => ない, こと => merge(s=$s p=助動詞 l=ない t=助動詞-ナイ f=連用形-一般 k=ナク fresh)
+
+rule nai_ha_mo_nai.koto_ha_hedge_kamo =
+    (< [sc=ga_potential_verb|understand_know_verb])
+    (!< [p=助詞-格助詞 s=に|が|の] [!(p=補助記号 | p=助詞-接続助詞)]*8?)
+    ない:[p=助動詞 l=ない f=連体形 !fk=fused]
+    こと:[p=名詞 l=事 s=こと adj]
+    (> [p=助詞-係助詞 l=は adj] [p=形容詞-非自立可能 l=無い f=終止形] [p=助詞-副助詞 s=か] [p=助詞-係助詞 s=も])
+    => ない, こと => merge(s=$s p=助動詞 l=ない t=助動詞-ナイ f=連用形-一般 k=ナク fresh)
+
+rule nai_ha_mo_nai.nee_before_final_tail =
+    (< [p=名詞|代名詞|助詞-準体助詞|助詞-格助詞|助詞-係助詞|助詞-副助詞])
+    nee:[p=助詞-終助詞 os=ねぇ|ねえ|ねー adj]{token(p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    (> [s=よ|けど|から|し|ん|だろ|だろう])
+    anchor nee: s=*
+
+rule nai_ha_mo_nai.no_nee_auxiliary =
+    (< [p=助詞-準体助詞])
+    nee:[p=助動詞 l=ない os=ねぇ|ねえ|ねー adj]{token(p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    (> [s=よ|けど|から|し|ん|だろ|だろう])
+    anchor nee: s=*
+
+rule nai_ha_mo_nai.mo_nee_attributive =
+    (< (%MO_NEGATION_DIRECT | %MO_NEGATION_CASE | %MO_NEGATION_FUSED))
+    nee:[p=助詞-終助詞 os=ねぇ|ねえ|ねー adj]{token(p=形容詞-非自立可能 l=無い t=形容詞 f=連体形-一般)}
+    (> [p=名詞 | p=助詞-準体助詞])
+    anchor nee: s=*
+
+rule nai_ha_mo_nai.mo_nee_final =
+    (< (%MO_NEGATION_DIRECT | %MO_NEGATION_CASE | %MO_NEGATION_FUSED))
+    nee:[p=助詞-終助詞 os=ねぇ|ねえ|ねー adj]{token(p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    (!> [p=名詞 | p=助詞-準体助詞])
+    anchor nee: s=*
+
+rule nai_ha_mo_nai.kko_nee =
+    (< [p=動詞 f=連用形] [p=接尾辞-名詞的-一般 s=っこ adj])
+    nee:[p=助詞-終助詞 os=ねぇ|ねえ|ねー adj | p=名詞 l=姉 os=ねぇ|ねえ|ねー adj]{token(p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    anchor nee: s=*
+
+rule nai_ha_mo_nai.teiru_denied_ya =
+    (< [p=動詞 f=連用形 | p=助動詞 f=連用形])
+    te:[p=助詞-接続助詞 s=て|で]
+    ya:[p=助詞-係助詞 s=や adj]
+    shi:[p=動詞-非自立可能 l=為る f=未然形-一般 adj]
+    (> [p=助動詞 l=ない|ず])
+    => te, ya, shi => merge(s=$s p=助動詞 l=てる t=下一段-タ行 f=未然形-一般 k=$k fresh)
+
+rule nai_ha_mo_nai.teiru_denied_iya =
+    (< [p=動詞 f=連用形 | p=助動詞 f=連用形])
+    te:[p=助詞-接続助詞 s=て|で]
+    i:[p=動詞-非自立可能 l=居る s=い adj]
+    ya:[p=助詞-係助詞 s=や adj]
+    shi:[p=動詞-非自立可能 l=為る f=未然形-一般 adj]
+    (> [p=助動詞 l=ない|ず])
+    => te, i, ya, shi => merge(s=$s p=助動詞 l=てる t=下一段-タ行 f=未然形-一般 k=$k fresh)
+
+rule nai_ha_mo_nai.teiru_denied_rya =
+    te:[p=助動詞 l=てる s=てりゃ|でりゃ f=仮定形-融合]
+    shi:[p=動詞-非自立可能 l=為る f=未然形-一般 adj]
+    (> [p=助動詞 l=ない|ず])
+    => te, shi => merge(s=$s p=助動詞 l=てる t=下一段-タ行 f=未然形-一般 k=$k fresh)
+
+rule nai_ha_mo_nai.teiru_denied_ya_polite =
+    (< [p=動詞 f=連用形 | p=助動詞 f=連用形])
+    te:[p=助詞-接続助詞 s=て|で]
+    ya:[p=助詞-係助詞 s=や adj]
+    shi:[p=動詞-非自立可能 l=為る f=連用形-一般 adj]
+    (> [p=助動詞 l=ます] [p=助動詞 l=ず])
+    => te, ya, shi => merge(s=$s p=助動詞 l=てる t=下一段-タ行 f=連用形-一般 k=$k fresh)
+
+rule nai_ha_mo_nai.teiru_denied_iya_polite =
+    (< [p=動詞 f=連用形 | p=助動詞 f=連用形])
+    te:[p=助詞-接続助詞 s=て|で]
+    i:[p=動詞-非自立可能 l=居る s=い adj]
+    ya:[p=助詞-係助詞 s=や adj]
+    shi:[p=動詞-非自立可能 l=為る f=連用形-一般 adj]
+    (> [p=助動詞 l=ます] [p=助動詞 l=ず])
+    => te, i, ya, shi => merge(s=$s p=助動詞 l=てる t=下一段-タ行 f=連用形-一般 k=$k fresh)
+
+rule nai_ha_mo_nai.teiru_denied_rya_polite =
+    te:[p=助動詞 l=てる s=てりゃ|でりゃ f=仮定形-融合]
+    shi:[p=動詞-非自立可能 l=為る f=連用形-一般 adj]
+    (> [p=助動詞 l=ます] [p=助動詞 l=ず])
+    => te, shi => merge(s=$s p=助動詞 l=てる t=下一段-タ行 f=連用形-一般 k=$k fresh)

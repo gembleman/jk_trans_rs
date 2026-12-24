@@ -1,0 +1,16 @@
+phase lexical
+
+use common::spellings::{@STATE_SOUND_WORDS}
+
+rule state_sound.quoted_manner =
+    [p=形状詞 l=@STATE_SOUND_WORDS]{token(p=副詞 t= f=)}
+    (> [p=助詞-格助詞 s=と])
+
+rule state_sound.stage_action =
+    (< [p=補助記号-括弧開])
+    [p=形状詞 l=@STATE_SOUND_WORDS]{token(p=副詞 t= f=)}
+    (> [p=補助記号-括弧閉])
+
+rule state_sound.kind_of =
+    [p=形状詞 l=@STATE_SOUND_WORDS]{token(p=副詞 t= f=)}
+    (> [p=接尾辞 adj])

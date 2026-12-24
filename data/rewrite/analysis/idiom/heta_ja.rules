@@ -1,0 +1,42 @@
+phase analysis
+
+use common::analysis_tails::{
+    %HETA_OR_SHAPED_NOUN,
+    %HETA_SHAPED_NOUN,
+    %SHAPED_TAIL_DAKARA,
+    %SHAPED_TAIL_KA,
+    %SHAPED_TAIL_ONE,
+    %SHAPED_TAIL_SAY,
+}
+
+rule heta.baka_ja = (< [!BOS !p=補助記号] [p=助詞-副助詞 l=ばかり]) [p=接続詞 s=じゃ|じゃあ]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-融合)} (> [!p=動詞])
+
+rule heta.ittai = [p=名詞-普通名詞-一般 l=一体 k=イッタイ]{token(p=副詞)} (> [!(p=名詞 | p=接尾辞 | p=助詞 s=と|の|に|で|を|は|が|も)])
+
+rule heta.ware = [p=連体詞 s=我 l=我が]{lemma(我)}
+
+rule heta.itaku = [p=副詞 l=痛く k=イタク]{token(p=形容詞-一般 l=痛い t=形容詞 f=連用形-一般)}
+
+rule heta.heiki_tail =
+    [p=名詞-普通名詞-形状詞可能 s=平気|苦手|不得意]{token(p=形状詞-一般)}
+    tail:[%SHAPED_TAIL_ONE | %SHAPED_TAIL_KA | %SHAPED_TAIL_DAKARA | %SHAPED_TAIL_SAY]
+
+rule heta.katte =
+    勝手:[p=名詞-普通名詞-形状詞可能 s=勝手]{token(p=形状詞-一般)}
+    (> [p=助動詞 !l=つう | p=動詞 l=過ぎる | p=接尾辞 l=過ぎ])
+    where !(勝手: adj && -1: p=名詞|代名詞|接頭辞)
+
+rule heta.shaku.ni = [s=癪]{lemma("=")} に:[p=助動詞 s=に]{token(p=助詞-格助詞 l=に t= f=)} [p=動詞 l=障る]
+
+rule heta.shaped.ni =
+    [%HETA_SHAPED_NOUN]{token(p=形状詞-一般)}
+    [p=助詞-格助詞 s=に]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ)}
+    (> [p=動詞 | p=形容詞 | p=副詞])
+
+rule heta.shaped.de = [%HETA_OR_SHAPED_NOUN]{token(p=名詞-普通名詞-形状詞可能)} [p=助詞-格助詞 s=で]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+
+rule heta.shaped.bare = [%HETA_SHAPED_NOUN]{token(p=名詞-普通名詞-形状詞可能)} (> [p=助詞-終助詞])
+
+rule heta.shaped.tail = [%HETA_OR_SHAPED_NOUN]{token(p=形状詞-一般)} tail:[%SHAPED_TAIL_ONE | %SHAPED_TAIL_SAY]
+
+rule heta.shaped.noun = [%HETA_OR_SHAPED_NOUN]{token(p=名詞-普通名詞-形状詞可能)} (> [!(p=動詞 l=為る | p=助詞-格助詞 s=を)])

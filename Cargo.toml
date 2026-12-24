@@ -1,0 +1,33 @@
+[package]
+name = "jk_trans_rs"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+resolver = "1"
+members = [
+    "crates/jk_trans-build-support",
+    "crates/jk_trans-core",
+    "crates/jk_trans-dict-build",
+    "crates/jk_trans-lexicon",
+    "crates/jk_trans-rules-data",
+    "crates/jk_trans-rules-ir",
+    "crates/jk_trans-rules-lang",
+    "crates/jk_trans-text",
+]
+
+[features]
+memo_fault = ["jk_trans-core/memo_fault"]
+
+[dependencies]
+jk_trans-core = { path = "crates/jk_trans-core" }
+jk_trans-dict-build = { path = "crates/jk_trans-dict-build" }
+jk_trans-lexicon = { path = "crates/jk_trans-lexicon" }
+jk_trans-rules-ir = { path = "crates/jk_trans-rules-ir" }
+jk_trans-text = { path = "crates/jk_trans-text" }
+rayon = "1.12.0"
+strum = { version = "0.28", features = ["derive"] }
+
+[lib]
+name = "jk_trans"
+path = "src/lib.rs"

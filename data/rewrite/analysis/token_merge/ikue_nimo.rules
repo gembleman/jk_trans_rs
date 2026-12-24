@@ -1,0 +1,8 @@
+phase analysis
+
+rule ikue_nimo.adverb =
+    iku:[p=名詞-数詞 l=幾|何]
+    counter:[p=名詞-普通名詞-助数詞可能|接尾辞-名詞的-助数詞 l=重 adj]
+    ni:[p=助詞-格助詞 s=に adj]
+    mo:[p=助詞-係助詞 s=も adj]
+    => iku, counter, ni, mo => merge(s=$s p=副詞 l=$iku.l$counter.l$ni.s$mo.s t= f= k=$k fresh=和)

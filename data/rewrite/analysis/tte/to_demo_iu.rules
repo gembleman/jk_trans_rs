@@ -1,0 +1,16 @@
+phase analysis
+
+rule to_demo_iu.merge =
+    (!< [l=何|何-代名詞|どう])
+    to:[p=助詞 s=と]
+    de:[s=で adj]
+    mo:[p=助詞 s=も adj]
+    (> [p=動詞 l=言う])
+    => to, de, mo => merge(s=$s p=助詞-格助詞 l=と t= f= k=トデモ fresh=和)
+
+rule to_demo_iu.fused =
+    (!< [l=何|何-代名詞|どう])
+    to:[p=助詞 s=と]
+    demo:[p=助詞 s=でも adj]
+    (> [p=動詞 l=言う])
+    => to, demo => merge(s=$s p=助詞-格助詞 l=と t= f= k=トデモ fresh=和)

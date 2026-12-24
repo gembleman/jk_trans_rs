@@ -1,0 +1,38 @@
+phase lexical
+
+rule question.node_ka = [p=助動詞 l=です] [p=助詞-準体助詞 s=の] [p=助動詞 l=だ s=で] [p=助詞-終助詞 s=か]{token(s= p=空白)} (> [p=補助記号-句点 s=?])
+
+rule question.koto_yara =
+    (< [p=動詞 f=連体形])
+    [p=名詞-普通名詞 l=事 s=こと]{token(s=か p=助詞-終助詞 l=か)}
+    yara:[p=助詞-副助詞 s=やら]
+    (> [EOS | p=補助記号])
+
+rule question.yara = [p=動詞 f=連体形] [p=名詞-普通名詞 l=事 s=こと] yara:[p=助詞-副助詞 s=やら]{token(s=な p=助詞-終助詞 l=な)} (> [EOS | p=補助記号])
+
+rule question.ya_dada = [s=や p=形状詞|助詞-副助詞] [p=助動詞 l=だ s=だ] [p=助詞-副助詞 s=や]{token(p=形状詞-一般 l=嫌)} (> [p=助動詞 l=だ s=^だ])
+
+rule question.nani_te = [p=代名詞 l=何] [p=助詞-副助詞 s=て]{token(s=と p=助詞-格助詞 l=と)} [p=動詞 l=言う|思う]
+
+rule question.mimetic.stem =
+    x:[p=副詞|名詞-普通名詞 s:kata[2:] !l=ぎゅっ]{token(p=副詞 l=$x.s|hira t= f=)}
+    te:[p=助詞-副助詞 s=ッて]
+    [p=動詞 l=為る|言う]
+
+rule question.mimetic.te = [p=副詞|名詞-普通名詞 s:kata[2:] !l=ぎゅっ] te:[p=助詞-副助詞 s=ッて]{token(s=と p=助詞-格助詞 l=と)} [p=動詞 l=為る|言う]
+
+rule question.kokuru_onomatopoeia = [p=動詞 l=告る s=っ$|ッ$]{token(p=感動詞-一般 l=$s t= f=)} (> [!(p=助動詞 | p=助詞-接続助詞 | s=て|た)])
+
+rule question.sore = [p=代名詞 l=其れ k=ソレ]{token(p=動詞-一般 l=それる t=下一段-ラ行 f=連用形-一般)} (> [p=助動詞 l=ちゃう|ちまう])
+
+rule question.no_ga =
+    (< [p=名詞 | p=接尾辞-名詞的 | p=代名詞])
+    [p=助詞-格助詞 s=の]{token(p=助詞-準体助詞)}
+    [p=助詞-接続助詞 s=^が s:any[2:]]
+    (> [EOS | p=補助記号-読点 | p=補助記号-句点])
+
+rule question.tokoro_de_ka =
+    [s=ところ]
+    [p=助詞-格助詞 s=で]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    [p=助詞-終助詞 s=か]
+    [p=補助記号-句点 s=?]

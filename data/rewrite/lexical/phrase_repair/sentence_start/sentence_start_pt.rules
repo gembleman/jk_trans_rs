@@ -1,0 +1,201 @@
+phase lexical
+
+use common::boundary::{
+    %HOSTLESS_BOUNDARY,
+    %LINE_BOUNDARY,
+    %MIDLINE_SENTENCE_END,
+    %SENTENCE_BOUNDARY_NO_ELLIPSIS,
+    %STRICT_SENTENCE_BOUNDARY,
+}
+use common::marks::{@PAUSE_MARKS, @SENTENCE_END_MARKS, @STRETCH_MARKS, %PAUSE_MARK}
+use common::spellings::{@YUU_SPELLINGS}
+
+rule ss.pt.ja =
+    (< [%STRICT_SENTENCE_BOUNDARY] [%PAUSE_MARK]*)
+    [s=じゃあ|じゃ|じゃー|じゃぁ]{retag(接続詞, 문두じゃ_그럼)}
+    (> [EOS | p=補助記号])
+
+rule ss.pt.desu =
+    (< [%LINE_BOUNDARY] [%PAUSE_MARK]*)
+    です:[p=助動詞 l=です s=^です]{retag(接続詞, 문두です_그래요)}
+    [p=助詞-終助詞 s=よ adj]?{blank}
+    (> [EOS | p=補助記号])
+    => mark です polite
+
+rule ss.pt.desuka =
+    (< [%STRICT_SENTENCE_BOUNDARY] [%PAUSE_MARK]*)
+    です:[p=助動詞 l=です s=^です]{retag(接続詞, 문두です_그래요)}
+    [p=助詞-終助詞 s=^か adj]{blank}
+    (> [EOS | p=補助記号])
+    where !(-1: s=? && +2: s=?)
+    => mark です polite
+
+rule ss.pt.desune.run =
+    (< [%STRICT_SENTENCE_BOUNDARY])
+    [%PAUSE_MARK]
+    [%PAUSE_MARK]*
+    です:[p=助動詞 l=です s=^です]{retag(接続詞, 문두ですね_그렇죠)}
+    よ:[p=助詞-終助詞 s=よ adj]?
+    ね:[p=助詞-終助詞 s=^ね adj]
+    (> [EOS | p=補助記号])
+    => よ, ね => blank
+       mark です polite
+
+rule ss.pt.dayone.run =
+    (< [%STRICT_SENTENCE_BOUNDARY])
+    [%PAUSE_MARK]
+    [%PAUSE_MARK]*
+    だ:[p=助動詞 s=だ]{retag(接続詞, 문두だよね_그렇지)}
+    よ:[p=助詞-終助詞 s=よ adj]
+    ね:[p=助詞-終助詞 s=^ね adj]
+    (> [EOS | p=補助記号])
+    => よ, ね => blank
+       mark だ colloquial
+
+rule ss.nanza.nominal = (< [p=名詞 | p=代名詞]) [p=助詞-副助詞 s=なんざ adj]{token(s=なんぞ p=助詞-副助詞 l=なんぞ t= f=)}
+
+rule ss.nan.dakane.split =
+    (< [%MIDLINE_SENTENCE_END])
+    な:[p=助動詞 s=な]{retag(接続詞, なんですかね_뭐랄까요)}
+    ん:[p=助詞-準体助詞 s=ん adj]
+    です:[p=助動詞 s=です adj]
+    か:[p=助詞-終助詞 s=か adj]
+    ね:[p=助詞-終助詞 s=ね adj]
+    (> [EOS | p=補助記号])
+    => ん, です, か, ね => blank
+       mark な polite
+
+rule ss.nan.desuka.split =
+    (< [%MIDLINE_SENTENCE_END])
+    な:[p=助動詞 s=な]{retag(接続詞, なんですか_뭐예요)}
+    ん:[p=助詞-準体助詞 s=ん adj]
+    です:[p=助動詞 s=です adj]
+    か:[p=助詞-終助詞 s=か adj]
+    (> [p=名詞 | p=代名詞 | p=連体詞 | p=副詞 | p=接頭辞 | p=形状詞 | p=動詞 | p=形容詞 | p=感動詞 | p=接続詞 | p=助動詞])
+    => ん, です, か => blank
+       mark な polite
+
+rule ss.sorede.nandakedo =
+    それ:[p=代名詞 l=其れ k=ソレ]{retag(接続詞, "それでなんだけど_그래서 말인데")}
+    で:[p=助詞-格助詞 s=で adj]
+    な:[p=助動詞 s=な adj]
+    ん:[p=助詞-準体助詞 s=ん adj]
+    だ:[p=助動詞 s=だ adj]
+    けど:[p=助詞-接続助詞 s=けど|けれど|けども adj]
+    => で, な, ん, だ, けど => blank
+
+rule ss.dakara.nandesuka =
+    だ:[p=助動詞 s=だ]{retag(接続詞, だから_그래서)}
+    から:[p=助詞-接続助詞 s=から adj]{blank}
+    な:[p=助動詞 s=な adj]{blank}
+    ん:[p=助詞-準体助詞 s=ん adj]{token(s=なん p=代名詞 l=何 t= f=)}
+    (> [p=助動詞 s=です adj] [p=助詞-終助詞 s=か adj] [EOS | p=補助記号])
+
+rule ss.iccha.nandesuga =
+    (< [p=動詞 l=言う f=連用形-促音便])
+    ちゃあ:[p=助詞-接続助詞 s=ちゃあ|ちゃ]{retag(接続詞, "ちゃあなんですが_하기는 뭐하지만")}
+    な:[p=助動詞 s=な adj]
+    ん:[p=助詞-準体助詞 s=ん adj]
+    です:[p=助動詞 s=です adj]
+    が:[p=助詞-接続助詞 s=が|けど|けれど adj]
+    => な, ん, です, が => blank
+       mark ちゃあ polite
+
+rule ss.nan.da.what =
+    (< [BOS | p=補助記号])
+    な:[p=助動詞 s=な]?{retag(感動詞-一般, なんだ_뭐야)}
+    ん:[p=助詞-準体助詞 s=ん adj]
+    だ:[p=助動詞 s=だ adj]
+    よ:[p=助詞-終助詞 s=よ adj]?
+    (> [p=代名詞 | p=連体詞 | p=名詞])
+    where !(+2: p=名詞)
+    => ん if な => blank
+       ん => retag(感動詞-一般, んだ_뭐야)
+       だ, よ => blank
+
+rule ss.nan.desuka.tail =
+    (< [p=感動詞])
+    な:[p=助動詞 s=な]{blank}
+    ん:[p=助詞-準体助詞 s=ん adj]{token(s=なん p=代名詞 l=何 t= f=)}
+    (> [p=助動詞 s=です adj] [p=助詞-終助詞 s=か adj] [EOS | p=補助記号])
+
+rule ss.nan.desu.what_noun =
+    (< [BOS | p=補助記号 | p=感動詞])
+    な:[p=助動詞 s=な]{blank}
+    ん:[p=助詞-準体助詞 s=ん adj]{token(s=なん p=代名詞 l=何 t= f= k=ナン)}
+    [p=助動詞 s=です adj]
+    [p=助詞-終助詞|助詞-準体助詞 s=の adj]?{blank}
+    (> [p=代名詞 | p=連体詞 | p=名詞 | p=接頭辞 | p=助動詞 s=な])
+
+rule ss.dakara.conj =
+    (< [BOS | p=補助記号 | p=感動詞])
+    だ:[p=助動詞 s=だ f=終止形 !fk=fused]{retag(接続詞, だから)}
+    から:[p=助詞-接続助詞 s=から adj]{blank}
+    (> [p=助動詞 s=な adj] [p=助詞-準体助詞 s=ん adj])
+
+rule ss.sorede.nanda =
+    それ:[p=代名詞 l=其れ k=ソレ]{retag(接続詞, "それでなんだ_그래서 그런 거야")}
+    で:[p=助詞-格助詞 s=で adj]
+    な:[p=助動詞 s=な adj]
+    ん:[p=助詞-準体助詞 s=ん adj]
+    だ:[p=助動詞 s=だ adj]
+    (> [EOS | p=補助記号])
+    => で, な, ん, だ => blank
+
+rule ss.nandaka.adverb =
+    (< [p=助動詞 s=で|です | p=助詞-終助詞 s=ね|よ])
+    な:[p=助動詞 s=な]{retag(副詞, なんだか_왠지)}
+    ん:[p=助詞-準体助詞 s=ん adj]
+    だ:[p=助動詞 s=だ adj]
+    か:[p=助詞-副助詞|助詞-終助詞 s=か adj]
+    (> [!EOS !p=補助記号 !p=助詞-終助詞 !p=助詞-準体助詞 !p=助動詞])
+    => ん, だ, か => blank
+
+rule ss.nan.quote.what =
+    (< [BOS | p=補助記号 s=@SENTENCE_END_MARKS | p=補助記号-括弧開 | p=感動詞 | p=助詞-終助詞 s=な|なっ])
+    な:[p=助動詞 s=な]?{blank}
+    ん:[p=助詞-準体助詞 s=ん adj]{retag(感動詞-一般, なん$cop.l$quote.l)}
+    cop:[p=助動詞 s=です|だ adj]{blank}
+    quote:[p=助詞-格助詞|助詞-副助詞 s=^と|^って adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule ss.nan.quote.what_stutter =
+    (< [%HOSTLESS_BOUNDARY])
+    st:[p=助詞-終助詞|感動詞 s=な|なっ]
+    [p=補助記号 s=@PAUSE_MARKS]
+    [p=補助記号 s=…|‥]*
+    [p=助動詞 s=な]?{blank}
+    ん:[p=助詞-準体助詞 s=ん]{retag(感動詞-一般, なん$cop.l$quote.l)}
+    cop:[p=助動詞 s=です|だ adj]{blank}
+    quote:[p=助詞-格助詞|助詞-副助詞 s=^と|^って adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule ss.nan.da.what_comma =
+    (< [%SENTENCE_BOUNDARY_NO_ELLIPSIS | p=感動詞])
+    ん:[p=助詞-準体助詞 s=ん]{retag(感動詞-一般, んだ_뭐야)}
+    だ:[p=助動詞 s=だ adj]{blank}
+    [p=助詞-終助詞 s=よ adj]?{blank}
+    (> [p=補助記号 s=、|,])
+
+rule ss.kore.nanda.riddle =
+    これ:[p=代名詞 l=此れ k=コレ]{retag(感動詞-一般, "これなんだ_이건 뭐게")}
+    な:[p=助詞-終助詞 s=な adj]{blank}
+    [p=補助記号 s=@STRETCH_MARKS adj]{blank}
+    ん:[p=助詞-準体助詞 s=ん adj]{blank}
+    だ:[p=助動詞 s=だ adj]{blank}
+    [p=補助記号 s=っ|ッ adj]?{blank}
+    (> [p=補助記号 s=?])
+
+rule yuu.kou =
+    こー:[p=副詞 s=こー|こぉ|こお|そー|そぉ|そお|どー|どぉ|どお]{token(s=$こー.s[:-1]う)}
+    ゆー:[s=@YUU_SPELLINGS adj]{token(s=いう p=動詞-一般 l=言う t=五段-ワア行 f=連体形-一般)}
+    (> [!s=の])
+
+rule yuu.aa =
+    あー:[p=副詞|感動詞 s=あー|あぁ|あお]{token(s=ああ p=副詞 l=ああ t= f=)}
+    ゆー:[s=@YUU_SPELLINGS adj]{token(s=いう p=動詞-一般 l=言う t=五段-ワア行 f=連体形-一般)}
+    (> [!s=の])
+
+rule datta.nde = [p=助動詞 l=だ s=だっ] [p=助動詞 l=た adj] ん:[p=助詞-準体助詞 s=ん adj]{token(s=の)} [p=助動詞 l=だ s=で adj]
+
+rule ss.tote.kyou = [s=今日] [p=助詞-係助詞 s=も adj] [s=今日 adj]{retag(副詞, 今日とて_어김없이)} [p=助詞 s=とて adj]{blank}

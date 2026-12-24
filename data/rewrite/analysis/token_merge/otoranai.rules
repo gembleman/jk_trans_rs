@@ -1,0 +1,7 @@
+phase analysis
+
+rule otoranai.adjective =
+    (< [p=助詞 s=に|と|も|は])
+    おとら:[p=動詞 l=劣る f=未然形]
+    nai:[p=助動詞 l=ない|ず s=ない|なかっ|なく|ぬ]
+    => おとら, nai => merge(s=$s p=形容詞-一般 l=劣らない t=形容詞 f=$nai.f)

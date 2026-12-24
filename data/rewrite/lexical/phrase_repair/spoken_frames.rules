@@ -1,0 +1,201 @@
+phase lexical
+
+use common::people::{%PERSON_WLSP}
+
+rule spoken_frames.nowadays =
+    [p=名詞 l=今 s=今|いま]
+    [p=助詞-格助詞 s=で adj]{blank}
+    [p=助詞-係助詞 s=は adj]
+    (!> [l=ない|無い|有る])
+
+rule spoken_frames.nowadays_ja =
+    [p=名詞 l=今 s=今|いま]
+    [p=助詞-格助詞 s=じゃ adj]{token(s=は p=助詞-係助詞 l=は)}
+    (!> [l=ない|無い|有る])
+
+rule spoken_frames.offer_with_zo =
+    (< [p=動詞|助動詞 !l=殺す|打ち殺す] [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=遣る f=終止形])
+    [p=助詞-終助詞 s=ぞ adj]{token(s=よ p=助詞-終助詞 l=よ)}
+    (!> [p=補助記号 s=?])
+
+rule spoken_frames.what_business =
+    [p=代名詞 l=何]{blank}
+    [p=助詞-副助詞 s=か adj]{blank}
+    [p=接尾辞|名詞 l=用 s=用 adj]{token(p=名詞-普通名詞-一般 l="何か用_무슨 일")}
+    (> [p=助詞-終助詞|助詞-副助詞 s=か|かい|かね | p=助動詞 l=だ|です | p=補助記号 | EOS])
+
+rule spoken_frames.for_thing =
+    (< [p=名詞-普通名詞 wc=1.10|1.11|1.12|1.13|1.15|1.17|1.19|1.25|1.26|1.27|1.3|1.52 !nc=person|animal !%PERSON_WLSP])
+    [p=助詞-格助詞|助動詞 s=に]{token(p=助詞-格助詞 l=に t= f=)}
+    [p=動詞 l=取る s=とっ|とり adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    (!> [p=助詞-格助詞 s=の])
+
+rule spoken_frames.for_state =
+    (< [p=名詞-普通名詞 !nc=person|animal !%PERSON_WLSP])
+    [p=助動詞 l=だ s=に]{token(p=助詞-格助詞 l=に t= f=)}
+    [p=動詞 l=取る s=とっ|とり adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    (!> [p=助詞-格助詞 s=の])
+
+rule spoken_frames.not_utter =
+    (< [l=一言|言葉] [p=助詞 s=も|を])
+    [p=動詞 l=発する s=発し|発さ]{token(s=し p=動詞-非自立可能 l=為る)}
+
+rule spoken_frames.overlook_view =
+    (< [p=名詞] [p=助詞-格助詞 s=を])
+    [p=動詞 l=望む f=連体形]{lemma(望む_바라보다)}
+    (> [p=名詞 l=部屋|客室|窓|バルコニー-balcony|テラス-terrace|丘|高台|レストラン-restaurant|展望台|カフェ-cafe|席|岬|公園])
+
+rule spoken_frames.in_pieces =
+    [p=名詞 l=粉々]{token(s=粉々 p=名詞-普通名詞-一般 l="粉々_산산조각")}
+    [p=助詞-格助詞 s=に adj]{token(s=が p=助詞-格助詞 l=が)}
+    [p=動詞 l=成る adj]{lemma(為る_나다)}
+
+rule spoken_frames.into_pieces =
+    [p=名詞 l=粉々]{token(s=粉々 p=名詞-普通名詞-一般 l="粉々_산산조각")}
+    [p=助詞-格助詞 s=に adj]{token(s=を p=助詞-格助詞 l=を)}
+    [p=動詞 l=為る adj]{lemma(為る_내다)}
+    (!> [p=助動詞 l=れる|られる])
+
+rule spoken_frames.put_in_pieces =
+    [p=名詞 l=粉々]{token(s=粉々 p=名詞-普通名詞-一般 l="粉々_산산조각")}
+    [p=助詞-格助詞 s=に adj]{token(s=が p=助詞-格助詞 l=が)}
+    [p=動詞 l=為る adj]{blank}
+    [p=助動詞 l=れる|られる adj]{token(p=動詞-非自立可能 l=為る_나다)}
+
+rule spoken_frames.cut_in_two =
+    [p=接頭辞 l=真 s=真っ|まっ]{token(p=名詞-普通名詞-一般 l="真っ二つ_두 동강")}
+    [p=名詞-数詞 l=二 adj]{blank}
+    [p=接尾辞 l=つ adj]{blank}
+    [p=助詞-格助詞 s=に adj]{token(s=が p=助詞-格助詞 l=が)}
+    [p=動詞 l=成る adj]{lemma(為る_나다)}
+
+rule spoken_frames.put_in_two =
+    [p=接頭辞 l=真 s=真っ|まっ]{token(p=名詞-普通名詞-一般 l="真っ二つ_두 동강")}
+    [p=名詞-数詞 l=二 adj]{blank}
+    [p=接尾辞 l=つ adj]{blank}
+    [p=助詞-格助詞 s=に adj]{token(s=が p=助詞-格助詞 l=が)}
+    [p=動詞 l=為る adj]{blank}
+    [p=助動詞 l=れる|られる adj]{token(p=動詞-非自立可能 l=為る_나다)}
+
+rule spoken_frames.cut_into_two =
+    [p=接頭辞 l=真 s=真っ|まっ]{token(p=名詞-普通名詞-一般 l="真っ二つ_두 동강")}
+    [p=名詞-数詞 l=二 adj]{blank}
+    [p=接尾辞 l=つ adj]{blank}
+    [p=助詞-格助詞 s=に adj]{token(s=を p=助詞-格助詞 l=を)}
+    [p=動詞 l=為る adj]{lemma(為る_내다)}
+    (!> [p=助動詞 l=れる|られる])
+
+rule spoken_frames.as_much_as_possible =
+    [p=名詞 l=最大]
+    [p=接尾辞 l=限 adj]
+    [p=助詞-格助詞 s=に adj]{blank}
+    (> [!p=助詞|助動詞|補助記号])
+
+rule spoken_frames.no_less_than_adnominal =
+    [p=助詞-格助詞 s=に]?{blank}
+    [p=動詞 l=負ける s=負け adj]{blank}
+    [p=助動詞 l=ず adj]{blank}
+    [p=助詞 s=とも adj]?{blank}
+    [p=動詞 l=劣る s=劣ら adj]{blank}
+    [p=助動詞 l=ず adj]{blank}
+    [p=助詞-格助詞 s=の adj]{token(p=連体詞 l="劣らず_못지않은" t= f=)}
+
+rule spoken_frames.no_less_than_adverb =
+    [p=助詞-格助詞 s=に]{blank}
+    [p=動詞 l=負ける s=負け adj]{blank}
+    [p=助動詞 l=ず adj]{blank}
+    [p=助詞 s=とも adj]?{blank}
+    [p=動詞 l=劣る s=劣ら adj]{blank}
+    [p=助動詞 l=ず adj]{token(p=副詞 l="劣らず_못지않게" t= f=)}
+
+rule spoken_frames.no_less_either =
+    [p=動詞 l=負ける s=負け]{blank}
+    [p=助動詞 l=ず adj]{blank}
+    [p=助詞 s=とも adj]?{blank}
+    (> [p=動詞 l=劣る s=劣ら] [p=助動詞 l=ず])
+
+rule spoken_frames.told_a_lie =
+    [p=名詞 l=嘘]{blank}
+    [p=助詞-格助詞 s=を|ばかり adj]?{blank}
+    [p=動詞 l=付く|吐く s=つか|吐か|付か]{token(s=騙さ l=騙す t=五段-サ行)}
+    (> [p=助動詞 l=れる])
+
+rule spoken_frames.made_sport_of =
+    [p=動詞 l=遊ぶ s=遊ば]{token(s=からかわ l=揶揄う t=五段-ワア行)}
+    (> [p=助動詞 l=れる] [p=助動詞 l=てる|ちゃう | p=助動詞 l=た f=終止形])
+
+rule spoken_frames.taken_away =
+    [p=動詞 l=連れる s=連れ]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=動詞 l=去る s=去ら adj]{token(s=連れ去ら l=連れ去る)}
+    (> [p=助動詞 l=れる])
+
+rule spoken_frames.possessed =
+    [p=動詞 s=憑か]{token(s=取り憑か l=取り憑く p=動詞-一般 t=五段-カ行)}
+    (> [p=助動詞 l=れる])
+
+rule spoken_frames.what_surprises =
+    [p=動詞 l=驚く s=驚く]{blank}
+    [p=助動詞 l=べし s=べき adj]{token(p=名詞-普通名詞-一般 l="驚くべき_놀라운 것" t= f=)}
+    (> [p=助詞-係助詞 s=は | p=助詞-格助詞 s=と|が|を|に])
+
+rule spoken_frames.what_frightens =
+    [p=動詞 s=恐る]{blank}
+    [p=助動詞 l=べし s=べき adj]{token(p=名詞-普通名詞-一般 l="恐るべき_무서운 것" t= f=)}
+    (> [p=助詞-係助詞 s=は | p=助詞-格助詞 s=と|が|を|に])
+
+rule spoken_frames.what_horrifies =
+    [p=動詞 l=忌む s=忌む]{blank}
+    [p=助動詞 l=べし s=べき adj]{token(p=名詞-普通名詞-一般 l="忌むべき_끔찍한 것" t= f=)}
+    (> [p=助詞-係助詞 s=は | p=助詞-格助詞 s=と|が|を|に])
+
+rule spoken_frames.no_less_than =
+    [p=助詞-格助詞 s=に]{blank}
+    [p=動詞 l=劣る s=劣ら adj]{blank}
+    [p=助動詞 l=ず f=連用形-一般 adj]{token(p=副詞 l="劣らず_못지않게" t= f=)}
+
+rule spoken_frames.second_to_none =
+    [p=動詞 l=勝る s=勝る|まさる]{blank}
+    [p=助詞 s=と adj]{blank}
+    [p=助詞 s=も adj]{blank}
+    (> [l=劣らない|劣る])
+
+rule spoken_frames.first_in_years =
+    (< [p=接尾辞 l=振り] [p=助詞-格助詞 s=の])
+    [p=名詞 l=事 s=こと|事]{retag(名詞-普通名詞-一般, 事_일)}
+    (> [p=助動詞 l=だ|です | p=補助記号 | EOS])
+
+rule spoken_frames.living_in =
+    (< [p=助詞-格助詞 s=に])
+    [p=接頭辞 l=御]{blank}
+    [p=名詞 l=住まい adj]{blank}
+    [p=助詞-格助詞 s=の adj]{token(p=連体詞 l="お住まいの_사시는" t= f=)}
+
+rule spoken_frames.price_band =
+    (< [p=名詞 l=円-助数詞|ドル-dollar|ウォン|歳|パーセント-percent])
+    [p=名詞 l=台 s=台]{retag(接尾辞-名詞的-一般, 台_대)}
+
+rule spoken_frames.company_suffix =
+    (< [p=名詞 !p=名詞-数詞 s[-1:]:kata])
+    [p=名詞 l=社 s=社]{retag(接尾辞-名詞的-一般, 社_사)}
+
+rule spoken_frames.like_mad =
+    [p=動詞 l=狂う s=狂っ]{token(p=副詞 l="狂ったように_미친 듯이" t= f=)}
+    [p=助動詞 l=た adj]{blank}
+    [p=形状詞 l=様 s=よう adj]{blank}
+    [p=助動詞 s=に adj]{blank}
+
+rule spoken_frames.like_dead =
+    [p=動詞 l=死ぬ s=死ん]{token(p=副詞 l="死んだように_죽은 듯이" t= f=)}
+    [p=助動詞 l=だ|た s=だ adj]{blank}
+    [p=形状詞 l=様 s=よう adj]{blank}
+    [p=助動詞 s=に adj]{blank}
+
+rule spoken_frames.separately =
+    (!< [p=名詞|接尾辞|記号 | s=と | s=は])
+    [p=名詞 l=別 s=別|べつ]{retag(副詞, 別に_따로)}
+    [p=助動詞|助詞-格助詞 s=に adj]{blank}
+    (> [!p=補助記号|動詞|助詞-接続助詞 !s=は|も|って !l=良い]*4? [p=動詞|名詞 l=用意|設ける|作る|有る|居る|買う|売る|頼む|置く|保管|払う|掛かる|分ける|存在|購入|注文|徴収 !f=未然形])
+    (!> [!p=補助記号]*8? [l=ない|無い|ず|ぬ])

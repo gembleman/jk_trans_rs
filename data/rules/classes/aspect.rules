@@ -1,0 +1,5 @@
+phase common
+
+class aspect_result_state = こびり付く 交じる 倒れる 入る 分かれる 宿る 座る 散らばる 整う 染まる 横たわる 残る 汚れる 混ざる 溜まる 潜む 濡れる 生きる 空く 繋がる 転がる 隠れる
+
+class aspect_past_state = 似る 壊れる 終わる 経つ 間違う

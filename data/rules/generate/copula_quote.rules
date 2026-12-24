@@ -1,0 +1,136 @@
+phase generate
+
+table particle_text : ending(particle: Particle) -> Text {
+    rule generate.particle_text.topic = where particle: Topic => "는"
+
+    rule generate.particle_text.also = where particle: Also => "도"
+
+    rule generate.particle_text.subject = where particle: Subject => "가"
+
+    rule generate.particle_text.object = where particle: Object => "를"
+
+    rule generate.particle_text.genitive = where particle: Genitive => "의"
+
+    rule generate.particle_text.dative = where particle: Dative => "에"
+
+    rule generate.particle_text.locative = where particle: Locative => "에서"
+
+    rule generate.particle_text.means = where particle: Means => "로"
+
+    rule generate.particle_text.with = where particle: With => "와"
+
+    rule generate.particle_text.only = where particle: Only => "만"
+
+    rule generate.particle_text.bakke = where particle: Bakke => "밖에"
+
+    rule generate.particle_text.until = where particle: Until => "까지"
+
+    rule generate.particle_text.even_rado = where particle: EvenRado => "라도"
+
+    rule generate.particle_text.even_jocha = where particle: EvenJocha => "조차"
+
+    rule generate.particle_text.koso = where particle: Koso => "에"
+}
+
+table copula_question_quote : ending(noun: Text, closing: Text, negative: Bool, orphan: CopulaOrphan) -> Text {
+    rule generate.copula_question_quote.negative =
+        where negative
+        => emit call negative_clause(subject=text(call negative_subject(noun=text(noun))?), body=text(if past() { literal("아니었냐") } else { literal("아니냐") } ++ closing), orphan=orphan)?
+
+    rule generate.copula_question_quote.past = where past() => "{noun}{:이었냐/였냐}{closing}"
+
+    rule generate.copula_question_quote.nonpast => "{noun}{:이냐/냐}{closing}"
+}
+
+table copula_quote : predicate(noun: Text, negative: Bool, orphan: CopulaOrphan, rest: Frames) -> Lead entry {
+    rule generate.copula_quote.question
+        = rest[Quote(Question)]
+        => emit call copula_question_quote(noun=noun, closing=text(literal("고")), negative=negative, orphan=orphan)?
+
+    rule generate.copula_quote.plain
+        = rest[Quote(Declarative|Imperative|Propositive)]
+        => emit call copula_declarative_quote(noun=noun, closing=text(literal("고")), negative=negative, orphan=orphan)?
+
+    rule generate.copula_quote.adnominal_question
+        = rest[Quote(Question) Adnominal(Tensed)]
+        => emit call copula_question_quote(noun=noun, closing=text(literal("는")), negative=negative, orphan=orphan)?
+
+    rule generate.copula_quote.adnominal
+        = rest[Quote(Declarative|Imperative|Propositive) Adnominal(Tensed)]
+        => emit call copula_declarative_quote(noun=noun, closing=text(literal("는")), negative=negative, orphan=orphan)?
+
+    rule generate.copula_quote.reason_question
+        = rest[Quote(Question) Fixed{"니까",_}]
+        => emit call copula_question_quote(noun=noun, closing=text(literal("니까")), negative=negative, orphan=orphan)?
+
+    rule generate.copula_quote.reason
+        = rest[Quote(Declarative|Imperative|Propositive) Fixed{"니까",_}]
+        => emit call copula_declarative_quote(noun=noun, closing=text(literal("니까")), negative=negative, orphan=orphan)?
+
+    rule generate.copula_quote.either_question = rest[Quote(Question) Fixed{"든가",_}] => "{noun}인지라든가"
+
+    rule generate.copula_quote.either
+        = rest[Quote(Declarative) Fixed{"든가",_} tail..]
+        => call rust append_tail(call copula_declarative_quote(noun=noun, closing=text(literal("든가")), negative=negative, orphan=orphan)?, tail)
+
+    rule generate.copula_quote.contracted_yori
+        = rest[Quote(Declarative) Fixed{"기보다",_} tail..]
+        => call rust append_tail(call copula_declarative_quote(noun=noun, closing=text(literal("기보다")), negative=negative, orphan=orphan)?, tail)
+
+    rule generate.copula_quote.focus
+        = rest[Quote(Declarative) particle @ Focus(_)]
+        => emit call copula_declarative_quote(noun=noun, closing=text(literal("고") ++ call particle_text(particle=particle.payload)?), negative=negative, orphan=orphan)?
+
+    rule generate.copula_quote.geot_focus
+        = rest[Quote(Declarative) Adnominal(Tensed) Head("것") particle @ Focus(_)]
+        => emit call copula_declarative_quote(noun=noun, closing=text(literal("는")), negative=negative, orphan=orphan)? ++ call quote_no_word(particle=particle.payload)?
+
+    rule generate.copula_quote.background
+        = rest[Quote(Declarative) Relation(Background)]
+        => emit call copula_declarative_quote(noun=noun, closing=text(literal("는")), negative=negative, orphan=orphan)? ++ "데"
+
+    rule generate.copula_quote.adnominal_word_question
+        = rest[Quote(Question) Adnominal(Tensed) word @ Fixed{" 거야"|" 거예요"|" 거냐"|" 듯"|" 듯이"|" 줄로만"|" 것을"|" 것만으로"|" 것만으로도"|" 것뿐인",_}]
+        => emit call copula_question_quote(noun=noun, closing=text(literal("는")), negative=negative, orphan=orphan)? ++ word.text
+
+    rule generate.copula_quote.go_word_question
+        = rest[Quote(Question) word @ Fixed{"는"|"도"|" 할 정도"|" 할 정도로",_}]
+        => emit call copula_question_quote(noun=noun, closing=text(literal("고")), negative=negative, orphan=orphan)? ++ word.text
+
+    rule generate.copula_quote.go_word
+        = rest[Quote(Declarative) word @ Fixed{"는"|"도"|" 할 정도"|" 할 정도로",_}]
+        => emit call copula_declarative_quote(noun=noun, closing=text(literal("고")), negative=negative, orphan=orphan)? ++ word.text
+
+    rule generate.copula_quote.adnominal_word
+        = rest[Quote(Declarative) Adnominal(Tensed) word @ Fixed{" 거야"|" 거예요"|" 거냐"|" 듯"|" 듯이"|" 줄로만"|" 것을"|" 것만으로"|" 것만으로도"|" 것뿐인",_}]
+        => emit call copula_declarative_quote(noun=noun, closing=text(literal("는")), negative=negative, orphan=orphan)? ++ word.text
+
+    rule generate.copula_quote.reminder
+        = rest[Quote(_) Modal(Reminder)]
+        => emit call copula_declarative_quote(noun=noun, closing=text(if register in Haeyo|Hapsyo { literal("고 했잖아요") } else { literal("고 했잖아") }), negative=negative, orphan=orphan)?
+
+    rule generate.copula_quote.even_past
+        = rest[Copula Quote(_) Relation(Even)]
+        where past()
+        => emit call copula_declarative_quote(noun=noun, closing=text(literal("고 해도")), negative=negative, orphan=orphan)?
+
+    rule generate.copula_quote.even
+        = rest[Copula Quote(_) Relation(Even)]
+        => emit call copula_declarative_quote(noun=noun, closing=text(literal(" 해도")), negative=negative, orphan=orphan)?
+
+    rule generate.copula_quote.chigo
+        = rest[Copula Quote(_) Fixed{"치고",_}]
+        => emit call copula_declarative_quote(noun=noun, closing=text(literal("고 치고")), negative=negative, orphan=orphan)?
+
+    rule generate.copula_quote.fixed
+        = rest[Copula Quote(_) word @ Fixed{_,_}]
+        => emit call copula_declarative_quote(noun=noun, closing=text(word.text), negative=negative, orphan=orphan)?
+
+    rule generate.copula_quote.topic
+        = rest[Copula Quote(_) Focus(Topic)]
+        => emit call copula_declarative_quote(noun=noun, closing=text(literal("는")), negative=negative, orphan=orphan)?
+
+    rule generate.copula_quote.surprise
+        = rest[Modal(Surprise) Quote(_)]
+        => emit call copula_declarative_quote(noun=noun, closing=text(literal("니, 하고")), negative=negative, orphan=orphan)?
+}

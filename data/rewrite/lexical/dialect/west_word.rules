@@ -1,0 +1,9 @@
+phase lexical
+
+rule west_word.kannin_apology =
+    [p=名詞 l=堪忍 k=カンニン]{token(s=ごめん p=感動詞-一般 l=御免 t= f=)}
+    (> [p=補助記号 | p=助動詞 l=だ s=な | p=助詞-終助詞])
+
+rule west_word.honna = [p=連体詞 l=そんな k=ホンナ]{token(s=そんな)}
+
+rule west_word.isogu_ion = [p=動詞 l=急く s=急い f=連用形-イ音便]{token(l=急ぐ t=五段-ガ行)}

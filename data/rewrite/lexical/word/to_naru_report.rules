@@ -1,0 +1,6 @@
+phase lexical
+
+rule to_naru.past_report =
+    (< [p=助動詞 l=た f=終止形|連体形] [p=助詞 s=と])
+    naru:[p=動詞 l=成る s=なる|なっ|なれ]{token(l=成る_하다)}
+    (> [p=助詞-接続助詞 s=と|ば | p=助動詞 l=たら])

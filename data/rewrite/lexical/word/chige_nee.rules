@@ -1,0 +1,7 @@
+phase lexical
+
+rule chige.nee_no_doubt =
+    chige:[p=動詞-一般 l=違う s=ちげえ|ちげぇ|ちげー|違げえ|違げぇ|違げー f=終止形]
+    nee:[os=ねえ|ねぇ|ねー adj]
+    => chige => token(s=$chige.s p=名詞-普通名詞-一般 l=違い t= f= k=チガイ)
+       nee => token(s=$nee.s p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ナイ)

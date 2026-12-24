@@ -1,0 +1,5 @@
+phase lexical
+
+rule nanzaa.after_ka = (< [p=動詞|形容詞|助動詞 f=終止形|連体形] [p=助詞-副助詞 s=か]) [p=助詞-副助詞 s=なぞ|なんぞ|なんざ]{token(s=は p=助詞-係助詞 l=は)}
+
+rule nanzaa.nante = (< [p=動詞|助動詞 f=連体形|終止形]) [p=助詞-副助詞 l=なんぞ s=なんざ]{token(s=なんて l=なんて)} (> [p=補助記号 s=ぁ|ァ|あ|ア])

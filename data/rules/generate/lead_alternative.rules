@@ -1,0 +1,37 @@
+phase generate
+
+table lead_alternative : predicate(rest: Frames) -> Lead {
+    rule generate.alternative.sequence
+        = rest[Relation(Sequence) tail..]
+        => attach(if typed.fold_tense { folded } else { stem }, "거나") ++ "{space}해서"
+        leave(tail)
+
+    rule generate.alternative.quote
+        = rest[Quote(_) tail..]
+        => attach(if typed.fold_tense { folded } else { stem }, "거나") ++ "{space}한다고"
+        leave(tail)
+
+    rule generate.alternative.surprise
+        = rest[Modal(Surprise) tail..]
+        => attach(if typed.fold_tense { folded } else { stem }, "거나") ++ "{space}하다니"
+        leave(tail)
+
+    rule generate.alternative.attach
+        = rest[word @ Fixed{_,Attach} tail..]
+        => attach(if typed.fold_tense { folded } else { stem }, "거나") ++ space ++ word.text
+        leave(tail)
+
+    rule generate.alternative.geot_topic
+        = rest[Adnominal(Tensed) Head("것") Focus(Topic) tail..]
+        => attach(if typed.fold_tense { folded } else { stem }, "거나") ++ "{space}하는{space}건"
+        leave(tail)
+
+    rule generate.alternative.geot
+        = rest[Adnominal(Tensed) Head("것") tail..]
+        => attach(if typed.fold_tense { folded } else { stem }, "거나") ++ "{space}하는{space}거"
+        leave(tail)
+
+    rule generate.alternative.plain
+        => attach(if typed.fold_tense { folded } else { stem }, "거나")
+        leave(rest)
+}

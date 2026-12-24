@@ -1,0 +1,5 @@
+phase analysis
+
+rule shitaku_split.tai =
+    [p=名詞-普通名詞-サ変可能 l=支度 s=したく]{split(token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般) + token(s=たく p=助動詞 l=たい t=助動詞-タイ f=連用形-一般))}
+    (> [p=助詞-係助詞 l=は|も] [p=形容詞 l=無い | p=動詞 l=有る])

@@ -1,0 +1,38 @@
+phase analysis
+
+use common::people::{
+    %GA_PLACE_ATTACHED,
+    %GA_PLACE_LEFT,
+    %GA_PLACE_MARK,
+    %GA_PLACE_RIGHT,
+    %GA_PLACE_RIGHT_HARA,
+}
+
+rule ga_place.two_noun =
+    a:[%GA_PLACE_LEFT]
+    b:[%GA_PLACE_LEFT adj]
+    ga:[%GA_PLACE_MARK adj]
+    right_noun:[%GA_PLACE_RIGHT]
+    where !(a: p=名詞-数詞 && b: p=名詞-数詞)
+    => a, b, ga, right_noun => merge(s=$s p=名詞-固有名詞-地名-一般 l=$s t= f= k=$a.k$b.kガ$right_noun.k fresh=固)
+
+rule ga_place.one_noun =
+    a:[%GA_PLACE_LEFT !p=名詞-数詞]
+    ga:[%GA_PLACE_MARK adj]
+    right_noun:[%GA_PLACE_RIGHT]
+    where !(a: adj && -1: %GA_PLACE_LEFT)
+    => a, ga, right_noun => merge(s=$s p=名詞-固有名詞-地名-一般 l=$s t= f= k=$a.kガ$right_noun.k fresh=固)
+
+rule ga_place.one_hara =
+    a:[%GA_PLACE_LEFT !p=名詞-数詞]
+    ga:[%GA_PLACE_MARK adj]
+    hara:[%GA_PLACE_RIGHT_HARA]
+    where !(a: adj && -1: %GA_PLACE_LEFT)
+    => a, ga, hara => merge(s=$s p=名詞-固有名詞-地名-一般 l=$s t= f= k=$a.kガハラ fresh=固)
+
+rule ga_place.one_attached =
+    a:[%GA_PLACE_LEFT !p=名詞-数詞]
+    ga:[%GA_PLACE_ATTACHED]
+    anchor a: s=*
+    where !(a: adj && -1: %GA_PLACE_LEFT)
+    => a, ga => merge(s=$s p=名詞-固有名詞-地名-一般 l=$s t= f= k=$a.kガ$ga.k[1:] fresh=固)

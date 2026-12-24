@@ -1,0 +1,50 @@
+phase analysis
+
+use common::cha::{%CHA_CLIP, %CHA_FUSED}
+use common::forms::{%STEM_CONTINUATIVE}
+
+rule cha_split.sugi_chau =
+    [p=接尾辞-形状詞的 l=過ぎ]{token(p=動詞-非自立可能 l=過ぎる t=上一段-ガ行 f=連用形-一般)}
+    [%CHA_FUSED]{token(p=助動詞 l=ちゃう t=五段-ワア行 f=終止形-一般)}
+    (> [EOS | p=補助記号])
+
+rule cha_split.irarenai =
+    (< [p=動詞])
+    [p=助動詞 l=ちゃう s=ちゃい f=連用形 !fk=fused]{split(token(s=ちゃ p=助詞-接続助詞 l=て t= f=) + token(s=い p=動詞-非自立可能 l=居る t=上一段-ア行 f=未然形-一般))}
+    [p=助動詞 l=られる s=らん f=未然形-撥音便]{token(f=未然形-一般)}
+    [p=助動詞 l=ない]
+
+rule cha_split.kou_shite_wa =
+    kou:[p=副詞 l=こう k=コウ]
+    shi:[p=動詞 l=為る s=し f=連用形 !fk=fused]
+    (> [p=助詞-接続助詞 s=て] [p=助詞-係助詞 l=は] [p=動詞-非自立可能 l=居る] [p=助動詞 l=られる])
+    => kou, shi => merge(s=$s p=動詞-一般 l=こうして_이러고 t=サ行変格 f=連用形-一般 k=コウシ fresh)
+
+rule cha_split.kou_shicha =
+    kou:[p=副詞 l=こう k=コウ]
+    shi:[p=動詞 l=為る s=し f=連用形 !fk=fused]
+    (> [p=助詞-接続助詞 l=て s=ちゃ] [p=動詞-非自立可能 l=居る] [p=助動詞 l=られる])
+    => kou, shi => merge(s=$s p=動詞-一般 l=こうして_이러고 t=サ行変格 f=連用形-一般 k=コウシ fresh)
+
+rule cha_split.kou_shichai =
+    kou:[p=副詞 l=こう k=コウ]
+    shi:[p=動詞 l=為る s=し f=連用形 !fk=fused]
+    (> [p=助動詞 l=ちゃう s=ちゃい] [p=助動詞 l=られる s=らん])
+    => kou, shi => merge(s=$s p=動詞-一般 l=こうして_이러고 t=サ行変格 f=連用形-一般 k=コウシ fresh)
+
+rule cha_split.koshinuke =
+    [p=名詞-普通名詞-一般 s=腰抜け]{split(token(s=腰 p=名詞-普通名詞-一般 l=腰 t= f= k=コシ fresh=和) + token(s=抜け p=動詞-一般 l=抜ける t=下一段-カ行 f=連用形-一般 k=ヌケ fresh=和))}
+    [%CHA_CLIP]
+    (> [EOS | p=補助記号])
+
+rule cha_split.iya =
+    (< [p=動詞])
+    ちゃい:[p=助動詞 l=ちゃう s=ちゃい %STEM_CONTINUATIVE]
+    や:[p=助動詞 l=や s=や adj]
+    => ちゃい => split(token(s=ちゃ p=助詞-接続助詞 l=て t= f= fresh) + token(s=い p=形状詞-一般 l=嫌 t= f= fresh))
+
+rule cha_split.obligation_quote =
+    (< [p=助動詞 l=ない s=なく])
+    ちゃっ:[p=助動詞 l=ちゃう s=ちゃっ]
+    て:[p=助詞-接続助詞 l=て s=て adj]
+    => ちゃっ, て => split(token(s=ちゃ p=助詞-接続助詞 l=て t= f= k=チャ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))

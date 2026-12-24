@@ -1,0 +1,22 @@
+phase analysis
+
+rule haya_tsu.exclaim =
+    速:[p=名詞-普通名詞 l=速 k=ソク]
+    っ:[p=補助記号 s=っ|ッ adj]
+    (> [EOS | p=補助記号])
+    => 速, っ => merge(s=$s p=形容詞-一般 l=早い t=形容詞 f=終止形-一般 k=ハヤッ fresh=和)
+
+rule haya_tsu.ha_yatte =
+    (< [p=副詞 | p=助詞 s=に|くらい|ぐらい|さえ|か|から | p=名詞 s=事|こと])
+    [p=動詞-一般 l=流行る s=はやっ]{split(token(s=は p=助詞-係助詞 l=は t= f= k=ハ fresh) + token(s=やっ p=動詞-一般 l=遣る t=五段-ラ行 f=連用形-促音便 k=ヤッ fresh))}
+    (> [p=助詞-接続助詞 s=て | p=助動詞 l=た|てる|てく])
+
+rule iteration_mark.name =
+    head:[p=名詞-固有名詞-人名 s:han[1:2] lb:kata[1:3]]
+    々:[p=補助記号 s=々 adj]
+    => head, 々 => merge(head s=$s l=$head.lb$head.lb k=)
+
+rule iteration_mark.noun =
+    head:[s:han[1:4] (p=名詞-普通名詞 | p=名詞-固有名詞-一般 | p=名詞-固有名詞-人名 s:han[1:2] | p=接尾辞-名詞的-一般 s:han[1:2])]
+    々:[p=補助記号 s=々 adj]
+    => head, 々 => merge(head s=$s l=$s k=)

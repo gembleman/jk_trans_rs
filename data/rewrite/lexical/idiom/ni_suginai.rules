@@ -1,0 +1,42 @@
+phase lexical
+
+rule ni_suginai.only =
+    [p=助詞-副助詞 l=だけ]{blank}
+    [p=助詞-格助詞 s=に]
+    (> [l=過ぎる] [l=ない|ず|ます])
+
+rule ni_suginai.plain =
+    (< [s=に])
+    [p=助詞-副助詞 s=しか]?{blank}
+    [p=動詞-非自立可能 l=過ぎる]{blank}
+    [p=助動詞 l=ない]{token(p=形容詞-一般 l="に過ぎない_불과하다" t=形容詞)}
+
+rule ni_suginai.continued =
+    (< [s=に])
+    [p=助詞-副助詞 s=しか]?{blank}
+    [p=動詞-非自立可能 l=過ぎる]{blank}
+    [p=助動詞 l=ず f=連用形]{token(s=なく p=形容詞-一般 l="に過ぎない_불과하다" t=形容詞 f=連用形-一般 k=ナク)}
+
+rule ni_suginai.literary =
+    (< [s=に])
+    [p=助詞-副助詞 s=しか]?{blank}
+    [p=動詞-非自立可能 l=過ぎる]{blank}
+    [p=助動詞 l=ず f=終止形|連体形]{token(s=ない p=形容詞-一般 l="に過ぎない_불과하다" t=形容詞 f=終止形-一般 k=ナイ)}
+
+rule ni_suginai.polite_past =
+    (< [s=に])
+    [p=助詞-副助詞 s=しか]?{blank}
+    [p=動詞-非自立可能 l=過ぎる]{blank}
+    [p=助動詞 l=ます]{blank}
+    [p=助動詞 l=ず s=ん]{blank}
+    [p=助動詞 l=です s=でし]{token(s=なかっ p=形容詞-一般 l="に過ぎない_불과하다" t=形容詞 f=連用形-促音便 k=ナカッ)}
+    [p=助動詞 l=た]
+    (> [!(p=助動詞)])
+
+rule ni_suginai.polite =
+    (< [s=に])
+    [p=助詞-副助詞 s=しか]?{blank}
+    [p=動詞-非自立可能 l=過ぎる]{blank}
+    [p=助動詞 l=ます]{token(s=ない p=形容詞-一般 l="に過ぎない_불과하다" t=形容詞 f=終止形-一般 k=ナイ)}
+    [p=助動詞 l=ず s=ん]{token(s=です l=です t=助動詞-デス f=終止形-一般 k=デス)}
+    (> [!(s=でし)])

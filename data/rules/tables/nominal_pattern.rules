@@ -1,0 +1,33 @@
+phase tables
+
+shape NominalPatternRow(
+    key link: Whole,
+    choose run: Tokens(whole),
+    choose host: Facts(CparticleCond),
+    choose follow: Facts(ParticleCond)
+) -> Realization
+
+shape NominalStructureRow(
+    key link: Whole,
+    choose run: Tokens(whole),
+    choose host: Facts(CparticleCond)
+) -> Truth
+
+table nominal_pattern : NominalPatternRow select first {
+    row np_ageku: "genitive" ; [p=名詞 l=挙げ句] ; p=名詞 nc=event|activity ; _ => Word("끝")
+    row np_ageku_ni: "genitive" ; [p=名詞 l=挙げ句 ; p=助詞-格助詞 s=に] ; p=名詞 nc=event|activity ; _ => Word("끝")
+    row np_nuki_niwa: "joined" ; [p=名詞 l=抜き ; p=助詞-格助詞 s=に ; p=助詞-係助詞 s=は] ; p=名詞|代名詞|接尾辞-名詞的 ; HodoNegated => Word(" 없이는")
+    row np_shidai_personal_da: "joined" ; [p=名詞 l=次第 ; p=助動詞 l=だ s=だ] ; wc=1.2020.02.01 | p=代名詞 nc=person ; _ => Word("달려 있")
+    row np_shidai_personal_desu: "joined" ; [p=名詞 l=次第 ; p=助動詞 l=です s=です] ; wc=1.2020.02.01 | p=代名詞 nc=person ; _ => Word("달려 있")
+    row np_shidai_dewa: "joined" ; [p=名詞 l=次第 ; p=助詞-格助詞 s=で ; p=助詞-係助詞 s=は] ; p=名詞|接尾辞-名詞的|代名詞 ; _ => Word("에 따라서")
+    row np_shidai_de: "joined" ; [p=名詞 l=次第 ; p=助詞-格助詞 s=で] ; p=名詞|接尾辞-名詞的|代名詞 ; _ => Word("에 따라")
+    row np_shidai_as_soon_as: "joined" ; [p=名詞 l=次第] ; p=名詞-普通名詞-サ変可能 ; _ => Word(" 대로")
+}
+
+table nominal_structure : NominalStructureRow select first {
+    row ns_shidai_dewa: "joined" ; [p=名詞 l=次第 ; p=助詞-格助詞|助動詞 s=で ; p=助詞-係助詞 s=は] ; p=名詞|接尾辞-名詞的|代名詞 => Holds
+    row ns_shidai_de: "joined" ; [p=名詞 l=次第 ; p=助詞-格助詞|助動詞 s=で] ; p=名詞|接尾辞-名詞的|代名詞 => Holds
+    row ns_shidai_da: "joined" ; [p=名詞 l=次第 ; p=助動詞 l=だ s=だ] ; p=名詞|接尾辞-名詞的|代名詞 => Holds
+    row ns_shidai_desu: "joined" ; [p=名詞 l=次第 ; p=助動詞 l=です s=です] ; p=名詞|接尾辞-名詞的|代名詞 => Holds
+    row ns_shidai_bare: "joined" ; [p=名詞 l=次第] ; p=名詞-普通名詞-サ変可能 => Holds
+}

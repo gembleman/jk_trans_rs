@@ -1,0 +1,545 @@
+phase lexical
+
+use common::spellings::{@STOMACH_WORDS}
+
+rule everyday.saki_ni_first =
+    (< [!(p=助詞-格助詞 s=の) !p=連体詞|名詞|代名詞|接尾辞 !(p=助動詞|動詞|形容詞 f=連体形) !s=さらに|更に|もっと|ずっと|遥か|はるか|もう少し|少し])
+    [p=名詞 l=先 s=先|さき]{retag(副詞, 先に_먼저)}
+    [p=助詞-格助詞 s=に adj]{blank}
+    (> [!l=は|も|有る|居る|見える|待つ|続く|進む])
+
+rule everyday.saki_ni_after_dake =
+    (< [p=助詞-副助詞 s=だけ])
+    [p=名詞 l=先 s=先|さき]{retag(副詞, 先に_먼저)}
+    [p=助詞-格助詞 s=に adj]{blank}
+
+rule everyday.toshi_ga_hanareru =
+    [p=名詞|接尾辞 l=年|歳|年齢|年令]{blank}
+    [p=助詞-格助詞 s=が|の adj]{blank}
+    [p=動詞 l=離れる adj]{lemma("年が離れる_나이 차이가 나다")}
+
+rule everyday.toshi_ga_adv_hanareru =
+    [p=名詞|接尾辞 l=年|歳|年齢|年令]{lemma("年の差_나이 차이")}
+    [p=助詞-格助詞 s=が]
+    [p=副詞|代名詞|名詞]
+    [p=助詞 s=も|は]?
+    [p=動詞 l=離れる]{lemma("出る_나다")}
+
+rule everyday.hanareru_apart =
+    (!< [p=名詞 l=心|気持ち|魂] [p=助詞-格助詞 s=が])
+    (< [!(p=助詞-格助詞 s=を)])
+    [p=動詞 l=離れる !f=意志推量形]{lemma(離れる_떨어지)}
+    (!> [p=名詞 l=前])
+    (!> [p=助動詞 l=た] [p=名詞 l=後])
+
+rule everyday.hanareru_apart_will =
+    (!< [p=名詞 l=心|気持ち|魂] [p=助詞-格助詞 s=が])
+    (< [!(p=助詞-格助詞 s=を|から)])
+    [p=動詞 l=離れる f=意志推量形]{lemma(離れる_떨어지)}
+
+rule everyday.kizutsuku = [p=動詞 l=傷付く]{lemma(傷付く_상처받)}
+
+rule everyday.makikomareru =
+    [p=動詞 l=巻き込む f=未然形]{blank}
+    [p=助動詞 l=れる adj]{token(p=動詞-一般 l=巻き込まれる_휘말리다 t=下一段-ラ行)}
+
+rule everyday.tabesaseru =
+    [p=動詞 l=食べる f=未然形]{blank}
+    [p=助動詞 l=させる adj]{token(p=動詞-一般 l=食べさせる_먹이다 t=下一段-サ行)}
+    (!> [p=助詞-接続助詞 s=て] [p=動詞 l=頂く])
+
+rule everyday.jitto_miru =
+    [p=副詞 l=じっと|じーっと]{lemma(じっと_빤히)}
+    (> [p=動詞 l=見る|見つめる|見詰める])
+
+rule everyday.jitto_miru_kocchi =
+    [p=副詞 l=じっと|じーっと]{lemma(じっと_빤히)}
+    (> [p=代名詞|名詞] [p=助詞-格助詞 s=を|の] [p=名詞]? [p=助詞-格助詞 s=を]? [p=動詞 l=見る|見つめる|見詰める])
+
+rule everyday.kikaretara =
+    (< [!(p=助詞-格助詞 s=に)])
+    [p=動詞 l=聞く s=^訊|^聞 f=未然形]{token(s=聞い l=聞く_물어보다 f=連用形-イ音便)}
+    [p=助動詞 l=れる adj]{blank}
+    (> [p=助動詞 s=たら | p=助詞-接続助詞 s=て|ても])
+    (!> [p=助詞-接続助詞 s=て] [l=仕舞う|居る|も])
+
+rule everyday.naka_inside =
+    (< [p=助詞-格助詞 s=の | p=補助記号 | p=連体詞 | BOS])
+    [s=ナカ l=ナカ]{retag(名詞-普通名詞-副詞可能, 中_안)}
+    (> [p=助詞])
+
+rule everyday.hitori_after_pronoun =
+    (< [p=代名詞 !l=何|誰|其れ|此れ|彼れ|何れ])
+    [p=名詞 l=一人 s=一人|ひとり]{retag(名詞-普通名詞-副詞可能, 一人_혼자)}
+    (> [!s=の|も|ずつ|しか])
+
+rule everyday.hitori_demo_fine =
+    (< [!(p=代名詞 l=誰) !s=もう|あと|の])
+    [p=名詞 l=一人 s=一人|ひとり]{retag(名詞-普通名詞-副詞可能, 一人_혼자)}
+    [p=助詞-格助詞|助動詞|助詞-副助詞 s=で|でも]
+    [p=助詞-係助詞 s=も adj]?
+    (> [l=大丈夫|平気|良い|構う|出来る|やる|行く|頑張る|生きる])
+
+rule everyday.hitori_after_adverb =
+    (< [p=副詞 l=ずっと|いつも|結局|また|まだ | p=名詞 s=今])
+    [p=名詞 l=一人 s=一人|ひとり]{retag(名詞-普通名詞-副詞可能, 一人_혼자)}
+    (> [p=助動詞 s=だ|だっ|です|でし|な])
+
+rule everyday.nandemo_nothing =
+    (< [s=特に|別に|いえ|いや|いいえ|ううん|うん] [p=補助記号]*)
+    [p=代名詞 l=何 k=ナン]{token(p=形容詞-一般 l="何でもない_아무것도 아니다" t=形容詞 f=終止形-一般)}
+    [p=助詞-格助詞|助動詞|助詞-副助詞 s=で|でも adj]{blank}
+    [p=助詞-係助詞 s=も adj]?{blank}
+    (> [EOS | p=補助記号])
+
+rule everyday.sou_deshita_recall =
+    (< [p=感動詞 | p=補助記号 | BOS])
+    [p=副詞 s=そう]{retag(感動詞-一般, そうだった_맞다)}
+    [p=助動詞 s=でし|だっ adj]{blank}
+    [p=助動詞 s=た adj]{blank}
+    (> [p=補助記号 s=!|っ])
+
+rule everyday.subete_wo =
+    [p=名詞 l=全て]{lemma("全て_모든 것")}
+    (> [p=助詞-格助詞 s=を])
+
+rule everyday.majime_talk =
+    [p=形状詞 l=真面目]{lemma(真面目_진지하다)}
+    (> [p=助動詞 s=に] [p=動詞 l=言う|話す|答える|考える|聞く])
+
+rule everyday.majime_face =
+    [p=形状詞 l=真面目]{lemma(真面目_진지하다)}
+    (> [p=助動詞 s=な] [p=名詞 s=顔|話|表情|質問|目|声|口調|相談|態度])
+
+rule everyday.taisetsu_matter =
+    [p=形状詞 l=大切]{lemma(重要_중요하다)}
+    (> [p=助動詞 s=な] [p=名詞 s=こと|事|話|お話|用事|仕事|役目|時期|任務|会議|用])
+
+rule everyday.taisetsu_na_n =
+    (< [p=名詞 s=順番|準備|基本|最初|最後|気持ち|時間|練習|努力|経験|タイミング|情報] [p=助詞 s=が|は|も])
+    [p=形状詞 l=大切]{lemma(重要_중요하다)}
+
+rule everyday.tsukiau_company =
+    (< [s=どこ|何処|とことん|最後 | p=助詞-副助詞 s=まで] [p=助詞|助動詞 s=で|も|まで|でも]*)
+    [p=動詞 l=付き合う]{lemma(付き合う_함께하)}
+
+rule everyday.goran_ni_ireru =
+    (< [p=助詞-接続助詞 s=て])
+    goran:[p=名詞 l=御覧]{token(p=動詞-非自立可能 s=見せ$ire.s[2:] l=見せる t=下一段-サ行 f=$ire.f k=ミセ)}
+    [p=助詞-格助詞 s=に adj]{blank}
+    ire:[p=動詞 l=入れる adj]{blank}
+
+rule everyday.motte_koi_no =
+    [p=動詞 l=持つ s=もっ]{retag(名詞-普通名詞-一般, もってこい_안성맞춤)}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=動詞 l=来る s=こい adj]{blank}
+    [p=助詞-格助詞 s=の adj]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ no_orth)}
+
+rule everyday.dare_ni_mo =
+    (< [!s=の])
+    [p=代名詞 l=誰]{lemma(誰_아무)}
+    (> [p=助詞-格助詞 s=に] [p=助詞-係助詞 s=も] [!l=負ける|劣る|譲る|勝る])
+
+rule everyday.koto_aru_kiku =
+    [p=動詞 l=聞く f=連用形]{lemma("聞く_들어 보")}
+    (> [p=助動詞 s=た|だ] [p=名詞 s=こと|事])
+
+rule everyday.koto_aru_iku =
+    (!< [p=動詞|名詞-普通名詞-サ変可能 | l=遊び|買い物|見舞い|花見|飲み|迎え] [p=助詞-格助詞 s=に])
+    [p=動詞 l=行く f=連用形]{lemma("行く_가 보")}
+    (> [p=助動詞 s=た|だ] [p=名詞 s=こと|事] [p=助詞]? [l=有る|無い|御座る])
+
+rule everyday.koto_aru_taberu =
+    [p=動詞 l=食べる f=連用形]{lemma("食べる_먹어 보")}
+    (> [p=助動詞 s=た|だ] [p=名詞 s=こと|事] [p=助詞]? [l=有る|無い|御座る])
+
+rule everyday.kikaretara_suddenly =
+    (< [s=急|突然|いきなり] [p=助詞|助動詞 s=に]?)
+    [p=動詞 l=聞く s=^訊|^聞 f=未然形]{token(s=聞い l=聞く_물어보다 f=連用形-イ音便)}
+    [p=助動詞 l=れる adj]{blank}
+    (> [p=助動詞 s=たら | p=助詞-接続助詞 s=て|ても])
+    (!> [p=助詞-接続助詞 s=て] [l=仕舞う|居る|も])
+
+rule everyday.jitto_mirareru =
+    (< [p=副詞 l=じっと|じっと_빤히])
+    [p=動詞 l=見る f=未然形]{blank}
+    [p=助動詞 l=られる adj]{token(p=動詞-一般 l=見る_쳐다보다 t=上一段-マ行)}
+    (> [p=助詞-接続助詞 s=と|て|ても|ちゃ | p=助動詞 s=たら | p=助動詞 l=てる])
+
+rule everyday.dare_ni_demo =
+    [p=代名詞 l=誰]{retag(副詞, 誰にでも_누구에게나)}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [s=で|でも adj]{blank}
+    [p=助詞-係助詞 s=も adj]?{blank}
+
+rule everyday.umarete_hajimete =
+    [p=動詞 l=生まれる f=連用形]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=副詞 l=初めて adj]{lemma("生まれて初めて_태어나서 처음")}
+    (> [!s=の])
+
+rule everyday.hara_ga_suku =
+    (< [!s=の])
+    [s=@STOMACH_WORDS]{blank}
+    [p=助詞-格助詞 s=が adj]?{blank}
+    [p=動詞 l=空く|減る adj]{lemma(空く_배고프다)}
+
+rule everyday.taihen_alarm =
+    (< [BOS | p=補助記号 | p=感動詞|形状詞])
+    [p=形状詞 l=大変]{lemma("大変_큰일이다")}
+    (> [EOS | p=補助記号 | p=助動詞 s=だ|です] [EOS | p=補助記号 | p=助詞-終助詞 s=よ|ぞ|わ|ー])
+
+rule everyday.taihenna_koto =
+    [p=形状詞 l=大変]{retag(名詞-普通名詞-一般, "大変な事_큰일")}
+    [p=助動詞 s=な adj]{blank}
+    [p=名詞 l=事 adj]{blank}
+    (> [!l=だ|です|の|は|で])
+
+rule everyday.kakatte_koi =
+    [p=動詞 l=掛かる f=連用形]{lemma(掛かる_덤비다)}
+    (> [p=助詞-接続助詞 s=て] [p=動詞 l=来る s=^こ|^来 f=命令形])
+
+rule everyday.kakatte_kina =
+    [p=動詞 l=掛かる f=連用形]{lemma(掛かる_덤비다)}
+    (> [p=助詞-接続助詞 s=て] [p=動詞 l=来る] [l=為さる|な])
+
+rule everyday.kakare = (< [BOS | p=補助記号]) [p=動詞 l=掛かる f=命令形]{lemma(掛かる_덤비다)}
+
+rule everyday.furo_ni_hairu =
+    [p=接頭辞 s=お|御]?{blank}
+    [p=名詞 l=風呂|御風呂 adj]{blank}
+    [p=助詞-格助詞 s=に|へ adj]?{blank}
+    [p=動詞 l=入る adj]{lemma(風呂に入る_목욕하다)}
+
+rule everyday.furo_bath =
+    [p=接頭辞 s=お|御]{blank}
+    [p=名詞 l=風呂|御風呂 adj]{lemma(風呂_목욕)}
+    (> [!l=掃除|場|で|から|の|屋|桶|上がり|上がる|沸く|沸かす|入れる|借りる|貸す|が|を])
+
+rule everyday.noun_kuse_ni =
+    (< [p=名詞|代名詞|接尾辞] [p=助詞-格助詞 s=の])
+    [p=名詞 l=癖]{retag(副詞, 癖に_주제에)}
+    [p=助詞-格助詞 s=に adj]{blank}
+    (> [EOS | p=補助記号 | p=名詞|代名詞|副詞|連体詞|接頭辞])
+
+rule everyday.kimatteru_desho =
+    (< [BOS | p=補助記号|感動詞|連体詞|代名詞 | s=は|って|から|の])
+    [p=動詞 l=決まる f=連用形]{blank}
+    [p=助詞-接続助詞|助動詞 s=て|てる|てん adj]{token(p=形容詞-一般 l="決まっている_당연하다" t=形容詞 f=終止形-一般)}
+    [p=動詞 l=居る s=いる adj]?{blank}
+    (> [EOS | p=補助記号 | p=助動詞 l=です|だ | p=助詞-終助詞|助詞-接続助詞|助詞-準体助詞])
+
+rule everyday.saigo_made =
+    [p=名詞 l=最後 k=サイゴ]{retag(副詞, 最後まで_끝까지)}
+    [p=助詞-副助詞 s=まで adj]{blank}
+    (> [!s=の|に|は|も|が|で])
+    (!> [p=形状詞-助動詞語幹 l=みたい | p=助動詞 l=らしい])
+
+rule everyday.tasukatta_relief =
+    (< [BOS | p=補助記号 | p=感動詞])
+    [p=動詞 l=助かる f=連用形]{lemma(助かる_살다)}
+    (> [p=助動詞 s=た|ました] [p=助詞-終助詞]* [EOS | p=補助記号])
+
+rule everyday.inochi_tasukaru =
+    [p=名詞 l=命 s=命]
+    [p=助詞 s=が|は|も|だけは]
+    [p=動詞 l=助かる]{lemma(助かる_살다)}
+
+rule everyday.kuse_ni_noun =
+    (< [p=名詞|代名詞|接尾辞])
+    [p=助詞-格助詞 s=の]{blank}
+    [p=名詞 l=癖 adj]{retag(副詞, 癖に_주제에)}
+    [p=助詞-格助詞 s=に adj]{blank}
+
+rule everyday.kuse_ni_clause =
+    (< [p=動詞|形容詞|助動詞 f=連体形|終止形 !l=だ|た])
+    [p=名詞 l=癖]{token(s=ながら l=ながら p=助詞-接続助詞 k=ナガラ no_orth)}
+    [p=助詞-格助詞 s=に adj]{blank}
+    (> [!l=成る|為る])
+
+rule everyday.kuse_ni_past =
+    (< [p=助動詞 l=た|だ f=連体形|終止形])
+    [p=名詞 l=癖]{token(s=の p=助詞-準体助詞 l=の k=ノ no_orth)}
+    [p=助詞-格助詞 s=に adj]
+    (> [!l=成る|為る])
+
+rule everyday.kuse_shite =
+    (< [p=動詞|形容詞|助動詞 f=連体形|終止形])
+    [p=名詞 l=癖]{token(s=ながら l=ながら p=助詞-接続助詞 k=ナガラ no_orth)}
+    [p=動詞 l=為る adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+
+rule everyday.sonna_fuu_ni =
+    [p=連体詞 l=そんな]{retag(副詞, そう)}
+    [p=名詞 l=風 k=フウ adj]{blank}
+    [p=助動詞|助詞-格助詞 s=に adj]{blank}
+
+rule everyday.konna_fuu_ni =
+    [p=連体詞 l=こんな]{retag(副詞, こう)}
+    [p=名詞 l=風 k=フウ adj]{blank}
+    [p=助動詞|助詞-格助詞 s=に adj]{blank}
+
+rule everyday.anna_fuu_ni =
+    [p=連体詞 l=あんな]{retag(副詞, ああ)}
+    [p=名詞 l=風 k=フウ adj]{blank}
+    [p=助動詞|助詞-格助詞 s=に adj]{blank}
+
+rule everyday.donna_fuu_ni_end =
+    [p=連体詞 l=どんな]{retag(副詞, どうやって)}
+    [p=名詞 l=風 k=フウ adj]{blank}
+    [p=助動詞|助詞-格助詞 s=に adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule everyday.donna_fuu_ni =
+    [p=連体詞 l=どんな]{retag(副詞, どう)}
+    [p=名詞 l=風 k=フウ adj]{blank}
+    [p=助動詞|助詞-格助詞 s=に adj]{blank}
+
+rule everyday.dou_iu_fuu_ni_end =
+    [p=副詞 s=どう]{retag(副詞, どうやって)}
+    [p=動詞 l=言う f=連体形 adj]{blank}
+    [p=名詞 l=風 k=フウ adj]{blank}
+    [p=助動詞|助詞-格助詞 s=に adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule everyday.sou_iu_fuu_ni =
+    [p=副詞 s=そう|こう|ああ|どう]
+    [p=動詞 l=言う f=連体形 adj]{blank}
+    [p=名詞 l=風 k=フウ adj]{blank}
+    [p=助動詞|助詞-格助詞 s=に adj]{blank}
+
+rule everyday.mou_te_iru =
+    (< [BOS | p=補助記号|助詞|感動詞|接続詞])
+    [p=副詞 l=もう k=モウ]{lemma(もう_벌써)}
+    (!> [p=副詞 sc=comparative_intensifier_follower | p=副詞 l=ちょい|^ちょい_])
+    (> [p=代名詞|名詞|助詞|副詞|形状詞|連体詞|助動詞]* [p=動詞 f=連用形 !l=知る|分かる] [p=助動詞 l=てる | p=助詞-接続助詞 s=て] [p=動詞 l=居る]? [EOS | p=補助記号 | p=助詞 | p=助動詞 !l=ない|ず|られる|たい|う])
+
+rule everyday.mou_tired = [p=副詞 l=もう_이미]{lemma(もう)} (> [p=動詞 l=疲れる])
+
+rule everyday.tsukare_change =
+    [p=動詞 l=疲れる]{lemma(疲れる_지치다)}
+    (> [l=せる|させる|切る|果てる])
+
+rule everyday.tsukare_chau =
+    [p=動詞 l=疲れる]{lemma(疲れる_지치다)}
+    (> [l=ちゃう adj] [EOS | !l=た|ます | l=た f=連体形-一般|仮定形-一般])
+
+rule everyday.tsukarete_shimau =
+    [p=動詞 l=疲れる]{lemma(疲れる_지치다)}
+    (> [p=助詞-接続助詞 s=て] [l=仕舞う])
+
+rule everyday.tsukare_by_doing =
+    (< [p=動詞 f=連用形-一般])
+    [p=動詞 l=疲れる adj]{lemma(疲れる_지치다)}
+
+rule everyday.tsukareta =
+    (< [BOS | !l=どっと !p=動詞 | p=動詞 !f=連用形-一般])
+    [p=動詞 l=疲れる f=連用形]{blank}
+    [p=助動詞 l=ちゃう f=連用形 adj]?{blank}
+    [p=助動詞 l=た s=た f=終止形 adj]{token(s=い p=形容詞-一般 l=疲れている_피곤하다 t=形容詞 f=終止形-一般)}
+
+rule everyday.tsukaremashita =
+    (< [BOS | !l=どっと !p=動詞 | p=動詞 !f=連用形-一般])
+    [p=動詞 l=疲れる f=連用形]{blank}
+    [p=助動詞 l=ちゃう f=連用形 adj]?{blank}
+    [p=助動詞 l=ます f=連用形 adj]{token(s=い p=形容詞-一般 l=疲れている_피곤하다 t=形容詞 f=終止形-一般)}
+    [p=助動詞 l=た f=終止形|連体形 adj]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)}
+
+rule everyday.tsukareta_noun =
+    (< [BOS | !p=動詞 | p=動詞 !f=連用形-一般])
+    [p=動詞 l=疲れる f=連用形]{blank}
+    [p=助動詞 l=た f=連体形 adj]{token(s=い p=形容詞-一般 l=疲れている_피곤하다 t=形容詞 f=連体形-一般)}
+
+rule everyday.mou_clipped =
+    (< [BOS | p=補助記号 | p=感動詞])
+    [p=副詞|感動詞 l=もう|もう_이미]{retag(感動詞-一般, もう_진짜)}
+    [p=補助記号|感動詞|記号 s=っ|ッ]{blank}
+
+rule everyday.mou_exclaimed =
+    (< [BOS | p=補助記号 | p=感動詞])
+    [p=副詞|感動詞 l=もう|もう_이미]{retag(感動詞-一般, もう_진짜)}
+    (> [s=^!|^っ|^ッ|^~|^ー])
+
+rule everyday.mou_scolding_because =
+    (< [BOS | p=補助記号 | p=感動詞])
+    [p=副詞|感動詞 l=もう|もう_이미]{retag(感動詞-一般, もう_진짜)}
+    (> [p=補助記号 s=、|…|…… adj] [p=補助記号 s=…|……]*3? [!p=補助記号]*12? [p=助詞-準体助詞 l=の] [p=助動詞 l=だ s=だ] [p=助詞 s=から] [p=助詞-終助詞]? [EOS | p=補助記号-句点|補助記号-一般])
+
+rule everyday.mou_scolding_person =
+    (< [BOS | p=補助記号 | p=感動詞])
+    [p=副詞|感動詞 l=もう|もう_이미]{retag(感動詞-一般, もう_진짜)}
+    (> [p=補助記号 s=、|…|…… adj] [p=補助記号 s=…|……]*3? [p=名詞|代名詞|接尾辞|接頭辞|感動詞]*4? [p=助詞 s=ったら|ってば])
+
+rule everyday.mou_scolding_word =
+    (< [BOS | p=補助記号 | p=感動詞])
+    [p=副詞|感動詞 l=もう|もう_이미]{retag(感動詞-一般, もう_진짜)}
+    (> [p=補助記号 s=、|…|…… adj] [p=補助記号 s=…|……]*3? [l=仕様|しょうが無い|仕方|仕方無い|心配|馬鹿|意地悪|冗談|吃驚|びっくり|本当])
+
+rule everyday.mou_scolding_what =
+    (< [BOS | p=補助記号 | p=感動詞])
+    [p=副詞|感動詞 l=もう|もう_이미]{retag(感動詞-一般, もう_진짜)}
+    (> [p=補助記号 s=、|…|…… adj] [p=補助記号 s=…|……]*3? [p=代名詞 l=何] [p=助詞-終助詞 s=よ])
+
+rule everyday.mattaku_mou =
+    [p=副詞 l=全く|ったく]{retag(感動詞-一般, 全くもう_정말이지)}
+    [p=副詞|感動詞 l=もう|もう_이미|もう_진짜 adj]{blank}
+    (> [EOS | p=補助記号 | s=^っ|^ッ|^~|^ー])
+
+rule everyday.mattaku_comma_mou =
+    [p=副詞 l=全く|ったく]{retag(感動詞-一般, 全くもう_정말이지)}
+    [p=補助記号 s=、 adj]{blank}
+    [p=副詞|感動詞 l=もう|もう_이미|もう_진짜 adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule everyday.mattaku_alone =
+    (< [BOS | p=補助記号-句点])
+    [p=副詞 l=全く]{retag(感動詞-一般, 全くもう_정말이지)}
+    (> [EOS | p=補助記号])
+
+rule everyday.zutto_with_tsuzukeru =
+    [p=副詞 l=ずっと]{blank}
+    (> [!p=補助記号|形容詞|形状詞]*8? [p=動詞 f=連用形] [p=動詞-非自立可能 l=続ける])
+
+rule everyday.ippai_of_feeling =
+    (< [p=形状詞|名詞-普通名詞-形状詞可能 | p=名詞 s=夢])
+    [p=名詞-普通名詞-形状詞可能 l=一杯 s=一杯 adj]{token(s=いっぱい)}
+
+rule everyday.other_side =
+    [p=副詞 l=もう]{retag(連体詞, もう_다른)}
+    (> [p=名詞 l=一方|片方|片側|片手|片足|片腕|片目|片割れ adj])
+
+rule everyday.one_side =
+    (!< [f=連体形|終止形])
+    [p=名詞 l=一方]{lemma(一方_한쪽)}
+    (> [p=助詞-格助詞 s=を|が|に|から|の|へ adj])
+
+rule everyday.various_things_exist =
+    [p=副詞 l=色々]{lemma("色々_여러 가지")}
+    [p=助詞-格助詞 s=と adj]?{blank}
+    (> [p=動詞 l=有る|聞く|話す|言う|教える|教わる|見る|読む|知る|買う|作る|調べる|試す|食べる|忘れる|思い出す|やる|書く|持つ|集める|学ぶ|確かめる|試みる|喋る|語る|貰う|用意|覚える])
+
+rule everyday.various_things_done =
+    [p=副詞 l=色々]{lemma("色々_여러 가지")}
+    [p=助詞-格助詞 s=と adj]?{blank}
+    (> [p=名詞 l=質問|勉強|準備|用意|経験|体験|説明|想像|注文|相談 adj] [p=動詞 l=為る])
+
+rule everyday.clothes_to_change =
+    [p=名詞 l=着替え !s=着替]{lemma("着替え_갈아입을 옷")}
+    (> [p=助詞 s=を|も|が|は] [p=動詞|形容詞|名詞 l=持つ|用意|準備|取る|出す|置く|貸す|渡す|選ぶ|買う|有る|無い|要る|届ける|忘れる])
+
+rule everyday.look_after_someone =
+    (< [p=名詞|代名詞|接尾辞])
+    [p=助詞-格助詞 s=の]{token(s=を l=を)}
+    [p=名詞|形状詞 l=面倒 adj]{blank}
+    [p=助詞 s=も|は|が|くらい|ぐらい adj]{blank}
+    [p=副詞]?
+    [p=動詞 l=見る]{lemma("面倒を見る_돌보다")}
+
+rule everyday.look_after =
+    [p=名詞|形状詞 l=面倒]{blank}
+    [p=助詞 s=も|は|が|くらい|ぐらい]{blank}
+    [p=副詞]?
+    [p=動詞 l=見る]{lemma("面倒を見る_돌보다")}
+
+rule everyday.foul_smell =
+    (!< [p=名詞])
+    [p=形容詞 l=臭い]{lemma(臭い_고약하다)}
+    (> [p=名詞 l=匂い|臭い|臭気|息])
+
+rule everyday.absorbed_adverb =
+    (!< [p=助詞-格助詞 s=に])
+    [p=形状詞|名詞 l=夢中]{token(p=副詞 l=夢中で_정신없이 t= f=)}
+    [p=助動詞|助詞-格助詞 s=で adj]{blank}
+    (> [p=動詞 !l=居る|有る|いる|ある])
+
+rule everyday.have_you_woken =
+    [p=接頭辞 l=御]{token(s=起き p=動詞-一般 l=起きる t=上一段-カ行 f=連用形-一般)}
+    [p=名詞 l=目覚め adj]{token(s=まし p=助動詞 l=ます t=助動詞-マス f=連用形-一般)}
+    [p=助動詞 l=です adj]{token(s=た p=助動詞 l=た t=助動詞-タ f=終止形-一般)}
+
+rule everyday.unhurt_noun =
+    [l=無傷]{token(p=連体詞 l=無傷の_멀쩡한 t= f=)}
+    [s=の|な adj]{blank}
+    (> [p=名詞|接頭辞])
+
+rule everyday.unhurt_adverb =
+    [l=無傷]{token(p=副詞 l=無傷で_무사히 t= f=)}
+    [s=で adj]{blank}
+    (> [p=動詞 !l=居る|有る|済む])
+
+rule everyday.just_woken =
+    [p=名詞 l=寝起き]{token(p=連体詞 l="寝起きの_막 자고 일어난" t= f=)}
+    [p=助詞-格助詞 s=の adj]{blank}
+    (> [p=名詞])
+
+rule everyday.as_soon_as_came =
+    [p=動詞 f=連用形]
+    [p=助動詞|助詞-接続助詞 l=た|て adj]{token(s=て p=助詞-接続助詞 l=て t= f=)}
+    [l=早々]{token(s=すぐ p=副詞 l=直ぐ)}
+    [p=助詞-格助詞 s=に adj]?{blank}
+    (!> [p=助詞-格助詞 s=の])
+
+rule everyday.stop_off_at =
+    (< [p=助詞-格助詞 s=に|へ])
+    [p=名詞 l=寄り道]{blank}
+    [p=動詞 l=為る adj]{lemma(寄り道する_들르다)}
+
+rule everyday.stop_off =
+    [p=名詞 l=寄り道]{blank}
+    [p=助詞-格助詞 s=を adj]?{blank}
+    [p=動詞 l=為る]{lemma("寄り道する_딴 데 들르다")}
+
+rule everyday.just_woken_so =
+    [p=名詞 l=寝起き]{token(p=副詞 l="寝起きで_막 자고 일어나서" t= f=)}
+    [s=で adj]{blank}
+
+rule everyday.enthrall_causative =
+    [p=形状詞|名詞 l=夢中]{blank}
+    [s=に adj]{blank}
+    [p=動詞 l=為る s=さ adj]{token(p=動詞-一般 l="夢中になる_푹 빠지" t=サ行変格)}
+    (> [p=助動詞 l=せる])
+
+rule everyday.enthrall =
+    [p=形状詞|名詞 l=夢中]{token(p=副詞 l="夢中に_푹 빠지게" t= f=)}
+    [s=に adj]{blank}
+    (> [p=動詞 l=為る])
+
+rule everyday.once_de =
+    (< [p=副詞 l=嘗て])
+    [p=助詞-格助詞 s=で adj]{blank}
+
+rule everyday.right_right_listen =
+    [p=副詞 l=そう]{token(p=感動詞-一般 l="そうそう_맞아 맞아" t= f=)}
+    [p=副詞 l=そう adj]{blank}
+    (> [p=動詞 f=連用形] [p=助詞-接続助詞 s=て|で] [p=助詞-終助詞 | l=呉れる|下さる])
+
+rule everyday.not_so_often =
+    [p=副詞 l=そう]{token(p=副詞 l=そうそう_그리)}
+    [p=副詞 l=そう adj]{blank}
+    (> [l=無い|簡単|上手い|旨い|容易|有る|居る|楽 | p=動詞 f=未然形])
+
+rule everyday.cannot_eat =
+    (< [p=名詞 nc=food | l=辛い|甘い|苦い|酸っぱい|脂っこい] [p=名詞 l=物]? [p=助詞-準体助詞 s=の]?)
+    [p=助詞 s=が|は|も]{token(s=は p=助詞-係助詞 l=は)}
+    [l=苦手]{lemma("苦手_못 먹다")}
+
+rule everyday.hard_to_be_done_to =
+    (< [p=助動詞 l=れる|られる f=連体形] [p=助詞-準体助詞 s=の] [p=助詞 s=が|は|も])
+    [l=苦手]{lemma(苦手_힘들다)}
+
+rule everyday.not_good_at_doing =
+    (< [p=動詞|助動詞 !l=れる|られる f=連体形] [p=助詞-準体助詞 s=の])
+    [p=助詞 s=が]{token(s=を p=助詞-格助詞 l=を)}
+    [l=苦手 adj]{lemma("苦手_잘 못하다")}
+
+rule everyday.not_good_at_doing_topic =
+    (< [p=動詞|助動詞 f=連体形] [p=助詞-準体助詞 s=の] [p=助詞 s=は|も])
+    [l=苦手]{lemma("苦手_잘 못하다")}
+
+rule everyday.hard_to_take =
+    (< [p=名詞|接尾辞|代名詞 nc=person|animal|place|tool|vehicle|medium] [p=助詞 s=が|は|も])
+    [l=苦手]{lemma(苦手_힘들다)}
+
+rule everyday.situation_settles =
+    (< [p=名詞|形状詞 l=状況|事態|気持ち|心|気分|感情|騒ぎ|病状|症状|体調|仕事|生活|雨|風|雪|水位|痛み|興奮|呼吸|動悸 adj] [p=助詞 s=が|も|は])
+    [p=動詞 l=落ち着く]{lemma(落ち着く_가라앉다)}

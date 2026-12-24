@@ -1,0 +1,402 @@
+phase lexical
+
+use common::boundary::{%HOSTLESS_BOUNDARY}
+use common::forms::{%STEM_CONTINUATIVE}
+use common::people::{@FIRST_PERSON_SELF_TERMS}
+use common::phrase_frames::{
+    @SPAN_NOUNS,
+    %MAGARU_AFTER_KADO,
+    %MAGARU_DIRECTION_NI,
+    %RANGE_NOUN,
+    %RANGE_QUANTITY,
+    %TSUITE_NI_AFTER_BRACKET,
+    %TSUITE_NI_AFTER_KA,
+}
+use common::tokoro::{%TOKORO_PROGRESS_HOST}
+use common::yori_start::{
+    %TIME_POINT_NOUN,
+    %TIME_UNIT_COUNTER,
+    %YORI_ADVERBIAL_START_HOST,
+    %YORI_COMPARISON_CUE,
+    %YORI_DEGREE_CUE,
+    %YORI_GRADABLE_AHEAD,
+    %YORI_TOPIC_NOUN_AHEAD,
+}
+
+rule postposition.wo_ni_frame =
+    (< [p=助詞-格助詞 s=を])
+    [p=名詞 l=中心|対象|契機|きっかけ|切っ掛け|軸|目的|前提|柱|焦点|主眼|中核|土台|主体|基準|背景|舞台|筆頭|先頭|相手]
+    ni:[p=助詞-格助詞 s=に adj]{token(s=へ l=へ)}
+    (!> [p=動詞 l=据える|置く|据え置く])
+    => mark ni postposition_frame
+
+rule postposition.wo_ni_moto =
+    (< [p=助詞-格助詞 s=を])
+    moto:[p=名詞 s=基|元|もと]{retag(名詞-普通名詞-一般, 基_바탕)}
+    ni:[p=助詞-格助詞 s=に adj]{token(s=へ l=へ)}
+    (!> [p=動詞 l=戻す|戻る|返す])
+    => mark ni postposition_frame
+
+rule postposition.wo_ni_ki =
+    (< [p=助詞-格助詞 s=を])
+    ki:[p=名詞 s=機]{retag(名詞-普通名詞-一般, 機_계기)}
+    ni:[p=助詞-格助詞 s=に adj]{token(s=へ l=へ)}
+    => mark ni postposition_frame
+
+rule postposition.wo_ni_kawakiri =
+    (< [p=助詞-格助詞 s=を])
+    kawakiri:[p=名詞 l=皮切り k=カワキリ]{retag(名詞-普通名詞-一般, 皮切り_시작)}
+    ni:[p=助詞-格助詞 s=に adj]{token(s=へ l=へ)}
+    => mark ni postposition_frame
+
+rule postposition.no_naka_de_superlative =
+    (< [!sc=first_person_pronoun_lemma !l=@FIRST_PERSON_SELF_TERMS] [p=助詞-格助詞 s=の])
+    naka:[p=名詞 s=中]{retag(名詞-普通名詞-一般, 内_중)}
+    de:[p=助詞-格助詞 s=で adj]
+    [!p=補助記号]*12?
+    [p=副詞|名詞 s=最も|一番|唯一]
+
+rule postposition.no_naka_de_superlative_after_clause =
+    (< [p=動詞|形容詞|助動詞 f=連体形])
+    naka:[p=名詞 s=中]{retag(名詞-普通名詞-一般, 内_중)}
+    de:[p=助詞-格助詞 s=で adj]
+    [!p=補助記号]*12?
+    [p=副詞|名詞 s=最も|一番|唯一]
+
+rule postposition.no_naka_de_immersion =
+    (< [p=名詞 sc=naka_immersion_noun])
+    no:[p=助詞-格助詞 s=の adj]{blank}
+    naka:[p=名詞 s=中 adj]{retag(名詞-普通名詞-副詞可能, 中_속)}
+    de:[p=助詞-格助詞 s=で adj]
+
+rule postposition.keijoshi_compound_head =
+    head:[p=形状詞-一般 s:kanji d=名詞 !(l=大丈夫|残念)]{retag(名詞-普通名詞-一般, "=")}
+    (> [p=名詞-普通名詞|接尾辞-名詞的-一般 !p=名詞-普通名詞-形状詞可能 s:kanji|kata|"ー"])
+    anchor head: s=*
+
+rule postposition.yori_ni_mo_yotte =
+    yori:[p=副詞 l=より k=ヨリ]{retag(副詞, よりにもよって_하필이면)}
+    ni:[p=助詞-格助詞 s=に adj]
+    mo:[p=助詞-係助詞 s=も adj]?
+    yotte:[p=動詞 l=因る s=よっ adj]
+    te:[p=助詞-接続助詞 s=て adj]
+    => ni, mo, yotte, te => blank
+
+rule postposition.buri_ni_after_counter =
+    (< [p=名詞-数詞] [p=名詞-普通名詞-助数詞可能|接尾辞-名詞的-助数詞])
+    buri:[p=接尾辞-名詞的-一般 s=ぶり|振り]{retag(副詞, 振りに_만에)}
+    ni:[p=助詞-格助詞 s=に adj]{blank}
+
+rule postposition.buri_after_counter =
+    (< [p=名詞-数詞] [p=名詞-普通名詞-助数詞可能|接尾辞-名詞的-助数詞])
+    buri:[p=接尾辞-名詞的-一般 s=ぶり|振り]{retag(接尾辞-名詞的-一般, 振り_만)}
+
+rule postposition.buri_after_span = (< [p=名詞 l=@SPAN_NOUNS]) buri:[p=接尾辞-名詞的-一般 s=ぶり|振り]{retag(接尾辞-名詞的-一般, 振り_만)}
+
+rule postposition.gawa_after_predicate =
+    (< [p=動詞|助動詞|形容詞 f=連体形 !fk=fused])
+    gawa:[p=名詞-普通名詞-一般 s=側]{retag(名詞-普通名詞-一般, 側_쪽)}
+
+rule postposition.gawa_after_quoted_verb =
+    (< [p=補助記号-括弧開] [p=名詞-普通名詞-サ変可能]? [p=動詞] [p=助動詞 l=れる|られる|た]? [p=補助記号-括弧閉])
+    gawa:[p=名詞-普通名詞-一般 s=側 k=ガワ]{retag(名詞-普通名詞-一般, 側_쪽)}
+
+rule postposition.skill_ga_becomes_good =
+    (< [p=名詞-普通名詞-サ変可能 !l=料理 | p=助詞-準体助詞 s=の | p=名詞 l=事|歌])
+    ga:[p=助詞-格助詞 s=が]{token(s=を p=助詞-格助詞 l=を t= f=)}
+    (> [p=形容詞 l=旨い s=うまく] [p=動詞 l=成る])
+
+rule postposition.cooking_ga_becomes_good =
+    (< [p=助詞-係助詞 | BOS] [l=料理])
+    ga:[p=助詞-格助詞 s=が]{token(s=を p=助詞-格助詞 l=を t= f=)}
+    (> [p=形容詞 l=旨い s=うまく] [p=動詞 l=成る])
+
+rule postposition.tsuite_ha =
+    (< (%TSUITE_NI_AFTER_BRACKET | %TSUITE_NI_AFTER_KA))
+    tsui:[p=動詞 l=つく s=つい]{retag(副詞, ついては_대해서는)}
+    te:[p=助詞-接続助詞 s=て adj]{blank}
+    ha:[p=助詞-係助詞 l=は adj]{blank}
+
+rule postposition.tsuite_mo_after_bracket =
+    (< [p=補助記号-括弧閉] [p=助詞-格助詞 s=に])
+    tsui:[p=動詞 l=つく s=つい]{retag(副詞, ついても_대해서도)}
+    te:[p=助詞-接続助詞 s=て adj]{blank}
+    mo:[p=助詞-係助詞 s=も adj]{blank}
+
+rule postposition.tsuite =
+    (< (%TSUITE_NI_AFTER_BRACKET | %TSUITE_NI_AFTER_KA))
+    tsui:[p=動詞 l=つく s=つい]{retag(副詞, ついて_대해)}
+    te:[p=助詞-接続助詞 s=て adj]{blank}
+    (!> [p=助詞-係助詞|助詞-格助詞 s=は|も|の])
+
+rule postposition.tsuite_no_after_bracket =
+    (< [p=補助記号-括弧閉] [p=助詞-格助詞 s=に])
+    tsui:[p=動詞 l=つく s=つい]{retag(連体詞, ついての_대한)}
+    te:[p=助詞-接続助詞 s=て adj]{blank}
+    no:[p=助詞-格助詞 s=の adj]{blank}
+
+rule postposition.wo_tooshite_after_bracket =
+    (< [p=補助記号-括弧閉] [p=助詞-格助詞 s=を])
+    tooshi:[p=動詞 l=通す|通ずる|通じる s=通し|通じ]{retag(副詞, 通して_통해)}
+    te:[p=助詞-接続助詞 s=て adj]{blank}
+    (!> [p=動詞-非自立可能])
+
+rule postposition.ni_wataru_range =
+    (< (%RANGE_QUANTITY | %RANGE_NOUN))
+    ni:[p=助詞-格助詞|助動詞 s=に]
+    mo:[p=助詞-係助詞 s=も adj]?
+    wata:[p=動詞 l=渡る !fk=fused]
+    te:[p=助詞-接続助詞 s=て adj]?
+    (> r:[_])
+    => ni => token(p=助詞-格助詞 l=にわたる t= f=)
+       mo => blank
+       wata if te => retag(副詞, 渡って_걸쳐)
+       wata if r: p=助動詞|助詞|形状詞-助動詞語幹 | p=名詞 nc=formal => lemma(跨がる)
+       wata if %STEM_CONTINUATIVE => retag(副詞, 渡り_걸쳐)
+       wata if f=連体形 => retag(連体詞, 渡る_걸친)
+       wata => lemma(跨がる)
+       te if wata: f=連用形 => blank
+
+rule postposition.ni_wataru =
+    ni:[p=助詞-格助詞 s=に]
+    mo:[p=助詞-係助詞 s=も adj]?
+    wata:[p=動詞 l=渡る s=^わた !fk=fused]
+    te:[p=助詞-接続助詞 s=て adj]?
+    => ni => token(l=にわたる)
+       mo => blank
+       wata if te => retag(副詞, 渡って_걸쳐)
+       wata if %STEM_CONTINUATIVE => retag(副詞, 渡り_걸쳐)
+       wata if f=連体形 => retag(連体詞, 渡る_걸친)
+       te if wata: f=連用形 => blank
+
+rule postposition.ni_mukeru_adnominal =
+    ni:[p=助詞-格助詞 s=に|へ]{token(s=を l=を)}
+    muke:[p=動詞 l=向ける s=向け adj]{retag(連体詞, 向けた_향한)}
+    ta:[p=助動詞 l=た s=た f=連体形 !fk=fused adj]{blank}
+    (> [p=名詞-普通名詞])
+
+rule postposition.ni_mukatte =
+    ni:[p=助詞-格助詞 s=に|へ]{token(s=を l=を)}
+    muka:[p=動詞 l=向かう k=ムカッ adj]{retag(副詞, 向かって_향해)}
+    te:[p=助詞-接続助詞 s=て adj]{blank}
+    (!> [p=動詞-非自立可能])
+    (!> [p=助詞-係助詞 l=も|は])
+    (!> [p=形容詞 l=良い k=イイ|ヨイ])
+    (!> [p=形容詞 s=良い] [p=助動詞])
+
+rule postposition.ni_ki_wo_tsukeru =
+    (< [p=名詞 !p=名詞-普通名詞-副詞可能 !s=本当|ほんと|ほんとう])
+    ni:[p=助詞-格助詞 s=に]{token(s=を l=を)}
+    ki:[p=名詞 l=気 adj]
+    wo:[p=助詞-格助詞 s=を adj]
+    [p=動詞 l=付ける|着ける adj]
+
+rule postposition.te_iru_tokoro_da =
+    (< [%TOKORO_PROGRESS_HOST] [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=居る f=連体形 !fk=fused])
+    ところ:[p=名詞 s=ところ|所]{retag(名詞-普通名詞-一般, 所_중)}
+    (> [p=助動詞 l=だ|です] [p=助動詞|助詞-終助詞 !s=か]* [EOS | p=補助記号])
+
+rule postposition.teru_tokoro_da =
+    (< [%TOKORO_PROGRESS_HOST] [p=助動詞 l=てる f=連体形 !fk=fused])
+    ところ:[p=名詞 s=ところ|所]{retag(名詞-普通名詞-一般, 所_중)}
+    (> [p=助動詞 l=だ|です] [p=助動詞|助詞-終助詞 !s=か]* [EOS | p=補助記号])
+
+rule postposition.te_ita_tokoro_da =
+    (< [%TOKORO_PROGRESS_HOST] [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=居る f=連用形 !fk=fused] [p=助動詞 l=た f=連体形 !fk=fused])
+    ところ:[p=名詞 s=ところ|所]{retag(名詞-普通名詞-一般, 所_중)}
+    (> [p=助動詞 l=だ|です] [p=助動詞|助詞-終助詞 !s=か]* [EOS | p=補助記号])
+
+rule postposition.wo_fumae_te =
+    (< [p=助詞-格助詞 s=を])
+    fumae:[p=動詞 l=踏まえる k=フマエ f=連用形 !fk=fused]{retag(副詞, 踏まえて_바탕으로)}
+    te:[p=助詞-接続助詞 s=て adj]{blank}
+
+rule postposition.wo_fumae_renyou =
+    (< [p=助詞-格助詞 s=を])
+    fumae:[p=動詞 l=踏まえる k=フマエ f=連用形 !fk=fused]{retag(副詞, 踏まえ_바탕으로)}
+    (> [p=補助記号])
+
+rule postposition.wo_fumae_adnominal =
+    (< [p=助詞-格助詞 s=を])
+    fumae:[p=動詞 l=踏まえる k=フマエ]{retag(連体詞, 踏まえた_바탕)}
+    ta:[p=助動詞 l=た s=た f=連体形 !fk=fused adj]{blank}
+    (> [p=名詞-普通名詞])
+    (!> [p=名詞 l=上])
+
+rule postposition.bracket_toiu_noun =
+    (< [p=補助記号-括弧閉 s=")"|"]"|"}"|」|』|】|〕|〉|》|”|’])
+    to:[p=助詞-格助詞 s=と]{token(s=という p=助詞-格助詞 l=という)}
+    iu:[p=動詞 l=言う k=イウ f=連体形 !fk=fused adj]{blank}
+    (> [p=名詞-普通名詞 !l=訳])
+
+rule postposition.bracket_toiu_no =
+    (< [p=補助記号-括弧閉 s=")"|"]"|"}"|」|』|】|〕|〉|》|”|’])
+    to:[p=助詞-格助詞 s=と]{token(s=という p=助詞-格助詞 l=という)}
+    iu:[p=動詞 l=言う k=イウ f=連体形 !fk=fused adj]{blank}
+    (> [p=助詞-準体助詞 s=の] [p=助詞-係助詞|助詞-格助詞 s=は|が|を|も])
+
+rule postposition.magaru_wo = (< [p=助詞-格助詞 s=を]) [p=動詞 l=曲がる]{retag(動詞-一般, 曲がる_돌다)}
+
+rule postposition.magaru_direction =
+    (< (%MAGARU_DIRECTION_NI | %MAGARU_AFTER_KADO))
+    [p=動詞 l=曲がる]{retag(動詞-一般, 曲がる_돌다)}
+    (!> [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=居る|いる|おる])
+
+rule postposition.magaru_place = (< [p=名詞|代名詞 s=そこ|ここ|あそこ|どこ] [p=助詞-格助詞 s=で]) [p=動詞 l=曲がる]{retag(動詞-一般, 曲がる_돌다)}
+
+rule postposition.magaru_kado = [p=動詞 l=曲がる f=連体形 !fk=fused]{retag(動詞-一般, 曲がる_돌다)} (> [p=名詞 s=角|カド|かど|交差点|道])
+
+rule postposition.magaru_kado_direction =
+    [p=名詞 s=角|カド|かど]{retag(名詞-普通名詞-一般, 角_모퉁이)}
+    (> [p=助詞-格助詞 s=を] [p=名詞 l=右|左] [p=助詞-格助詞 s=に|へ] [p=動詞 l=曲がる])
+
+rule postposition.magaru_kado_noun = (< [p=動詞 l=曲がる f=連体形 !fk=fused]) [p=名詞 s=角|カド|かど]{retag(名詞-普通名詞-一般, 角_모퉁이)}
+
+rule postposition.kagitte_after_deictic_time =
+    (< [p=連体詞 sc=demonstrative_adnominal_lemma|deictic_adnominal_lemma]
+       [p=名詞-普通名詞-副詞可能 wc=1.1600.01.01|1.1633.01.01 adj]
+       [p=助詞-格助詞 s=に adj])
+    kagitte:[p=動詞 l=限る k=カギッ adj]{retag(副詞, 限って_하필)}
+    te:[p=助詞-接続助詞 s=て adj]{blank}
+    (!> [p=助詞|助動詞 s=は|も|って|と|の])
+
+rule postposition.kagitte_after_predicate_time =
+    (< [p=動詞|形容詞|助動詞 f=連体形 !fk=fused | p=助詞-格助詞 s=の | p=助詞-副助詞 s=って]
+       [p=名詞-普通名詞-副詞可能 wc=1.1600.01.01|1.1633.01.01 adj]
+       [p=助詞-格助詞 s=に adj])
+    kagitte:[p=動詞 l=限る k=カギッ adj]{retag(副詞, 限って_하필)}
+    te:[p=助詞-接続助詞 s=て adj]{blank}
+    (!> [p=助詞|助動詞 s=は|も|って|と|の])
+
+rule postposition.kagitte_after_today =
+    (< [p=名詞 s=今日])
+    ni:[p=助詞-格助詞 s=に adj]{blank}
+    kagitte:[p=動詞 l=限る k=カギッ adj]{retag(副詞, 限って_하필)}
+    te:[p=助詞-接続助詞 s=て adj]{blank}
+    (!> [p=助詞|助動詞 s=は|も|って|と|の])
+
+rule postposition.tsuide_after_sahen_no =
+    (< [p=名詞-普通名詞-サ変可能|名詞-普通名詞-サ変形状詞可能])
+    no:[p=助詞-格助詞 s=の adj]{token(s=する p=動詞-非自立可能 l=為る f=連体形-一般)}
+    tsuide:[p=名詞 s=ついで|序で]{token(s=序で p=名詞-普通名詞-一般 l=ついで_김)}
+    [p=助詞-格助詞 s=に adj]
+
+rule postposition.tsuide_after_noun_no =
+    (< [p=名詞])
+    no:[p=助詞-格助詞 s=の adj]{blank}
+    tsuide:[p=名詞 s=ついで|序で]{token(s=序で p=名詞-普通名詞-一般 l=ついで_김)}
+    [p=助詞-格助詞 s=に adj]
+
+rule postposition.tsuide_after_predicate =
+    (< [p=動詞|助動詞 (f=連体形 !fk=fused | %STEM_CONTINUATIVE)])
+    tsuide:[p=名詞 s=ついで|序で]{token(s=序で p=名詞-普通名詞-一般 l=ついで_김)}
+    [p=助詞-格助詞 s=に adj]
+
+rule postposition.yori_time_point =
+    [%TIME_POINT_NOUN]
+    yori:[p=助詞-格助詞 s=より adj]{token(s=から l=から k=カラ)}
+    (!> %YORI_COMPARISON_CUE)
+    (!> %YORI_GRADABLE_AHEAD)
+    (!> %YORI_TOPIC_NOUN_AHEAD)
+
+rule postposition.yori_degree_after_mo =
+    (< [p=助詞-係助詞 s=も])
+    yori:[p=助詞-格助詞 s=より adj]{retag(副詞, より)}
+    (> [p=形容詞|形状詞|副詞|名詞-普通名詞-形状詞可能])
+
+rule postposition.do_intensifier =
+    (!< [s=ど|ドっ|どっ])
+    do:[p=副詞|接頭辞 s=ど|ド]{retag(副詞, 超)}
+    (> [p=形容詞|形状詞|名詞-普通名詞-形状詞可能 adj | p=名詞-普通名詞 wc=1.2340|1.2040|1.3 adj])
+
+rule postposition.yori_adverbial_start =
+    (< [%HOSTLESS_BOUNDARY])
+    [%YORI_ADVERBIAL_START_HOST]
+    yori:[p=助詞-格助詞 s=より adj]{token(s=から l=から k=カラ)}
+    (> [p=補助記号-読点])
+    (!> [p=補助記号-読点] [%YORI_DEGREE_CUE])
+
+rule postposition.yori_clock_unit =
+    (< [p=名詞-数詞])
+    [%TIME_UNIT_COUNTER]
+    yori:[p=助詞-格助詞 s=より adj]{token(s=から l=から k=カラ)}
+    (!> %YORI_COMPARISON_CUE)
+    (!> %YORI_GRADABLE_AHEAD)
+    (!> %YORI_TOPIC_NOUN_AHEAD)
+
+rule postposition.no_ni_kiga_tsuku =
+    (< [p=助詞-準体助詞 s=の])
+    [p=助詞-格助詞 s=に adj]{token(s=を l=を)}
+    (> [p=名詞 l=気] [p=助詞 s=が|も|は]? [p=動詞 l=付く])
+
+rule postposition.no_ni_kizuku =
+    (< [p=助詞-準体助詞 s=の])
+    [p=助詞-格助詞 s=に adj]{token(s=を l=を)}
+    (> [p=動詞 l=気付く])
+
+rule postposition.to_iwareru_quote =
+    [p=助詞-接続助詞 s=と]{retag(助詞-格助詞, と)}
+    (> [p=副詞 l=良く|何時も|時々|度々]? [p=動詞 l=言う f=未然形] [p=助動詞 l=れる])
+
+rule postposition.than_without_focus =
+    (< [!l=何|誰|何処|何時|何れ|何方|どれ|どちら])
+    [p=助詞-格助詞 s=より]
+    [p=助詞-係助詞 s=も]{blank}
+    (> [!(EOS | p=補助記号-句点)])
+
+rule postposition.than_asked_back =
+    (< [p=助詞-格助詞 s=より] [p=助詞-係助詞 s=も])
+    ka:[p=助詞-終助詞 s=か adj]{blank}
+    (> [EOS | p=補助記号])
+    anchor ka: s=か
+
+rule postposition.nu_kara_reason =
+    (< [p=助動詞 l=ず s=ん|ぬ f=終止形])
+    [p=助詞-格助詞 s=から]{token(s=から p=助詞-接続助詞 l=から t= f= k=カラ)}
+
+rule postposition.nu_ga_contrast =
+    (< [p=助動詞 l=ず s=ん|ぬ f=終止形])
+    [p=助詞-格助詞 s=が]{token(s=が p=助詞-接続助詞 l=が t= f= k=ガ)}
+    (> [p=補助記号])
+
+rule postposition.kanete_yori =
+    [p=副詞 l=予て]{token(s=以前 p=名詞-普通名詞-副詞可能 l=以前 t= f= k=イゼン)}
+    [p=副詞|助詞-格助詞 s=より|から]{token(s=から p=助詞-格助詞 l=から t= f= k=カラ)}
+
+rule postposition.te_kureru_wa_threat =
+    (< [p=助詞-接続助詞 s=て|で])
+    [p=動詞-非自立可能 l=呉れる f=終止形]{token(s=くれよう p=動詞-非自立可能 l=呉れる t=下一段-ラ行 f=意志推量形 k=クレヨウ)}
+    [p=助詞-終助詞 s=わ]{blank}
+    (> [p=補助記号-一般 l=っ])
+
+rule postposition.te_kureru_wa_expects =
+    (< [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=呉れる f=終止形])
+    [p=助詞-終助詞 s=わ]{token(s=よ p=助詞-終助詞 l=よ t= f= k=ヨ)}
+    (!> [p=補助記号-一般 l=っ | p=助詞-終助詞])
+
+rule postposition.te_kureru_wayo_expects =
+    (< [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=呉れる f=終止形])
+    [p=助詞-終助詞 s=わ]{blank}
+    (> [p=助詞-終助詞 s=よ])
+
+rule postposition.bakari_no_noun =
+    (< [p=名詞 !p=名詞-数詞 !p=名詞-普通名詞-助数詞可能 | p=接尾辞 l=年生] [p=助詞-副助詞 l=ばかり])
+    [p=助詞-格助詞 s=の]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ)}
+    (> [p=名詞|代名詞|形容詞|形状詞|接頭辞])
+
+rule postposition.counter_bakari_no =
+    (< [p=名詞-数詞] [p=名詞-普通名詞-助数詞可能|接尾辞-名詞的-助数詞 !l=年生 | p=接尾辞-名詞的-一般 l=人])
+    [p=助詞-副助詞 l=ばかり]{token(s=ほど p=助詞-副助詞 l=ほど t= f= k=ホド)}
+    (> [p=助詞-格助詞 s=の])
+
+rule postposition.node_before_request =
+    (< [p=動詞|形容詞|助動詞 !s=な])
+    [p=助詞-準体助詞 s=の|ん]{token(s=から p=助詞-接続助詞 l=から t= f= k=カラ)}
+    [p=助動詞 l=だ s=で f=連用形]{blank}
+    (> [!p=補助記号-句点|補助記号-括弧開|補助記号-括弧閉|助詞-係助詞 !l=有る|無い|ない] [!p=補助記号-句点|補助記号-括弧開|補助記号-括弧閉]*20? [l=下さる f=命令形 | p=助動詞 l=ます f=意志推量形 | l=為さる f=命令形 | p=動詞 f=命令形])
+
+rule postposition.nanode_before_request =
+    [p=助動詞 l=だ s=な]{token(s=だ f=終止形-一般 k=ダ)}
+    [p=助詞-準体助詞 s=の|ん]{token(s=から p=助詞-接続助詞 l=から t= f= k=カラ)}
+    [p=助動詞 l=だ s=で f=連用形]{blank}
+    (> [!p=補助記号-句点|補助記号-括弧開|補助記号-括弧閉|助詞-係助詞 !l=有る|無い|ない] [!p=補助記号-句点|補助記号-括弧開|補助記号-括弧閉]*20? [l=下さる f=命令形 | p=助動詞 l=ます f=意志推量形 | l=為さる f=命令形 | p=動詞 f=命令形])

@@ -1,0 +1,155 @@
+phase lexical
+
+rule paired_action.come_go_forward =
+    (!< [p=助詞-副助詞 s=たり|つ])
+    first:[p=動詞 l=行く]{token(s=行ったり来たり p=副詞 l="行ったり来たり_왔다 갔다" t= f=)}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    [p=動詞 l=来る|戻る]{blank}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    (!> [p=動詞] [p=助詞-副助詞 s=たり|つ])
+    (!> [p=助詞-格助詞 s=の])
+
+rule paired_action.come_go_forward_adnominal =
+    (!< [p=助詞-副助詞 s=たり|つ])
+    first:[p=動詞 l=行く]{token(s=行ったり来たり p=連体詞 l="行ったり来たり_왔다 갔다 하는" t= f=)}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    [p=動詞 l=来る|戻る]{blank}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    [p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞])
+
+rule paired_action.come_go_reverse =
+    (!< [p=助詞-副助詞 s=たり|つ])
+    first:[p=動詞 l=来る|戻る]{token(s=行ったり来たり p=副詞 l="行ったり来たり_왔다 갔다" t= f=)}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    [p=動詞 l=行く]{blank}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    (!> [p=動詞] [p=助詞-副助詞 s=たり|つ])
+    (!> [p=助詞-格助詞 s=の])
+
+rule paired_action.come_go_reverse_adnominal =
+    (!< [p=助詞-副助詞 s=たり|つ])
+    first:[p=動詞 l=来る|戻る]{token(s=行ったり来たり p=連体詞 l="行ったり来たり_왔다 갔다 하는" t= f=)}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    [p=動詞 l=行く]{blank}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    [p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞])
+
+rule paired_action.enter_exit_forward =
+    (!< [p=助詞-副助詞 s=たり|つ])
+    first:[p=動詞 l=出る]{token(s=出たり入ったり p=副詞 l="出たり入ったり_들락날락" t= f=)}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    [p=動詞 l=入る]{blank}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    (!> [p=動詞] [p=助詞-副助詞 s=たり|つ])
+    (!> [p=助詞-格助詞 s=の])
+
+rule paired_action.enter_exit_forward_adnominal =
+    (!< [p=助詞-副助詞 s=たり|つ])
+    first:[p=動詞 l=出る]{token(s=出たり入ったり p=連体詞 l="出たり入ったり_들락날락하는" t= f=)}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    [p=動詞 l=入る]{blank}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    [p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞])
+
+rule paired_action.enter_exit_reverse =
+    (!< [p=助詞-副助詞 s=たり|つ])
+    first:[p=動詞 l=入る]{token(s=出たり入ったり p=副詞 l="出たり入ったり_들락날락" t= f=)}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    [p=動詞 l=出る]{blank}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    (!> [p=動詞] [p=助詞-副助詞 s=たり|つ])
+    (!> [p=助詞-格助詞 s=の])
+
+rule paired_action.enter_exit_reverse_adnominal =
+    (!< [p=助詞-副助詞 s=たり|つ])
+    first:[p=動詞 l=入る]{token(s=出たり入ったり p=連体詞 l="出たり入ったり_들락날락하는" t= f=)}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    [p=動詞 l=出る]{blank}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    [p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞])
+
+rule paired_action.up_down_forward =
+    (!< [p=助詞-副助詞 s=たり|つ])
+    first:[p=動詞 l=上がる|登る]{token(s=上がったり下がったり p=副詞 l="上がったり下がったり_오르락내리락" t= f=)}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    [p=動詞 l=下がる]{blank}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    (!> [p=動詞] [p=助詞-副助詞 s=たり|つ])
+    (!> [p=助詞-格助詞 s=の])
+
+rule paired_action.up_down_forward_adnominal =
+    (!< [p=助詞-副助詞 s=たり|つ])
+    first:[p=動詞 l=上がる|登る]{token(s=上がったり下がったり p=連体詞 l="上がったり下がったり_오르락내리락하는" t= f=)}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    [p=動詞 l=下がる]{blank}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    [p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞])
+
+rule paired_action.up_down_reverse =
+    (!< [p=助詞-副助詞 s=たり|つ])
+    first:[p=動詞 l=下がる]{token(s=上がったり下がったり p=副詞 l="上がったり下がったり_오르락내리락" t= f=)}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    [p=動詞 l=上がる|登る]{blank}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    (!> [p=動詞] [p=助詞-副助詞 s=たり|つ])
+    (!> [p=助詞-格助詞 s=の])
+
+rule paired_action.up_down_reverse_adnominal =
+    (!< [p=助詞-副助詞 s=たり|つ])
+    first:[p=動詞 l=下がる]{token(s=上がったり下がったり p=連体詞 l="上がったり下がったり_오르락내리락하는" t= f=)}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    [p=動詞 l=上がる|登る]{blank}
+    [p=助詞-副助詞 s=たり|つ]{blank}
+    [p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞])
+
+rule paired_action.mochi_adnominal =
+    first:[p=動詞 l=持つ s=持ち]{token(s=持ちつ持たれつ p=連体詞 l="持ちつ持たれつ_서로 돕는" t= f=)}
+    [p=助詞-副助詞 s=つ]{blank}
+    [p=動詞 l=持つ s=持た]{blank}
+    [p=助動詞 l=れる]{blank}
+    [p=助詞-副助詞 s=つ]{blank}
+    [p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞])
+
+rule paired_action.mochi_noun =
+    first:[p=動詞 l=持つ s=持ち]{token(s=持ちつ持たれつ p=名詞-普通名詞-一般 l="持ちつ持たれつ_상부상조" t= f=)}
+    [p=助詞-副助詞 s=つ]{blank}
+    [p=動詞 l=持つ s=持た]{blank}
+    [p=助動詞 l=れる]{blank}
+    [p=助詞-副助詞|助動詞 s=つ]{blank}
+    (> [p=助動詞 l=だ|です !s=で])
+
+rule paired_action.mochi_adverb =
+    first:[p=動詞 l=持つ s=持ち]{token(s=持ちつ持たれつ p=副詞 l="持ちつ持たれつ_서로 도우며" t= f=)}
+    [p=助詞-副助詞 s=つ]{blank}
+    [p=動詞 l=持つ s=持た]{blank}
+    [p=助動詞 l=れる]{blank}
+    [p=助詞-副助詞 s=つ]{blank}
+    (!> [p=助詞-格助詞 s=の])
+
+rule paired_action.mochi_de =
+    (< [p=動詞 l=持つ s=持ち] [p=助詞-副助詞 s=つ] [p=動詞 l=持つ s=持た] [p=助動詞 l=れる] [p=助詞-副助詞 s=つ])
+    [p=助動詞|助詞-格助詞 s=で]{blank}
+
+rule paired_action.nuki_adnominal =
+    first:[p=動詞|名詞-普通名詞-一般 s=抜き]{token(s=抜きつ抜かれつ p=連体詞 l="抜きつ抜かれつ_앞서거니 뒤서거니 하는" t= f=)}
+    [p=助詞-副助詞 s=つ]{blank}
+    [p=動詞 l=抜く s=抜か]{blank}
+    [p=助動詞 l=れる]{blank}
+    [p=助詞-副助詞 s=つ]{blank}
+    [p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞])
+
+rule paired_action.nuki_adverb =
+    first:[p=動詞|名詞-普通名詞-一般 s=抜き]{token(s=抜きつ抜かれつ p=副詞 l="抜きつ抜かれつ_앞서거니 뒤서거니" t= f=)}
+    [p=助詞-副助詞 s=つ]{blank}
+    [p=動詞 l=抜く s=抜か]{blank}
+    [p=助動詞 l=れる]{blank}
+    [p=助詞-副助詞 s=つ]{blank}
+    (!> [p=助詞-格助詞 s=の])

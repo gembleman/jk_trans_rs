@@ -1,0 +1,19 @@
+phase common
+
+pat KAGIRI_ADJ_PLAIN = [p=形容詞 !l=無い f=終止形|連体形 !fk=fused]
+
+pat KAGIRI_ADJ_MOUSHIWAKE_NO = [s=申し訳] [p=助詞-格助詞 s=の] [p=形容詞 l=無い f=終止形|連体形 !fk=fused]
+
+cond IYAIYA_TOKEN = p=名詞 l=嫌々 s=いやいや|イヤイヤ
+
+cond IYA_LIKE = p=形状詞|感動詞 s=イヤ|いや
+
+cond IYAIYA_SURU = p=動詞-非自立可能 l=為る
+
+cond IYAIYA_PARTICLE = p=助詞 !p=助詞-終助詞
+
+cond IYAIYA_STOP = EOS | p=補助記号 | p=感動詞 | p=助詞-終助詞 | p=形状詞 s=イヤ|いや
+
+pat KAGIRI_VERB_PLAIN = [p=動詞 f=連体形]
+
+pat KAGIRI_VERB_NA = [p=形状詞 l=可能] [p=助動詞 l=だ s=な]

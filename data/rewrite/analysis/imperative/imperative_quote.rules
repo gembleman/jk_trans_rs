@@ -1,0 +1,50 @@
+phase analysis
+
+use common::analysis_tails::{%IMPERATIVE_E_ROW_END, %IMPERATIVE_QUOTE_TAIL}
+use common::boundary::{%UTTERANCE_END}
+
+rule prohibitive_na.terminal =
+    v:[p=動詞|接尾辞-動詞的 f=連体形 !f=連体形-省略 !fk=fused]{token(f=終止形-一般)}
+    (!< [p=助詞-格助詞 s=が] [!p=補助記号]*12?)
+    (> [p=助詞-終助詞 s=な] [%UTTERANCE_END])
+    where !(v: p=動詞-非自立可能|接尾辞-動詞的 && -1: p=形状詞|形容詞|名詞)
+    anchor v: s=*
+
+rule imperative_quote.before_tsuu =
+    v:[p=動詞|助動詞 f=連用形|未然形 !fk=fused %IMPERATIVE_E_ROW_END]{token(f=命令形)}
+    (> [p=助動詞 l=つう f=連体形] [p=助詞-準体助詞|助詞-終助詞 l=の] [p=助詞-終助詞 l=か|よ|さ | EOS | p=補助記号])
+    anchor v: s=*
+
+rule imperative_quote.before_tsuu_adnominal =
+    v:[p=動詞 t=下一段- f=連用形|未然形 !fk=fused s[-1:]:"えけげせてねべめれ" $s.len==$l.len $s[-1:]|edan==$l[-1:] !l=れる$ !(l=行く s=^い)]{token(t=$v.t|godan f=命令形)}
+    (!< [p=接頭辞])
+    (> [p=助動詞 l=つう s=^っ f=連体形])
+    anchor v: s=*
+
+rule imperative_quote.before_tsuu_adnominal_godan =
+    v:[p=動詞 t=五段- f=未然形 !fk=fused s[-1:]:"えけげせてねべめれ" $s.len==$l.len $s[-1:]|edan==$l[-1:]]{token(f=命令形)}
+    (!< [p=接頭辞])
+    (> [p=助動詞 l=つう s=^っ f=連体形])
+    anchor v: s=*
+
+rule imperative_quote.geminate_quote =
+    v:[p=動詞 t=下一段- f=終止形-促音便 !fk=fused s=えっ$|けっ$|げっ$|せっ$|てっ$|ねっ$|べっ$|めっ$|れっ$ !$s.len==$l.len]{token(t=$v.t|godan f=命令形)}
+    て:[p=助詞-接続助詞 s=て adj]{token(p=助動詞 l=つう t=五段-ワア行 f=連体形-一般 k=ッテ)}
+    (> [p=助詞-副助詞 l=だけ | p=名詞 | p=助詞-準体助詞])
+
+rule imperative_quote.before_quote =
+    v:[p=動詞|助動詞 !l=だ f=連用形|未然形 !fk=fused %IMPERATIVE_E_ROW_END]{token(f=命令形)}
+    (!< [p=接頭辞])
+    (> %IMPERATIVE_QUOTE_TAIL)
+    anchor v: s=*
+
+rule imperative_quote.before_tsuu_reported =
+    v:[p=動詞|助動詞 f=連用形|未然形|仮定形 !fk=fused %IMPERATIVE_E_ROW_END]{token(f=命令形)}
+    (!< [p=接頭辞])
+    (> [p=助動詞 l=つう f=連用形])
+    anchor v: s=*
+
+rule imperative_quote.clipped_potential =
+    v:[p=動詞 t=下一段 f=終止形 s=っ$ !l=る$]{token(f=命令形)}
+    (> [EOS | p=補助記号-句点])
+    anchor v: s=*

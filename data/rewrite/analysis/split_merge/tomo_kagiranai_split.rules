@@ -1,0 +1,17 @@
+phase analysis
+
+use common::people::{%COLLECTIVE_WLSP}
+
+rule tomo_kagiranai.split =
+    [(p=助詞-接続助詞 | p=名詞 l=共) s=とも]{split(token(s=と p=助詞-格助詞 l=と t= f= k=ト) + token(s=も p=助詞-係助詞 l=も t= f= k=モ))}
+    (> [p=動詞 l=限る])
+
+rule tomo_partner.split =
+    (< [!p=名詞-数詞 !p=名詞-普通名詞-副詞可能 !l=^両 !%COLLECTIVE_WLSP | l=皆])
+    (!< [p=名詞-数詞 | l=両] [_])
+    [p=接尾辞 l=共 s=とも]{split(token(s=と p=助詞-格助詞 l=と t= f= k=ト) + token(s=も p=助詞-係助詞 l=も t= f= k=モ))}
+    (> [p=副詞 !l=仲良く]*2 [l=話す|会う|戦う|遊ぶ|喧嘩|約束|相談|付き合う|別れる|結婚|握手|争う|仲良く|仲良し|話し合う|協力|交流|対立|会話|関係|違う|異なる|交渉|決闘|一緒|再会|対決|対話|一致|共存|連絡|交信|遭遇|融合|連動|乾杯|協調])
+
+rule tomo_nashi.split =
+    [p=助詞-接続助詞 s=とも]{split(token(s=と p=助詞-格助詞 l=と t= f= k=ト) + token(s=も p=助詞-係助詞 l=も t= f= k=モ))}
+    (> [p=名詞 l=無し s=なし] [p=助詞-格助詞 s=に])

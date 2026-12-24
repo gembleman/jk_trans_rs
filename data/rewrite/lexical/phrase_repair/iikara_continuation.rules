@@ -1,0 +1,118 @@
+phase lexical
+
+use common::phrase_frames::{
+    %IIKARA_LEAD_BOUNDARY,
+    %IIKARA_LEAD_INTERJECTION,
+    %IIKARA_LEAD_MOU,
+    %IIKARA_LEAD_NANTE,
+    %IIKARA_LEAD_STUTTER,
+    %IIKARA_LEAD_THAT_KIND,
+    %IIKARA_LEAD_TOKA,
+    %IIKARA_LEAD_TOPIC,
+    %IIKARA_LEAD_VOCATIVE,
+    %IIKARA_NOT_REASON_SUFFIX,
+}
+
+rule buccha.adv =
+    [p=動詞 k=ブッチャケ l=打ち明ける f=連用形]{retag(副詞, ぶっちゃけ_솔직히)}
+    (> [!p=助動詞 !p=助詞-接続助詞 !s=って|ちゃ|ちゃっ|じゃ|ない|なかっ|話|すぎ|過ぎ])
+
+rule okaeri.greet =
+    [p=接頭辞 l=御 k=オ]{token(s=おかえり p=感動詞-一般 l=おかえり_어서와 k=オカエリ)}
+    帰り:[p=動詞 k=カエリ l=返る f=連用形]{blank}
+    (> [EOS | p=補助記号 | p=名詞 | p=接頭辞 | p=代名詞 | p=感動詞])
+
+rule ii.join =
+    (< [BOS | p=補助記号 | p=感動詞 | p=接続詞])
+    [p=動詞 k=イイ l=言う f=連用形]{token(s=いい p=形容詞-非自立可能 l=良い t=形容詞 f=終止形-一般)}
+    [p=補助記号-読点]{blank}
+    [p=助詞 s=よ|よぉ|よー|から|からっ | p=助動詞 s=です]
+
+rule ii.comma =
+    (< [BOS | p=補助記号 | p=感動詞 | p=接続詞])
+    [p=動詞 k=イイ l=言う f=連用形]{token(s=いい p=形容詞-非自立可能 l=良い t=形容詞 f=終止形-一般)}
+    (> [p=補助記号])
+
+rule ii.me = [p=動詞 k=イイ l=言う f=連用形]{token(s=いい p=形容詞-非自立可能 l=良い t=形容詞 f=連体形-一般)} [p=接尾辞 s=目|品]{retag(名詞-普通名詞-一般, $s)}
+
+rule tsuzuki.shiyo =
+    (< [!s=が|は|も|に])
+    [p=動詞 k=ツヅキ l=続く f=連用形]{retag(名詞-普通名詞-サ変可能, 続き)}
+    [p=接尾辞 s=シ]{token(s=しよ p=動詞-非自立可能 l=為る t=サ行変格 f=意志推量形)}
+    [p=助詞-終助詞 s=よ]{blank}
+
+rule tsuzuki.verb = (< [!s=が|は|も|に]) [p=動詞 k=ツヅキ l=続く f=連用形]{retag(名詞-普通名詞-サ変可能, 続き)} (> [p=動詞 | p=接尾辞 s=シ])
+
+rule tsuzuki.comma =
+    (< [BOS | p=補助記号-句点 | p=補助記号-一般 | p=補助記号-括弧開])
+    [p=動詞 k=ツヅキ l=続く f=連用形]{retag(名詞-普通名詞-サ変可能, 続き)}
+    (> [p=補助記号-読点])
+
+rule tsuzuki.no = (< [p=助詞 s=の]) [p=動詞 k=ツヅキ l=続く f=連用形]{retag(名詞-普通名詞-サ変可能, 続き)}
+
+rule chitsunai.dashi = [p=名詞 s=膣内|膣]{token(s=膣内出し p=名詞-普通名詞-サ変可能 l=中出し)} 出し:[p=動詞 k=ダシ l=出す f=連用形]{blank} (> [!s=させ])
+
+rule yariou.ru =
+    [p=動詞 k=ヤリ l=遣る f=連用形]{token(s=やりおる p=感動詞-一般 l=やりおる_제법이군)}
+    おる:[p=動詞 s=おる l=居る f=終止形]
+    な:[p=助詞-終助詞 s=な|わ|のう|ぞ|ぜ|ね]?
+    => おる, な => blank
+
+rule uriuri.triple =
+    [p=動詞 k=ウリ l=売る f=連用形]{token(s=うりうり p=感動詞-一般 l=うりうり_요것요것)}
+    うり:[p=動詞 k=ウリ l=売る f=連用形]
+    うり2:[p=接尾辞 s=うり]
+    => うり, うり2 => blank
+
+rule uriuri.double = [p=動詞 k=ウリ l=売る f=連用形]{token(s=うりうり p=感動詞-一般 l=うりうり_요것요것)} [p=動詞|接尾辞 s=うり]{blank}
+
+rule wake.tte.janai =
+    (< [!s=から !p=形容詞])
+    [p=助詞 s=って]{token(s=って p=助動詞 l=つう t=五段-ワア行 f=連体形-一般)}
+    [p=名詞 l=訳]
+    [p=助動詞 s=じゃ|では|で]
+
+rule wake.aru.renda = [p=連体詞 l=或る k=アル]{token(s=ある p=動詞-非自立可能 l=有る t=五段-ラ行 f=連体形-一般)} [p=名詞 l=訳]
+
+rule nido.towa =
+    [p=名詞-数詞 s=二]{retag(副詞, 二度と_다시는)}
+    度:[p=名詞-普通名詞-助数詞可能 s=度]
+    と:[p=助詞-格助詞 s=と]
+    は:[p=助詞-係助詞 l=は]
+    => 度, と, は => blank
+
+rule nido.to =
+    [p=名詞-数詞 s=二]{retag(副詞, 二度と_다시는)}
+    度:[p=名詞-普通名詞-助数詞可能 s=度]
+    と:[p=助詞-格助詞 s=と]
+    (> [!p=名詞-数詞 !s=も])
+    => 度, と => blank
+
+rule genki.nai = [p=名詞 l=元気]{retag(名詞-普通名詞-一般, 元気_기운)} [p=助詞-格助詞 s=が]? [p=形容詞 l=無い]
+
+rule iikara.rep =
+    (< (%IIKARA_LEAD_BOUNDARY | %IIKARA_LEAD_INTERJECTION))
+    [p=形容詞 l=良い k=イイ]{retag(感動詞-一般, いいから_됐어)}
+    [p=助詞-接続助詞 s=から]{blank}
+    [p=補助記号-読点]?
+    [p=形容詞 l=良い k=イイ]{retag(感動詞-一般, いいから_됐어)}
+    [p=助詞-接続助詞 s=から]{blank}
+    (> [%IIKARA_NOT_REASON_SUFFIX])
+
+rule iikara.lead =
+    (< (%IIKARA_LEAD_BOUNDARY | %IIKARA_LEAD_INTERJECTION | %IIKARA_LEAD_MOU | %IIKARA_LEAD_STUTTER))
+    いい:[p=形容詞 l=良い k=イイ]{retag(感動詞-一般, いいから_됐으니까)}
+    [p=助詞-接続助詞 s=から]{blank}
+    (> [%IIKARA_NOT_REASON_SUFFIX])
+
+rule iikara.lead.topic =
+    (< (%IIKARA_LEAD_TOPIC | %IIKARA_LEAD_TOKA | %IIKARA_LEAD_NANTE | %IIKARA_LEAD_THAT_KIND))
+    いい:[p=形容詞 l=良い k=イイ]{retag(感動詞-一般, いいから_됐으니까)}
+    [p=助詞-接続助詞 s=から]{blank}
+    (> [%IIKARA_NOT_REASON_SUFFIX])
+
+rule iikara.lead.vocative =
+    (< %IIKARA_LEAD_VOCATIVE)
+    いい:[p=形容詞 l=良い k=イイ]{retag(感動詞-一般, いいから_됐으니까)}
+    [p=助詞-接続助詞 s=から]{blank}
+    (> [%IIKARA_NOT_REASON_SUFFIX])

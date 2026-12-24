@@ -1,0 +1,31 @@
+phase analysis
+
+rule closed_sequences.verb_final_na =
+    [p=動詞 f=連体形 !fk=fused | p=助動詞 l=せる|させる f=連体形 !fk=fused]{token(f=終止形-一般)}
+    [p=助詞-終助詞 l=な s=な adj]
+
+rule closed_sequences.explanatory_n =
+    (< [p=動詞 f=終止形-一般|連体形-一般 !fk=fused])
+    [p=助動詞 l=ず s=ん adj]{token(p=助詞-準体助詞 l=の t= f= k=ン)}
+
+rule closed_sequences.yori_mashi_da =
+    (< [p=動詞|形容詞|助動詞 f=終止形|連体形])
+    [p=動詞 l=因る s=より f=連用形 adj]{token(p=助詞-格助詞 l=より t= f= k=ヨリ)}
+    [p=助動詞 l=ます s=まし adj]{token(p=形状詞-一般 l=増し t= f= k=マシ)}
+    [p=助動詞 l=た s=だ adj]{token(l=だ t=助動詞-ダ f=終止形-一般)}
+
+rule closed_sequences.yori_mashi =
+    (< [p=動詞|形容詞|助動詞 f=終止形|連体形])
+    [p=動詞 l=因る s=より f=連用形 adj]{token(p=助詞-格助詞 l=より t= f= k=ヨリ)}
+    [p=助動詞 l=ます s=まし adj]{token(p=形状詞-一般 l=増し t= f= k=マシ)}
+
+rule closed_sequences.kemono =
+    [p=接頭辞 l=獣]{token(p=名詞-普通名詞-一般 l=獣 t= f=)}
+    (> [p=動詞|形容詞 adj])
+
+rule closed_sequences.negatte_mo_nai =
+    nega:[p=動詞 l=願う s=願っ|ねがっ f=連用形-促音便]
+    te:[p=助詞-接続助詞 s=て adj]
+    mo:[p=助詞-係助詞 s=も adj]
+    nai:[p=形容詞 l=無い adj]
+    => nega, te, mo, nai => merge(s=$s p=形容詞-一般 l=願ってもない t=$nai.t f=$nai.f k=$k)

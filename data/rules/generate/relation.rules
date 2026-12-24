@@ -1,0 +1,206 @@
+phase generate
+
+table lead_relation : predicate(relation: Rel, rest: Frames) -> Lead entry {
+    rule generate.relation.and_literary =
+        where relation: And && typed.literary
+        => attach_eu(stem, "며")
+        leave(rest)
+
+    rule generate.relation.and_topic =
+        where relation: And && starts(rest, [Focus(Topic)])
+        => attach(stem, "고")
+        leave(rest)
+
+    rule generate.relation.and_copula =
+        where relation: And && stem.kind: Copula
+        => copula_attach(folded, "고")
+        leave(rest)
+
+    rule generate.relation.and_te =
+        where relation: And && typed.te_form
+        => replace_end(replace_end(replace_end(attach(folded, "고"), "하고", "하여"), "되고", "되어"), "지고", "져")
+        leave(rest)
+
+    rule generate.relation.and =
+        where relation: And
+        => attach(folded, "고")
+        leave(rest)
+
+    rule generate.relation.after =
+        where relation: After
+        => attach(stem, "고 나서")
+        leave(rest)
+
+    rule generate.relation.even_deorado
+        = rest[deorado @ Fixed{"더라도",_} tail..]
+        where relation: Even
+        => attach(folded, deorado.text)
+        leave(tail)
+
+    rule generate.relation.even_volitional =
+        where relation: Even && typed.volitional
+        => attach(folded, "더라도")
+        leave(rest)
+
+    rule generate.relation.even =
+        where relation: Even
+        => "{a_form(folded)}도"
+        leave(rest)
+
+    rule generate.relation.condition_wonder_quote
+        = rest[Modal(Wonder) Quote(_) tail..]
+        where relation: Condition
+        => attach_eu(stem, "면") ++ "{space}어떨까 하고"
+        leave(tail)
+
+    rule generate.relation.condition_baram
+        = rest[Fixed{"바람",_} tail..]
+        where relation: Condition
+        => attach_eu(past(stem), "면")
+        leave(tail)
+
+    rule generate.relation.condition_joasseul
+        = rest[Fixed{"좋았을 텐데",_} tail..]
+        where relation: Condition
+        => attach_eu(past(stem), "ㄹ") ++ "{space}텐데"
+        leave(tail)
+
+    rule generate.relation.condition_negated_perfect =
+        where relation: Condition && negated_perfect() && past()
+        => attach_eu(folded, "면")
+        leave(rest)
+
+    rule generate.relation.condition_copula =
+        where relation: Condition && stem.kind: Copula
+        => copula_attach(stem, "으면")
+        leave(rest)
+
+    rule generate.relation.condition =
+        where relation: Condition
+        => attach_eu(stem, "면")
+        leave(rest)
+
+    rule generate.relation.counterfactual =
+        where relation: Counterfactual
+        => attach_eu(past(stem), "면")
+        leave(rest)
+
+    rule generate.relation.cond_declarative_hamyeon
+        = rest[said @ Fixed{"하면",_} tail..]
+        where relation: CondDeclarative
+        => "{quotative_declarative_plain(stem, tense)}{space}{said.text}"
+        leave(tail)
+
+    rule generate.relation.cond_declarative_past =
+        where relation: CondDeclarative && past()
+        => attach(past(stem), "다") ++ "면"
+        leave(rest)
+
+    rule generate.relation.cond_declarative =
+        where relation: CondDeclarative
+        => "{quotative_declarative_plain(stem, tense)}면"
+        leave(rest)
+
+    rule generate.relation.reason_geodeun
+        = rest[Fixed{"거든",_} tail..]
+        where relation: Reason
+        => attach(folded, "거든")
+        leave(tail)
+
+    rule generate.relation.reason =
+        where relation: Reason
+        => attach_eu(folded, "니까")
+        leave(rest)
+
+    rule generate.relation.sequence =
+        where relation: Sequence
+        => a_form(if typed.fold_tense { folded } else { stem }) ++ if typed.renyou_stop { "" } else { "서" }
+        leave(rest)
+
+    rule generate.relation.concessive_quote
+        = rest[Quote(_) tail..]
+        where relation: Concessive
+        => attach(folded, "지만, 하고")
+        leave(tail)
+
+    rule generate.relation.concessive =
+        where relation: Concessive
+        => attach(folded, "지만")
+        leave(rest)
+
+    rule generate.relation.background =
+        where relation: Background
+        => "{neun_form()?}데"
+        leave(rest)
+
+    rule generate.relation.while =
+        where relation: While
+        => attach_eu(stem, "면서")
+        leave(rest)
+
+    rule generate.relation.alternative = where relation: Alternative => call lead_alternative(rest=rest)?
+
+    rule generate.relation.either =
+        where relation: Either
+        => attach(stem, "든")
+        leave(rest)
+
+    rule generate.relation.purpose =
+        where relation: Purpose
+        => attach_eu(stem, "러")
+        leave(rest)
+
+    rule generate.relation.intention_even
+        = rest[Relation(Even) tail..]
+        where relation: Intention
+        => attach_eu(stem, "려") ++ "{space}해도"
+        leave(tail)
+
+    rule generate.relation.intention_condition
+        = rest[Relation(Condition) tail..]
+        where relation: Intention
+        => attach_eu(stem, "려면")
+        leave(tail)
+
+    rule generate.relation.intention =
+        where relation: Intention
+        => attach_eu(stem, "려고")
+        leave(rest)
+
+    rule generate.relation.as_soon_as =
+        where relation: AsSoonAs
+        => attach(stem, "자마자")
+        leave(rest)
+
+    rule generate.relation.transition_past =
+        where relation: Transition && past()
+        => attach(past(stem), "다가")
+        leave(rest)
+
+    rule generate.relation.transition =
+        where relation: Transition
+        => attach(stem, "다가")
+        leave(rest)
+
+    rule generate.relation.alternating =
+        where relation: Alternating
+        => attach(past(stem), "다")
+        leave(rest)
+
+    rule generate.relation.carried =
+        where relation: Carried
+        => literal("")
+        leave(rest)
+
+    rule generate.relation.deoni =
+        where relation: Deoni
+        => attach(past(stem), "더니")
+        leave(rest)
+
+    rule generate.relation.discovery =
+        where relation: Discovery
+        => attach_eu(stem, "니")
+        leave(rest)
+
+    rule generate.relation.replace = where relation: Replace => fail
+}

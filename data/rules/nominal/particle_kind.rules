@@ -1,0 +1,25 @@
+phase nominal
+
+guards particle_kind on Particle {
+    particle_nante_after_case when lemma in particle_nante_case
+    particle_ka_nante when lemma in particle_ka
+    particle_datte_after_case when lemma in particle_datte_case
+    particle_nya_dative when lemma in particle_ni and surface in particle_nya_surface
+    particle_ni_dative when lemma in particle_ni and surface in particle_ni
+    particle_de when lemma in particle_de and surface in particle_de
+    particle_to when lemma in particle_to and surface in particle_to
+    particle_kkara_origin when surface in particle_kkara_surface
+    particle_kara when lemma in particle_kara and surface in particle_kara
+    particle_made when lemma in particle_made and surface in particle_made
+    particle_basic_case when surface in particle_basic_case_surface
+    particle_genitive_no when surface in particle_no
+    particle_nari when surface in particle_nari_surface
+    particle_limit when surface in particle_limit_surface
+    particle_n_ni when lemma in particle_ni and surface in particle_n_surface
+    particle_emphasis when surface in particle_emphasis_surface
+    particle_tara when surface in particle_tara_surface
+    particle_degree when surface in particle_degree_surface
+    particle_tari when surface in particle_tari_surface
+    particle_tte when surface in particle_tte_surface
+    particle_ka_yara when surface in particle_ka_yara_surface
+}

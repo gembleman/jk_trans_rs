@@ -1,0 +1,7 @@
+phase analysis
+
+rule masu_you.stretched_yo =
+    ます:[p=助動詞 l=ます f=連体形]{token(p=助動詞 l=ます t=助動詞-マス f=終止形-一般)}
+    [p=形状詞-助動詞語幹 l=様 k=ヨウ]{retag(助詞-終助詞, よ)}
+    (> [EOS | p=記号 | p=補助記号 | s=っ$|ッ$])
+    (!< [p=動詞 l=下さる|頂く|戴く])

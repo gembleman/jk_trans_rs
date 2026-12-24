@@ -1,0 +1,18 @@
+phase grammar
+
+rule sou_focus.mieru_negative =
+    (< [p=形状詞-助動詞語幹 l=そう-様態] [p=助動詞 l=だ s=に])
+    focus:[s=は|など|なんて|なんか]
+    (> [l=見える] [l=ない|ぬ|ず])
+    => focus => blank(focus moved)
+
+rule sou_focus.mieru_polite_negative =
+    (< [p=形状詞-助動詞語幹 l=そう-様態] [p=助動詞 l=だ s=に])
+    focus:[s=は|など|なんて|なんか]
+    (> [l=見える] [l=ます] [l=ず|ぬ])
+    => focus => blank(focus moved)
+
+rule sou_focus.dismissive =
+    (< [p=形状詞-助動詞語幹 l=そう-様態] [p=助動詞 l=だ s=に])
+    focus:[s=など|なんて|なんか]
+    => focus => token(p=助詞-係助詞 l=は)

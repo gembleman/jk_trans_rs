@@ -1,0 +1,11 @@
+phase lexical
+
+rule rough.kara_tte_dake =
+    (< [p=助詞-接続助詞 l=から])
+    tte:[p=助詞 s=って]{token(s=ってだけ p=名詞-普通名詞-一般 l="ってだけ_그런 것뿐" t= f=)}
+    dake:[p=助詞-副助詞 s=だけ]{blank}
+    (> [!s=じゃ|で])
+
+rule rough.kara_tte_dake_dewa =
+    kara:[p=助詞-接続助詞 l=から]{blank}
+    (> [p=助詞 s=って] [p=助詞-副助詞 s=だけ] [s=で])

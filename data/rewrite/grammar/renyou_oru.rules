@@ -1,0 +1,60 @@
+phase grammar
+
+use common::archaic::{%ARCHAIC_ORU, %ORU_PREV_SOKUON, %ORU_TA_TAIL, %RENYOU_PREDICATE}
+use common::forms::{%STEM_CONTINUATIVE}
+use common::pos::{%TE_DE_CONJ}
+
+rule renyou_oru.te =
+    prev:[%RENYOU_PREDICATE]
+    oru:[%ARCHAIC_ORU]
+    te:[p=助詞-接続助詞 s=て adj]
+    (> [EOS | p=補助記号])
+    => prev if t=五段 => token(s=$prev.s|udan f=終止形-一般)
+       prev if t=サ行変格 s=し => token(s=する f=終止形-一般)
+       prev if t=カ行変格 s=き => token(s=くる f=終止形-一般)
+       prev => token(s=$prev.sる f=終止形-一般)
+       oru => blank(oru moved)
+       te => token(s=なんて p=助詞-副助詞 l=なんて t= f= k=ナンテ)
+       prev, oru, te => order(prev, te, oru)
+
+rule renyou_oru.ta.lead join =
+    (< [%TE_DE_CONJ])
+    prev:[%RENYOU_PREDICATE]
+    oru:[%ARCHAIC_ORU]
+    ta:[p=助動詞 l=た|たら adj]
+    tail:[%ORU_TA_TAIL]*
+    => prev if %ORU_PREV_SOKUON => token(f=連用形-促音便)
+       oru => blank(oru moved)
+       prev, oru, ta, tail => order(prev, ta, tail, oru)
+
+rule renyou_oru.ta.plain join =
+    prev:[%RENYOU_PREDICATE]
+    oru:[%ARCHAIC_ORU]
+    ta:[p=助動詞 l=た|たら adj]
+    => prev if %ORU_PREV_SOKUON => token(f=連用形-促音便)
+       oru => blank(oru moved)
+       prev, oru, ta => order(oru, prev, ta)
+
+rule renyou_oru.question =
+    (< [p=動詞 f=連用形-一般])
+    [p=動詞-非自立可能 l=居る s=おる adj]{token(s=てる p=助動詞 l=てる t=下一段-タ行)}
+    (> [p=助詞-終助詞|助詞-副助詞 l=か])
+
+rule renyou_oru.plain =
+    prev:[p=動詞 f=連用形-一般]
+    oru:[p=動詞-非自立可能 l=居る s=おる adj]
+    tail:[p=助詞-終助詞|助詞-副助詞 adj]*
+    (> [EOS | p=補助記号])
+    => prev if t=五段 => token(s=$prev.s|udan f=終止形-一般)
+       prev if t=サ行変格 s=し => token(s=する f=終止形-一般)
+       prev if t=カ行変格 s=き => token(s=くる f=終止形-一般)
+       prev => token(s=$prev.sる f=終止形-一般)
+       oru => blank(oru moved)
+       prev, oru, tail => order(prev, tail, oru)
+
+rule kko_nai =
+    prev:[p=動詞 %STEM_CONTINUATIVE]
+    kko:[p=接尾辞 s=っこ adj]{token(s=はず p=名詞-普通名詞-一般 l=筈 t= f= k=ハズ)}
+    (> [p=形容詞 l=無い adj | p=動詞 l=有る adj])
+    => prev if t=五段 => token(s=$prev.s|udan f=連体形-一般)
+       prev => token(s=$prev.sる f=連体形-一般)

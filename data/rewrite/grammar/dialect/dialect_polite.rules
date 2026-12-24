@@ -1,0 +1,63 @@
+phase grammar
+
+rule dialect_polite.zamasu_terminal = [p=助動詞 l=ざます t=助動詞-ザマス f=終止形 !fk=fused]{token(s=です l=です t=助動詞-デス)}
+
+rule dialect_polite.zamasu_continuative = [p=助動詞 l=ざます t=助動詞-ザマス f=連用形 !fk=fused]{token(s=でし l=です t=助動詞-デス)}
+
+rule dialect_polite.zamasu_volitional = [p=助動詞 l=ざます t=助動詞-ザマス f=意志推量形 !fk=fused]{token(s=でしょう l=です t=助動詞-デス)}
+
+rule dialect_polite.zamasu_final_mase =
+    [p=助動詞 l=ざます t=助動詞-ザマス f=未然形 !fk=fused]{token(s=です l=です t=助動詞-デス f=終止形-一般)}
+    (> [EOS | p=補助記号])
+
+rule dialect_polite.den_no_ka = [p=助動詞 l=です s=でん f=連体形-撥音便]{token(s=です f=終止形-一般)} [p=助詞-終助詞 s=のか]{token(s=か)}
+
+rule dialect_polite.den_before_nominalizer = [p=助動詞 l=です s=でん f=連体形-撥音便]{token(s=です f=終止形-一般)} (> [p=助詞-準体助詞])
+
+rule dialect_polite.gansu_terminal = [p=助動詞 l=です s=でがんす]{token(s=です)}
+
+rule dialect_polite.gozansu_terminal = (< [p=動詞 l=御座る]) [p=助動詞 l=ます s=んす]{token(s=ます)}
+
+rule dialect_polite.dakka_question = [p=助動詞 l=だ s=だっ f=連用形-促音便]{token(s=です l=です t=助動詞-デス f=終止形-一般)} (> [p=助詞-終助詞 s=か])
+
+rule dialect_polite.n_for_ni_before_naru =
+    (< [p=形状詞])
+    [p=助動詞 l=だ s=ん f=連用形-撥音便]{token(s=に f=連用形-ニ)}
+    (> [p=動詞-非自立可能 l=成る])
+
+rule dialect_polite.yo_geminate = (< [p=助詞-接続助詞 s=て|で]) [p=助詞-終助詞 l=よ s=よっ]{token(s=よ)}
+
+rule dialect_polite.nasai_request = [p=動詞-非自立可能 l=為さる s=やっしゃ|やす f=命令形]{token(s=なさい)}
+
+rule dialect_polite.osu_progressive = (< [p=助詞-接続助詞 s=て|で]) [p=動詞-非自立可能 l=おす t=特殊型 f=終止形|連体形]{token(s=いる l=居る t=上一段-ア行)}
+
+rule dialect_polite.ose_command =
+    (< [p=助詞-接続助詞 s=て|で])
+    [p=動詞-非自立可能 l=おす t=特殊型 f=未然形 !fk=fused k=オセ]{token(s=いろ l=居る t=上一段-ア行 f=命令形)}
+
+rule dialect_polite.hawn_honorific =
+    (< [p=動詞 f=連用形])
+    [p=接尾辞-名詞的 l=さん s=はん]{token(p=助動詞 l=はる t=五段-ラ行 f=終止形-撥音便)}
+    (> [EOS | p=補助記号])
+
+rule dialect_polite.tteya_hearsay =
+    (< [p=助動詞 l=だ f=連用形-促音便] [p=助動詞 l=た] [p=助詞-副助詞 s=って])
+    [p=感動詞 s=や]{token(s=な p=助詞-終助詞 l=な t= f=)}
+    (> [EOS | p=補助記号])
+
+rule dialect_polite.oide_after_welcome = (< [p=感動詞 l=ようこそ]) [p=動詞-一般 l=いらっしゃる s=おいでやす|おいでやっしゃ f=命令形]{blank}
+
+rule dialect_polite.oide_welcome = [p=動詞-一般 l=いらっしゃる s=おいでやす|おいでやっしゃ f=命令形]{token(s=ようこそ p=感動詞-一般 l=ようこそ t= f=)}
+
+rule dialect_polite.gakaru_fu_surface =
+    [p=接尾辞-名詞的 l=風 s=が]{token(s=風)}
+    [p=助動詞 l=だ t=助動詞-ダ s=かん f=終止形 !fk=fused]{token(s=だ)}
+
+rule dialect_polite.dogen_shite =
+    どげん:[p=副詞 l=どげん k=ドゲン]{token(s=どう l=どう)}
+    ほ:[p=動詞-一般 l=そうする s=ほ | p=副詞 l=ほ k=ホ]{token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般)}
+    て:[p=助詞-接続助詞|助詞-副助詞 s=て]{token(p=助詞-接続助詞 l=て)}
+
+rule dialect_polite.omahen_surface =
+    [p=動詞-非自立可能 l=有る s=おま f=連用形 !fk=fused]{token(s=あり)}
+    [p=助動詞 l=ます s=へ f=未然形 !fk=fused]{token(s=ませ)}

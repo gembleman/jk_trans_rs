@@ -1,0 +1,209 @@
+phase lexical
+
+use common::boundary::{%UTTERANCE_END}
+use common::dialect::{%JANAI_NOMINAL, %YARO_VOLITIONAL, %YA_HOST_PREV}
+
+rule dialect_copula.fuzake =
+    [p=名詞 l=ふざけ k=フザケ]{token(p=動詞-一般 l=ふざける t=下一段-カ行 f=連用形-一般)}
+    (> [p=助詞-準体助詞 s=ん] [p=助動詞 l=だ s=じゃ|じゃあ] [p=形容詞-非自立可能 l=無い])
+
+rule dialect_copula.fuzake_zu =
+    [p=動詞-一般 l=ふざける k=フザケ]{token(f=連用形-一般)}
+    [p=助動詞 l=ず s=ん]{token(p=助詞-準体助詞 l=の t= f=)}
+    [p=助動詞 l=だ s=じゃ|じゃあ]
+    [p=形容詞-非自立可能 l=無い]
+
+rule dialect_copula.jaa_nai = [p=助動詞 l=だ s=じゃあ f=連用形-融合$]{token(s=じゃ)} (> [p=形容詞-非自立可能 l=無い])
+
+rule dialect_copula.dja = x:[p=助動詞|接続詞 s=ぢゃ|ぢゃあ]{token(s=じゃ$x.s[2:])}
+
+rule dialect_copula.sore_ja =
+    (< [p=代名詞 l=其れ|彼れ])
+    [s=じゃ|じゃあ (p=助動詞 l=だ f=連用形-融合$ | p=接続詞 l=で | p=助動詞 l=じゃ s=じゃあ)]{token(p=助詞-格助詞 l=で t= f=)}
+    (> [!(p=形容詞-非自立可能 l=無い) !(p=助動詞 l=ない)])
+
+rule dialect_copula.ja_ne_ja =
+    (< [%JANAI_NOMINAL !l=其れ|此れ|彼れ])
+    [p=助詞-格助詞 s=じゃ]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-融合)}
+    (> [p=助詞-終助詞 s=ね] [EOS | p=補助記号])
+
+rule dialect_copula.ja_ne_ne =
+    (< [%JANAI_NOMINAL !l=其れ|此れ|彼れ] [p=助詞-格助詞 s=じゃ])
+    [p=助詞-終助詞 s=ね]{token(p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    (> [EOS | p=補助記号])
+
+rule dialect_copula.ja_quote_koto =
+    (< [s=って|という] [l=事|訳])
+    [s=じゃ (p=助動詞 l=だ f=連用形-融合$ | p=助動詞 l=じゃ f=終止形 !fk=fused | p=助詞-格助詞 l=で)]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-融合)}
+    (> [EOS | s=?])
+
+rule dialect_copula.ja_quote_wake_denied =
+    (< [s=って] [l=訳])
+    [s=じゃ (p=助動詞 l=だ f=連用形-融合$ | p=助動詞 l=じゃ f=終止形 !fk=fused | p=助詞-格助詞 l=で)]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-融合)}
+    (> [s=。|!])
+
+rule dialect_copula.ja_quote_koto_iu =
+    (< [s=と] [p=動詞 l=言う] [l=事|訳])
+    [s=じゃ (p=助動詞 l=だ f=連用形-融合$ | p=助動詞 l=じゃ f=終止形 !fk=fused | p=助詞-格助詞 l=で)]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-融合)}
+    (> [EOS | s=?])
+
+rule dialect_copula.ja_quote_koto_final =
+    (< [s=って|という] [l=事])
+    [s=じゃ (p=助動詞 l=だ f=連用形-融合$ | p=助動詞 l=じゃ f=終止形 !fk=fused | p=助詞-格助詞 l=で)]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (> [s=。|!])
+
+rule dialect_copula.ja_quote_wake_final =
+    (< [s=という] [l=訳])
+    [s=じゃ (p=助動詞 l=だ f=連用形-融合$ | p=助動詞 l=じゃ f=終止形 !fk=fused | p=助詞-格助詞 l=で)]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (> [s=。|!])
+
+rule dialect_copula.ja_quote_koto_iu_final =
+    (< [s=と] [p=動詞 l=言う] [l=事|訳])
+    [s=じゃ (p=助動詞 l=だ f=連用形-融合$ | p=助動詞 l=じゃ f=終止形 !fk=fused | p=助詞-格助詞 l=で)]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (> [s=。|!])
+
+rule dialect_copula.ja_final =
+    (< [p=名詞|代名詞|形状詞 !l=其れ|此れ|彼れ|所|訳])
+    x:[s=じゃ (p=助動詞 l=だ f=連用形-融合$ | p=助詞-格助詞 l=で)]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (> [EOS | s=。|!|? | p=助詞-終助詞 s=よ|ぞ|の|のう|な|わ|ぜ])
+    (!< [s=って|という] [l=事|訳])
+    (!< [s=と] [p=動詞 l=言う] [l=事|訳])
+    (!< [p=副詞|連体詞|形状詞 s=別に|あまり|そんなに|こんなに|大して|それほど|全然|決して|さほど|必ずしも|そう|こう|こんな|そんな|あんな|大した|たいした] [!p=補助記号-句点]*11?)
+    => mark x old_man_ja
+
+rule dialect_copula.da_ja_final = (< [p=助詞-準体助詞]) [p=助動詞 l=だ s=じゃ f=連用形-融合$]{token(s=だ f=終止形-一般)} (> [%UTTERANCE_END])
+
+rule dialect_copula.da_ja_stretched =
+    (< [p=動詞|形容詞|助動詞|名詞|形状詞] [p=助詞-準体助詞])
+    [p=助動詞 l=だ s=^じゃ s[2:]:"ぁあー〜~" f=連用形-融合$]{token(s=だ f=終止形-一般)}
+    (> [%UTTERANCE_END])
+
+rule dialect_copula.ya_nai =
+    (< [%YA_HOST_PREV])
+    [p=助動詞 l=や s=や f=連用形 !fk=fused]{token(s=じゃ l=だ t=助動詞-ダ f=連用形-融合)}
+    (> [p=形容詞-非自立可能 l=無い | p=助動詞 l=ない])
+
+rule dialect_copula.non_ka = (< [p=動詞|形容詞|助動詞]) [p=助詞-終助詞 s=のん]{token(s=の p=助詞-準体助詞 l=の t= f=)} (> [p=助詞-終助詞 s=か])
+
+rule dialect_copula.ya_tte_after_no =
+    (< [p=助詞-準体助詞 s=の|ん])
+    [p=動詞 l=遣る s=やっ f=連用形-促音便]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    [s=て]{token(s=って p=助詞-副助詞 l=って t= f=)}
+    (> [EOS | p=補助記号])
+
+rule dialect_copula.ya_nai_explanatory =
+    (< [p=動詞|助動詞|形容詞] [p=助詞-準体助詞 s=の|ん])
+    [p=助動詞 l=や s=や f=連用形|終止形 !fk=fused]{token(s=じゃ l=だ t=助動詞-ダ f=連用形-融合)}
+    (> [p=形容詞-非自立可能 l=無い | p=助動詞 l=ない])
+
+rule dialect_copula.ya_nou =
+    (< [p=助動詞 l=だ|や s=じゃ|や f=連用形])
+    [p=形容詞-非自立可能 l=無い k=ノウ f=連用形-ウ音便]{token(s=なく f=連用形-一般)}
+    (> [p=助詞-接続助詞 s=て])
+
+rule dialect_copula.n_mon_ya =
+    [p=助動詞 l=ず s=ん f=終止形-撥音便$]{token(f=連体形-撥音便)}
+    [p=助詞-終助詞 l=もの s=もん]{token(p=名詞-普通名詞-一般 l=物 f=)}
+    [p=助詞-終助詞 l=や s=や]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+
+rule dialect_copula.ya_tta = (< [!BOS]) [p=助動詞 l=や s=やっ f=連用形-促音便$]{token(s=だっ l=だ t=助動詞-ダ)} (> [p=助動詞 l=た|たら])
+
+rule dialect_copula.ya_drink = (< [p=名詞 s=一杯|一局|一勝負|一戦|一発]) [p=助動詞 l=や s=やろう f=意志推量形]{token(p=動詞-非自立可能 l=遣る t=五段-ラ行)}
+
+rule dialect_copula.ya_volitional = (< [%YA_HOST_PREV]) [p=助動詞 l=や s=やろう f=意志推量形]{token(s=だろう l=だ t=助動詞-ダ)}
+
+rule dialect_copula.ya_nen = (< [%YA_HOST_PREV]) [p=助動詞 l=や s=や]{token(s=な l=だ t=助動詞-ダ f=連体形-一般)} (> [p=助詞-終助詞 s=ねん])
+
+rule dialect_copula.ya_ne_n =
+    (< [%YA_HOST_PREV])
+    [p=助動詞 l=や s=や]{token(s=な l=だ t=助動詞-ダ f=連体形-一般)}
+    (> [p=助詞-終助詞 s=ね] [p=助動詞 l=ず s=ん])
+
+rule dialect_copula.ya_no_da =
+    (< [%YA_HOST_PREV])
+    [p=助動詞 l=や s=や]{token(s=な l=だ t=助動詞-ダ f=連体形-一般)}
+    (> [p=助詞-準体助詞 s=の] [p=助動詞 l=だ])
+
+rule dialect_copula.ya =
+    (< [%YA_HOST_PREV])
+    x:[p=助動詞 l=や s=や|やろ]{token(s=だ$x.s[1:] l=だ t=助動詞-ダ)}
+    where !(+0: f=未然形 && -1: p=名詞|形状詞|代名詞|形容詞 && +1: p=助動詞 l=ず s=ん && +2: EOS) && !(+0: f=未然形 && -1: p=名詞|形状詞|代名詞|形容詞 && +1: p=助動詞 l=ず s=ん && +2: p=補助記号) && !(+0: f=未然形 && -1: p=感動詞 l=ええ && +1: p=助動詞 l=ず s=ん && +2: EOS) && !(+0: f=未然形 && -1: p=感動詞 l=ええ && +1: p=助動詞 l=ず s=ん && +2: p=補助記号) && !(-2: p=動詞 l=明く s=あか && -1: s=ん && +1: EOS) && !(-2: p=動詞 l=明く s=あか && -1: s=ん && +1: p=補助記号) && !(+0: f=未然形 && -1: p=助動詞 l=ない|へん && +1: p=助動詞 l=ず s=ん && +2: p=助詞-終助詞) && !(+0: f=未然形 && -1: p=名詞|形状詞|代名詞|形容詞 && +1: p=助動詞 l=ず s=ん && +2: p=助詞-終助詞)
+
+rule dialect_copula.ya_nen_n = (< [%YA_HOST_PREV] [p=助動詞 l=や]) [p=助詞-終助詞 s=ねん]{token(s=ん p=助詞-準体助詞 l=の)}
+
+rule dialect_copula.ya_ne_n_n =
+    (< [%YA_HOST_PREV] [p=助動詞 l=や])
+    [p=助詞-終助詞 s=ね]{token(s=ん p=助詞-準体助詞 l=の)}
+    (> [p=助動詞 l=ず s=ん])
+
+rule dialect_copula.ya_ne_n_da =
+    (< [%YA_HOST_PREV] [p=助動詞 l=や] [p=助詞-終助詞 s=ね])
+    [p=助動詞 l=ず s=ん]{token(s=だ l=だ t=助動詞-ダ f=終止形-一般)}
+
+rule dialect_copula.yaro_after_no =
+    (< [p=動詞|形容詞|助動詞] [p=助詞-準体助詞])
+    x:[%YARO_VOLITIONAL]{token(p=助動詞 s=だ$x.s[1:] l=だ t=助動詞-ダ)}
+
+rule dialect_copula.yaro_after_kara =
+    (< [p=助詞-接続助詞 l=から])
+    x:[%YARO_VOLITIONAL]{token(p=助動詞 s=だ$x.s[1:] l=だ t=助動詞-ダ)}
+
+rule dialect_copula.jarou = [p=助動詞 l=じゃ s=じゃろう]{token(s=だろう l=だ t=助動詞-ダ)}
+
+rule dialect_copula.jaro =
+    [p=助動詞 l=じゃ s=じゃろ]{token(s=だろ l=だ t=助動詞-ダ)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 s=か|ね|な|よ|の|わ|ぞ|ぜ | s=ー])
+
+rule dialect_copula.ja_after_no = (< [p=助詞-準体助詞]) [p=助動詞 l=じゃ s=じゃ f=終止形 !fk=fused]{token(s=だ l=だ t=助動詞-ダ)}
+
+rule dialect_copula.ja_stretched_after_no =
+    (< [p=動詞|形容詞|助動詞|名詞|形状詞] [p=助詞-準体助詞])
+    [p=助動詞 l=じゃ s=^じゃ s[2:]:"ぁあー〜~" f=終止形 !fk=fused]{token(s=だ l=だ t=助動詞-ダ)}
+
+rule dialect_copula.ya_after_no = (< [p=助詞-準体助詞]) [p=助動詞 l=や s=や f=終止形 !fk=fused]{token(s=だ l=だ t=助動詞-ダ)}
+
+rule dialect_copula.beki_ja_final =
+    (< [p=助動詞 l=べし])
+    x:[s=じゃ (p=助動詞 l=だ f=連用形-融合$ | p=助動詞 l=じゃ f=終止形 !fk=fused)]{token(s=だ l=だ t=助動詞-ダ f=終止形-一般)}
+    (> [EOS | p=補助記号])
+    => mark x old_man_ja
+
+rule dialect_copula.de_na_reason =
+    (< [p=動詞|形容詞|助動詞 f=終止形|連体形 !fk=fused])
+    [p=助動詞 l=だ s=で f=連用形 !fk=fused]{token(p=助詞-接続助詞 l=て t= f=)}
+    (> [p=助詞-終助詞 s=な] [EOS | p=補助記号])
+
+rule dialect_copula.you_ja_conditional =
+    (< [p=形状詞-助動詞語幹 l=様])
+    [p=助動詞 l=じゃ s=じゃ f=終止形 !fk=fused]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-融合)}
+    (> [s=、 | p=副詞 | p=形容詞-非自立可能 l=いけない])
+
+rule dialect_copula.ja_dan_you_ellipsis =
+    (< [p=形状詞-助動詞語幹 l=様])
+    [p=助動詞 l=じゃ s=じゃ f=終止形 !fk=fused]{token(s=だ l=だ t=助動詞-ダ)}
+    (> [s=^…|^.])
+
+rule dialect_copula.ja_dan =
+    (< [!p=動詞 !p=助動詞 !(p=助詞-副助詞 l=ばかり)])
+    [p=助動詞 l=じゃ s=じゃ f=終止形|連用形-促音便$ !fk=fused]{token(s=だ l=だ t=助動詞-ダ)}
+    (!> [p=助詞-格助詞 s=にゃ] [s=い] [EOS | p=補助記号])
+    (!> [s=^.|^…|^・|^っ | l=無い|ない|有る|ある])
+    (!> [s=、] [l=無い|ない])
+
+rule dialect_copula.ja_dan_tta =
+    (< [!p=動詞 !p=助動詞])
+    [p=助動詞 l=じゃ s=じゃっ f=終止形|連用形-促音便$ !fk=fused]{token(s=だっ l=だ t=助動詞-ダ)}
+    (> [p=助動詞 l=た|たら])
+    (!> [p=助詞-格助詞 s=にゃ] [s=い] [EOS | p=補助記号])
+    (!> [s=^.|^…|^・|^っ | l=無い|ない|有る|ある])
+    (!> [s=、] [l=無い|ない])
+
+rule dialect_copula.ya_nai_aux_adjective =
+    (< [p=助詞-準体助詞 s=の|ん] [p=助動詞 l=や|だ s=や|じゃ])
+    [p=助動詞 l=ない s=ない]{token(p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    (> [p=助詞-接続助詞 s=で])
+
+rule dialect_copula.ya_nai_de_final =
+    (< [p=助動詞 l=や|だ s=や|じゃ] [p=形容詞-非自立可能 l=無い | p=助動詞 l=ない])
+    [p=助詞-接続助詞 s=で]{token(s=よ p=助詞-終助詞 l=よ)}
+    (> [EOS | p=補助記号])

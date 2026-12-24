@@ -1,0 +1,64 @@
+phase analysis
+
+use common::analysis_tails::{%CHIGAU_COMPARED, %CHIGAU_PAUSE}
+
+rule chigau_denial.split_clip =
+    (< [BOS | p=補助記号])
+    (!< [%CHIGAU_COMPARED] [p=助詞-終助詞|助詞-係助詞 l=ね|は|も | s=に]? [%CHIGAU_PAUSE]*)
+    (!< [p=助詞-格助詞 l=と|より] [!p=補助記号-句点]*? [p=助詞-係助詞|助詞-格助詞 l=は|も|が] [%CHIGAU_PAUSE]*)
+    ち:[s=ち]
+    が:[p=助詞-格助詞 s=が]
+    (> [EOS | p=補助記号])
+    => ち, が => merge(s=$s p=感動詞-一般 l=違う_아니야 t= f= k= fresh)
+
+rule chigau_denial.split_clip_compared =
+    (< [BOS | p=補助記号])
+    ち:[s=ち]
+    が:[p=助詞-格助詞 s=が]
+    (> [EOS | p=補助記号])
+    => ち, が => merge(s=$s p=動詞-一般 l=違う t=五段-ワア行 f=終止形-一般 fresh)
+
+rule chigau_denial.bare =
+    (< [BOS | p=補助記号 !s=、|,])
+    (!< [%CHIGAU_COMPARED] [p=助詞-終助詞|助詞-係助詞 l=ね|は|も | s=に]? [%CHIGAU_PAUSE]*)
+    (!< [p=助詞-格助詞 l=と|より] [!p=補助記号-句点]*? [p=助詞-係助詞|助詞-格助詞 l=は|も|が] [%CHIGAU_PAUSE]*)
+    [p=動詞 l=違う f=終止形]{retag(感動詞-一般, 違う_아니야)}
+    (> [EOS | p=補助記号])
+    (!> [p=助詞-終助詞|助詞-準体助詞]* [p=補助記号-一般]* [p=補助記号-句点] [p=補助記号]* [p=名詞|代名詞|副詞|助詞-副助詞]* [p=助詞-格助詞 s=と] [p=動詞 l=違う])
+
+rule chigau_denial.repeated =
+    (< [BOS | p=補助記号 !s=、|,])
+    (!< [%CHIGAU_COMPARED] [p=助詞-終助詞|助詞-係助詞 l=ね|は|も | s=に]? [%CHIGAU_PAUSE]*)
+    (!< [p=助詞-格助詞 l=と|より] [!p=補助記号-句点]*? [p=助詞-係助詞|助詞-格助詞 l=は|も|が] [%CHIGAU_PAUSE]*)
+    [p=動詞 l=違う f=終止形]{retag(感動詞-一般, 違う_아니야)}
+    [p=動詞 l=違う f=終止形]{retag(感動詞-一般, 違う_아니야)}
+    (> [EOS | p=補助記号])
+
+rule chigau_denial.clipped =
+    (< [BOS | p=補助記号])
+    (!< [%CHIGAU_COMPARED] [p=助詞-終助詞|助詞-係助詞 l=ね|は|も | s=に]? [%CHIGAU_PAUSE]*)
+    (!< [p=助詞-格助詞 l=と|より] [!p=補助記号-句点]*? [p=助詞-係助詞|助詞-格助詞 l=は|も|が] [%CHIGAU_PAUSE]*)
+    [p=動詞 l=違う s=違っ|ちがっ]{retag(感動詞-一般, 違う_아니야)}
+    (> [EOS | p=補助記号])
+
+rule chigau_denial.final =
+    (< [BOS | p=補助記号 !s=、|, | p=感動詞 | s=ち] [p=補助記号 s=、|,]?)
+    (!< [%CHIGAU_COMPARED] [p=助詞-終助詞|助詞-係助詞 l=ね|は|も | s=に]? [%CHIGAU_PAUSE]*)
+    (!< [p=助詞-格助詞 l=と|より] [!p=補助記号-句点]*? [p=助詞-係助詞|助詞-格助詞 l=は|も|が] [%CHIGAU_PAUSE]*)
+    [p=動詞 l=違う f=終止形|連体形]{retag(形容詞-一般, 違う_아니다)}
+    (> [p=助詞-終助詞|助詞-準体助詞 l=よ|の|わ|ぞ|ん adj] [p=助詞-終助詞|助詞-準体助詞 l=よ|の|わ|ぞ|ん adj]* [EOS | p=補助記号 | p=助動詞 l=だ|です])
+    (!> [p=助詞-終助詞|助詞-準体助詞]* [p=補助記号-一般]* [p=補助記号-句点] [p=補助記号]* [p=名詞|代名詞|副詞|助詞-副助詞]* [p=助詞-格助詞 s=と] [p=動詞 l=違う])
+
+rule chigau_denial.polite =
+    (< [BOS | p=補助記号 !s=、|, | p=感動詞 | s=ち] [p=補助記号 s=、|,]?)
+    (!< [%CHIGAU_COMPARED] [p=助詞-終助詞|助詞-係助詞 l=ね|は|も | s=に]? [%CHIGAU_PAUSE]*)
+    (!< [p=助詞-格助詞 l=と|より] [!p=補助記号-句点]*? [p=助詞-係助詞|助詞-格助詞 l=は|も|が] [%CHIGAU_PAUSE]*)
+    [p=動詞 l=違う f=連用形]{retag(形容詞-一般, 違う_아니다)}
+    (> [p=助動詞 l=ます f=終止形 adj] [p=助詞-終助詞 l=よ|わ|ね adj]? [EOS | p=補助記号])
+
+rule chigau_denial.after_exclamation =
+    (< [p=感動詞 | s=違う|ちがう|違っ|ちがっ|ち|ちが] [p=補助記号 s=、|,])
+    (!< [%CHIGAU_COMPARED] [p=助詞-終助詞|助詞-係助詞 l=ね|は|も | s=に]? [%CHIGAU_PAUSE]*)
+    (!< [p=助詞-格助詞 l=と|より] [!p=補助記号-句点]*? [p=助詞-係助詞|助詞-格助詞 l=は|も|が] [%CHIGAU_PAUSE]*)
+    [p=動詞 l=違う f=終止形]{retag(感動詞-一般, 違う_아니야)}
+    (> [EOS | p=補助記号])

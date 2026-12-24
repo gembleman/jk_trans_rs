@@ -1,0 +1,64 @@
+phase common
+
+class compound_v1_kiru = 遣る 食う 使う 走る 読む 歌う 泳ぐ 登る 言う 耐える 飲む 逃げる 守る 戦う 頑張る 書く 勝つ 疲れる 弱る 困る
+
+class compound_v1_kireru_until = 逃げる 耐える 守る 戦う 頑張る 勝つ 生きる
+
+class compound_v1_iku_purpose = 遊ぶ 食べる 食う 飲む 迎える 会う 買う 見る 探す 売る 聞く 頼む 呼ぶ 借りる 習う 拾う 釣る 撮る 手伝う 働く 休む 泳ぐ 取る
+
+class compound_v1_komu = 編む 彫る 刻む 混ぜる 交ぜる 練る 封じる 封ずる 打つ 突く 流す 注ぐ 塗る 埋める 刺す 差す 射る 撃つ 蹴る 叩く 吹く 詰める 挿す 嵌める
+
+class compound_v1_ageru = 蹴る 抱える 拾う 吊るす 舐める 嘗める 掻く 跳ねる 撥ねる 持つ 引く 押す 巻く 突く 担ぐ 投げる 掴む 揉む 扱く 掲げる
+
+class compound_v1_tsukeru = 縛る 貼る 塗る 結ぶ 括る 繋ぐ 縫う 擦る 巻く 結う 張る 刻む 焼く 嵌める
+
+class compound_v1_kakeru_exclude = 話す 呼ぶ 囁く 問う 語る 笑う 働く 回す 振る 押す 追う 誘う 言う 声 遭う 思う 出来る 分かる わかる 分る 因る 吐く 微笑む 呪う
+
+class compound_v1_kakaru_exclude = 寄る 凭れる もたれる 通る 差す 縋る 振る 吹く 押す 圧す 磨く
+
+class compound_v1_otosu = 蹴る 投げる 突く 払う 振る 撃つ 打つ 叩く 押す 切る
+
+class compound_v1_ireru = 書く 蹴る 押す 導く 差す 投げる 放る 詰める 注ぐ 組む 迎える
+
+class compound_v1_susumu = 読む 食べる 掘る 書く 歩く 調べる 解く
+
+class compound_v1_taosu = 引く 蹴る 押す 殴る 張る 突く 投げる 斬る 切る 薙ぐ
+
+class compound_v1_suteru = 放る 投げる 切る 脱ぐ 打つ 掻く
+
+class compound_v1_modoru = 駆ける 走る 飛ぶ 舞う 逃げる 這う 引く
+
+class compound_v1_kakeru_past = 死ぬ 溺れる 飛ぶ 落ちる 倒れる 転ぶ 滑る 忘れる 失う 折れる 閉まる 泣く 負ける 間違える
+
+class compound_v1_tateru = 囃す 煽る 責める 急かす 喚く 怒鳴る 騒ぐ 吠える 叫ぶ 罵る 捲す 唆す
+
+class compound_v1_toru_exclude = 押す 隠す 取る
+
+class compound_v1_hairu = 忍ぶ 滑る 攻める 踏む 押す 潜る 駆ける 走る 飛ぶ
+
+class compound_v1_aruku = 飲む 食べる 食う 遊ぶ 探す 彷徨う さ迷う 練る 尋ねる 訪ねる 売る 見る
+
+class compound_v1_wakeru_kubun = 聞く 呼ぶ 噛む 投げる
+
+class compound_v1_kakaru_attack = 襲う 攻める 責める 飛ぶ 跳ぶ 躍る 殴る 斬る 切る 突く 打つ 叩く 噛む 掴む 吠える 蹴る 食う
+
+class compound_v1_kaesu = 笑う 睨む 見る 見つめる 見詰める 抱く 握る
+
+class compound_v1_wakeru = 切る 振る 塗る 掻く 押す
+
+class compound_v1_deru = 這う 躍る 飛ぶ 駆ける 溢れる 湧く 迸る 流れる 滲む 転がる 進む
+
+class compound_v1_dasu_onset = 泣く 笑う 降る 怒る 叫ぶ 歌う 走る 歩く 鳴く 吠える 喋る 話す 動く 揺れる 震える 光る 輝く 燃える 咲く 溶ける 騒ぐ 慌てる 暴れる 黙る 泳ぐ 起きる 流れる
+
+class compound_v1_tobasu = 切る 弾く 打つ 叩く 跳ねる 撥ねる 投げる 薙ぐ 蹴る 殴る 吹く 突く
+
+class compound_v1_furu = 振る
+
+class compound_v1_kamu = 噛む
+
+class compound_v1_miru = 見る
+
+class compound_v1_shiru = 知る
+
+class suru_aux_lemma sense = 為る 致す
+class suru_lemma sense = 為る する

@@ -1,0 +1,49 @@
+phase tables
+
+use common::verb_senses::{@NARU_SURU_LEMMAS}
+
+shape ParticleRow(
+    key window: Tokens(prefix),
+    choose before2: Token,
+    choose before: Token,
+    choose head: Token,
+    choose after: Token? = after(window),
+    choose function_end: Token,
+    choose when: Facts(ParticleCond)
+) -> ParticleSense
+
+table particle_basic_case : ParticleRow gaps select first {
+    row pbc_ni_wataru: [s=に lx=にわたる] ; _ ; _ ; _ ; _ ; _ ; _ => Text("에")
+    row pbc_topic_wa: [s=は lx=は] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(Topic)
+    row pbc_subject_ga: [s=が lx=が p=助詞-格助詞] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(Subject)
+    row pbc_object_wo: [s=を lx=を] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(Object)
+    row pbc_mo_quantity_conditional: [s=も lx=も p=助詞-副助詞] ; p=名詞-数詞 ; _ ; _ ; !s=の | !p=助詞-格助詞 ; _ ; SaeBeforeConditional => Text("만")
+    row pbc_mo_person_conditional: [s=も lx=も p=助詞-副助詞] ; _ ; p=名詞-普通名詞-副詞可能 l=一人|二人 ; _ ; !s=の | !p=助詞-格助詞 ; _ ; SaeBeforeConditional => Text("만")
+    row pbc_mo_adverbial: [s=も lx=も p=助詞-副助詞] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(OrSome)
+    row pbc_mo_what_counter: [s=も lx=も] ; _ ; _ ; _ ; _ ; _ ; WhatCounterBefore => Kind(OrSome)
+    row pbc_mo_additive: [s=も lx=も] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(Additive)
+    row pbc_e_after_where_mo: [s=へ lx=へ] ; _ ; p=代名詞 l=何処 ; _ ; s=も p=助詞-係助詞 ; _ ; _ => Text("에")
+    row pbc_direction_e_to: [s=へ lx=へ ; s=と p=助詞-格助詞] ; _ ; _ ; _ ; _ ; _ ; NextWithinFunction => Kind(Direction)
+    row pbc_direction_e: [s=へ lx=へ] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(Direction)
+    row pbc_comparative_yori: [s=より lx=より] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(Comparative)
+    row pbc_ya_after_adverb: [s=や lx=や] ; _ ; p=副詞 ; _ ; _ ; _ ; _ => Text("")
+    row pbc_andetc_ya: [s=や lx=や] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(Andetc)
+}
+
+table particle_genitive_no : ParticleRow gaps select first {
+    row pgn_nominalizer_copula: [s=の lx=の p=助詞-格助詞] ; _ ; _ ; _ ; _ ; _ ; NominalizerCopulaAhead => Kind(NominalizerNo)
+    row pgn_intent_action: [s=の lx=の p=助詞-格助詞] ; _ ; p=名詞-普通名詞-サ変可能 ; _ ; l=積り p=名詞 ; _ ; _ => Text("할")
+    row pgn_intent_belief: [s=の lx=の p=助詞-格助詞] ; _ ; !p=代名詞 ; _ ; l=積り p=名詞 ; _ ; _ => Enumerate("이라는", "라는")
+    row pgn_dake_copula_adnominal: [s=の lx=の p=助詞-格助詞] ; s=な p=助動詞 ; s=だけ lx=だけ ; _ ; _ ; _ ; _ => Text("인")
+    row pgn_after_quantity_mo: [s=の lx=の p=助詞-格助詞] ; _ ; s=も p=助詞-副助詞 ; _ ; _ ; _ ; _ => Text(" 되는")
+    row pgn_genitive: [s=の lx=の p=助詞-格助詞] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(Genitive)
+    row pgn_nominalizer_adnominal: [s=の lx=の p=助詞-準体助詞] ; _ ; _ ; _ ; _ ; _ ; AdnominalPredicateBefore => Kind(NominalizerNoAdnominal)
+    row pgn_nominalizer: [s=の lx=の p=助詞-準体助詞] ; _ ; _ ; _ ; _ ; _ ; _ => Kind(NominalizerNo)
+}
+
+table particle_n_ni : ParticleRow gaps select first {
+    row pnn_locative_noun_after: [s=ん lx=に p=助詞-格助詞] ; _ ; p=名詞-固有名詞-人名 ; _ ; _ ; _ ; NiLocativeNounAfter => Text("네")
+    row pnn_personal_genitive: [s=ん lx=に p=助詞-格助詞] ; _ ; !BOS !p=名詞-固有名詞 ; _ ; p=名詞 | p=代名詞 | p=形状詞-助動詞語幹 l=様 ; _ ; NiHeadOk PersonalHead | NiHeadOk PersonPronounSurface => Kind(Genitive)
+    row pnn_text_empty: [s=ん lx=に p=助詞-格助詞] ; _ ; !BOS !p=名詞-固有名詞 ; _ ; p=名詞 | p=代名詞 | p=形状詞-助動詞語幹 l=様 ; _ ; NiHeadOk => Text("")
+    row pnn_dative_base: [s=ん lx=に p=助詞-格助詞] ; _ ; !BOS !p=名詞-固有名詞 ; _ ; p=動詞 lx=@NARU_SURU_LEMMAS !s=な ; _ ; NiHeadOk !HeadEndsHiragana => DativeOfBase
+}

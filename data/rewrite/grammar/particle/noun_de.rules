@@ -1,0 +1,18 @@
+phase grammar
+
+rule noun_de.case =
+    [p=名詞 !p=名詞-普通名詞-形状詞可能 !s=こと|事]
+    [s=で p=助動詞 l=だ adj | s=で p=助詞-格助詞 adj]{token(p=助詞-格助詞 l=で t= f=)}
+    [s=、|, p=補助記号-読点 adj]
+    [s=です p=助動詞 l=です adj]
+    [p=助詞-終助詞 s=か|よ|ね]*
+    (> [EOS | p=補助記号])
+
+rule noun_de.state_copula =
+    [p=名詞-普通名詞-形状詞可能 l=元気|健康|無事|丈夫|平和|幸せ|安全]
+    [s=で p=助詞-格助詞 adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    (> [p=動詞])
+
+rule hajimete =[l=初めて k=ハジメテ p=副詞]{token(s=初め p=名詞-普通名詞-副詞可能 l=初め)} [p=補助記号-読点 adj] [p=助動詞 l=です adj]
+
+rule dou_polite = [s=どう p=副詞]{retag(感動詞-一般, "=")} [p=補助記号-読点 adj] [p=助動詞 l=です adj]

@@ -1,0 +1,59 @@
+phase grammar
+
+rule sugi_de.plain =
+    [p=動詞 f=連用形 !f=連用形-促音便 !f=連用形-撥音便 | p=動詞 l=為る f=連用形]
+    過ぎ:[p=接尾辞-形状詞的 l=過ぎ s=過ぎ|すぎ|スギ]{token(s=過ぎる p=動詞-非自立可能 l=過ぎる t=上一段-ガ行 f=連体形-一般)}
+    [p=助動詞 l=だ s=で f=連用形 !fk=fused]{token(s=ので p=助詞-接続助詞 l=ので t= f=)}
+    (> [!p=助詞-係助詞|助動詞 !(p=動詞 l=有る)])
+    anchor 過ぎ: l=過ぎ
+
+rule sugi_de.wo join =
+    [p=名詞]
+    [p=助詞-格助詞 s=の]{token(s=を l=を)}
+    [p=動詞 l=為る|飲む|食べる|見る|使う|吸う|食う|読む|聞く|買う|やる|遊ぶ|触る|弄る|舐める|掛ける|付ける|入れる|出す|書く|描く f=連用形 !f=連用形-促音便 !f=連用形-撥音便 | p=動詞 l=為る f=連用形]
+    過ぎ:[p=接尾辞-形状詞的 l=過ぎ s=過ぎ|すぎ|スギ]{token(s=過ぎる p=動詞-非自立可能 l=過ぎる t=上一段-ガ行 f=連体形-一般)}
+    [p=助動詞 l=だ s=で f=連用形 !fk=fused]{token(s=ので p=助詞-接続助詞 l=ので t= f=)}
+    (> [!p=助詞-係助詞|助動詞 !(p=動詞 l=有る)])
+    anchor 過ぎ: l=過ぎ
+
+rule noun_bamu.ase = [s=汗 p=名詞]{blank(moved)} [p=接尾辞-動詞的 l=ばむ]{token(s=汗$s p=動詞-一般 l=汗ばむ k=)}
+
+rule noun_bamu.ki join = [s=黄 p=名詞]{blank(moved)} [p=接尾辞-動詞的 l=ばむ]{token(s=黄$s p=動詞-一般 l=黄ばむ k=)}
+
+rule noun_bamu.kishoku join = [s=気色 p=名詞]{blank(moved)} [p=接尾辞-動詞的 l=ばむ]{token(s=気色$s p=動詞-一般 l=気色ばむ k=)}
+
+rule sugi_de.genitive_verb = [p=助詞-格助詞 l=を s=の]{token(s=を)}
+
+rule sugi_de.genitive_noun join =
+    [p=名詞 !p=名詞-固有名詞-人名 !nc=person]
+    [p=助詞-格助詞 s=の]{token(s=を l=を)}
+    [p=動詞 l=見る|使う|吸う|読む|聞く|買う|やる|触る|弄る|舐める|掛ける|付ける|入れる|出す|書く|描く f=連用形 !f=連用形-促音便 !f=連用形-撥音便]
+    過ぎ:[p=接尾辞-形状詞的 l=過ぎ s=過ぎ|すぎ|スギ]
+    (> [p=助詞-係助詞|助詞-格助詞 s=は|が|で])
+    anchor 過ぎ: l=過ぎ
+
+rule sugi_de.excess_suru_object =
+    [p=名詞]
+    [p=助詞-格助詞 s=の]{token(s=を l=を)}
+    (> [p=動詞 l=為る f=連用形] [p=接尾辞-形状詞的 l=過ぎ] [p=助詞-格助詞|助動詞 s=に] [p=助詞-係助詞 s=は])
+
+rule sugi_de.excess_ni_wa =
+    [p=動詞|形容詞 !ex=sugi_compound_noun_listed]
+    過ぎ:[p=接尾辞-形状詞的 l=過ぎ s=過ぎ|すぎ|スギ]{token(s=すぎる p=動詞-非自立可能 l=過ぎる t=上一段-ガ行 f=連体形-一般)}
+    [p=助詞-格助詞|助動詞 s=に]{token(s=こと p=名詞-普通名詞-一般 l=事 t= f= k=コト)}
+    [p=助詞-係助詞 s=は]{token(s=に p=助詞-格助詞 l=に k=ニ)}
+    anchor 過ぎ: l=過ぎ
+
+rule sugi_de.compound_ni_topic =
+    [ex=sugi_compound_noun_listed]
+    [p=接尾辞-形状詞的 l=過ぎ]
+    ni:[p=助動詞 l=だ s=に]{token(p=助詞-格助詞 l=に t= f=)}
+    (> [p=助詞-係助詞 s=は|も])
+    anchor ni
+
+rule sugi_de.excess_genitive =
+    [p=動詞 !ex=sugi_compound_noun_listed | p=動詞 l=出来る_잘되다]
+    過ぎ:[p=接尾辞-形状詞的 l=過ぎ s=過ぎ|すぎ|スギ]{token(s=すぎ p=動詞-非自立可能 l=過ぎる t=上一段-ガ行 f=連用形-一般)}
+    [p=助詞-格助詞 s=の]{token(s=た p=助動詞 l=た t=助動詞-タ f=連体形-一般)}
+    (> [p=名詞])
+    anchor 過ぎ: l=過ぎ

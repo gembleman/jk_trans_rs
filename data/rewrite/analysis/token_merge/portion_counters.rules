@@ -1,0 +1,65 @@
+phase analysis
+
+rule portion.ninmae =
+    (< [p=名詞-数詞])
+    人:[p=接尾辞 s=人]
+    前:[p=名詞 s=前 adj]
+    (> [!(p=助詞-格助詞 s=に|へ)])
+    => 人, 前 => merge(s=$s p=名詞-普通名詞-助数詞可能 l=人前 t= f= k=ニンマエ fresh)
+
+rule portion.en_bun =
+    (< [p=名詞-数詞])
+    円:[p=名詞-普通名詞-助数詞可能 l=円-助数詞 k=エン]
+    分:[p=名詞 s=分 adj]
+    => 円, 分 => merge(s=$s p=名詞-普通名詞-助数詞可能 l=円分 t= f= k=エンブン fresh)
+
+rule portion.won_bun =
+    (< [p=名詞-数詞])
+    ウォン:[p=名詞-普通名詞-助数詞可能 l=ウォン k=ウォン]
+    分:[p=名詞 s=分 adj]
+    => ウォン, 分 => merge(s=$s p=名詞-普通名詞-助数詞可能 l=ウォン分 t= f= k=ウォンブン fresh)
+
+rule portion.ninbun =
+    (< [p=名詞-数詞])
+    人:[p=接尾辞 s=人]
+    分:[p=名詞 s=分 adj]
+    => 人, 分 => merge(s=$s p=名詞-普通名詞-助数詞可能 l=人前 t= f= k=ニンブン fresh)
+
+rule portion.seats =
+    (< [p=名詞-数詞] [p=接尾辞 s=人])
+    [p=接尾辞 s=掛け|がけ adj]{token(p=接尾辞-名詞的-一般 l=用 t= f= k=ヨウ)}
+
+rule portion.riders =
+    (< [p=名詞-数詞])
+    person:[p=接尾辞 s=人]
+    ride:[s=乗り adj]
+    => person, ride => merge(s=$s p=名詞-普通名詞-助数詞可能 l=人乗り t= f= k=ニンノリ fresh)
+
+rule portion.seat_size =
+    (< [p=名詞-数詞])
+    person:[p=接尾辞 s=人]
+    seat:[p=名詞 s=席 adj]
+    (!> [p=助詞 s=を] [l=立つ|外す|離れる])
+    => person, seat => merge(s=$s p=名詞-普通名詞-助数詞可能 l=人席 t= f= k=ニンセキ fresh)
+
+rule portion.room_size =
+    (< [p=名詞-数詞])
+    person:[p=接尾辞 s=人]
+    room:[p=名詞 s=部屋 adj]
+    => person, room => merge(s=$s p=名詞-普通名詞-助数詞可能 l=人部屋 t= f= k=ニンベヤ fresh)
+
+rule portion.ordinal_list_of_three =
+    (< [p=接頭辞 s=第])
+    first:[p=名詞-数詞 s[:1]:"一二三四五六七八九十百"]
+    comma:[p=補助記号 s=、]
+    second:[p=名詞-数詞 s[:1]:"一二三四五六七八九十百"]
+    pause:[p=補助記号 s=、]
+    third:[p=名詞-数詞 s[:1]:"一二三四五六七八九十百"]
+    => first, comma, second, pause, third => merge(s=$s p=名詞-数詞 t= f=)
+
+rule portion.ordinal_list =
+    (< [p=接頭辞 s=第])
+    first:[p=名詞-数詞 s[:1]:"一二三四五六七八九十百"]
+    comma:[p=補助記号 s=、]
+    second:[p=名詞-数詞 s[:1]:"一二三四五六七八九十百"]
+    => first, comma, second => merge(s=$s p=名詞-数詞 t= f=)

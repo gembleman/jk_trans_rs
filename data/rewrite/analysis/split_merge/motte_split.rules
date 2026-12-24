@@ -1,0 +1,5 @@
+phase analysis
+
+rule motte_split.imperative_form =
+    (< [p=助詞-格助詞 s=を])
+    [p=動詞 l=持つ s=以て f=命令形]{split(token(s=以 p=動詞-一般 l=持つ t=五段-タ行 f=連用形-促音便) + token(s=て p=助詞-接続助詞 l=て t= f=))}

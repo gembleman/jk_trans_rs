@@ -1,0 +1,36 @@
+phase common
+
+class phrase_person_set_lemma sense = 皆 皆さん 皆様 みんな みなさん 全員 御前等 お前ら 本当 一体 ほんと いったい
+class phrase_person_set_surface = 皆 皆さん 皆様 みんな みなさん 全員 お前ら ほんと 本当 一体
+class phrase_dou_surface = どう ど
+class phrase_no_particle_surface = の のぉ のォ ん
+class kakari_linking_ni_lemma sense = よう ため
+class kakari_conjunction_a_surface = ながら つつ
+class kakari_conjunction_c_surface = から ので が けど けれど けれども し のに ものの
+class apology_predicate_lemma sense = 済まない 御免 申し訳無い
+
+class apology_emphasis_head = まじ がち 本気 本当 素
+
+class pquote_emotion_lemma sense = 嬉しい 楽しい 悲しい 寂しい 淋しい 悔しい 恥ずかしい 有り難い 心強い 羨ましい 怖い 助かる 安心 びっくり 吃驚 ほっと がっかり 感動 感激 感謝 幸せ 光栄 残念 恐縮 驚く 困る 有り難う 御免 申し訳 申し訳無い
+class pquote_sura_sae_lemma sense = すら さえ
+class pquote_nominalizer_surface = ん ン の
+class pquote_light_a_lemma sense = よ ね さ ぞ
+class pquote_light_b_lemma sense = ね よ な ぞ
+class pquote_light_c_lemma sense = よ い ぞ ね な さ
+class interp_give_promise_lemma sense = 上げる 遣る 差し上げる
+class interp_mousu_itasu_lemma sense = 申す 致す
+class interp_reason_host_lemma sense = 居る 含める 対する 並ぶ 並べる 焦る
+class interp_request_verb_lemma sense = 言う 頼む 乞う 請う 願う 強請る せがむ 求める 叫ぶ
+class interp_abandon_lemma sense = 放る うっちゃる 置く
+class stem_renraku_noun_lemma sense = 連絡 報告 相談 質問 電話 挨拶
+class stem_hiraku_lemma = 開く 開ける
+class stem_kudasaru_naru_lemma sense = 下さる 為さる
+class lonekana_keep = から です ます けど けれど って なんて だけ まで など たら ので のに でも じゃん より ほど しか ばかり くらい ぐらい だろ でしょ だから ですが かな かも とか のか わけ もの こと とは では には のは のが んだ んで んは だった ちゃった でした かもね かもな す っす じゃ やん なの なのだ なのね こそ さえ すら なら ならば だって なぁんて なあんて のね のよ のよね のさ なのか なのかな ですね ますね ですよ ますよ
+class lonekana_stutter_only = か の を は が と に で へ も カ ノ
+class lonekana_function_like = だ た る ず て な よ ね ぞ ぜ わ さ い ちゃ だっ ちゃっ てる まし らし られ ねん げ み お ご で に を は が と も へ の か ませ ちゃい ちゃう ど ばい てん あっし わて しゃん やがっ やが よお よぉ や なり べき べか べし
+class lonekana_tail_function = だ た て で に を は が と も へ の か な よ ね ぞ ぜ わ さ る ず
+class lonekana_particle = ね よ わ ぞ ぜ さ
+class lonekana_copula = だな だよな だぞ だぜ だね だよね だよ
+class lonekana_nda = んだ んだよ んだな んだね んです んですよ のだ なんだ なんだよ
+class lonekana_sound_aux_lemma sense = です だ ます た たら ない たい ようだ そうだ らしい せる させる られる
+class koto_ni_comment sense = 残念 不思議 奇妙 意外 皮肉 不幸 幸運 不運 興味深い 面白い 嬉しい 悲しい 寂しい 悔しい 有り難い 恐ろしい 情けない 珍しい 恥ずかしい

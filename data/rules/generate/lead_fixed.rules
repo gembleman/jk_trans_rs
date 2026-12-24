@@ -1,0 +1,18 @@
+phase generate
+
+table lead_fixed : predicate(frames: Frames) -> Lead {
+    rule generate.fixed.geol
+        = frames[Fixed{"는걸",Replace} tail..]
+        => "{neun_form()?}걸"
+        leave(tail)
+
+    rule generate.fixed.replace
+        = frames[word @ Fixed{_,Replace|CopulaReplace} tail..]
+        => word.text
+        leave(tail)
+
+    rule generate.fixed.attach
+        = frames[word @ Fixed{_,Attach} tail..]
+        => attach(folded, word.text)
+        leave(tail)
+}

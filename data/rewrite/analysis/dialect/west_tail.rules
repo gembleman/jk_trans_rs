@@ -1,0 +1,26 @@
+phase analysis
+
+rule west_tail.nai_gaya =
+    (< [p=助動詞 l=ない])
+    a:[p=助詞 s=が]
+    b:[p=助詞|感動詞 s=や adj]
+    (> [EOS | p=補助記号])
+    => a, b => merge(s=$s p=助詞-終助詞 l=よ t= f= k=ガヤ fresh=和)
+
+rule west_tail.copula_ya =
+    (< [p=名詞|代名詞])
+    ya:[p=接尾辞-名詞的-一般 s=や l=屋 adj]
+    (> [p=助詞-終助詞 s=よ|な|ね] [EOS | p=補助記号])
+    => ya => token(p=助動詞 l=や t=助動詞-ヤ f=終止形-一般)
+
+rule west_tail.copula_ya_shimai =
+    o:[p=接頭辞 l=御]
+    shimai:[p=動詞-非自立可能 l=仕舞う s=しまい|仕舞い adj]{token(p=名詞-普通名詞-一般 l=仕舞い t= f=)}
+    ya:[p=接尾辞-名詞的-一般 s=や l=屋 adj]{token(p=助動詞 l=や t=助動詞-ヤ f=終止形-一般)}
+    (> [p=助詞-終助詞 s=よ|な|ね] [EOS | p=補助記号])
+
+rule west_tail.copula_ya_de =
+    (< [BOS | p=補助記号] [!s=や]*? [p=名詞|代名詞 !s=や])
+    ya:[p=助詞-副助詞 s=や adj]{token(p=助動詞 l=や t=助動詞-ヤ f=終止形-一般)}
+    de:[p=助動詞 l=だ s=で adj]{token(p=助詞-終助詞 l=で t= f=)}
+    (> [EOS | p=補助記号])

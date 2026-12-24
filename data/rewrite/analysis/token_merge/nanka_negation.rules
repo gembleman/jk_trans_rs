@@ -1,0 +1,103 @@
+phase analysis
+
+rule nanka_neg.te =
+    (< [p=助詞-接続助詞 s=て|で])
+    なんか:[p=助詞-副助詞 s=なんか|なんて|など]
+    aux:[p=動詞 l=居る|遣る|上げる|呉れる|貰う|下さる]
+    (> [p=助動詞 l=られる|れる|ます]? [p=助動詞 l=ない|ず])
+    => なんか, aux => merge(aux s=$s)
+
+rule nanka_neg.te.split =
+    (< [p=助詞-接続助詞 s=て|で])
+    なん:[p=代名詞 l=何 s=なん]
+    か:[p=助詞-副助詞 s=か]
+    aux:[p=動詞 l=居る|遣る|上げる|呉れる|貰う|下さる]
+    (> [p=助動詞 l=られる|れる|ます]? [p=助動詞 l=ない|ず])
+    => なん, か, aux => merge(aux s=$s)
+
+rule nanka_neg.te.nante =
+    (< [p=助詞-接続助詞 s=て|で])
+    なん:[p=代名詞|動詞 s=なん]
+    て:[p=助詞-接続助詞 s=て]
+    aux:[p=動詞 l=居る|遣る|上げる|呉れる|貰う|下さる]
+    (> [p=助動詞 l=られる|れる|ます]? [p=助動詞 l=ない|ず])
+    => なん, て, aux => merge(aux s=$s)
+
+rule nanka_neg.teru =
+    (< [p=助詞-接続助詞 s=て|で | p=助動詞 l=てる])
+    なんか:[p=助詞-副助詞 s=なんか|なんて|など]
+    nai:[p=形容詞 l=無い]
+    => なんか, nai => merge(nai s=$s p=助動詞 l=ない t=助動詞-ナイ)
+
+rule nanka_neg.teru.split =
+    (< [p=助詞-接続助詞 s=て|で | p=助動詞 l=てる])
+    なん:[p=代名詞 l=何 s=なん]
+    か:[p=助詞-副助詞 s=か]
+    nai:[p=形容詞 l=無い]
+    => なん, か, nai => merge(nai s=$s p=助動詞 l=ない t=助動詞-ナイ)
+
+rule nanka_neg.te_retag =
+    [p=助詞-接続助詞 s=て]{token(p=助動詞 l=てる t=下一段-タ行 f=未然形-一般)}
+    (> [p=助詞-副助詞 s=なんか|なんて|など] [p=形容詞 l=無い])
+
+rule nanka_neg.te_retag.split =
+    [p=助詞-接続助詞 s=て]{token(p=助動詞 l=てる t=下一段-タ行 f=未然形-一般)}
+    (> [p=代名詞 l=何 s=なん] [p=助詞-副助詞 s=か] [p=形容詞 l=無い])
+
+rule nanka_neg.de_retag =
+    [p=助詞-接続助詞 s=で]{token(p=助動詞 l=でる t=下一段-ダ行 f=未然形-一般)}
+    (> [p=助詞-副助詞 s=なんか|なんて|など] [p=形容詞 l=無い])
+
+rule nanka_neg.de_retag.split =
+    [p=助詞-接続助詞 s=で]{token(p=助動詞 l=でる t=下一段-ダ行 f=未然形-一般)}
+    (> [p=代名詞 l=何 s=なん] [p=助詞-副助詞 s=か] [p=形容詞 l=無い])
+
+rule nanka_neg.predicate =
+    (< [p=形容詞 f=連用形 | p=助動詞 l=たい|ない f=連用形 | p=助詞-接続助詞 s=て|で | p=助動詞 l=だ s=で])
+    なんか:[p=助詞-副助詞 s=なんか|なんて|など]
+    nai:[p=形容詞 l=無い | p=助動詞 l=ない]
+    => なんか, nai => merge(nai s=$s)
+
+rule nanka_neg.predicate.split =
+    (< [p=形容詞 f=連用形 | p=助動詞 l=たい|ない f=連用形 | p=助詞-接続助詞 s=て|で | p=助動詞 l=だ s=で])
+    なん:[p=代名詞 l=何 s=なん]
+    か:[p=助詞-副助詞 s=か]
+    nai:[p=形容詞 l=無い | p=助動詞 l=ない]
+    => なん, か, nai => merge(nai s=$s)
+
+rule nanka_neg.predicate.nante =
+    (< [p=形容詞 f=連用形 | p=助動詞 l=たい|ない f=連用形 | p=助詞-接続助詞 s=て|で | p=助動詞 l=だ s=で])
+    なん:[p=代名詞|動詞 s=なん]
+    て:[p=助詞-接続助詞 s=て]
+    nai:[p=形容詞 l=無い | p=助動詞 l=ない]
+    => なん, て, nai => merge(nai s=$s)
+
+rule nanka_neg.predicate.polite =
+    (< [p=形容詞 f=連用形 | p=助動詞 l=たい|ない f=連用形 | p=助詞-接続助詞 s=て|で | p=助動詞 l=だ s=で])
+    なんか:[p=助詞-副助詞 s=なんか|なんて|など]
+    aru:[p=動詞 l=有る]
+    (> [p=助動詞 l=ます] [p=助動詞 l=ず])
+    => なんか, aru => merge(aru s=$s)
+
+rule nanka_neg.naru =
+    (< [p=助詞-格助詞 s=に | p=助動詞 l=だ s=に])
+    なんか:[p=助詞-副助詞 s=なんか|なんて|など]
+    naru:[p=動詞 l=成る|出来る]
+    (> [p=助動詞 l=ない|ず])
+    => なんか, naru => merge(naru s=$s)
+
+rule nanka_neg.naru.split =
+    (< [p=助詞-格助詞 s=に | p=助動詞 l=だ s=に])
+    なん:[p=代名詞 l=何 s=なん]
+    か:[p=助詞-副助詞 s=か]
+    naru:[p=動詞 l=成る|出来る]
+    (> [p=助動詞 l=ない|ず])
+    => なん, か, naru => merge(naru s=$s)
+
+rule nanka_neg.naru.nante =
+    (< [p=助詞-格助詞 s=に | p=助動詞 l=だ s=に])
+    なん:[p=代名詞|動詞 s=なん]
+    て:[p=助詞-接続助詞 s=て]
+    naru:[p=動詞 l=成る|出来る]
+    (> [p=助動詞 l=ない|ず])
+    => なん, て, naru => merge(naru s=$s)

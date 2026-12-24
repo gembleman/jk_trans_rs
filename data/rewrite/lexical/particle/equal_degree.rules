@@ -1,0 +1,22 @@
+phase lexical
+
+rule equal_degree.adverbial =
+    (< [p=名詞|代名詞|接尾辞|助詞-準体助詞 !l=分])
+    [p=助詞-格助詞 s=と]{token(s=くらい p=助詞-副助詞 l=同じくらい t= f=)}
+    [p=連体詞|形状詞 l=同じ s=同じ adj]{blank}
+    [p=助詞-副助詞|名詞 s=くらい|ぐらい|ほど|程|だけ adj]{blank}
+    [p=助詞-格助詞|助動詞 s=に adj]?{blank}
+    (> [p=形容詞|形状詞|動詞|副詞|名詞|代名詞|連体詞|補助記号-読点 | p=助詞-係助詞 s=は|も])
+
+rule equal_degree.merged =
+    (< [p=名詞|代名詞|接尾辞|助詞-準体助詞 !l=分])
+    [p=助詞-格助詞 s=と]{token(s=くらい p=助詞-副助詞 l=同じくらい t= f=)}
+    [p=名詞 s=同じだけ adj]{blank}
+    (> [p=形容詞|形状詞|動詞|副詞|名詞|代名詞|連体詞|補助記号-読点 | p=助詞-係助詞 s=は|も])
+
+rule equal_degree.share =
+    (< [p=動詞|助動詞] [p=名詞|接尾辞 l=分 adj])
+    [p=助詞-格助詞 s=と]{blank}
+    [p=連体詞|形状詞 l=同じ s=同じ adj]{blank}
+    [p=助詞-副助詞|名詞 s=くらい|ぐらい|ほど|程|だけ adj]{blank}
+    [p=助詞-格助詞|助動詞 s=に adj]?{blank}

@@ -1,0 +1,15 @@
+phase grammar
+
+rule honorific_renyou_no.godan =
+    (< [p=接頭辞 s=お|御])
+    noun:[p=名詞-普通名詞-一般 s:any[2:] !sc=honorific_ni_nominal ex=renyou_noun_verb_verbal]
+    [p=助詞-格助詞 s=の]
+    (> [p=名詞 sc=honorific_no_head_noun])
+    => noun => token(p=動詞-一般 l=$noun.s|dict t=$noun.s|row f=連用形-一般)
+
+rule honorific_renyou_no.ichidan =
+    (< [p=接頭辞 s=お|御])
+    noun:[p=名詞-普通名詞-一般 s:any[2:] !sc=honorific_ni_nominal ex=renyou_noun_ichidan_verbal]
+    [p=助詞-格助詞 s=の]
+    (> [p=名詞 sc=honorific_no_head_noun])
+    => noun => token(p=動詞-一般 l=$noun.sる t= f=連用形-一般)

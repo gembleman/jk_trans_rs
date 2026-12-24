@@ -1,0 +1,172 @@
+phase analysis
+
+use common::hou_sense::{
+    %HOU_CATEGORY_MODIFIER_NOUN_NOT_PLACE,
+    %HOU_COUNTER_POS,
+    %HOU_COUNT_EXTENT,
+    %HOU_GENERAL_PERSON,
+    %HOU_HONORED_PERSON,
+    %HOU_HONORIFIC_NOUN,
+    %HOU_OTHER_PEOPLE,
+    %HOU_PARTICLE_AFTER,
+    %HOU_PEOPLE_QUANTITY,
+    %HOU_PLACE_OR_DIRECTION_NOUN,
+    %HOU_RELATIVE_BENEFACTIVE_AUX_LEFT,
+    %HOU_RELATIVE_BENEFACTIVE_VERB_LEFT,
+    %HOU_RELATIVE_CLAUSE_LEFT,
+    %HOU_RELATIVE_DE_MO_AFTER,
+    %HOU_RELATIVE_NI_TOPIC_AFTER,
+    %HOU_RELATIVE_PARTICLE_AFTER,
+}
+use common::people::{@PEOPLE_COUNTER_LEMMAS}
+
+rule hou_sense.counted_people =
+    count:[p=名詞-数詞 !s=1|2|一|二]
+    unit:[%HOU_COUNTER_POS l=@PEOPLE_COUNTER_LEMMAS adj]
+    extent:[%HOU_COUNT_EXTENT adj]?
+    no:[p=助詞-格助詞 s=の adj]
+    hou:[p=名詞 l=方 s=方 adj]{token(s=$s)}
+    (> [%HOU_PARTICLE_AFTER])
+    => mark hou hou_person
+
+rule hou_sense.counted_one_two =
+    (!< [p=名詞-数詞])
+    count:[p=名詞-数詞 s=1|2|一|二]
+    unit:[%HOU_COUNTER_POS l=@PEOPLE_COUNTER_LEMMAS !l=人 adj]
+    extent:[%HOU_COUNT_EXTENT adj]?
+    no:[p=助詞-格助詞 s=の adj]
+    hou:[p=名詞 l=方 s=方 adj]{token(s=$s)}
+    (> [%HOU_PARTICLE_AFTER])
+    => mark hou hou_person
+
+rule hou_sense.counted_multi_digit =
+    (< [p=名詞-数詞])
+    count:[p=名詞-数詞 s=1|2|一|二]
+    unit:[%HOU_COUNTER_POS l=@PEOPLE_COUNTER_LEMMAS adj]
+    extent:[%HOU_COUNT_EXTENT adj]?
+    no:[p=助詞-格助詞 s=の adj]
+    hou:[p=名詞 l=方 s=方 adj]{token(s=$s)}
+    (> [%HOU_PARTICLE_AFTER])
+    => mark hou hou_person
+
+rule hou_sense.aged_people =
+    age:[p=名詞-数詞]
+    unit:[%HOU_COUNTER_POS l=歳|代 adj]
+    extent:[%HOU_COUNT_EXTENT adj]?
+    no:[p=助詞-格助詞 s=の adj]
+    hou:[p=名詞 l=方 s=方 adj]{token(s=$s)}
+    (> [%HOU_PARTICLE_AFTER])
+    => mark hou hou_person
+
+rule hou_sense.crowd_people =
+    crowd:[p=名詞 l=大勢 adj]
+    no:[p=助詞-格助詞 s=の adj]
+    hou:[p=名詞 l=方 s=方|かた adj]
+    (> [%HOU_PARTICLE_AFTER])
+    => crowd, no => merge(s=$s p=連体詞 l=大勢の_많은 t= f= k=オオゼイノ fresh=和)
+
+rule hou_sense.quantified_people =
+    quantity:[%HOU_PEOPLE_QUANTITY]
+    no:[p=助詞-格助詞 s=の adj]
+    hou:[p=名詞 l=方 s=方 adj]{token(s=$s)}
+    (> [%HOU_PARTICLE_AFTER])
+    => mark hou hou_person
+
+rule hou_sense.other_people =
+    other:[%HOU_OTHER_PEOPLE]
+    no:[p=助詞-格助詞 s=の adj]
+    hou:[p=名詞 l=方 s=方 adj]{token(s=$s)}
+    (> [%HOU_PARTICLE_AFTER])
+    => mark hou hou_person
+
+rule hou_sense.honorific_verb =
+    prefix:[p=接頭辞 l=御]
+    verb:[p=動詞 f=連用形 adj]
+    no:[p=助詞-格助詞 s=の adj]
+    hou:[p=名詞 l=方 s=方 adj]{token(s=$s)}
+    (> [%HOU_PARTICLE_AFTER])
+    => mark hou hou_person
+
+rule hou_sense.honorific_noun =
+    prefix:[p=接頭辞 l=御 k=ゴ]
+    noun:[%HOU_HONORIFIC_NOUN adj]
+    no:[p=助詞-格助詞 s=の adj]
+    hou:[p=名詞 l=方 s=方 adj]{token(s=$s)}
+    (> [%HOU_PARTICLE_AFTER !l=を])
+    (!> [p=補助記号-読点]? [l=宜しく])
+    (!> [p=補助記号-読点]? [p=接頭辞 l=御] [l=願う])
+    => mark hou hou_person
+
+rule hou_sense.honorific_person =
+    prefix:[p=接頭辞 l=御]
+    person:[%HOU_HONORED_PERSON adj]
+    title:[p=接尾辞 l=様 adj]?
+    no:[p=助詞-格助詞 s=の adj]
+    hou:[p=名詞 l=方 s=方 adj]{token(s=$s)}
+    (> [%HOU_PARTICLE_AFTER])
+    => mark hou hou_person
+
+rule hou_sense.role_person =
+    person:[p=名詞-普通名詞 !p=名詞-普通名詞-副詞可能 %HOU_HONORED_PERSON !wc=1.2200 !%HOU_GENERAL_PERSON !%HOU_PLACE_OR_DIRECTION_NOUN !l=人|者 !wc=1.55]
+    no:[p=助詞-格助詞 s=の adj]
+    hou:[p=名詞 l=方 s=方 adj]{token(s=$s)}
+    (> [%HOU_PARTICLE_AFTER !l=が|へ|を|から])
+    (!> [p=助詞-格助詞 s=に] [p=助詞-係助詞]? [l=有る|居る])
+    => mark hou hou_person
+
+rule hou_sense.role_suffix_person =
+    stem:[p=名詞-普通名詞]
+    person:[p=接尾辞-名詞的-一般 ss=person_noun_tail %HOU_HONORED_PERSON adj]
+    no:[p=助詞-格助詞 s=の adj]
+    hou:[p=名詞 l=方 s=方 adj]{token(s=$s)}
+    (> [%HOU_PARTICLE_AFTER !l=が|へ|を])
+    (!> [p=助詞-格助詞 s=に] [p=助詞-係助詞]? [l=有る|居る])
+    => mark hou hou_person
+
+rule hou_sense.relative_clause =
+    (< %HOU_RELATIVE_CLAUSE_LEFT)
+    hou:[p=名詞 l=方 s=方 adj]{token(s=$s)}
+    (> (%HOU_RELATIVE_PARTICLE_AFTER | %HOU_RELATIVE_NI_TOPIC_AFTER | %HOU_RELATIVE_DE_MO_AFTER))
+    => mark hou hou_person
+
+rule hou_sense.kana_kata_relative_clause =
+    (< %HOU_RELATIVE_CLAUSE_LEFT)
+    hou:[p=名詞 l=方 s=かた adj]{token(s=$s)}
+    (!> [l=を|が] [p=動詞 l=付ける|付く])
+    => mark hou hou_person
+
+rule hou_sense.kana_kata_genitive =
+    (< [p=助詞-格助詞 s=の])
+    hou:[p=名詞 l=方 s=かた adj]{token(s=$s)}
+    (!> [l=を|が] [p=動詞 l=付ける|付く])
+    => mark hou hou_person
+
+rule hou_sense.relative_benefactive =
+    (< (%HOU_RELATIVE_BENEFACTIVE_VERB_LEFT | %HOU_RELATIVE_BENEFACTIVE_AUX_LEFT))
+    hou:[p=名詞 l=方 s=方 adj]{token(s=$s)}
+    (> [%HOU_PARTICLE_AFTER !l=が])
+    => mark hou hou_person
+
+rule hou_sense.plural_suffix =
+    hou:[p=名詞 l=方 s=方]{token(s=$s)}
+    (> [p=接尾辞 ss=plural_suffix_tachi adj])
+    => mark hou hou_person
+
+rule hou_sense.experiencer_nitotte =
+    hou:[p=名詞 l=方 s=方 adj]{token(s=$s)}
+    ni:[p=助詞-格助詞 s=に adj]
+    verb:[p=動詞 l=取る adj]
+    te:[p=助詞-接続助詞 s=て adj]
+    (< [%HOU_CATEGORY_MODIFIER_NOUN_NOT_PLACE] [p=助詞-格助詞 s=の adj])
+    => mark hou hou_person
+
+rule hou_sense.honorific_plural_suffix =
+    (< [p=接尾辞 l=様|さん])
+    [p=名詞 l=方 adj]{retag(接尾辞-名詞的-一般, 達)}
+
+rule hou_sense.impression_person =
+    impression:[p=名詞 l=感じ adj]
+    no:[p=助詞-格助詞 s=の adj]
+    hou:[p=名詞 l=方 s=方 adj]{token(s=$s)}
+    (> [%HOU_PARTICLE_AFTER !l=が|に|へ | p=助動詞 l=だ|です])
+    => mark hou hou_person

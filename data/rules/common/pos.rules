@@ -1,0 +1,135 @@
+phase common
+
+cond DAY = p=名詞-普通名詞-副詞可能 s=日 l=日
+
+cond NI = p=助詞-格助詞 s=に
+
+cond COPULA_DE = p=助動詞 l=だ s=で | p=助詞-格助詞 s=で
+
+cond DE_OR_CONJUNCTION = %COPULA_DE | p=接続詞 s=で
+
+cond NOMINAL_POS = p=名詞 | p=代名詞 | p=形状詞
+
+cond NOMINAL_HOST = p=名詞|接尾辞|補助記号-括弧閉
+
+cond WORD_POS = p=動詞|形容詞|助動詞|名詞|代名詞|副詞|形状詞|連体詞|接尾辞
+
+cond WORD_POS_INTERJ = p=動詞|形容詞|助動詞|名詞|代名詞|副詞|形状詞|感動詞|連体詞|接尾辞
+
+cond TE_DE_CONJ = p=助詞-接続助詞 s=て|で
+cond OWN_OBJECT_HOST = p=名詞 !l=事|訳|筈|為|所|様|積り|御蔭|所為|程|内|通り|間|度|余り|位|儘|侭|先|時|後|上|際|中|場合 | p=代名詞 | p=接頭辞
+
+cond MO_OR_MOO = p=助詞-係助詞|感動詞 s=も|もー|もぉ|もぅ
+
+cond DOU_ADV = p=副詞 s=どう|どー|どぉ|どぅ
+
+cond OMOI = p=名詞 l=思い | p=動詞 l=思う k=オモイ f=連用
+
+cond ARU_RENYOU = p=動詞-非自立可能 l=有る k=アリ | p=動詞-非自立可能 l=御座る k=ゴザイ
+
+cond ADNOMINAL_PRED = p=動詞|形容詞|助動詞 f=連体形
+
+list VOICE_AUX = れる|られる|せる|させる
+
+list PASSIVE_AUX = れる|られる
+
+list ASPECT_TRANSPARENT_AUX = れる|られる|せる|させる|仕舞う|ちゃう|じゃう|ちまう|じまう|来る|行く
+
+list CAUSATIVE_AUX = せる|させる
+
+list TAI_THOUGHT_VERBS = 思う|存ずる
+
+list PERMISSION_HEAD_CORE = 良い|構う
+
+list TE_VERDICT_HEAD = 大丈夫|平気|構う
+
+list HAPPENING_VERBS = 降る|吹く|晴れる|減る|増える|変わる|終わる|滅びる|滅ぶ|陥る|成り下がる|枯れる|朽ちる|劣る|無くなる|死ぬ|落ちる|消える|起こる|異なる|違う|過ぎる|経つ|失う|溺れる|倒れる|崩れる|壊れる|砕ける|折れる|燃える|尽きる|途絶える|現われる|流れる|過ぎ去る|亡くなる|身罷る|逝く|ちぎれる|移ろう|裂ける|荒れる|鳴る|沈む|傷付く|濡れる|汚れる
+
+list WELCOMED_PASSIVE_VERBS = 好く|認める|愛する|褒める
+
+list OCCURRING_VERBS = 起きる|訪れる
+
+list HAPPENING_NOUNS = 消滅|滅亡|壊滅|崩壊|敗北|失敗|死亡|破滅|全滅
+
+list STRIVING_HEADS = 頑張る|努力|努める|必死|懸命|一生懸命|躍起|足掻く|もがく|苦労|奮闘
+
+list INDIFFERENCE_HEADS = 構う|関係
+
+list FREE_CHOICE_HEADS = 勝手|自由
+
+list PERMISSION_HEAD_SAME_SENSE = 宜しい
+
+list JA_CONTRACTED_SURFACES = じゃ|じゃあ
+
+list NAI_COLLOQUIAL_SURFACES = ねえ|ねぇ|ねー
+
+list NEGATIVE_AUX = ない|ず
+
+cond NEGATION_AUX = p=助動詞 l=@NEGATIVE_AUX | p=助動詞 s=ん | p=助動詞 s=@NAI_COLLOQUIAL_SURFACES | p=助動詞 l=ます f=未然形 !fk=fused
+
+cond ARGUMENT_SCAN = !p=補助記号|助詞-接続助詞 !s=しか
+
+cond ARGUMENT_SCAN_START = %ARGUMENT_SCAN !p=助詞-格助詞
+
+cond CLAUSE_NEGATION = %NEGATION_AUX | p=形容詞 l=無い !f=連用形-一般
+
+cond NEGATION_CLAUSE_END = !p=名詞|代名詞|接尾辞|連体詞 | sc=formal_noun_lemma
+
+cond NEGATION_CONTINUATIVE = p=形容詞 l=無い f=連用形-一般
+
+list GIVING_VERBS = 呉れる|遣る|上げる|差し上げる|貰う
+
+cond GIVING_VERB = p=動詞-非自立可能 l=@GIVING_VERBS
+
+cond TE_HELD_VERB = p=動詞-非自立可能 l=居る | %GIVING_VERB
+
+cond TE_LINK = %TE_DE_CONJ | p=助動詞 l=てる
+
+list NAI_ARU_LEMMAS = 無い|ない|有る|ある
+
+list KAKAWARU_LEMMAS = 関わる
+
+list DIALECT_HONORIFIC_AUX = はる|よらす|とらす
+
+list KEDO_CONJUNCTIONS = けど|けれど|けれども
+
+list HONORIFIC_PREFIXES = お|ご|御
+
+list ADNOMINAL_DEMONSTRATIVES = そんな|こんな|あんな|どんな
+list HAND_SENSE_NOUNS = 中|内|内側|上|下|甲|指|平|温もり|ぬくもり|感触|震え|動き|傷|力|熱|痛み|先|冷たさ|温かさ|暖かさ|柔らかさ|汚れ|血|しびれ|大きさ|形
+
+list PLEASANT_ADJECTIVES = 良い|美味しい|旨い|美味い
+
+list REASON_CONTRAST_CONNECTIVES = から|けど|けれど|けれども|し
+
+list CONNECTIVE_PARTICLES = から|けど|が|けれど|けども|し|ので|のに
+
+list RARERU_PASSIVE_EXTENT_TAILS = まで|ほど
+
+list TONE_PARTICLE_SURFACES = ね|よ|な
+
+list NI_SHIRO_BY_MEANS_NOUNS = 何|なに|なん|それ|いずれ|どちら|どっち|気|口
+
+cond NI_SHIRO_NOUN = (p=名詞 | p=代名詞 | p=接尾辞-名詞的) !s=@NI_SHIRO_BY_MEANS_NOUNS
+
+cond NI_SHIRO_NOUN_SHITE = %NI_SHIRO_NOUN !s=先延ばし|後回し
+
+cond NI_SHIRO_NOUN_SHIRO = %NI_SHIRO_NOUN_SHITE !s=加減|勝手|好き
+
+cond WH_QUESTION_WORD = s=どっち|誰|何|どこ|いつ|どれ|なぜ|どう|どんな|なん|なに|だれ | l=何|誰|何処|何時|何故
+
+list WH_QUESTION_SURFACES = 何|なに|なん|誰|だれ|どこ|どれ|いつ|どっち
+
+cond WH_DEGREE_ADVERB = p=副詞 l=どれほど|どれだけ|どれくらい|どれぐらい
+
+cond QUESTION_PHRASE_OPENER = p=代名詞 sc=wh_word_lemma_six | p=連体詞|形状詞|副詞 %WH_QUESTION_WORD | p=連体詞 l=何の | %WH_DEGREE_ADVERB
+
+cond QUESTION_PHRASE_WORD = p=名詞|代名詞|接頭辞|接尾辞|連体詞|副詞|形容詞|形状詞
+
+cond QUESTION_PHRASE_PARTICLE = p=助詞-格助詞 | p=助詞-係助詞 s=は | p=助詞-副助詞 s=まで
+
+cond QUESTION_PHRASE_LINK = %QUESTION_PHRASE_WORD | %QUESTION_PHRASE_PARTICLE | p=動詞 | p=助動詞 !l=だ|です | p=助動詞 l=だ|です !f=終止形 | p=助詞-接続助詞 s=て|で
+
+cond QUESTION_PHRASE_HOST = p=名詞|代名詞|接尾辞-名詞的-一般 | p=形状詞 !%WH_QUESTION_WORD
+
+cond KA_CLAUSE_CONTINUES = p=補助記号-読点 | p=助詞-格助詞 !s=と | p=助詞-係助詞 | p=助詞-副助詞 !s=って|て|とか|か | %WORD_POS | p=接頭辞

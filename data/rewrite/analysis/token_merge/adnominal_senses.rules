@@ -1,0 +1,81 @@
+phase analysis
+
+rule adnominal.subete_no =
+    subete:[p=名詞-普通名詞-副詞可能 l=全て k=スベテ]
+    no:[p=助詞-格助詞 s=の adj]
+    (> [p=名詞|接頭辞|代名詞|補助記号-括弧開])
+    => subete, no => merge(s=$s p=連体詞 l=あらゆる t= f= k=スベテノ fresh=和)
+
+rule adnominal.korera_no =
+    kore:[p=代名詞 l=此れ k=コレ]
+    ra:[p=接尾辞-名詞的-一般 s=ら adj]
+    no:[p=助詞-格助詞 s=の adj]
+    (> [p=名詞|接頭辞])
+    => kore, ra, no => merge(s=$s p=連体詞 l=斯かる t= f= k=コレラノ fresh=和)
+
+rule adnominal.tadashii =
+    tadashii:[p=形容詞-一般 l=正しい f=連体形 !fk=fused]{token(p=連体詞 t= f=)}
+    (> [p=名詞])
+    (!> [l=筈|訳|為|積り|所|通り|様])
+
+rule adnominal.te_ni_toru_you_ni =
+    te:[p=名詞-普通名詞-助数詞可能 s=手]
+    ni:[p=助詞-格助詞 s=に adj]
+    toru:[p=動詞-一般 l=取る f=連体形 adj]
+    you:[p=形状詞-助動詞語幹 l=様 k=ヨウ adj]
+    ni2:[p=助動詞 l=だ s=に adj]
+    => te, ni, toru, you, ni2 => merge(s=$s p=副詞 l=手に取るように t= f= k=テニトルヨウニ fresh=和)
+
+rule adnominal.nantoka_before_predicate =
+    nani:[p=代名詞 s=何|なん]
+    quote_to:[p=助詞-格助詞 s=と adj]
+    question_ka:[p=助詞-副助詞 s=か adj]
+    (> [p=動詞|形容詞|形状詞|名詞-普通名詞-サ変可能 !l=言う|聞く|話す|呼ぶ|書く|知る adj])
+    => nani, quote_to, question_ka => merge(s=$s p=副詞 l=何とか t= f= k=ナントカ fresh=和)
+
+rule adnominal.nanto_exclamation =
+    nani:[p=代名詞 s=何|なん]
+    quote_to:[p=助詞-格助詞 s=と adj]
+    (> [p=形容詞-一般|形状詞 adj | p=連体詞 s=大きな|小さな|おかしな adj])
+    => nani, quote_to => merge(s=$s p=副詞 l=如何に t= f= k=ナント fresh=和)
+
+rule adnominal.nanto_exclamation_na_noun =
+    nani:[p=代名詞 s=何|なん]
+    quote_to:[p=助詞-格助詞 s=と adj]
+    (> [p=名詞-普通名詞-形状詞可能 adj] [p=助動詞 l=だ f=連体形 adj])
+    => nani, quote_to => merge(s=$s p=副詞 l=如何に t= f= k=ナント fresh=和)
+
+rule adnominal.hijou_no_occasion =
+    hijou:[p=形状詞 l=非常 k=ヒジョウ]
+    no:[p=助詞-格助詞 s=の adj]
+    occasion:[p=名詞-普通名詞-副詞可能 s=場合|時|際|折|とき adj]
+    => hijou, no, occasion => merge(s=$s p=名詞-普通名詞-一般 l=非常時 t= f= k=ヒジョウジ fresh=漢)
+
+rule adnominal.na_koto_compound =
+    base:[p=名詞-普通名詞 l=厄介|心配]
+    na:[p=助動詞 l=だ s=な adj]
+    koto:[p=名詞-普通名詞-一般 l=事 s=こと|事 adj]
+    => base, na, koto => merge(s=$s p=名詞-普通名詞-一般 l=$base.l事 t= f= k=$base.kゴト fresh=漢)
+
+rule adnominal.taezu_adverb =
+    (< [!(p=助詞-格助詞 s=が)])
+    taeru:[p=動詞 l=絶える f=未然形]
+    zu:[p=助動詞 l=ず s=ず adj]
+    (> [p=名詞|動詞|副詞|形容詞|形状詞|代名詞|連体詞|接頭辞 adj])
+    => taeru, zu => merge(s=$s p=副詞 l=絶えず t= f= k=タエズ fresh=和)
+
+rule adnominal.ima_ya =
+    ima:[p=名詞-普通名詞-副詞可能 l=今 k=イマ]
+    ya:[p=助動詞|助詞-副助詞 s=や adj]
+    (> [!EOS !s=!|?|。|…])
+    => ima, ya => merge(s=$s p=副詞 l=今や t= f= k=イマヤ fresh=和)
+
+rule adnominal.saru_date = [p=動詞-非自立可能 l=去る f=連体形 !fk=fused]{token(p=連体詞 t= f=)} (> [p=名詞-数詞 | p=名詞-普通名詞-副詞可能])
+
+rule adnominal.de_aru_hazu =
+    (< [p=名詞|代名詞|形状詞])
+    de:[p=助動詞 l=だ s=で]
+    aru:[p=動詞-非自立可能 l=有る k=アル adj]
+    [p=名詞 l=筈 adj]
+    [p=助詞-格助詞 s=の adj]
+    => de, aru => merge(s=$s p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ fresh=和)

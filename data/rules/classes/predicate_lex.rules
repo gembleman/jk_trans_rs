@@ -1,0 +1,168 @@
+phase common
+
+use common::verb_senses::{@DATTA_REGRET_VERBS}
+
+class pc_next_is_chigai = 決まる 程 過ぎる 違い 違う に過ぎない
+class pc_parenthetical_gundae = 思う 考える 見る
+class pc_dake_no_use = まし ましだ マシ
+class mo_closed_word = くそも なにも へったくれも クソも ヘッタクレも 何も 糞も
+class chau_contracted = じゃう ちゃう
+class chau_jau_lemma sense = ちゃう じゃう
+class pc_te_quote_is_reason = 並ぶ 並べる 含める 対する 居る 焦る
+class pc_request_te = 思う 想う 為る 考える
+class pc_te_na_to_iru = 任せる 休む 寝る 座る 待つ 見る 覚える 黙る
+class pc_has_speech_head = 伝える 教える 申す 言う 話す
+class pc_is_adnominal_before_common_noun = こと ところ はず もの やつ わけ
+class pc_retarget_not_that_tail = 思う 思える 考える 感ずる
+class pc_is_uncertain_verb = 分かる 知る 迷う 悩む 考える 困る
+class pc_is_stative_negation_host = いらっしゃる 会える 使える 信じられる 出来る 分かる 動ける 勝てる 取れる 守れる 居る 御座る 持てる 書ける 有る 望める 来られる 来れる 構う 眠れる 知れる 聞ける 聞こえる 行ける 要る 見える 言える 話せる 読める 譲れる 足りる 食べられる 飲める
+class pc_admiring_adverb = よく よくも 良く
+class pc_na_question_confirms = 居る 有る 分かる 呉れる 見える 聞こえる
+class pc_degree_before = かなり けっこう すごく すっごく ずいぶん だいぶ とても ほんとに よく わりと ホントに 凄く 割と 本当に 良く とっても ものすごく めっちゃ めちゃくちゃ めちゃめちゃ
+class stacked_degree_adjective = 凄い 物凄い 酷い 恐ろしい 著しい 甚だしい 夥しい 激しい 珍しい 等しい 早い 速い 程良い 限り無い 果てし無い 此の上無い 途轍も無い 途轍もない さり気無い 偉い 旨い 良い 多い
+class stacked_adnominal_adjective = 大きな 小さな 正しい おかしな
+class pc_intensifier_degree_adverb : pc_degree_before = 余り 迚も 凄い 物凄い 可成 非常 非常に 大変 相当 随分 大分 結構 目茶苦茶 目茶目茶 目茶
+class excess_adverb = 余りに 余り あんまり
+class finished_excess_deed = 出来る 出す 飲む 食べる 入れる 入る 乗る 行く 成る 燥ぐ 痩せる 太る 読む 外す 浮かれる 抜く 酔う 買う 濡れる 開く 上がる 盛り上がる 緩む 締める 切る 慣れる 興奮 飛躍 油断 射精 偏る 溜める 溜め込む 離れる
+class harsh_excess_deed = 言う 遣る
+class pc_try_sahen_will_ne = いたし し 致し
+class involuntary_change = 冷える 冷え込む 曇る 匂う 臭う 流行る 売れる 揺れる 縮む 映る 増える 減る 浮かぶ 利く 効く 溢れる 満ちる 似合う 積もる 溜まる 冷める 溶ける 長引く 光る 痩せる 太る 込む 混む 冴える 捗る 儲かる 吹く 降る 蒸す 乾く 余る 伸びる 割れる 枯れる
+class pc_is_spontaneous_na : de_state_predicate = 参る 呆れる 困る 泣ける 滅入る 疲れる 痺れる 笑える むかつく ムカつく
+class pc_is_cognition_progressive = 分かる 判る 知る 解る
+class pc_exclaim_head_lemma_hit = におい 予感 匂い 吐き気 味 声 寒気 悪寒 感じ 感触 気 気配 目眩 眩暈 臭い 音 頭痛 香り
+class pc_is_naru_exclaim = 偉い 大きい 小さい 弱い 強い 熱い 甘い 硬い 固い 堅い
+class pc_is_emotion_suru_na = うきうき ぞくぞく どきどき はらはら びっくり わくわく ウキウキ ゾクゾク ドキドキ ハラハラ ビックリ ワクワク 緊張
+class pc_is_te_iru_na = 待つ 眺める 聞く 聴く 見つめる 見る 覗く 観る 見詰める
+class pc_new = する 引き連れる 持つ 為る 連れる
+class pc_no_dewa_nai_idiom = ではありませぬか ではありませんか ではないか ではないのか
+class pc_try_kana_name_topic = 居る 有る 為る もがく
+class pc_honorific_reru_reading = 入る 出る 帰る 戻る 来る 着く 返る
+class pc_is_errand_verb = 入る 帰る 戻る 返る
+class pc_token_pred_hit = 事 意味 感じ 方 物 約束 訳 話
+class pc_token_pred_hit_2 = 同じ 問題 変わる 構う 関係
+class pc_token_pred_hit_4 = 呉れる 貰う
+class pc_token_pred_hit_5 = 分かる 知る
+class pc_past_copula_ending = みたい よう 様
+class pc_try_directional = 来る 行く
+class pc_short_causative_passive_stem = しらす めかす 尽かす
+class pc_stem_really_good = ほんと まじ ホント マジ 本当
+class pc_adjectival_permission_is_stated = ちょい ちょっと もっと 少々 少し
+class pc_adjectival_permission_is_stated_2 = 充分 十分 同じ 大好き 大嫌い 好き 嫌い 普通 簡単 適当
+class pc_suru_without_passive = 付く 付ける 成る
+class pc_kiku_overheard = 問い 疑問 質問
+class pc_nameru_belittled = もの もん 物
+class pc_quote_cue_before_to = う た たら たい だ です まい ます よう
+class pc_is_nante_time_word = さっき 今 今日 先ほど 先程 明日 昨日 最初
+class pc_is_emotion_token = すま すみ 済ま 済み
+class pc_is_honorific_or_request_verb = いらっしゃる おっしゃる くださる くれる なさる 下さる 仰る 召し上がる 呉れる 為さる
+class pc_is_bakari_thinking_verb = 信じ込む 信ずる 思い込む 思う 思える 決め込む 考える 見る
+class pc_is_aux_core = 来る 置く 行く
+class pc_after_token_plain_nominal = 予定 事実 必要 気 積り 筈
+class pc_topic_no_before_predicate = 分かる 判る 解る 違う
+class pc_topic_no_before_predicate_2 = だめ ダメ 気持ち 駄目
+class pc_suru_passive_role = ばか バカ 馬鹿
+class pc_suru_passive_role_2 = ぼこぼこ ボコ ボコボコ
+class pc_suru_passive_role_3 = ないがしろ 疎か 蔑ろ
+class own_state_noun = 格好 恰好 方 顔色 姿 生活
+class respectful_listener = あなた 貴方 あなたさま あなた様 そちら
+class pc_omoidasu_transitive = 上げる 差し上げる 下さる 呉れる 欲しい 貰う 遣る 頂く
+class pc_aux_verb_stem = 下さる 為さる 頂く
+class pc_datta_regret_recall = @DATTA_REGRET_VERBS
+class pc_quote_invite = 勧める 持ちかける 持ち掛ける 提案 申し出る 薦める 誘う 頼む
+class pc_intention_quote = 思う 決める 為る 願う 祈る
+class pc_quote_is_licensed = た たら たい ない ぬ べし まい らしい 無い
+class omou_iu_continuation = 思う 言う
+class omou_iu_ichidan_head = 思う 言う
+class pc_tte_before_verb = どう どきどき わくわく 一体 全然 実に 本当に 結局 要するに 詰まり
+class pc_tte_before_verb_2 = つまり どう ドキドキ ワクワク
+class pc_te_auxiliary_from = 帰る 戻る 返る
+class pc_te_auxiliary_from_2 = 上げる 差し上げる 下さる 呉れる 居る 貰う 遣る 頂く
+class pc_speaker_oku_promise = とき とく どき どく
+class pc_is_change_or_passive_before_tame = 伴う 成る 生じる 生ずる 異なる 起こる
+class pc_te_sae = 仕舞う 呉れる 居る
+class pc_kara_tte = こと もの わけ 事 感じ 物 訳 話
+class pc_try_te_request_noun = こと の もの やつ わけ 意味
+class pc_until_time_verb = 成る 来る 帰る 返る 戻る 着く 届く 終わる 済む 消える 死ぬ 治る 直る 片付く 決まる 出来る 始まる 至る 思う 起きる 覚める 醒める 止む 暮れる 明ける 揃う 集まる 経つ 過ぎる 冷める 乾く 溶ける 育つ 満ちる 尽きる 切れる 固まる 分かる わかる 見つかる 見付かる
+class pc_honorific_verb = 来る 帰る 返る 戻る 出る 入る 言う 話す 見る 読む 書く 食べる 飲む 思う 考える 座る 着く
+class pc_request_control_verb = 待つ 黙る 寝る 見る 覚える 座る 休む 任せる 忘れる 止める 辞める 諦める 来る 帰る 戻る 行く 出る 入る 離れる 下がる 立つ 起きる 逃げる 落ち着く 聞く 動く 従う 信ずる 返る
+class pc_request_motion_verb = 連れる 持つ 飛ぶ 歩く 走る 運ぶ 送る 渡る 通る 進む 乗る 泳ぐ
+class pc_noun_try_aux_lemma = 為る 致す 下さる 出来る
+class pc_new_compound_lookup_lemma = 出す 忘れる 抜く 間違う 間違える
+
+class time_argument_verb = 終わる 始まる 来る 過ぎる 続く 過ごす 迎える 楽しむ 待つ 近づく 明ける 暮れる 変わる 経つ 訪れる 巡る 去る 迫る 流れる 進む 長引く 過ぎ去る 忘れる 覚える 思い出す 知る 決める 選ぶ 祝う 記念する
+
+class fullest_extent_word sense = 限り 限り_한 限りの_모든 限りの_최대한의
+
+class asked_deed_word = 貰う 頂く 欲しい
+class given_deed_word = 呉れる 下さる
+
+class time_itself_predicate = 長い 短い 近い 遠い 終わり 始まり
+class time_counted_predicate = 有る 無い 多い 少ない
+class time_liked_predicate = 好き 嫌い 大好き 大嫌い 苦手
+class time_dated_from_now = 以前 昔 大昔 当時 最近 近頃 今回 前回 次回 今度
+
+class frequency_verb sense = 行く 来る 帰る 返る 通う 使う 言う 飲む 遊ぶ 会う 見掛ける 起こる 起きる 掛かる 有る 出掛ける
+
+class soft_break_repeat_excluded_verb = 為る する 有る 在る 居る 来る 成る 行く 言う 出来る 見る 思う 貰う 呉れる
+
+class soft_break_giving_verb sense = 下さる 呉れる ちょうだい 頂戴 くれる
+
+class kukuru_kamaeru_verb sense = 括る 構える
+
+class te_aux_verb sense = 居る いる 仕舞う しまう 置く おく 見る みる 行く いく 来る くる 呉れる くれる 遣る やる 上げる あげる 差し上げる 貰う もらう 頂く 下さる 為る 有る
+
+class te_function_aux_verb sense = 居る 来る 呉れる 仕舞う 見る 下さる 下される 行く 貰う 置く 遣る 上げる 差し上げる 頂く 有る 見せる 回る いらっしゃる 参る 為さる 御座る 掛かる 付く 遅れる 来たる
+
+class tokoro_place_verb sense = 住む 生まれる 育つ 働く 訪れる 泊まる 通う 遊ぶ 集まる 落ちる 見付ける 立つ 座る 有る 居る
+
+class tokoro_now_verb sense = 行く 来る 出る 出掛ける 帰る 返る 寝る 始める
+
+class focusable_auxiliary_verb = 居る 呉れる 貰う 見る 仕舞う 置く 上げる 差し上げる 遣る 下さる 頂く
+
+class honorific_aux_verb sense = 為る 致す 下さる 頂く
+
+class honorific_noun_aux_verb sense = 下さる 頂く
+
+class makuru_aux_verb sense = 捲る
+
+class compound_aux_plain sense = 始める 続ける 過ぎる 切る 終わる 終える 直す 合う 得る 出来る 出す 忘れる 抜く 間違う 間違える 為さる 捲る 足りる
+
+class compound_aux_dict_only sense = 熟す 熟する 渡る 成る 得る
+
+class compound_aux_rule sense = 尽くす 果てる 慣れる 掛かる 掛ける 通す 込む 上げる 付ける 回る 行く 損なう 損ねる 切れる 遅れる そびれる 果たす 抜ける 来る
+
+class move_verb sense = 行く 来る 返る 帰る 戻る 出る 出掛ける 向かう 入る 寄る 走る 急ぐ 通う 集まる 上がる 下りる 参る 伺う 出向く 行かす 走らす
+
+class shireru_lemma sense = 知れる
+
+class tomaru_stay_lemma sense = 止まる 留まる とどまる
+
+class tomaru_stay_surface = 留 とどま
+
+class adj_elongation_lemma = 良い
+
+class guess_verb_text = 察する 按ずる 案ずる
+class aru_dekiru_lemma = 有る 出来る
+class miru_miseru_lemma sense = 見る 見せる
+class dasu_miseru_lemma sense = 出す 見せる
+class nameru_lemma sense = 舐める 嘗める
+class kudasaru_kureru_lemma sense = 下さる 呉れる
+class kansuru_taisuru_lemma sense = 関する 対する
+class relation_verb_lemma = 関する 対する 因る 掛かる 伴う 基づく 則る 準ずる 応ずる 応じる 沿う
+class relation_gloss_stem = 의하 관하 대하 따르
+class kaeru_modoru_lemma sense = 帰る 返る
+class think_verb_lemma sense = 思う 考える
+class walk_run_lemma sense = 歩く 走る
+class move_posture_verb_lemma sense = 歩く 走る 座る 坐る 立つ 並ぶ
+class yorasu_torasu_lemma sense = よらす とらす
+class tai_hoshii_yoi_lemma sense = たい 欲しい 良い 良い_되다 良い_좋겠 "良い_좋을 테"
+
+class gozaru_kudasaru_lemma sense = 御座る 下さる
+class imperative_exempt_lemma sense = 有る 於く 為さる 下さる ます
+
+class kure_morai_lemma sense = 呉れる 貰う
+
+class gloss_protected_korean = 있다 없다 아니다 않다 모르다 못하다
+class rule_decided_korean = 미안하다
+class performative_noun = 断言 宣言 感謝 約束 保証 警告 命令 質問 提案 歓迎 謝罪 誓約 紹介 案内
+class performative_verb = 言う 誓う 頼む 認める

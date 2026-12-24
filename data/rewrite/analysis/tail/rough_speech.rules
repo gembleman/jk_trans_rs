@@ -1,0 +1,106 @@
+phase analysis
+
+rule rough.sou_mitai =
+    [p=副詞 l=そう s=そう]{token(p=連体詞 l=そんな t= f=)}
+    (> [p=形状詞-助動詞語幹 l=みたい])
+
+rule rough.kou_mitai =
+    [p=副詞 l=こう s=こう]{token(p=連体詞 l=こんな t= f=)}
+    (> [p=形状詞-助動詞語幹 l=みたい])
+
+rule rough.aa_mitai =
+    [p=副詞 l=ああ s=ああ]{token(p=連体詞 l=あんな t= f=)}
+    (> [p=形状詞-助動詞語幹 l=みたい])
+
+rule rough.naru_after_counter =
+    (< [p=接尾辞 s=つ|歳|才] [p=助詞-格助詞 s=に])
+    nan:[p=代名詞 l=何 s=なん]
+    (> [p=助動詞 l=だ s=だ f=終止形-一般] [EOS | p=補助記号 | p=助詞-終助詞|助詞-接続助詞|助詞-準体助詞])
+    => nan => split(token(s=な p=動詞-非自立可能 l=成る t=五段-ラ行 f=連体形-一般 k=ナ) + token(s=ん p=助詞-準体助詞 l=の t= f= k=ン))
+
+rule rough.naru_after_adverbial =
+    (< [p=形状詞-一般] [p=助動詞 l=だ f=連用形-ニ])
+    nan:[p=代名詞 l=何 s=なん]
+    (> [p=助動詞 l=だ s=だ f=終止形-一般] [EOS | p=補助記号 | p=助詞-終助詞|助詞-接続助詞|助詞-準体助詞])
+    => nan => split(token(s=な p=動詞-非自立可能 l=成る t=五段-ラ行 f=連体形-一般 k=ナ) + token(s=ん p=助詞-準体助詞 l=の t= f= k=ン))
+
+rule rough.naru_contracted_prohibition =
+    (< [p=形状詞-一般] [p=助動詞 l=だ f=連用形-ニ])
+    [p=代名詞 l=何 s=なん]{token(p=動詞-非自立可能 l=成る t=五段-ラ行 f=終止形-撥音便)}
+    [p=助詞-終助詞 s=な]
+
+rule rough.so_clipped =
+    (< [p=動詞|助動詞 f=連用形-一般])
+    [p=副詞 l=そう s=そ]{token(p=形状詞-助動詞語幹 l=そう-様態 t= f=)}
+    (> [EOS | p=補助記号])
+
+rule rough.so_clipped_iku =
+    v:[p=動詞 l=行く s=行け|いけ f=命令形]{token(l=行ける t=下一段-カ行 f=連用形-一般)}
+    so:[p=副詞 l=そう s=そ]{token(p=形状詞-助動詞語幹 l=そう-様態 t= f=)}
+    (> [EOS | p=補助記号])
+
+rule rough.umaso_so =
+    (< [p=感動詞 s=う] [p=感動詞 s=ま])
+    [p=副詞 l=そう s=そ]{token(p=形状詞-助動詞語幹 l=そう-様態 t= f=)}
+    (> [EOS | p=補助記号])
+
+rule rough.umaso =
+    u:[p=感動詞 s=う]
+    ma:[p=感動詞 s=ま]
+    (> [p=副詞 l=そう s=そ] [EOS | p=補助記号])
+    => u, ma => merge(s=$s p=形容詞-一般 l=旨い t=形容詞 f=語幹-一般 k=$k)
+
+rule rough.nantoka_nariso_so =
+    (< [p=代名詞 l=何 s=なん] [p=助詞-格助詞 s=と] [p=副詞 l=可成 s=かなり])
+    [p=副詞 l=そう s=そ]{token(p=形状詞-助動詞語幹 l=そう-様態 t= f=)}
+
+rule rough.nantoka_nariso =
+    nan:[p=代名詞 l=何 s=なん]
+    to:[p=助詞-格助詞 s=と]
+    kana:[p=副詞 l=可成 s=かなり]
+    (> [p=副詞 l=そう s=そ])
+    => nan, to, kana => merge(s=$s p=動詞-一般 l=何とかなる t=五段-ラ行 f=連用形-一般 k=$k)
+
+rule rough.ikanasou_stem =
+    (< [p=連体詞 l=如何な s=いかな])
+    [p=副詞 l=そう s=そう]{token(p=形状詞-助動詞語幹 l=そう-様態 t= f=)}
+
+rule rough.ikanasasou_stem =
+    (< [p=連体詞 l=如何な s=いかな] [p=助詞-終助詞 s=さ])
+    [p=副詞 l=そう s=そう]{token(p=形状詞-助動詞語幹 l=そう-様態 t= f=)}
+
+rule rough.ikanasou_split_stem =
+    (< [p=形容詞-非自立可能 l=良い s=い] [p=助詞-終助詞 s=か] [p=助詞-終助詞 s=な])
+    [p=副詞 l=そう s=そう]{token(p=形状詞-助動詞語幹 l=そう-様態 t= f=)}
+
+rule rough.ikanasou =
+    ikana:[p=連体詞 l=如何な s=いかな]
+    (> [p=形状詞-助動詞語幹|副詞 s=そう])
+    => ikana => split(token(s=いか p=動詞-非自立可能 l=行く t=五段-カ行 f=未然形-一般 k=イカ) + token(s=な p=助動詞 l=ない t=助動詞-ナイ f=語幹-一般 k=ナ))
+
+rule rough.ikanasasou =
+    [p=連体詞 l=如何な s=いかな]{token(p=動詞-非自立可能 l=行く t=五段-カ行 f=未然形-一般 k=イカ)}
+    [p=助詞-終助詞 s=さ]{token(p=助動詞 l=ない t=助動詞-ナイ f=語幹-サ)}
+    (> [p=形状詞-助動詞語幹|副詞 s=そう])
+
+rule rough.ikanasasou_sou =
+    (< [p=助動詞 l=ない f=語幹-サ])
+    [p=副詞 l=そう s=そう]{token(p=形状詞-助動詞語幹 l=そう-様態 t= f=)}
+
+rule rough.honto_ni_dou =
+    honto:[p=名詞|形状詞 l=本当]
+    ni:[(p=助詞-格助詞 | p=助動詞) s=に]
+    (> [p=副詞 l=どう])
+    => honto, ni => merge(s=$s p=副詞 l=本当に t= f= k=$k fresh)
+
+rule rough.ikanasou_split =
+    i:[p=形容詞-非自立可能 l=良い s=い]
+    ka:[p=助詞-終助詞 s=か]
+    na:[p=助詞-終助詞 s=な]
+    (> [p=形状詞-助動詞語幹|副詞 s=そう])
+    => i, ka => merge(s=$s p=動詞-非自立可能 l=行く t=五段-カ行 f=未然形-一般 k=$k)
+
+rule rough.ikanasou_negation =
+    (< [p=動詞-非自立可能 l=行く f=未然形-一般 s=いか])
+    [p=助詞-終助詞 s=な]{token(p=助動詞 l=ない t=助動詞-ナイ f=語幹-一般)}
+    (> [p=形状詞-助動詞語幹|副詞 s=そう])

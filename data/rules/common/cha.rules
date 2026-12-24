@@ -1,0 +1,40 @@
+phase common
+
+use common::people::{%ANI_NOUN}
+use common::pos::{@VOICE_AUX}
+
+cond CHA_NONSTD = s=ちゃ|じゃ (p=助動詞 l=だ f=終止形-融合|連用形-融合 | l=で p=接続詞|助詞-格助詞 | p=助動詞 l=じゃ)
+
+cond TE_WA_FUSED = p=助詞-接続助詞 l=て s=ちゃ|じゃ
+
+cond TE_WA_FUSED_LONG = p=助詞-接続助詞 l=て s=ちゃあ|ちゃぁ
+
+cond CHA_CONTRACTION = %CHA_NONSTD | %TE_WA_FUSED
+
+cond CHA_HOST = p=動詞 f=連用形 | p=助動詞 l=@VOICE_AUX f=連用形 | p=接尾辞-形状詞的 l=過ぎ s=過ぎ
+
+cond E_ROW_STEM_NOUN = p=名詞-普通名詞 $s==$l s:any[2:] !s:nohan s[-1:]:"えけせてねへめれげぜでべぺ"
+
+cond RE_STEM_NOUN = %E_ROW_STEM_NOUN s=れ$
+
+cond CHA_FUSED = p=助動詞 l=だ s=ちゃ f=終止形-融合
+
+cond CHA_IYA_TRIGGER = p=感動詞 l=いや (s=いや|イヤ | s=^いや s[2:]:"ぁあーぃ" | s=^イヤ s[2:]:"ぁあーぃ") | p=助詞-終助詞 l=や (s=や | s=^や s[1:]:"ぁあーぃ") | p=名詞-固有名詞 s=ヤダ|やだ !l=駄目
+
+cond CHA_CLIP = s=ちゃ (%CHA_FUSED | p=助詞-接続助詞 l=て)
+
+cond CHA_CLIP_HOST = %CHA_HOST | p=動詞 f=終止形-促音便 | p=接尾辞-形状詞的 l=過ぎ
+
+cond CHA_CLIP_TAIL = p=補助記号 | p=感動詞-フィラー
+
+cond CHA_CLIP_FOLLOW = p=補助記号 s=^っ|^ッ|^ぅ
+
+cond CHA_CLIP_COMMA = p=補助記号-読点
+
+cond CHA_TRIGGER = p=名詞 l=駄目 | p=形状詞 l=嫌 | %CHA_IYA_TRIGGER
+
+pat ANI_HONORIFIC = [p=接頭辞 l=御 k=オ] [%ANI_NOUN]
+
+pat ANI_HONORIFIC_COMMA = [p=接頭辞 l=御 k=オ] [%ANI_NOUN] [%CHA_CLIP_COMMA]
+
+pat ANI_BARE = [p=名詞-普通名詞 l=兄 s=兄]

@@ -1,0 +1,30 @@
+phase tables
+
+shape NounClauseTailRow(
+    key window: Tokens(prefix),
+    choose after: Token? = after(window)
+) -> Realization
+
+table noun_clause_tail_from : NounClauseTailRow select first {
+    row nct_wa_final: [p=助詞-係助詞 l=は ; p=助詞-終助詞 lx=ね|さ|よ !s~〜] ; EOS => Word("것은 말이야")
+    row nct_ga_final: [s=が p=助詞-格助詞 ; p=助詞-終助詞 lx=ね|よ !s~〜] ; EOS => Word("것이")
+    row nct_wo_final: [s=を p=助詞-格助詞 ; p=助詞-終助詞 lx=ね|よ !s~〜] ; EOS => Word("것을")
+    row nct_mo_kedo: [s=も p=助詞-係助詞 ; p=助動詞 lx=だ s=だ ; s=けど p=助詞-接続助詞] ; EOS => Word("것도 그렇지만")
+    row nct_dake_wa: [p=助詞-副助詞 l=だけ ; p=助詞-係助詞 l=は] ; EOS => Word("것만은")
+    row nct_dake_ga: [p=助詞-副助詞 l=だけ ; s=が p=助詞-格助詞] ; EOS => Word("것만이")
+    row nct_to_ka: [s=と p=助詞-格助詞 ; p=助詞-副助詞 l=か] ; EOS => Word("거라든가")
+    row nct_to_wa: [s=と p=助詞-格助詞 ; p=助詞-係助詞 l=は] ; EOS => Word("것과는")
+    row nct_one_bakari: [p=助詞-副助詞|助詞-格助詞 s=ばかり|ばっかり|ばっか|だけ] ; EOS => Word("것만")
+    row nct_one_equal: [p=助詞-副助詞 s=くらい lx=同じくらい] ; EOS => Word("것만큼")
+    row nct_one_kurai: [p=助詞-副助詞|助詞-格助詞 ss=particle_degree_word] ; EOS => Word("것 정도")
+    row nct_one_shika: [p=助詞-副助詞|助詞-格助詞 s=しか] ; EOS => Word("것밖에")
+    row nct_one_made: [p=助詞-副助詞|助詞-格助詞 s=まで] ; EOS => Word("것까지")
+    row nct_one_yori: [p=助詞-副助詞|助詞-格助詞 s=より] ; EOS => Word("것보다")
+    row nct_ka_na_to: [p=助詞-副助詞|助詞-終助詞 l=か ; p=助詞-終助詞 l=な ; s=と p=助詞-格助詞] ; EOS => Word("걸까 하고")
+    row nct_ka_na_to_wa: [p=助詞-副助詞|助詞-終助詞 l=か ; p=助詞-終助詞 l=な ; s=と p=助詞-格助詞 ; s=は p=助詞-係助詞] ; EOS => Word("걸까 하고는")
+    row nct_ka_na_to_mo: [p=助詞-副助詞|助詞-終助詞 l=か ; p=助詞-終助詞 l=な ; s=と p=助詞-格助詞 ; s=も p=助詞-係助詞] ; EOS => Word("걸까 하고도")
+    row nct_ka_to: [p=助詞-副助詞|助詞-終助詞 l=か ; s=と p=助詞-格助詞] ; EOS => Word("건가 하고")
+    row nct_ka_toka: [p=助詞-副助詞|助詞-終助詞 l=か ; p=助詞-副助詞 l=とか] ; EOS => Word("건지라든가")
+    row nct_ka_to_ka: [p=助詞-副助詞|助詞-終助詞 l=か ; s=と p=助詞-格助詞 ; p=助詞-副助詞|助詞-終助詞 l=か] ; EOS => Word("건지라든가")
+    row nct_ka_sae: [p=助詞-副助詞|助詞-終助詞 l=か ; s=すら|さえ p=助詞-副助詞] ; EOS => Word("건지조차")
+}

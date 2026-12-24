@@ -1,0 +1,7 @@
+phase analysis
+
+rule sho_kun.kun =
+    [p=名詞-固有名詞-人名-名 l=ショウ k=ショウ]
+    ku:[p=接尾辞-名詞的-一般 l=君 s=く adj]
+    n:[p=助詞-準体助詞|助詞-終助詞 s=ん adj]
+    => ku, n => merge(s=$s p=接尾辞-名詞的-一般 l=君 t= f= k=クン fresh)

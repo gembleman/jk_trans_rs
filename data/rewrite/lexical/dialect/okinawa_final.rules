@@ -1,0 +1,26 @@
+phase lexical
+
+rule okinawa_final.nankuru =
+    nan:[p=代名詞 l=何 k=ナン]{token(s=なんとか p=副詞 l=何とか t= f= k=ナントカ)}
+    kuru:[p=動詞-非自立可能 l=来る k=クル adj]{token(s=なる p=動詞-非自立可能 l=成る t=五段-ラ行 f=終止形-一般 k=ナル)}
+    nai:[p=助動詞|形容詞 s=ない adj]{blank}
+    sa:[p=助詞-終助詞 s=さ|さー|さあ adj]{blank}
+
+rule okinawa_final.sa_final =
+    (< [p=形容詞 f=終止形 | p=動詞 f=終止形 | p=助動詞 f=終止形 | p=形状詞])
+    [p=助詞-終助詞 s=さー|さあ|さぁ]{token(s=よ p=助詞-終助詞 l=よ t= f=)}
+    (> [EOS | p=補助記号])
+
+rule okinawa_final.yassaa =
+    (< [BOS | p=補助記号])
+    ya:[p=動詞-非自立可能 l=遣る k=ヤッ f=連用形-促音便]{token(s=そう p=副詞 l=そう t= f= k=ソウ)}
+    sa:[p=助詞-終助詞 s=さ adj]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (> [p=補助記号])
+
+rule okinawa_final.yassaa_interjection =
+    (< [BOS | p=補助記号])
+    ya:[p=感動詞-一般 s=やっ]{token(s=そう p=副詞 l=そう t= f= k=ソウ)}
+    sa:[p=感動詞-一般 l=さあ k=サー|サア|サァ adj]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (> [p=補助記号])
+
+rule okinawa_final.haisai = [p=感動詞-一般 l=はいさい k=ハイサイ]{token(s=こんにちは l=こんにちは)}

@@ -1,0 +1,69 @@
+phase common
+
+cond HATSUON_ICHIDAN_VERB = p=動詞 t=上一段|下一段|カ行変格 f=終止形-撥音便|連体形-撥音便 s=ん$ s:any[2:] !s=くん !(s=みん$ s:hira)
+
+list HATSUON_EXPLAIN_TAIL = の|だ|です|じゃ|や|ん|とっ|に
+
+list HATSUON_BLOCKED_TAIL = か|かい|かね|が|がな|のん
+
+list HATSUON_STATIVE = 足りる|見える|出来る|聞こえる|見れる|進める|得る|耐える
+
+list HATSUON_NEGATING_BEFORE_NO = 足りる|通ずる|聞こえる|得る|解す
+
+list HATSUON_POTENTIAL_AUXILIARY = ちゃう|じゃう|せる
+
+list HATSUON_PASSIVE_AUXILIARY = れる|られる
+
+cond HATSUON_VOICE_AUX = p=助動詞 l=せる|させる|れる|られる f=終止形-撥音便|連体形-撥音便 s=ん$ s:any[2:]
+
+cond HATSUON_POTENTIAL_SHAPE = t=下一段 f=終止形-撥音便|連体形-撥音便 s=ん$ s:any[2:] $s[-2:-1]|edan==$l[-1:] (!l=る$ | $s[:-2]==$l[:-1])
+
+cond HATSUON_POTENTIAL_VERB = p=動詞|接尾辞-動詞的 %HATSUON_POTENTIAL_SHAPE
+
+cond HATSUON_POTENTIAL_AUX = p=助動詞 l=@HATSUON_POTENTIAL_AUXILIARY %HATSUON_POTENTIAL_SHAPE
+
+cond HATSUON_POTENTIAL = %HATSUON_POTENTIAL_VERB | %HATSUON_POTENTIAL_AUX
+
+list HATSUON_STATE_VERB = 足りる|見える|出来る|聞こえる|得る|耐える
+
+cond HATSUON_NONVOLITIONAL = %HATSUON_POTENTIAL_VERB | %HATSUON_ICHIDAN_VERB l=@HATSUON_STATE_VERB
+
+cond HATSUON_IMPERATIVE_N_TAIL = EOS | p=補助記号 | p=助詞-終助詞|助詞-接続助詞|助詞-副助詞 | p=助詞-格助詞 s=と|って
+
+cond HATSUON_NEGATIVE_TAIL = EOS | p=補助記号 | p=助詞-接続助詞 | p=助詞-終助詞 s=よ|ぞ|ぜ|わ|わい|さ|のう|のぅ | p=助動詞 l=だ|です f=意志推量形 | p=名詞
+
+cond HATSUON_ASKING_TAIL = p=助詞-終助詞 s=か|かい|かな
+
+cond HATSUON_SCOLD_KA = p=助詞-終助詞|助詞-副助詞 s=か|かい
+
+cond HATSUON_SCOLD_CLOSE = EOS | p=補助記号 | p=助詞-終助詞 s=い
+
+cond HATSUON_NO_TAIL = p=助詞-準体助詞|助詞-終助詞 s=の
+
+cond HATSUON_TAIL_OK = EOS | !s=@HATSUON_EXPLAIN_TAIL !s=@HATSUON_BLOCKED_TAIL !s=^な !(p=助詞-終助詞 !s=よ|ぞ|ぜ|ね|わ|さ) !p=助動詞 !(p=動詞 !p=動詞-非自立可能)
+
+cond HATSUON_NA_AFTER = EOS | p=補助記号 | p=助詞-終助詞 !s=って|か|かい | p=代名詞|連体詞|感動詞|名詞
+
+cond HATSUON_GODAN_RA_VERB = p=動詞 t=五段-ラ行 f=終止形-撥音便|連体形-撥音便 s=ん$ s:any[2:]
+
+cond HATSUON_RERU_AUX = p=助動詞 t=助動詞-レル f=連体形-撥音便|終止形-撥音便 s=らん
+
+cond HATSUON_NE_NEGATIVE = p=助詞-終助詞 s=ね
+
+cond HATSUON_SURU_VERB = p=動詞 t=サ行変格 f=終止形-撥音便|連体形-撥音便 s=すん
+
+cond HATSUON_SEN_AUX = p=助動詞 l=せる t=下一段-サ行 f=終止形-撥音便|連体形-撥音便 s=せん
+
+cond HATSUON_TON_AUX = p=助動詞 l=とる t=五段-ラ行 f=未然形-撥音便 s=とん
+
+cond HATSUON_TON_TAIL = p=助動詞 l=だ|じゃ|や|です | p=助詞-終助詞 s=の|か|ぞ
+
+cond HATSUON_GODAN_RA_RENYOU = p=動詞 t=五段-ラ行 f=連用形-撥音便 s=ん$ s:any[2:]
+
+cond FUSED_WA_VERB = p=動詞 f=連用形-融合|仮定形-融合 s=ゃ$ s:any[2:]
+
+cond FUSED_WA_SURU = p=動詞 l=為る f=未然形 | %HATSUON_SEN_AUX
+
+cond HATSUON_NASAI = p=動詞-非自立可能 l=為さる
+
+cond HATSUON_YARO = p=助動詞 f=意志推量形 s=やろ|やろう

@@ -1,0 +1,184 @@
+phase lexical
+
+use common::boundary::{%HOSTLESS_BOUNDARY, %WARUI_APOLOGY_END}
+use common::forms::{%NEGATION_ADJECTIVE_HOST}
+use common::marks::{@SENTENCE_END_MARKS}
+use common::pos::{@KEDO_CONJUNCTIONS, @NEGATIVE_AUX, %NOMINAL_POS, %TE_DE_CONJ}
+
+rule warui.apology =
+    (< [%HOSTLESS_BOUNDARY | %TE_DE_CONJ | p=助詞-接続助詞 s=のに | p=助詞-係助詞 s=こそ])
+    悪:[p=形容詞 l=悪い f=連用 s=悪かっ | p=形容詞 l=悪い f=終止|連体 s=悪い]{lemma(悪い_미안하다)}
+    [p=助動詞 l=た]?
+    (> [%WARUI_APOLOGY_END])
+    (!> [p=助詞-接続助詞 s=@KEDO_CONJUNCTIONS])
+    (!< [p~普通名詞 !l=御免|済まん|失礼] [p=補助記号 !s=@SENTENCE_END_MARKS]*1 [p=補助記号 !s=@SENTENCE_END_MARKS])
+    (!< [p=動詞 f=連用] [p=補助記号 !s=@SENTENCE_END_MARKS])
+    (!< [p=助詞 s=が] [p=補助記号 !s=@SENTENCE_END_MARKS])
+    (!> [p=補助記号 s=!] [p=補助記号 s=?])
+    (!> [p=補助記号-読点] [p=名詞|代名詞|接頭辞|接尾辞]*3? [p=助動詞 l=だ|です])
+
+rule warui.apology.kedo =
+    (< [%HOSTLESS_BOUNDARY | %TE_DE_CONJ | p=助動詞 l=だ s=なら])
+    悪:[p=形容詞 l=悪い f=終止|連体 s=悪い]{lemma(悪い_미안하다)}
+    (> [p=助詞-接続助詞 s=@KEDO_CONJUNCTIONS | p=助詞-格助詞 s=が])
+
+rule warui.apology.quote =
+    (< [%HOSTLESS_BOUNDARY | %TE_DE_CONJ])
+    悪:[p=形容詞 l=悪い f=連用 s=悪かっ | p=形容詞 l=悪い f=終止|連体 s=悪い]{lemma(悪い_미안하다)}
+    [p=助動詞 l=た]?
+    (> [p=助詞 s=と|って] [p=助詞-係助詞 l=は]? [p=動詞 l=思う !f=未然形])
+    (!> [p=助詞 s=と|って] [p=動詞 l=思う] [p=助動詞]*2? [p=名詞|代名詞])
+    (!> [p=助詞 s=と|って] [p=助詞-係助詞 l=は]? [p=動詞 l=思う] [p=助詞-接続助詞 s=て] [p=動詞-非自立可能 l=居る] [p=助動詞]*2? [p=名詞|代名詞])
+    (!> [p=助詞 s=と|って] [p=助詞-係助詞 l=は]? [p=動詞 l=思う] [p=助動詞 l=ます] [p=助動詞 l=ず])
+
+rule warui.apology.noni_split =
+    (< [p=助動詞] [p=助詞-準体助詞 s=の] [p=助詞-格助詞 s=に])
+    悪:[p=形容詞 l=悪い f=終止|連体 s=悪い]{lemma(悪い_미안하다)}
+    (> [%WARUI_APOLOGY_END])
+
+rule warui.apology.to_person =
+    (< [p=代名詞 sc=person_pronoun | p=名詞 nc=person | p=名詞-固有名詞-人名 | p=接尾辞 l=さん|君|ちゃん|様|達|等] [p=助詞-格助詞 s=に] [p=助詞-係助詞]*1?)
+    悪:[p=形容詞 l=悪い f=連用 s=悪かっ | p=形容詞 l=悪い f=終止|連体 s=悪い]{lemma(悪い_미안하다)}
+    [p=助動詞 l=た]?
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | p=助詞-接続助詞 s=@KEDO_CONJUNCTIONS|し|から | p=助詞 s=と|って | p=助詞-副助詞 s=か])
+
+rule warui.apology.tokoro = (< [p=名詞 s=ところ|所]) 悪:[p=形容詞 l=悪い f=終止|連体 s=悪い]{lemma(悪い_미안하다)} (> [%WARUI_APOLOGY_END])
+
+rule warui.apology.every_time =
+    (< [l=毎朝|毎晩|毎日|毎度|毎回|何時も|何度|度々|今日|急|突然|わざわざ|態々] [p=助詞|助動詞|接尾辞]*1?)
+    悪:[p=形容詞 l=悪い f=終止|連体 s=悪い]{lemma(悪い_미안하다)}
+    (> [p=助詞-終助詞 s=な|ね|わね|なあ|なぁ|ねえ|ねぇ])
+
+rule warui.apology.time =
+    (< [p=名詞 wc=1.1600|1.1633|1.1641|1.1642|1.1652|1.1670 | p=名詞 l=此の間])
+    [p=助詞-係助詞 l=は]
+    悪:[p=形容詞 l=悪い f=連用 s=悪かっ]{lemma(悪い_미안하다)}
+    [p=助動詞 l=た]
+    (> [%WARUI_APOLOGY_END])
+
+rule ikenai.dewa =
+    (< [p=名詞 | p=形状詞])
+    [p=助詞-格助詞 s=で]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    [p=助詞-係助詞 l=は]
+    いけ:[p=動詞 l=行く s=いけ]{token(s=だめ p=名詞-普通名詞-形状詞可能 l=駄目 t= f=)}
+    [p=助動詞 l=@NEGATIVE_AUX f=終止形]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+
+rule ikenai.dewa.masen =
+    noun:[p=名詞 | p=形状詞]{blank}
+    [p=助詞-格助詞 s=で]{copy(noun)}
+    [p=助詞-係助詞 l=は]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    いけ:[p=動詞 l=行く s=いけ]{token(s=は p=助詞-係助詞 l=は t= f=)}
+    [p=助動詞 l=ます f=未然形]{token(s=だめ p=名詞-普通名詞-形状詞可能 l=駄目 t= f=)}
+    [p=助動詞 l=ず s=ん]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)}
+
+rule ikenai.dewa.pron =
+    (< [p=代名詞])
+    [p=助詞-格助詞 s=で]
+    [p=助詞-係助詞 l=は]
+    いけ:[p=動詞 l=行く s=いけ]{token(s=だめ p=名詞-普通名詞-形状詞可能 l=駄目 t= f=)}
+    [p=助動詞 l=@NEGATIVE_AUX f=終止形]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+
+rule ikenai.dewa.pron.masen =
+    pronoun:[p=代名詞]{blank}
+    で:[p=助詞-格助詞 s=で]{copy(pronoun)}
+    は:[p=助詞-係助詞 l=は]{copy(で)}
+    いけ:[p=動詞 l=行く s=いけ]{copy(は)}
+    [p=助動詞 l=ます f=未然形]{token(s=だめ p=名詞-普通名詞-形状詞可能 l=駄目 t= f=)}
+    [p=助動詞 l=ず s=ん]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)}
+
+rule ikenai.ja =
+    (< [%NOMINAL_POS])
+    [p=助動詞 l=だ s=じゃ | p=助詞-格助詞 s=じゃ]
+    いけ:[p=動詞 l=行く s=いけ]{token(s=だめ p=名詞-普通名詞-形状詞可能 l=駄目 t= f=)}
+    [p=助動詞 l=@NEGATIVE_AUX f=終止形]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+
+rule ikenai.de_attewa =
+    (< [p=助動詞 l=だ])
+    [p=動詞 l=有る s=あっ]
+    [p=助詞-接続助詞 l=て]
+    [p=助詞-係助詞 l=は]?
+    [p=動詞 l=行く s=いけ|いか f=未然|連用 | p=動詞 l=成る s=なら|なり f=未然|連用]{retag(動詞-一般, いけない_안되다)}
+    (> [p=助動詞 l=ない|ず|ぬ|ます])
+
+rule ikenai.denakereba =
+    (< [%NOMINAL_POS])
+    [p=助詞-格助詞|助動詞 s=で]
+    [p=形容詞 l=無い k=ナケレ]
+    [p=助詞-接続助詞 s=ば]
+    いけ:[p=動詞 l=行く s=いけ]{token(s=なら p=動詞-非自立可能 l=成る t=五段-ラ行 f=未然形-一般)}
+    (> [p=助動詞 l=ない|ず|ぬ|ます])
+
+rule ikenai.janakya =
+    (< [%NOMINAL_POS])
+    [p=助動詞 l=だ s=じゃ | p=助詞-格助詞 s=じゃ]
+    [p=形容詞 l=無い k=ナキャ]
+    いけ:[p=動詞 l=行く s=いけ]{token(s=だめ p=名詞-普通名詞-形状詞可能 l=駄目 t= f=)}
+    [p=助動詞 l=@NEGATIVE_AUX f=終止形]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (!> [s=って] [p=動詞])
+
+rule ikenai.dewa.pron.akan =
+    (< [p=代名詞])
+    [p=助詞-格助詞 s=で]
+    [p=助詞-係助詞 l=は]
+    いか:[p=動詞 l=行く s=いか]{retag(動詞-一般, いけない_안되다)}
+    [p=助動詞 l=ず s=ん]
+
+rule ikan.start =
+    (< [BOS | p=補助記号 | p=感動詞 | p=助動詞 l=ず s=ん])
+    [p=動詞 l=行く s=いか f=未然]{retag(動詞-一般, いけない_안되다)}
+    [p=助動詞 l=ず s=ん]
+    (> [EOS | p=補助記号 | p=助詞-終助詞 s=な|ぞ|ぜ|ね|よ | p=動詞 l=行く s=いか])
+
+rule ikenai.nai_condition =
+    (!< [%NEGATION_ADJECTIVE_HOST])
+    [p=形容詞 l=無い f=終止形|仮定] [p=助詞-接続助詞 s=と|ば | p=助詞-格助詞 s=と]
+    [p=動詞 l=行く s=いけ f=未然|連用 | p=動詞 l=成る s=なら|なり f=未然|連用]{retag(動詞-一般, いけない_안되다)}
+    [p=助動詞 l=ます s=ませ]?
+    [p=助動詞 l=ない|ず s=ない|なかっ|ん|ぬ|ねえ|ねぇ|ねー]
+
+rule ikenai.nai_condition.fused =
+    (!< [%NEGATION_ADJECTIVE_HOST])
+    [p=形容詞 l=無い f=仮定形-融合]
+    [p=動詞 l=成る s=なら|なり f=未然|連用]{retag(動詞-一般, いけない_안되다)}
+    [p=助動詞 l=ます s=ませ]?
+    [p=助動詞 l=ない|ず s=ない|なかっ|ん|ぬ|ねえ|ねぇ|ねー]
+
+rule ikenai.worry =
+    [p=動詞|動詞-非自立可能|形容詞|形容詞-非自立可能|助動詞 !l=ない|ず|ぬ f=終止形]
+    [p=助詞-接続助詞 s=と]
+    [p=動詞 l=行く s=いけ f=未然]{retag(動詞-一般, いけない_안되다)}
+    [p=助動詞 l=ない|ず s=ない|なかっ|ん|ぬ|ねえ|ねぇ|ねー]
+
+rule ikenai.worry.masen =
+    [p=動詞|動詞-非自立可能|形容詞|形容詞-非自立可能|助動詞 !l=ない|ず|ぬ f=終止形]
+    [p=助詞-接続助詞 s=と]
+    [p=動詞 l=行く s=いけ f=連用]{retag(動詞-一般, いけない_안되다)}
+    [p=助動詞 l=ます s=ませ]
+    [p=助動詞 l=ず s=ん]
+
+rule ikenai.at_fault =
+    (< [p=助詞-格助詞 s=が])
+    [p=動詞 l=行く s=いけ f=未然]{token(s=悪かっ p=形容詞-一般 l=悪い t=形容詞 f=連用形-促音便)}
+    [p=助動詞 l=ない s=なかっ]{blank}
+    (> [p=助動詞 l=た])
+
+rule ikenai.bare =
+    (< [!(p=助動詞 l=ない f=仮定)])
+    [p=動詞 l=行く s=いけ f=未然]{retag(動詞-一般, いけない_안되다)}
+    [p=助動詞 l=ない|ず s=ない|なかっ|ん|ぬ|ねえ|ねぇ|ねー]
+    (!< [p=助詞-接続助詞 | p=助詞-格助詞 s=に|へ] [p=助詞-係助詞 l=は|も]?)
+    (!< [%NEGATION_ADJECTIVE_HOST] [p=形容詞 l=無い f=仮定])
+
+rule ikenai.bare.masen =
+    (< [!(p=助動詞 l=ない f=仮定)])
+    [p=動詞 l=行く s=いけ f=連用]{retag(動詞-一般, いけない_안되다)}
+    [p=助動詞 l=ます s=ませ]
+    [p=助動詞 l=ず s=ん]
+    (!< [p=助詞-接続助詞 | p=助詞-格助詞 s=に|へ] [p=助詞-係助詞 l=は|も]?)
+    (!< [%NEGATION_ADJECTIVE_HOST] [p=形容詞 l=無い f=仮定])
+
+rule ikenai.worry.ikan =
+    [p=動詞|動詞-非自立可能|形容詞|形容詞-非自立可能|助動詞 !l=ない|ず|ぬ f=終止形]
+    [p=助詞-接続助詞 s=と]
+    [p=動詞 l=行く s=いか f=未然]{retag(動詞-一般, いけない_안되다)}
+    [p=助動詞 l=ず|ぬ s=ん]

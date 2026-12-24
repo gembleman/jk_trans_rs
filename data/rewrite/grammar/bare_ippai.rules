@@ -1,0 +1,30 @@
+phase grammar
+
+use common::marks::{%IPPAI_SKIP, %KANA_IPPAI}
+use common::pos::{%NI}
+use common::spellings::{@BODY_INNER_SUFFIXES}
+
+rule bare_ippai.detached =
+    ippai:[%KANA_IPPAI !adj]
+    (> [%IPPAI_SKIP]* [p=動詞|名詞|接尾辞-名詞的])
+    (!> [p=助詞|助動詞 | %KANA_IPPAI])
+    (!< [%KANA_IPPAI])
+    (!< [s=@BODY_INNER_SUFFIXES$] [%NI])
+    => ippai => token(p=副詞)
+
+rule bare_ippai.after_other join =
+    ippai:[%KANA_IPPAI adj]
+    (> [%IPPAI_SKIP]* [p=動詞|名詞|接尾辞-名詞的])
+    (!> [p=助詞|助動詞 | %KANA_IPPAI])
+    (!< [%KANA_IPPAI])
+    (!< [s=@BODY_INNER_SUFFIXES$] [%NI])
+    (!< [p=名詞|代名詞|接頭辞])
+    => ippai => token(p=副詞)
+
+rule bare_ippai.tilde join =
+    (< [p=名詞|代名詞|接頭辞])
+    ippai:[%KANA_IPPAI adj]
+    (> [p=補助記号 s~~|〜 !s~。|!|?] [%IPPAI_SKIP]* [p=動詞|名詞|接尾辞-名詞的])
+    (!< [%KANA_IPPAI])
+    (!< [s=@BODY_INNER_SUFFIXES$] [%NI])
+    => ippai => token(p=副詞 l=一杯満)

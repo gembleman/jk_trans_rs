@@ -1,0 +1,3 @@
+phase grammar
+
+rule katakana_symbols.heart = open:[s=<]{token(s=♥ l=♥)} ha:[p=記号 s=ハ adj] close:[s=> adj] => ha, close => blank(moved)

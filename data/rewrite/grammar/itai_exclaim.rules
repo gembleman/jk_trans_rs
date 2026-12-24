@@ -1,0 +1,35 @@
+phase grammar
+
+use common::archaic::{%GOJARU_GO_JA}
+use common::pos::{%COPULA_DE}
+
+rule itai_exclaim =
+    (< [BOS | p=補助記号-句点 | p=補助記号-括弧開])
+    [p=副詞 l=一体 k=イッタイ]{token(s=いたい p=形容詞-一般 l=痛い t=形容詞 f=終止形-一般)}
+    [s=~|〜|ー]
+    [s=~|〜|ー | p=空白]*
+    (> [s=!])
+
+rule gojaru.ru =
+    de:[%COPULA_DE | p=接続詞 l=で]
+    go:[%GOJARU_GO_JA]
+    ru:[p=助動詞 s=る]
+    followers:[p=助詞-終助詞]*
+    anchor go[0]
+    => de if p=接続詞 => token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)
+       go[0] => token(s=ござる p=動詞-非自立可能 l=御座る t=五段-ラ行 f=終止形-一般)
+       go[1] => blank(moved)
+       ru => copy(go[1] s= p=空白)
+       go, ru, followers => order(go[0], followers, go[1], ru)
+       mark ru moved_comma
+
+rule gojaru.ruka join =
+    de:[%COPULA_DE | p=接続詞 l=で]
+    go:[%GOJARU_GO_JA]
+    ru:[p=名詞-固有名詞 l=ルカ k=ルカ]{token(s=か p=助詞-終助詞 l=か t= f=)}
+    followers:[p=助詞-終助詞]*
+    anchor go[0]
+    => de if p=接続詞 => token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)
+       go[0] => token(s=ござる p=動詞-非自立可能 l=御座る t=五段-ラ行 f=終止形-一般)
+       go[1] => blank(moved)
+       go, ru, followers => order(go[0], ru, followers, go[1])

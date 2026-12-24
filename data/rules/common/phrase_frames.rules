@@ -1,0 +1,61 @@
+phase common
+
+use common::boundary::{%SENTENCE_BOUNDARY_NO_ELLIPSIS}
+use common::pos::{@ADNOMINAL_DEMONSTRATIVES, @PLEASANT_ADJECTIVES}
+
+cond PLAIN_PREDICATE_END = (p=動詞 | p=形容詞 | p=助動詞 !l=だ) f=終止形|連体形 !fk=fused
+
+cond PLAIN_PREDICATE_END_NOT_DESU = (p=動詞 | p=形容詞 | p=助動詞 !l=だ !l=です) f=終止形|連体形 !fk=fused
+
+cond TOTALITY_PREDICATE_FOLLOW = (p=動詞 | p=名詞-普通名詞-サ変可能) !sc=quote_verb_say|quote_verb_name|quote_suru|symmetric_relation !l=成る
+
+cond NEGATION_PREDICATE_END = (p=形容詞|助動詞 l=ない|無い f=終止形|連体形|連用形-促音便 | p=形容詞 l=ない|無い f=連用形 | p=助動詞 l=ず f=連用形|終止形)
+
+list SPAN_NOUNS = 一ヶ月|ひと月|ひとつき|半年|半月|数日|数週間|数ヶ月|数年|数時間|数十年|何日|何年|何ヶ月
+
+cond RANGE_DURATION_WLSP = wc=1.1600.03|1.1600.08|1.1600.14|1.1612.03|1.1612.05|1.1612.06|1.1612.07|1.1612.08|1.1620.01|1.1621.01|1.1621.03|1.1621.04|1.1621.05|1.1623.01|1.1623.02|1.1642.07.02|1.1960.30|1.1960.31|1.1962.11|1.1962.42
+
+cond RANGE_EXTENT_WLSP = wc=1.1700.05|1.1711.17|1.1720.01|1.1720.04|1.1720.09|1.1720.11|1.1940.02|1.1940.04.03|1.1940.07|1.1940.11 !wc=1.1940.07.05 !wc=1.2010
+
+pat RANGE_QUANTITY = [p=名詞-数詞] [p=名詞-普通名詞-助数詞可能|接尾辞-名詞的-助数詞 !wc=1.20|1.1962.56.01] [p=名詞 wc=1.1920.06.01]?
+pat RANGE_NOUN = [p=名詞 %RANGE_DURATION_WLSP | p=名詞 %RANGE_EXTENT_WLSP]
+
+pat TSUITE_NI_AFTER_BRACKET = [p=補助記号-括弧閉] [p=助詞-格助詞 s=に]
+
+pat TSUITE_NI_AFTER_KA = [!s=と|や] [p=助詞-副助詞 s=か] [p=助詞-格助詞 s=に]
+
+pat MAGARU_DIRECTION_NI = [p=名詞 sc=direction_noun] [p=助詞-格助詞 s=に|へ] [p=助詞-係助詞 l=は|も]?
+
+pat MAGARU_AFTER_KADO = [p=名詞 s=角|カド|かど]
+
+pat OMOI_AFTER_ADJECTIVE = [p=形容詞 !l=@PLEASANT_ADJECTIVES f=連体]
+
+pat OMOI_AFTER_NA_ADJECTIVE = [p=形状詞] [p=助動詞 l=だ s=な f=連体]
+
+pat OMOI_AFTER_DEMONSTRATIVE = [p=連体詞 l=同じ|そんな|こんな|あんな|どんな | p=動詞 l=言う s=いう|言う f=連体]
+
+pat NANO_DROP_AFTER_REPLY =
+    [p=感動詞 s=はい|ええ|うん|ありがとう|ありがと|どうも|いいえ|すみません|ごめん|ごめんなさい | p=動詞 f=命令形 | p=助動詞 l=ます f=終止]
+
+pat NANO_DROP_AFTER_MASHITA = [s=まし] [p=助動詞 l=た]
+
+cond IIKARA_NOT_REASON_SUFFIX = !p=助動詞 !p=助詞-副助詞 !p=助詞-格助詞 !p=助詞-係助詞
+
+pat IIKARA_LEAD_BOUNDARY = [%SENTENCE_BOUNDARY_NO_ELLIPSIS] [p=補助記号 s=…|‥]*
+
+pat IIKARA_LEAD_MOU = [p=副詞 l=もう k=モウ] [p=補助記号-読点]?
+
+pat IIKARA_LEAD_STUTTER = [p=感動詞 l=いー k=イ] [p=補助記号-読点]
+
+pat IIKARA_LEAD_INTERJECTION =
+    [p=感動詞 !s=っ$|ッ$|ぁ$|ぅ$|ぃ$ | p=接続詞 !l=で] [p=補助記号 s=、|…|‥]* [p=補助記号 s=、|…|‥]
+
+pat IIKARA_LEAD_VOCATIVE = [p=名詞-固有名詞-人名 | p=接尾辞-名詞的] [p=補助記号-読点]
+
+pat IIKARA_LEAD_TOPIC = [!p=助詞-格助詞] [p=助詞-係助詞 l=は] [p=補助記号-読点]?
+
+pat IIKARA_LEAD_TOKA = [p=助詞-格助詞 s=と] [p=助詞-副助詞 s=か]
+
+pat IIKARA_LEAD_NANTE = [p=助詞-副助詞 s=なんて|なんか|など]
+
+pat IIKARA_LEAD_THAT_KIND = [p=連体詞 s=@ADNOMINAL_DEMONSTRATIVES | p=動詞 l=言う f=連体] [p=助詞-準体助詞 s=の]

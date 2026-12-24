@@ -1,0 +1,13 @@
+phase analysis
+
+rule old_conditional.de_araba =
+    de:[p=助動詞|助詞 l=だ|で s=で]
+    ara:[p=動詞 l=有る s=あら f=未然形 adj]
+    ba:[p=助詞-接続助詞 s=ば adj]
+    => de, ara, ba => merge(s=$s p=助動詞 l=だ t=助動詞-ダ f=仮定形-一般 k=ナラ)
+
+rule old_conditional.to_naru =
+    (< [p=助動詞|形容詞 l=ない|無い|た f=終止形])
+    [p=助詞-格助詞 s=と]
+    [p=動詞 l=成る f=終止形|連体形]{token(s=$s p=動詞-非自立可能 l=為る t=サ行変格 f=終止形-一般 k=スル)}
+    (> [p=助詞-接続助詞 s=と])

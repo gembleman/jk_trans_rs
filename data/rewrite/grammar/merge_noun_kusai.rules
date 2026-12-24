@@ -1,0 +1,13 @@
+phase grammar
+
+rule merge_noun_kusai.scent =
+    noun:[p=名詞]{token(s=$s)}
+    suffix:[p=接尾辞-形容詞的 l=臭い f=連体形 adj]{blank(moved)}
+    (> [p=名詞 l=匂い|臭い|香り|薫り|臭気])
+
+rule merge_noun_kusai.adjective join =
+    (!< [p=動詞 l=言う|云う|いう f=連体形])
+    (!< [p=助詞 s=って|と|なんて])
+    noun:[p=名詞 ex=kusai_adjective_listed]{copy(suffix s=$noun.s$suffix.s l=$noun.l臭い p=形容詞-一般)}
+    suffix:[p=接尾辞-形容詞的 l=臭い f=連体形 adj]{blank(moved)}
+    (> [p=名詞 !l=匂い|臭い|香り|薫り|臭気])

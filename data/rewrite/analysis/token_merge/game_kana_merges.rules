@@ -1,0 +1,130 @@
+phase analysis
+
+rule game_kana.nante_kotta =
+    なん:[p=代名詞 l=何 k=ナン]
+    て:[p=助動詞 l=つう s=て adj]
+    こっ:[p=名詞-普通名詞-一般 l=事 k=コッ adj]
+    た:[p=助動詞 l=た s=た adj]
+    => なん, て, こっ, た => merge(s=$s p=感動詞-一般 l=なんてこった t= f= k=ナンテコッタ fresh=和)
+
+rule game_kana.heiki =
+    へー:[p=感動詞-一般 l=へえ k=ヘー|ヘェ]
+    き:[p=助動詞|名詞-普通名詞-一般 s=き adj]
+    => へー, き => merge(s=$s p=形状詞-一般 l=平気 t= f= k=ヘイキ fresh=和)
+
+rule game_kana.heiki_stretch =
+    へ:[p=助詞-格助詞 s=へ]
+    ー:[p=補助記号 s=ー adj]
+    き:[p=助動詞 s=き adj]
+    => へ, ー, き => merge(s=$s p=形状詞-一般 l=平気 t= f= k=ヘイキ fresh=和)
+
+rule game_kana.ii_ko =
+    いい:[p=形容詞-非自立可能 l=良い k=イイ]
+    こ:[p=助詞-終助詞 s=こ adj]
+    (> [EOS | p=補助記号])
+    => いい, こ => merge(s=$s p=名詞-普通名詞-一般 l=いい子 t= f= k=イイコ fresh=和)
+
+rule game_kana.ikkuyo =
+    いっく:[p=名詞-普通名詞-一般 l=一句 k=イック]{token(p=動詞-一般 l=行く t=五段-カ行 f=終止形-一般 k=イック no_orth)}
+    (> [p=助詞-終助詞 s=よ|よー|よぉ|ぞ|ぞー|ぞぉ|ぜ|ぜー|ぜぇ|で|でぇ adj])
+
+rule game_kana.ikkude_final =
+    いっく:[p=名詞-普通名詞-一般 l=一句 k=イック]{token(p=動詞-一般 l=行く t=五段-カ行 f=終止形-一般 k=イック no_orth)}
+    (> [p=助詞-格助詞 s=で|でー|でぇ adj] [EOS | p=補助記号])
+
+rule game_kana.mohho =
+    も:[p=助詞-係助詞 s=も]
+    っ:[p=補助記号 s=っ adj]
+    ほ:[p=感動詞-一般 l=ほっ k=ホ adj]
+    => も, っ, ほ => merge(s=$s p=感動詞-一般 l=もっほ t= f= k=モッホ fresh=和)
+
+rule game_kana.ochichin =
+    おち:[p=名詞-普通名詞-一般 l=落ち k=オチ]
+    ちん:[p=接尾辞-名詞的-一般 l=ちゃん s=ちん adj]
+    => おち, ちん => merge(s=$s p=名詞-普通名詞-一般 l=おちちん t= f= k=オチチン fresh=和)
+
+rule game_kana.sono_stop =
+    その:[p=感動詞-フィラー l=その k=ソノ]
+    っ:[p=補助記号 s=っ adj]
+    => その, っ => merge(s=$s p=感動詞-フィラー l=その t= f= k=ソノ fresh=和)
+
+rule game_kana.matte =
+    (< [BOS | p=補助記号 | p=感動詞])
+    ま:[p=副詞 l=まあ k=マ]
+    って:[p=助詞-副助詞 s=って adj]
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | p=感動詞 | p=動詞 l=待つ])
+    => ま, って => merge(s=$s p=感動詞-一般 l=まって t= f= k=マッテ fresh=和)
+
+rule game_kana.mate =
+    (< [BOS | p=補助記号 | p=感動詞])
+    ま:[p=感動詞-フィラー|副詞 s=ま]
+    て:[p=接続詞|助詞-副助詞|助詞-接続助詞 s=て|てー|てぇ adj]
+    (> [EOS | p=補助記号])
+    => ま, て => merge(s=$s p=感動詞-一般 l=まって t= f= k=マテ fresh=和)
+
+rule game_kana.oto_shi =
+    オト:[p=名詞-固有名詞-人名 l=オト k=オト]
+    し:[p=動詞-非自立可能 l=為る s=し adj]
+    => オト, し => merge(s=$s p=動詞-一般 l=オトす t=五段-サ行 f=連用形-一般 k=オトシ fresh=和)
+
+rule game_kana.oto_sa =
+    オト:[p=名詞-固有名詞-人名 l=オト k=オト]
+    さ:[p=動詞-非自立可能 l=為る s=さ adj]
+    => オト, さ => merge(s=$s p=動詞-一般 l=オトす t=五段-サ行 f=未然形-一般 k=オトサ fresh=和)
+
+rule game_kana.chant_on_abiraunken =
+    おん:[p=名詞-普通名詞-一般|接頭辞 s=おん]
+    dot:[p=補助記号-一般 s=・ adj]
+    あ:[p=感動詞-フィラー l=あー k=ア adj]
+    びら:[p=名詞-普通名詞-一般 l=びら k=ビラ adj]
+    うん:[p=感動詞-一般 l=うん k=ウン adj]
+    けん:[p=名詞-固有名詞-人名-名 l=ケン k=ケン adj]
+    そわ:[p=名詞-普通名詞-一般 l=岨 k=ソワ adj]
+    か:[s=か adj]
+    => おん, dot, あ, びら, うん, けん, そわ, か => merge(s=$s p=感動詞-一般 l=おんあびらうんけんそわか_옴아비라운켄사바하 t= f= k=オンアビラウンケンソワカ fresh=和)
+
+rule game_kana.gorgoneion =
+    ご:[p=接頭辞 l=御 k=ゴ]
+    る:[p=助動詞 s=る adj]
+    ご2:[p=接頭辞 l=御 k=ゴ adj]
+    ねい:[p=名詞-普通名詞-一般 l=姉 k=ネイ adj]
+    おん:[p=名詞-普通名詞-一般 l=音 k=オン adj]
+    => ご, る, ご2, ねい, おん => merge(s=$s p=名詞-普通名詞-一般 l=ごるごねいおん_고르고네이온 t= f= k=ゴルゴネイオン fresh=和)
+
+rule game_kana.buboon =
+    ぶ:[p=副詞 l=ぶっ k=ブ]
+    ぼ:[p=名詞-普通名詞-一般 l=穂 k=ボ adj]
+    ォ:[p=補助記号-一般 s=ォ adj]
+    おん:[p=名詞-普通名詞-一般 l=音 k=オン adj]
+    ッ:[p=補助記号-一般 s=ッ adj]
+    => ぶ, ぼ, ォ, おん, ッ => merge(s=$s p=感動詞-一般 l=ぶぼぉおんっ_부보오온 t= f= k=ブボオオンッ fresh=和)
+
+rule game_kana.onsen_lisp =
+    おん:[p=名詞-普通名詞-一般 l=音 k=オン]
+    しぇ:[p=動詞-非自立可能 l=為る k=シェ adj]
+    ん:[p=助動詞 s=ん adj]
+    => おん, しぇ, ん => merge(s=$s p=名詞-普通名詞-一般 l=温泉 t= f= k=オンセン fresh=和)
+
+rule game_kana.ano_yarou =
+    あん:[p=名詞-普通名詞-一般|連体詞 s=あん]
+    の:[p=助詞-格助詞 s=の adj]
+    (> [p=名詞 s=野郎])
+    => あん, の => merge(s=$s p=連体詞 l=あん_그 t= f= k=アノ fresh=和)
+
+rule game_kana.ankorasuzzo =
+    あん:[p=連体詞 l=彼の k=アン]
+    こらす:[p=動詞-一般 l=凝らす s=こらす adj]
+    っ:[p=補助記号-一般 s=っ adj]
+    ぞ:[p=助詞-終助詞 s=ぞ adj]
+    => あん, こらす, っ, ぞ => merge(s=$s p=感動詞-一般 l=あんこらすっぞ_이자식 t= f= k=アンコラスッゾ fresh=和)
+
+rule game_kana.go_annai =
+    ご:[p=接頭辞 l=御 k=ゴ]
+    あん:[p=名詞-普通名詞-一般 l=餡 s=あん adj]
+    ない:[p=形容詞-非自立可能 l=無い s=なーい|ないー|なぁい|なあい adj]
+    => あん, ない => merge(s=$s p=名詞-普通名詞-サ変可能 l=案内 t= f= k=アンナイ fresh=和)
+
+rule game_kana.anta_ikutsu =
+    あん:[p=連体詞 l=彼の k=アン]
+    たいくつ:[p=名詞-普通名詞-サ変形状詞可能 l=退屈 k=タイクツ adj]
+    => あん, たいくつ => merge(s=$s p=名詞-普通名詞-一般 l=あんたいくつ_당신몇살 t= f= k=アンタイクツ fresh=和)

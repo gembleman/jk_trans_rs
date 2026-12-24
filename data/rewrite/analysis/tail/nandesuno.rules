@@ -1,0 +1,55 @@
+phase analysis
+
+use common::pos::{%WH_QUESTION_WORD}
+
+rule doushita_no.final =
+    どう:[p=副詞 s=どう|ど]
+    し:[p=動詞-非自立可能 l=為る s=し adj]
+    た:[p=助動詞 l=た s=た adj]
+    の:[p=助詞-準体助詞|助詞-格助詞 s=の adj]{retag(助詞-終助詞, の)}
+    (> [p=名詞|代名詞])
+
+rule nandesuno.daka_adverb =
+    (< [BOS | p=補助記号] [!p=補助記号 !%WH_QUESTION_WORD]* [p=名詞|代名詞|感動詞|接尾辞|形状詞|副詞 !%WH_QUESTION_WORD])
+    な:[p=助動詞 l=だ s=な]
+    ん:[p=助詞-準体助詞 l=の s=ん adj]
+    [p=助動詞 l=だ s=だ]
+    [p=助詞 l=か]
+    (> [!EOS !p=補助記号 !p=助詞-終助詞 !p=助詞-準体助詞 !p=助動詞])
+    anchor ん
+    => な, ん => merge(s=なん p=代名詞 l=何 t= f= k=ナン fresh)
+
+rule nandesuno.nominal_nandattara =
+    (< [p=名詞|代名詞|形状詞|接尾辞|記号-文字 !l=何])
+    なん:[p=代名詞 l=何 s=なん]
+    (> [p=助動詞 l=だ s=だっ] [p=助動詞 s=たら])
+    => なん => split(token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ) + token(s=ん p=助詞-準体助詞 l=の t= f= k=ン))
+
+rule nandesuno.nominal_nandatta_statement =
+    (< [p=名詞|形状詞|接尾辞])
+    なん:[p=代名詞 l=何 s=なん]
+    (> [p=助動詞 l=だ s=だっ] [p=助動詞 l=た s=た] [p=補助記号-句点 s=。])
+    => なん => split(token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ) + token(s=ん p=助詞-準体助詞 l=の t= f= k=ン))
+
+rule nandesuno.starting_point_nanda =
+    (!< [l=さっき|先程|先|朝|今朝|朝っぱら] [_])
+    (!< [l=其れ] [_])
+    (< [p=名詞|代名詞|副詞|助詞-格助詞|接尾辞] [s=から|まで])
+    なん:[p=代名詞 l=何 s=なん]
+    (> [p=助動詞 l=だ|です !f=連体形] [EOS | p=助詞-終助詞 !s=か | p=助詞-接続助詞 | p=助動詞 | p=補助記号 !s=?])
+    => なん => split(token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ) + token(s=ん p=助詞-準体助詞 l=の t= f= k=ン))
+
+rule nandesuno.asked_since_a_moment_ago =
+    (< [l=さっき|先程] [s=から])
+    な:[p=助動詞 l=だ s=な]
+    ん:[p=助詞-準体助詞 l=の s=ん adj]
+    (> [p=助動詞 l=だ|です])
+    => な, ん => merge(s=なん p=代名詞 l=何 t= f= k=ナン fresh)
+
+rule nandesuno.explanatory_past_before_time_noun =
+    (< [p=名詞|形状詞|接尾辞])
+    な:[p=助動詞 l=だ s=な]
+    ん:[p=助詞-準体助詞 l=の s=ん]
+    だっ:[p=助動詞 l=だ s=だっ]
+    (> [p=助動詞 l=た s=た] [p=名詞 l=筈|時|頃])
+    => な, ん, だっ => merge(s=$s p=助動詞 l=だ t=助動詞-ダ f=連用形-促音便 k=ダッ)

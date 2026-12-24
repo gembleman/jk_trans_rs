@@ -1,0 +1,12 @@
+phase analysis
+
+use common::analysis_tails::{%NSHO_NEXT_OK, %NSHO_PREV_OK}
+
+rule nsho =
+    (< [BOS | %NSHO_PREV_OK])
+    ん:[p=感動詞|助詞-準体助詞 s=ん]
+    しょ:[p=感動詞|助動詞 s=しょ|しょっ adj]
+    っ:[s=っ|ッ adj]?
+    と:[p=助詞|感動詞 s=と adj]?
+    (> [EOS | %NSHO_NEXT_OK])
+    => ん, しょ, っ, と => merge(s=$s p=感動詞-一般 l=よいしょ t= f= k=ンショ fresh)

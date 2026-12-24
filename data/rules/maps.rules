@@ -1,0 +1,15 @@
+phase common
+
+map godan_pair : Text -> Text {
+    下一段-ア行 => 五段-ワア行
+    下一段-カ行 => 五段-カ行
+    下一段-ガ行 => 五段-ガ行
+    下一段-サ行 => 五段-サ行
+    下一段-タ行 => 五段-タ行
+    下一段-ナ行 => 五段-ナ行
+    下一段-バ行 => 五段-バ行
+    下一段-マ行 => 五段-マ行
+    下一段-ラ行 => 五段-ラ行
+}
+
+mod ja_head, kana_row, unit_reading, korean_name, rank_fork, nominal_word, predicate_word

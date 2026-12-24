@@ -1,0 +1,18 @@
+phase analysis
+
+rule mo_aru_split.de_mo_ari =
+    (< [p=助動詞 l=だ f=連用形-一般 s=で | p=助詞-格助詞 s=で] [p=助詞-係助詞 s=も])
+    aru:[p=動詞-非自立可能 l=有る s=あり|有り f=連用形-一般]
+    (> [p=名詞|代名詞|形容詞|連体詞|副詞 | p=形状詞 !s=そう])
+    => aru => split(token(s=$aru.s[:-1] p=動詞-非自立可能 l=有る t=五段-ラ行 f=終止形-一般) + token(s=り p=助詞-接続助詞 l=し t= f=))
+
+rule mo_aru_split.ku_mo_ari =
+    (< [p=形容詞|形容詞-非自立可能 f=連用形-一般] [p=助詞-係助詞 s=も])
+    aru:[p=動詞-非自立可能 l=有る s=あり|有り f=連用形-一般]
+    (> [p=名詞|代名詞|形容詞|連体詞|副詞 | p=形状詞 !s=そう])
+    => aru => split(token(s=$aru.s[:-1] p=動詞-非自立可能 l=有る t=五段-ラ行 f=終止形-一般) + token(s=り p=助詞-接続助詞 l=し t= f=))
+
+rule mo_aru_split.mo_aru_adnominal =
+    (< [p=形容詞|形容詞-非自立可能 f=連用形-一般] [p=助詞-係助詞 s=も])
+    aru:[p=連体詞 s=ある]
+    => aru => token(s=$aru.s p=動詞-非自立可能 l=有る t=五段-ラ行 f=連体形-一般)

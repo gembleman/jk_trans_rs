@@ -1,0 +1,18 @@
+phase lexical
+
+rule no_de.noun_nominalizer =
+    [p=名詞|代名詞|接尾辞-名詞的]
+    の:[p=助詞-格助詞 s=の]{token(p=助詞-準体助詞 l=の t= f=)}
+    で:[p=接続詞|助詞-終助詞 l=で s=でっ|でぇ|でぇっ]{token(s=で p=助詞-格助詞 l=で t= f=)}
+
+rule no_de.nominal =
+    [p=名詞|代名詞|接尾辞-名詞的|連体詞]
+    [p=助詞-準体助詞 s=の adj]
+    で:[p=助動詞 l=だ s=で | p=助詞-終助詞 s=でぇ|でー]{token(s=で p=助詞-格助詞 l=で t= f=)}
+    (> [p=補助記号 s=っ|ッ])
+
+rule no_de.adjective =
+    [p=形容詞 l=太い|硬い|固い|堅い|大きい|逞しい|たくましい|熱い f=連体形 !fk=fused]
+    の:[p=助詞-準体助詞 s=の adj]{token(p=名詞-普通名詞-サ変可能 l=物 t= f=)}
+    で:[p=助動詞 l=だ s=で | p=助詞-終助詞 s=でぇ|でー]{token(s=で p=助詞-格助詞 l=で t= f=)}
+    (> [p=補助記号 s=っ|ッ])

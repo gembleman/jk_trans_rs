@@ -1,0 +1,23 @@
+phase analysis
+
+use common::forms::{%STEM_CONTINUATIVE}
+use common::verb_senses::{%NI_PURPOSE_MOTION}
+
+rule ni_purpose.nanka =
+    v:[p=動詞 %STEM_CONTINUATIVE]
+    ni:[p=助詞-格助詞 s=に]
+    なん:[p=代名詞 l=何 k=ナン]
+    か:[p=助詞-副助詞 s=か]
+    (> [p=動詞 l=行く|来る|出る|戻る|帰る|返る|向かう|入る|寄る|通う|出掛ける|参る|伺う])
+    => なん, か => merge(s=$s p=助詞-副助詞 l=なんか)
+
+rule ni_purpose.noun =
+    n:[p=名詞-普通名詞-一般 s=買い|手伝い|誘い|戦い|祝い|拾い|習い|笑い|洗い|貰い|食い|探し|捜し|殺し|返し|取り返し|取り戻し|渡し|落とし|頼み|盗み|休み|涼み|作り|守り|送り|売り|取り|祈り|泊まり|聞き|覗き|働き|助け|教え|着替え|慰め|攻め|仕入れ]{token(p=動詞-一般 l=$n.s|dict t=$n.s|row f=連用形-一般)}
+    [p=助詞-格助詞 s=に]
+    (> [%NI_PURPOSE_MOTION])
+
+rule ni_purpose.o_sasoi_noriru =
+    [p=接頭辞 l=御]
+    [p=動詞-一般 l=誘う s=誘い %STEM_CONTINUATIVE]{retag(名詞-普通名詞-一般, 誘い)}
+    [p=助詞-格助詞 s=に]
+    (> [p=動詞 l=乗る])

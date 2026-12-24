@@ -1,0 +1,15 @@
+phase lexical
+
+rule itari.copula =
+    host:[p=名詞]
+    [p=助詞-格助詞 s=の]{token(s= p=空白)}
+    itari:[p=名詞 l=至り]{token(s= p=空白)}
+    (> [EOS | p=補助記号 | p=助動詞 l=だ|です | p=助詞-格助詞 s=で | p=助詞-終助詞])
+
+rule itari.to_zonjiru =
+    host:[p=名詞]
+    [p=助詞-格助詞 s=の]{token(s= p=空白)}
+    itari:[p=名詞 l=至り]{token(s= p=空白)}
+    [p=助詞-格助詞 s=と]{token(s= p=空白)}
+    [p=動詞 l=存ずる]{token(s= p=空白)}
+    [p=助動詞 l=ます]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)}

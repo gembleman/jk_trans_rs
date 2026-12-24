@@ -1,0 +1,352 @@
+phase analysis
+
+use common::dialect::{@JAKEN_SPELLINGS}
+use common::forms::{%STEM_CONTINUATIVE}
+
+rule west_aux.taro_split =
+    (< [p=動詞 f=連用形 !fk=fused])
+    a:[p=助動詞 l=た|だ s=たろ|たろう f=意志推量形]
+    (> [p=助詞 s=か])
+    => a => split(token(s=た p=助詞-接続助詞 l=て t= f= fresh) + token(s=$a.s[1:] p=動詞-非自立可能 l=遣る t=五段-ラ行 f=意志推量形 fresh))
+
+rule west_aux.neren_de =
+    (< [p=動詞|形容詞|助動詞])
+    a:[p=助詞-終助詞 s=ねん]
+    b:[p=助詞 s=で|や adj]
+    (> [EOS | p=補助記号])
+    => a, b => merge(s=$s p=助詞-終助詞 l=よ t= f= k=ヨ fresh=和)
+
+rule west_aux.nen_final =
+    (< [p=動詞|形容詞 | p=助動詞 !l=や|です])
+    (!< [p=助動詞 l=や] [p=助動詞 l=ず])
+    a:[p=助詞-終助詞 s=ねん]
+    (> [p=助詞-終助詞 s=な|ね])
+    => a => split(token(s=ね p=助詞-準体助詞 l=の t= f= fresh) + token(s=ん p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 fresh))
+
+rule west_aux.den_nen = a:[p=助動詞 l=です s=でん f=終止形-撥音便] b:[p=助詞-終助詞 s=ねん adj] => a, b => merge(a s=$s f=終止形-一般)
+
+rule west_aux.kyoto_kure_yasu =
+    (< [p=助詞 s=て|で|と])
+    a:[p=動詞 s=おくれ|くれ %STEM_CONTINUATIVE]
+    b:[p=助動詞 l=やんす s=やす adj]
+    => a, b => merge(s=$s p=動詞-非自立可能 l=下さる t=五段-ラ行 f=命令形 k=$a.kヤス fresh=和)
+
+rule west_aux.kyoto_dosu_past =
+    (< [p=名詞 | p=形状詞 | p=副詞 l=大変])
+    a:[p=助詞 s=ど]
+    b:[p=動詞 l=為る s=し %STEM_CONTINUATIVE adj]
+    (> [p=助動詞 l=た])
+    (!> [p=助動詞 l=た] [s=?])
+    => a, b => merge(s=$s p=助動詞 l=です t=助動詞-デス f=連用形-一般 k=デシ fresh=和)
+
+rule west_aux.kyoto_dosu_past_adv =
+    (< [p=名詞 | p=形状詞 | p=副詞 l=大変])
+    a:[p=副詞 s=ど]
+    b:[p=動詞 l=為る s=し %STEM_CONTINUATIVE adj]
+    (> [p=助動詞 l=た])
+    (!> [p=助動詞 l=た] [s=?])
+    => a, b => merge(s=$s p=助動詞 l=です t=助動詞-デス f=連用形-一般 k=デシ fresh=和)
+
+rule west_aux.kyoto_osu_exist =
+    (< [p=助詞-格助詞 s=に|で])
+    a:[p=動詞 l=押す s=おす f=終止形 !fk=fused]
+    (> [EOS | p=補助記号])
+    => a => split(token(s=お p=動詞-非自立可能 l=居る t=上一段-ア行 f=連用形-一般 fresh) + token(s=す p=助動詞 l=ます t=助動詞-マス f=終止形-一般 fresh))
+
+rule west_aux.nagoya_dagaya =
+    a:[p=助動詞 l=だ s=だ f=終止形 !fk=fused]
+    b:[p=助詞 s=が adj]
+    c:[p=助詞 s=や adj]{token(p=助詞-終助詞 l=よ t= f=)}
+    (> [EOS | p=補助記号])
+    => a, b => merge(s=$s p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ダガ fresh=和)
+
+rule west_aux.nagoya_arya_sen =
+    a:[p=感動詞 l=ありゃ k=アリャー|アリャア|アリャ]
+    b:[p=動詞 l=為る s=せ adj]
+    c:[p=助動詞 l=ず s=ん adj]
+    => a, b, c => merge(s=$s p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=アリャーセン fresh=和)
+
+rule west_aux.nagoya_mendokucha =
+    a:[p=形容詞 l=めんどい k=メンドク %STEM_CONTINUATIVE]
+    b:[p=助詞 s=ちゃあ|ちゃー|ちゃ adj]
+    (> [p=名詞])
+    => a, b => merge(s=$s p=形容詞-一般 l=面倒臭い t=形容詞 f=連体形-一般 k=メンドクチャー fresh=和)
+
+rule west_aux.nagoya_yaa =
+    (< [p=動詞 f=連用形])
+    a:[p=助動詞 l=や s=やあ|やー f=終止形]{token(p=動詞-非自立可能 l=為さる t=五段-ラ行 f=命令形)}
+    (> [EOS | p=補助記号])
+
+rule west_aux.nagoya_dekan_split =
+    (< [p=助動詞 l=たら f=仮定形 | p=助詞-接続助詞 s=ちゃ|じゃ | p=助詞-係助詞 s=ては|では])
+    a:[p=動詞 l=行く s=いけん|いかん]
+    => a => split(token(s=$a.s[:2] p=動詞-一般 l=いけない_안되다 t=五段-カ行 f=未然形-一般 fresh) + token(s=ん p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般 fresh))
+
+rule west_aux.okayama_oen =
+    a:[p=接頭辞 l=御 k=オ]{token(p=動詞-一般 l=いけない_안되다 t=五段-カ行 f=未然形-一般)}
+    b:[p=動詞 l=笑む s=えん adj]{token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+
+rule west_aux.okayama_oen_whole =
+    a:[p=動詞 l=終える s=おえん]
+    => a => split(token(s=おえ p=動詞-一般 l=いけない_안되다 t=五段-カ行 f=未然形-一般 fresh) + token(s=ん p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般 fresh))
+
+rule west_aux.okayama_oen_stem =
+    a:[p=動詞 l=終える s=おえ f=未然形]{token(p=動詞-一般 l=いけない_안되다 t=五段-カ行 f=未然形-一般)}
+    (> [p=助動詞 s=^ん])
+
+rule west_aux.okayama_sei =
+    (< [p=動詞 f=未然形])
+    a:[p=助動詞 l=せる s=せ f=連用形]
+    b:[p=感動詞 s=え adj]
+    (> [EOS | p=補助記号])
+    => a, b => merge(s=$s p=動詞-非自立可能 l=為さる t=五段-ラ行 f=命令形 k=セー fresh=和)
+
+rule west_aux.sanuki_shon =
+    (< [p=代名詞 l=何 | p=助詞-格助詞 s=を])
+    a:[p=助動詞 l=です s=しょ f=意志推量形]
+    b:[p=助詞-準体助詞|助詞-終助詞 s=ん adj]{token(p=助動詞 l=とる t=五段-ラ行 f=終止形-一般)}
+    (> [EOS | p=補助記号])
+    => a => token(p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般)
+
+rule west_aux.hiroshima_jake_split =
+    (< [p=名詞|代名詞|形状詞|助詞-準体助詞])
+    a:[p=接続詞 l=じゃけん s=じゃけえ|じゃけー|じゃけぇ]
+    => a => split(token(s=じゃ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ジャ fresh=和) + token(s=$a.s[2:] p=助詞-接続助詞 l=から t= f= k=カラ fresh=和))
+
+rule west_aux.hiroshima_jake_n_final =
+    n:[p=助詞-終助詞 s=ん]{token(p=助詞-準体助詞 l=の t= f=)}
+    a:[p=接続詞 l=じゃけん s=@JAKEN_SPELLINGS adj]
+    => a => split(token(s=じゃ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ジャ fresh=和) + token(s=$a.s[2:] p=助詞-接続助詞 l=から t= f= k=カラ fresh=和))
+
+rule west_aux.hiroshima_charo =
+    (< [p=動詞 f=連用形])
+    a:[p=助動詞 l=じゃ s=ちゃろう|ちゃろ f=意志推量形]
+    => a => split(token(s=ちゃ p=助詞-接続助詞 l=て t= f= fresh) + token(s=$a.s[2:] p=動詞-非自立可能 l=遣る t=五段-ラ行 f=意志推量形 fresh))
+
+rule west_aux.hiroshima_miru_toru =
+    a:[p=動詞 l=惚れる$ l:any[4:5] l[:1]:kanji s[:1]:kanji s[1:2]:"と" %STEM_CONTINUATIVE]
+    (> [EOS | p=補助記号])
+    anchor a: s=*
+    => a => split(token(s=$a.s[:1] p=動詞-非自立可能 l=$a.l[:1]る t=上一段-マ行 f=連用形-一般 fresh) + token(s=$a.s[1:] p=助動詞 l=とる t=五段-ラ行 f=命令形 fresh))
+
+rule west_aux.hiroshima_haya_sei =
+    (< [BOS | p=補助記号])
+    a:[p=助詞 s=は]
+    b:[p=動詞 l=止す s=よせ f=命令形]
+    c:[p=助詞 s=え adj]
+    => a, b, c => merge(s=$s p=動詞-一般 l=急ぐ t=五段-ガ行 f=命令形 k=ハヨセー fresh=和)
+
+rule west_aux.hiroshima_haya_u =
+    (< [BOS | p=補助記号])
+    a:[p=助詞 s=は]
+    b:[p=副詞 l=良く k=ヨウ adj]
+    => a, b => merge(s=$s p=副詞 l=早く t= f= k=ハヨー fresh=和)
+
+rule west_aux.kaga_gaine =
+    (< [BOS | p=補助記号])
+    a:[p=助詞 s=が]
+    b:[p=動詞 l=居る s=い f=未然形 !fk=fused adj]
+    c:[p=助動詞 l=ない s=ねえ|ねー|ね adj]
+    => a, b, c => merge(s=$s p=副詞 l=とても t= f= k=ガイネ fresh=和)
+
+rule west_aux.kaga_gaina =
+    (< [BOS | p=補助記号])
+    a:[p=助詞 s=が]
+    b:[p=連体詞 l=異な k=イナ adj]
+    (> [p=名詞])
+    => a, b => merge(s=$s p=連体詞 l=大した t= f= k=ガイナ fresh=和)
+
+rule west_aux.tari_ki =
+    (< [p=名詞 s=疲れ|眠|遅れ])
+    a:[p=動詞 l=焚く s=たき %STEM_CONTINUATIVE]
+    (> [p=補助記号 s=、|,])
+    => a => split(token(s=た p=助動詞 l=た t=助動詞-タ f=終止形-一般 fresh) + token(s=き p=助詞-接続助詞 l=から t= f= fresh))
+
+rule west_aux.isogi_nsai = a:[p=名詞 l=急ぎ k=イソギ]{token(p=動詞-一般 l=急ぐ t=五段-ガ行 f=連用形-一般)} b:[p=動詞 l=為さる k=ンサイ adj]
+
+rule west_aux.ki_ni_tsukeru =
+    a:[p=名詞 l=気 k=キイ]
+    b:[p=動詞 l=付ける s=つけ adj]
+    => a, b => merge(s=$s p=動詞-一般 l=気をつける t=下一段-カ行 f=$b.f k=キヲツケ fresh=和)
+
+rule west_aux.dekan_de =
+    de:[p=接続詞|助詞-格助詞|助詞-接続助詞 s=で]{token(p=動詞-一般 l=いけない_안되다 t=五段-カ行 f=未然形-一般)}
+    kan:[p=代名詞|動詞 s=かん adj]{token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+
+rule west_aux.dekan_bare_kan =
+    (< [p=助動詞 l=たら f=仮定形])
+    a:[p=動詞 s=かん f=連用形-撥音便]
+    => a => split(token(s=か p=動詞-一般 l=いけない_안되다 t=五段-カ行 f=未然形-一般 fresh) + token(s=ん p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般 fresh))
+
+rule west_aux.shitou_split =
+    (< [p=代名詞 l=何 | p=助詞-格助詞 s=を])
+    a:[p=名詞 l=至当 s=しとう]
+    (> [EOS | p=補助記号])
+    => a => split(token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般 fresh) + token(s=とう p=助動詞 l=とる t=五段-ラ行 f=終止形-一般 fresh))
+
+rule west_aux.tosa_ngaka =
+    a:[p=動詞 f=終止形-撥音便 s[-1:]:"ん"]
+    ga:[p=助詞 s=が adj]
+    (> [p=助詞-終助詞 s=か])
+    => a => split(token(s=$a.s[:-1] f=未然形-一般 k=$a.k[:-1]) + token(s=ん p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般 fresh))
+
+rule west_aux.hiroshima_jake_n_interj =
+    n:[p=感動詞 s=ん|んー]{token(p=助詞-準体助詞 l=の t= f=)}
+    a:[p=接続詞 l=じゃけん s=@JAKEN_SPELLINGS adj]
+    => a => split(token(s=じゃ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ジャ fresh=和) + token(s=$a.s[2:] p=助詞-接続助詞 l=から t= f= k=カラ fresh=和))
+
+rule west_aux.chaa_no =
+    [p=名詞|代名詞|形状詞]
+    no:[p=助詞-格助詞 s=の]{token(p=助詞-準体助詞 l=の t= f=)}
+    a:[p=助動詞 l=ちゃう s=ちゃう f=連体形|終止形]
+    (> [p=助詞-準体助詞|助詞-終助詞 s=の|ん])
+    => a => split(token(s=ちゃ p=助動詞 l=だ t=助動詞-ダ f=連用形-融合 k=チャ fresh) + token(s=う p=形容詞-非自立可能 l=無い t=形容詞 f=連体形-一般 k=ウ fresh))
+
+rule west_aux.shite_mou_te =
+    a:[p=接続詞 s=して]
+    [p=副詞|動詞-非自立可能 l=もう|貰う s=もう]{token(p=動詞-非自立可能 l=仕舞う t=五段-ワア行 f=連用形-ウ音便 k=モウ)}
+    [p=助詞 s=て adj]{token(p=助詞-接続助詞 l=て t= f=)}
+    => a => split(token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般 fresh) + token(s=て p=助詞-接続助詞 l=て t= f= fresh))
+
+rule west_aux.shite_mou_ta =
+    a:[p=接続詞 s=して]
+    [p=副詞|動詞-非自立可能 l=もう|貰う s=もう]{token(p=動詞-非自立可能 l=仕舞う t=五段-ワア行 f=連用形-ウ音便 k=モウ)}
+    (> [p=助動詞 l=た|たら])
+    => a => split(token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般 fresh) + token(s=て p=助詞-接続助詞 l=て t= f= fresh))
+
+rule west_aux.te_mou =
+    (< [p=助詞-接続助詞 s=て|で])
+    [p=副詞|動詞-非自立可能 l=もう|貰う s=もう adj]{token(s=もう p=動詞-非自立可能 l=仕舞う t=五段-ワア行 f=連用形-ウ音便 k=モウ)}
+    (> [p=助動詞 l=た|たら s=た|たら|たり | p=助詞-接続助詞 s=て])
+
+rule west_aux.te_mou_te =
+    (< [p=助詞-接続助詞 s=て|で])
+    [p=副詞|動詞-非自立可能 l=もう|貰う s=もう adj]{token(s=もう p=動詞-非自立可能 l=仕舞う t=五段-ワア行 f=連用形-ウ音便 k=モウ)}
+    [p=助詞-副助詞 s=て adj]{token(p=助詞-接続助詞 l=て t= f=)}
+
+rule west_aux.te_mou_ten =
+    (< [p=助詞-接続助詞 s=て|で])
+    m:[p=副詞|動詞-非自立可能 l=もう|貰う s=もう adj]{token(s=もう p=動詞-非自立可能 l=仕舞う t=五段-ワア行 f=連用形-ウ音便 k=モウ)}
+    a:[p=助詞-終助詞 s=てん adj]
+    => a => split(token(s=て p=助動詞 l=た t=助動詞-タ f=連体形-一般 fresh) + token(s=ん p=助詞-準体助詞 l=の t= f= fresh))
+
+rule west_aux.te_mou_toru =
+    (< [p=助詞-接続助詞 s=て|で])
+    [p=副詞|動詞-非自立可能 l=もう|貰う s=もう adj]{token(s=もう p=動詞-非自立可能 l=仕舞う t=五段-ワア行 f=連用形-ウ音便 k=モウ)}
+    [p=動詞 l=取る s=とる|とっ adj]{token(p=助動詞 l=とる t=五段-ラ行)}
+
+rule west_aux.chau_janai =
+    (< [p=名詞|代名詞|形状詞|連体詞 !p=名詞-普通名詞-副詞可能 !s=っ$ | p=副詞 s=そう|こう|どう | p=助詞-副助詞 s=なん])
+    ちゃう:[p=助動詞|動詞-一般 l=ちゃう|違う s=ちゃう adj]{split(token(s=ちゃ p=助動詞 l=だ t=助動詞-ダ f=連用形-融合 k=チャ fresh) + token(s=う p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ウ fresh))}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 s=か|の|わ|で|よ|な | p=助詞-副助詞 s=って | p=助詞-格助詞 s=と | p=助動詞 l=や s=や|やろ])
+    (!> [s=か] [s=っ|った|ったら|ったん])
+
+rule west_aux.chau_janai_no =
+    (< [p=助詞-準体助詞])
+    ちゃう:[p=助動詞|動詞-一般 l=ちゃう|違う s=ちゃう adj]{split(token(s=ちゃ p=助動詞 l=だ t=助動詞-ダ f=連用形-融合 k=チャ fresh) + token(s=う p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ウ fresh))}
+    (!> [s=か] [s=っ|った|ったら|ったん])
+    (!> [s=ん] [p=助動詞 l=だ|です])
+
+rule west_aux.chau_janai_n =
+    (< [p=名詞|代名詞|形状詞|連体詞 !p=名詞-普通名詞-副詞可能 !s=っ$ | p=副詞 s=そう|こう|どう | p=助詞-副助詞 s=なん])
+    ちゃう:[p=助動詞|動詞-一般 l=ちゃう|違う s=ちゃう adj]{split(token(s=ちゃ p=助動詞 l=だ t=助動詞-ダ f=連用形-融合 k=チャ fresh) + token(s=う p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ウ fresh))}
+    (> [s=の|ん] [EOS | p=補助記号 | p=助詞 s=か])
+
+rule west_aux.chau_janai_noda =
+    (< [p=名詞|代名詞|形状詞|連体詞 !p=名詞-普通名詞-副詞可能 !s=っ$])
+    ちゃう:[p=助動詞|動詞-一般 l=ちゃう|違う s=ちゃう adj]{split(token(s=ちゃ p=助動詞 l=だ t=助動詞-ダ f=連用形-融合 k=チャ fresh) + token(s=う p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ウ fresh))}
+    (> [p=助詞-準体助詞 s=の] [p=助動詞 l=だ])
+
+rule west_aux.chau_janai_nen =
+    (< [p=形状詞])
+    ちゃう:[p=助動詞|動詞-一般 l=ちゃう|違う s=ちゃう adj]{split(token(s=ちゃ p=助動詞 l=だ t=助動詞-ダ f=連用形-融合 k=チャ fresh) + token(s=う p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ウ fresh))}
+    (> [p=助詞-終助詞 s=ねん])
+
+rule west_aux.chau_chau =
+    (< [p=動詞-一般 l=違う])
+    n:[s=ん]{token(p=助詞-準体助詞 l=の t= f=)}
+    ちゃう:[p=助動詞|動詞-一般 l=ちゃう|違う s=ちゃう adj]{split(token(s=ちゃ p=助動詞 l=だ t=助動詞-ダ f=連用形-融合 k=チャ fresh) + token(s=う p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ウ fresh))}
+    (> [EOS | p=補助記号 | p=助詞-終助詞])
+
+rule west_aux.chau_differ =
+    (< [BOS | p=副詞|感動詞|形状詞|連体詞|補助記号])
+    [p=助動詞 l=ちゃう s=ちゃう]{token(p=動詞-一般 l=違う t=五段-ワア行)}
+
+rule west_aux.chau_differ_noun =
+    (< [p=名詞|代名詞 !s=っ$ | p=助詞 !p=助詞-接続助詞 !s=で])
+    (!< [s=て|で] [s=かれ])
+    [p=助動詞 l=ちゃう s=ちゃう]{token(p=動詞-一般 l=違う t=五段-ワア行)}
+    (!> [s=ん] [s=だ|です])
+
+rule west_aux.chau_no =
+    (< [p=動詞 l=違う])
+    [s=ん !p=助詞-準体助詞 adj]{token(p=助詞-準体助詞 l=の t= f=)}
+
+rule west_aux.chau_uso_n =
+    (< [p=名詞|代名詞|形状詞])
+    [p=助動詞 l=だ s=ちゃ]{token(t=助動詞-ダ f=連用形-融合 k=チャ fresh)}
+    a:[p=感動詞 s=うん]
+    (> [EOS | p=補助記号])
+    => a => split(token(s=う p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ウ fresh) + token(s=ん p=助詞-終助詞 l=の t= f= fresh))
+
+rule west_aux.nan_chau =
+    (< [p=副詞|名詞|形状詞])
+    a:[p=代名詞|助詞-副助詞 s=なん]
+    (> [s=ちゃう])
+    => a => split(token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 fresh) + token(s=ん p=助詞-準体助詞 l=の t= f= fresh))
+
+rule west_aux.nan_noun =
+    (< [p=副詞 s=そう|こう|どう])
+    a:[p=代名詞 l=何 s=なん]
+    (> [p=助動詞 l=や|だ])
+    => a => split(token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 fresh) + token(s=ん p=助詞-準体助詞 l=の t= f= fresh))
+
+rule west_aux.kate_datte =
+    (< [p=代名詞 | p=名詞])
+    a:[p=助詞 s=か]{token(p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    b:[p=助詞 s=て adj]{token(p=助詞-副助詞 l=って t= f=)}
+
+rule west_aux.hokasu =
+    a:[p=名詞 l=他 k=ホカ]
+    b:[p=動詞 l=為る s=し %STEM_CONTINUATIVE adj]
+    (> [p=助動詞 l=とく | p=助詞-接続助詞 s=て])
+    => a, b => merge(s=$s p=動詞-一般 l=捨てる t=下一段-タ行 f=連用形-一般 k=ホカシ fresh=和)
+
+rule west_aux.haya_shiiya =
+    a:[p=感動詞 l=はあ k=ハ]
+    b:[p=感動詞 l=よし k=ヨシ]
+    c:[p=感動詞 s=いや]
+    (> [EOS | p=補助記号])
+    => a, b, c => merge(s=$s p=動詞-一般 l=急ぐ t=五段-ガ行 f=命令形 k=ハヨシイヤ fresh=和)
+
+rule west_aux.ee_kagen =
+    a:[p=感動詞 s=え]
+    b:[p=感動詞 s=え adj]
+    (> [p=名詞 l=加減])
+    => a, b => merge(s=$s p=形容詞-非自立可能 l=良い t=形容詞 f=連体形-一般 k=エー fresh=和)
+
+rule west_aux.nen_kedo =
+    (< [p=動詞|形容詞|助動詞 !l=や])
+    ne:[p=助詞-終助詞 s=ね]{token(p=助詞-準体助詞 l=の t= f=)}
+    n:[p=助動詞 l=ず s=ん adj]{token(p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (> [p=助詞-接続助詞 s=けど|けれど|けども])
+
+rule west_aux.ki_hin =
+    ki:[s=来]
+    vowel:[p=補助記号 s=ぃ|ぇ adj]
+    (> [p=助動詞 l=へん | p=名詞 l=辺|変 s=へん])
+    => ki, vowel => merge(s=$s p=動詞-非自立可能 l=来る t=カ行変格 f=未然形-一般 k=コ fresh=和)
+
+rule west_aux.okayama_oen_particle =
+    (< [p=助動詞 l=たら f=仮定形 !fk=fused | p=助詞-係助詞 l=は | p=助詞-接続助詞 s=ば])
+    a:[p=感動詞 s=おえ]{token(s=おえ p=動詞-一般 l=いけない_안되다 t=五段-カ行 f=未然形-一般)}
+    b:[p=感動詞 s=ん adj]{token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+
+rule west_aux.nku_naru =
+    [p=助動詞 l=ず s=んく]{token(l=ない t=助動詞-ナイ)}
+    (> [p=動詞-非自立可能 l=成る])
+
+rule west_aux.ichidan_na_akan =
+    [p=動詞 t=下一段-|上一段-|サ行変格 f=連用形 !fk=fused]{token(f=未然形-一般)}
+    na:[p=助動詞|助詞-終助詞 s=な adj]{token(p=助動詞 l=ず t=助動詞-ヌ f=仮定形-融合 k=ナ)}
+    (> [p=動詞 l=明く s=あか] [p=助動詞 l=ず s=ん])

@@ -1,0 +1,26 @@
+phase analysis
+
+rule naki_nishimo_arazu.ara =
+    naki:[p=名詞|形容詞|動詞 s=なき|無き]
+    ni:[s=に p=助詞-格助詞|助動詞 adj]
+    shimo:[s=しも p=助詞-副助詞 adj]
+    ara:[p=動詞 l=有る s=あら|有ら adj]
+    zu:[p=助動詞 l=ず s=ず adj]
+    => naki, ni, shimo, ara, zu => merge(zu s=$s p=形容詞-一般 l=なきにしもあらず t=形容詞 f=終止形-一般 k=$k)
+
+rule naki_nishimo_arazu.ara_split_shimo =
+    naki:[p=名詞|形容詞|動詞 s=なき|無き]
+    ni:[s=に p=助詞-格助詞|助動詞 adj]
+    shi:[p=動詞 l=為る s=し adj]
+    mo:[p=助詞-係助詞 s=も adj]
+    ara:[p=動詞 l=有る s=あら|有ら adj]
+    zu:[p=助動詞 l=ず s=ず adj]
+    => naki, ni, shi, mo, ara, zu => merge(zu s=$s p=形容詞-一般 l=なきにしもあらず t=形容詞 f=終止形-一般 k=$k)
+
+rule naki_nishimo_arazu.hi =
+    naki:[p=名詞|形容詞|動詞 s=なき|無き]
+    ni:[s=に p=助詞-格助詞|助動詞 adj]
+    shimo:[s=しも p=助詞-副助詞 adj]
+    hi:[p=接頭辞 l=非 k=ヒ adj]
+    zu:[p=名詞 s=ず adj]
+    => naki, ni, shimo, hi, zu => merge(zu s=$s p=形容詞-一般 l=なきにしもあらず t=形容詞 f=終止形-一般 k=$k)

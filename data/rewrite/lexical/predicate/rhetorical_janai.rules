@@ -1,0 +1,26 @@
+phase lexical
+
+rule rhetorical_janai.atarimae =
+    (!< [l=余り|全然|決して])
+    (!< [l=別|そんな|其れ] [s=に|ほど])
+    [p=形状詞 l=当たり前|当然]
+    [p=助動詞 l=だ s=じゃ adj]{token(s=じゃん p=助詞-終助詞 l=じゃん t= f= k=ジャン no_orth)}
+    [p=形容詞 l=無い f=終止形 adj]{blank}
+    (> [EOS | p=補助記号-句点])
+
+rule rhetorical_janai.praise =
+    (!< [p=助詞-係助詞 s=は|も])
+    (!< [l=余り|全然|決して])
+    (!< [l=別|そんな|其れ] [s=に|ほど])
+    [p=名詞|形状詞 l=最高|最低|立派|素敵|台無し|そっくり|上等]
+    [p=助動詞 l=だ s=じゃ adj]{token(s=じゃん p=助詞-終助詞 l=じゃん t= f= k=ジャン no_orth)}
+    [p=形容詞 l=無い f=終止形 adj]{blank}
+    (> [EOS | p=補助記号-句点 !s="?"])
+
+rule rhetorical_janai.mitai =
+    (!< [l=前])
+    (!< [p=名詞|代名詞] [p=助詞-係助詞 s=は] [p=名詞|代名詞])
+    [p=形状詞-助動詞語幹 l=みたい]
+    [p=助動詞 l=だ s=じゃ adj]{token(s=じゃん p=助詞-終助詞 l=じゃん t= f= k=ジャン no_orth)}
+    [p=形容詞 l=無い f=終止形 adj]{blank}
+    (> [EOS | p=補助記号-句点 !s="?"])

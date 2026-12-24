@@ -1,0 +1,13 @@
+phase analysis
+
+rule kata_tail.dakara =
+    (< [p=助詞-準体助詞 s=ん|の])
+    [p=名詞 s=ダカラ]{split(token(s=ダ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般) + token(s=カラ p=助詞-接続助詞 l=から t= f=))}
+
+rule kata_tail.kara_after_polite = (< [p=助動詞 l=ます|です|た f=終止|連体]) [p=助詞-格助詞 s=カラ]{token(p=助詞-接続助詞 l=から)}
+
+rule kata_tail.deshou =
+    (< [p=助詞-準体助詞|助詞-格助詞 s=ん|の])
+    デ:[p=名詞 s=デ]
+    ショウ:[p=名詞 s=ショウ adj]
+    => デ, ショウ => merge(s=$s p=助動詞 l=です t=助動詞-デス f=意志推量形 k=デショウ fresh)

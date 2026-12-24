@@ -1,0 +1,29 @@
+phase analysis
+
+rule oru_split.compound_lemma =
+    v:[p=動詞 s=おっ$ l=置く$|落ちる$]
+    (> [p=助詞-接続助詞 s=て | p=助動詞 s=た])
+    anchor v: s=*
+    => v => split(token(s=$v.s[:-2] p=動詞-一般 l=$v.s[:-2]|dict t= f=連用形-一般 k=$v.k[:-2] fresh) + token(s=おっ p=動詞-非自立可能 l=居る t=五段-ラ行 f=連用形-促音便 k=オッ fresh=和))
+
+rule oru_split.shio =
+    (< [BOS | p=助詞-格助詞 s=を|に | p=助動詞 l=だ s=に | p=名詞-普通名詞-サ変可能|名詞-普通名詞-サ変形状詞可能|名詞-普通名詞-形状詞可能|副詞])
+    a:[p=名詞 s=しお l=潮]
+    b:[p=助詞-副助詞 s=って adj]
+    (> [EOS | p=補助記号-句点|補助記号-読点])
+    => a, b => split(token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般 k=シ fresh=和) + token(s=おっ p=動詞-非自立可能 l=居る t=五段-ラ行 f=連用形-促音便 k=オッ fresh=和) + token(s=て p=助詞-接続助詞 l=て t= f= k=テ fresh=和))
+
+rule oru_split.nominalized_renyou =
+    v:[p=名詞-普通名詞-一般 s=い$|き$|ぎ$|ち$|り$|び$|み$]
+    (> [p=動詞 l=居る s=おっ])
+    anchor v: s=*
+    => v => token(p=動詞-一般 l=$v.s|udan t= f=連用形-一般)
+
+rule oru_split.o_tte =
+    v:[p=名詞-普通名詞-一般 s=い$|き$|ぎ$|ち$|り$|び$|み$]
+    o:[p=接頭辞 s=お l=御 adj]
+    tte:[p=助詞-副助詞 s=って adj]
+    (> [EOS | p=補助記号-句点|補助記号-読点])
+    anchor o: s=お|御
+    => v => token(p=動詞-一般 l=$v.s|udan t= f=連用形-一般)
+       o, tte => split(token(s=おっ p=動詞-非自立可能 l=居る t=五段-ラ行 f=連用形-促音便 k=オッ fresh=和) + token(s=て p=助詞-接続助詞 l=て t= f= k=テ fresh=和))

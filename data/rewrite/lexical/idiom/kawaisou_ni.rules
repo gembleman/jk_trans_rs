@@ -1,0 +1,8 @@
+phase lexical
+
+use common::boundary::{%UTTERANCE_END}
+
+rule kawaisou_ni.exclaim =
+    kawaisou:[p=形状詞-一般 l=可哀想]{blank}
+    ni:[p=助動詞 l=だ s=に]{token(p=副詞 l=可哀想に_불쌍하게도 t= f=)}
+    (> [%UTTERANCE_END])

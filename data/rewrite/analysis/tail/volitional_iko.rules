@@ -1,0 +1,6 @@
+phase analysis
+
+rule volitional.deiko_stretched =
+    deiko:[p=名詞 l=梯姑 s=でいこ]
+    (> [s=ー|う|っ])
+    => deiko => split(token(s=で p=助詞-格助詞 l=で t= f= k=デ) + token(s=いこ p=動詞-非自立可能 l=行く t=五段-カ行 f=意志推量形 k=イコ))

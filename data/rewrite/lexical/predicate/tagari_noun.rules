@@ -1,0 +1,3 @@
+phase lexical
+
+rule tagari_noun.kusuguttagari = [s=くすぐっ]{token(p=名詞-普通名詞-一般 l=くすぐったがり_간지럼쟁이 t= f=)} [p=助動詞 l=たがる]{blank}

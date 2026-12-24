@@ -1,0 +1,7 @@
+phase grammar
+
+rule te_hajimete.particle =
+    (!< [s=か|もしか] [s=し] [s=て])
+    (< [p=助詞-接続助詞 s=て|で])
+    [p=副詞 s=初めて|はじめて|ハジメテ]{token(p=助詞-係助詞 l=はじめて t= f=)}
+    (> [!s=の !l=です|だ])

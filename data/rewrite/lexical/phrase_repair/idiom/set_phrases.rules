@@ -1,0 +1,68 @@
+phase lexical
+
+rule set_phrase.mo_douzen =
+    (< [p=助動詞 l=た|ない|ず f=終止|連体])
+    も:[p=助詞-係助詞 s=も]{blank}
+    同然:[p=名詞 l=同然 k=ドウゼン adj]{retag(名詞-普通名詞-一般, "も同然_거나 마찬가지")}
+    (> [!(p=助詞-格助詞 s=の)])
+
+rule set_phrase.nozomu_nozomazaru =
+    望む:[p=動詞 l=望む k=ノゾム]{retag(副詞, "望むと望まざるにかかわらず_원하든 원하지 않든")}
+    と:[p=助詞-格助詞 s=と adj]?{blank}
+    望ま:[p=動詞 l=望む k=ノゾマ adj]{blank}
+    ざる:[p=助動詞 l=ず s=ざる|ない adj]{blank}
+    に:[p=助詞-格助詞 s=に adj]{blank}
+    かかわら:[p=動詞 l=関わる k=カカワラ adj]{blank}
+    ず:[p=助動詞 l=ず s=ず adj]{blank}
+
+rule set_phrase.nozomu_nozomanai =
+    望む:[p=動詞 l=望む k=ノゾム]{retag(副詞, "望むと望まざるにかかわらず_원하든 원하지 않든")}
+    と:[p=助詞-格助詞 s=と adj]?{blank}
+    望ま:[p=動詞 l=望む k=ノゾマ adj]{blank}
+    ない:[p=助動詞 l=ない adj]{blank}
+    に:[p=助詞-格助詞 s=に adj]{blank}
+    かかわら:[p=動詞 l=関わる k=カカワラ adj]{blank}
+    ず:[p=助動詞 l=ず s=ず adj]{blank}
+
+rule set_phrase.ta_ue_de =
+    (< [p=助動詞 l=た f=終止|連体])
+    上:[p=名詞 l=上 s=上]{retag(名詞-普通名詞-一般, 上で_후에)}
+    で:[p=助詞-格助詞 s=で adj]{blank}
+    (> [!(p=助詞 s=の|は|も|しか|だけ|さえ|すら|こそ)])
+
+rule set_phrase.sahen_no_ue_de =
+    (< [p=名詞-普通名詞-サ変可能])
+    の:[p=助詞-格助詞 s=の]{blank}
+    上:[p=名詞 l=上 s=上 adj]{retag(名詞-普通名詞-一般, 上で_후에)}
+    で:[p=助詞-格助詞 s=で adj]{blank}
+    (> [!(p=助詞 s=の|は|も|しか|だけ|さえ|すら|こそ)])
+
+rule set_phrase.hakarazu_mo =
+    図ら:[p=動詞 l=図る s=図ら|計ら|謀ら]{retag(副詞, "図らずも_뜻하지 않게")}
+    ず:[p=助動詞 l=ず s=ず adj]{blank}
+    も:[p=助詞-係助詞 s=も adj]{blank}
+
+rule set_phrase.arare_mo_nai =
+    あら:[p=動詞 l=有る s=あら]{blank}
+    れ:[p=助動詞 l=れる s=れ adj]{blank}
+    も:[p=助詞-係助詞 s=も adj]{blank}
+    ない:[p=形容詞-非自立可能 l=無い k=ナイ adj]{token(s=あられもない p=形容詞-一般 l=あられもない t=形容詞 f=連体?連体形-一般:終止形-一般)}
+
+rule set_phrase.itterasshai_stretched =
+    行っ:[p=動詞-非自立可能 l=行く s=行っ|いっ]{retag(名詞-普通名詞-一般, 行ってらっしゃい_다녀와)}
+    て:[p=助動詞 l=てる s=て adj]{blank}
+    らっ:[p=助動詞 l=られる s=らっ adj]{blank}
+    しゃ:[p=助動詞 l=しゃ s=しゃ adj]{blank}
+    のび:[p=補助記号 s=~|〜|ー adj]
+    い:[p=助詞-終助詞 s=い adj]{blank}
+
+rule set_phrase.nde_yoi =
+    ん:[p=助動詞 l=ず f=終止形-撥音便 s=ん]
+    で:[p=助詞-格助詞 s=で adj]{token(p=助詞-接続助詞 l=て)}
+    よい:[p=形容詞-非自立可能 l=良い k=ヨイ adj]
+
+rule set_phrase.nai_no_ka_no =
+    nom:[p=助詞-準体助詞 s=の]
+    か:[p=助詞-副助詞 s=か adj]{retag(助詞-終助詞, "=")}
+    の:[p=助詞-格助詞 s=の adj]{retag(助詞-終助詞, "=")}
+    (> [EOS | p=補助記号])

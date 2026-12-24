@@ -1,0 +1,17 @@
+phase common
+
+list KOREAN_PLACE_ANCHORS = 京畿道|忠清道|忠清北道|忠清南道|慶尚道|慶尚北道|慶尚南道|全羅道|全羅北道|全羅南道|江原道|江原特別自治道|済州道|黄海道|平安道|平安北道|平安南道|咸鏡道|咸鏡北道|咸鏡南道|特別市|広域市|特別自治市|特別自治道|番ギル|番キル
+
+list KOREAN_PLACE_SUFFIXES = 道|市|郡|区|邑|面|里|洞|路|街
+
+list KOREAN_PLACE_LOOSE_SUFFIXES = 洞|邑|面
+
+list KOREAN_PLACE_CAPITALS = ソウル
+
+list KOREAN_PLACE_CAPITAL_FOLLOWS = 市|駅|大学
+
+list KOREAN_PLACE_CONTEXTS = 韓国|大韓|釜山|大邱|仁川|光州|蔚山|済州|京畿|慶尚|全羅|忠清|江原|ウォン|大田|木浦|水原|全州|春川|江陵|慶州|平壌|朝鮮|パンソリ|妓生|ハンヤン
+
+list KOREAN_PLACE_CONTEXT_SUFFIXES = 州|島|山|江|川|台
+
+list KOREAN_PLACE_TAIL_SUFFIXES = 島|場|市

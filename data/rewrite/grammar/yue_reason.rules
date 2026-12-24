@@ -1,0 +1,6 @@
+phase grammar
+
+rule yue_reason.final =
+    (< [p=動詞|形容詞|助動詞 f=連体形|終止形])
+    [p=名詞 l=故]{token(s=から p=助詞-接続助詞 l=から t= f=)}
+    (> [EOS | p=補助記号 !p=補助記号-読点])

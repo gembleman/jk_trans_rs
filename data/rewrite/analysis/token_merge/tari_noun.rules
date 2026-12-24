@@ -1,0 +1,15 @@
+phase analysis
+
+use common::tari_nouns::{@TARI_NOUNS, @TARI_NOUN_PAIRS}
+
+rule tari_noun.single =
+    noun:[p=名詞-普通名詞 l=@TARI_NOUNS]{token(p=形状詞-タリ)}
+    (> [p=助詞-格助詞 s=と | p=助動詞 l=たり-断定])
+
+rule tari_noun.pair =
+    first:[p=名詞-普通名詞]
+    second:[p=名詞-普通名詞]
+    (> [p=助詞-格助詞 s=と | p=助動詞 l=たり-断定])
+    anchor first: s=*
+    text first, second: l=@TARI_NOUN_PAIRS
+    => first, second => merge(first s=$first.s$second.s p=形状詞-タリ l=$first.l$second.l t= f= k=$first.k$second.k)

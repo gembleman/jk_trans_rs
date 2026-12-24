@@ -1,0 +1,8 @@
+phase grammar
+
+rule keijoshi_polite =
+    host:[p=名詞-普通名詞-形状詞可能 d=形状詞 | p=副詞 !s=そう|どう d=形状詞]{token(p=形状詞-一般)}
+    [p=補助記号-読点 adj]
+    [p=助動詞 l=です !s=でし adj]
+    (> [p=助詞-終助詞 | p=助動詞]* [EOS | p=補助記号])
+    anchor host: s=*

@@ -1,0 +1,36 @@
+phase generate
+
+table noun_clause_tail : ending(head: Text, follow: Frames) -> Text entry {
+    rule generate.noun_clause.geo = follow[] where head: "거" => "거"
+
+    rule generate.noun_clause.geo_past_polite = follow[Copula Past Polite Final(Declarative)] where head: "거" => "거였어요"
+
+    rule generate.noun_clause.geot_means = follow[Focus(Means)] where head: "것" => "걸로"
+
+    rule generate.noun_clause.geot_means_topic = follow[Focus(Means) Focus(Topic)] where head: "것" => "걸로는"
+
+    rule generate.noun_clause.geot_means_also = follow[Focus(Means) Focus(Also)] where head: "것" => "걸로도"
+
+    rule generate.noun_clause.geot_topic = follow[Focus(Topic)] where head: "것" => "것은"
+
+    rule generate.noun_clause.geot_subject = follow[Focus(Subject)] where head: "것" => "것이"
+
+    rule generate.noun_clause.geot_object = follow[Focus(Object)] where head: "것" => "것을"
+
+    rule generate.noun_clause.geot_also = follow[Focus(Also)] where head: "것" => "것도"
+
+    rule generate.noun_clause.geot_with = follow[Focus(With)] where head: "것" => "것과"
+
+    rule generate.noun_clause.geot_with_topic = follow[Focus(With) Focus(Means) Focus(Topic)] where head: "것" => "것과는"
+
+    rule generate.noun_clause.geot_copula_declarative = follow[Copula Final(Declarative)] where head: "것" => "것이다"
+
+    rule generate.noun_clause.geot_copula_and = follow[Copula Relation(And)] where head: "것" => "것이며"
+
+    rule generate.noun_clause.geot_copula_past_polite
+        = follow[Copula Past Polite Final(Declarative)]
+        where head: "것"
+        => "것이었습니다"
+
+    rule generate.noun_clause.geot_copula_past = follow[Copula Past Final(Declarative)] where head: "것" => "것이었다"
+}

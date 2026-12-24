@@ -1,0 +1,17 @@
+phase lexical
+
+rule iza_tte.toki_kana = [s=いざっ]{blank} [s=て]{blank} [s=とき]{token(s=いざってとき p=名詞-普通名詞-一般 l=いざ時_여차할때 t= f=)}
+
+rule iza_tte.toki_kya =
+    [s=いざっ]{blank}
+    [s=て]{token(s=いざってときゃ p=名詞-普通名詞-一般 l=いざ時_여차할때 t= f=)}
+    [s=ときゃ]{token(s=は p=助詞-係助詞 l=は t= f=)}
+
+rule iza_tte.nai_to = (< [p=助動詞 l=ない]) [p=助詞-格助詞 s=と]{retag(助詞-接続助詞, と)} (> [s=いざっ] [s=て] [s=時|とき])
+
+rule iza_tte.nan =
+    [s=いざっ]{token(s=いざ p=名詞-普通名詞-一般 l=いざ_여차 t= f=)}
+    [s=て]{token(s=って p=助詞-副助詞 l=って t= f=)}
+    [p=助動詞 l=だ s=な]{blank}
+    [p=助詞-準体助詞 s=ん]{token(s=なん p=代名詞 l=何 t= f=)}
+    (> [p=助動詞 l=です])

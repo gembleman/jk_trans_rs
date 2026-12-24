@@ -1,0 +1,17 @@
+phase analysis
+
+use common::marks::{@STRETCH_MARKS}
+use common::spellings::{@MA_LONG_SPELLINGS}
+
+rule masu.stretch_absorb =
+    (< [p=動詞] [p=感動詞-フィラー|副詞 s=@MA_LONG_SPELLINGS adj] [p=補助記号 s=@STRETCH_MARKS adj]*6)
+    stretch:[p=補助記号 s=@STRETCH_MARKS adj]
+    su:[p=助動詞 l=です s=す$ adj]
+    => stretch, su => merge(su s=$s)
+
+rule gomennasai.small_i_run =
+    (< [p=名詞-普通名詞-一般 l=御免 k=ゴメン] [p=形容詞-非自立可能 s=な]? [p=形容詞-非自立可能|接尾辞-名詞的-一般 s=なさ|さ])
+    prev:[p=形容詞-非自立可能|補助記号-一般 s:"ぃ"]
+    next:[p=形容詞-非自立可能|補助記号-一般 s:"ぃ" adj]
+    anchor prev: s=*
+    => prev, next => merge(prev s=$s)

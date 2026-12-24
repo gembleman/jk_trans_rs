@@ -1,0 +1,11 @@
+phase text
+
+cond western_se_stem = peek back([見任乗寄着聞合知載伏被痩失さわかまた])
+
+table western_ntoite select first log kana_spelling gate "んといて" "んとって" {
+    row western_sentoite: !%western_se_stem "せんといて" => "しないで"
+    row western_sentotte: !%western_se_stem "せんとって" => "しないで"
+    row western_ntoite: peek back([かがたなまらわばえけげせてでねべめれ見来出寝着こきじ]) "んといて" => "ないで"
+    row western_ntotte: peek back([かがたなまらわばえけげせてでねべめれ見来出寝着きじ]) "んとって" => "ないで"
+    row western_sa_ntoite: peek back([話離返許消貸残倒起逃外渡壊汚探出殺回押刺隠騙脅] "さ") "んといて" => "ないで"
+}

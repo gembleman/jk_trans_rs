@@ -1,0 +1,29 @@
+phase analysis
+
+rule nasareru_honorific.after_host =
+    (< [p=名詞 | p=副詞 l=どう|そう|こう | p=助詞-格助詞 s=を])
+    なさ:[p=動詞 l=成す f=未然形 adj]
+    れ:[p=助動詞 l=れる adj]
+    => なさ, れ => merge(れ s=$s p=動詞-非自立可能 l=為さる t=五段-ラ行)
+
+rule nasareru_honorific.after_dou_ka =
+    (< [p=副詞 l=どう] [p=助詞-副助詞 s=か])
+    なさ:[p=動詞 l=成す f=未然形 adj]
+    れ:[p=助動詞 l=れる adj]
+    => なさ, れ => merge(れ s=$s p=動詞-非自立可能 l=為さる t=五段-ラ行)
+
+rule nasareru_honorific.one_token =
+    (< [p=名詞 | p=副詞 l=どう|そう|こう | p=助詞-格助詞 s=を])
+    なされ:[p=動詞 l=為される adj]
+    => なされ => token(p=動詞-非自立可能 l=為さる t=五段-ラ行)
+
+rule nasareru_honorific.after_prefixed_stem =
+    (< [p=接頭辞 s=お|御|ご] [p=動詞 f=連用形 !fk=fused])
+    なさ:[p=動詞 l=成す f=未然形 adj]
+    れ:[p=助動詞 l=れる adj]
+    => なさ, れ => merge(れ s=$s p=動詞-非自立可能 l=為さる t=五段-ラ行)
+
+rule nasareru_honorific.after_prefixed_stem_one_token =
+    (< [p=接頭辞 s=お|御|ご] [p=動詞 f=連用形 !fk=fused])
+    なされ:[p=動詞 l=為される adj]
+    => なされ => token(p=動詞-非自立可能 l=為さる t=五段-ラ行)

@@ -1,0 +1,55 @@
+phase analysis
+
+rule dialect_residue.chu_n_ken =
+    (< [p=動詞 f=連用形])
+    ちゅ:[p=助動詞 l=つう s=ちゅ f=連体形-省略]
+    ん:[p=助詞-準体助詞 s=ん adj]
+    (> [p=助詞-接続助詞 s=けん])
+    => ちゅ, ん => merge(s=$s p=助動詞 l=てる t=下一段-タ行 f=終止形-一般)
+
+rule dialect_residue.chu_ga_ka =
+    (< [p=動詞 f=連用形])
+    ちゅう:[p=助動詞 l=つう s=ちゅう]
+    が:[p=助詞-接続助詞 s=が adj]
+    (> [p=助詞-終助詞 s=か])
+    => ちゅう, が => merge(s=$s p=助動詞 l=てる t=下一段-タ行 f=連体形-一般)
+
+rule dialect_residue.chu =
+    (< [p=動詞 f=連用形])
+    [p=助動詞 l=つう s=ちゅ|ちゅう f=連体形-省略|連用形-ウ音便|終止形 !fk=fused]{token(l=てる t=下一段-タ行 f=終止形-一般)}
+
+rule dialect_residue.yasu_adnominal =
+    (< [p=動詞 f=連用形])
+    [p=助動詞 l=やんす t=助動詞-ンス$ s=やす f=連体形 !fk=fused]{token(l=ます t=助動詞-マス f=終止形-一般)}
+
+rule dialect_residue.kuna_naru =
+    (< [p=動詞 f=未然形])
+    a:[p=助動詞 l=くない t=助動詞-ナイ s=くな f=語幹]
+    b:[p=助詞-副助詞 s=って adj]
+    => a, b => merge(a s=$s p=助動詞 l=くなって t=助動詞-ナイ f=語幹-一般 fresh)
+
+rule dialect_residue.nyaa_particle =
+    (< [p=助動詞 l=てる])
+    [p=助動詞 l=ない t=助動詞-ナイ s=にゃあ f=終止形-融合]{token(p=助詞-終助詞 l=にゃ t= f=)}
+    (!> [l=成る|なる])
+
+rule dialect_residue.ton_no_chau =
+    (< [p=助動詞 l=とる])
+    の:[p=助詞-準体助詞|助詞-終助詞 s=の|ん adj]
+    ちゃう:[p=助動詞|動詞-一般 l=ちゃう|違う s=ちゃう adj]{split(token(s=ちゃ p=助動詞 l=だ t=助動詞-ダ f=連用形-融合 k=チャ fresh) + token(s=う p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ウ fresh))}
+    (> [EOS | p=補助記号 | p=助詞-終助詞])
+
+rule dialect_residue.ton_no_nominalizer =
+    (< [p=助動詞 l=とる])
+    [p=助詞-終助詞 s=の|ん adj]{token(p=助詞-準体助詞 l=の t= f=)}
+    (> [p=助動詞|動詞-一般 l=ちゃう|違う s=ちゃう])
+
+rule dialect_residue.kocchya_nee =
+    (< [p=名詞 l=事 k=コッ] [p=助動詞 l=だ s=ちゃ f=終止形-融合])
+    nee:[p=助詞-終助詞 os=ねぇ|ねえ|ねー]{token(p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    anchor nee: s=*
+
+rule dialect_residue.chuu_quotative =
+    chu:[p=副詞 l=ちゅっ s=ちゅ] u:[p=感動詞 s=う]
+    (> [s=こと|もん|もの|わけ|んは])
+    => chu, u => merge(s=$s p=助動詞 l=つう t=五段-ワア行 f=連体形-一般 k=チュウ fresh)

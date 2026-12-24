@@ -1,0 +1,7 @@
+phase analysis
+
+rule kono_ue_nai.merge =
+    kono:[p=連体詞 s=この]
+    ue:[p=名詞 l=上 s=上|うえ adj]
+    nai:[p=形容詞 l=無い adj]
+    => kono, ue, nai => merge(s=$s p=形容詞-一般 l=この上ない t=$nai.t f=$nai.f k=$k)

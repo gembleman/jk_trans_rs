@@ -1,0 +1,39 @@
+phase grammar
+
+use common::people::{@KANA_COMMON_NOUNS, %GIVEN_NAME_HONORIFIC}
+
+rule kana_given_name.named =
+    (< [!p=接頭辞])
+    name:[p=名詞-固有名詞-人名 s:hira|"゙゚ゝゞ"[2:]]{lemma("=")}
+    honorific:[%GIVEN_NAME_HONORIFIC adj]
+    => mark name kana_name
+
+rule kana_given_name.verb join =
+    (< [!p=接頭辞 !s=こ])
+    name:[p=動詞 f=連用形 !f~促音便|撥音便|イ音便 s:kana|"ー゙゚ゝゞ"[2:] !s=^お|^ご !s=っ$|ッ$]{token(p=名詞-固有名詞-人名-名 l=$name.s|kata t= f= k=$name.s|kata)}
+    honorific:[%GIVEN_NAME_HONORIFIC adj]
+    => mark name kana_name
+
+rule kana_given_name.noun join =
+    (< [!p=接頭辞])
+    name:[p=名詞-普通名詞-一般 s:hira|"ー゙゚ゝゞ"[2:5] !s=^お|^ご !s=っ$ !s=@KANA_COMMON_NOUNS !s=にい$|にー$|にぃ$|ねえ$|ねー$|ねぇ$|ばあ$|ばー$|じい$|じー$|かあ$|かー$|かぁ$|とー$|とう$]{token(p=名詞-固有名詞-人名-名 l=$name.s|kata t= f= k=$name.s|kata)}
+    honorific:[%GIVEN_NAME_HONORIFIC adj]
+    => mark name kana_name
+
+rule kana_given_name.sho join =
+    (< [!p=接頭辞])
+    name:[p=名詞-普通名詞-一般 l=仕様 k=ショウ]{token(p=名詞-固有名詞-人名-名 l=$name.s|kata t= f= k=$name.s|kata)}
+    honorific:[%GIVEN_NAME_HONORIFIC adj]
+    => mark name kana_name
+
+rule kana_given_name.called join =
+    (< [!p=接頭辞])
+    name:[p=名詞-普通名詞-副詞可能|名詞-普通名詞-助数詞可能|名詞-普通名詞-形状詞可能|名詞-普通名詞-サ変可能|名詞-数詞|副詞 s:hira|"ー゙゚ゝゞ"[2:5] !s=^お|^ご !s=っ$ !s=ばか|あほ|ちび|もの|こと|ふたり|ひとり|みんな !s=にい$|にー$|にぃ$|ねえ$|ねー$|ねぇ$|ばあ$|ばー$|じい$|じー$|かあ$|かー$|かぁ$|とー$|とう$]{token(p=名詞-固有名詞-人名-名 l=$name.s|kata t= f= k=$name.s|kata)}
+    honorific:[p=接尾辞 s=ちゃん|くん|ちん|たん|っち adj]
+    => mark name kana_name
+
+rule kana_given_name.rin join =
+    (< [BOS | p=補助記号|助詞|感動詞|接続詞|副詞|連体詞])
+    name:[p=名詞-普通名詞 s:hira|"ー゙゚ゝゞ"[2:4] !s=^お|^ご]{token(p=名詞-固有名詞-人名-名 l=$name.s|kata t= f= k=$name.s|kata)}
+    rin:[p=接尾辞 s=りん adj]
+    => mark name kana_name

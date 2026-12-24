@@ -1,0 +1,51 @@
+phase analysis
+
+use common::people::{@PERSON_COUNT_DIGIT_SUFFIXES}
+
+rule digit_people.group =
+    (< [p=名詞-数詞])
+    person:[p=接尾辞 s=人 adj]
+    group:[s=組 adj]
+    => person, group => merge(s=$s p=接尾辞-名詞的-助数詞 l=人組 t= f= k=ニングミ fresh=和)
+
+rule digit_people.versus =
+    (< [p=名詞-数詞])
+    x:[p=名詞-普通名詞-一般 s=人対]
+    (> [p=名詞-数詞 | p=名詞 l=一人|二人])
+    => x => split(token(s=人 p=接尾辞-名詞的-一般 l=人 t= f= k=ニン fresh=漢) + token(s=対 p=名詞-普通名詞-助数詞可能 l=対 t= f= k=タイ fresh=漢))
+
+rule digit_people.compound_one =
+    [p=名詞 l=一人 s=一人]{split(token(s=一 p=名詞-数詞 l=一 t= f=) + token(s=人 p=接尾辞-名詞的-一般 l=人 t= f=))}
+    (> [s=@PERSON_COUNT_DIGIT_SUFFIXES|席 !s=部屋 adj])
+    (!> [s=席] [p=助詞 s=を] [l=立つ|外す|離れる])
+
+rule digit_people.compound_two =
+    [p=名詞 l=二人 s=二人]{split(token(s=二 p=名詞-数詞 l=二 t= f=) + token(s=人 p=接尾辞-名詞的-一般 l=人 t= f=))}
+    (> [s=@PERSON_COUNT_DIGIT_SUFFIXES|席 adj])
+    (!> [s=席] [p=助詞 s=を] [l=立つ|外す|離れる])
+
+rule digit_people.ordinal_list =
+    [p=副詞|名詞 s=第一]{split(token(s=第 p=接頭辞 l=第 t= f= k=ダイ) + token(s=一 p=名詞-数詞 l=一 t= f= k=イチ))}
+    (> [p=補助記号 s=、] [p=名詞-数詞] [p=名詞|接尾辞 s=章|条|話|回|巻|部|節|項|編|幕|号|次|期|位|番|審|課|区|小隊|中隊|大隊|師団|艦隊|段落|段階|楽章 adj])
+
+rule digit_people.ordinal_list_of_three =
+    [p=副詞|名詞 s=第一]{split(token(s=第 p=接頭辞 l=第 t= f= k=ダイ) + token(s=一 p=名詞-数詞 l=一 t= f= k=イチ))}
+    (> [p=補助記号 s=、] [p=名詞-数詞] [p=補助記号 s=、] [p=名詞-数詞] [p=名詞|接尾辞 s=章|条|話|回|巻|部|節|項|編|幕|号|次|期|位|番|審|課|区|小隊|中隊|大隊|師団|艦隊|段落|段階|楽章 adj])
+
+rule digit_people.one_or_two =
+    (!< [p=名詞-数詞|接頭辞])
+    first:[p=名詞-数詞 s=一]
+    comma:[p=補助記号 s=、]
+    second:[p=名詞 s=二人]
+    => first, comma, second => split(token(s=一、二 p=名詞-数詞 l=一二 t= f= k=イチニ) + token(s=人 p=接尾辞-名詞的-一般 l=人 t= f= k=ニン))
+
+rule digit_people.solitary =
+    (!< [p=名詞-数詞])
+    num:[p=名詞-数詞 s=1]
+    person:[p=接尾辞 s=人 adj]
+    alone:[s=ぼっち|ぽっち adj]
+    => num, person, alone => merge(s=$s p=名詞-普通名詞-一般 l=独りぼっち t= f= k=ヒトリボッチ fresh=和)
+
+rule digit_people.ten_odd =
+    [p=名詞-普通名詞-一般 s=十数]{split(token(s=十 p=名詞-数詞 l=十 t= f= k=ジュウ) + token(s=数 p=名詞-数詞 l=数 t= f= k=スウ))}
+    (!> [p=助詞])

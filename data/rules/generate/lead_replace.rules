@@ -1,0 +1,12 @@
+phase generate
+
+table lead_replace : predicate(rest: Frames) -> Lead {
+    rule generate.replace.copula_negative =
+        where stem.outer_is_copula_neg
+        => attach(stem, "라")
+        leave(rest)
+
+    rule generate.replace.denied_clause
+        => "{adnominal(stem, tense)}{space}게 아니라"
+        leave(rest)
+}

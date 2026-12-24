@@ -1,0 +1,17 @@
+phase lexical
+
+rule mitai.ja.final =
+    (< [p=形状詞-助動詞語幹 l=みたい k=ミタイ])
+    [p=助動詞 l=だ s=じゃ adj]{token(s=じゃん p=助詞-終助詞 l=じゃん t= f=)}
+    (> [EOS | p=補助記号])
+
+rule mitai.re =
+    (< [p=形状詞-助動詞語幹 l=みたい k=ミタイ])
+    [p=助動詞 l=れる s=れ f=連用形 !fk=fused adj]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    (> [EOS | p=補助記号])
+
+rule mitai.sou_dewa_question =
+    (< [!l=れる|られる] [p=形状詞-助動詞語幹 l=そう-様態])
+    de:[p=助動詞 l=だ s=で]{token(s=じゃ f=連用形-融合)}
+    wa:[p=助詞-係助詞 l=は adj]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    (> [p=補助記号 s=?|!])

@@ -1,0 +1,19 @@
+phase tables
+
+shape TrailingBlockRow(
+    choose prev: Token,
+    choose prev2: Token,
+    choose dialect: Truth,
+    choose when: Facts(OrphanFinalCond)
+) -> Truth
+
+table trailing_particle_block : TrailingBlockRow select first {
+    row tpb_dialect_zu_nu_n: p=助動詞 lx=ず|ぬ|ん ; _ ; Holds ; _ => Holds
+    row tpb_aux_na: p=助動詞 s=な ; _ ; _ ; _ => Holds
+    row tpb_adjective_nai: p=形容詞 l=ない|無い ; _ ; _ ; _ => Holds
+    row tpb_aux_nai: p=助動詞 l=ない|無い ; _ ; _ ; _ => Holds
+    row tpb_stretched_ne: _ ; _ ; _ ; StretchedNeBeforeTail => Holds
+    row tpb_rhetorical_ka: p=助詞 s=か ; _ ; _ ; _ => Holds
+    row tpb_you_ni: s=に ; s=よう ; _ ; _ => Holds
+    row tpb_negating_prefix: _ ; _ ; _ ; NegatingPrefixBeforeTail => Holds
+}

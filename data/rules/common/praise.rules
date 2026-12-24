@@ -1,0 +1,61 @@
+phase common
+
+use common::cha::{%TE_WA_FUSED, %TE_WA_FUSED_LONG}
+
+list PRAISE_DEGREE = なかなか|中々|結構|けっこう|案外|割と|割に|意外に|意外と
+
+list PRAISE_SASUGA = さすが|さっすが|流石
+
+list PRAISE_YOU = お前|おまえ|あんた|アンタ|君|きみ|貴方|あなた|アナタ|こいつ|そいつ|あいつ|彼|彼女|奴|やつ|貴様|コイツ|アイツ
+
+list PRAISE_WOW = へえ|へぇ|へー|へ|ほう|ほー|ほほう|ほほー|ほほぉ|ほお|おお|おー|おおー|おっ|わお|うわ|うわー|ひゅー|ヒュ|ふふ|へへへ|ふふふ|ふっ|くっ|ぐっ|ぐぐっ|ぐぅっ|ぐうぅっ|ちっ|チ|ふむ|はぁ|ハァ|おいおい|ふーん|えへへへ|ありゃあ|いやぁ|いやー|あは|すごい|凄い
+
+cond PRAISE_YARU = p=動詞 l=遣る k=ヤル f=終止形
+
+cond PRAISE_YARI = p=動詞 l=遣る k=ヤリ f=連用形
+
+cond PRAISE_END = EOS | p=補助記号 | el
+
+cond PRAISE_NE = p=助詞-終助詞 s=ね
+
+cond PRAISE_NA = p=助詞-終助詞 s=な
+
+cond PRAISE_SUBJECT = p=感動詞 s=@PRAISE_WOW | p=代名詞 s=@PRAISE_YOU | p=名詞-固有名詞 | p=接尾辞-名詞的
+
+cond PRAISE_SENTENCE_START = BOS | p=補助記号 s=。|!|?
+
+cond PRAISE_LEAD_WORD = %PRAISE_SUBJECT | p=助詞-副助詞 s=なんて
+
+cond PRAISE_LEAD_ADVERB = p=副詞 s=@PRAISE_DEGREE|@PRAISE_SASUGA
+
+pat PRAISE_LEAD_TOPIC =
+    [p=名詞 !p=名詞-数詞|名詞-普通名詞-助数詞可能 | p=代名詞 s=@PRAISE_YOU | p=接尾辞-名詞的]
+    [p=助詞-係助詞 l=も|は]
+
+pat PRAISE_LEAD_PAUSE = [%PRAISE_LEAD_WORD] [p=補助記号 !s=っ|ッ]
+
+pat PRAISE_LEAD_SENTENCE = [%PRAISE_SENTENCE_START]
+
+pat PRAISE_LEAD_ELLIPSIS = [%PRAISE_LEAD_WORD] [p=補助記号 !s=っ|ッ] [p=補助記号]
+
+pat PRAISE_LEAD_NISHITE = [p=助詞-格助詞 s=に] [p=動詞 l=為る s=し] [p=助詞-接続助詞 l=て] [p=助詞-係助詞 l=は]
+
+pat PRAISE_LEAD_NISHITE_FUSED = [p=助詞-格助詞 s=に] [p=動詞 l=為る s=し] [%TE_WA_FUSED | %TE_WA_FUSED_LONG]
+
+pat PRAISE_LEAD_SINGLE = [%PRAISE_LEAD_WORD | %PRAISE_LEAD_ADVERB]
+
+pat PRAISE_TAIL_NE = [%PRAISE_YARU] [%PRAISE_NE]
+
+pat PRAISE_TAIL_WANE = [%PRAISE_YARU] [p=助詞-終助詞 s=わ] [%PRAISE_NE]
+
+pat PRAISE_TAIL_JAN = [%PRAISE_YARU] [p=助詞-終助詞 s=じゃん] [p=助詞-終助詞 s=か]?
+
+pat PRAISE_TAIL_JANAI_KA = [%PRAISE_YARU] [p=助動詞 s=じゃ] [p=形容詞 l=無い k=ナイ] [p=助詞-終助詞 s=か]
+
+pat PRAISE_TAIL_JANAI = [%PRAISE_YARU] [p=助動詞 s=じゃ] [p=形容詞 l=無い k=ナイ] [p=助詞-終助詞 s=の]?
+
+pat PRAISE_TAIL_MASU_NE = [%PRAISE_YARI] [p=助動詞 l=ます] [%PRAISE_NE]
+
+pat PRAISE_TAIL_MASU_NA = [%PRAISE_YARI] [p=助動詞 l=ます] [%PRAISE_NA]
+
+pat PRAISE_TAIL_NA = [%PRAISE_YARU] [%PRAISE_NA]

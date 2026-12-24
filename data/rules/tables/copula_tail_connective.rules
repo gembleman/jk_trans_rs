@@ -1,0 +1,33 @@
+phase tables
+
+shape CopulaTailRow(
+    key window: Tokens(prefix),
+    choose after: Token? = after(window),
+    choose when: Facts(CopulaTailCond)
+) -> Connective
+
+table copula_tail_connective : CopulaTailRow select first {
+    row ct_kara_finals: [p=助詞-接続助詞 ss=conj_head_reason ; (p=助詞-終助詞 sc=light_final_particle !s~〜){1,255}] ; EOS ; SentenceFinal | Comma => Reason
+    row ct_kara_ne: [p=助詞-接続助詞 ss=conj_head_reason ; p=助詞-終助詞 s=ね] ; EOS ; _ => Reason
+    row ct_node_finals: [p=助詞-接続助詞 ss=conj_head_sequence ; (p=助詞-終助詞 sc=light_final_particle !s~〜){1,255}] ; EOS ; SentenceFinal | Comma => Sequence
+    row ct_kedo_finals: [p=助詞-接続助詞 ss=conj_head_kedo ; (p=助詞-係助詞 s=も){0,1} ; (p=助詞-終助詞 sc=light_final_particle !s~〜){1,255}] ; EOS ; SentenceFinal | Comma => Background
+    row ct_ga_finals: [p=助詞-接続助詞 ss=conj_head_ga lx=が ; (p=助詞-終助詞 sc=light_final_particle !s~〜){1,255}] ; EOS ; SentenceFinal | Comma => Background
+    row ct_shi_finals: [p=助詞-接続助詞 ss=conj_head_and ; (p=助詞-終助詞 sc=light_final_particle !s~〜){1,255}] ; EOS ; SentenceFinal | Comma => And
+    row ct_kedo_bare_sf: [p=助詞-接続助詞 ss=conj_head_kedo ; (p=助詞-係助詞 s=も){0,1}] ; EOS ; SentenceFinal => Background
+    row ct_kedo_bare: [p=助詞-接続助詞 ss=conj_head_kedo ; (p=助詞-係助詞 s=も){0,1}] ; EOS ; _ => Concessive
+    row ct_monono_bare: [p=助詞-接続助詞 s=ものの] ; EOS ; _ => Concessive
+    row ct_ga_bare_sf: [p=助詞-接続助詞 ss=conj_head_ga lx=が] ; EOS ; SentenceFinal => Background
+    row ct_ga_bare: [p=助詞-接続助詞 ss=conj_head_ga lx=が] ; EOS ; _ => Concessive
+    row ct_kedo_quote: [p=助詞-接続助詞 ss=conj_head_kedo ; (p=助詞-係助詞 s=も){0,1} ; p=助詞-副助詞 s=って] ; EOS ; _ => ConcessiveQuote
+    row ct_ga_quote: [p=助詞-接続助詞 ss=conj_head_ga lx=が ; p=助詞-副助詞 s=って] ; EOS ; _ => ConcessiveQuote
+    row ct_kara_quote: [p=助詞-接続助詞 ss=conj_head_reason ; (p=助詞-副助詞 s=って | p=助動詞 l=つう f=連体形 !fk=fused)] ; EOS ; _ => CausalQuote
+    row ct_kara: [p=助詞-接続助詞 ss=conj_head_reason] ; EOS ; _ => Reason
+    row ct_node: [p=助詞-接続助詞 ss=conj_head_sequence] ; EOS ; _ => Sequence
+    row ct_shi: [p=助詞-接続助詞 ss=conj_head_and] ; EOS ; _ => And
+    row ct_to_malgo: [p=助詞-接続助詞 s=とも] ; EOS ; SentenceFinal | Comma => GoMalgo
+    row ct_no_da: [p=助詞-準体助詞 s=の ; p=助動詞 l=だ s=で] ; EOS ; _ => Sequence
+    row ct_no_ni: [p=助詞-準体助詞 s=の ; p=助詞-格助詞 s=に] ; EOS ; _ => Background
+    row ct_no_ni_finals: [p=助詞-準体助詞 s=の ; p=助詞-格助詞 s=に ; (p=助詞-終助詞 sc=light_final_particle !s~〜){1,255}] ; EOS ; SentenceFinal => Background
+    row ct_mon: [p=助詞-終助詞 l=もの] ; EOS ; _ => ReasonMon
+    row ct_mon_ne_na: [p=助詞-終助詞 l=もの ; p=助詞-終助詞 sc=final_ne_na] ; EOS ; _ => Reason
+}

@@ -1,0 +1,53 @@
+phase common
+
+class quote_cue_naru sense = 成る
+
+class quote_cue_ieba sense = 言う_해도
+
+class quote_cue_suru sense = 為る
+
+class quote_cue_perceive_think sense = 思う
+
+class quote_cue_perceive_surface = 思え
+
+class quote_cue_means_good sense = 良い 良い_되다 良い_좋겠 "良い_좋을 테"
+
+class quote_cue_means_verb sense = 行く_있다 行く_되다 済む 有る
+
+class quote_cue_wake_nai_verb : quote_cue_means_verb = 行く
+
+class quote_cue_wake_nai_adjective = 無い
+
+class quote_cue_formal_nominal : orphan_quote_modified_noun sense = 事 物 奴 感じ 名前 話 噂
+
+class quote_names_tokoro : orphan_quote_modified_noun = 所
+
+class quote_names_meaning : orphan_quote_modified_noun = 意味
+
+class quote_names_light_person : orphan_quote_modified_noun = 人 子 男 女
+class quote_names_kind : orphan_quote_modified_noun = 言葉 仕事 名目 響き 存在 単語 概念
+class quote_names_closing_noun sense = 事_거야 わけさ_거야 わけさ_거지
+
+class quote_names_naming_noun = 言葉 単語 ワード 響き 歌 曲 イメージ 感覚 噂 場所
+
+class quote_names_argument_surface = が を に で へ と から より の は も
+
+class quote_cue_wake_nai_idiom : quote_cue_formal_nominal = 訳
+
+class quote_cue_doing_thing sense = "の_하는 것"
+
+class quote_cue_hazu = 筈
+
+class quote_cue_resemblance_stem sense = みたい 様
+
+class quote_cue_yobu sense = 呼ぶ
+
+class quote_cue_object = を
+
+class quote_cue_evaluative_verb sense = 困る 足りる 済む
+
+class quote_cue_evaluative_iru sense = 居る
+
+class quote_cue_evaluative_nominal sense = 駄目 無理 無駄 嘘 本当 まじ 不思議
+
+class quote_names_evidence_noun = 証拠 証明 自覚

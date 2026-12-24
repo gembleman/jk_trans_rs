@@ -1,0 +1,26 @@
+phase common
+
+use common::forms::{%STEM_CONTINUATIVE}
+use common::pos::{@VOICE_AUX}
+
+cond TONO_REAR_HEAD = BOS | p=補助記号-句点 | p=補助記号-括弧開 | p=助詞|助動詞|接続詞|感動詞|連体詞 | p=動詞 !f=連用形
+
+cond TONO_REAR_SKIP = p=補助記号 !p=補助記号-句点 !p=補助記号-括弧開
+
+pat NA_NO_DESU = [p=助動詞 l=だ s=な adj] [p=助詞-準体助詞 s=の adj] [p=助動詞 l=です s=です adj]
+
+pat GOJARU_GO_JA = [s=ご (p=名詞 | p=接頭辞)] [p=助動詞 s=じゃ]
+
+cond CLASSICAL_PAST_HOST = p=動詞 %STEM_CONTINUATIVE | p=助動詞 l=ず f=連用形-補助 | p=助動詞 l=@VOICE_AUX %STEM_CONTINUATIVE
+
+cond CLASSICAL_PERFECT_HOST = p=動詞|助動詞 f=連用形
+
+cond CONCESSIVE_ARE_FOLLOW = p=名詞|代名詞|副詞|連体詞|動詞|形容詞|形状詞|接頭辞 | p=補助記号-読点
+
+cond RENYOU_PREDICATE = %STEM_CONTINUATIVE (p=動詞 | p=助動詞 l=@VOICE_AUX)
+
+cond ARCHAIC_ORU = p=動詞 l=居る s=おっ f=連用形-促音便$ adj
+
+cond ORU_TA_TAIL = (p=助動詞 | p=助詞-終助詞 | p=助詞-準体助詞 | p=助詞-係助詞) adj
+
+cond ORU_PREV_SOKUON = %RENYOU_PREDICATE (t=五段-タ行$|五段-ラ行$|五段-ワア行$ | t=五段-カ行$ l=行く)

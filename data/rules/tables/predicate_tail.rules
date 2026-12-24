@@ -1,0 +1,24 @@
+phase tables
+
+use common::table_tail::{@PT_NO_NI_BLOCK, %PT_ADN, %PT_COPULA, %PT_FIN, %PT_VERB_FIN}
+
+shape PredicateTailRow(
+    key tail: Tokens(prefix),
+    choose prev: Token,
+    choose chain: Tokens,
+    require next: Token? = after(tail)
+) -> TailEnding
+
+table predicate_tail : PredicateTailRow gaps select best(longest(tail)) {
+    row no_ni_topic: [s=の p=助詞-準体助詞 ; adj s=に p=助詞-格助詞 ; adj s=は p=助詞-係助詞] ; %PT_ADN ; _ ; _ => NoNi("는")
+    row no_ni_also: [s=の p=助詞-準体助詞 ; adj s=に p=助詞-格助詞 ; adj s=も p=助詞-係助詞] ; %PT_ADN ; _ ; !s=@PT_NO_NI_BLOCK => NoNi("도")
+    row than_topic_say: [s=より p=助詞-格助詞 ; adj s=は p=助詞-係助詞] ; %PT_VERB_FIN ; any(lb=言う) ; _ => Than("는", Gi)
+    row than_topic: [s=より p=助詞-格助詞 ; adj s=は p=助詞-係助詞] ; %PT_FIN ; _ ; _ => Than("는", Geot)
+    row than_no_topic: [s=の p=助詞-準体助詞 ; adj s=より p=助詞-格助詞 ; adj s=は p=助詞-係助詞] ; %PT_ADN ; _ ; _ => Than("는", Geot)
+    row than_no_also: [s=の p=助詞-準体助詞 ; adj s=より p=助詞-格助詞 ; adj s=も p=助詞-係助詞] ; %PT_ADN ; _ ; _ => Than("도", Geot)
+    row than_no: [s=の p=助詞-準体助詞 ; adj s=より p=助詞-格助詞] ; %PT_ADN ; _ ; _ => Than("", Geot)
+    row copula_reason: [s=から p=助詞-接続助詞] ; %PT_COPULA ; _ ; _ => Relation(Reason)
+    row copula_contrast: [s=が p=助詞-接続助詞] ; %PT_COPULA ; _ ; _ => Relation(Background)
+    row copula_kedo: [s=けど p=助詞-接続助詞] ; %PT_COPULA ; _ ; _ => Relation(Background)
+    row nante: [s=なん p=助詞-副助詞 ; adj s=て p=助詞-接続助詞] ; %PT_FIN ; _ ; _ => Nante
+}

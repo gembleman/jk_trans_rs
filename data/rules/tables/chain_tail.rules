@@ -1,0 +1,111 @@
+phase tables
+
+use common::table_tail::{
+    @CT_QUOTE_FEEL,
+    %CT_COPULA_HOST,
+    %CT_FIN_ADN_RENYOU,
+    %CT_NAI_FIN,
+    %CT_NN_FIN,
+    %CT_PRED_FIN_ADN,
+    %CT_QUESTION_HOST,
+    %CT_STATE_VERB_FIN,
+    %CT_VERB_FIN,
+    %CT_VERB_FIN_ADN,
+    %CT_VERB_MIZEN,
+    %CT_VERB_OR_AUX_FIN,
+    %CT_VERB_OR_AUX_FIN_ADN,
+    %CT_VERB_OR_CAUSE_FIN,
+    %CT_VERB_RENYOU,
+}
+
+shape ChainTailRow(
+    key tail: Tokens(prefix),
+    choose prev: Token,
+    choose after: ChainAfter,
+    choose next: Token,
+    choose rest: Token? = after(tail)
+) -> ChainTail
+
+table chain_tail : ChainTailRow select best(section(Finish, Continue), longest(tail)) {
+    row na_yo_verb: [s=な p=助詞-終助詞 ; s=よ p=助詞-終助詞] ; %CT_VERB_FIN ; _ ; _ ; EOS => Finish([Final(Prohibitive)], none, Plain, Keep, [])
+    row na_yo_aux: [s=な p=助詞-終助詞 ; s=よ p=助詞-終助詞] ; f=終止形 p=助動詞 l=れる|られる|せる|させる|てる|ちゃう|ちまう|じゃう|じまう ; _ ; _ ; EOS => Finish([Final(Prohibitive)], none, Plain, Keep, [])
+    row na_yo_renyou: [s=な p=助詞-終助詞 ; s=よ p=助詞-終助詞] ; %CT_VERB_RENYOU ; _ ; _ ; EOS => Finish([Final(Imperative)], none, Plain, Keep, [])
+    row na_yo_u_renyou: [s=な p=助動詞 ; s=よ p=助詞-終助詞] ; %CT_VERB_RENYOU ; _ ; _ ; EOS => Finish([Final(Imperative)], none, Plain, Keep, [])
+    row na_ya_verb: [s=な p=助詞-終助詞 ; s=や p=助詞] ; %CT_VERB_OR_AUX_FIN ; _ ; _ ; EOS => Finish([Final(Prohibitive)], none, Plain, Keep, [])
+    row na_desu_verb: [s=な p=助詞-終助詞 ; s=です p=助動詞] ; %CT_VERB_OR_AUX_FIN ; _ ; _ ; EOS => Finish([Final(Prohibitive)], none, Polite, Keep, [])
+    row na_ssu_verb: [s=な p=助詞-終助詞 ; s=っす p=助動詞] ; %CT_VERB_OR_AUX_FIN ; _ ; _ ; EOS => Finish([Final(Prohibitive)], none, Polite, Keep, [])
+    row na_to_state: [s=な p=助詞-終助詞 !mk=elongated ; s=と p=助詞] ; %CT_STATE_VERB_FIN ; _ ; _ ; EOS => Finish([Quote(Declarative)], none, Plain, Keep, [])
+    row na_to_verb: [s=な p=助詞-終助詞 !mk=elongated ; s=と p=助詞] ; %CT_VERB_OR_CAUSE_FIN ; _ ; !l=@CT_QUOTE_FEEL ; EOS => Finish([Quote(Imperative)], none, Plain, Keep, [MAL])
+    row na_tte_state: [s=な p=助詞-終助詞 !mk=elongated ; s=って p=助詞] ; %CT_STATE_VERB_FIN ; _ ; _ ; EOS => Finish([Quote(Declarative)], none, Plain, Keep, [])
+    row na_tte_verb: [s=な p=助詞-終助詞 !mk=elongated ; s=って p=助詞] ; %CT_VERB_OR_CAUSE_FIN ; _ ; !l=@CT_QUOTE_FEEL ; EOS => Finish([Quote(Imperative)], none, Plain, Keep, [MAL])
+    row na_n_yo: [s=な p=助詞-終助詞 ; s=よ p=助詞-終助詞] ; %CT_NN_FIN ; _ ; _ ; EOS => Finish([Final(Prohibitive)], none, Plain, Aff, [])
+    row na_n_ya: [s=な p=助詞-終助詞 ; s=や p=助詞] ; %CT_NN_FIN ; _ ; _ ; EOS => Finish([Final(Prohibitive)], none, Plain, Aff, [])
+    row na_renyou: [s=な p=助詞-終助詞] ; %CT_VERB_RENYOU ; FinalOrSymbol ; _ ; EOS => Finish([Final(Imperative)], none, Plain, Keep, [])
+    row ka_yo_rhetorical: [s=っ p=助動詞 ; s=か p=助詞-終助詞 ; s=よ p=助詞-終助詞] ; f=連用形 p=助動詞 l=られる ; _ ; _ ; EOS => Finish([Modal(Wonder) Final(Question)], rhetorical, Plain, Keep, [])
+    row ka_shira_tte: [s=かしら p=助詞-終助詞 ; s=って p=助詞] ; _ ; _ ; _ ; EOS => Finish([Modal(Wonder) Quote(Declarative)], none, Plain, Keep, [])
+    row ka_shira_to: [s=かしら p=助詞-終助詞 ; s=と p=助詞] ; _ ; _ ; _ ; EOS => Finish([Modal(Wonder) Quote(Declarative)], none, Plain, Keep, [])
+    row de_nai_zo_literary: [s=で p=助動詞 ; s=ない p=形容詞 ; s=ぞ p=助詞-終助詞] ; %CT_VERB_OR_CAUSE_FIN ; _ ; _ ; EOS => Finish([Final(Prohibitive)], literary, Plain, Keep, [])
+    row de_nai_literary: [s=で p=助動詞 ; s=ない p=形容詞] ; %CT_VERB_OR_AUX_FIN ; FinalOrSymbol ; _ ; EOS => Finish([Final(Prohibitive)], literary, Plain, Keep, [])
+    row de_wa_nai_literary: [s=で p=助動詞 ; s=は p=助詞-係助詞 ; s=ない p=形容詞] ; f=終止形 p=動詞-一般 | f=終止形 p=動詞-非自立可能 l=見る ; FinalOrSymbol ; _ ; EOS => Finish([Final(Prohibitive)], literary, Plain, Keep, [])
+    row nai_da_dialect: [s=だ p=助動詞] ; %CT_NAI_FIN ; FinalOrSymbol ; _ ; EOS => Finish([Final(Declarative)], none, Plain, Keep, [])
+    row kan_ne: [s=かん p=助詞 ; s=ね p=助詞-終助詞] ; %CT_NAI_FIN ; _ ; _ ; EOS => Finish([Relation(Reason) Final(Trail)], none, Plain, Keep, [])
+    row nakumo_trail: [s=も p=助詞-係助詞] ; f=連用形 p=助動詞 l=ない ; _ ; _ ; EOS => Finish([Adnominal(Tensed) Head("것") Focus(Also)], none, Plain, Keep, [])
+    row yan_ka: [s=だ p=助動詞 ; s=ん p=助動詞 ; s=か p=助詞] ; %CT_PRED_FIN_ADN ; _ ; _ ; EOS => Finish([Modal(Reminder)], none, Plain, Keep, [])
+    row yan_ke: [s=だ p=助動詞 ; s=ん p=助動詞 ; s=け p=助詞] ; %CT_PRED_FIN_ADN ; _ ; _ ; EOS => Finish([Modal(Reminder)], none, Plain, Keep, [])
+    row janai_ka_yo: [s=じゃ p=助動詞 ; s=ない p=形容詞 ; s=か p=助詞-終助詞 ; s=よ p=助詞-終助詞] ; %CT_FIN_ADN_RENYOU ; _ ; _ ; EOS => Finish([Modal(Reminder)], none, Plain, Keep, [])
+    row janai_ka_i: [s=じゃ p=助動詞 ; s=ない p=形容詞 ; s=か p=助詞-終助詞 ; s=い p=助詞-終助詞] ; %CT_FIN_ADN_RENYOU ; _ ; _ ; EOS => Finish([Modal(Reminder)], none, Plain, Keep, [])
+    row ka_e: [s=か p=助詞-終助詞 ; s=え p=助詞-終助詞] ; _ ; Question ; _ ; EOS => Finish([Final(Question)], none, Plain, Keep, [])
+    row ka_ne: [s=か p=助詞 ; s=ね p=助詞-終助詞] ; f=終止形 p=動詞 | f=終止形 p=助動詞 l=た | f=終止形 p=形容詞 ; Question ; _ ; EOS => Finish([Final(Question)], none, Plain, Keep, [])
+    row ka_ne_wonder: [s=か p=助詞 ; s=ね p=助詞-終助詞] ; %CT_VERB_FIN ; NotQuestion ; _ ; EOS => Finish([Modal(Wonder)], none, Plain, Keep, [])
+    row n_ka_ne: [s=か p=助詞 ; s=ね p=助詞-終助詞] ; %CT_NAI_FIN ; Question ; _ ; EOS => Finish([Final(Question)], none, Plain, Neg, [])
+    row ka_de: [s=か p=助詞-副助詞 ; s=で p=助詞-格助詞] ; _ ; _ ; _ ; EOS => Finish([EmbeddedQuestion Focus(Means)], none, Plain, Keep, [])
+    row ka_wo: [s=か p=助詞-副助詞 ; s=を p=助詞-格助詞] ; _ ; _ ; _ ; EOS => Finish([EmbeddedQuestion Focus(Object)], none, Plain, Keep, [])
+    row ka_wa: [s=か p=助詞-副助詞 ; s=は p=助詞-係助詞] ; _ ; _ ; _ ; EOS => Finish([EmbeddedQuestion Focus(Topic)], none, Plain, Keep, [])
+    row ka_no: [s=か p=助詞-副助詞 ; s=の p=助詞-格助詞] ; _ ; _ ; !l=様 ; EOS => Finish([EmbeddedQuestion Focus(Genitive)], none, Plain, Keep, [])
+    row ka_kurai_verb: [s=か p=助詞 ; ss=kurai_surface p=助詞-副助詞] ; %CT_VERB_OR_AUX_FIN_ADN ; _ ; _ ; EOS => Finish([Adnominal(Prospective) EmbeddedQuestion Fixed{" 정도",Attach}], none, Plain, Keep, [])
+    row ka_kurai: [s=か p=助詞 ; ss=kurai_surface p=助詞-副助詞] ; %CT_QUESTION_HOST ; _ ; _ ; EOS => Finish([EmbeddedQuestion Fixed{" 정도",Attach}], none, Plain, Keep, [])
+    row ka_kurai_wa_verb: [s=か p=助詞 ; ss=kurai_surface p=助詞-副助詞 ; s=は p=助詞-係助詞] ; %CT_VERB_OR_AUX_FIN_ADN ; _ ; _ ; EOS => Finish([Adnominal(Prospective) EmbeddedQuestion Fixed{" 정도는",Attach}], none, Plain, Keep, [])
+    row ka_kurai_wa: [s=か p=助詞 ; ss=kurai_surface p=助詞-副助詞 ; s=は p=助詞-係助詞] ; %CT_QUESTION_HOST ; _ ; _ ; EOS => Finish([EmbeddedQuestion Fixed{" 정도는",Attach}], none, Plain, Keep, [])
+    row ka_shika_verb: [s=か p=助詞 ; s=しか p=助詞-副助詞] ; %CT_VERB_OR_AUX_FIN_ADN ; _ ; _ ; EOS => Finish([Adnominal(Prospective) EmbeddedQuestion Fixed{"밖에",Attach}], none, Plain, Keep, [])
+    row ka_yori: [s=か p=助詞 ; s=より p=助詞-格助詞] ; %CT_QUESTION_HOST ; _ ; _ ; EOS => Finish([EmbeddedQuestion Fixed{"보다",Attach}], none, Plain, Keep, [])
+    row ka_nara: [s=か p=助詞 ; s=なら p=助動詞] ; %CT_QUESTION_HOST ; _ ; _ ; EOS => Finish([EmbeddedQuestion Fixed{"라면",Attach}], none, Plain, Keep, [])
+    row ka_to_nominal: [s=か p=助詞 ; s=と p=助詞-格助詞] ; %CT_QUESTION_HOST ; _ ; p=名詞|代名詞|副詞 ; EOS => Finish([EmbeddedQuestion], none, Plain, Keep, [])
+    row ka_da: [s=か p=助詞 ; s=だ p=助動詞 f=終止形] ; %CT_COPULA_HOST ; _ ; _ ; EOS => Finish([EmbeddedQuestion Fixed{"다",Attach}], none, Plain, Keep, [])
+    row ka_da_zo_question: [s=か p=助詞 ; s=だ p=助動詞 f=終止形 ; s=ぞ p=助詞-終助詞] ; %CT_COPULA_HOST ; Question ; _ ; EOS => Finish([EmbeddedQuestion Fixed{"야",Attach}], none, Plain, Keep, [])
+    row ka_da_ga: [s=か p=助詞 ; s=だ p=助動詞 f=終止形 ; s=が p=助詞-接続助詞] ; %CT_COPULA_HOST ; _ ; _ ; EOS => Finish([EmbeddedQuestion Fixed{"인데",Attach}], none, Plain, Keep, [])
+    row ka_darou_ne: [s=か p=助詞 ; s=だろう p=助動詞 ; s=ね p=助詞-終助詞] ; %CT_COPULA_HOST ; _ ; _ ; EOS => Finish([EmbeddedQuestion Fixed{"겠지",Attach}], none, Plain, Keep, [])
+    row ka_deshou: [s=か p=助詞 ; s=でしょう p=助動詞] ; %CT_COPULA_HOST ; _ ; _ ; EOS => Finish([EmbeddedQuestion Fixed{"겠죠",Attach}], none, Plain, Keep, [])
+    row ka_desu: [s=か p=助詞 ; s=です p=助動詞 f=終止形] ; %CT_COPULA_HOST ; _ ; _ ; EOS => Finish([EmbeddedQuestion Fixed{"예요",Attach}], none, Plain, Keep, [])
+    row ka_desu_ka: [s=か p=助詞 ; s=です p=助動詞 f=終止形 ; s=か p=助詞-終助詞] ; %CT_COPULA_HOST ; _ ; _ ; EOS => Finish([EmbeddedQuestion Fixed{"요",Attach}], none, Plain, Keep, [])
+    row ka_deshita_kara_ne: [s=か p=助詞 ; s=でし p=助動詞 ; s=た p=助動詞 ; s=から p=助詞-接続助詞 ; s=ね p=助詞-終助詞] ; %CT_COPULA_HOST ; _ ; _ ; EOS => Finish([EmbeddedQuestion Fixed{"였으니까요",Attach}], none, Plain, Keep, [])
+    row janai_reminder_hoshii: [s=じゃ p=助動詞 ; s=ない p=形容詞] ; f=終止形 p=形容詞 l=欲しい ; _ ; _ ; EOS => Finish([Modal(Reminder)], none, Plain, Keep, [])
+    row bekarazu: [s=べから p=助動詞 ; s=ず p=助動詞] ; %CT_VERB_FIN ; _ ; _ ; EOS => Finish([Final(Declarative)], none, Plain, Keep, [PROHIBIT])
+    row bekarazu_tte: [s=べから p=助動詞 ; s=ず p=助動詞 ; s=って p=助詞] ; %CT_VERB_FIN ; _ ; _ ; EOS => Finish([Quote(Declarative)], none, Plain, Keep, [PROHIBIT])
+    row bekarazaru: [s=べから p=助動詞 ; s=ぬ|ない p=助動詞 f=連体形] ; %CT_VERB_FIN | f=連用形 p=動詞 l=得る ; _ ; _ ; EOS => Finish([Adnominal(Prospective)], none, Plain, Keep, [PROHIBIT])
+    row majiki: [s=まじき p=助動詞] ; %CT_VERB_FIN_ADN ; _ ; _ ; EOS => Finish([Adnominal(Prospective)], none, Plain, Keep, [PROHIBIT])
+    row kane_masu_ga: [s=かね p=接尾辞 ; s=ます p=助動詞 ; s=が p=助詞] ; %CT_VERB_RENYOU ; _ ; _ ; EOS => Finish([Relation(Concessive)], none, Polite, Keep, [HARD])
+    row monono_concessive: [s=ものの p=助詞-接続助詞] ; f=連体形 p=動詞|形容詞|助動詞 ; _ ; _ ; EOS => Finish([Relation(Concessive)], none, Plain, Keep, [])
+    row kane_te: [s=かね p=接尾辞 ; s=て p=助詞] ; %CT_VERB_RENYOU ; _ ; _ ; EOS => Finish([Relation(Sequence)], none, Plain, Keep, [HARD])
+    row kane_te_i: [s=かね p=接尾辞 ; s=て p=助詞 ; s=い p=動詞] ; %CT_VERB_RENYOU ; _ ; _ ; _ => Continue([HARD_NOT], 2)
+    row kane_te_iru: [s=かね p=接尾辞 ; s=て p=助詞 ; s=いる p=動詞] ; %CT_VERB_RENYOU ; _ ; _ ; _ => Continue([HARD_NOT], 2)
+    row kane_te_aux: [s=かね p=接尾辞 ; s=て p=助動詞] ; %CT_VERB_RENYOU ; _ ; _ ; _ => Continue([HARD_NOT], 1)
+    row kane_teru_aux: [s=かね p=接尾辞 ; s=てる p=助動詞] ; %CT_VERB_RENYOU ; _ ; _ ; _ => Continue([HARD_NOT], 1)
+    row kaneru: [s=かね p=接尾辞] ; %CT_VERB_RENYOU ; _ ; _ ; !EOS !s=ぬ|ず|ん|ませ|ない|なく|なかっ|なけれ => Continue([HARD], 0)
+    row kaneru_dict: [s=かねる p=接尾辞] ; %CT_VERB_RENYOU ; _ ; _ ; _ => Continue([HARD], 0)
+    row shimeru: [s=しめる p=助動詞] ; %CT_VERB_MIZEN ; _ ; _ ; _ => Continue([CAUS], 0)
+    row shimeru_renyou: [s=しめ p=助動詞] ; %CT_VERB_MIZEN ; _ ; _ ; _ => Continue([CAUS], 0)
+    row beku_purpose: [s=べく p=助動詞] ; %CT_VERB_FIN_ADN ; _ ; _ ; EOS => Finish([Nominal(Gi) Relation(Purpose)], none, Plain, Keep, [])
+    row beku_purpose_aux: [s=べく p=助動詞] ; %CT_VERB_OR_AUX_FIN_ADN ; _ ; _ ; EOS => Finish([Nominal(Gi) Relation(Purpose)], none, Plain, Keep, [])
+    row karou_ni_aux: [s=に p=助詞-格助詞] ; f=意志推量形 p=助動詞 l=ない | f=意志推量形 p=助動詞 l=た ; FinalOrSymbol ; !l=決まる ; EOS => Finish([Modal(Guess) Relation(Background)], fold_tense, Plain, Keep, [])
+    row karou_ni_adj: [s=に p=助詞-格助詞] ; f=意志推量形 p=形容詞|接尾辞-形容詞的 ; FinalOrSymbol ; !l=決まる ; EOS => Finish([Modal(Guess) Relation(Background)], fold_tense, Plain, Keep, [])
+    row beki_ka: [s=べき p=助動詞 ; s=か p=助詞-終助詞] ; f=終止形|連体形 ; _ ; _ ; EOS => Finish([Modal(Wonder)], none, Plain, Keep, [OBLIGE])
+    row mono_ka: [s=もの p=助詞-終助詞 ; s=か p=助詞-終助詞] ; %CT_VERB_OR_AUX_FIN_ADN ; _ ; _ ; EOS | s=って|と => Finish([Modal(Wonder) Final(Question)], rhetorical, Plain, Keep, [])
+    row mono_ka_yo: [s=もの p=助詞-終助詞 ; s=か p=助詞-終助詞 ; s=よ p=助詞-終助詞] ; %CT_VERB_OR_AUX_FIN_ADN ; _ ; _ ; EOS => Finish([Modal(Wonder) Final(Question)], rhetorical, Plain, Keep, [])
+    row ni_sufficient: [s=に p=助詞-格助詞] ; %CT_QUESTION_HOST ; _ ; l=十分|充分|容易い|易い|難い|難しい|困難|難|足る|値する|適する|最適|便利|不便 ; EOS => Finish([Nominal(Gi) Focus(Dative)], none, Plain, Keep, [])
+    row ni_shikazu: [s=に p=助詞-格助詞 ; s=如かず p=助動詞] ; %CT_QUESTION_HOST ; _ ; _ ; EOS => Finish([Adnominal(Tensed) Fixed{"것만 못하다",Word}], none, Plain, Keep, [])
+    row ga_gotoki: [s=が p=助詞-格助詞 ; s=如き|ごとき p=助動詞] ; %CT_QUESTION_HOST ; _ ; _ ; EOS => Finish([Adnominal(Tensed) Fixed{"듯한",Word}], none, Plain, Keep, [])
+    row ga_gotoku: [s=が p=助詞-格助詞 ; s=如く|ごとく p=助動詞] ; %CT_QUESTION_HOST ; _ ; _ ; EOS => Finish([Adnominal(Tensed) Fixed{"듯이",Word}], none, Plain, Keep, [])
+    row ni_suginai: [s=に p=助詞-格助詞] ; f=終止形|連体形 p=動詞|助動詞|形容詞 ; _ ; l=過ぎる|に過ぎない ; EOS => Finish([Adnominal(Tensed) Head("것") Focus(Dative)], none, Plain, Keep, [])
+    row tote_conj: [s=とて p=助詞-接続助詞] ; %CT_QUESTION_HOST ; _ ; _ ; EOS => Finish([Quote(Declarative) Fixed{"한들",Word}], none, Plain, Keep, [])
+    row tote_case: [s=とて p=助詞-格助詞] ; %CT_QUESTION_HOST ; _ ; _ ; EOS => Finish([Quote(Declarative) Fixed{"한들",Word}], none, Plain, Keep, [])
+}

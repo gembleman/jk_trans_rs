@@ -1,0 +1,27 @@
+phase lexical
+
+use common::cha::{%ANI_BARE, %ANI_HONORIFIC, %ANI_HONORIFIC_COMMA}
+use common::marks::{%VOCATIVE_STRETCH}
+use common::people::{%CHA_STUB, %VOCATIVE_NN}
+
+rule vocative.kin =
+    (< (%ANI_HONORIFIC | %ANI_HONORIFIC_COMMA | %ANI_BARE))
+    %CHA_STUB{token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f=)}
+
+rule vocative.ani_kanji = (< [p=接頭辞 l=御 k=オ]) [p=名詞-普通名詞 l=兄 s=にい|にー|にぃ]{token(s=兄)} (> [%CHA_STUB])
+
+rule vocative.nn.kin_o = (< %ANI_HONORIFIC) %CHA_STUB %VOCATIVE_STRETCH*16 %VOCATIVE_NN{token(s= p=空白)}
+
+rule vocative.nn.name =
+    (< [p=名詞-固有名詞-人名])
+    [%CHA_STUB s=ちゃ]
+    [%VOCATIVE_STRETCH]
+    [%VOCATIVE_STRETCH]*15
+    [%VOCATIVE_NN]{token(s= p=空白)}
+
+rule vocative.na.line_head = (< [BOS]) [p=助詞-終助詞 s=な]{retag(感動詞-一般, なあ_있지)} (> [p=名詞-普通名詞 | p=代名詞])
+
+rule vocative.nee.line_head =
+    (< [BOS | p=補助記号-括弧開])
+    [p=助詞-終助詞 l=ね mk=elongated]{retag(感動詞-一般, ねえ)}
+    (> [p=補助記号])

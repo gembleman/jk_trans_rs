@@ -1,0 +1,21 @@
+phase lexical
+
+use common::muku::{
+    @MUKU_DIRECTION_WORDS,
+    %MUKU_ATTENTION_SUBJECTS,
+    %MUKU_CLAUSE_BODY,
+    %MUKU_NAI,
+    %MUKU_OBJECT_GAP,
+    %MUKU_TA_NOUN,
+    %MUKU_TE_IRU,
+    %MUKU_TE_NAKU,
+    %MUKU_TE_RU,
+}
+
+rule muku.aptitude =
+    v:[p=動詞 l=向く]{lemma(向く_맞다)}
+    (> (%MUKU_TE_RU | %MUKU_TE_IRU | %MUKU_TE_NAKU | %MUKU_NAI | %MUKU_TA_NOUN))
+    (!< [s=@MUKU_DIRECTION_WORDS] [p=助詞-格助詞 s=に|へ]?)
+    (!< [p=助詞-格助詞 s=を] %MUKU_OBJECT_GAP*8?)
+    (!< [%MUKU_ATTENTION_SUBJECTS] [p=助詞-格助詞 s=が] %MUKU_CLAUSE_BODY*8?)
+    (!< [s=気] [p=助詞-格助詞 s=の])

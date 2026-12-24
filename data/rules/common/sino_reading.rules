@@ -1,0 +1,9 @@
+phase common
+
+list SINO_EXCLUDE_FALLBACK = 恐|動|違|様|辛|皿|滝|峠|皆
+
+list SINO_EXCLUDE_LAST_RESORT = 気|物|水|女|次|近|来|迄|麻呂|咥内|満更|闇雲|根暗|偶々|手軽|小洒落|天降|兎角|斯様|今一|下卑|甘々|高々|広々|弱々|赤々|青々|縞々|誰々|段々|軽々|清々|様々|愈々
+
+list SINO_EXCLUDE_WAGO_NAME = 様|婿|杵|氏子|巫女姫|子神|早々|辛
+
+list SINO_EXCLUDE_NAME_CONTEXT = 動|違|様|辛|物|次|気

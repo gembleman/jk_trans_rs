@@ -1,0 +1,11 @@
+phase analysis
+
+rule kare_pair.antonym =
+    first:[p=形容詞 l=良い|善い|多い f=命令形|已然形 | p=名詞|形容詞 l=遅く|遅い s=遅|おそ | l=善]
+    kare:[p=代名詞 l=彼 k=カレ adj]?
+    stem:[s=悪 adj | p=形容詞 l=早い f=語幹 adj]?
+    last:[p=形容詞 l=悪い|悪しい|少ない f=命令形|已然形 adj | p=代名詞 l=彼 k=カレ adj]
+    where !(first: s=善|遅|おそ && +1: !p=代名詞)
+    => first, kare, stem, last if l=良い|善い|善 => merge(s=$s p=副詞 l=良かれ悪しかれ t= f= k=ヨカレアシカレ fresh)
+       first, kare, stem, last if l=多い => merge(s=$s p=副詞 l=多かれ少なかれ t= f= k=オオカレスクナカレ fresh)
+       first, kare, stem, last if l=遅く|遅い => merge(s=$s p=副詞 l=遅かれ早かれ t= f= k=オソカレハヤカレ fresh)

@@ -1,0 +1,18 @@
+phase lexical
+
+use common::spellings::{%PAST_TIME_LEMMAS}
+
+rule entrust.declaration =
+    (!< [%PAST_TIME_LEMMAS] [!p=補助記号]*6?)
+    (!< [p=助詞-格助詞 s=に] [!p=補助記号]*4?)
+    v:[p=動詞 l=頼む]{token(s=$v.l f=終止形-一般)}
+    ta:[p=助動詞 l=た s=た|だ]{token(s= p=空白)}
+    (> [p=助詞-終助詞 s=ぞ|よ|ね|ぜ | s=!])
+
+rule entrust.declaration_topic =
+    (< [p=助詞-係助詞 l=は] [!p=補助記号]*3?)
+    (!< [%PAST_TIME_LEMMAS] [!p=補助記号]*6?)
+    (!< [p=助詞-格助詞 s=に] [!p=補助記号]*4?)
+    v:[p=動詞 l=頼む]{token(s=$v.l f=終止形-一般)}
+    ta:[p=助動詞 l=た s=た|だ]{token(s= p=空白)}
+    (> [EOS | p=補助記号])

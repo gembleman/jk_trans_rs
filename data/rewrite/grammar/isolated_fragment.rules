@@ -1,0 +1,39 @@
+phase grammar
+
+use common::fragments::{@FRAGMENT_TAIL_KANA, @GLOSSED_FRAGMENT_KANA}
+use common::marks::{@MIDDLE_DOTS}
+
+rule isolated_fragment.tara =
+    ta:[p=助動詞 s=た]
+    pause:[p=補助記号 s=…|‥|―|.]*3
+    ra:[p=接尾辞 s=ら]
+    (> [p=補助記号])
+    => ta => token(s=たら l=たら f=仮定形-一般)
+       ra => blank
+       ta, pause, ra => order(ta, ra, pause)
+
+rule isolated_fragment.kana =
+    (< [BOS | p=補助記号])
+    frag:[!p=補助記号|記号|空白 s=@GLOSSED_FRAGMENT_KANA]{token(p=名詞-普通名詞-一般)}
+    [adj s=@FRAGMENT_TAIL_KANA]*2
+    (> [EOS | p=補助記号])
+    (!< [VACANT])
+    (!> [VACANT])
+    (!< [s=だ|だっ|ダ|ダッ] [p=補助記号|記号]*)
+    (!< [s=@MIDDLE_DOTS])
+    (!> [s=@MIDDLE_DOTS])
+    (!> [p=補助記号]* [s=た|たぁ|たあ|たー])
+    => mark frag kana_name
+
+rule isolated_fragment.i_after_moan =
+    (< [BOS | p=感動詞] [p=補助記号]*3)
+    frag:[p=形容詞-非自立可能 l=良い k=イッ]{token(p=名詞-普通名詞-一般)}
+    (> [p=補助記号]*3 [EOS | p=感動詞 | p=補助記号])
+    (!< [s=は|ハ] [p=補助記号]*3)
+    => mark frag kana_name
+
+rule isolated_fragment.i_stutter =
+    (< [BOS | p=補助記号])
+    frag:[!p=補助記号|記号|空白 s=いっ]{token(p=名詞-普通名詞-一般)}
+    (> [p=補助記号] [p=補助記号]* [k=^イ])
+    => mark frag kana_name

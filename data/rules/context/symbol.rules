@@ -1,0 +1,26 @@
+phase context
+
+extern fact symbol_has_ascii_question(seg: Seg) -> bool pure
+extern fact symbol_comma_span(seg: Seg) -> bool pure
+extern fact symbol_closing_bracket_only(seg: Seg) -> bool pure
+extern fact symbol_has_exclaim(seg: Seg) -> bool pure
+extern fact symbol_has_emphasis(seg: Seg) -> bool pure
+extern fact symbol_has_ideographic_period(seg: Seg) -> bool pure
+extern fact symbol_bracket_boundary(seg: Seg) -> bool pure
+extern fact symbol_lengthened(seg: Seg) -> bool pure
+extern fact rule_is_renyou_noun(seg: Seg) -> bool pure
+extern fact segment_has_event(seg: Seg) -> bool pure
+
+fact at_question_punct : bool @next = self.kind == Symbol && symbol_has_ascii_question(self)
+fact at_comma : bool @next = self.kind == Symbol && symbol_comma_span(self)
+fact at_closing_bracket_only : bool @next = self.kind == Symbol && symbol_closing_bracket_only(self)
+fact at_opens_bracket : bool @next = self.kind == Symbol && self.span.first: [ss=opening_bracket_mark]
+fact at_opens_aside : bool @next = self.kind == Symbol && self.span.first: [s="("]
+fact at_event_stand_in : bool @next = self.kind == Symbol && segment_has_event(self)
+fact at_exclaim_punct : bool @next = self.kind == Symbol && symbol_has_exclaim(self)
+fact at_period_punct : bool @next = self.kind == Symbol && symbol_has_ideographic_period(self)
+fact at_bracket_boundary : bool @next = self.kind == Symbol && symbol_bracket_boundary(self)
+fact at_lengthened : bool @next = self.kind == Symbol && symbol_lengthened(self)
+fact at_renyou_noun : bool @next = rule_is_renyou_noun(self)
+fact after_content_present : bool @next = next.content.nonempty || segment_has_event(next)
+fact after_comma_present : bool @next = next.kind == Symbol && symbol_comma_span(next)

@@ -1,0 +1,61 @@
+phase lexical
+
+use common::boundary::{%CONCESSIVE_CLAUSE_CLOSE, %FINITE_CLAUSE_END}
+use common::pos::{@ADNOMINAL_DEMONSTRATIVES}
+
+rule elong_lex.mark = x:[el]{token(s=$x.s|stretch p=補助記号-一般 l=$x.s|stretch t= f=)} anchor x: s=*
+
+rule elong_lex.te_te = [p=助動詞 l=てる s=て f=連用形 !fk=fused] [p=助動詞 l=てる s=て f=連用形 !fk=fused]{token(p=助詞-接続助詞 l=て t= f=)}
+
+rule elong_lex.keredo_mo = (< [p=助詞-接続助詞 s=けれど]) [p=感動詞 l=もう s=もぉ|もお|もー]{token(s=も p=助詞-係助詞 l=も)}
+
+rule elong_lex.n_after = (< [el | p=補助記号-一般 s:small]) [p=助詞|助動詞 s=ん|ン adj]{token(p=感動詞-一般 l=$s t= f=)}
+
+rule elong_lex.kaku = (< [p=助詞-格助詞 s=を]) kaku:[p=副詞 l=斯く k=カク]{token(p=動詞-一般 l=掻く t=五段-カ行 f=終止形-一般)} (> [!p=動詞|形容詞])
+
+rule elong_lex.itasu_thanks = (< [p=名詞 l=感謝|恐縮|感激|感動|同意|賛成|信頼|尊敬]) [p=動詞-非自立可能 l=致す f=連用形]{token(s=し l=為る t=サ行変格)}
+
+rule elong_lex.itasu = (< [p=名詞-普通名詞-サ変可能|名詞-普通名詞-サ変形状詞可能]) [p=動詞-非自立可能 l=致す]{token(l=為る t=サ行変格)}
+
+rule elong_lex.houru.toku = [p=動詞 l=放る f=連用形-促音便$]{lemma(うっちゃる)} (> [p=助動詞 l=とく])
+
+rule elong_lex.houru.teoku = [p=動詞 l=放る f=連用形-促音便$]{lemma(うっちゃる)} (> [p=助詞-接続助詞 s=て] [p=助詞-係助詞 l=は|も]? [p=動詞 l=置く])
+
+rule elong_lex.sonna = [p=形状詞-一般|連体詞 s=@ADNOMINAL_DEMONSTRATIVES]{token(p=連体詞 l=$s)} (> [p=助詞-格助詞 s=の])
+
+rule elong_lex.sonna_no = (< [p=形状詞-一般|連体詞 s=@ADNOMINAL_DEMONSTRATIVES]) [p=助詞-格助詞 s=の]{token(p=助詞-準体助詞)}
+
+rule elong_lex.betsu_ni_ii = [s=別] [is=ni] [p=形容詞 l=良い]{lemma(構いない)}
+
+rule elong_lex.chou = [p=接頭辞 l=超]{token(p=副詞)} (> [p=形容詞 | p=形状詞-一般])
+
+rule elong_lex.mottomo =
+    [p=接続詞 l=尤も k=モットモ]{token(p=副詞 l=最も)}
+    (> [!p=補助記号-読点 !p=補助記号-一般])
+    (!> %CONCESSIVE_CLAUSE_CLOSE)
+
+rule elong_lex.mottomo_concessive =
+    (< [BOS | p=補助記号])
+    [p=副詞 l=最も s=もっとも]{token(p=接続詞 l=尤も k=モットモ)}
+    (> [p=名詞|代名詞] [p=助詞-格助詞 s=が | p=助詞-係助詞 s=は|も])
+    (> %CONCESSIVE_CLAUSE_CLOSE)
+
+rule elong_lex.mottomo_after_finite_clause =
+    (< [%FINITE_CLAUSE_END] [p=補助記号-句点|補助記号-読点])
+    [p=副詞 l=最も s=もっとも]{token(p=接続詞 l=尤も k=モットモ)}
+    (> %CONCESSIVE_CLAUSE_CLOSE)
+
+rule elong_lex.i_after_adj =
+    (< [p=形容詞 s=い$ !l=良い|無い | p=形状詞 s=き$|ぎ$|し$|じ$|ち$|に$|ひ$|び$|み$|り$])
+    [p=助詞-終助詞 s=い adj]{token(s=ぃ p=補助記号-一般 l=ぃ t= f=)}
+    (> [EOS | p=補助記号 | p=助詞])
+
+rule elong_lex.i_after_adj_mark =
+    (< [p=形状詞|形容詞 !l=良い|無い] [el | p=補助記号-一般 s:small])
+    [p=助詞-終助詞 s=い adj]{token(s=ぃ p=補助記号-一般 l=ぃ t= f=)}
+    (> [EOS | p=補助記号 | p=助詞])
+
+rule elong_lex.i_after_small =
+    (< [p=代名詞 | p=名詞 s:han[1:4]] [p=補助記号-一般 s=ぃ|ィ])
+    [p=助詞-終助詞|感動詞 s=い adj]{token(s=ぃ p=補助記号-一般 l=ぃ t= f=)}
+    (> [EOS | p=補助記号 | p=助詞])

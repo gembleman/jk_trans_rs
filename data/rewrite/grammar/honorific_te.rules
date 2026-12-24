@@ -1,0 +1,60 @@
+phase grammar
+
+use common::forms::{%STEM_CONTINUATIVE}
+use common::pos::{%TE_DE_CONJ}
+
+rule honorific_te =
+    [p=接尾辞-名詞的 s=さん|さま|様|ちゃん|くん|君|クン|ちゃま|たん|ちん|殿|嬢]
+    て:[p=助詞-副助詞 l=って s=て | p=助動詞 l=つう s=て]{token(s=って p=助詞-副助詞 l=って t= f=)}
+    [p=助詞-係助詞 s=ば]?{retag(助詞-接続助詞, "=")}
+    where !(て: p=助動詞 l=つう && +2: !s=ば)
+
+rule nasai_nasal.neru =
+    [s=寝ん p=動詞 l=休む]{token(l=寝る t=下一段-ナ行 f=連用形-一般)}
+    (> [p=動詞-非自立可能 l=為さる f=命令形$])
+
+rule nasai_nasal.yaru =
+    [s=や]{token(s=やれ p=動詞-非自立可能 l=遣る k=ヤル t=五段-ラ行 f=命令形)}
+    [s=ん adj]{blank(moved)}
+    [p=動詞-非自立可能 l=為さる f=命令形$ adj]{blank(moved)}
+
+rule nasai_nasal.stem =
+    verb:[p=動詞 f=連用形-撥音便|未然形-撥音便|連体形-撥音便]{token(f=連用形-一般)}
+    (> [p=動詞-非自立可能 l=為さる f=命令形$])
+    anchor verb: s=*
+
+rule te_nasai = [%TE_DE_CONJ] なさい:[p=動詞-非自立可能 l=為さる k=ナサイ f=命令形$]{token(s=いろ l=居る t=上一段-ア行)} (> [!(p=助詞-終助詞 l=な)])
+
+rule te_hen =
+    [%TE_DE_CONJ]{token(p=助動詞 l=てる t=下一段-タ行 f=未然形-一般)}
+    へん:[p=助動詞 l=へん f=終止形|連体形 !fk=fused]{token(s=ない l=ない t=助動詞-ナイ)}
+    (!> [s=やん] [s=か])
+
+rule te_hen.katta =
+    [%TE_DE_CONJ]{token(p=助動詞 l=てる t=下一段-タ行 f=未然形-一般)}
+    へんかっ:[p=助動詞 l=へん s=へんかっ f=連用形 !fk=fused]{token(s=なかっ l=ない t=助動詞-ナイ f=連用形-促音便)}
+
+rule ja_nasasou.copula =
+    [p=助動詞 l=だ (f=連用形-融合$ | %STEM_CONTINUATIVE)]
+    [p=形容詞-非自立可能 l=無い f=語幹-サ$]{token(s=ない f=終止形-一般)}
+    そう:[p=形状詞-助動詞語幹 l=そう-様態]{token(s=みたい l=みたい f=)}
+
+rule ja_nasasou.dewa join =
+    [p=助詞-格助詞 s=で | p=助動詞 l=だ s=で]
+    [p=助詞-係助詞 l=は]
+    [p=形容詞-非自立可能 l=無い f=語幹-サ$]{token(s=ない f=終止形-一般)}
+    そう:[p=形状詞-助動詞語幹 l=そう-様態]{token(s=みたい l=みたい f=)}
+
+rule te_nakunai.polite =
+    before:[p=助動詞 l=てる f=未然形 !fk=fused | p=動詞-非自立可能 l=居る f=未然形 !fk=fused]
+    naku:[p=助動詞 l=ない s=なく f=連用形 !fk=fused]{token(s=ない f=終止形-一般)}
+    nai:[p=形容詞-非自立可能 l=無い k=ナイ f=終止形 !fk=fused]{blank(nai moved)}
+    desu:[p=助動詞 l=です]
+    tail:[p=助動詞 | p=助詞-終助詞]*
+    => naku, nai, desu, tail => order(naku, desu, tail, nai)
+
+rule te_nakunai.jan join =
+    before:[p=助動詞 l=てる f=未然形 !fk=fused | p=動詞-非自立可能 l=居る f=未然形 !fk=fused]
+    naku:[p=助動詞 l=ない s=なく f=連用形 !fk=fused]{token(s=ない f=終止形-一般)}
+    nai:[p=形容詞-非自立可能 l=無い k=ナイ f=終止形 !fk=fused]{token(s=じゃん p=助詞-終助詞 l=じゃん t= f=)}
+    (> [!(p=助動詞 l=です)])

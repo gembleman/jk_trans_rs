@@ -1,0 +1,23 @@
+phase lexical
+
+rule verb_sense_ni.nomu_engulfed =
+    (< [p=名詞|代名詞 !wc=1.20|1.21|1.22|1.23|1.24 !p=名詞-固有名詞-人名] [p=助詞-格助詞 s=に] [p=副詞]?)
+    [p=動詞 l=飲む]{lemma(飲み込む)}
+    (> [p=助動詞 l=れる])
+
+rule verb_sense_ni.nuku_overtaken =
+    (< [p=名詞 !wc=1.20|1.21|1.22|1.23|1.24 !p=名詞-固有名詞-人名] [p=助詞-格助詞 s=に] [p=副詞]?)
+    [p=動詞 l=抜く]{lemma(抜く_추월하)}
+    (> [p=助動詞 l=れる])
+
+rule verb_sense_ni.afureru_quality =
+    (< [p=名詞|接尾辞-名詞的 wc=1.3|1.13|1.14|1.50 !wc=1.56|1.4|1.2|1.17|1.3000.02] [p=助詞-格助詞 s=に] [p=助詞-係助詞 l=は|も]? [p=副詞]?)
+    [p=動詞 l=溢れる]{lemma(溢れる_넘치)}
+
+rule verb_sense_ni.susumu_school =
+    (< [p=名詞 wc=1.2630.13 | p=名詞 s=専門学校] [p=接尾辞 s=院|校]? [p=助詞-格助詞 s=に|へ])
+    [p=動詞 l=進む]{lemma(進む_진학하)}
+
+rule verb_sense_ni.susumu_round =
+    (< [p=名詞 wc=1.3542.04 | p=名詞 s=準々決勝|本戦|本選|決勝トーナメント] [p=接尾辞 s=戦]? [p=助詞-格助詞 s=に|へ])
+    [p=動詞 l=進む]{lemma(進む_진출하)}

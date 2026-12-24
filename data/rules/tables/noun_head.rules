@@ -1,0 +1,28 @@
+phase tables
+
+shape NounHeadRow(
+    choose token: Token,
+    choose host: Tense,
+    choose reading: TameReading
+) -> NounHead
+
+table noun_head : NounHeadRow select first {
+    row head_no_nominalizing: p=助詞-準体助詞 s=の ; _ ; _ => NounHead(Any, Copula, -, Tensed, "것")
+    row head_n_nominalizing: p=助詞-準体助詞 s=ん ; _ ; _ => NounHead(Any, Copula, -, Tensed, "것")
+    row head_no_case: p=助詞-格助詞 s=の ; _ ; _ => NounHead(Any, Copula, -, Tensed, "것")
+    row head_ni_zero_no: p=助詞-格助詞 s=に ; _ ; _ => NounHead(Any, Open, -, Tensed, "데")
+    row head_kurai_past: p=助詞-副助詞 s=くらい ; Past ; _ => NounHead(Any, Open, -, Tensed, "정도")
+    row head_gurai_past: p=助詞-副助詞 s=ぐらい ; Past ; _ => NounHead(Any, Open, -, Tensed, "정도")
+    row head_hodo_past: p=助詞-副助詞 s=ほど ; Past ; _ => NounHead(Any, Open, -, Tensed, "정도")
+    row head_kurai: p=助詞-副助詞 s=くらい ; _ ; _ => NounHead(Any, Open, -, Prospective, "정도")
+    row head_gurai: p=助詞-副助詞 s=ぐらい ; _ ; _ => NounHead(Any, Open, -, Prospective, "정도")
+    row head_hodo: p=助詞-副助詞 s=ほど ; _ ; _ => NounHead(Any, Open, -, Prospective, "정도")
+    row head_dake: p=助詞-副助詞 s=だけ ; _ ; _ => NounHead(Bare, Closing, -, Prospective, "뿐")
+    row head_bakari_past: p=助詞-副助詞 s=ばかり ; Past ; _ => NounHead(Bare, Closing, "막", Past, "참")
+    row head_bakkari_past: p=助詞-副助詞 s=ばっかり ; Past ; _ => NounHead(Bare, Closing, "막", Past, "참")
+    row head_bakari: p=助詞-副助詞 s=ばかり|ばっかり ; _ ; _ => NounHead(Any, Open, -, Gi, "만")
+    row head_made_past: p=助詞-副助詞 s=まで ; Past ; _ => NounHead(Bare, Closing, -, Prospective, "뿐")
+    row head_tame_cause: p=名詞-普通名詞-副詞可能 l=為 ; _ ; Cause => NounHead(Any, Copula, -, Gi, "때문")
+    row head_tame_purpose: p=名詞-普通名詞-副詞可能 l=為 ; _ ; Purpose => NounHead(AbsorbDative, Copula, -, Gi, "위해서")
+    row head_yue_cause: p=名詞-普通名詞-副詞可能 l=故 ; _ ; _ => NounHead(Any, Copula, -, Gi, "때문")
+}

@@ -1,0 +1,39 @@
+phase lexical
+
+rule regional_conj.sakai = [p=助詞-接続助詞 l=さかい]{token(s=から l=から)}
+
+rule regional_conj.baten = (< [p=動詞 !f=仮定形 | p=形容詞 | p=助動詞 | p=形状詞-一般 l=強か]) [p=助詞-接続助詞 l=ばってん]{token(s=けど l=けど)}
+
+rule regional_conj.ken_after_predicate =
+    (< [p=形容詞 f=終止形|連体形 | p=動詞 f=終止形|連体形 | p=助動詞 f=終止形|連体形])
+    [p=助詞-接続助詞 l=けん s=けん|けえ]{token(s=から l=から)}
+
+rule regional_conj.kee_misread_adjective =
+    (< [p=形容詞 f=終止形|連体形 | p=動詞 f=終止形|連体形 | p=助動詞 f=終止形|連体形 | p=助詞-準体助詞])
+    [p=形容詞-一般 l=濃い k=ケエ]{token(s=から p=助詞-接続助詞 l=から t= f=)}
+
+rule regional_conj.dade =
+    da:[p=助動詞 l=だ s=だ f=終止形]
+    de:[p=助詞-格助詞|助詞-接続助詞 s=で adj]{token(s=から p=助詞-接続助詞 l=から)}
+    (!< [s=かん])
+    (!< [l=何])
+    (!> [EOS])
+
+rule regional_conj.ki_after_predicate =
+    (< [p=形容詞 f=終止形|連体形 | p=動詞 f=終止形|連体形 | p=助動詞 f=終止形|連体形])
+    [p=助動詞 l=き s=き f=終止形]{token(s=から p=助詞-接続助詞 l=から t= f=)}
+    (!> [EOS])
+    (!> [p=補助記号 s=?|。|!])
+
+rule regional_conj.chuuki =
+    (< [p=動詞 f=連用形-促音便])
+    chu:[p=副詞 l=ちゅっ k=チュ]{token(s=ちゅう p=助動詞 l=とる t=五段-ラ行 f=終止形-一般)}
+    ki:[p=副詞 l=うき k=ウキ adj]{token(s=から p=助詞-接続助詞 l=から)}
+
+rule regional_conj.jake_after_predicate =
+    (< [p=動詞 | p=助動詞 | p=形容詞])
+    [p=接続詞 l=じゃけん k=ジャケ|ジャケン]{token(s=から p=助詞-接続助詞 l=から t= f=)}
+
+rule regional_conj.kee_final_particle =
+    (< [p=動詞 | p=助動詞 !t=文語助動詞 | p=形容詞])
+    [p=助詞-終助詞 s=けえ|けー|けぇ]{token(s=から p=助詞-接続助詞 l=から t= f=)}

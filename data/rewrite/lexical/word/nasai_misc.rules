@@ -1,0 +1,406 @@
+phase lexical
+
+use common::pos::{%TE_DE_CONJ}
+use common::verb_senses::{@NASAI_AUX_VERBS, %NASAI_COMMAND}
+
+rule nasai_misc.tamae = (< [p=動詞 f=連用形]) [p=動詞-非自立可能 l=^給う f=命令形$ s=たまえ|給え]{token(p=助詞-終助詞 l=たまえ t= f=)}
+
+rule nasai_misc.miseru =
+    [%TE_DE_CONJ]
+    [p=動詞-非自立可能 l=見せる f=連用形]{token(s=み l=見る t=上一段-マ行 f=命令形)}
+    nasai:[%NASAI_COMMAND]
+    (> [p=助詞-終助詞]* [EOS | p=補助記号 | p=名詞 | p=代名詞])
+    anchor nasai
+
+rule nasai_misc.yaru_verb =
+    (< [p=動詞 l=返る|帰る|行く|来る|戻る])
+    [%TE_DE_CONJ]
+    [p=動詞-非自立可能 l=遣る f=連用形]{token(p=動詞-一般 f=命令形)}
+    nasai:[%NASAI_COMMAND]
+    (> [p=助詞-終助詞]* [EOS | p=補助記号 | p=名詞 | p=代名詞])
+
+rule nasai_misc.miru = [%TE_DE_CONJ] [p=動詞-非自立可能 l=見る f=連用形]{token(f=命令形)} nasai:[%NASAI_COMMAND]
+
+rule nasai_misc.aux =
+    [%TE_DE_CONJ]
+    [p=動詞-非自立可能 l=@NASAI_AUX_VERBS f=連用形]{token(f=命令形)}
+    nasai:[%NASAI_COMMAND]
+    (> [p=助詞-終助詞]* [EOS | p=補助記号 | p=名詞 | p=代名詞 | p=助詞-格助詞 s=っと])
+
+rule nasai_misc.nasai_particle.miru =
+    (< [!BOS])
+    [%TE_DE_CONJ]
+    [p=動詞-非自立可能 l=見る f=連用形]
+    nasai:[%NASAI_COMMAND]{token(p=助詞-終助詞 l=なさい t= f=)}
+    (> [p=助詞-終助詞])
+
+rule nasai_misc.yo.miru =
+    (< [!BOS])
+    [%TE_DE_CONJ]
+    [p=動詞-非自立可能 l=見る f=連用形]
+    nasai:[%NASAI_COMMAND]{token(s=よ p=助詞-終助詞 l=よ t= f=)}
+
+rule nasai_misc.nasai_particle.aux =
+    (< [!BOS])
+    [%TE_DE_CONJ]
+    [p=動詞-非自立可能 l=@NASAI_AUX_VERBS f=連用形]
+    nasai:[%NASAI_COMMAND]{token(p=助詞-終助詞 l=なさい t= f=)}
+    (> [p=助詞-終助詞] [p=助詞-終助詞]* [EOS | p=補助記号 | p=名詞 | p=代名詞 | p=助詞-格助詞 s=っと])
+
+rule nasai_misc.yo.aux =
+    (< [!BOS])
+    [%TE_DE_CONJ]
+    [p=動詞-非自立可能 l=@NASAI_AUX_VERBS f=連用形]
+    nasai:[%NASAI_COMMAND]{token(s=よ p=助詞-終助詞 l=よ t= f=)}
+    (> [p=助詞-終助詞]* [EOS | p=補助記号 | p=名詞 | p=代名詞])
+
+rule nasai_misc.goran =
+    [%TE_DE_CONJ]
+    goran:[p=名詞-普通名詞-一般 l=御覧]
+    [p=動詞-非自立可能 l=為さる k=ナサイ f=命令形$]{token(s=よ p=助詞-終助詞 l=よ t= f=)}
+
+rule nasai_misc.took_away join =
+    (< [p=助詞-格助詞 s=を])
+    [p=動詞 l=連れる f=連用形]{blank}
+    [p=助詞-接続助詞 s=て]{blank}
+    [p=動詞-非自立可能 l=行く f=未然形]{blank}
+    [p=助動詞 l=れる]{token(s=連れ去$s p=動詞-一般 l=連れ去る t=下一段-ラ行 k=)}
+
+rule nasai_misc.taken_away join =
+    [p=動詞 l=連れる f=連用形]{blank}
+    [p=助詞-接続助詞 s=て]{blank}
+    [p=動詞-非自立可能 l=行く f=未然形]{blank}
+    [p=助動詞 l=れる]{token(s=連れ去ら$s p=動詞-一般 l=連れ去られる t=下一段-ラ行 k=)}
+
+rule nasai_misc.iku_reru = (< [p=助詞-接続助詞 s=て]) [p=動詞-非自立可能 l=行く f=未然形]{token(p=動詞-一般)} (> [p=助動詞 l=れる])
+
+rule nasai_misc.moo = [p=助詞-係助詞 s=も] [p=補助記号-読点] moo:[p=感動詞 l=もう s=もぉ|もお|もー|もぅ]{token(s=もう p=副詞)}
+
+rule nasai_misc.janai_to =
+    (< [BOS | p=補助記号])
+    [p=助動詞 l=だ s=じゃ]
+    [p=形容詞-非自立可能 l=無い]
+    [p=助詞-格助詞 s=と]{token(p=助詞-接続助詞 l=と)}
+    (> [!EOS !p=動詞 !p=補助記号])
+
+rule nasai_misc.tsutte = (< [p=副詞]) [p=助動詞 l=つう s=って f=連体形]{token(s=する p=動詞-一般 l=為る t=サ行変格 f=連体形-一般)} (!> [s=こと|わけ|とこ|ところ] [p=助詞-終助詞]*2? [EOS | p=補助記号]) (> [p=名詞])
+
+rule nasai_misc.tsutte_demonstrative = (< [p=副詞 s=そう|こう|ああ|どう]) [p=助動詞 l=つう s=って f=連体形]{token(s=する p=動詞-一般 l=為る t=サ行変格 f=連体形-一般)} (> [p=名詞])
+
+rule nasai_misc.chikku = prev:[p=形状詞|名詞] chikku:[p=接尾辞-形状詞的 s=チック]{token(p=形状詞-一般 l=$prev.l)}
+
+rule nasai_misc.cha_ta =
+    (< [p=動詞|助動詞 f=連用形])
+    [p=助動詞 l=だ s=ちゃ f=終止形-融合$]{token(s=ちゃっ l=ちゃう t=五段-ワア行 f=連用形-促音便)}
+    (> [p=助動詞 l=た])
+
+rule nasai_misc.shitete =
+    (< [p=動詞 f=連用形])
+    [p=助詞-接続助詞 s=て]{token(p=助動詞 l=てる t=下一段-タ行 f=連用形-一般)}
+    te2:[p=助詞-接続助詞 s=て|てぇ|てー]
+    anchor te2
+
+rule nasai_misc.aux_command =
+    [p=助動詞 l=せる|させる|れる|られる|ちゃう|とく|やがる f=連用形]{token(f=命令形)}
+    nasai:[%NASAI_COMMAND]{token(p=助詞-終助詞 l=なさい t= f=)}
+
+rule nasai_misc.particle_command =
+    [p=助詞-格助詞|助動詞 s=に|を|と]
+    nasai:[%NASAI_COMMAND]{token(s=しろ p=動詞-非自立可能 l=為る t=サ行変格 f=命令形)}
+
+rule nasai_misc.renyou_isogu = isogi:[p=名詞 l=急ぎ k=イソギ]{token(p=動詞-一般 l=急ぐ t=五段-ガ行 f=連用形-一般)} nasai:[%NASAI_COMMAND]
+
+rule nasai_misc.renyou_doku = doki:[p=名詞 s=どき]{token(p=動詞-一般 l=退く t=五段-カ行 f=連用形-一般)} nasai:[%NASAI_COMMAND]
+
+rule nasai_misc.renyou_katsu = kachi:[p=名詞 s=勝ち]{token(p=動詞-一般 l=勝つ t=五段-タ行 f=連用形-一般)} nasai:[%NASAI_COMMAND]
+
+rule nasai_misc.renyou_yosu = yoshi:[p=副詞 l=縦し k=ヨシ]{token(p=動詞-一般 l=止す t=五段-サ行 f=連用形-一般)} nasai:[%NASAI_COMMAND]
+
+rule nasai_misc.renyou_hajimeru = hajime:[p=名詞 s=始め]{token(p=動詞-一般 l=始める t=下一段-マ行 f=連用形-一般)} nasai:[%NASAI_COMMAND]
+
+rule nasai_misc.renyou_toku =
+    (< [p=動詞 f=連用形])
+    toki:[p=名詞 s=とき]{token(p=助動詞 l=とく f=命令形)}
+    nasai:[%NASAI_COMMAND]{token(p=助詞-終助詞 l=なさい t= f=)}
+
+rule nasai_misc.noun_command =
+    (< [!p=接頭辞])
+    noun:[p=名詞 !l=御覧|御免 !s=急ぎ|どき|勝ち|向き|むき|始め|ぬき|抜き|眠り|がんば|とき]
+    nasai:[%NASAI_COMMAND]{token(s=しろ p=動詞-非自立可能 l=為る t=サ行変格 f=命令形)}
+
+rule nasai_misc.adverb_command = [p=副詞 !s=よし|縦し] nasai:[%NASAI_COMMAND]{token(s=しろ p=動詞-非自立可能 l=為る t=サ行変格 f=命令形)}
+
+rule nasai_misc.adjective_command = [p=形容詞 f=連用形] nasai:[%NASAI_COMMAND]{token(s=しろ p=動詞-非自立可能 l=為る t=サ行変格 f=命令形)}
+
+rule nasai_misc.softener = nasai:[%NASAI_COMMAND] softener:[p=助詞-終助詞 s=な|ね]{token(s=よ l=よ)}
+
+rule nasai_misc.bare_command = (< [BOS | p=補助記号]) nasai:[%NASAI_COMMAND]{token(s=しろ p=動詞-非自立可能 l=為る t=サ行変格 f=命令形)}
+
+rule nasai_misc.renyou_nuku = nuki:[p=名詞 l=抜き k=ヌキ]{token(p=動詞-一般 l=抜く t=五段-カ行 f=連用形-一般)} nasai:[%NASAI_COMMAND]
+
+rule nasai_misc.bare_me = (< [BOS | p=補助記号]) me:[p=名詞 s=め]{blank} nasai:[%NASAI_COMMAND]
+
+rule nasai_misc.ossharu = ossharu:[p=動詞-一般 s=仰い]{token(s=言い l=言う t=五段-ワア行 f=連用形-一般)} nasai:[%NASAI_COMMAND]
+
+rule nasai_misc.makaseru = makase:[p=動詞-一般 l=任せる f=仮定形]{token(l=任せる t=下一段-サ行 f=連用形-一般)} nasai:[%NASAI_COMMAND]
+
+rule nasai_misc.kurau =
+    (< [BOS | p=補助記号])
+    kurai:[p=助詞-副助詞 s=くらい]{token(p=動詞-一般 l=食らう t=五段-ワア行 f=連用形-一般)}
+    nasai:[%NASAI_COMMAND]
+
+rule nasai_misc.irassharu = irassha:[p=動詞-非自立可能 l=いらっしゃる f=命令形]{token(s=き l=来る t=カ行変格 f=連用形-一般)} nasai:[%NASAI_COMMAND]
+
+rule nasai_misc.yaru = yaru:[p=動詞-一般 s=やん l=止む f=連用形-撥音便]{token(l=遣る t=五段-ラ行 f=連用形-一般)} nasai:[%NASAI_COMMAND]
+
+rule nasai_misc.sokuon_stem = verb:[p=動詞-一般 f=終止形-促音便]{token(f=連用形-一般)} nasai:[%NASAI_COMMAND]
+
+rule nasai_misc.renyou_mukeru =
+    (< [p=代名詞|名詞])
+    muke:[p=接尾辞-名詞的 s=向け]{token(p=動詞-一般 l=向ける t=下一段-カ行 f=連用形-一般)}
+    nasai:[%NASAI_COMMAND]
+
+rule nasai_misc.fresh_thing =
+    (< [p=動詞 f=連用形])
+    [p=接尾辞-名詞的-一般 l=立て]{lemma(立て_것)}
+    (> [!s=の !p=名詞])
+
+rule nasai_misc.doubled_weak_na =
+    [p=形容詞 l=弱い f=語幹]{token(s=とても p=副詞 l=とても t= f=)}
+    [p=形容詞 l=弱い f=語幹 adj]{token(s=弱い f=連体形-一般)}
+    [s=な adj]{blank}
+    (> [p=名詞|代名詞])
+
+rule nasai_misc.doubled_weak =
+    [p=形容詞 l=弱い f=語幹]{token(s=とても p=副詞 l=とても t= f=)}
+    [p=形容詞 l=弱い f=語幹 adj]{token(s=弱い f=連体形-一般)}
+
+rule nasai_misc.doubled_strong_na =
+    [p=形容詞 l=強い f=語幹]{token(s=とても p=副詞 l=とても t= f=)}
+    [p=形容詞 l=強い f=語幹 adj]{token(s=強い f=連体形-一般)}
+    [s=な adj]{blank}
+    (> [p=名詞|代名詞])
+
+rule nasai_misc.doubled_strong =
+    [p=形容詞 l=強い f=語幹]{token(s=とても p=副詞 l=とても t= f=)}
+    [p=形容詞 l=強い f=語幹 adj]{token(s=強い f=連体形-一般)}
+
+rule nasai_misc.hageshime_adverb =
+    [p=動詞 l=激する f=連用形]{token(s=激しく p=形容詞-一般 l=激しい t=形容詞 f=連用形-一般)}
+    [p=接尾辞-名詞的 l=目 s=め adj]{blank}
+    [s=に adj]{blank}
+
+rule nasai_misc.hageshime_adnominal =
+    [p=動詞 l=激する f=連用形]{token(s=激しい p=形容詞-一般 l=激しい t=形容詞 f=連体形-一般)}
+    [p=接尾辞-名詞的 l=目 s=め adj]{blank}
+    [s=な|の adj]{blank}
+    (> [p=名詞|代名詞|助詞-準体助詞])
+
+rule nasai_misc.hageshime_side =
+    [p=動詞 l=激する f=連用形]{token(s=激しい p=形容詞-一般 l=激しい t=形容詞 f=連体形-一般)}
+    [p=接尾辞-名詞的 l=目 s=め adj]{token(s=方 p=名詞-普通名詞-一般 l=方)}
+    (> [p=助動詞 !s=な|に])
+
+rule nasai_misc.renyou_you_manner =
+    (< [p=動詞 f=連用形])
+    [p=接尾辞-名詞的-一般 l=様 s=よう adj]{token(s=様)}
+    (> [p=助詞 s=は|を] [!l=無い|有る|御座る])
+
+rule nasai_misc.o_renyou_noun =
+    [p=接頭辞 l=御]
+    noun:[p=動詞 f=連用形-一般 adj]{token(p=名詞-普通名詞-一般 l=$noun.s t= f=)}
+    (> [p=動詞-一般 adj !l=致す|申す|申し上げる|願う|頂く|下さる|召す|願える | p=形容詞-一般 adj | p=名詞-普通名詞-サ変可能 l=願い adj | p=形状詞 l=好き|大好き|嫌い adj | p=動詞 l=要る|居る f=終止形 s=いる adj])
+
+rule nasai_misc.o_renyou_noun_onegai =
+    [p=接頭辞 l=御]
+    noun:[p=動詞 f=連用形-一般 !l=付き合う adj]{token(p=名詞-普通名詞-一般 l=$noun.s t= f=)}
+    (> [p=接頭辞 l=御] [l=願い|願う])
+
+rule nasai_misc.o_renyou_negaenai =
+    (< [p=接頭辞 l=御] [p=動詞 f=連用形-一般])
+    [l=願う|願える s=願え !f=命令形 adj]{token(s=いただけ p=動詞-非自立可能 l=頂く t=下一段-カ行)}
+
+rule nasai_misc.toka_tte =
+    (< [p=動詞|形容詞|助動詞 f=終止形])
+    [p=助詞-格助詞 s=と]
+    [p=動詞 l=買う s=かっ adj]{token(s=か p=助詞-副助詞 l=か t= f=)}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    (> [p=動詞 l=思う|言う|聞く|感じる])
+
+rule nasai_misc.renyou_absorbed =
+    noun:[p=動詞-一般 f=連用形-一般]{token(p=名詞-普通名詞-一般 l=$noun.s t= f=)}
+    [p=助詞-格助詞 s=に adj]
+    [l=夢中|熱中|没頭]
+
+rule nasai_misc.dou_datte_ii =
+    (< [p=副詞 l=どう])
+    [p=助動詞 l=だ s=だ adj]{token(s=で p=助詞-格助詞 l=で t= f=)}
+    [p=助詞-副助詞 s=って adj]{token(s=も p=助詞-係助詞 l=も)}
+    (> [p=形容詞 l=良い])
+
+rule nasai_misc.pronoun_janee =
+    (< [p=代名詞])
+    [s=じゃ adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-融合)}
+    [p=助詞-終助詞 s=ね adj]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    (> [s=? adj])
+
+rule nasai_misc.noun_jane_assert =
+    (< [p=名詞-普通名詞-一般 !l=過ぎ])
+    [p=助動詞 l=だ s=じゃ adj]{token(s=だ f=終止形-一般)}
+    [p=形容詞 l=無い s=ね adj]{token(p=助詞-終助詞 l=ね t= f=)}
+    (> [p=補助記号-句点 !s=?])
+
+rule nasai_misc.to_itte_wa_nan =
+    (< [p=動詞 l=言う] [s=て] [p=助詞-係助詞 s=は])
+    [p=代名詞 l=何]{token(p=形状詞-一般 l=何_뭐하)}
+    (> [p=助動詞 l=だ|です] [p=助詞-接続助詞 l=が|けれど])
+
+rule nasai_misc.ni_kimari =
+    (< [p=名詞|代名詞])
+    [p=助詞-格助詞 s=に adj]{token(s=で l=で)}
+    [p=動詞 l=決まる s=決まり adj]{token(s=決定 p=名詞-普通名詞-サ変可能 l=決定 t= f=)}
+    (> [p=助詞-終助詞 l=よ|ね|な])
+
+rule nasai_misc.te_tette =
+    (< [p=助詞-接続助詞 l=て])
+    [p=助動詞 l=つう s=てっ adj]{token(s=てろ p=助動詞 l=てる t=下一段-タ行 f=命令形)}
+    [p=助詞-接続助詞 s=て adj]{token(s=って p=助詞-副助詞 l=って)}
+    (> [EOS | p=補助記号])
+
+rule nasai_misc.junban_ordered =
+    (< [p=助動詞|形容詞|動詞|連体詞 | p=助詞-格助詞 s=の])
+    [p=名詞 l=順番]{lemma(順番に_순서대로)}
+    [p=助詞-格助詞 s=に adj]{blank}
+    (> [!l=成る|為る|当たる|入る|戻す|戻る|関する|対する|従う|於く|拘る|因る|有る|居る|来る|気|関係|問題|変更|意味|間違い|間違える|違い|違う|誤り|注意|拘り|ルール|規則|決まり|異常|疑問|不満|不備|差|偏り !p=助詞|助動詞|連体詞|形容詞|形状詞])
+
+rule nasai_misc.junban_in_turn =
+    (< [BOS | !p=助動詞|形容詞|動詞|連体詞 !s=の])
+    [p=名詞 l=順番]{token(s=順番に p=副詞 l=順番に_차례로)}
+    [p=助詞-格助詞 s=に adj]{blank}
+    (> [EOS | p=助詞-終助詞 | !l=成る|為る|当たる|入る|戻す|戻る|関する|対する|従う|於く|拘る|因る|有る|居る|来る|気|関係|問題|変更|意味|間違い|間違える|違い|違う|誤り|注意|拘り|ルール|規則|決まり|異常|疑問|不満|不備|差|偏り !p=助詞|助動詞|連体詞|形容詞|形状詞])
+
+rule nasai_misc.usui_taste =
+    (< [p=名詞 s=コーヒー|珈琲|茶|お茶|紅茶|スープ|味噌汁|味付け|塩味|味] [p=助詞 s=が|は|も]? [p=補助記号-読点]? [p=副詞]?)
+    [p=形容詞 l=薄い]{lemma(薄い_싱겁다)}
+    (> [EOS | !p=名詞|代名詞|接頭辞|連体詞|形容詞])
+
+rule nasai_misc.shouted_quote_before_noun =
+    (< [p=補助記号-句点 s=!|?])
+    [p=助詞-副助詞 s=って adj]{token(s=と p=助詞-格助詞 l=と)}
+    [p=補助記号-読点 s=、 adj]
+    (> [p=名詞|代名詞|接頭辞|連体詞 !l=誰] [!p=補助記号 !l=誰]*7? [p=動詞 l=言う|叱る|怒る|笑う|呼ぶ|呼び掛ける|囁く|思う|考える|叫ぶ|頼む|尋ねる|教える|注意|盛り上がる|励ます|誘う|話す|返す|答える|泣く|喜ぶ|驚く|練習|聞く])
+    (!> [l=皆] [p=動詞 l=聞く f=連用形-イ音便])
+    (!> [l=何] [p=助詞-格助詞 s=を])
+
+rule nasai_misc.shouted_quote =
+    (< [p=補助記号-句点 s=!|?])
+    [p=助詞-副助詞|助動詞 s=って adj]{token(s=と p=助詞-格助詞 l=と t= f=)}
+    [p=補助記号-読点 s=、 adj]{blank}
+    (> [!p=補助記号 !l=誰]*8? [p=動詞 l=言う|叱る|怒る|笑う|呼ぶ|呼び掛ける|囁く|聞く|思う|考える|叫ぶ|頼む|尋ねる|教える|注意|盛り上がる|励ます|誘う|話す|返す|答える|泣く|喜ぶ|驚く|練習])
+    (!> [l=皆] [p=動詞 l=聞く f=連用形-イ音便])
+    (!> [l=何] [p=助詞-格助詞 s=を])
+
+rule nasai_misc.shouted_quote_no_comma =
+    (< [p=補助記号-句点 s=!|?])
+    [p=助詞-副助詞|助動詞 s=って adj]{token(s=と p=助詞-格助詞 l=と t= f=)}
+    (> [p=代名詞 | p=名詞-固有名詞 | p=名詞-数詞 | p=名詞 !l=話|声|言葉|台詞|感じ|風|形|顔|意味|調子|訳|事|具合|気持ち|気分|空気|雰囲気|勢い|目|表情|態度|理由|噂|質問|の|物|所|時|奴|人|者|子|名前|曲|歌|店|番組|本 | p=接頭辞]
+        [p=名詞|接尾辞]*2? [p=助詞-格助詞 s=に|で|から|が | p=助詞-係助詞 s=も | p=助動詞 l=だ s=で] [!p=補助記号]*4? [p=動詞 l=言う|叱る|怒る|笑う|呼ぶ|呼び掛ける|囁く|聞く|思う|考える|叫ぶ|頼む|尋ねる|教える|励ます|誘う|話す|返す|答える|泣く])
+
+rule nasai_misc.whining_you =
+    (< [p=形容詞 f=連体形-一般|終止形-一般 l=痛い|寂しい|怖い|恥ずかしい|寒い|熱い|暑い|苦しい|悲しい|良い|眠い|大きい|辛い|嬉しい|重い|切ない|悔しい|凄い|酷い|冷たい|気持ち良い|早い | p=助動詞 l=たい])
+    [p=形状詞-助動詞語幹 l=様 s=よう adj]{token(s=よ p=助詞-終助詞 l=よ t= f=)}
+    (> [EOS | s=…|。|!|っ|ッ|~|ー])
+
+rule nasai_misc.adjectival_no_you =
+    (< [p=形状詞])
+    [p=助詞-格助詞 s=の adj]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)}
+    (> [p=形状詞-助動詞語幹 l=様 adj] [EOS | !s=に])
+
+rule nasai_misc.hitome_au =
+    [p=名詞 l=一目]{token(s=一度 p=副詞 l="一目_한 번")}
+    (> [p=動詞 l=会う|逢う])
+
+rule nasai_misc.ki_ga_sumanai =
+    (< [p=名詞 l=気] [p=助詞 s=は|も|が])
+    [p=動詞 l=済む s=すま]{token(s=済ま l=済む_풀리다)}
+
+rule nasai_misc.meiwaku_deha =
+    (< [p=名詞 l=迷惑])
+    [p=助動詞|助詞-格助詞 s=で adj]{token(s=は p=助詞-係助詞 l=は t= f=)}
+    [p=助詞-係助詞 s=は adj]{blank}
+    (> [EOS | s=…|。|!])
+
+rule nasai_misc.as_if_natural =
+    [p=名詞|形状詞 l=当然|当たり前]{token(s=当然のように p=副詞 l="当然のように_당연하다는 듯이" t= f=)}
+    [p=助詞-格助詞 s=の adj]{blank}
+    [p=形状詞-助動詞語幹 l=様 s=よう|様 adj]{blank}
+    [s=に adj]{blank}
+    (> [!s=は|も !l=成る|為る])
+
+rule nasai_misc.adjectival_no_you_seen =
+    (< [p=形状詞])
+    [p=助詞-格助詞 s=の adj]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)}
+    (> [p=形状詞-助動詞語幹 l=様 adj] [s=に] [p=助詞-係助詞]? [l=見える|思う|思える|感ずる|聞こえる])
+
+rule nasai_misc.outrageous_noun =
+    [s=けしからん|怪しからん]{token(s=けしからん p=連体詞 l=けしからん_괘씸한 t= f=)}
+    (> [p=名詞 adj])
+
+rule nasai_misc.masen_koto =
+    (< [p=助動詞 l=ます])
+    [p=助動詞 l=ず s=ん adj]
+    [p=名詞 l=事 s=こと adj]{blank}
+    (> [s=? adj])
+
+rule nasai_misc.no_de_ka =
+    (< [p=助動詞])
+    [p=助詞-準体助詞 s=の adj]
+    [p=助動詞 l=だ s=で adj]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)}
+    (> [p=助詞-終助詞 s=か adj] [s=? adj])
+
+rule nasai_misc.sokkuri_sonomama =
+    [l=そっくり s=そっくり]{token(p=副詞 l=そっくり_고스란히 t= f=)}
+    [p=連体詞 l=其の adj]{blank}
+    [p=名詞 l=侭 adj]{blank}
+
+rule nasai_misc.dou_sarete_shimau =
+    (< [p=副詞 l=どう])
+    (!< [p=助詞-格助詞 s=を] [p=副詞 l=どう])
+    [p=動詞 l=為る s=さ adj]{token(s=なっ p=動詞-非自立可能 l=成る t=五段-ラ行 f=連用形-促音便)}
+    [p=助動詞 l=れる s=れ adj]{blank}
+    (> [p=助詞-接続助詞 l=て adj] [p=動詞 l=仕舞う adj])
+
+rule nasai_misc.dou_sarechau =
+    (< [p=副詞 l=どう])
+    (!< [p=助詞-格助詞 s=を] [p=副詞 l=どう])
+    [p=動詞 l=為る s=さ adj]{token(s=なっ p=動詞-非自立可能 l=成る t=五段-ラ行 f=連用形-促音便)}
+    [p=助動詞 l=れる s=れ adj]{blank}
+    (> [p=助動詞 l=ちゃう adj])
+
+rule nasai_misc.honored_de_irassharu_polite =
+    (< [p=接頭辞 l=御] [p=動詞 f=連用形-一般])
+    [p=助動詞 l=だ s=で adj]{blank}
+    [p=動詞 l=いらっしゃる s=いらっしゃい adj]{blank}
+    [p=助動詞 l=ます s=ます adj]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)}
+
+rule nasai_misc.honored_de_irassharu_polite_past =
+    (< [p=接頭辞 l=御] [p=動詞 f=連用形-一般])
+    [p=助動詞 l=だ s=で adj]{blank}
+    [p=動詞 l=いらっしゃる s=いらっしゃい adj]{blank}
+    [p=助動詞 l=ます s=まし adj]{token(s=でし p=助動詞 l=です t=助動詞-デス f=連用形-一般)}
+
+rule nasai_misc.honored_de_irassharu_plain =
+    (< [p=接頭辞 l=御] [p=動詞 f=連用形-一般])
+    [p=助動詞 l=だ s=で adj]{blank}
+    [p=動詞 l=いらっしゃる s=いらっしゃる f=終止形-一般 adj]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+
+rule nasai_misc.itterasshai_desu =
+    (< [p=動詞 l=行く s=行っ|いっ] [p=助動詞 l=てらっしゃる s=てらっしゃい adj])
+    [p=助動詞 l=です adj]{token(s=ませ p=助動詞 l=ます t=助動詞-マス f=命令形)}
+    (> [EOS | p=補助記号|助詞-終助詞])
+
+rule nasai_misc.osumai_no_kata =
+    [p=接頭辞 l=御]{token(s=住ん p=動詞-一般 l=住む t=五段-マ行 f=連用形-撥音便)}
+    [p=名詞 l=住まい adj]{token(s=で p=助詞-接続助詞 l=て)}
+    [p=助詞-格助詞 s=の adj]{token(s=いらっしゃる p=動詞-非自立可能 l=いらっしゃる t=五段-ラ行 f=連体形-一般)}
+    (> [p=接頭辞 l=御]? [l=方|人|皆|客|地域|場所|国|街|町|都道府県|市区町村|地区 | s=かた|みなさま|皆さん])

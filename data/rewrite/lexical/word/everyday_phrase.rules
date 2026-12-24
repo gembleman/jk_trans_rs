@@ -1,0 +1,379 @@
+phase lexical
+
+rule phrase.nan_to_iu_ka =
+    [p=代名詞|副詞|名詞 s=なん|何]{retag(感動詞-一般, なんというか_뭐랄까)}
+    [s=て|と|って|っと adj]{blank}
+    [p=動詞 l=言う f=終止形|連体形|意志推量形 adj]{blank}
+    [s=ん|の adj]?{blank}
+    [p=助動詞 l=だ|です adj]?{blank}
+    [s=か|かな adj]{blank}
+    (!> [l=知る|分かる|は|が|を|も])
+   
+rule phrase.ima_sugu =
+    [p=名詞 l=今 s=今|いま]{retag(副詞, 今すぐ_당장)}
+    [p=副詞 l=直ぐ adj]{blank}
+    [p=助詞-格助詞 s=に adj]?{blank}
+
+rule phrase.aru_imi =
+    [p=連体詞 l=或る]{lemma(或る_어떤)}
+    (> [p=名詞 l=意味])
+
+rule phrase.dochira_ka_to_iu_to =
+    [p=代名詞 l=何方|何れ s=どちら|どっち]{retag(副詞, "どちらかというと_굳이 말하자면")}
+    [s=か adj]{blank}
+    [s=と|って adj]{blank}
+    [p=動詞 l=言う f=終止形|仮定形 adj]{blank}
+    [s=と|ば adj]{blank}
+
+rule phrase.nando_mo =
+    [s=何 adj]{blank}
+    [s=度|回 adj]{blank}
+    [s=も adj]{blank}
+    [p=補助記号 s=、 adj]?{blank}
+    [s=何]{retag(副詞, "何度も何度も_몇 번이고")}
+    [s=度|回 adj]{blank}
+    [s=も adj]{blank}
+
+rule phrase.itsu_made_tattemo =
+    [p=代名詞 l=何時]{retag(副詞, いつまで経っても_언제까지고)}
+    [s=まで adj]{blank}
+    [p=動詞 l=経つ|立つ f=連用形 adj]{blank}
+    [s=て adj]{blank}
+    [s=も adj]{blank}
+
+rule phrase.dou_mitemo =
+    [p=副詞 l=どう]{lemma(どう_아무리)}
+    (> [p=動詞 l=見る|考える|思う f=連用形] [p=助詞-接続助詞 s=て] [s=も])
+
+rule phrase.nani_ka_aru =
+    [p=代名詞 l=何]{retag(名詞-普通名詞-一般, "何か_무슨 일")}
+    [p=助詞-副助詞 s=か adj]{blank}
+    [p=助詞-格助詞 s=が adj]?
+    (> [p=動詞 l=有る f=連用形|仮定形])
+
+rule phrase.nani_ga_atta =
+    [p=代名詞 l=何]{retag(名詞-普通名詞-一般, "何か_무슨 일")}
+    (> [p=助詞-格助詞 s=が] [p=動詞 l=有る f=連用形|未然形])
+
+rule phrase.sugoku =
+    [p=形容詞 l=凄い f=連用形 s=く$]{retag(副詞, 凄く_엄청)}
+    (> [!l=為る|成る|無い !s=て])
+
+rule phrase.sugoi_before_adjective =
+    [p=形容詞 l=凄い f=終止形|連体形]{retag(副詞, 凄く_엄청)}
+    (> [p=形容詞|形状詞 !p=形状詞-助動詞語幹])
+
+rule phrase.mou_ii =
+    (< [BOS | p=補助記号|感動詞|副詞|接続詞])
+    [p=副詞 l=もう|もう_이미]
+    [p=形容詞 l=良い f=終止形]{lemma(もう良い_됐다)}
+    (> [EOS | p=補助記号 | p=助動詞 l=です | p=助詞-終助詞 s=よ|わ|って])
+
+rule phrase.kao_wo_suru =
+    (< [p=助動詞|形容詞|動詞 f=連体形|終止形 !l=為る | p=連体詞])
+    [p=名詞 l=顔]{lemma(顔_표정)}
+    [p=助詞-格助詞 s=を adj]?
+    [p=動詞 l=為る]{lemma(為る_짓다)}
+
+rule phrase.otonashiku_suru =
+    [p=形容詞 l=大人しい f=連用形]
+    [p=動詞 l=為る adj]{lemma(為る_있다)}
+
+rule phrase.shikkari_shite =
+    [p=副詞 l=確り]{blank}
+    [p=動詞 l=為る adj]{lemma("確りする_정신 차리다")}
+    (> [f=命令形 | p=助詞-接続助詞 s=て] [EOS | p=補助記号 | p=助詞-終助詞 | l=下さる])
+
+rule phrase.konna_toki =
+    [p=連体詞 l=こんな]{lemma(こんな_이럴)}
+    (> [p=名詞 l=時])
+
+rule phrase.sonna_toki =
+    [p=連体詞 l=そんな]{lemma(そんな_그럴)}
+    (> [p=名詞 l=時])
+
+rule phrase.nani_mo_iwanai =
+    [p=代名詞 l=何]{retag(名詞-普通名詞-一般, "何も_아무 말")}
+    [p=助詞-係助詞 s=も adj]
+    [p=動詞 l=言う !s=言え|いえ f=未然形|連用形]{lemma(言う_하다)}
+    (> [l=ない|ず|ぬ|ます|て])
+
+rule phrase.no_iu_toori =
+    (< [p=助詞-格助詞 s=の])
+    [p=動詞 l=言う f=連体形|終止形]{retag(名詞-普通名詞-一般, 言う通り_말대로)}
+    [p=名詞 l=通り adj]{blank}
+    [p=助詞-格助詞 s=に adj]?{blank}
+
+rule phrase.naka_ni_dasu =
+    (< [BOS | p=補助記号|副詞|感動詞|連体詞|代名詞|助詞 !s=の])
+    [p=名詞 l=中 s=中|なか|ナカ]
+    [p=助詞-格助詞 s=に adj]
+    [p=動詞 l=出す]{lemma(出す_싸다)}
+
+rule phrase.yokereba =
+    (< [BOS | p=補助記号|副詞|感動詞 | s=で])
+    [p=形容詞 l=良い f=仮定形]{lemma(良い_괜찮다)}
+    (> [s=ば] [EOS | p=補助記号|副詞|代名詞|名詞|接頭辞])
+
+rule phrase.yokattara =
+    (< [BOS | p=補助記号|副詞|感動詞 | s=で])
+    [p=形容詞 l=良い f=連用形]{lemma(良い_괜찮다)}
+    (> [p=助動詞 s=たら] [EOS | p=補助記号|副詞|代名詞|名詞|接頭辞])
+
+rule phrase.ima_made_ijou_ni =
+    [p=名詞 l=今 s=今|いま]{retag(副詞, "今まで以上に_지금까지보다 더")}
+    [s=まで adj]{blank}
+    [p=名詞 l=以上 adj]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+
+rule phrase.omotta_ijou_ni =
+    (!< [p=助詞-格助詞 s=が])
+    [p=動詞 l=思う f=連用形]{retag(副詞, 思った以上に_생각보다)}
+    [p=助詞-接続助詞 s=て adj]?{blank}
+    [p=助動詞 s=た adj]{blank}
+    [p=名詞 l=以上 adj]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+
+rule phrase.tokuni_nai =
+    [p=副詞 l=特に]{lemma(特に_딱히)}
+    (> [s=何|なに|なん] [s=も])
+
+rule phrase.tokuni_nai_adjective =
+    [p=副詞 l=特に]{lemma(特に_딱히)}
+    (> [p=形容詞 l=無い])
+
+rule phrase.nani_no_you =
+    (< [p=代名詞 l=何] [p=助詞-格助詞 s=の])
+    [p=名詞 l=用 s=用]{lemma(用_일)}
+
+rule phrase.sono_ki_ni_nareba =
+    [p=連体詞 l=其の]{blank}
+    [p=名詞 l=気 adj]{retag(副詞, その気_마음만)}
+    [p=助詞-格助詞 s=に adj]{blank}
+    [p=動詞 l=成る f=仮定形]{lemma(成る_먹다)}
+
+rule phrase.kore_wa_kore_wa =
+    (< [BOS | p=補助記号|感動詞])
+    [p=代名詞 l=此れ]{retag(感動詞-一般, "これはこれは_이런 이런")}
+    [s=は adj]{blank}
+    [p=代名詞 l=此れ adj]{blank}
+    [s=は adj]{blank}
+
+rule phrase.aa_mou_joined =
+    (< [BOS | p=補助記号])
+    [p=感動詞|副詞 s=ああ|あー|あぁ|あーー]{retag(感動詞-一般, "ああもう_아 진짜")}
+    [p=副詞 l=もう|もう_이미 adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule phrase.aa_mou =
+    (< [p=感動詞 s=ああ|あー|あぁ|あーー] [p=補助記号 s=、])
+    [p=副詞 l=もう|もう_이미]{retag(感動詞-一般, もう_진짜)}
+    (> [EOS | p=補助記号])
+
+rule phrase.nantomo_ienai =
+    [p=副詞 l=何とも|なんとも]{lemma(何とも_뭐라)}
+    (> [p=動詞 l=言う])
+
+rule phrase.nantomo_ienai_split =
+    [p=代名詞 l=何]{retag(副詞, 何とも_뭐라)}
+    [s=と adj]{blank}
+    [s=も adj]{blank}
+    (> [EOS | p=動詞 l=言う|言える | p=補助記号 s=…|。])
+
+rule phrase.yamete =
+    (< [BOS | p=補助記号|感動詞|副詞|接続詞])
+    [p=動詞 l=止める s=やめ f=連用形]{lemma(止める_그만하다)}
+    (> [p=助詞-接続助詞 s=て] [EOS | p=補助記号 | p=助詞-終助詞 | l=呉れる|下さる])
+
+rule phrase.yamero =
+    (< [BOS | p=補助記号|感動詞|副詞|接続詞])
+    [p=動詞 l=止める s=やめろ f=命令形]{lemma(止める_그만하다)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | s=って])
+
+rule phrase.sono_uchi =
+    (< [BOS | p=補助記号|感動詞|接続詞])
+    [p=連体詞 l=其の]{retag(副詞, そのうち_조만간)}
+    [p=名詞 l=内 adj]{blank}
+    (!> [p=助詞|名詞-数詞|助動詞])
+
+rule phrase.to_shita_koto_ga =
+    [p=連体詞 l=此の]?{blank}
+    [p=代名詞]{retag(副詞, "としたことが_나답지 않게")}
+    [s=と adj]{blank}
+    [p=動詞 l=為る s=し adj]{blank}
+    [p=助動詞 s=た adj]{blank}
+    [p=名詞 l=事 adj]{blank}
+    [s=が adj]{blank}
+
+rule phrase.okotoba_ni_amaete =
+    [p=接頭辞 l=御]?{blank}
+    [p=名詞 l=言葉 adj]{retag(副詞, お言葉に甘えて_말씀대로)}
+    [s=に adj]{blank}
+    [p=動詞 l=甘える f=連用形 adj]{blank}
+    [s=て adj]{blank}
+    (!> [p=動詞-非自立可能])
+
+rule phrase.itsumo_ijou_ni_adverb =
+    [s=いつも|何時も]{retag(副詞, "いつも以上に_평소보다 더")}
+    [p=名詞 l=以上 adj]{blank}
+    [s=に adj]{blank}
+
+rule phrase.koko_kara_saki =
+    [p=代名詞 l=此処]{retag(名詞-普通名詞-一般, ここから先_여기서부터)}
+    [s=から adj]{blank}
+    [p=名詞 l=先 adj]{blank}
+
+rule phrase.jissai_no_tokoro =
+    [p=名詞|副詞 l=実際|実]{retag(副詞, 実際のところ_사실)}
+    [s=の adj]{blank}
+    [p=名詞 l=所 adj]{blank}
+    (!> [s=は|を|が|に|で|も])
+
+rule phrase.sorya_sou_da =
+    [p=感動詞 l=そりゃ_그야]{blank}
+    [p=副詞 l=そう]{retag(形状詞-一般, 当然)}
+    (> [l=だ|です | p=助詞-終助詞 | EOS])
+
+rule phrase.iu_no_mo_nan_da_ga =
+    (< [p=助詞-準体助詞 s=の] [s=も])
+    [p=代名詞 l=何]{retag(形状詞-一般, 何だ_뭐하다)}
+    (> [l=だ|です] [p=助詞-接続助詞 s=が|けど|けれど])
+
+rule phrase.sono_tame_no =
+    [p=連体詞 l=其の]{retag(連体詞, "そのための_그걸 위한")}
+    [p=名詞 l=為 adj]{blank}
+    [p=助詞-格助詞 s=の adj]{blank}
+
+rule phrase.sonna_koto_arimasen =
+    [p=連体詞 l=そんな]{blank}
+    [p=名詞 l=事 adj]{blank}
+    [s=は adj]?{blank}
+    [p=動詞 l=有る f=連用形]{lemma(有る_그렇다)}
+    (> [l=ます] [l=ぬ|ず|ん])
+
+rule phrase.aa_mou_adverb =
+    (< [BOS | p=補助記号|感動詞])
+    [p=副詞 l=ああ]{retag(感動詞-一般, ああ)}
+    (> [l=もう])
+
+rule phrase.aa_mou_bare =
+    (< [s=ああ|あー|あぁ])
+    [p=副詞 l=もう|もう_이미 adj]{retag(感動詞-一般, もう_진짜)}
+    (!> [p=形状詞|連体詞|名詞|動詞])
+
+rule phrase.nanraka =
+    [p=代名詞 l=何]{token(s=なんらか p=連体詞 l=なんらかの_어떤 t= f=)}
+    [p=接尾辞 l=等 s=ら adj]{blank}
+    [p=助詞-副助詞 s=か adj]{blank}
+    [s=の adj]?{blank}
+
+rule phrase.kono_saki =
+    [p=連体詞 l=此の]{retag(名詞-普通名詞-一般, この先_앞으로)}
+    [p=名詞 l=先 adj]{blank}
+    (> [s=も | p=補助記号 s=、 | l=ずっと])
+
+rule phrase.koko_saikin =
+    [p=代名詞 l=此処]{blank}
+    [p=名詞 l=最近 adj]{lemma(最近_요즘)}
+
+rule phrase.kore_de_yoshi =
+    (< [BOS | p=補助記号|感動詞])
+    [p=代名詞 l=此れ]
+    [s=で adj]
+    [p=感動詞|形容詞 s=よし adj]{token(s=いい p=形容詞-一般 l=もう良い_됐다 t=形容詞 f=終止形-一般 k=イイ)}
+
+rule phrase.chikai_uchi =
+    [p=形容詞 l=近い]{retag(副詞, 近いうちに_조만간)}
+    [p=名詞 l=内 adj]{blank}
+    [s=に adj]?{blank}
+
+rule phrase.dou_shiyou_mo =
+    [p=副詞 l=どう s=どー|どお|どぉ|どうー]{blank}
+    [p=名詞 l=仕様 s=しよう adj]{blank}
+    [s=も adj]{blank}
+    [l=無い|ない adj]{token(p=形容詞-一般 l="どうしようもない_어쩔 수 없다" t=形容詞 no_orth)}
+
+rule phrase.iikata_suru =
+    [p=動詞 l=言う f=連用形]{retag(名詞-普通名詞-一般, 言い方_식으로)}
+    [p=接尾辞 l=方 adj]{blank}
+    [s=を adj]?{blank}
+    [p=動詞 l=為る]{lemma(為る_말하다)}
+
+rule phrase.baka_ie =
+    [p=名詞 l=馬鹿]{token(p=感動詞-一般 l="馬鹿を言え_바보 같은 소리 마" t= f=)}
+    [s=を adj]?{blank}
+    [p=動詞 l=言う f=命令形 adj]{blank}
+
+rule phrase.baka_iu =
+    [p=名詞 l=馬鹿]{retag(名詞-普通名詞-一般, "馬鹿_바보 같은 소리")}
+    [s=を adj]?
+    [p=動詞 l=言う adj]{lemma(言う_하다)}
+
+rule phrase.kanawanai =
+    (!< [p=名詞 l=願い|夢|望み|恋] [p=助詞])
+    [p=動詞 l=敵う f=未然形]{blank}
+    [p=助動詞 l=ない adj]{token(p=形容詞-一般 l="敵わない_당해낼 수 없다" t=形容詞)}
+
+rule sakusaku.progress =
+    [p=副詞 s=さくさく|サクサク|サクッと|しゃきしゃき|シャキシャキ]{retag(副詞, さくさく_빠르게)}
+    (> [p=助詞-格助詞 s=と]? [p=動詞 l=進む|進める|始める|回す|回る|終わる|終える|終わらせる|片付く|片付ける|済ませる|行く|遣る|省く|倒す|動く|働く|読む|解く|決まる|決める | p=名詞-普通名詞-サ変可能 l=展開|作業|進行|処理|攻略|省略|仕事])
+
+rule phrase.mama_naranai =
+    (!< [f=連体形|終止形 | p=助詞-格助詞 s=の | p=連体詞])
+    [p=名詞 l=侭 s=まま|儘|侭]{retag(副詞, "ままならない_뜻대로")}
+    (> [p=動詞 l=成る f=未然形|連用形 adj] [p=助動詞 l=ます f=未然形 adj]? [p=助動詞 l=ない|ず|ぬ adj])
+
+rule phrase.saiwai_desu =
+    (< [p=助詞-接続助詞 s=ば|と | p=助動詞 l=た|たら f=仮定形])
+    [p=名詞 l=幸い|幸い_다행]{retag(感動詞-一般, "幸いです_감사하겠습니다")}
+    [p=助動詞 l=です f=終止形 adj]{blank}
+
+rule phrase.issho_ga_ii =
+    [p=名詞 l=一緒]{lemma("一緒_함께인 것")}
+    (> [p=助詞-格助詞 s=が] [p=形容詞 l=良い])
+
+rule phrase.ima_ichido =
+    [p=名詞|接頭辞 s=今]{retag(副詞, "今一度_다시 한번")}
+    [p=名詞-数詞 l=一 adj]{blank}
+    [l=度 adj]{blank}
+
+rule phrase.tei_yoku =
+    (!< [p=連体詞|動詞|形容詞|助動詞 | s=の])
+    [p=名詞 l=体]{retag(副詞, "体よく_그럴듯하게")}
+    [p=形容詞 l=良い s=よく adj]{blank}
+    (> [p=動詞 l=断る|追い払う|追い出す|追い返す|使う|押し付ける | p=名詞-普通名詞-サ変可能])
+
+rule phrase.nanigoto_mo_any =
+    [p=名詞 l=何事]{retag(副詞, "何事も_뭐든")}
+    [p=助詞-係助詞 l=も adj]{blank}
+    (> [p=名詞|副詞|形状詞|形容詞|代名詞|連体詞|接頭辞|動詞 !l=無い|有る|起こる|起きる | p=補助記号-読点])
+    (!> [!p=補助記号-句点]* [l=無い|ない|ぬ|ず|まい|なし])
+
+rule phrase.nanigoto_mo_none =
+    [p=名詞 l=何事]{lemma("何事_아무 일")}
+    (> [p=助詞-係助詞 l=も])
+
+rule phrase.onegai_itasu =
+    (!< [p=助詞-格助詞 s=から] [p=助詞-係助詞 s=も])
+    [p=接頭辞 l=御]{token(p=動詞-一般 l="お願い致す_부탁드리다" t=五段-サ行 f=連用形-一般)}
+    [p=動詞 l=願う f=連用形 adj]{blank}
+    [p=動詞 l=致す f=連用形 adj]{blank}
+
+rule phrase.majiri_ni_after_stem =
+    [p=動詞 f=連用形]{token(p=名詞-普通名詞-一般 t= f=)}
+    [p=接尾辞|名詞 l=交じり|混じり adj]{token(s=交じりに p=副詞 l="交じりに_섞어")}
+    [p=助詞-格助詞|助動詞 s=に adj]{blank}
+
+rule phrase.majiri_ni =
+    [p=接尾辞|名詞 l=交じり|混じり]{token(s=交じりに p=副詞 l="交じりに_섞어")}
+    [p=助詞-格助詞|助動詞 s=に adj]{blank}
+
+rule phrase.aratamemashite =
+    [p=動詞 l=改める f=連用形]{retag(副詞, "改めまして_다시 한번")}
+    [p=助動詞 l=ます adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+
+rule phrase.no_tame_wo_omou = (< [p=名詞|代名詞|接尾辞]) [p=助詞-格助詞 s=の]{blank}
+    [p=名詞 l=為 adj]{blank} (> [s=を p=助詞-格助詞 adj] [p=動詞 l=思う|考える])
+rule phrase.masaka_to_wa_omou = [p=副詞 l=まさか|よもや] [s=と adj]{blank} [s=は adj]{blank}
+    [p=動詞 l=思う adj]{retag(形容詞-一般, 思う_싶다)} (!> [l=たい|られる|れる])

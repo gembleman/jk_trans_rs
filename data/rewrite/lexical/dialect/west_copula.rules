@@ -1,0 +1,65 @@
+phase lexical
+
+rule west_copula.ya_final =
+    (< [p=名詞 !p=名詞-数詞 | p=形状詞 | p=代名詞])
+    [p=助詞-副助詞 s=や]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (> [EOS | p=補助記号-句点 | p=助詞-終助詞 s=な|ね|わ|で|ぞ|よ | p=助動詞 s=ちゃ])
+
+rule west_copula.ya_quote =
+    (< [p=名詞 !p=名詞-数詞 | p=形状詞 | p=代名詞])
+    [p=助詞-副助詞 s=や]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (> [p=助詞-格助詞 s=と|って])
+
+rule west_copula.ya_before_kara =
+    (< [p=名詞 !p=名詞-数詞 | p=形状詞 | p=代名詞])
+    [p=助詞-副助詞 s=や]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    (> [p=名詞 l=サカイ s=さかい | p=助詞-接続助詞 s=さかい|けど|けれど|から|ので|し])
+
+rule west_copula.ya_not =
+    (< [p=名詞 !p=名詞-数詞 | p=形状詞 | p=代名詞])
+    [p=助詞-副助詞 s=や]{token(s=じゃ p=助動詞 l=だ t=助動詞-ダ f=連用形-融合)}
+    (> [p=形容詞-非自立可能 l=無い | p=助動詞 l=ない])
+
+rule west_copula.ya_past =
+    (< [p=名詞 !p=名詞-数詞 !p=名詞-普通名詞-サ変可能 !l=事|物|所|訳 | p=形状詞])
+    [p=動詞 l=遣る s=やっ f=連用形-促音便]{token(s=だっ p=助動詞 l=だ t=助動詞-ダ f=連用形-促音便)}
+    [p=助動詞 l=た s=た]
+    [p=助詞-準体助詞 s=ん]
+
+rule west_copula.sakai_noun =
+    (< [p=助詞-副助詞 s=や | p=助動詞 l=や|だ s=や|だ | p=動詞 f=終止形 | p=形容詞 f=終止形])
+    [p=名詞 l=サカイ s=さかい]{token(s=から p=助詞-接続助詞 l=から t= f=)}
+
+rule west_copula.jan_interjection =
+    (< [p=感動詞 l=ええ | p=名詞 | p=形状詞 | p=形容詞 | p=代名詞])
+    [p=感動詞 s=やん|やーん]{token(s=じゃん p=助詞-終助詞 l=じゃん t= f=)}
+    (> [EOS | p=補助記号])
+
+rule west_copula.yanke_verb =
+    (< [p=形容詞 | p=感動詞 l=ええ | p=名詞 | p=形状詞 | p=助詞-準体助詞])
+    [p=動詞 l=止む s=やん]{token(s=じゃん p=助詞-終助詞 l=じゃん t= f=)}
+    ke:[p=助詞 s=け|けん]{blank}
+    (> [EOS | p=補助記号])
+
+rule west_copula.yanke_after_no =
+    (< [p=助詞-準体助詞])
+    [p=助動詞 l=や f=未然形]{token(s=じゃん p=助詞-終助詞 l=じゃん t= f=)}
+    [p=助動詞 l=ず s=ん]{blank}
+    [p=助詞-終助詞 s=け]{blank}
+    (> [EOS | p=補助記号])
+
+rule west_copula.te_n_past =
+    (< [p=動詞 f=連用形])
+    [p=助動詞 l=てる s=てん f=終止形-撥音便]{token(s=た p=助動詞 l=た t=助動詞-タ f=終止形-一般)}
+    (> [EOS | p=補助記号])
+
+rule west_copula.te_n_past_after_kure =
+    (< [p=助詞-接続助詞 s=て|で])
+    [p=動詞-非自立可能 f=命令形]{token(f=連用形-一般)}
+    [p=助詞-終助詞 s=てん]{token(s=た p=助動詞 l=た t=助動詞-タ f=終止形-一般)}
+    (> [EOS | p=補助記号])
+
+rule west_copula.te_n_past_after_u_verb =
+    [p=動詞 s=う$ f=終止形 !fk=fused]{token(f=連用形-ウ音便)}
+    [p=助詞-終助詞 s=てん]{token(s=た p=助動詞 l=た t=助動詞-タ f=終止形-一般)}
+    (> [EOS | p=補助記号])

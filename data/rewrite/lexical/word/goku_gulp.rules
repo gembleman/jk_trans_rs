@@ -1,0 +1,5 @@
+phase lexical
+
+rule goku_gulp.sound =
+    [p=副詞 l=極く k=ゴク]{retag(感動詞-一般, ごく)}
+    (!> [p=名詞|代名詞|形容詞|形状詞|連体詞|副詞|動詞|接頭辞])

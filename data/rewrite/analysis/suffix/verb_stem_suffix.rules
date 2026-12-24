@@ -1,0 +1,62 @@
+phase analysis
+
+rule verb_stem_suffix.gachi_suru_noun =
+    noun:[p=名詞-普通名詞-サ変形状詞可能]{token(p=名詞-普通名詞-サ変可能)}
+    (> [p=動詞-非自立可能 l=為る f=連用形 !fk=fused] [p=接尾辞-形状詞的 l=勝ち s=がち])
+    anchor noun: s=*
+
+rule verb_stem_suffix.kimi_renyou =
+    verb:[p=動詞 f=連用形 !fk=fused]{token(f=連体形-一般)}
+    (> [p=名詞-普通名詞-一般 l=気味 s=気味])
+    anchor verb: s=*
+
+rule verb_stem_suffix.kimi_ga_warui =
+    kimi:[p=名詞-普通名詞-一般 l=気味 s=気味]{token(l=気分)}
+    (> [p=助詞 s=が|の] [p=形容詞 l=悪い])
+    anchor kimi: s=*
+
+rule verb_stem_suffix.you_volitional =
+    verb:[p=動詞|助動詞 f=意志推量形 s=よう$ !fk=fused]
+    (> [p=助詞 s=が|も|は|の] [(p=形容詞-非自立可能 l=無い | p=動詞 l=有る) !f=意志推量])
+    anchor verb: s=*
+    => verb => split(token(s=$verb.s[:-2] f=連用形-一般 inherit) + token(s=よう p=接尾辞-名詞的-一般 l=様 t= f= k=ヨウ fresh=和))
+
+rule verb_stem_suffix.gachi_noun_stem =
+    noun:[p=名詞-普通名詞-一般 s=り$ !l=曇り]{token(p=動詞-一般 l=$noun.s[:-1]る t=五段-ラ行 f=連用形-一般)}
+    (> [p=接尾辞-形状詞的 l=勝ち s=がち])
+    anchor noun: s=*
+
+rule verb_stem_suffix.fuu_noun =
+    (!< [p=助詞 s=を|が|に])
+    verb:[p=動詞-一般 f=連用形 !fk=fused]{token(p=名詞-普通名詞-一般 l=$verb.s t= f=)}
+    (> [p=接尾辞-形状詞的 l=風 s=風] [s=の|な|に|だ|で|です])
+    anchor verb: s=*
+
+rule verb_stem_suffix.agari_masu =
+    noun:[p=名詞-普通名詞-一般 s=上がり$ s:any[3:]]
+    (> [p=助動詞 l=ます])
+    anchor noun: s=*
+    => noun => split(token(s=$noun.s[:-3] l=$noun.s[:-3] k=$noun.k[:-3]) + token(s=上がり p=動詞-一般 l=上がる t=五段-ラ行 f=連用形-一般 k=アガリ fresh=和))
+
+rule verb_stem_suffix.gachi_becoming =
+    (< [p=動詞|助動詞 f=連用形 !fk=fused | p=名詞-普通名詞-一般 s=り$])
+    gachi:[p=接尾辞-形状詞的 l=勝ち s=がち]
+    ni:[p=助動詞|助詞-格助詞 s=に]
+    (> [p=動詞 l=成る f=連用形])
+    => gachi, ni => merge(s=$s p=接尾辞-形容詞的 l=易い t=形容詞 f=連用形-一般 k=ヤスク fresh=和)
+
+rule verb_stem_suffix.teki_de_good =
+    (< [p=接尾辞-形状詞的 l=的])
+    [p=助動詞 l=だ s=で]
+    good:[p=形容詞-非自立可能 l=良い]{token(p=形容詞-一般)}
+    anchor good: l=良い
+
+rule verb_stem_suffix.wind_noun =
+    (< [p=助詞 s=を] [p=動詞 f=連用形 !fk=fused])
+    wind:[p=接尾辞-形状詞的 l=風 s=風]{token(p=名詞-普通名詞-一般)}
+    (> [p=助詞-格助詞 s=を|が])
+
+rule verb_stem_suffix.rise_masu =
+    noun:[p=名詞-普通名詞-サ変可能 s=上がり$|下がり$ s:any[4:]]{token(p=動詞-一般 l=$noun.lする t=サ行変格 f=連用形-一般)}
+    (> [p=助動詞 l=ます])
+    anchor noun: s=*

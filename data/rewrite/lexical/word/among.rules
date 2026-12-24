@@ -1,0 +1,95 @@
+phase lexical
+
+use common::people::{%PERSON_WLSP}
+use common::verb_senses::{@UCHI_MOTION_VERBS}
+
+rule among.uchi_no = (< [p=連体詞 s=この|その]) uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{token(l=内_중)} (> [p=助詞-格助詞 s=の])
+
+rule among.uchi_numeral =
+    (< [!(p=動詞|形容詞|助動詞 f=連体形)])
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{token(l=内_중)}
+    (> [p=名詞-数詞])
+
+rule among.uchi_no_after_noun =
+    (< [p=名詞|代名詞 !%PERSON_WLSP !nc=body|emotion !l=今 !sc=time_boundary_noun|season_daypart_word | p=接尾辞-名詞的 !sc=name_honorific_suffix] [p=助詞-格助詞 s=の])
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{token(l=内_중)}
+    (> [p=助詞-格助詞 s=の|で | p=補助記号-読点])
+
+rule among.uchi_before_noun =
+    (< [p=名詞|代名詞 !%PERSON_WLSP !nc=body|emotion !l=今 !sc=time_boundary_noun|season_daypart_word | p=接尾辞-名詞的 !sc=name_honorific_suffix] [p=助詞-格助詞 s=の])
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち]{token(l=内_중)}
+    (> [p=名詞 !p=名詞-数詞])
+
+rule among.uchi_period_boundary =
+    noun:[p=名詞 sc=time_boundary_noun|season_daypart_word|de_instant_noun]{blank}
+    [p=助詞-格助詞 s=の]{blank}
+    [p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{copy(noun)}
+    (> [p=助詞 s=に|は|から])
+
+rule among.uchi_now =
+    noun:[p=名詞 l=今 k=イマ]{blank}
+    [p=助詞-格助詞 s=の]{blank}
+    [p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{copy(noun)}
+    (!> [p=助詞-格助詞 s=に])
+
+rule among.uchi_negated_state =
+    (< [p=接頭辞 l=無] [p=名詞])
+    [p=助詞-格助詞 s=の]{blank}
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{token(l=内_중)}
+    (> [p=助詞-格助詞 s=に])
+
+rule among.uchi_inner_mind =
+    (< [p=名詞 !p=名詞-普通名詞-助数詞可能 nc=body|emotion])
+    [p=助詞-格助詞 s=の]{blank}
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{token(l=中_속)}
+    (> [p=助詞 !s=の])
+
+rule among.uchi_time_span =
+    (< [p=名詞 !p=名詞-普通名詞-助数詞可能 !l=今 ex=time_span_noun !nc=quantity !sc=time_boundary_noun|season_daypart_word|de_boundary_time_noun|de_instant_noun] [p=助詞-格助詞 s=の])
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{token(l=内_중)}
+    (> [p=助詞 s=に|は])
+
+rule among.uchi_state_person =
+    (< [p=名詞-普通名詞 !p=名詞-普通名詞-副詞可能 nc=person] [p=助詞-格助詞 s=の])
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{token(s=時 l=時 k=トキ)}
+    (> [p=助詞 s=に|は|から])
+    (!> [p=助詞 s=に|へ] [p=動詞 l=@UCHI_MOTION_VERBS | p=動詞 l=行く])
+
+rule among.naka_mind_or_nature =
+    (< [p=名詞 !p=名詞-固有名詞 wc=1.3|1.5 !wc=1.56|1.57 !nc=body !l=心|胸|頭] [p=助詞-格助詞 s=の])
+    naka:[p=名詞-普通名詞-副詞可能 l=中 s=中|なか]{token(l=中_속)}
+    (> [p=助詞 !s=で|から | p=補助記号])
+
+rule among.naka_immersion =
+    (< [p=名詞 sc=naka_immersion_noun | p=名詞 l=生命|命|人生|日常] [p=助詞-格助詞 s=の])
+    naka:[p=名詞-普通名詞-副詞可能 l=中 s=中|なか]{token(l=中_속)}
+    (> [p=助詞 !s=で|から | p=補助記号-句点])
+
+rule among.naka_counter =
+    (< [p=名詞-数詞] [p=接尾辞]? [p=助詞-格助詞 s=の])
+    naka:[p=名詞 s=中]{retag(名詞-普通名詞-一般, 内_중)}
+
+rule among.naka_selection =
+    sono:[p=連体詞 l=其の k=ソノ]{token(s= p=空白)}
+    naka:[p=名詞-普通名詞-副詞可能 l=中 s=中]{token(l=中_그중)}
+    (> [p=助詞-格助詞 s=で])
+
+rule among.naka_circumstance =
+    (< [p=動詞|形容詞 f=連体形 | p=助動詞 f=連体形 !l=です|ます])
+    naka:[p=名詞-普通名詞-副詞可能 l=中 s=中]{token(l=中_가운데)}
+
+rule among.naka_kana_circumstance =
+    (< [p=動詞|形容詞 f=連体形 | p=助動詞 f=連体形 !l=です|ます])
+    naka:[p=名詞-普通名詞-副詞可能 l=中 k=ナカ]{token(l=中_가운데)}
+    (> [!EOS !p=補助記号-句点 !s=!|?])
+
+rule among.aida_time_span_noun =
+    (< [!p=名詞-数詞])
+    noun:[p=名詞 !s=今 ex=time_span_noun]{blank}
+    [p=助詞-格助詞 s=の]{copy(noun)}
+    aida:[p=名詞-普通名詞-副詞可能 l=間 s=間|あいだ]{token(l=間_동안)}
+
+rule among.aida_time_span_clause =
+    (< [p=動詞 f=連体形 | p=助動詞 s=てる|でる f=連体形])
+    aida:[p=名詞-普通名詞-副詞可能 l=間 s=間|あいだ]{token(l=間_동안)}
+    (> [!s=も])

@@ -1,0 +1,9 @@
+phase analysis
+
+rule ni_okeru.after_bracket =
+    (< [p=補助記号-括弧閉 | p=補助記号-一般 s=%])
+    に:[p=助詞-格助詞 s=に]
+    おけ:[p=動詞 l=於く s=おけ adj]
+    る:[p=助動詞 l=り s=る adj]
+    (!> [p=助詞|助動詞])
+    => に, おけ, る => merge(s=$s p=助詞-格助詞 l=における t= f= k=ニオケル fresh)

@@ -1,0 +1,6 @@
+phase analysis
+
+rule yarase.after_te =
+    (< [p=助詞-接続助詞 s=て|で])
+    [p=動詞-非自立可能 l=遣る k=ヤラ f=未然形 !fk=fused]{token(p=動詞-一般 l=為る t=サ行変格 f=未然形-一般)}
+    (> [p=助動詞 l=せる])

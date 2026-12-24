@@ -1,0 +1,17 @@
+phase lexical
+
+use common::korean_place_cue::{%KOREA_PLACE_CUE}
+use common::spellings::{@SOUL_COMPOUND_HEADS}
+
+rule seoul.goal_particle =
+    (< [!(s[-1:]:kata|"ー")])
+    [p=名詞-普通名詞-一般 l=ソウル-soul k=ソウル]{token(p=名詞-固有名詞-地名-一般 l=ソウル)}
+    (> [p=助詞-格助詞 s=に|で|へ|から|まで])
+
+rule seoul.cue_after = [p=名詞-普通名詞-一般 l=ソウル-soul k=ソウル]{token(p=名詞-固有名詞-地名-一般 l=ソウル)} (> [_]*? [%KOREA_PLACE_CUE])
+
+rule seoul.soul_compound = [p=名詞-固有名詞 l=ソウル k=ソウル]{retag(名詞-普通名詞-一般, ソウル-soul)} (> [p=名詞 s=@SOUL_COMPOUND_HEADS])
+
+rule seoul.possessive_noun =
+    [p=名詞-普通名詞-一般 l=ソウル-soul k=ソウル]{token(p=名詞-固有名詞-地名-一般 l=ソウル)}
+    (> [p=助詞-格助詞 s=の] [p=名詞 sc=de_place])

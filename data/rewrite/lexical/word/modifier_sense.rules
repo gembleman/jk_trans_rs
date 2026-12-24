@@ -1,0 +1,170 @@
+phase lexical
+
+use common::boundary::{%SENTENCE_BOUNDARY}
+use common::daitai::{
+    %DAITAI_ATTRIBUTIVE_HEAD,
+    %DAITAI_PREMISE_COMMA,
+    %DAITAI_PREMISE_DEMONSTRATIVE_CLAUSE,
+    %DAITAI_PREMISE_ELLIPSIS_QUOTE,
+    %DAITAI_PREMISE_FILLER,
+    %DAITAI_PREMISE_TOPIC,
+    %DAITAI_PREMISE_TOPIC_PAIR,
+    %DAITAI_PREMISE_WH,
+    %DAITAI_UNIVERSAL_ITSUMO,
+    %DAITAI_UNIVERSAL_WH,
+}
+
+rule yoku.degree.niru = [p=副詞 l=良く]{retag(副詞, 良く_아주)} (> [p=動詞 l=似る])
+
+rule atarashii.adverb.verb = [p=形容詞 l=新しい k=アタラシク f=連用形]{retag(副詞, 新しく_새로)} (> [p=動詞 !l=成る|為る|感ずる|見える|思う])
+
+rule aru.exists_before_shaped =
+    (< [p=名詞|代名詞|接尾辞-名詞的] [p=助詞-格助詞 s=に])
+    [p=連体詞 l=或る s=ある]{token(p=動詞-非自立可能 l=有る t=五段-ラ行 f=連体形-一般)}
+    (> [p=形状詞|形容詞|接頭辞])
+
+rule daiji.cherish.person =
+    [p=形状詞 l=大事]{lemma(大事_소중하다)}
+    (> [p=助動詞 s=な] [p=接頭辞]? [p=名詞 wc=1.20|1.21|1.22|1.23|1.24 | p=名詞 l=人|方|友達|家族 | p=名詞-固有名詞-人名 | p=代名詞 !sc=non_person_pronoun|deictic_thing_pronoun|deictic_place_pronoun_near])
+
+rule daiji.cherish.ni =
+    [p=形状詞 l=大事]{lemma(大事_소중하다)}
+    (> [p=形状詞-助動詞語幹]? [p=助動詞 l=だ s=に])
+    (!> [p=形状詞-助動詞語幹]? [p=助動詞 l=だ s=に] [p=動詞 l=成る])
+
+rule takusan.attributive.no = [p=形状詞 l=沢山]{retag(連体詞, 沢山_많은)} [p=助詞-格助詞 s=の]{blank} (> [p=名詞])
+
+rule hijou.emergency.no = [p=形状詞 l=非常 k=ヒジョウ]{retag(名詞-普通名詞-一般, 非常)} (> [p=助詞-格助詞 s=の adj] [p=名詞])
+
+rule shumi.taste.evaluation =
+    [p=名詞 l=趣味]{retag(名詞-普通名詞-一般, 趣味_취향)}
+    (> [p=助詞-格助詞|助詞-係助詞 s=が|は|も adj] [p=形容詞 l=良い|悪い|渋い adj])
+
+rule niru.attributive.to =
+    (< [p=助詞-格助詞 s=と] [p=副詞]?)
+    似:[p=動詞 l=似る f=連用形]{retag(連体詞, 似た_비슷한)}
+    [p=助動詞 l=た f=連体形]{blank}
+    (> [p=名詞])
+
+rule douride.adverb =
+    どうり:[p=名詞 l=道理|通り s=どうり|道理]{retag(副詞, どうりで_어쩐지)}
+    で:[p=助詞-格助詞 s=で]{blank}
+
+rule ato_sukoshi =
+    (!< [p=助詞 s=の])
+    ato:[p=名詞 s=あと|後]{blank}
+    sukoshi:[p=副詞 l=少し k=スコシ]{retag(副詞, "あと少し_조금만 더")}
+    (> [!s=で|の|だけ|しか|ずつ|も|は|ほど|より|から])
+
+rule tokoro.understood_part.negative =
+    (< [p=動詞 l=分かる|解る|判る|読める|理解 f=未然形] [p=助動詞 l=ない f=連体形])
+    [p=名詞 s=ところ|所|とこ]{retag(名詞-普通名詞-一般, ところ_부분)}
+
+rule takai.height.verb =
+    [p=形容詞 l=高い s=高く f=連用形]{retag(副詞, 高く_높이)}
+    (> [p=動詞 l=登る|上る|昇る|上がる|飛ぶ|掲げる|積む|積み上げる|持ち上げる|舞う|そびえる|跳ぶ|跳ねる|投げる|上げる])
+
+rule nagai.duration.verb =
+    [p=形容詞 l=長い k=ナガク f=連用形]{retag(副詞, 長く_오래)}
+    (> [p=動詞 l=掛かる|かかる|続く|待つ|生きる|住む|眠る|使う|持つ|残る|滞在])
+
+rule kirei.clean.suru =
+    [p=形状詞 l=奇麗]{retag(副詞, きれいに_깨끗이)}
+    ni:[p=助動詞 l=だ s=に]{blank}
+    (> [p=補助記号-一般|補助記号-読点]*3? [p=動詞 l=為る])
+
+rule yasashii.easy.task_noun =
+    [p=形容詞 l=優しい s=^やさし]{lemma(易しい)}
+    (> [p=名詞 l=問題|問い|問|試験|テスト|クイズ|質問|英語|文章|課題|宿題|説明|ルール])
+
+rule yasashii.easy.task_subject =
+    (< [p=名詞 l=問題|問い|問|試験|テスト|クイズ|質問|英語|文章|課題|宿題|説明|ルール] [p=助詞-格助詞|助詞-係助詞 s=が|は|も] [p=副詞]?)
+    [p=形容詞 l=優しい s=^やさし]{lemma(易しい)}
+
+rule chiisai.childhood.koro =
+    [p=形容詞 l=小さい]{lemma(幼い)}
+    (> [p=助動詞 l=た]? [p=名詞-普通名詞-副詞可能 l=頃])
+
+rule chiisai.childhood.koro_adnominal =
+    [p=連体詞 l=小さな]{retag(連体詞, 小さな_어린)}
+    (> [p=名詞-普通名詞-副詞可能 l=頃])
+
+rule chiisai.childhood.toki_kara =
+    (!< [p=名詞-普通名詞 !nc=person|animal] [p=助詞 s=は|が|も])
+    [p=形容詞 l=小さい]{lemma(幼い)}
+    (> [p=助動詞 l=た]? [p=名詞-普通名詞-副詞可能 l=時] [p=助詞 s=から])
+
+rule chiisai.childhood.person_toki =
+    (< [p=名詞|代名詞 nc=person] [p=助詞 s=は|が|も])
+    [p=形容詞 l=小さい]{lemma(幼い)}
+    (> [p=助動詞 l=た]? [p=名詞-普通名詞-副詞可能 l=時])
+
+rule bonbon.fire.verb =
+    [p=副詞 l=ぼんぼん]{retag(副詞, ぼんぼん_활활)}
+    (> [p=助詞-格助詞 s=と adj]? [p=動詞 l=燃える|燃やす|燃え上がる|燃え広がる|焼ける|焦げる])
+
+rule genki.live.verb =
+    [p=名詞 l=元気 k=ゲンキ]{blank}
+    de:[p=助詞-格助詞 s=で]{retag(副詞, 元気で_건강하게)}
+    (> [p=動詞 l=過ごす|暮らす|生きる|働く|頑張る])
+
+rule kokoro_kara.adverb =
+    (< [BOS | p=助詞 !s=の | p=補助記号 | p=副詞 | p=接続詞])
+    kokoro:[p=名詞 s=心]{retag(副詞, 心から_진심)}
+    kara:[p=助詞-格助詞 s=から]{blank}
+    (> [!s=の])
+
+rule kokoro_kara.attributive =
+    (< [BOS | p=助詞 !s=の | p=補助記号 | p=副詞 | p=接続詞])
+    kokoro:[p=名詞 s=心]{retag(連体詞, 心からの_진심)}
+    kara:[p=助詞-格助詞 s=から]{blank}
+    no:[p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞 | p=接頭辞])
+
+rule daitai.demand_what =
+    (< [BOS | p=補助記号])
+    daitai:[p=名詞-普通名詞-副詞可能 l=大体 s=大体|だいたい|ダイタイ]{retag(副詞, 大体_대체)}
+    (> [p=代名詞 l=何] [p=助動詞 l=だ])
+
+rule daitai.roughly_known =
+    daitai:[p=名詞-普通名詞-副詞可能 l=大体 s=大体|だいたい|ダイタイ]{retag(副詞, 大体_대충)}
+    (> [s=、] [p=動詞 l=分かる | p=名詞-普通名詞-サ変可能 l=理解|把握])
+
+rule daitai.premise.boundary =
+    (< [%SENTENCE_BOUNDARY])
+    daitai:[p=名詞-普通名詞-副詞可能 l=大体 s=大体|だいたい|ダイタイ]{retag(副詞, 大体_애초에)}
+    copula:[p=助動詞 l=です]?{blank}
+    tail:[p=助詞-終助詞 l=さ|ね]?{blank}
+    (> (%DAITAI_PREMISE_COMMA | %DAITAI_PREMISE_TOPIC | %DAITAI_PREMISE_TOPIC_PAIR | %DAITAI_PREMISE_DEMONSTRATIVE_CLAUSE | %DAITAI_PREMISE_WH | %DAITAI_PREMISE_FILLER | %DAITAI_PREMISE_ELLIPSIS_QUOTE))
+
+rule daitai.attributive.person =
+    daitai:[p=名詞-普通名詞-副詞可能 l=大体 s=大体|だいたい|ダイタイ]{retag(連体詞, 大体の_대부분의)}
+    no:[p=助詞-格助詞 s=の]{blank}
+    (> [p=接頭辞]? [p=名詞 sc=person])
+
+rule daitai.attributive.rough =
+    daitai:[p=名詞-普通名詞-副詞可能 l=大体 s=大体|だいたい|ダイタイ]{retag(連体詞, 大体の_대략적인)}
+    no:[p=助詞-格助詞 s=の]{blank}
+    (> [%DAITAI_ATTRIBUTIVE_HEAD])
+
+rule daitai.majority.subject =
+    daitai:[p=名詞-普通名詞-副詞可能 l=大体 s=大体|だいたい|ダイタイ]{retag(名詞-普通名詞-一般, 大体_대부분)}
+    (> [p=助詞-格助詞|助詞-係助詞 s=が|は])
+
+rule daitai.almost.universal =
+    daitai:[p=名詞-普通名詞-副詞可能 l=大体 s=大体|だいたい|ダイタイ]{retag(副詞, 大体_거의)}
+    (> (%DAITAI_UNIVERSAL_WH | %DAITAI_UNIVERSAL_ITSUMO))
+
+rule mada_shimo.after_condition =
+    (< [p=助動詞 f=仮定形 | p=助詞-接続助詞 s=ば | p=接続詞 s=たら | p=助詞-係助詞 s=は])
+    mada:[p=副詞 s=まだ]{retag(副詞, まだしも_몰라도)}
+    shimo:[p=助詞-副助詞 s=しも]{blank}
+
+rule mada_shimo.after_condition_comma =
+    (< [p=助動詞 f=仮定形 | p=助詞-接続助詞 s=ば | p=接続詞 s=たら | p=助詞-係助詞 s=は] [p=補助記号 s=、])
+    mada:[p=副詞 s=まだ]{retag(副詞, まだしも_몰라도)}
+    shimo:[p=助詞-副助詞 s=しも]{blank}
+
+rule mada_shimo.otherwise =
+    mada:[p=副詞 s=まだ]{retag(副詞, まだしも_그나마)}
+    shimo:[p=助詞-副助詞 s=しも]{blank}

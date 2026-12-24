@@ -1,0 +1,6 @@
+phase lexical
+
+rule kara_ja_topic.start =
+    (< [p=助詞-格助詞 s=から])
+    [p=接続詞|助詞-格助詞 l=で s=じゃ]{token(s=は p=助詞-係助詞 l=は t= f=)}
+    (> [!l=無い|ない|有る|御座る !p=補助記号-句点])

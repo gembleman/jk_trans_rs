@@ -1,0 +1,3 @@
+phase grammar
+
+rule kimochi.no = [p=動詞|助動詞|形容詞 f=終止形|連体形 !fk=fused] [p=助詞-格助詞 s=の]{retag(助詞-準体助詞, "=")} [p=名詞 l=気持ち k=キモチ] [p=形容詞]

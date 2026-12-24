@@ -1,0 +1,8 @@
+phase analysis
+
+rule nanka_noun.after_noun =
+    (< [p=名詞|代名詞|接尾辞-名詞的 !p=名詞-普通名詞-副詞可能])
+    なん:[p=代名詞 l=何 s=なん]
+    か:[p=助詞-副助詞 s=か]
+    (!> [p=動詞 l=言う])
+    => なん, か => merge(s=$s p=助詞-副助詞 l=なんか)

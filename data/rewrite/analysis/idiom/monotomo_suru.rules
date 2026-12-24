@@ -1,0 +1,9 @@
+phase analysis
+
+rule monotomo_suru.merge =
+    (< [p=助詞-格助詞 s=を])
+    mono:[p=名詞 l=物]
+    to:[p=助詞-格助詞 s=と adj]
+    mo:[p=助詞-係助詞 s=も adj]
+    shi:[p=動詞-非自立可能 l=為る adj]
+    => mono, to, mo, shi => merge(s=$s p=動詞-一般 l=ものともする t=$shi.t f=$shi.f k=$k)

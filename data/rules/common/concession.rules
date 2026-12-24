@@ -1,0 +1,41 @@
+phase common
+
+use common::pos::{@KAKAWARU_LEMMAS}
+
+list CONCESSION_CUE_ADVERBS = どんな|どんなに|どれだけ|どれほど|いかなる|如何なる|たとえ|例え|いくら|いかに
+
+pat CONCESSION_TE_MO = [p=助詞-接続助詞 s=て|で | p=助詞-格助詞 s=で] [p=助詞-係助詞 s=も]
+
+pat CONCESSION_COPULA_DEMO = [p=助動詞 l=だ s=で] [p=助詞-係助詞 s=も]
+
+pat CONCESSION_TO_IE_DO = [p=助詞-格助詞 s=と] [p=動詞 l=言う s=^いえ] [s=ど|ども]
+
+pat CONCESSION_TO_WA_IE = [p=助詞-格助詞 s=と] [p=助詞-係助詞 l=は] [p=動詞 l=言う s=^いえ]
+
+pat IEBA_DO = [s=ど] [p=助詞-係助詞 s=も]?
+
+pat PLAIN_IEBA_DO = [s=ど !p=助動詞] [p=助詞-係助詞 s=も]?
+
+pat CONCESSION_TATTE = [p=助詞-接続助詞 s=たって|だって]
+
+pat CONCESSION_CONJ_TE_MO = [p=助詞-接続助詞 s=て|で] [p=助詞-係助詞 s=も]
+
+pat CONCESSION_KARA_TTE = [p=助詞-接続助詞 s=から] [p=助詞-副助詞 s=って | p=助詞-格助詞 s=と]
+
+pat CONCESSION_DO_DOMO = [_] [p=助詞-接続助詞 s=ど|ども|とも]
+
+pat CONCESSION_VOLITIONAL_TO = [f=意志推量形] [p=助詞-接続助詞 s=と]
+
+pat CONCESSION_VOLITIONAL_LINKER = [f=意志推量形] [p=助詞-接続助詞|助詞-格助詞 s=が|と]
+
+pat CONCESSION_TO_WA_IU = [p=助詞-格助詞 s=と] [p=助詞-係助詞 l=は] [l=^言う]
+
+pat CONCESSION_TOKORO_DE = [p=動詞|形容詞|助動詞|助詞-接続助詞] [p=名詞 l=所] [p=助詞-格助詞 s=で]
+
+pat CONCESSION_YOUGA = [p=動詞] [p=接尾辞 s=よう] [p=助詞-格助詞 s=が] [!(p=形容詞 l=無い)]
+
+pat CONCESSION_NOUN_DE_MO = [p=名詞|代名詞|接尾辞|形状詞] [p=助動詞|助詞-格助詞 s=で] [p=助詞-係助詞 s=も]
+
+pat CONCESSION_NOUN_DA_TTE = [p=名詞|代名詞|接尾辞|形状詞] [p=助動詞 s=だ] [p=助詞-副助詞 s=って]
+
+cond NI_KAKAWARAZU_HOST = p=動詞 l=@KAKAWARU_LEMMAS f=未然形

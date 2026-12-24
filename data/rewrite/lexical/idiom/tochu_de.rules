@@ -1,0 +1,3 @@
+phase lexical
+
+rule tochu_de.time = [p=名詞 l=途中 k=トチュウ] de:[p=助詞-格助詞 l=で s=で]{token(s=に l=に k=ニ)}

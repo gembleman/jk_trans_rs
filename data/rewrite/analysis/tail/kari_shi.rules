@@ -1,0 +1,7 @@
+phase analysis
+
+rule kari_shi.past_adnominal =
+    a:[p=形容詞-一般 t=文語形容詞-ク|文語形容詞-シク f=連用形-補助]
+    し:[p=助動詞 l=き t=文語助動詞-キ s=し f=連体形 !fk=fused adj]
+    => a => token(t=形容詞 f=連用形-促音便)
+       し => token(p=助動詞 l=た t=助動詞-タ f=連体形-一般)

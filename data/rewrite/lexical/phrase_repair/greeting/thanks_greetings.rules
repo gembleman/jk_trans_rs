@@ -1,0 +1,194 @@
+phase lexical
+
+use common::boundary::{%UTTERANCE_END}
+use common::forms::{%STEM_CONTINUATIVE}
+use common::greeting::{@GREETING_INTERJECTIONS, %ARIGATOU}
+use common::pos::{%DOU_ADV, %MO_OR_MOO}
+use common::spellings::{@THANKS_PRECEDING_TIME_WORDS, %PAST_REFERENCE_TIME_WORDS}
+
+rule dm.thanks.arigatou.gozaimashita.present =
+    [%ARIGATOU]
+    [p=動詞 l=御座る]
+    [p=助動詞 l=ます s=まし]{token(s=ます p=助動詞 l=ます t=助動詞-マス f=終止形-一般)}
+    [p=助動詞 l=た]{blank}
+    (!< [%PAST_REFERENCE_TIME_WORDS] [!p=補助記号-句点]*6?)
+    (!< [p=連体詞 s=あの|その] [p=名詞 s=時|とき] [!p=補助記号-句点]*6?)
+
+rule dm.thanks.arigatou.gozaimashita =
+    [%DOU_ADV]{retag(副詞, どうも_정말)}
+    [%MO_OR_MOO]{blank}
+    [%ARIGATOU]{retag(感動詞-一般, ありがとうございました_감사했습니다)}
+    御座る:[p=動詞 l=御座る]
+    ます:[p=助動詞 l=ます]
+    た:[p=助動詞 l=た f=連体]
+    => 御座る, ます, た => blank
+
+rule dm.thanks.arigatou = [%DOU_ADV]{retag(副詞, どうも_정말)} [%MO_OR_MOO]{blank} [%ARIGATOU] (> [!l=御座る])
+
+rule dm.thanks.arigatou.comma = [%DOU_ADV]{retag(副詞, どうも_정말)} [%MO_OR_MOO]{blank} [p=補助記号-読点|補助記号-一般] [%ARIGATOU]
+
+rule dm.thanks.sumanai =
+    [%DOU_ADV]{retag(副詞, どうも_정말)}
+    [%MO_OR_MOO]{blank}
+    (> [p=動詞 s=すみ|すま|済み|済ま|すい|すいま|スミ|スイ | p=名詞 s=失礼|申し訳|申訳|恐縮|迷惑 | p=形容詞 s=すまな|済まな])
+
+rule dm.thanks.sore =
+    [p=代名詞 l=其れ k=ソレ]
+    [p=助詞-係助詞 l=は]
+    どう:[%DOU_ADV]{retag(感動詞-一般, どうも_고마워)}
+    [%MO_OR_MOO]{blank}
+    (> [EOS | p=補助記号])
+
+rule dm.dd.thanks =
+    [%DOU_ADV]{retag(感動詞-一般, どうも_고마워)}
+    も:[%MO_OR_MOO]
+    どう:[%DOU_ADV]
+    も2:[%MO_OR_MOO]
+    [p=補助記号]?
+    [%ARIGATOU]
+    => も, どう, も2 => blank
+
+rule dm.dd = [%DOU_ADV]{retag(感動詞-一般, どうも_안녕하세요)} も:[%MO_OR_MOO] どう:[%DOU_ADV] も2:[%MO_OR_MOO] => も, どう, も2 => blank
+
+rule dm.greet.word_bare = どう:[%DOU_ADV] も:[%MO_OR_MOO] [p=感動詞 s=@GREETING_INTERJECTIONS] => どう, も => blank
+
+rule dm.greet.word_symbol =
+    どう:[%DOU_ADV]
+    も:[%MO_OR_MOO]
+    symbol:[p=補助記号]
+    [p=感動詞 s=@GREETING_INTERJECTIONS]
+    => どう, も, symbol => blank
+
+rule dm.greet.word_two_symbols =
+    どう:[%DOU_ADV]
+    も:[%MO_OR_MOO]
+    symbol:[p=補助記号]
+    symbol2:[p=補助記号]
+    [p=感動詞 s=@GREETING_INTERJECTIONS]
+    => どう, も, symbol, symbol2 => blank
+
+rule dm.greet.name = [%DOU_ADV]{retag(感動詞-一般, どうも_안녕하세요)} [%MO_OR_MOO]{blank} [p=補助記号] [p=名詞-固有名詞]
+
+rule dm.greet.san =
+    [%DOU_ADV]{retag(感動詞-一般, どうも_안녕하세요)}
+    [%MO_OR_MOO]{blank}
+    [p=補助記号]
+    [p=接頭辞 l=御 k=オ|ゴ]
+    [p=名詞]
+    [p=接尾辞 s=さん|様|さま|ちゃん|くん]
+
+rule dm.greet.moo = [%DOU_ADV]{retag(感動詞-一般, どうも_안녕하세요)} [p=助詞-係助詞|感動詞 s=もー|もぉ|もぅ]{blank} [p=補助記号-読点]
+
+rule dm.adv.topic =
+    (< [!s=@THANKS_PRECEDING_TIME_WORDS])
+    [p=助詞-係助詞 l=は]
+    どう:[%DOU_ADV]{retag(副詞, どうも_아무래도)}
+    [p=助詞-係助詞 s=も|もー|もぉ|もぅ]{blank}
+    (> [EOS | p=補助記号 !p=補助記号-読点])
+
+rule dm.adv.topic.comma =
+    (< [!s=@THANKS_PRECEDING_TIME_WORDS])
+    [p=助詞-係助詞 l=は]
+    [p=補助記号-読点]
+    どう:[%DOU_ADV]{retag(副詞, どうも_아무래도)}
+    [p=助詞-係助詞 s=も|もー|もぉ|もぅ]{blank}
+    (> [EOS | p=補助記号 !p=補助記号-読点])
+
+rule dm.greet.yoroshiku = [%DOU_ADV]{retag(感動詞-一般, どうも_안녕하세요)} [%MO_OR_MOO]{blank} [p=補助記号] [p=副詞 l=宜しく k=ヨロシク]
+
+rule dm.greet.oja =
+    [%DOU_ADV]{retag(感動詞-一般, どうも_안녕하세요)}
+    [%MO_OR_MOO]{blank}
+    [p=補助記号]
+    [p=接頭辞 l=御 k=オ|ゴ]
+    [p=名詞 s=邪魔|世話|疲れ|じゃま]
+
+rule dm.greet.name_two_symbols = [%DOU_ADV]{retag(感動詞-一般, どうも_안녕하세요)} [%MO_OR_MOO]{blank} [p=補助記号] [p=補助記号] [p=名詞-固有名詞]
+
+rule dm.thanks.end = [%DOU_ADV]{retag(感動詞-一般, どうも_고마워)} [%MO_OR_MOO]{blank} (> [(EOS | p=補助記号 !p=補助記号-読点) !s=ッ|っ])
+
+rule dm.thanks.ne =
+    (< [!s=が|と|ば|けど|から])
+    [%DOU_ADV]{retag(感動詞-一般, どうも_고마워)}
+    も:[%MO_OR_MOO]
+    ね:[p=助詞-終助詞 s=ね|よ]
+    (> [EOS | p=補助記号])
+    (!< [s=と|ば|から|けど] [p=補助記号-読点])
+    => も, ね => blank
+
+rule dm.adv =
+    [%DOU_ADV]{retag(副詞, どうも_아무래도)}
+    [p=助詞-係助詞 s=も|もー|もぉ|もぅ]{blank}
+    (> [(p=補助記号-読点 | p=動詞 | p=形容詞 | p=助動詞 !s=です|っす|ッス | p=副詞 | p=名詞 | p=代名詞 | p=連体詞 | p=形状詞 | p=接頭辞 | p=助詞-終助詞) !s=こう|こー|そう|そー !(p=動詞 l=為る)])
+
+rule gs.polite =
+    ご:[p=接頭辞 s=ご|御]{retag(感動詞-一般, ご愁傷様_안됐네요)}
+    愁傷:[p=名詞 l=愁傷]
+    様:[p=接尾辞 s=様|さま|サマ]
+    です:[p=助動詞 l=です]
+    (> [%UTTERANCE_END])
+    => 愁傷, 様, です => blank
+       mark ご polite
+
+rule gs.plain =
+    [p=接頭辞 s=ご|御]{retag(感動詞-一般, ご愁傷様_안됐네)}
+    愁傷:[p=名詞 l=愁傷]
+    様:[p=接尾辞 s=様|さま|サマ]
+    (> [%UTTERANCE_END])
+    => 愁傷, 様 => blank
+
+rule yoku.arimasen =
+    [p=副詞 l=良く]{blank}
+    [p=動詞 l=有る k=アリ]{token(s=よく p=形容詞-非自立可能 l=良い t=形容詞 f=連用形-一般)}
+    [p=助動詞 l=ます s=ませ]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    [p=助動詞 l=ず s=ん]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)}
+    (> [!s=でし])
+
+rule hayaku.comma = [p=形容詞 l=早い s=早く f=連用]{retag(副詞, 早く_빨리)} [p=補助記号-読点] [p=形容詞 l=早い s=早く f=連用]
+
+rule hayaku.end =
+    (< [!p=接頭辞 !wc=1.1635 !s=が|今朝])
+    [p=形容詞 l=早い s=早く f=連用]{retag(副詞, 早く_빨리)}
+    (> [EOS | p=補助記号 !p=補助記号-読点 | p=助詞-終助詞 | p=感動詞 | p=形容詞 l=早い s=早く f=連用])
+
+rule nado.detached.polite = (< [p=補助記号-括弧閉]) [p=助詞-副助詞 l=など s=など]{retag(名詞-普通名詞-一般, など_등)} (> [p=助動詞 l=です s=です|でし])
+
+rule nado.clause.genitive =
+    [p=動詞|形容詞|助動詞 f=終止形|連体形 !fk=fused]
+    [p=補助記号-読点]
+    [p=助詞-副助詞 l=など s=など]{retag(名詞-普通名詞-一般, など_등)}
+    (> [p=助詞-格助詞 s=の])
+
+rule nominal.ga.case = [p=名詞|代名詞] [p=助詞-接続助詞 l=が s=が]{retag(助詞-格助詞, が)}
+
+rule nominal.da.kanne =
+    [p=名詞|代名詞|形状詞 | p=動詞 %STEM_CONTINUATIVE]
+    [p=助動詞 l=た s=だ f=終止形|連体形 !fk=fused]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    [p=代名詞 l=彼 k=カン]
+    [p=助詞-終助詞 l=ね]
+
+rule cause.kanne =
+    (< [p=動詞|形容詞|助動詞 f=終止形|連体形 !fk=fused])
+    [p=代名詞 l=彼 k=カン]{token(s=から p=助詞-接続助詞 l=から t= f=)}
+    (> [p=助詞-終助詞 l=ね])
+
+rule disguised_copula.desu = desu:[p=助動詞 l=です f=終止形 !fk=fused s=れす|れふ|れひゅ|でげす]{token(s=$desu.l)}
+
+rule disguised_copula.deshou = [p=助動詞 l=です f=意志推量形 s=れひょう|れしょう]{token(s=でしょう)}
+
+rule disguised_copula.desho = [p=助動詞 l=です f=意志推量形 s=れひょ|れしょ|でげしょ]{token(s=でしょ)}
+
+rule disguised_copula.da = da:[p=助動詞 l=だ f=終止形|連用形-促音便 !fk=fused s=ら|らっ]{token(s=だ$da.s[1:])}
+
+rule disguised_copula.masu = masu:[p=助動詞 l=やんす s=やす|やせ f=終止形|未然形 !fk=fused]{token(s=ま$masu.s[1:] l=ます t=助動詞-マス)}
+
+rule baby.desu.kara = (< [p=助動詞 l=です s=れす|れふ|れひゅ adj]) [p=助詞-格助詞 l=から s=^から]{retag(助詞-接続助詞, から)}
+
+rule hakata.bai = (< [!(s=と|ん) p=助動詞|形容詞]) [p=助詞-終助詞 l=ばい s=ばい]{token(s=よ l=よ)}
+
+rule tsuu.quote.surface = [p=助詞-格助詞 l=と s=っ]{token(s=と)}
+
+rule thanks_greetings.likewise_polite =
+    (< [p=代名詞 l=此方] [p=助詞-係助詞 s=こそ])
+    [p=助動詞 l=です s=です]{blank}
+    (> [EOS | p=補助記号|助詞-終助詞])

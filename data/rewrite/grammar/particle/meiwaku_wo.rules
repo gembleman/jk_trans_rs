@@ -1,0 +1,25 @@
+phase grammar
+
+use common::archaic::{%TONO_REAR_HEAD, %TONO_REAR_SKIP}
+
+rule meiwaku_wo = [s=迷惑] comma:[p=補助記号-読点]{token(s=を p=助詞-格助詞 l=を)} [p=動詞 l=掛ける] => mark comma drop_meiwaku
+
+rule lone_tono.rear_de =
+    (< [%TONO_REAR_HEAD] [%TONO_REAR_SKIP]*)
+    [p=名詞|接尾辞 s=殿]{token(s=後衛 p=名詞-普通名詞-一般 l=後衛 k=コウエイ)}
+    (> [s=で] [!(p=補助記号-句点 | p=補助記号-読点 | p=動詞 l=残る|勤める|務める|努める|引き受ける)]*7 [p=動詞 l=残る|勤める|務める|努める|引き受ける])
+
+rule lone_tono.rear_wo =
+    (< [%TONO_REAR_HEAD] [%TONO_REAR_SKIP]*)
+    [p=名詞|接尾辞 s=殿]{token(s=後衛 p=名詞-普通名詞-一般 l=後衛 k=コウエイ)}
+    (> [s=を|は] [!(p=補助記号-句点 | p=補助記号-読点 | p=動詞 l=勤める|務める|努める|引き受ける)]*7 [p=動詞 l=勤める|務める|努める|引き受ける])
+
+rule lone_tono.san =
+    (< [%TONO_REAR_HEAD] [%TONO_REAR_SKIP]*)
+    tono:[p=名詞|接尾辞 s=殿]{blank(moved)}
+    san:[p=接尾辞 s=さん]{token(s=主君様 p=名詞-普通名詞-一般 l=主君様 k=シュクンサマ)}
+
+rule lone_tono.plain =
+    (< [%TONO_REAR_HEAD] [%TONO_REAR_SKIP]*)
+    [p=名詞|接尾辞 s=殿]{token(s=主君 p=名詞-普通名詞-一般 l=主君 k=シュクン)}
+    (> [!s=様])

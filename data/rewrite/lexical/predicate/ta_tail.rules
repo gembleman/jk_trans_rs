@@ -1,0 +1,45 @@
+phase lexical
+
+rule ta_tail.ga_tame =
+    (< [p=助動詞 l=た|たい])
+    ga:[p=助詞-格助詞 s=が]{blank}
+    tame:[p=名詞 s=ため|為]{token(s=せい p=名詞-普通名詞-一般 l=所為 t= f=)}
+    [p=助詞-格助詞 s=に]
+
+rule ta_tail.n_datta_tari =
+    (< [p=動詞|形容詞|助動詞])
+    no:[p=助詞-準体助詞 s=ん|の]{token(s=もの p=名詞-普通名詞-一般 l=物 t= f=)}
+    [p=助動詞 l=だ s=だっ]
+    [p=助詞-副助詞 s=たり]
+
+rule ta_tail.toka_tte_say =
+    (< [p=動詞 !f=意志推量 | p=形容詞 | p=助動詞])
+    [p=助詞-格助詞 s=と]
+    [p=助詞-副助詞 s=か]
+    tte:[p=助詞-副助詞 s=って]{blank}
+    (> [p=動詞 l=言う k=イウ f=連体])
+
+rule ta_tail.ja_dash_reminder =
+    (< [p=動詞|形容詞|助動詞 f=終止形 !l=だ|です])
+    ja:[p=助動詞 s=じゃ]{token(s=じゃん p=助詞-終助詞 l=じゃん t= f=)}
+    (> [p=補助記号 s=―])
+
+rule ta_tail.toka_de_nai =
+    (< [p=動詞 !f=意志推量 | p=形容詞 | p=助動詞])
+    [p=助詞-格助詞 s=と]
+    [p=助詞-副助詞 s=か]
+    de:[p=助動詞 l=だ s=で]{token(s=じゃ p=助動詞 l=だ t=助動詞-ダ f=連用形-融合)}
+    (> [p=形容詞 l=無い])
+
+rule ta_tail.kedo_comma_split =
+    (< [p=助動詞 l=だ s=だ])
+    ke:[p=助詞-接続助詞 l=けれど s=け]{token(s=けど)}
+    comma:[p=補助記号-読点 s=、 adj]{blank}
+    do:[p=副詞 s=ど adj]{blank}
+
+rule ta_tail.ta_ni_wa_repeat =
+    (< [p=動詞 l=居る|有る f=連用形])
+    ta:[p=助動詞 l=た s=た]
+    ni:[p=助詞-格助詞 s=に]{token(s=の p=助詞-準体助詞 l=の)}
+    wa:[p=助詞-係助詞 l=は adj]
+    (> [p=動詞 l=居る|有る f=連用形])

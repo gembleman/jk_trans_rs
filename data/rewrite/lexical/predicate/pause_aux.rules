@@ -1,0 +1,89 @@
+phase lexical
+
+rule pause_aux.humble_suru =
+    (< [p=接頭辞 s=お|ご] [p=動詞 f=連用形 | p=名詞-普通名詞-サ変可能])
+    pause:[p=補助記号-読点 s=、|, adj]{copy(x)}
+    x:[p=動詞 l=為る|致す s=し|いたし|致し adj]{blank}
+    (> [p=助動詞 l=ます])
+
+rule pause_aux.polite_masu =
+    (< [p=動詞|助動詞 f=連用形 | p=接尾辞-動詞的 f=連用形 | p=助詞-接続助詞 s=て|で])
+    pause:[p=補助記号-読点 s=、|, adj]{blank}
+    (> [p=助動詞 l=ます adj])
+
+rule pause_aux.past_tai =
+    (< [p=動詞|助動詞 f=連用形])
+    pause:[p=補助記号-読点 s=、|, adj]{blank}
+    (> [p=助動詞 l=た|たい adj !s=たら])
+
+rule pause_aux.negative =
+    (< [p=動詞 f=未然形])
+    pause:[p=補助記号-読点 s=、|, adj]{blank}
+    (> [p=助動詞 l=れる|られる|せる|させる adj])
+
+rule pause_aux.renyou_noun_desu =
+    x:[p=動詞 f=連用形-一般 !l=為る !s=いい]{token(p=名詞-普通名詞-一般 l=$x.s t= f=)}
+    pause:[p=補助記号-読点 s=、|, adj]{blank}
+    (> [p=助動詞 l=です adj])
+
+rule pause_aux.copula_desu =
+    (< [p=形容詞|形状詞|名詞|代名詞|動詞|接尾辞 | p=助動詞 l=ない|たい|た|れる|られる f=終止形|連体形 | p=副詞 s=そう|こう|どう|ああ])
+    pause:[p=補助記号-読点 s=、|, adj]{blank}
+    (> [p=助動詞 l=です adj !s=でしょ|でしょう])
+
+rule pause_aux.guess_desu =
+    (< [p=形容詞|動詞 f=終止形|連体形 | p=副詞 s=そう])
+    pause:[p=補助記号-読点 s=、|, adj]{blank}
+    (> [p=助動詞 l=です adj s=でしょ|でしょう])
+
+rule pause_aux.adjectival_copula =
+    (< [p=形状詞])
+    pause:[p=補助記号-読点 s=、|, adj]{blank}
+    (> [p=助動詞 l=だ adj s=だ|だっ])
+
+rule pause_aux.final_particle =
+    (< [p=助動詞 f=終止形])
+    pause:[p=補助記号-読点 s=、|, adj]{blank}
+    (> [p=助詞-終助詞 s=よ|ね|か adj])
+
+rule pause_aux.masen_deshita =
+    (< [p=助動詞 l=ず])
+    pause:[p=補助記号-読点 s=、|, adj]{blank}
+    (> [p=助動詞 l=です adj s=でし])
+
+rule pause_aux.adjective_negative =
+    h:[p=形容詞 f=連用形 | p=助動詞 l=だ|たい|ない f=連用形]{blank}
+    pause:[p=補助記号-読点 s=、|, adj]{copy(h)}
+    (> [l=無い|ない s=ない|なかっ|なく adj])
+
+rule pause_aux.adjective_arimasen =
+    h:[p=形容詞 f=連用形 | p=助動詞 l=だ|たい|ない f=連用形]{blank}
+    pause:[p=補助記号-読点 s=、|, adj]{copy(h)}
+    (> [p=動詞 l=有る s=あり adj] [p=助動詞 l=ます])
+
+rule pause_aux.copula_wa_arimasen =
+    (< [p=助動詞 l=だ s=で])
+    h:[p=助詞-係助詞 s=は|も]{blank}
+    pause:[p=補助記号-読点 s=、|, adj]{copy(h)}
+    (> [p=動詞 l=有る s=あり adj] [p=助動詞 l=ます])
+
+rule pause_aux.gozaimasu =
+    h:[p=感動詞|形容詞 s[-1:]:"う"]{blank}
+    pause:[p=補助記号-読点 s=、|, adj]{copy(h)}
+    (> [p=動詞 l=御座る adj])
+
+rule pause_aux.thanks_trailing =
+    h:[p=感動詞 l=有り難う]{blank}
+    pause:[p=補助記号-一般 adj]{copy(h)}
+    (> [p=動詞 l=御座る adj])
+
+rule pause_aux.thanks_long_trailing =
+    h:[p=感動詞 l=有り難う]{blank}
+    [p=補助記号-一般 adj]{blank}
+    pause:[p=補助記号-一般 adj]{copy(h)}
+    (> [p=動詞 l=御座る adj])
+
+rule pause_aux.suru_masu =
+    h:[p=名詞-普通名詞-サ変可能|名詞-普通名詞-サ変形状詞可能]{blank}
+    pause:[p=補助記号-読点 s=、|, adj]{copy(h)}
+    (> [p=動詞 l=為る s=し adj] [p=助動詞 l=ます])

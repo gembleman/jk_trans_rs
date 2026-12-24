@@ -1,0 +1,10 @@
+phase grammar
+
+use common::forms::{%STEM_CONTINUATIVE}
+
+rule renyou_noun_ni =
+    prev:[p=名詞-普通名詞 !p=名詞-普通名詞-副詞可能]
+    verb:[p=動詞-一般 %STEM_CONTINUATIVE adj d=名詞]{token(p=名詞-普通名詞-一般 l=$s t= f=)}
+    [p=助詞-格助詞 s=に adj]
+    (> [!p=動詞 !p=形容詞 !p=助詞 !p=助動詞])
+    anchor prev: s=*

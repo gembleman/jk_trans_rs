@@ -1,0 +1,230 @@
+phase lexical
+
+use common::boundary::{%LINE_BOUNDARY, %STRICT_SENTENCE_BOUNDARY}
+use common::marks::{%STRETCH_TOKEN}
+use common::pos::{@KEDO_CONJUNCTIONS}
+use common::verb_senses::{@NAKUNAI_SPLIT_EXEMPT_VERBS}
+
+rule tq.tte.stretch.say =
+    (< [p=名詞|代名詞|形状詞 | p=助動詞 l=だ|です])
+    [p=助詞 s=って]
+    [p=補助記号 %STRETCH_TOKEN]{blank}
+    [p=補助記号 %STRETCH_TOKEN]*{blank}
+    (> [p=補助記号-読点]? [p=動詞 sc=quote_verb_say|quote_verb_think])
+
+rule tq.toitte.mo =
+    (< [%STRICT_SENTENCE_BOUNDARY])
+    [p=助詞-格助詞 s=と]{retag(接続詞, "といっても_그렇다고 해도")}
+    言:[p=動詞 l=言う s=言っ|いっ|言い|いい]
+    まし:[p=助動詞 l=ます]?
+    て:[p=助詞-接続助詞 s=て]
+    も:[p=助詞-係助詞 s=も]
+    (> [p=補助記号 | EOS])
+    => 言, まし, て, も => blank
+
+rule tq.toitte.mo.clause =
+    (< [p=動詞|形容詞|助動詞 f=終止|連体 | p=名詞|代名詞|形状詞|接尾辞])
+    [p=助詞-格助詞 s=と]
+    [p=動詞 l=言う f=連用]{retag("=", 言う_하)}
+    [p=助動詞 l=ます]?
+    [p=助詞-接続助詞 s=て]
+    [p=助詞-係助詞 s=も]
+
+rule tq.tte.iwaretemo =
+    (< [%LINE_BOUNDARY])
+    [p=助詞-副助詞 s=って]{retag(接続詞, "って言われても_그렇게 말해도")}
+    言う:[p=動詞 l=言う]
+    れる:[p=助動詞 l=れる]
+    て:[p=助詞-接続助詞 s=て]
+    も:[p=助詞-係助詞 s=も]
+    (> [p=補助記号 | EOS])
+    => 言う, れる, て, も => blank
+
+rule tq.toka.iitsutsu =
+    (< [%LINE_BOUNDARY])
+    [p=助詞-格助詞 s=と]{retag(接続詞, "とか言いつつ_그렇게 말하면서")}
+    か:[p=助詞-副助詞 s=か]
+    言う:[p=動詞 l=言う]
+    つつ:[p=助詞-接続助詞 s=つつ]
+    => か, 言う, つつ => blank
+
+rule tq.dakara.ka =
+    (< [%LINE_BOUNDARY])
+    [p=助動詞 s=だ]{retag(接続詞, だからか_그래서인지)}
+    から:[p=助詞-接続助詞 s=から]
+    か:[p=助詞-終助詞 s=か !os=かあ]
+    (> [p=補助記号 | EOS])
+    => から, か => blank
+
+rule tq.da.to.ii.kedo =
+    (< [%LINE_BOUNDARY])
+    [p=助動詞 s=だ]{retag(接続詞, "だといいけど_그러면 좋겠는데")}
+    と:[p=助詞-接続助詞 s=と]
+    いい:[p=形容詞 s=いい|良い]
+    けど:[p=助詞-接続助詞 s=@KEDO_CONJUNCTIONS]
+    (> [p=補助記号 | EOS])
+    => と, いい, けど => blank
+
+rule tq.to.iitai.tokoro =
+    (< [%LINE_BOUNDARY])
+    [p=助詞-格助詞 s=と]{retag(接続詞, "と言いたいところですが_그렇게 말하고 싶지만")}
+    言い:[p=動詞 l=言う s=言い]
+    たい:[p=助動詞 l=たい]
+    ところ:[p=名詞 s=ところ|所]
+    です:[p=助動詞 s=です]
+    が:[p=助詞-接続助詞 s=が]
+    => 言い, たい, ところ, です, が => blank
+
+rule tq.toyuu.wake =
+    (< [%LINE_BOUNDARY])
+    [p=助詞-格助詞 s=と]{retag(接続詞, "とゆーわけで_그런 이유로")}
+    ゆわけ:[p=動詞 s=ゆわけ|ゆーわけ]
+    で:[p=助詞-接続助詞 s=で]
+    => ゆわけ, で => blank
+
+rule tq.tosuruto =
+    (< [%LINE_BOUNDARY])
+    [p=助詞-格助詞 s=と]{retag(接続詞, とすると_그렇다면)}
+    為る:[p=動詞 l=為る]
+    と:[p=助詞-接続助詞 s=と]
+    (> [p=補助記号 | EOS])
+    => 為る, と => blank
+
+rule tq.dewanakute =
+    (< [%LINE_BOUNDARY])
+    [p=助詞-格助詞 s=で]{token(s=ではなくて p=接続詞 l="ではなくて_그게 아니라")}
+    は:[p=助詞-係助詞 l=は]
+    無い:[p=形容詞 l=無い]
+    て:[p=助詞-接続助詞 s=て]
+    => は, 無い, て => blank
+
+rule tq.desu.desu = (< [%LINE_BOUNDARY]) [p=助動詞 s=です]{retag(接続詞, "ですです_그래요 그래요")} [p=助動詞 s=です]{blank} (> [p=補助記号 | EOS])
+
+rule tq.dayone.dayone =
+    (< [%LINE_BOUNDARY])
+    [p=助動詞 s=だ]{retag(接続詞, "だよねだよね_그치 그치")}
+    よ:[p=助詞-終助詞 s=よ]
+    ね:[p=助詞-終助詞 l=ね]
+    だ:[p=助動詞 s=だ]
+    よ2:[p=助詞-終助詞 s=よ]
+    ね2:[p=助詞-終助詞 l=ね]
+    (> [p=補助記号 | EOS])
+    => よ, ね, だ, よ2, ね2 => blank
+
+rule tq.tono.koto =
+    (< [%LINE_BOUNDARY])
+    [p=助詞-格助詞 s=と]{retag(接続詞, "とのことですので_그렇다고 하니")}
+    の:[p=助詞-格助詞 s=の]
+    こと:[p=名詞 s=こと]
+    です:[p=助動詞 s=です]
+    の2:[p=助詞-準体助詞 s=の]
+    で:[p=助動詞 s=で]
+    => の, こと, です, の2, で => blank
+
+rule laugh.nishishi =
+    (< [BOS | p=補助記号])
+    [p=助詞-格助詞 s=に]{token(s=にししっ p=感動詞-一般 l=にししっ)}
+    し:[p=動詞 l=為る s=し]
+    しっ:[p=感動詞 l=しい k=シッ]
+    => し, しっ => blank
+
+rule laugh.nihi = (< [BOS | p=補助記号]) [p=助詞-格助詞 s=に]{token(s=にひっ p=感動詞-一般 l=にひっ)} [p=感動詞 l=ひい k=ヒッ]{blank}
+
+rule laugh.taha = (< [BOS | p=補助記号]) [p=助動詞 s=た]{token(s=たはは p=感動詞-一般 l=たはは)} [p=感動詞 l=はは k=ハハ]{blank}
+
+rule exclaim.nani =
+    (< [BOS | p=補助記号])
+    [p=助動詞 s=な]{token(s=なにぃ p=感動詞-一般 l=なにぃ)}
+    [p=名詞-数詞 s=にぃ|にい|にー]{blank}
+    (> [p=補助記号 | EOS])
+
+rule exclaim.yooshi = (< [BOS | p=補助記号]) [p=助詞-終助詞 os=よぉ|よお|よー]{token(s=よぉし p=感動詞-一般 l=よぉし)} [p=動詞 l=為る s=し]{blank}
+
+rule name.nenena =
+    ね:[p=助詞-終助詞 s=ね]
+    ね2:[p=助詞-終助詞 s=ね]
+    な:[p=助詞-終助詞 s=な]{token(s=ねねな p=名詞-固有名詞-人名-名 l=ねねな)}
+    => ね, ね2 => blank
+
+rule conj.ga.comma =
+    (< [BOS | p=補助記号-句点 s=。|?|!])
+    [p=助詞|接続詞 s=が]{retag(接続詞, が_하지만)}
+    (> [p=補助記号-読点])
+    where !(+2: s=が) && !(+2: p=感動詞)
+
+rule nakunai.iranai =
+    いら:[p=動詞 l=要る f=未然 s=いら|要ら]{blank}
+    [p=助動詞 l=ない s=なく f=連用]{token(s=いらない p=形容詞-一般 l=いらない t=形容詞 f=連体形-一般 k=イラナイ)}
+    [p=形容詞-非自立可能 l=無い f=終止]{token(s=の p=名詞-普通名詞-一般 l="なくない_거 아니야" t= f=)}
+    (> [EOS | p=補助記号])
+    anchor いら: l=要る
+
+rule nakunai.verb =
+    verb:[p=動詞 f=未然 !l=@NAKUNAI_SPLIT_EXEMPT_VERBS]
+    [p=助動詞 l=ない s=なく f=連用]{token(f=連体形-一般)}
+    [p=形容詞-非自立可能 l=無い f=終止]{token(s=の p=名詞-普通名詞-一般 l="なくない_거 아니야" t= f=)}
+    (> [EOS | p=補助記号])
+    where !(verb: s=いけ && -1: !p=助詞-接続助詞)
+
+rule nakunai.kudaranai =
+    [p=動詞 l=下る s=下ら]{token(s=くだらなく p=形容詞-一般 l=くだらない t=形容詞 f=連用形-一般)}
+    [p=助動詞 l=ない s=なく f=連用]{token(s=なく p=形容詞-非自立可能 l=無い t=形容詞 f=連体形-一般)}
+    [p=形容詞-非自立可能 l=無い f=終止]{token(s=の p=名詞-普通名詞-一般 l="なくない_거 아니야" t= f=)}
+    (> [EOS | p=補助記号])
+
+rule kuruwa.kuruwa =
+    [p=動詞 f=連用]
+    [p=助詞-格助詞 s=に]
+    くるわ:[p=名詞 l=郭 k=クルワ]{token(s=くる p=動詞-非自立可能 l=来る t=カ行変格 f=終止形-一般)}
+    (> [p=助詞-終助詞 | p=補助記号 | EOS])
+
+rule nikakaru.verb = [p=動詞 f=連用] [p=助詞-格助詞 s=に] かか:[p=動詞 l=掛かる s=^かか|^掛か]{retag("=", 掛かる_들다)} => mark かか move_verb
+
+rule shika.split = [p=代名詞 !l=何時 | p=名詞] [p=助詞-副助詞 s=し]{token(s=しか p=助詞-副助詞 l=しか t= f=)} [p=助詞-副助詞 s=か]{blank}
+
+rule n.explain =
+    (< [p=動詞 f=終止|連体 | p=形容詞 f=終止|連体])
+    [p=助動詞 l=む s=ん f=終止形-撥音便]{token(s=ん p=助詞-終助詞 l=の t= f=)}
+    (> [EOS | p=補助記号-句点])
+
+rule name.hiyori.verb =
+    [p=動詞 l=日和る k=ヒヨリ]{token(s=ひより p=名詞-固有名詞-人名-名 l=ひより t= f=)}
+    (> [p=接尾辞 s=ちゃん|ちゃーん|くん|さん|たち | p=補助記号-読点])
+
+rule name.nagi.sister = [p=動詞 l=薙ぐ s=なぎ]{token(s=なぎ p=名詞-固有名詞-人名-名 l=なぎ t= f=)} (> [p=名詞-普通名詞-一般 s=姉])
+
+rule name.seri.sister = [p=動詞 l=競る k=セリ]{token(s=せり p=名詞-固有名詞-人名-名 l=せり t= f=)} (> [p=名詞-普通名詞-一般 s=姉])
+
+rule kano.deictic = [p=連体詞 l=彼の s=かの|アノ]{retag(連体詞, 彼の_지시)} (> [p=名詞 | p=形状詞-一般])
+
+rule tawake.noun = [p=動詞 l=戯ける k=タワケ]{retag(名詞-普通名詞-一般, たわけ_멍청이)} (> [p=接尾辞 s=ども | l=目|奴 s=め])
+
+rule tawake.noun.ga =
+    (< [BOS | p=補助記号])
+    [p=動詞 l=戯ける k=タワケ]{retag(名詞-普通名詞-一般, たわけ_멍청이)}
+    が:[p=助詞-接続助詞 s=が|がぁ adj]{token(s=が p=助詞-格助詞 l=が t= f= k=ガ)}
+
+rule tawake.noun.tsu = (< [BOS | p=補助記号]) [p=動詞 l=戯ける k=タワケッ f=終止形-促音便]{retag(名詞-普通名詞-一般, たわけ_멍청이)}
+
+rule gotoki.suffix =
+    [p=助動詞 l=ごとし s=ごとき f=連体形 !fk=fused]{retag(接尾辞-名詞的-一般, ごとき_따위)}
+    (> [p=助詞-格助詞 s=の|を adj | p=助詞-格助詞|助詞-接続助詞 s=^から adj | p=助詞-副助詞 s=でも|さえ adj])
+
+rule gotoki.suffix.demo =
+    [p=助動詞 l=ごとし s=ごとき f=連体形 !fk=fused]{retag(接尾辞-名詞的-一般, ごとき_따위)}
+    (> [p=助詞-格助詞 s=で adj] [p=助詞-係助詞 s=も adj])
+
+rule gotoki.suffix.ni = [p=助動詞 l=ごとし s=ごとき f=連体形 !fk=fused]{retag(接尾辞-名詞的-一般, ごとき_따위)} (> [p=助詞-格助詞 s=に adj] [p=補助記号])
+
+rule manju.suffix = (< [s=ピザ|チョコ|ハチミツ|太鼓|肉|あん]) [p=接尾辞-名詞的-一般 l=饅 s=まん]{retag(接尾辞-名詞的-一般, 饅_찐빵)}
+
+rule manju.fillers =
+    (< [s=ピザ|チョコ|ハチミツ|太鼓|肉|あん])
+    [p=感動詞-フィラー l=まー k=マ]{token(s=まん p=接尾辞-名詞的-一般 l=饅_찐빵 t= f=)}
+    [p=感動詞-フィラー s=ん]{blank}
+
+rule sama.sama = (< [p=名詞]) [p=接尾辞-名詞的-一般 l=様々 s=さまさま]{retag(接尾辞-名詞的-一般, 様々_감사)} (> [p=助動詞 | p=補助記号 | EOS])
+
+rule sonja.conj = [p=代名詞|連体詞 s=そん]{token(s=そんじゃ p=接続詞 l=そんじゃ_그럼 t= f=)} [p=助詞-格助詞|接続詞 s=じゃ]{blank}
+
+rule jan.presenting = (< [BOS | p=補助記号-句点]) [p=助詞-終助詞 s=じゃん]{retag(感動詞-一般, じゃん_제시)} (> [EOS | p=補助記号-句点])

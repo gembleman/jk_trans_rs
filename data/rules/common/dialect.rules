@@ -1,0 +1,39 @@
+phase common
+
+use common::pos::{@VOICE_AUX}
+
+cond DIALECT_STOP = EOS | p=補助記号 !s=、|,|…|‥|―|─|・|.
+
+cond GOZAIMASU_ADVERBIAL = p=形容詞 !l=めでたい|有り難い|有難い|早い f=連用形 !fk=fused
+
+cond JANAI_NOMINAL = p=名詞|形状詞|代名詞|形容詞 | p=感動詞 l=ええ
+
+cond JAN_HOST = %JANAI_NOMINAL | p=助動詞 l=ない|へん
+
+cond YA_HOST_PREV = !BOS !(p=助詞-格助詞 s=で) !p=助詞-接続助詞 !p=助詞-準体助詞 !p=補助記号
+
+cond TRUNCATED_NAI_PREV = (p=動詞 | p=助動詞 l=@VOICE_AUX) f=未然形 | p=助動詞 l=@VOICE_AUX f=連用形 !fk=fused | p=動詞 l=出来る|見える|聞こえる f=連用形 !fk=fused
+
+cond TRUNCATED_NAI_MARK = s=^っ|^ッ|^…|^‥|^、|^,|^―|^─|^ー|^〜|^~|^ぁ|^ぃ|^ぅ|^ぇ|^ぉ
+
+pat NEE_AFTER_MON = [p=名詞 s=もん|もの] [p=助詞-係助詞 l=は|も]
+
+pat NEE_AFTER_ATTRIBUTIVE_KOTO = [p=連体詞] [p=名詞 s=こと|事]
+
+pat AKAN_STEM = [p=動詞 l=明く s=あか f=未然形] [p=助動詞 l=ず|ない s=ん|んかっ]
+
+cond AKAN_TE = s=て|で | s=^て s[1:]:"ぇー" | s=^で s[1:]:"ぇー"
+
+cond AKAN_TAIL = %AKAN_TE | s=や|やろ
+
+cond NEGATABLE_PREV = (p=動詞 | p=助動詞 l=@VOICE_AUX) f=未然形
+
+list JAKEN_SPELLINGS = じゃけえ|じゃけー|じゃけぇ|じゃけ|じゃけん
+
+cond YARO_VOLITIONAL = s=やろ|やろう p=助動詞 l=や
+
+cond WEST_SPEECH_CUE =
+    p=助動詞 l=や|へん|とる|ちゃう|じゃ | p=助動詞 s=じゃ
+    | p=助詞 l=さかい|けん|ばい|たい|ねん|やん|のう
+    | p=助詞 s=けん|けえ|ねん|やん|わい|っちゃ
+    | s=ちゃ|ほんま|ほんなら|めっちゃ|あかん|あか|ええ|おる|おっ|なんぼ|せや|せやけ|やけ|じゃけ|じゃけん|ちゃう|やろ

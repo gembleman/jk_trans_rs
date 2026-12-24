@@ -1,0 +1,167 @@
+phase lexical
+
+use common::boundary::{
+    %NOT_STRETCH_START,
+    %SENTENCE_BOUNDARY,
+    %SENTENCE_BOUNDARY_NO_ELLIPSIS,
+    %SENTENCE_OR_COMMA_BOUNDARY,
+    %SENTENCE_OR_DASH_BOUNDARY,
+    %TAIL_PARTICLE_START,
+}
+use common::marks::{@DASH_MARKS}
+use common::pos::{@VOICE_AUX}
+
+rule ss.nishitemo =
+    (< [%SENTENCE_BOUNDARY])
+    [p=助詞-格助詞 s=に]{retag(接続詞, "にしても_그렇다 해도")}
+    し:[p=動詞 l=為る s=し adj]
+    て:[p=助詞-接続助詞 s=て adj]
+    も:[p=助詞-係助詞 s=も adj]
+    さ:[%TAIL_PARTICLE_START adj]?
+    (> r:[_])
+    => し, て, も => blank
+       さ if r: EOS | p=補助記号 | !adj => blank
+
+rule ss.tonaru =
+    (< [%SENTENCE_BOUNDARY])
+    [p=助詞-格助詞 s=と]{retag(接続詞, と$なる.s$と.s"_그렇게 되면")}
+    なる:[p=動詞 l=成る s=なる|なれ adj]
+    と:[p=助詞 s=と|ば adj]
+    => なる, と => blank
+
+rule ss.toiuyori =
+    (< [%SENTENCE_BOUNDARY])
+    [p=助詞-格助詞 s=と]{retag(接続詞, というより$tail.s)}
+    いう:[p=動詞 l=言う s=いう|言う]
+    より:[p=助詞-格助詞 s=より]
+    tail:[p=助詞-係助詞 l=は|も]?
+    => いう, より, tail => blank
+
+rule ss.tsuka.part =
+    (< [%SENTENCE_BOUNDARY])
+    つ:[p=助動詞 l=つう s=つ|つー|つう]{retag(接続詞, つか_그보다)}
+    か:[p=助詞-終助詞 s=か adj]
+    さ:[%TAIL_PARTICLE_START adj]
+    (> [EOS | p=補助記号 | !adj])
+    => か, さ => blank
+       mark つ colloquial
+
+rule ss.tsuka =
+    (< [%SENTENCE_BOUNDARY])
+    つ:[p=助動詞 l=つう s=つ|つー|つう]{retag(接続詞, つか_그보다)}
+    [p=助詞-終助詞 s=か adj]{blank}
+    (> [!adj | %NOT_STRETCH_START])
+    => mark つ colloquial
+
+rule ss.teiuka.part =
+    (< [%SENTENCE_BOUNDARY])
+    て:[p=助詞 s=て]{retag(接続詞, つか_그보다)}
+    いう:[s=いう|ゆー adj]
+    か:[p=助詞-終助詞 s=か adj]
+    さ:[%TAIL_PARTICLE_START adj]
+    (> [EOS | p=補助記号 | !adj])
+    => いう, か, さ => blank
+       mark て colloquial
+
+rule ss.teiuka =
+    (< [%SENTENCE_BOUNDARY])
+    て:[p=助詞 s=て]{retag(接続詞, つか_그보다)}
+    いう:[s=いう|ゆー adj]
+    か:[p=助詞-終助詞|助詞-副助詞 s=か adj]
+    (> [!adj | %NOT_STRETCH_START])
+    => いう, か => blank
+       mark て colloquial
+
+rule ss.datosuru =
+    (< [%SENTENCE_BOUNDARY])
+    [p=助動詞 s=だ]{retag(接続詞, だとするなら_그렇다면)}
+    と:[p=助詞-格助詞 s=と adj]
+    する:[p=動詞 l=為る s=する adj]
+    なら:[p=助動詞 l=だ s=なら adj]
+    (> [!s=ば])
+    => と, する, なら => blank
+
+rule ss.nde.topic =
+    (< [%SENTENCE_BOUNDARY_NO_ELLIPSIS])
+    [p=助詞-準体助詞 s=ん]{retag(接続詞, で$は.s)}
+    で:[p=助動詞 l=だ s=で adj]
+    は:[p=助詞-係助詞 l=は|も adj]
+    => で, は => blank
+
+rule ss.nde =
+    (< [%SENTENCE_BOUNDARY_NO_ELLIPSIS])
+    [p=助詞-準体助詞 s=ん]{retag(接続詞, んで_그래서)}
+    [p=助動詞 l=だ s=で adj]{blank}
+    さ:[%TAIL_PARTICLE_START adj]?
+    (> r:[_])
+    => さ if r: EOS | p=補助記号 | !adj => blank
+
+rule ss.nja.ne =
+    (< [%SENTENCE_BOUNDARY_NO_ELLIPSIS])
+    [p=助詞-準体助詞 s=ん]{retag(接続詞, んじゃ_그럼)}
+    じゃ:[p=助動詞 s=じゃ|じゃー adj]
+    ね:[s=ね|ねー|ねえ|ねぇ adj]
+    (> [EOS | p=補助記号 | !adj])
+    => じゃ, ね => blank
+
+rule ss.nja =
+    (< [%SENTENCE_BOUNDARY_NO_ELLIPSIS])
+    [p=助詞-準体助詞 s=ん]{retag(接続詞, んじゃ_그럼)}
+    [p=助動詞 s=じゃ|じゃー adj]{blank}
+    (> [!p=助詞-係助詞 !l=無い])
+
+rule ss.nja.single = (< [%SENTENCE_BOUNDARY_NO_ELLIPSIS]) [p=接続詞 l=で k=ンジャ]{lemma(んじゃ_그럼)}
+
+rule ss.de =
+    (< [%SENTENCE_OR_DASH_BOUNDARY])
+    [p=助詞-格助詞 s=で]{retag(接続詞, で)}
+    (> [p=補助記号 s=、|,|?|! adj])
+    (!< [!BOS !s=@DASH_MARKS] [s=@DASH_MARKS]*1 [s=@DASH_MARKS])
+    (!< [BOS] [s=:])
+    (!< [p=補助記号] [s=:])
+
+rule ss.de.dee =
+    (< [%SENTENCE_OR_DASH_BOUNDARY])
+    [p=助詞-終助詞 s=でぇ|でー]{token(s=で p=接続詞 l=で t= f=)}
+    (> [p=補助記号 s=? adj])
+    (!< [!BOS !s=@DASH_MARKS] [s=@DASH_MARKS]*1 [s=@DASH_MARKS])
+    (!< [BOS] [s=:])
+    (!< [p=補助記号] [s=:])
+
+rule mono.ka.yo =
+    (< [(p=動詞 f=終止形 | p=動詞 f=連体形 | p=助動詞 l=@VOICE_AUX f=終止形 | p=助動詞 l=@VOICE_AUX f=連体形) !l=因る])
+    [p=名詞 s=もの|もん]{token(s=もの p=助詞-終助詞 l=ものか t= f=)}
+    [p=助詞-終助詞 s=^か adj]{token(s=か p=助詞-終助詞 l=か t= f=)}
+    [p=助詞-終助詞 s=よ adj]
+    (> [EOS | p=補助記号])
+    (!< [s=と|って|そう|こう|ああ|どう] [l=言う])
+
+rule mono.ka =
+    (< [(p=動詞 f=終止形 | p=動詞 f=連体形 | p=助動詞 l=@VOICE_AUX f=終止形 | p=助動詞 l=@VOICE_AUX f=連体形) !l=因る])
+    [p=名詞 s=もの|もん]{token(s=もの p=助詞-終助詞 l=ものか t= f=)}
+    [p=助詞-終助詞 s=^か adj]{token(s=か p=助詞-終助詞 l=か t= f=)}
+    (> [EOS | p=補助記号 !s=^?])
+    (!< [s=と|って|そう|こう|ああ|どう] [l=言う])
+
+rule ss.tsuka.after_comma =
+    (< [%SENTENCE_OR_COMMA_BOUNDARY | s=n|N])
+    つ:[p=助動詞 l=つう s=つ|つー|つう]{retag(接続詞, つか_그보다)}
+    [p=助詞-終助詞 s=か adj]{blank}
+    (> [!adj | !s=^さ|^っ|^ッ|^ー|^ぁ|^ぃ|^ぅ|^ぇ|^ぉ|^ゃ|^ゅ|^ょ])
+    (!< [s=つ] [p=補助記号-読点])
+    => mark つ colloquial
+
+rule ss.yotte_takatte =
+    因る:[p=動詞 l=因る|寄る s=よっ|寄っ]{retag(副詞, "寄って集って_여럿이 달려들어")}
+    て:[s=て adj]
+    た:[s=た adj]
+    か:[s=か adj]
+    って:[s=って adj]
+    => て, た, か, って => blank
+
+rule ss.yotte =
+    (< [%SENTENCE_BOUNDARY])
+    因る:[p=動詞 l=因る s=よっ|因っ|依っ]{retag(副詞, 因って)}
+    て:[p=助詞-接続助詞 s=て adj]
+    (> [!p=動詞-非自立可能|形容詞-非自立可能|助詞|助動詞|感動詞])
+    => て => blank

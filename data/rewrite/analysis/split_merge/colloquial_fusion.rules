@@ -1,0 +1,101 @@
+phase analysis
+
+use common::pos::{%TE_DE_CONJ}
+use common::verb_senses::{@BENEFACTIVE_VERBS}
+
+rule colloquial_fusion.desu_ka_clipped =
+    de:[s=で p=助詞-格助詞|接続詞]
+    suka:[p=副詞 s=すかっ]
+    => de, suka => split(token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般 k=デス fresh=和) + token(s=か p=助詞-終助詞 l=か t= f= k=カ fresh=和) + token(s=っ p=補助記号-一般 l=っ t= f= k= fresh=和))
+
+rule colloquial_fusion.dou_suru =
+    v:[p=動詞-一般 l=度する s=^どす]
+    anchor v: s=*
+    => v => split(token(s=ど p=副詞 l=どう t= f= k=ド fresh=和) + token(s=$v.s[1:] p=動詞-非自立可能 l=為る t=サ行変格 f=$v.f k=$v.k[1:] fresh=和))
+
+rule colloquial_fusion.iku_volitional =
+    (< [p=助詞 | p=副詞])
+    i:[p=感動詞-フィラー l=いー k=イ]
+    go:[p=副詞 l=ごう k=ゴウ|ゴー adj]
+    => i, go => merge(s=$s p=動詞-非自立可能 l=行く t=五段-カ行 f=意志推量形 k=イコウ fresh=和)
+
+rule colloquial_fusion.uonbin_naru =
+    [p=形容詞 f=連用形-ウ音便]
+    na:[p=助詞-終助詞 s=な]
+    tte:[p=助詞-副助詞 s=って adj]
+    => na, tte => split(token(s=なっ p=動詞-非自立可能 l=成る t=五段-ラ行 f=連用形-促音便 k=ナッ fresh=和) + token(s=て p=助詞-接続助詞 l=て t= f= k=テ fresh=和))
+
+rule colloquial_fusion.kuru_nna =
+    (< [BOS | p=補助記号 | p=感動詞 | p=助動詞 s=だ])
+    kun:[p=副詞|動詞 s=くん]
+    na:[p=助詞-終助詞 s=な adj]
+    (> [EOS | p=補助記号 | p=助詞 s=よ|ぞ|ね|って])
+    => kun => split(token(s=く p=動詞-非自立可能 l=来る t=カ行変格 f=未然形-一般 k=ク fresh=和) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ f=終止形-撥音便 k=ン fresh=和))
+
+rule colloquial_fusion.wa_iru_te =
+    (< [!nc=body|garment|footwear !wc=1.56] [p=助詞-格助詞 s=に|と|から|へ])
+    hai:[p=動詞-一般 s=はい f=連用形-イ音便]
+    (> [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=@BENEFACTIVE_VERBS])
+    => hai => split(token(s=は p=助詞-係助詞 l=は t= f= k=ハ fresh=和) + token(s=い p=動詞-非自立可能 l=居る t=上一段-ア行 f=連用形-一般 k=イ fresh=和))
+
+rule colloquial_fusion.te_ageru_ra_less =
+    (< [%TE_DE_CONJ])
+    v:[p=動詞-一般 t=下一段-ラ行 l=@BENEFACTIVE_VERBS !l=れる$]
+    => v if f=終止形|連体形 s=れる$ => split(token(s=$v.s[:-2] p=動詞-非自立可能 t=下一段-ガ行 f=未然形-一般 k=$v.k[:-2] inherit) + token(s=れる p=助動詞 l=られる t=助動詞-レル k=レル))
+       v if f=未然形|連用形|仮定形 s=れ$ => split(token(s=$v.s[:-1] p=動詞-非自立可能 t=下一段-ガ行 f=未然形-一般 k=$v.k[:-1] inherit) + token(s=れ p=助動詞 l=られる t=助動詞-レル k=レ))
+
+rule colloquial_fusion.adverb_su_copula =
+    (< [p=副詞])
+    [p=動詞 l=為る s=す f=終止形 !fk=fused]{token(p=助動詞 l=です t=助動詞-デス f=終止形-一般)}
+    (> [p=助詞-終助詞])
+
+rule colloquial_fusion.sahen_shimo =
+    (< [p=名詞-普通名詞-サ変可能])
+    a:[p=助詞-副助詞 l=しも s=しも]
+    (> [p=動詞 l=為る])
+    => a => split(token(s=し p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般 k=シ) + token(s=も p=助詞-係助詞 l=も t= f= k=モ))
+
+rule colloquial_fusion.indefinite_kashira =
+    (< [p=代名詞 l=何|何処|何方|彼れ])
+    [p=助詞-副助詞 s=かしら]{token(s=かしら p=助詞-副助詞 l=か t= f= k=カシラ)}
+    (> [p=助詞-格助詞 s=の])
+
+rule colloquial_fusion.wonder_onaji =
+    [p=連体詞 s=同じ]{token(s=同じ p=形状詞-一般 l=同じ t= f= k=オナジ)}
+    (> [p=助詞 s=かしら])
+
+rule colloquial_fusion.nani_kashira_argument =
+    q:[p=代名詞 l=何]
+    k:[p=助詞-副助詞|助詞-終助詞 s=かしら]
+    (> [p=助詞-格助詞 s=が|を|に|で|と|から|へ|まで | p=助詞-係助詞 | p=助詞-副助詞 s=まで])
+    => q, k => merge(s=$s p=代名詞 l=何かしら t= f= k= fresh)
+
+rule colloquial_fusion.nani_kashira_adverb =
+    q:[p=代名詞 l=何]
+    k:[p=助詞-副助詞|助詞-終助詞 s=かしら]
+    (> [p=名詞|動詞|形容詞|形状詞|副詞|接頭辞])
+    => q, k => merge(s=$s p=副詞 l=何かしら t= f= k= fresh)
+
+rule colloquial_fusion.doko_kashira_argument =
+    q:[p=代名詞 l=何処]
+    k:[p=助詞-副助詞|助詞-終助詞 s=かしら]
+    (> [p=助詞-格助詞 s=が|を|に|で|と|から|へ|まで | p=助詞-係助詞 | p=助詞-副助詞 s=まで])
+    => q, k => merge(s=$s p=代名詞 l=何処かしら t= f= k= fresh)
+
+rule colloquial_fusion.doko_kashira_adverb =
+    q:[p=代名詞 l=何処]
+    k:[p=助詞-副助詞|助詞-終助詞 s=かしら]
+    (> [p=名詞|動詞|形容詞|形状詞|副詞|接頭辞])
+    => q, k => merge(s=$s p=副詞 l=何処かしら t= f= k= fresh)
+
+rule colloquial_fusion.dare_kashira_argument =
+    q:[p=代名詞 l=誰]
+    k:[p=助詞-副助詞|助詞-終助詞 s=かしら]
+    (> [p=助詞-格助詞 s=が|を|に|で|と|から|へ|まで|の | p=助詞-係助詞 | p=助詞-副助詞 s=まで])
+    => q, k => merge(s=$s p=代名詞 l=誰かしら t= f= k= fresh)
+
+rule colloquial_fusion.dare_kashira_subject =
+    q:[p=代名詞 l=誰]
+    k:[p=助詞-副助詞|助詞-終助詞 s=かしら]
+    (> [p=名詞|動詞|形容詞|形状詞|副詞|接頭辞])
+    => q, k => merge(s=$s p=代名詞 l=誰かしら t= f= k= fresh)

@@ -1,0 +1,49 @@
+phase lexical
+
+use common::marks::{%ELONGATED_TE}
+use common::nante_nya::{
+    %CAT_NANTE_FINITE_HOST,
+    %CAT_NANTE_NOMINAL_HOST,
+    %CAT_NANTE_TE,
+    %NANTE_VERB_END,
+}
+
+rule retag_tail.ge_sou = [p=形状詞-助動詞語幹 l=そう-様態 s=げ|気]{token(s=そう)}
+
+rule retag_tail.ppoi_predicate =
+    (< [p=動詞|形容詞|助動詞 f=終止形|連体形 !l=だ|です | p=形状詞-一般 | p=副詞 | p=補助記号-一般 s=ー])
+    ppoi:[p=接尾辞-形容詞的 l=ぽい !f=語幹|連用形-省略]{token(p=助動詞 l=らしい t=助動詞-ラシイ)}
+    (> [!l=無い|ない])
+
+rule retag_tail.ppoi_tic =
+    tic:[p=接尾辞-形容詞的 l=ぽい f=語幹|連用形-省略 s=っぽ|ッぽ]{token(s=ぽ p=助詞-終助詞 l=ぽ t= f=)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 !s=さ])
+
+rule retag_tail.ppoi_tic_copula = tic:[p=接尾辞-形容詞的 l=ぽい f=語幹|連用形-省略 s=っぽ|ッぽ]{token(s=ぽ p=副詞 l=ぽっ t= f=)} (> [p=助動詞 l=だ])
+
+rule retag_tail.ta_te = [p=助詞-接続助詞 l=て s=た k=テ]{token(s=て)}
+
+rule cat_nante.nyan =
+    (< [%CAT_NANTE_FINITE_HOST | %CAT_NANTE_NOMINAL_HOST])
+    nyan:[p=副詞 l=にゃん k=ニャン]{token(s=なんて p=助詞-副助詞 l=なんて t= f=)}
+    te:[%CAT_NANTE_TE]{blank(te moved)}
+
+rule nante_elong.nan_te =
+    (< [%NANTE_VERB_END])
+    nan:[p=代名詞 l=何 k=ナン]{token(s=なんて p=助詞-副助詞 l=なんて)}
+    te:[%ELONGATED_TE]{token(s= p=空白 l=なんて)}
+
+rule nante_elong.na_n_te =
+    (< [%NANTE_VERB_END])
+    na:[p=助詞-終助詞 s=な]{token(s=なんて p=助詞-副助詞 l=なんて)}
+    n:[p=助動詞 l=ず s=ん]{token(s= p=空白 l=なんて)}
+    te:[%ELONGATED_TE]{token(s= p=空白 l=なんて)}
+
+rule retag_tail.wa_nakunaru =
+    (!< [p=形容詞|助動詞|形状詞 f=連用形] [s=は])
+    (!< [s=で|じゃ|に|と|く] [s=は|も])
+    (< [p=助詞-係助詞 s=は])
+    [p=形容詞 l=無い s=なく f=連用形]{blank}
+    [p=動詞 l=成る adj]{lemma(無くなる)}
+
+rule retag_tail.ta_darou = (< [p=動詞 f=終止形|連体形]) [p=助動詞 l=た f=意志推量形 s=だろ|だろっ]{token(l=だ t=助動詞-ダ)}

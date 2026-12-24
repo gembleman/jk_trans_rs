@@ -1,0 +1,44 @@
+phase analysis
+
+rule honorific_ni_naru.goran_rareru =
+    ご覧:[p=名詞-普通名詞-一般 l=御覧]
+    に:[p=助詞-格助詞 s=に adj]
+    なら:[p=動詞-非自立可能 l=成る f=未然形 adj]
+    れ:[p=助動詞 l=れる adj]
+    => ご覧, に, なら, れ => merge(れ s=$s p=動詞-一般 l=ご覧になる t=五段-ラ行)
+
+rule honorific_ni_naru.ki_ni_nasarazu_final =
+    お:[p=接頭辞 s=お|御]
+    気:[p=名詞-普通名詞-一般 l=気]
+    に:[p=助詞-格助詞 s=に adj]
+    なさら:[p=動詞-非自立可能 l=為さる adj]
+    ず:[p=助動詞 l=ず adj]
+    (> [EOS | p=補助記号-句点])
+    => お, 気, に, なさら, ず => merge(s=$s p=名詞-普通名詞-一般 l="お気になさらず_신경 쓰지 마세요" t= f= k=$k fresh)
+
+rule honorific_ni_naru.ki_ni_nasaru_bare =
+    気:[p=名詞-普通名詞-一般 l=気]
+    に:[p=助詞-格助詞 s=に adj]
+    なさら:[p=動詞-非自立可能 l=為さる adj]
+    => 気, に, なさら => merge(なさら s=$s p=動詞-一般 l=お気になさる)
+
+rule honorific_ni_naru.goran =
+    ご覧:[p=名詞-普通名詞-一般 l=御覧]
+    に:[p=助詞-格助詞 s=に adj]
+    なる:[p=動詞-非自立可能 l=成る adj]
+    => ご覧, に, なる => merge(なる s=$s p=動詞-一般 l=ご覧になる)
+
+rule honorific_ni_naru.goran_focus_rareru =
+    ご覧:[p=名詞-普通名詞-一般 l=御覧]
+    に:[p=助詞-格助詞 s=に adj]
+    は:[p=助詞-係助詞 s=は|も adj]
+    なら:[p=動詞-非自立可能 l=成る f=未然形 adj]
+    れ:[p=助動詞 l=れる adj]
+    => ご覧, に, は, なら, れ => merge(れ s=$s p=動詞-一般 l=ご覧になる t=五段-ラ行)
+
+rule honorific_ni_naru.goran_focus =
+    ご覧:[p=名詞-普通名詞-一般 l=御覧]
+    に:[p=助詞-格助詞 s=に adj]
+    は:[p=助詞-係助詞 s=は|も adj]
+    なる:[p=動詞-非自立可能 l=成る t=五段-ラ行 adj]
+    => ご覧, に, は, なる => merge(なる s=$s p=動詞-一般 l=ご覧になる)

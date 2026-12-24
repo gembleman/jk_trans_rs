@@ -1,0 +1,9 @@
+phase analysis
+
+rule tomo_kagiranai.negated =
+    verb:[p=動詞|助動詞]{token(f=終止形-一般)}
+    nai:[p=助動詞 l=ない f=終止形 !fk=fused]
+    to:[p=助詞-格助詞 s=と]
+    mo:[p=助詞-係助詞 s=も]
+    kagiri:[p=動詞 l=限る f=未然形|連用形 !fk=fused]{token(l=知れる t=下一段-ラ行 k=シレ)}
+    => nai, to => merge(s=$s p=助詞-副助詞 l=か t= f= k=ナイト)

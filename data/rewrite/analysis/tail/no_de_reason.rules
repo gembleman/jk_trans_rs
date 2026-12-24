@@ -1,0 +1,6 @@
+phase analysis
+
+rule no_de_reason.clause =
+    (< [p=動詞|助動詞 f=連体形] [p=助詞-準体助詞 s=の])
+    [p=助詞-格助詞 s=で adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    (> [!p=助詞 !l=良い|大丈夫|構う])

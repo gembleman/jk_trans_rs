@@ -1,0 +1,12 @@
+phase lexical
+
+use common::pos::{@REASON_CONTRAST_CONNECTIVES}
+
+rule ru_contracted.ichidan_sokuon_ta =
+    v:[p=動詞-一般 t=上一段|下一段 f=終止形-促音便 s[:-1]:kata]{token(l=$v.s[:-1]る t=五段-ラ行 f=連用形-促音便 no_orth)}
+    (> [p=助動詞 l=た s=た])
+    anchor v: s=*
+
+rule ru_contracted.iru_kara =
+    [p=動詞-非自立可能 l=行く s=いっ f=連用形-促音便]{token(s=いる l=居る t=上一段-ア行 f=終止形-一般 k=イル no_orth)}
+    (> [p=助詞-接続助詞 s=@REASON_CONTRAST_CONNECTIVES])

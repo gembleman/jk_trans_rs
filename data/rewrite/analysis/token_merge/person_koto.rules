@@ -1,0 +1,15 @@
+phase analysis
+
+rule person_koto.nante =
+    who:[p=代名詞 sc=person_pronoun]
+    no:[p=助詞-格助詞 s=の adj]
+    koto:[p=名詞 s=こと|事 adj]
+    (> [p=助詞-副助詞 s=なんて|なんか|など|さえ|すら])
+    (!> [p=助詞-副助詞 s=なんて|なんか] [p=動詞 l=言う])
+    => who, no, koto => merge(who s=$s)
+
+rule person_koto.kizukai =
+    (< [p=名詞 s=こと])
+    ki:[p=名詞 s=気]
+    tsukau:[p=動詞 s=遣っ|遣い|遣わ|遣え|遣う adj]
+    => ki, tsukau => merge(s=$s p=動詞-一般 l=気遣う)

@@ -1,0 +1,30 @@
+phase analysis
+
+use common::forms::{%STEM_CONTINUATIVE}
+
+rule tai_contraction.stem = (< [p=動詞|助動詞 %STEM_CONTINUATIVE]) [p=助動詞 l=つう s=てえ|てぇ|てー adj]{token(l=たい t=助動詞-タイ)}
+
+rule tai_contraction.noun_stem =
+    n:[p=名詞 s[-1:]:"いきしちにびみりぎじ"]{token(p=動詞-一般 l=$n.s|dict t=$n.s|row f=連用形-一般)}
+    [p=助動詞 l=つう s=てえ|てぇ|てー adj]
+
+rule tai_contraction.godan_stem =
+    (< [p=動詞 t=五段 !t=五段-サ行 f=連用形-一般])
+    [p=助詞-接続助詞 l=て s=てえ|てぇ|てー adj]{token(p=助動詞 l=たい t=助動詞-タイ f=終止形-一般)}
+
+rule tai_contraction.drawn_out_request =
+    (!< [p=名詞|代名詞|接頭辞])
+    [p=動詞 !t=五段 f=連用形-一般 | p=動詞 t=五段-サ行 f=連用形-一般]
+    [p=助動詞 l=たい s=てぇ adj]{token(p=助詞-接続助詞 l=て t= f=)}
+    (> [EOS | p=補助記号])
+
+rule tai_contraction.noun_before_makuru =
+    n:[p=名詞-普通名詞-一般 s[-1:]:"いきしちにびみりぎじ"]{token(p=動詞-一般 l=$n.s|dict t=$n.s|row f=連用形-一般)}
+    [p=動詞-非自立可能 l=捲る adj]
+
+rule tai_contraction.split_filler =
+    (< [p=動詞|助動詞 !t=五段 f=連用形 !fk=fused | p=動詞 t=五段-サ行 f=連用形 !fk=fused])
+    て:[p=助詞-接続助詞 l=て s=て]
+    え:[p=感動詞 s=え|ぇ]
+    (> [EOS | p=補助記号 !p=補助記号-読点])
+    => て, え => merge(s=$s p=助動詞 l=たい t=助動詞-タイ f=終止形-一般 k=テエ fresh=和)

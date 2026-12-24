@@ -1,0 +1,3 @@
+phase lexical
+
+rule sugu.immediately = (< [!s=もう|あと]) sugu:[p=副詞 l=直ぐ k=スグ]{token(l=直ぐ_바로)} (> [p=動詞])

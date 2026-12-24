@@ -1,0 +1,7 @@
+phase analysis
+
+rule nan_ga_tame.ta_merge =
+    x:[p=名詞-普通名詞 !fk=fused s[-1:]:kanji]
+    た:[p=接尾辞-名詞的 s=た adj]
+    (> [p=助動詞 l=ず s=ん adj])
+    => x, た => merge(s=$s p=動詞-一般 l=$x.sつ t=五段-タ行 f=未然形-一般 fresh=和)

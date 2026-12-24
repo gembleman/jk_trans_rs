@@ -1,0 +1,30 @@
+phase lexical
+
+use common::boundary::{%MIDLINE_SENTENCE_END}
+
+rule moushi_de.mou =
+    mou:[p=副詞 l=もう k=モウ]
+    sukoshi:[p=副詞 s=少し|ちょっと]{token(p=副詞 l="もう少しで_조금만 더 있으면")}
+    de:[p=助詞-格助詞 s=で adj]
+    (!> [_] [p=名詞 s=ところ | p=形状詞-助動詞語幹 s=と])
+    (!> [p=形容詞 l=良い])
+    (!> [_] [_] [p=名詞 s=ところ | p=形状詞-助動詞語幹 s=と])
+    (!> [p=助詞-係助詞 s=も])
+    => mou, de => blank
+
+rule moushi_de.near_miss =
+    mou:[p=副詞 l=もう k=モウ]
+    sukoshi:[p=副詞 s=少し|ちょっと]{retag(副詞, 危うく_하마터면)}
+    de:[p=助詞-格助詞 s=で adj]
+    (!> [p=助詞-係助詞 s=も])
+    (> [!%MIDLINE_SENTENCE_END]*10? [p=形状詞-助動詞語幹 l=そう-様態])
+    => mou, de => blank
+
+rule moushi_de.ato =
+    (< [p=名詞-普通名詞-副詞可能 l=後 k=アト])
+    sukoshi:[p=副詞 s=少し|ちょっと]{token(p=副詞 l="もう少しで_조금만 더 있으면")}
+    de:[p=助詞-格助詞 s=で adj]{blank}
+    (!> [_] [p=名詞 s=ところ | p=形状詞-助動詞語幹 s=と])
+    (!> [p=形容詞 l=良い])
+    (!> [_] [_] [p=名詞 s=ところ | p=形状詞-助動詞語幹 s=と])
+    (!> [p=助詞-係助詞 s=も])

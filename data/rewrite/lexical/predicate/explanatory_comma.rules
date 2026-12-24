@@ -1,0 +1,30 @@
+phase lexical
+
+rule explanatory_comma.desu =
+    (< [p=名詞|代名詞|形状詞 | l=同じ])
+    comma:[p=補助記号-読点]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ)}
+    nan:[p=代名詞 l=何 k=ナン]{token(s=ん p=助詞-準体助詞 l=の t= f= k=ン)}
+    [p=助動詞 l=です s=です]
+    (> [p=助詞-終助詞 s=ね|よ | p=助詞-接続助詞 s=から | p=補助記号-句点 s=。])
+
+rule explanatory_comma.da =
+    (< [p=名詞|代名詞|形状詞 | l=同じ])
+    comma:[p=補助記号-読点]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ)}
+    nan:[p=代名詞 l=何 k=ナン]{token(s=ん p=助詞-準体助詞 l=の t= f= k=ン)}
+    [p=助動詞 l=だ s=だ]
+    (> [p=助詞-終助詞 s=ね | p=補助記号-句点 s=。])
+
+rule explanatory_comma.dayone =
+    (< [p=名詞|代名詞|形状詞 | l=同じ])
+    comma:[p=補助記号-読点]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ)}
+    nan:[p=代名詞 l=何 k=ナン]{token(s=ん p=助詞-準体助詞 l=の t= f= k=ン)}
+    [p=助動詞 l=だ s=だ]
+    [p=助詞-終助詞 s=よ]
+    (> [p=助詞-終助詞 s=ね|な|なぁ|なあ])
+
+rule explanatory_comma.predicate =
+    (< [p=動詞|形容詞|助動詞 f=終止形-一般])
+    [p=補助記号-読点]{blank}
+    nan:[p=代名詞 l=何 k=ナン]{token(s=ん p=助詞-準体助詞 l=の t= f= k=ン)}
+    [p=助動詞 l=です s=です]
+    (> [p=助詞-終助詞 s=ね|よ])

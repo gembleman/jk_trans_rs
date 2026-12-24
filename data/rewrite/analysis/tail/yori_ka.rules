@@ -1,0 +1,5 @@
+phase analysis
+
+rule yori_ka.yori_ka = より:[p=助詞-格助詞 s=より] か:[p=助詞-副助詞 s=か adj] => より, か => merge(s=$s p=助詞-格助詞 l=より t= f= k=ヨリ fresh)
+
+rule yori_ka.yoka = よ:[p=助詞-格助詞 s=よ] か:[p=助詞-副助詞 s=か adj] => よ, か => merge(s=$s p=助詞-格助詞 l=より t= f= k=ヨリ fresh)
