@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" aria-label="jk_trans 버전별 점수">
+<style>text{font-family:system-ui,"Malgun Gothic","Noto Sans KR",sans-serif;font-size:12px;fill:#57606a}
+.title{font-size:16px;font-weight:600;fill:#1f2328}.head{font-size:13px;font-weight:600;fill:#1f2328}
+.grid{stroke:#d0d7de;stroke-width:1}.other{stroke:#8c959f;stroke-dasharray:5 4;stroke-width:1.5}
+.line{stroke:#0969da;stroke-width:3;fill:none}.dot{fill:#0969da}.value{font-weight:600;fill:#0969da}.bg{fill:#fff}
+@media(prefers-color-scheme:dark){text{fill:#9198a1}.title,.head{fill:#f0f6fc}.grid{stroke:#30363d}.other{stroke:#6e7681}
+.line{stroke:#58a6ff}.dot,.value{fill:#58a6ff}.bg{fill:#0d1117}}</style><rect class="bg" width="960" height="360" rx="6"/>
+<text class="title" x="20" y="30">jk_trans 버전별 점수</text>
+<text class="head" x="20" y="66">중대 오류율 (낮을수록 좋음)</text>
+<line class="grid" x1="46" x2="246" y1="290.0" y2="290.0"/><text x="40" y="294.0" text-anchor="end">0</text>
+<line class="grid" x1="46" x2="246" y1="240.0" y2="240.0"/><text x="40" y="244.0" text-anchor="end">10</text>
+<line class="grid" x1="46" x2="246" y1="190.0" y2="190.0"/><text x="40" y="194.0" text-anchor="end">20</text>
+<line class="grid" x1="46" x2="246" y1="140.0" y2="140.0"/><text x="40" y="144.0" text-anchor="end">30</text>
+<line class="grid" x1="46" x2="246" y1="90.0" y2="90.0"/><text x="40" y="94.0" text-anchor="end">40</text>
+<line class="other" x1="46" x2="246" y1="270.8" y2="270.8"/><text x="251" y="274.8">DeepL</text>
+<line class="other" x1="46" x2="246" y1="144.2" y2="144.2"/><text x="251" y="148.2">hdTrans</text>
+<line class="other" x1="46" x2="246" y1="115.8" y2="115.8"/><text x="251" y="119.8">ezTrans</text>
+<polyline class="line" points="96.0,203.3 196.0,206.7"/>
+<circle class="dot" cx="96.0" cy="203.3" r="5"/><text class="value" x="96.0" y="192.3" text-anchor="middle">17.3 %</text><text x="96.0" y="310" text-anchor="middle">1.0.0</text>
+<circle class="dot" cx="196.0" cy="206.7" r="5"/><text class="value" x="196.0" y="195.7" text-anchor="middle">16.7 %</text><text x="196.0" y="310" text-anchor="middle">1.0.1</text>
+<text class="head" x="340" y="66">낱말 F1 (높을수록 좋음)</text>
+<line class="grid" x1="366" x2="566" y1="290.0" y2="290.0"/><text x="360" y="294.0" text-anchor="end">0.48</text>
+<line class="grid" x1="366" x2="566" y1="256.7" y2="256.7"/><text x="360" y="260.7" text-anchor="end">0.50</text>
+<line class="grid" x1="366" x2="566" y1="223.3" y2="223.3"/><text x="360" y="227.3" text-anchor="end">0.52</text>
+<line class="grid" x1="366" x2="566" y1="190.0" y2="190.0"/><text x="360" y="194.0" text-anchor="end">0.54</text>
+<line class="grid" x1="366" x2="566" y1="156.7" y2="156.7"/><text x="360" y="160.7" text-anchor="end">0.56</text>
+<line class="grid" x1="366" x2="566" y1="123.3" y2="123.3"/><text x="360" y="127.3" text-anchor="end">0.58</text>
+<line class="grid" x1="366" x2="566" y1="90.0" y2="90.0"/><text x="360" y="94.0" text-anchor="end">0.60</text>
+<line class="other" x1="366" x2="566" y1="140.8" y2="140.8"/><text x="571" y="144.8">DeepL</text>
+<line class="other" x1="366" x2="566" y1="196.7" y2="196.7"/><text x="571" y="200.7">hdTrans</text>
+<line class="other" x1="366" x2="566" y1="262.5" y2="262.5"/><text x="571" y="266.5">ezTrans</text>
+<polyline class="line" points="416.0,120.0 516.0,115.0"/>
+<circle class="dot" cx="416.0" cy="120.0" r="5"/><text class="value" x="416.0" y="109.0" text-anchor="middle">0.582</text><text x="416.0" y="310" text-anchor="middle">1.0.0</text>
+<circle class="dot" cx="516.0" cy="115.0" r="5"/><text class="value" x="516.0" y="104.0" text-anchor="middle">0.585</text><text x="516.0" y="310" text-anchor="middle">1.0.1</text>
+<text class="head" x="660" y="66">chrF++ (높을수록 좋음)</text>
+<line class="grid" x1="686" x2="886" y1="290.0" y2="290.0"/><text x="680" y="294.0" text-anchor="end">30</text>
+<line class="grid" x1="686" x2="886" y1="240.0" y2="240.0"/><text x="680" y="244.0" text-anchor="end">32</text>
+<line class="grid" x1="686" x2="886" y1="190.0" y2="190.0"/><text x="680" y="194.0" text-anchor="end">34</text>
+<line class="grid" x1="686" x2="886" y1="140.0" y2="140.0"/><text x="680" y="144.0" text-anchor="end">36</text>
+<line class="grid" x1="686" x2="886" y1="90.0" y2="90.0"/><text x="680" y="94.0" text-anchor="end">38</text>
+<line class="other" x1="686" x2="886" y1="147.5" y2="147.5"/><text x="891" y="151.5">DeepL</text>
+<line class="other" x1="686" x2="886" y1="195.0" y2="195.0"/><text x="891" y="199.0">hdTrans</text>
+<line class="other" x1="686" x2="886" y1="252.5" y2="252.5"/><text x="891" y="256.5">ezTrans</text>
+<polyline class="line" points="736.0,120.0 836.0,113.8"/>
+<circle class="dot" cx="736.0" cy="120.0" r="5"/><text class="value" x="736.0" y="109.0" text-anchor="middle">36.8</text><text x="736.0" y="310" text-anchor="middle">1.0.0</text>
+<circle class="dot" cx="836.0" cy="113.8" r="5"/><text class="value" x="836.0" y="102.8" text-anchor="middle">37.1</text><text x="836.0" y="310" text-anchor="middle">1.0.1</text>
+<text x="20" y="344">대화와 문학 두 세트의 평균. 점선은 다른 번역기.</text></svg>
