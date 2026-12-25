@@ -21,6 +21,12 @@ rule past_ka.nazo_after_ka =
     (> [!p=助動詞 !p=助詞-格助詞])
     anchor nazo: s=なぞ
 
+rule past_ka.nazo_after_noun =
+    (< [p=代名詞|名詞|接尾辞])
+    nazo:[p=名詞|助詞-副助詞 s=なぞ adj]{token(p=助詞-副助詞 l=なんぞ)}
+    (> [p=動詞|形容詞|副詞|代名詞|名詞|形状詞 | p=助詞-格助詞 s=に|を|が | p=助詞-係助詞 s=は|も])
+    anchor nazo: s=なぞ
+
 rule past_ka.copula_before_pause =
     (< [!p=助詞-準体助詞 !l=何] [p=助動詞 l=だ s=だ f=終止形])
     ka:[p=助詞-副助詞 s=か adj]{token(p=助詞-終助詞)}
@@ -60,3 +66,10 @@ rule past_ka.copula_past_asked_in_series =
     [p=助詞-終助詞 l=か s=か adj]{token(p=助詞-副助詞)}
     (> [p=補助記号-読点] [!p=補助記号]*?
         [p=助詞 s=か] [p=補助記号-読点] [!p=補助記号]*? [%ASKING_KNOWING_LEMMA])
+
+rule past_ka.nante_before_quality =
+    (< [BOS | p=補助記号|感動詞|空白])
+    nan:[p=代名詞 l=何 s=なん|何]
+    te:[p=助詞-副助詞 l=って s=て adj]
+    (> [p=形容詞|形状詞])
+    => nan, te => merge(s=$s p=助詞-副助詞 l=なんて t= f= k=ナンテ fresh=和)

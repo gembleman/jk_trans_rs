@@ -5,7 +5,7 @@ use crate::token::{Token, pos};
 use jk_trans_lexicon::sino_headwords;
 use jk_trans_text::kana_char::{KanaScript, is_long_mark};
 use super::reading::sino_word_reading;
-use super::{NominalWord, is_kanji_char, is_name_honorific};
+use super::{NominalWord, WordKind, is_kanji_char, is_name_honorific};
 use std::borrow::Cow;
 use crate::semantic_class::{self, SemClass};
 use crate::transfer::lexicon::is_arabic_digit_token;
@@ -24,8 +24,13 @@ const NOUN_FLAG_SET: &str = "1";
 const PREFIX_KIND: &str = "prefix";
 const SUFFIX_KIND: &str = "suffix";
 const BOUND_SPACE: char = ' ';
-const MIN_RATE_SAMPLES: u32 = 20;
+const RECIPIENT_PARTICLE_LEADS: [&str; 2] = ["한테 ", "에게 "];
+const MIN_RATE_SAMPLES: u32 = 10;
 const TIE_SHARE: f64 = 0.5;
+const HABITUAL_SHARE: f64 = 0.75;
+const MIN_HEADWORD_PARTS: usize = 2;
+const MAX_HEADWORD_PARTS: usize = 4;
+const MIN_HOST_WORD_CHARS: usize = 2;
 const WILSON_Z_95: f64 = 1.96;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -109,6 +114,11 @@ impl Rate {
         (center - half_width, center + half_width)
     }
 
+    fn is_habitual(self) -> bool {
+        let total = self.joined + self.spaced;
+        total >= MIN_RATE_SAMPLES && self.joined_share_interval(total).0 > HABITUAL_SHARE
+    }
+
     fn decision(self, evidence: Evidence) -> Option<bool> {
         let total = self.joined + self.spaced;
         if total < MIN_RATE_SAMPLES {
@@ -141,6 +151,15 @@ impl PieceRates {
             .iter()
             .filter(|(_, class)| class.inherits_pooled_rate())
             .fold(Rate::default(), |sum, &(_, class)| sum.add(self.by_host[class as usize]))
+    }
+
+    fn habitually_joins(&self, host: HostClass) -> bool {
+        let own = self.by_host[host as usize];
+        if own.joined + own.spaced < MIN_RATE_SAMPLES && host.inherits_pooled_rate() {
+            self.pooled().is_habitual()
+        } else {
+            own.is_habitual()
+        }
     }
 
     fn decision(&self, host: HostClass, evidence: Evidence) -> Option<bool> {
@@ -180,7 +199,19 @@ impl KindTable {
 
     fn measured_join(&self, token: &Token, host: HostClass, korean: &str) -> Option<bool> {
         let pieces = self.decided.get(token.lemma.as_ref())?;
-        pieces.get(korean)?.decision(host, self.evidence_for(korean))
+        let evidence = if self.joins_by_default(korean) {
+            Evidence::Interval
+        } else {
+            self.evidence_for(korean)
+        };
+        pieces.get(korean)?.decision(host, evidence)
+    }
+
+    fn noun_joins(&self, token: &Token, host: HostClass, korean: &str) -> bool {
+        self.decided
+            .get(token.lemma.as_ref())
+            .and_then(|pieces| pieces.get(korean))
+            .is_some_and(|rates| rates.habitually_joins(host))
     }
 
     fn default_join(&self, host: HostClass, korean: &str) -> bool {
@@ -295,6 +326,10 @@ fn is_bound_text(word: &NominalWord) -> bool {
     !word.korean.is_empty() && !word.korean.starts_with(BOUND_SPACE)
 }
 
+fn opens_with_recipient_particle(korean: &str) -> bool {
+    RECIPIENT_PARTICLE_LEADS.iter().any(|lead| korean.starts_with(lead))
+}
+
 fn joined_piece<'a>(word: &'a NominalWord, own_korean: &str) -> &'a str {
     let Some(appended) = word.korean.strip_prefix(own_korean) else { return &word.korean };
     let joined_len = appended.find(char::is_whitespace).unwrap_or(appended.len());
@@ -304,6 +339,20 @@ fn joined_piece<'a>(word: &'a NominalWord, own_korean: &str) -> &'a str {
 fn is_unit_after_digits(single: &SingleTokenWord<'_>) -> bool {
     single.previous.is_some_and(is_arabic_digit_token)
         && semantic_class::has_exact_lemma(single.token, SemClass::DigitAttachedNoun)
+}
+
+fn precedes_name(single: &SingleTokenWord<'_>, next_word: Option<&NominalWord>) -> bool {
+    let Some(next) = single.next else { return false };
+    if HostClass::of(next) != Some(HostClass::Katakana) {
+        return false;
+    }
+    next.surface.chars().count() < MIN_HOST_WORD_CHARS
+        || next_word.is_some_and(|word| word.kind == WordKind::KanaTransliterate)
+        || [single.next, single.after_next]
+            .into_iter()
+            .flatten()
+            .take_while(|token| HostClass::of(token) == Some(HostClass::Katakana))
+            .any(|token| token.is(pos::NOUN_PROPER))
 }
 
 fn grew_into_headword(word: &NominalWord, single: &SingleTokenWord<'_>) -> bool {
@@ -322,11 +371,57 @@ pub fn tighten_digit_units(words: &mut [NominalWord], singles: &[SingleTokenWord
     }
 }
 
+fn are_neighbours(pair: &[SingleTokenWord<'_>]) -> bool {
+    pair[0].word_index + 1 == pair[1].word_index
+        && pair[0].next.is_some_and(|next| std::ptr::eq(next, pair[1].token))
+}
+
+fn starts_with_unit_of_count(run: &[SingleTokenWord<'_>]) -> bool {
+    run[0].previous.is_some_and(|previous| previous.is(pos::NOUN_NUMERAL))
+        && counts_units(run[0].token)
+}
+
+fn spells_headword(words: &[NominalWord], run: &[SingleTokenWord<'_>]) -> bool {
+    let kept_parts = run.iter().all(|single| {
+        let word = &words[single.word_index];
+        is_kanji_token(single.token)
+            && !single.token.is(pos::NOUN_NUMERAL)
+            && is_bound_text(word)
+            && word.korean == single.own_korean
+    });
+    if !kept_parts || !run.windows(2).all(are_neighbours) || starts_with_unit_of_count(run) {
+        return false;
+    }
+    let surface: String = run.iter().map(|single| single.token.surface.as_str()).collect();
+    let korean: String = run.iter().map(SingleTokenWord::spoken_korean).collect();
+    sino_headwords::is_written_solid(&surface, &korean)
+}
+
+pub fn tighten_headwords(words: &mut [NominalWord], singles: &[SingleTokenWord<'_>]) {
+    let mut start = 0;
+    while start < singles.len() {
+        let longest = MAX_HEADWORD_PARTS.min(singles.len() - start);
+        let parts = (MIN_HEADWORD_PARTS..=longest)
+            .rev()
+            .find(|&parts| spells_headword(words, &singles[start..start + parts]));
+        for single in &singles[start..start + parts.map_or(0, |parts| parts - 1)] {
+            words[single.word_index].tight_end = true;
+            words[single.word_index + 1].tight_start = true;
+        }
+        start += parts.unwrap_or(1);
+    }
+}
+
 pub fn tighten_affixes(words: &mut [NominalWord], singles: &[SingleTokenWord<'_>]) {
     let table = TABLE.get();
     for single in singles {
         let index = single.word_index;
         let token = single.token;
+        if index > 0 && token.is(pos::SUFFIX) && opens_with_recipient_particle(&words[index].korean) {
+            words[index - 1].tight_end = true;
+            words[index].tight_start = true;
+            continue;
+        }
         if !is_kanji_token(token)
             || !is_bound_text(&words[index])
             || is_name_honorific(token)
@@ -349,9 +444,16 @@ pub fn tighten_affixes(words: &mut [NominalWord], singles: &[SingleTokenWord<'_>
             words[index - 1].tight_end = true;
             words[index].tight_start = true;
         }
-        if token.is(pos::PREFIX)
-            && index + 1 < words.len()
-            && precedes_host
+        let noun_joins_next = || {
+            token.is(pos::NOUN_COMMON)
+                && !single.next.is_some_and(counts_units)
+                && !precedes_name(single, words.get(index + 1))
+                && attachable_host(single.next).is_some_and(|host| {
+                    !matches!(host, HostClass::Numeral) && table.prefixes.noun_joins(token, host, korean)
+                })
+        };
+        if index + 1 < words.len()
+            && (token.is(pos::PREFIX) && precedes_host || noun_joins_next())
             && is_bound_text(&words[index + 1])
         {
             words[index].tight_end = true;

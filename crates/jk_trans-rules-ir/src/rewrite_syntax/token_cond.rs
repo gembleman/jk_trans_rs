@@ -1,7 +1,8 @@
 use crate::form_set::FormSet;
+use crate::wire::{Wire, WireReader, WireWriter};
 pub use crate::rewrite_ir::TextKey;
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq, crate::wire::Wire)]
 pub enum Key {
     Text(TextKey),
     Ni,
@@ -134,6 +135,19 @@ impl<'a> Pat<'a> {
     }
 }
 
+impl<'a> Wire<'a> for Pat<'a> {
+    fn put(&self, out: &mut WireWriter<'_>) {
+        self.text.put(out);
+        self.mode.put(out);
+        let sym = if self.has_symbol() { self.sym } else { out.symbol(self.text) };
+        sym.put(out);
+    }
+
+    fn take(input: &mut WireReader<'a>) -> Self {
+        Pat { text: Wire::take(input), mode: Wire::take(input), sym: Wire::take(input) }
+    }
+}
+
 impl std::fmt::Debug for Pat<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Pat").field("text", &self.text).field("mode", &self.mode).finish()
@@ -165,6 +179,7 @@ pub const CLASS_ASCII: u16 = 128;
 pub const CLASS_DIGIT: u16 = 256;
 pub const CLASS_NOHAN: u16 = 512;
 pub const CLASS_SPACE: u16 = 1024;
+pub const CLASS_FEELING: u16 = 2048;
 
 pub fn class_char(mask: u16, c: char) -> bool {
     mask & CLASS_ANY != 0
@@ -178,6 +193,7 @@ pub fn class_char(mask: u16, c: char) -> bool {
         || (mask & CLASS_DIGIT != 0 && c.is_ascii_digit())
         || (mask & CLASS_NOHAN != 0 && !matches!(c, '\u{4E00}'..='\u{9FFF}'))
         || (mask & CLASS_SPACE != 0 && c.is_whitespace())
+        || (mask & CLASS_FEELING != 0 && crate::char_class::is_feeling_mark(c))
 }
 
 pub fn class_hit(text: &str, mask: u16, min: usize, max: usize) -> bool {

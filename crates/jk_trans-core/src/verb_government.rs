@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 
 use crate::data_table::DataTable;
-use crate::fast_hash::HashMap;
+use crate::fast_hash::{HashMap, HashSet};
 use crate::lemma::headword_of;
 use crate::table_schema::{line_bound, VERB_GOVERNMENT, VERB_GOVERNMENT_JA};
 
@@ -120,7 +120,7 @@ impl HeadwordUnion {
         if !row.senses.is_empty() {
             self.facts.insert(HeadwordFacts::HAS_FRAMES);
         }
-        if row.ni.is_some() {
+        if row.ni.is_some_and(|ni| !ni.contains(SlotSet::INS)) {
             self.facts.insert(HeadwordFacts::JUDGED_NI);
         }
         if !row_takes_ni_argument(row) {
@@ -246,6 +246,35 @@ fn load_table() -> Result<GovernmentTable, String> {
 
 pub static TABLE: DataTable<GovernmentTable> = DataTable::new(load_table);
 
+const NI_VERB_COLUMN: usize = 0;
+const NI_VOICE_COLUMN: usize = 1;
+const NI_ACTIVE_VOICE: &str = "active";
+const NI_PASSIVE_VOICE: &str = "passive";
+
+type VerbVoice = (&'static str, bool);
+
+pub static NI_ARGUMENT_VERBS: DataTable<HashSet<VerbVoice>> = DataTable::new(load_ni_argument_verbs);
+
+fn load_ni_argument_verbs() -> Result<HashSet<VerbVoice>, String> {
+    crate::table_schema::NI_ARGUMENT_VERBS
+        .read_rows(crate::table_schema::NI_ARGUMENT_VERBS.text())?
+        .map(|row| {
+            let row = row?;
+            let passive = match row.cell(NI_VOICE_COLUMN) {
+                NI_ACTIVE_VOICE => false,
+                NI_PASSIVE_VOICE => true,
+                _ => return Err(row.cell_error(NI_VOICE_COLUMN, "not a voice")),
+            };
+            Ok((row.cell(NI_VERB_COLUMN), passive))
+        })
+        .collect()
+}
+
+pub fn often_takes_ni_argument(lemma: &str, passive: bool) -> bool {
+    let verbs: &HashSet<(&str, bool)> = NI_ARGUMENT_VERBS.get();
+    verbs.contains(&(lemma, passive))
+}
+
 fn lookup_or_headword<'t, 'k, V>(
     map: &'t HashMap<&'static str, V>,
     key: &'k str,
@@ -338,6 +367,10 @@ fn ni_slots_of_key(key: GovernmentKey) -> Option<SlotSet> {
 
 pub fn governs_ni_acc(sense_key: GovernmentKey) -> bool {
     ni_slots_of_key(sense_key).is_some_and(|slots| slots.contains(SlotSet::ACC))
+}
+
+pub fn governs_ni_ins(sense_key: GovernmentKey) -> bool {
+    ni_slots_of_key(sense_key).is_some_and(|slots| slots.contains(SlotSet::INS))
 }
 
 pub fn governs_ni_dative(sense_key: GovernmentKey) -> bool {
@@ -475,12 +508,13 @@ pub fn korean_stem_never_takes_object(stem: &str) -> bool {
 }
 
 pub fn korean_verb_has_no_object_slot(dictionary_form: &str) -> bool {
-    dictionary_form
-        .strip_suffix(DICTIONARY_ENDING)
-        .and_then(|stem| OBJECT_DEMAND_BY_STEM.get().get(stem))
-        .is_some_and(|demand| {
-            matches!(demand, ObjectDemand::InNoSense | ObjectDemand::InNoSenseBesideSource)
-        })
+    dictionary_form.strip_suffix(DICTIONARY_ENDING).is_some_and(korean_stem_has_no_object_slot)
+}
+
+pub fn korean_stem_has_no_object_slot(stem: &str) -> bool {
+    OBJECT_DEMAND_BY_STEM.get().get(stem).is_some_and(|demand| {
+        matches!(demand, ObjectDemand::InNoSense | ObjectDemand::InNoSenseBesideSource)
+    })
 }
 
 pub fn korean_stem_takes_only_object_senses(stem: &str) -> bool {

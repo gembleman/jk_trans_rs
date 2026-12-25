@@ -175,7 +175,7 @@ fn position(word: &str, scope: &Scope) -> Result<ir::Place, String> {
 
 fn unknown_ending_message(phrase: &Phrase) -> String {
     format!(
-        "unknown closing `{}` ({} | relation|relation_final {} | quotative {} | ji_particle {} | relation_focus <Rel> {} | noun_clause {} | fixed_word <word> | {FINALIZE_WORD} <closing> | {AUX_MOOD_WORD} <{}> <closing> | {SHADE_WORD} <{}> <closing> | embedded_question <bool name> | embedded_question true [also])",
+        "unknown closing `{}` ({} | relation|relation_final {} | quotative {} | ji_particle {} | relation_focus <Rel> {} | noun_clause {} | fixed_word <word> | attach <word> | {FINALIZE_WORD} <closing> | {AUX_MOOD_WORD} <{}> <closing> | {SHADE_WORD} <{}> <closing> | embedded_question <bool name> | embedded_question true [also])",
         phrase.value(),
         ir::FrameName::names().join(" "),
         ir::Rel::names().join("·"),
@@ -205,6 +205,7 @@ fn wrapped_ready_message(phrase: &Phrase) -> String {
 fn text_ending<'s>(words: &[&str], phrase: &Phrase, store: Store<'s>) -> Result<Option<ir::Ending<'s>>, Fail> {
     let (wrap, text): (fn(&'s str) -> ir::Ending<'s>, &str) = match words {
         ["fixed_word", word] => (ir::Ending::FixedWord, word),
+        ["attach", word] => (ir::Ending::Attach, word),
         ["purpose_ra", josa] => (ir::Ending::PurposeRa, josa),
         _ => return Ok(None),
     };

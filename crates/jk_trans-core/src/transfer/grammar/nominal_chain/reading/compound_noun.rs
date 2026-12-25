@@ -5,6 +5,7 @@ use crate::transfer::bunsetsu::AcceptedPrefix;
 use crate::transfer::carry_log::{self, CarryStage};
 use crate::transfer::lexicon::{
     SelectionSource, log_token_span_reject, lookup_compound_entry_at, record_site_chars,
+    row_reachable_len,
 };
 use crate::transfer::pattern_trace::{self, Outcome, Phase, Record};
 use crate::transfer::rule_log::{SpanSite, SpanVeto};
@@ -160,9 +161,10 @@ fn longest_compound_noun(
 ) -> Option<(NominalWord, usize)> {
     let remaining = content_tokens.len() - offset;
     let mut attempt = carry_log::attempt(stage, carried, shortest..=remaining);
-    for k in (shortest..=remaining).rev() {
+    let reachable = row_reachable_len(dictionary, content_tokens[offset..].iter());
+    for k in (shortest..=reachable).rev() {
         let span = &content_tokens[offset..offset + k];
-        if is_reserved_for_numeral_stages(span, numerals) {
+        if is_reserved_for_numeral_stages(content_tokens, offset, k, numerals) {
             attempt.reserved(k);
             continue;
         }
@@ -253,10 +255,31 @@ fn record_compound_entry(record: &mut Record, entry: &EntryRef<'_>, source: &str
         .text("gloss", entry.korean);
 }
 
-fn is_reserved_for_numeral_stages(span: &[Token], numerals: NumeralSpans) -> bool {
-    span.iter().any(is_arabic_digit_token)
-        || (numerals == NumeralSpans::Excluded
-            && span.iter().any(|token| token.is(pos::NOUN_NUMERAL)))
+fn is_reserved_for_numeral_stages(
+    tokens: &[Token],
+    offset: usize,
+    span_len: usize,
+    numerals: NumeralSpans,
+) -> bool {
+    let end = offset + span_len;
+    let span = &tokens[offset..end];
+    match numerals {
+        NumeralSpans::Admitted { .. } => span.iter().any(is_arabic_digit_token),
+        NumeralSpans::Excluded => {
+            span.iter().any(|token| token.is(pos::NOUN_NUMERAL))
+                && (span[0].is(pos::NOUN_NUMERAL)
+                    || is_ordinal_prefix(&span[0])
+                    || cuts_count(tokens, end))
+        }
+    }
+}
+
+fn cuts_count(tokens: &[Token], end: usize) -> bool {
+    let Some(next) = tokens.get(end) else { return false };
+    let last = &tokens[end - 1];
+    let ends_in_count = end >= 2 && is_counting_unit(last) && tokens[end - 2].is(pos::NOUN_NUMERAL);
+    last.is(pos::NOUN_NUMERAL) && (next.is(pos::NOUN_NUMERAL) || is_counting_unit(next))
+        || ends_in_count && next.is(pos::SUFFIX_NOMINAL_GENERAL)
 }
 
 fn compound_rejection(
@@ -319,7 +342,8 @@ fn counter_refuses_value(counter: LexemeCounter, span: &[Token], korean: &str) -
         LexemeCounter::Absent => false,
         LexemeCounter::Counted => starts_with_numeral_reading(span, korean),
         LexemeCounter::Weak => {
-            starts_with_numeral_reading(span, korean)
+            span.iter().any(has_unit_row)
+                && starts_with_numeral_reading(span, korean)
                 && !sino_headwords::is_attested(&joined_surface(span), korean)
         }
     }

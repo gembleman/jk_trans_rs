@@ -14,7 +14,7 @@ rule proverb.te_ni_ou =
     [p=助詞-格助詞 s=の]?{token(s=が l=が no_orth)}
     [p=名詞 s=手 adj]{blank}
     [p=助詞-格助詞 s=に adj]{blank}
-    [p=助詞-係助詞 s=は|も adj]?{blank}
+    [p=助詞 s=は|も|なんか|なんて|など adj]?{blank}
     [p=動詞 l=負う !s=ん$ adj]{retag(動詞-一般, "手に負う_감당할 수 있")}
 
 rule proverb.rachi_ga_aku =
@@ -74,7 +74,7 @@ rule proverb.ki_ga_ki_de_arimasen.past =
 
 rule proverb.ki_ga_okenai =
     [p=名詞 s=気]{blank}
-    [p=助詞-格助詞 s=が adj]{blank}
+    [p=助詞-格助詞 s=が|の adj]{blank}
     [p=動詞 l=置く f=未然形 adj]{blank}
     [p=助動詞 l=ない s=^な adj]{token(p=形容詞-一般 l=気が置けない_허물없 t=形容詞)}
 

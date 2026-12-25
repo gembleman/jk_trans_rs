@@ -1,5 +1,5 @@
 use crate::token::{CType, pos};
-use crate::ja_form::CForm;
+use crate::ja_form::{CForm, JaForm};
 use super::*;
 use crate::conjugate::{PredKind, Stem};
 use crate::transfer::construction::ConstructionOp;
@@ -462,12 +462,22 @@ impl TransferPlanner<'_> {
             word.set_text(determiner);
             chain.particles.clear();
         }
+        if chain.tail == grammar::nominal_chain::NominalTail::None
+            && chain.particles == [grammar::nominal_chain::ParticleKind::Genitive]
+            && ctx.pair.modifies_thing_noun()
+            && let Some(word) = chain.words.last_mut()
+            && let Some(modifier) = grammar::nominal_chain::attributive_thing_gloss(word)
+        {
+            word.set_text(modifier);
+            chain.particles.clear();
+        }
+        grammar::nominal_chain::attribute_thing_glosses(call.segment.content(call.tokens), chain);
         if ctx.next.kind() == Some(BunsetsuKind::Nominal) {
             grammar::nominal_chain::modify_as_half_done(call.segment.content(call.tokens), chain);
         }
         if chain.tail == grammar::nominal_chain::NominalTail::None
             && chain.particles == [grammar::nominal_chain::ParticleKind::Genitive]
-            && ctx.pair.drop_genitive()
+            && (ctx.pair.drop_genitive() || genitive_names_light_verb_object(call.tokens, call.segment))
             && !ctx.pair.ga_no_subject()
             && !chain.words.last().is_some_and(takes_contracted_possessive)
         {
@@ -742,6 +752,60 @@ impl TransferPlanner<'_> {
         Some(self.finish_chain_over(call, chain, NormalizedSpan::new(start, segment.span.end)))
     }
 
+    pub(super) fn try_absorb_kind_head(
+        &mut self,
+        call: &mut NominalCall<'_>,
+        chain: &mut NominalChainMatch,
+    ) -> Option<Dispatched> {
+        let (tokens, segment) = (call.tokens, call.segment);
+        let [head, place @ ..] = segment.content(tokens) else {
+            return None;
+        };
+        let [.., kind, no] = &tokens[..segment.span.start] else {
+            return None;
+        };
+        let node = self.state.nodes.last()?;
+        let (PlanOrigin::Tokens(span), PlanNodeKind::Nominal(modifier)) = (&node.origin, node.kind())
+        else {
+            return None;
+        };
+        let genitive_only = matches!(
+            modifier.particles.as_slice(),
+            [] | [grammar::nominal_chain::ParticleKind::Genitive]
+        );
+        if !no.is_no_case_particle()
+            || span.end != segment.span.start
+            || !genitive_only
+            || modifier.tail != NominalTail::None
+        {
+            return None;
+        }
+        let (modifier_word, [head_word]) = (modifier.words.last()?, chain.words.as_slice()) else {
+            return None;
+        };
+        let (head_korean, place_korean) = match head_word.korean.split_once(' ') {
+            Some((head_korean, place_korean)) if !place.is_empty() => (head_korean, Some(place_korean)),
+            _ => (head_word.korean.as_ref(), None),
+        };
+        let restated = grammar::nominal_chain::head_restates_kind(
+            kind,
+            &modifier_word.korean,
+            head,
+            head_korean,
+        );
+        if !restated || place.is_empty() == place_korean.is_some() {
+            return None;
+        }
+        let start = span.start;
+        let mut words = modifier.words.clone();
+        if let (Some(place_korean), Some(last)) = (place_korean, words.last_mut()) {
+            last.korean = format!("{} {place_korean}", last.korean).into();
+        }
+        chain.words = words;
+        self.state.nodes.pop();
+        Some(self.finish_chain_over(call, chain, NormalizedSpan::new(start, segment.span.end)))
+    }
+
     pub(super) fn apply_tame_role(
         &mut self,
         call: &mut NominalCall<'_>,
@@ -802,6 +866,7 @@ impl TransferPlanner<'_> {
                 is_action: head_is_action,
                 is_state: head_is_state,
                 is_present: head_is_present,
+                keeps_bare: call.ctx.next.time_word_stays_bare(),
             },
         );
         None
@@ -1386,4 +1451,38 @@ fn is_city_predicate(tokens: &[Token], segment: &Bunsetsu) -> bool {
     before[clause_start..].windows(2).any(|pair| {
         pair[0].is(pos::NOUN_PROPER_PLACE) && pair[1].is_lemma(pos::BINDING_PARTICLE, "は")
     })
+}
+
+const NON_ENTITY_NOUN_POS: [&str; 3] = ["形状詞可能", "副詞可能", "数詞"];
+const SAHEN_NOUN_POS_PART: &str = "サ変";
+const ADVERBIAL_NOUN_POS_PART: &str = "副詞可能";
+
+fn genitive_names_light_verb_object(tokens: &[Token], segment: &Bunsetsu) -> bool {
+    let end = segment.span.end;
+    let Some([modifier, no, noun, light]) = tokens.get(end.saturating_sub(2)..end + 2) else {
+        return false;
+    };
+    let modifier_pos: &str = modifier.pos.as_ref();
+    let noun_pos: &str = noun.pos.as_ref();
+    no.is_no_case_particle()
+        && modifier.is_nominal_word()
+        && !NON_ENTITY_NOUN_POS.iter().any(|part| modifier_pos.contains(part))
+        && noun_pos.contains(SAHEN_NOUN_POS_PART)
+        && light.is_suru_verb()
+        && !clause_modifies_noun(tokens, end + 1)
+}
+
+fn clause_modifies_noun(tokens: &[Token], light: usize) -> bool {
+    let after = &tokens[light + 1..];
+    let ending = after
+        .iter()
+        .take_while(|token| token.is(pos::AUX_VERB) || token.is_surface(pos::CONJUNCTIVE_PARTICLE, "て"))
+        .count();
+    let is_passive = after.first().is_some_and(Token::is_passive_aux);
+    let modifies = tokens[light + ending].form.is(JaForm::Adnominal)
+        && after.get(ending).is_some_and(|head| {
+            let head_pos: &str = head.pos.as_ref();
+            head.is(pos::NOUN_COMMON) && !head_pos.contains(ADVERBIAL_NOUN_POS_PART)
+        });
+    is_passive || modifies
 }

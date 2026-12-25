@@ -199,6 +199,7 @@ fn sentence_seal_of(
             && !question_mark
             && ends_with_plain_da_pair(tokens, span.1),
         clause_closed_within_sentence: clause_closed_within_sentence(tokens, span.1),
+        ends_line: span.1 == tokens.len(),
     }
 }
 

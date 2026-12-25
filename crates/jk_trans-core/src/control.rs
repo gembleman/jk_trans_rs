@@ -213,7 +213,22 @@ fn escape_placeholder(rest: &str) -> Option<usize> {
 }
 
 fn format_placeholder(rest: &str) -> Option<usize> {
-    matches!(rest.as_bytes().get(1), Some(b's' | b'd' | b'1'..=b'9')).then_some("%s".len())
+    let short = matches!(rest.as_bytes().get(1), Some(b's' | b'd' | b'1'..=b'9'));
+    printf_length(rest).or(short.then_some("%s".len()))
+}
+
+fn printf_length(rest: &str) -> Option<usize> {
+    let digits = |text: &str| text.bytes().take_while(u8::is_ascii_digit).count();
+    let body = &rest[1..];
+    let argument = digits(body);
+    let body = if argument > 0 { body[argument..].strip_prefix('$').unwrap_or(body) } else { body };
+    let body = body.trim_start_matches(['-', '+', '0', '#']);
+    let body = &body[digits(body)..];
+    let body = body.strip_prefix('.').map_or(body, |precision| &precision[digits(precision)..]);
+    let body = body.trim_start_matches(['h', 'l', 'z']);
+    let after = body.strip_prefix(['s', 'd', 'i', 'u', 'f', 'x', 'X', 'g', 'c', '@'])?;
+    let stands_alone = !after.starts_with(|next: char| next.is_ascii_alphanumeric());
+    stands_alone.then_some(rest.len() - after.len())
 }
 
 fn is_ascii_control_start(byte: u8) -> bool {

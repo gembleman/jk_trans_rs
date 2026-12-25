@@ -47,7 +47,7 @@ rule kagiri.cond.adj_nai =
 
 rule kagiri.cond.verb =
     (< [p=動詞 f=連体形 | p=助動詞 !l=だ f=連体形])
-    [p=名詞 l=限り s=@KAGIRI_SPELLINGS]{token(p=名詞-普通名詞-副詞可能 l=限り_한 f=)}
+    [(p=名詞 l=限り | p=動詞 l=限る f=連用形) s=@KAGIRI_SPELLINGS]{token(p=名詞-普通名詞-副詞可能 l=限り_한 f=)}
 
 rule kagiri.adj =
     head:[%KAGIRI_ADJ_PLAIN | %KAGIRI_ADJ_MOUSHIWAKE_NO]
@@ -73,6 +73,16 @@ rule kagiri.ne.verb =
     kagiri:[p=形容詞 l=限り無い k=カギリネ]{token(p=名詞-普通名詞-副詞可能 l=限り_한 f=)}
 
 rule kagiri.nakatta.verb = head:[%KAGIRI_VERB_PLAIN] kagiri:[p=形容詞 l=限り無い s=^限りなか]{token(l=限り_한없)}
+
+rule kagiri.count_limit =
+    (< [p=名詞-数詞] [p=接尾辞-名詞的|名詞-普通名詞-助数詞可能 | s=個|回|点|度|本|枚|名|人])
+    [p=名詞 l=限り s=@KAGIRI_SPELLINGS adj]{token(p=名詞-普通名詞-一般 l=限り_한정 f=)}
+    (> [EOS | p=補助記号 | p=助詞-格助詞 s=に])
+
+rule kagiri.stock_limit =
+    (< [p=名詞-数詞] [s=個|点|品|着|枚|日|日間])
+    [p=名詞 l=限り s=@KAGIRI_SPELLINGS adj]{token(p=名詞-普通名詞-一般 l=限り_한정 f=)}
+    (> [p=助動詞 l=です|だ !s=で|に])
 
 rule kagiri.once_only_digit =
     (< [p=名詞-数詞 s=1])

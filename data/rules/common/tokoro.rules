@@ -42,6 +42,8 @@ pat NEAR_MISS_ADVERB_CUE = [l=危うい s=危うく|あやうく]
 
 pat NEAR_MISS_MOU_SUKOSHI_DE_CUE = [s=少し|ちょっと] [p=助詞-格助詞 s=で]
 
-list NEAR_MISS_ADJECTIVES = 危ない|危うい
-
 list NEAR_MISS_VERBS = 死ぬ|忘れる|殺す|潰す|失う|逃す|落ちる|転ぶ|挽く|間違える|見過ごす|見逃す
+
+list TOKORO_APOLOGY = 悪い_미안하다|恐縮|恐縮_죄송하|恐れ入る|申し訳|申し訳無い|済まない|済む|御免|御免なさい|すみません_죄송합니다|ごめんなさい|失礼|悪い|邪魔|有り難う|感謝
+list TOKORO_EMBARRASSING = 恥ずかしい|見苦しい|情けない|みっともない
+pat TOKORO_APOLOGY_AHEAD = [p=副詞|感動詞|接頭辞|形状詞|形容詞|補助記号-読点 !l=@TOKORO_APOLOGY | p=助詞-格助詞 s=に | p=名詞 l=本当|真]*5 [l=@TOKORO_APOLOGY]

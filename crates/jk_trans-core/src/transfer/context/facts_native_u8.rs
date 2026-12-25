@@ -6,6 +6,7 @@ use super::facts::{
 };
 use super::symbol_mask::SymbolMask;
 use super::*;
+use crate::verb_transitivity::is_intransitive_verb;
 
 const NO_KA_CUE_MAX_CHARS: usize = 16;
 const NO_KA_INVERTED_MAX_SEGMENTS: usize = 3;
@@ -52,13 +53,21 @@ pub enum MorauReading {
     Learned,
     Aided,
     Asked,
+    Carried,
     Unable,
 }
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum MorauAdjunct {
     Purpose,
+    Carried,
     Described,
+}
+
+pub fn morau_carries_on(after: &[Token]) -> bool {
+    matches!(after, [te, motion, ..] if te.is_te_de()
+        && motion.is(pos::VERB_NON_INDEPENDENT)
+        && semantic_class::has_exact_lemma(motion, SemClass::TeComeGoVerbLemma))
 }
 
 fn morau_adjunct(morau: &Token, after: &[Token]) -> Option<MorauAdjunct> {
@@ -66,6 +75,9 @@ fn morau_adjunct(morau: &Token, after: &[Token]) -> Option<MorauAdjunct> {
     let linked = morau.form.is(JaForm::Continuative);
     if linked && first.is(pos::CASE_PARTICLE) && first.surface.as_ref() == "に" {
         return Some(MorauAdjunct::Purpose);
+    }
+    if morau_carries_on(after) {
+        return Some(MorauAdjunct::Carried);
     }
     let repeats = first.is_te_de()
         && after.get(1).is_some_and(|next| {
@@ -105,6 +117,9 @@ pub fn morau_reading(
         Some(MorauReading::Learned)
     } else if semantic_class::has_sym(verb.lemma.sym(), SemClass::MorauAided) {
         Some(MorauReading::Aided)
+    } else if adjunct == MorauAdjunct::Carried {
+        let receivable = !is_intransitive_verb(verb.lemma_base_untagged());
+        receivable.then_some(MorauReading::Carried)
     } else if adjunct != MorauAdjunct::Purpose {
         None
     } else if noun_verb {
@@ -138,7 +153,7 @@ pub fn te_morau_receive_verb(env: &FactData, at: usize) -> bool {
     let desire = function.iter().any(|token| token.is_lemma(pos::AUX_VERB, "たい"));
     let suggests = function.iter().any(|token| token.form.is(JaForm::Volitional));
     !desire
-        && !suggests
+        && (!suggests || morau_carries_on(after))
         && content.last().is_some_and(|verb| {
             morau_reading(verb, is_noun_verb(content), morau, after).is_some()
         })

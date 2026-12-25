@@ -81,6 +81,13 @@ macro_rules! quote_cue_readers {
 }
 
 impl<'a> QuoteNextContext<'a> {
+    pub fn says_concessively(&self) -> bool {
+        match self.cues {
+            QuoteCues::Live(next) => next.is_say_concessive(),
+            QuoteCues::Fixed(_) => false,
+        }
+    }
+
     pub fn live(next: &'a NextContext<'a>) -> Self {
         Self {
             head_attached: false,
@@ -122,6 +129,13 @@ impl<'a> QuoteNextContext<'a> {
                 next.content_first_token.is_some_and(Token::is_koto_noun)
                     && next.function_first_token.is_none_or(|token| token.is(pos::AUX_VERB))
             }
+            QuoteCues::Fixed(_) => false,
+        }
+    }
+
+    pub fn next_is_koto_noun(&self) -> bool {
+        match self.cues {
+            QuoteCues::Live(next) => next.content_first_token.is_some_and(Token::is_koto_noun),
             QuoteCues::Fixed(_) => false,
         }
     }
@@ -389,6 +403,7 @@ pub struct NominalWord {
     pub adnominal_gloss: bool,
     pub adverbial_gloss: bool,
     pub adverb_gloss: bool,
+    pub predicate_gloss: Option<crate::conjugate::PredKind>,
     pub lex: LexRecords,
 }
 

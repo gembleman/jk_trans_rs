@@ -1,0 +1,11 @@
+phase analysis
+
+rule noun_headed_verbs.wake =
+    目:[p=名詞 s=目]
+    覚:[p=動詞 l=覚める adj]
+    => 目, 覚 => merge(覚 s=$s p=動詞-一般 l=目覚める k=メザメル)
+
+rule noun_headed_verbs.bloom =
+    花:[p=名詞 s=花]
+    開:[p=動詞 l=開く adj]
+    => 花, 開 => merge(開 s=$s p=動詞-一般 l=花開く k=ハナヒラク)

@@ -1,0 +1,159 @@
+phase lexical
+
+use common::tokoro::{
+    @TOKORO_EMBARRASSING,
+    %TOKORO_APOLOGY_AHEAD,
+    %TOKORO_LEFT_TE_IRU,
+    %TOKORO_LEFT_TERU,
+}
+
+rule tokoro_apology.warui =
+    (< [p=動詞|形容詞|助動詞 f=連体形|終止形 | p=助詞-格助詞 s=の] [p=名詞 s=ところ|とこ|所] [p=助詞-格助詞 s=を]?)
+    悪:[p=形容詞 l=悪い]{lemma(悪い_미안하다)}
+    (!> [p=名詞])
+
+rule tokoro_apology.danger_time =
+    (< [p=形容詞 l=危ない f=連体形])
+    tokoro:[p=名詞 s=ところ|とこ|所]{retag(名詞-普通名詞-一般, 所_때)}
+    wo:[p=助詞-格助詞 s=を]?{blank}
+    (> [p=副詞|補助記号 !l=有り難う|感謝]*3 [l=有り難う|感謝])
+
+rule tokoro_apology.near_miss =
+    [p=形容詞 l=危ない|危うい f=連体形]{token(p=動詞-一般 l="危ない_큰일 날 뻔하다" t=サ行変格 f=連用形-一般)}
+    [p=名詞 s=ところ|トコ|とこ adj]{blank}
+    [p=助動詞 l=だ s=だっ adj]{blank}
+    (> [p=助動詞 l=た])
+
+rule tokoro_apology.near_miss_polite =
+    [p=形容詞 l=危ない|危うい f=連体形]{token(p=動詞-一般 l="危ない_큰일 날 뻔하다" t=サ行変格 f=連用形-一般)}
+    [p=名詞 s=ところ|トコ|とこ adj]{blank}
+    [p=助動詞 l=です s=でし adj]{token(s=まし p=助動詞 l=ます t=助動詞-マス f=連用形-一般 k=マシ)}
+    (> [p=助動詞 l=た])
+
+rule tokoro_apology.enjoying =
+    [p=接頭辞 s=お|御]{blank}
+    [p=名詞 l=楽しみ]{token(p=動詞-一般 l=楽しむ t=五段-マ行 f=連用形-一般 k=タノシミ)}
+    no:[p=助詞-格助詞 s=の]{token(s=てる p=助動詞 l=てる t=下一段-タ行 f=連体形-一般 k=テル)}
+    tokoro:[p=名詞 s=ところ|とこ|所]{token(s=中 p=名詞-普通名詞-副詞可能 l=中_와중에 k=ナカ)}
+    wo:[p=助詞-格助詞 s=を]?{blank}
+    (> %TOKORO_APOLOGY_AHEAD)
+    (!> [p=助詞-格助詞 s=に])
+
+rule tokoro_apology.resting =
+    [p=接頭辞 s=お|御]{blank}
+    [p=名詞 l=休み]{token(p=動詞-一般 l=休む t=五段-マ行 f=連用形-一般 k=ヤスミ)}
+    no:[p=助詞-格助詞 s=の]{token(s=てる p=助動詞 l=てる t=下一段-タ行 f=連体形-一般 k=テル)}
+    tokoro:[p=名詞 s=ところ|とこ|所]{token(s=中 p=名詞-普通名詞-副詞可能 l=中_와중에 k=ナカ)}
+    wo:[p=助詞-格助詞 s=を]?{blank}
+    (> %TOKORO_APOLOGY_AHEAD)
+    (!> [p=助詞-格助詞 s=に])
+
+rule tokoro_apology.relaxing =
+    [p=接頭辞 s=お|御]{blank}
+    [p=名詞 l=寛ぎ]{token(p=動詞-一般 l=寛ぐ t=五段-ガ行 f=連用形-一般 k=クツロギ)}
+    no:[p=助詞-格助詞 s=の]{token(s=てる p=助動詞 l=てる t=下一段-タ行 f=連体形-一般 k=テル)}
+    tokoro:[p=名詞 s=ところ|とこ|所]{token(s=中 p=名詞-普通名詞-副詞可能 l=中_와중에 k=ナカ)}
+    wo:[p=助詞-格助詞 s=を]?{blank}
+    (> %TOKORO_APOLOGY_AHEAD)
+    (!> [p=助詞-格助詞 s=に])
+
+rule tokoro_apology.tired_state =
+    (< [p=接頭辞 s=お|ご|御] [p=名詞 l=疲れ|急ぎ])
+    no:[p=助詞-格助詞 s=の]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ)}
+    tokoro:[p=名詞 s=ところ|とこ|所]{token(s=中 p=名詞-普通名詞-副詞可能 l=中_와중에 k=ナカ)}
+    wo:[p=助詞-格助詞 s=を]?{blank}
+    (> %TOKORO_APOLOGY_AHEAD)
+    (!> [p=助詞-格助詞 s=に])
+
+rule tokoro_apology.past =
+    (< [p=助動詞 l=た])
+    (!< [l=確認] [p=動詞 l=為る] [l=た])
+    (!< [p=動詞-非自立可能 l=見る] [l=た])
+    tokoro:[p=名詞 s=ところ|とこ|所]{token(s=けど p=助詞-接続助詞 l=けど t= f= k=ケド)}
+    wo:[p=助詞-格助詞 s=を]?{blank}
+    (> %TOKORO_APOLOGY_AHEAD)
+    (!> [p=助詞-格助詞 s=に])
+    (!> [p=補助記号-読点]? [l=悪い] [p=名詞])
+
+rule tokoro_apology.predicate =
+    (< [p=動詞|形容詞|助動詞 f=連体形|終止形 !l=@TOKORO_EMBARRASSING|危ない|た])
+    (!< [p=接頭辞 s=お] [l=忙しい])
+    tokoro:[p=名詞 s=ところ|とこ|所]{token(s=中 p=名詞-普通名詞-副詞可能 l=中_와중에 k=ナカ)}
+    wo:[p=助詞-格助詞 s=を]?{blank}
+    (> %TOKORO_APOLOGY_AHEAD)
+    (!> [p=助詞-格助詞 s=に])
+    (!> [p=補助記号-読点]? [l=悪い] [p=名詞])
+
+rule tokoro_apology.honorific_noun =
+    (< [p=接頭辞 s=お|ご|御] [p=名詞 !nc=place|body !l=疲れ|急ぎ|中])
+    no:[p=助詞-格助詞 s=の]{blank}
+    tokoro:[p=名詞 s=ところ|とこ|所|中]{token(s=中 p=名詞-普通名詞-副詞可能 l=中_와중에 k=ナカ)}
+    wo:[p=助詞-格助詞 s=を|に]?{blank}
+    (> %TOKORO_APOLOGY_AHEAD)
+    (!> [p=助詞-格助詞 s=に])
+
+rule tokoro_apology.verbal_noun =
+    (< [p=名詞-普通名詞-サ変可能|名詞-普通名詞-形状詞可能|名詞-普通名詞-サ変形状詞可能])
+    no:[p=助詞-格助詞 s=の]{blank}
+    tokoro:[p=名詞 s=ところ|とこ|所|中]{token(s=中 p=名詞-普通名詞-副詞可能 l=中_와중에 k=ナカ)}
+    wo:[p=助詞-格助詞 s=を|に]?{blank}
+    (> %TOKORO_APOLOGY_AHEAD)
+    (!> [p=助詞-格助詞 s=に])
+
+rule tokoro_apology.amid_noun =
+    (< [p=名詞|接尾辞 l=中])
+    no:[p=助詞-格助詞 s=の]{blank}
+    tokoro:[p=名詞 s=ところ|とこ|所]{token(s=に p=助詞-格助詞 l=に t= f= k=ニ)}
+    wo:[p=助詞-格助詞 s=を|に]?{blank}
+    (> %TOKORO_APOLOGY_AHEAD)
+    (!> [p=助詞-格助詞 s=に])
+
+rule tokoro_apology.busy_amid =
+    (< [p=形容詞 l=忙しい f=連体形])
+    naka:[p=名詞|接頭辞 l=中 s=中|なか]{token(p=名詞-普通名詞-副詞可能 l=中_와중에)}
+    wo:[p=助詞-格助詞 s=を|に]?{blank}
+    (> %TOKORO_APOLOGY_AHEAD)
+    (!> [p=助詞-格助詞 s=に])
+
+rule tokoro_apology.interrupting =
+    (< (%TOKORO_LEFT_TE_IRU | %TOKORO_LEFT_TERU))
+    tokoro:[p=名詞 s=ところ|とこ|所]{token(s=中 p=名詞-普通名詞-副詞可能 l=中_와중에 k=ナカ)}
+    wo:[p=助詞-格助詞 s=を]?{blank}
+    (> [p=動詞] [!p=補助記号]*3? [p=助詞-接続助詞 s=て|で] %TOKORO_APOLOGY_AHEAD)
+
+rule tokoro_apology.interrupting_engrossed =
+    (< [p=助詞-格助詞 s=に] [p=形状詞] [p=助動詞 l=だ f=連体形])
+    tokoro:[p=名詞 s=ところ|とこ|所]{token(s=中 p=名詞-普通名詞-副詞可能 l=中_와중에 k=ナカ)}
+    wo:[p=助詞-格助詞 s=を]?{blank}
+    (> [p=動詞] [!p=補助記号]*3? [p=助詞-接続助詞 s=て|で] %TOKORO_APOLOGY_AHEAD)
+
+rule tokoro_apology.busy_before_noun =
+    (< [p=接頭辞 s=お|御])
+    [p=形容詞 l=忙しい f=連体形]{lemma(忙しい_바쁘시다)}
+    [p=名詞|接頭辞 s=中|なか|ところ|とこ|所 adj]{token(s=けど p=助詞-接続助詞 l=けど t= f= k=ケド)}
+    (> [p=名詞 !l=申し訳|恐縮 adj])
+
+rule tokoro_apology.busy_amid_before_prefix =
+    (< [p=接頭辞 s=お|御])
+    [p=形容詞 l=忙しい f=連体形]{lemma(忙しい_바쁘시다)}
+    [p=名詞|接頭辞 s=中|なか adj]{token(s=けど p=助詞-接続助詞 l=けど t= f= k=ケド)}
+    (> [p=接頭辞 adj] [p=名詞-普通名詞-サ変可能 adj])
+
+rule tokoro_apology.busy_honorific =
+    (< [p=接頭辞 s=お|御])
+    [p=形容詞 l=忙しい f=連体形]{lemma(忙しい_바쁘시다)}
+    (> [s=中|なか|とこ|所])
+
+rule tokoro_apology.busy_honorific_place =
+    (< [p=接頭辞 s=お|御] [p=形容詞 l=忙しい|忙しい_바쁘시다])
+    [p=名詞 s=所|とこ]{token(s=中 p=名詞-普通名詞-副詞可能 l=中_와중에 k=ナカ)}
+    [p=助詞-格助詞 s=を|に]?{blank}
+
+rule tokoro_apology.busy_honorific_amid =
+    (< [p=接頭辞 s=お|御] [p=形容詞 l=忙しい|忙しい_바쁘시다])
+    [p=名詞|接頭辞 l=中 s=中|なか]{token(p=名詞-普通名詞-副詞可能 l=中_와중에)}
+    wo:[p=助詞-格助詞 s=を]{blank}
+
+rule tokoro_apology.busy_honorific_object =
+    (< [p=接頭辞 s=お|御] [p=形容詞 l=忙しい|忙しい_바쁘시다] [s=ところ])
+    [p=助詞-格助詞 s=を|に]{blank}

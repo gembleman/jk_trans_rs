@@ -33,3 +33,13 @@ rule noun_sense.keitai_phone =
 rule noun_sense.en_edge_after_no =
     (< [p=名詞 %EDGE_HOST_NOUN] [p=助詞-格助詞 s=の])
     [p=名詞-普通名詞-一般 l=縁]{retag(名詞-普通名詞-一般, 縁_가장자리)}
+
+rule noun_sense.daylight_left =
+    日:[p=名詞 l=日 s=日]{retag(名詞-普通名詞-一般, 日_해)}
+    の:[p=助詞-格助詞 s=の|が]{token(s=が p=助詞-格助詞 l=が)}
+    (> [p=動詞 l=有る f=連体形] [p=名詞 s=うち|内])
+
+rule noun_sense.skill_confidence =
+    (< [l=剣|剣術|刀|槍|弓|料理|武芸] [p=名詞|助詞]*3)
+    覚え:[p=名詞 l=覚え]{retag(名詞-普通名詞-一般, 覚え_자신)}
+    (> [p=助詞 s=が|は|も] [p=動詞 l=有る])

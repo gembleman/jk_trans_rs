@@ -129,6 +129,12 @@ rule dialect_copula.ya =
     x:[p=助動詞 l=や s=や|やろ]{token(s=だ$x.s[1:] l=だ t=助動詞-ダ)}
     where !(+0: f=未然形 && -1: p=名詞|形状詞|代名詞|形容詞 && +1: p=助動詞 l=ず s=ん && +2: EOS) && !(+0: f=未然形 && -1: p=名詞|形状詞|代名詞|形容詞 && +1: p=助動詞 l=ず s=ん && +2: p=補助記号) && !(+0: f=未然形 && -1: p=感動詞 l=ええ && +1: p=助動詞 l=ず s=ん && +2: EOS) && !(+0: f=未然形 && -1: p=感動詞 l=ええ && +1: p=助動詞 l=ず s=ん && +2: p=補助記号) && !(-2: p=動詞 l=明く s=あか && -1: s=ん && +1: EOS) && !(-2: p=動詞 l=明く s=あか && -1: s=ん && +1: p=補助記号) && !(+0: f=未然形 && -1: p=助動詞 l=ない|へん && +1: p=助動詞 l=ず s=ん && +2: p=助詞-終助詞) && !(+0: f=未然形 && -1: p=名詞|形状詞|代名詞|形容詞 && +1: p=助動詞 l=ず s=ん && +2: p=助詞-終助詞)
 
+rule dialect_copula.ya_misread_as_iya =
+    (< [%YA_HOST_PREV])
+    [p=形状詞 l=嫌 s=や]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
+    na:[p=助動詞 l=だ s=な]{token(p=助詞-終助詞 l=な t= f=)}
+    (> [p=補助記号-括弧開])
+
 rule dialect_copula.ya_nen_n = (< [%YA_HOST_PREV] [p=助動詞 l=や]) [p=助詞-終助詞 s=ねん]{token(s=ん p=助詞-準体助詞 l=の)}
 
 rule dialect_copula.ya_ne_n_n =
@@ -184,7 +190,7 @@ rule dialect_copula.ja_dan_you_ellipsis =
     (> [s=^…|^.])
 
 rule dialect_copula.ja_dan =
-    (< [!p=動詞 !p=助動詞 !(p=助詞-副助詞 l=ばかり)])
+    (< [!p=動詞 !p=助動詞 !(p=助詞-副助詞 l=ばかり) !l=ごちそうさま])
     [p=助動詞 l=じゃ s=じゃ f=終止形|連用形-促音便$ !fk=fused]{token(s=だ l=だ t=助動詞-ダ)}
     (!> [p=助詞-格助詞 s=にゃ] [s=い] [EOS | p=補助記号])
     (!> [s=^.|^…|^・|^っ | l=無い|ない|有る|ある])
@@ -208,10 +214,20 @@ rule dialect_copula.ya_nai_de_final =
     [p=助詞-接続助詞 s=で]{token(s=よ p=助詞-終助詞 l=よ)}
     (> [EOS | p=補助記号])
 
+rule dialect_copula.yarou_after_counter =
+    (< [p=名詞-数詞] [p=接尾辞-名詞的|名詞-普通名詞-助数詞可能])
+    [p=名詞 l=野郎 s=やろう]{token(p=動詞-非自立可能 l=遣る t=五段-ラ行 f=意志推量形)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | s=か|と])
+
+rule dialect_copula.yarou_after_counted_act =
+    (< [s=もう一回|もう一度|一番|一杯|一局|一勝負|一戦|一発|一丁])
+    [p=名詞 l=野郎 s=やろう]{token(p=動詞-非自立可能 l=遣る t=五段-ラ行 f=意志推量形)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞 | s=か|と])
+
 rule dialect_copula.yarou_insult = (< [l=馬鹿]) x:[p=動詞 l=遣る s=やろう]{token(p=名詞-普通名詞-一般 l=野郎 t= f=)}
 
 rule dialect_copula.yaro_predicate =
-    (< [p=形容詞|動詞|助動詞 f=終止形|連体形 | p=形状詞 | p=名詞-普通名詞-形状詞可能 | p=助詞-準体助詞])
+    (< [p=形容詞|動詞|助動詞 f=終止形|連体形 | p=形状詞 | p=名詞-普通名詞-形状詞可能 !s=一杯 | p=助詞-準体助詞])
     x:[p=動詞 l=遣る s=やろう f=意志推量形]{token(s=だろう p=助動詞 l=だ t=助動詞-ダ)}
 
 rule dialect_copula.yaro_demonstrative =

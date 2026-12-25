@@ -4,6 +4,7 @@ use std::fmt::{self, Formatter};
 use std::path::Path;
 
 use dictionary_build::{BuiltDictionary, OriginTracking, WordSource};
+pub use jk_trans_collocation_rows::COMPILED_COLLOCATIONS;
 pub use jk_trans_lexicon::lexicon_data::COMPILED_ROWS;
 use jk_trans_lexicon::ko_gloss::GlossCache;
 use jk_trans_lexicon::{compound_rows, word_tsv};
@@ -37,24 +38,38 @@ impl fmt::Display for LayerError {
     }
 }
 
+macro_rules! layer_tables {
+    ($($field:ident = $table:ident,)+) => {
+        struct LayerTables {
+            $($field: String,)+
+        }
+
+        impl LayerTables {
+            fn read(root: &Path) -> Result<Self, LayerError> {
+                Ok(Self { $($field: read_required(root, table_schema::$table.file)?,)+ })
+            }
+
+            fn inputs(&self) -> impl Iterator<Item = (&str, &[u8])> {
+                [$((table_schema::$table.file, self.$field.as_bytes()),)+].into_iter()
+            }
+        }
+    };
+}
+
+include!("layer_tables.in");
+
 pub struct LayerSources {
     list: String,
     words: Vec<WordSource>,
-    gloss: String,
-    sino: String,
-    teki: String,
-    teki_hangul: String,
+    tables: LayerTables,
 }
 
 impl LayerSources {
     pub fn read(root: &Path) -> Result<Self, LayerError> {
         let list = read_input(root, table_schema::DICTIONARY_SOURCES.file)?;
         let words = layer_words(root, &list)?;
-        let gloss = read_required(root, table_schema::GLOSS_MORPHS.file)?;
-        let sino = read_required(root, table_schema::SINO_VERBAL_NOUNS.file)?;
-        let teki = read_required(root, table_schema::TEKI_BASES.file)?;
-        let teki_hangul = read_required(root, table_schema::TEKI_HANGUL.file)?;
-        Ok(Self { list, words, gloss, sino, teki, teki_hangul })
+        let tables = LayerTables::read(root)?;
+        Ok(Self { list, words, tables })
     }
 
     pub fn words(&self) -> &[WordSource] {
@@ -62,15 +77,12 @@ impl LayerSources {
     }
 
     pub fn inputs(&self) -> Vec<(&str, &[u8])> {
-        let mut inputs = Vec::with_capacity(self.words.len() + 6);
+        let mut inputs = Vec::new();
         inputs.push((table_schema::DICTIONARY_SOURCES.file, self.list.as_bytes()));
         for source in &self.words {
             inputs.push((source.path.as_str(), source.text.as_bytes()));
         }
-        inputs.push((table_schema::GLOSS_MORPHS.file, self.gloss.as_bytes()));
-        inputs.push((table_schema::SINO_VERBAL_NOUNS.file, self.sino.as_bytes()));
-        inputs.push((table_schema::TEKI_BASES.file, self.teki.as_bytes()));
-        inputs.push((table_schema::TEKI_HANGUL.file, self.teki_hangul.as_bytes()));
+        inputs.extend(self.tables.inputs());
         inputs.push(key_folding_input());
         inputs
     }
@@ -135,12 +147,15 @@ pub fn build_layers(
     tracking: OriginTracking,
 ) -> Result<BuiltDictionary, String> {
     check_normalized_keys(&sources.words)?;
-    let gloss_cache = GlossCache::parse(&sources.gloss)?;
-    let sino_verbal_nouns = dictionary_build::sino_verbal_nouns(&sources.sino)?;
-    let teki_bases = dictionary_build::teki_bases(&sources.teki)?;
-    let teki_hangul = dictionary_build::teki_hangul(&sources.teki_hangul)?;
+    let tables = &sources.tables;
+    let gloss_cache = GlossCache::parse(&tables.gloss)?;
+    let sino_verbal_nouns = dictionary_build::sino_verbal_nouns(&tables.sino)?;
+    let teki_bases = dictionary_build::teki_bases(&tables.teki)?;
+    let teki_hangul = dictionary_build::teki_hangul(&tables.teki_hangul)?;
+    let definitions = dictionary_build::definition_glosses(&tables.definitions)?;
     dictionary_build::full_from_tsv(
         &sources.words,
+        &definitions,
         &gloss_cache,
         sino_verbal_nouns,
         teki_bases,

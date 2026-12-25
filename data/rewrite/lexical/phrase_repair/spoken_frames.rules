@@ -199,3 +199,72 @@ rule spoken_frames.separately =
     [p=助動詞|助詞-格助詞 s=に adj]{blank}
     (> [!p=補助記号|動詞|助詞-接続助詞 !s=は|も|って !l=良い]*4? [p=動詞|名詞 l=用意|設ける|作る|有る|居る|買う|売る|頼む|置く|保管|払う|掛かる|分ける|存在|購入|注文|徴収 !f=未然形])
     (!> [!p=補助記号]*8? [l=ない|無い|ず|ぬ])
+
+rule spoken_frames.say_as_if_mutter =
+    (!< [p=助詞-格助詞 s=に])
+    [p=動詞 l=呟く f=終止形|連体形]{token(p=副詞 l="呟くように_중얼거리듯이" t= f=)}
+    [p=形状詞 l=様 s=よう adj]{blank}
+    [p=助動詞 s=に adj]{blank}
+    (> [p=動詞 l=言う|話す|語る|答える|告げる|囁く])
+
+rule spoken_frames.say_as_if_spit_out =
+    (!< [p=助詞-格助詞 s=に])
+    [p=動詞 l=吐き捨てる f=終止形|連体形]{token(p=副詞 l="吐き捨てるように_내뱉듯이" t= f=)}
+    [p=形状詞 l=様 s=よう adj]{blank}
+    [p=助動詞 s=に adj]{blank}
+    (> [p=動詞 l=言う|話す|語る|答える|告げる|囁く])
+
+rule spoken_frames.say_as_if_sing =
+    (!< [p=助詞-格助詞 s=に])
+    [p=動詞 l=歌う f=終止形|連体形]{token(p=副詞 l="歌うように_노래하듯이" t= f=)}
+    [p=形状詞 l=様 s=よう adj]{blank}
+    [p=助動詞 s=に adj]{blank}
+    (> [p=動詞 l=言う|話す|語る|答える|告げる|囁く])
+
+rule spoken_frames.say_as_if_smile =
+    (!< [p=助詞-格助詞 s=に])
+    [p=動詞 l=微笑む f=終止形|連体形]{token(p=副詞 l="微笑むように_미소 짓듯이" t= f=)}
+    [p=形状詞 l=様 s=よう adj]{blank}
+    [p=助動詞 s=に adj]{blank}
+    (> [p=動詞 l=言う|話す|語る|答える|告げる|囁く])
+
+rule spoken_frames.say_as_if_add =
+    (!< [p=助詞-格助詞 s=に])
+    [p=動詞 l=付け足す f=終止形|連体形]{token(p=副詞 l="付け足すように_덧붙이듯이" t= f=)}
+    [p=形状詞 l=様 s=よう adj]{blank}
+    [p=助動詞 s=に adj]{blank}
+    (> [p=動詞 l=言う|話す|語る|答える|告げる|囁く])
+
+rule spoken_frames.say_as_if_add_on =
+    (!< [p=助詞-格助詞 s=に])
+    [p=動詞 l=付け加える f=終止形|連体形]{token(p=副詞 l="付け加えるように_덧붙이듯이" t= f=)}
+    [p=形状詞 l=様 s=よう adj]{blank}
+    [p=助動詞 s=に adj]{blank}
+    (> [p=動詞 l=言う|話す|語る|答える|告げる|囁く])
+
+rule spoken_frames.no_way_back =
+    [p=動詞 l=引く-他動詞|引く f=終止形|連体形]{lemma(退く)}
+    [p=助詞 s=に]
+    [p=動詞 l=引く-他動詞|引く|引ける f=未然形]{lemma(退く)}
+    (> [p=助動詞 l=ない|ず])
+
+rule spoken_frames.like_breathing =
+    [p=名詞 l=息]{token(p=副詞 l="息をするように_숨 쉬듯이" t= f=)}
+    [p=助詞-格助詞 s=を adj]{blank}
+    [p=動詞 l=為る|吐く|吸う f=終止形|連体形 adj]{blank}
+    [p=形状詞 l=様 s=よう adj]{blank}
+    [p=助動詞 s=に adj]{blank}
+    (!> [p=動詞 l=為る|成る|言う|頼む|命じる|指示|促す|伝える])
+
+rule spoken_frames.at_every_word =
+    (!< [p=助詞|助動詞])
+    [p=代名詞 l=何]{token(p=副詞 l="何かと言うと_걸핏하면" t= f=)}
+    [p=助詞-副助詞 s=か adj]{blank}
+    [p=助詞-格助詞 s=と adj]{blank}
+    [p=動詞 l=言う f=終止形 adj]{blank}
+    [p=助詞 s=と adj]{blank}
+    (> [p=動詞|副詞|形容詞])
+
+rule spoken_frames.to_the_full =
+    [p=動詞 l=心行く f=終止形|連体形]{token(p=副詞 l=心ゆくまで t= f=)}
+    [p=助詞-副助詞 s=まで adj]{blank}

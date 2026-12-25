@@ -71,6 +71,46 @@ rule verb_sense.okiru_awake_modifier =
     [p=動詞 l=起きる]{lemma("起きる_깨어 있다")}
     (> (%TE_IRU_PROGRESSIVE | %TERU_CONTRACTED) [p=名詞 %PERSON_WLSP])
 
+rule verb_sense.hayamaru_rash_person =
+    (< [p=名詞-固有名詞-人名 | p=名詞|代名詞 %PERSON_WLSP !l=自体] [p=助詞 s=は|が|も] [p=副詞]*2?)
+    [p=動詞 l=早まる]{lemma("早まる_성급하게 굴다")}
+
+rule verb_sense.hayamaru_rash_alone =
+    (!< [p=助詞 s=は|が|も] [p=補助記号])
+    (!< [p=名詞 !p=名詞-固有名詞-人名|名詞-普通名詞-副詞可能 !%PERSON_WLSP !%ANIMATE] [p=補助記号-読点])
+    (< [BOS | p=補助記号 | p=感動詞 | p=副詞])
+    (!< [p=名詞|代名詞 !p=名詞-固有名詞-人名 !%PERSON_WLSP !%ANIMATE] [p=助詞 s=は|が|も|より] [p=副詞]*2?)
+    (!< [p=助詞 s=より] [p=副詞]*2?)
+    [p=動詞 l=早まる]{lemma("早まる_성급하게 굴다")}
+    (> [p=助詞-終助詞 s=な | p=助動詞 l=ない|ぬ|ず|た | s=で|ちゃ|ちゃっ|ん|んじゃ])
+    (!> [p=助動詞 l=た] [p=名詞|代名詞 !l=事|真似 !%PERSON_WLSP])
+
+rule verb_sense.errand_person =
+    (< [p=名詞|代名詞 %ANIMATE] [p=助詞 s=を|が|は|も])
+    [p=動詞 l=使う s=使い|つかい]{token(p=名詞-普通名詞-一般 l="お使い_심부름" t= f=)}
+    [p=助詞-格助詞 s=に]{blank}
+    (> [p=動詞 l=行く|来る|走る|立つ|出掛ける])
+
+rule verb_sense.errand_go =
+    (< [p=名詞 l=使い|お使い_심부름])
+    [p=助詞-格助詞 s=に]{blank}
+    (> [p=動詞 l=行く|来る|出る|出掛ける])
+
+rule verb_sense.errand_send =
+    (< [p=名詞 l=使い|お使い_심부름])
+    [p=助詞-格助詞 s=に]{blank}
+    [p=動詞 l=出す|遣る]{lemma(出す_보내다)}
+
+rule verb_sense.hayamaru_rash_te =
+    (!< [p=助詞 s=は|が|も] [p=補助記号])
+    (< [BOS | p=補助記号 | p=感動詞 | p=副詞])
+    [p=動詞 l=早まる]{lemma("早まる_성급하게 굴다")}
+    (> [p=助詞-接続助詞 s=て] [s=は | l=仕舞う])
+
+rule verb_sense.hayamaru_hurry_object =
+    (< [p=名詞] [p=助詞-格助詞 s=を] [p=副詞]*2?)
+    [p=動詞 l=早まる]{lemma("早まる_서두르다")}
+
 rule verb_sense.ou_face_part =
     (< [p=名詞 %FACE_PART_NOUN] [p=助詞 s=を|まで])
     [p=動詞 l=覆う]{lemma(覆う_가리다)}
@@ -118,11 +158,28 @@ rule verb_sense.sagaru_person =
     [p=動詞 l=下がる !t=下一段-ラ行]{lemma(下がる_물러나)}
 
 rule verb_sense.dekiru_arise_subject =
-    (< [p=名詞|代名詞 sc=arise_subject] [p=助詞 s=が]? [p=補助記号-読点]?)
+    (< [p=名詞|代名詞 sc=arise_subject] [p=助詞 s=が]? [p=補助記号-読点]? [p=副詞|名詞-普通名詞-副詞可能 l=沢山|一杯]? [p=補助記号-読点]?)
     [p=動詞-非自立可能 l=出来る]{lemma(出来る_생기다)}
 
 rule verb_sense.dekiru_arise_class_subject =
-    (< [p=名詞 ex=arise_subject_noun !sc=complete_subject] [p=助詞 s=が] [p=補助記号-読点]?)
+    (< [p=名詞 ex=arise_subject_noun !sc=complete_subject] [p=助詞 s=が] [p=補助記号-読点]? [p=副詞|名詞-普通名詞-副詞可能 l=沢山|一杯]? [p=補助記号-読点]?)
+    [p=動詞-非自立可能 l=出来る]{lemma(出来る_생기다)}
+
+rule verb_sense.dekiru_arise_relation =
+    (< [p=名詞 wc=1.2100|1.2110|1.2130|1.2140|1.2150|1.2200.01.03|1.2200.04|1.2200.05|1.2200.07|1.2210|1.2440.04|1.2440.06|1.2440.10|1.2440.12|1.2440.15 !p=名詞-普通名詞-サ変可能 !l=母|父|色|他人] [p=接尾辞 s=さん|ちゃん|様|たち|達]? [p=助詞 s=が] [p=補助記号-読点]?)
+    [p=動詞-非自立可能 l=出来る]{lemma(出来る_생기다)}
+    (!> [p=助動詞 l=ます]? [p=助動詞 l=ない|ず]? [p=助動詞 l=た]? [p=名詞 !l=日|時|前|頃|時期|瞬間])
+    (!> [l=最も|一番])
+    (!> [p=助詞-準体助詞] [p=助詞 s=は | p=助動詞 l=だ s=なら])
+    (!> [p=助動詞 l=ます]? [p=助動詞 l=ない|ず|ぬ] [p=名詞 l=事|物|範囲|限り|所 | p=助詞-接続助詞 s=と|ば | p=助詞-準体助詞 | p=助動詞 l=だ s=なら | p=動詞 l=成る])
+
+rule verb_sense.dekiru_arise_described_person =
+    (< [p=助動詞|形容詞 f=連体形] [p=名詞 l=相手|女の子|男の子|人|女|男] [p=助詞 s=が|も] [p=補助記号-読点]?)
+    [p=動詞-非自立可能 l=出来る]{lemma(出来る_생기다)}
+    (!> [p=助動詞 l=ない]? [p=名詞 l=事|物|範囲|限り|所])
+
+rule verb_sense.dekiru_arise_building =
+    (< [p=名詞-普通名詞|接尾辞-名詞的 !p=名詞-普通名詞-サ変可能 !p=接尾辞-名詞的-サ変可能 s=所$|署$|館$|店$|屋$|院$|場$|城$] [p=助詞 s=が|も] [p=補助記号-読点]?)
     [p=動詞-非自立可能 l=出来る]{lemma(出来る_생기다)}
 
 rule verb_sense.dekiru_arise_genitive_subject =
@@ -130,6 +187,21 @@ rule verb_sense.dekiru_arise_genitive_subject =
     [p=動詞-非自立可能 l=出来る]{lemma(出来る_생기다)}
     (!> [p=助動詞 l=ない]? [p=名詞 l=事|物|範囲|限り|所])
     (> [p=助動詞 l=ない]? [p=名詞])
+
+rule verb_sense.dekiru_arise_before_building =
+    (< [p=名詞|接尾辞-名詞的 nc=place|org] [p=助詞-格助詞 s=が|の])
+    [p=動詞-非自立可能 l=出来る]{lemma(出来る_생기다)}
+    (> [p=名詞 l=前])
+
+rule verb_sense.dekiru_arise_earlier_than_building =
+    (< [p=名詞|接尾辞-名詞的 nc=place|org] [p=助詞-格助詞 s=が|の])
+    [p=動詞-非自立可能 l=出来る]{lemma(出来る_생기다)}
+    [p=名詞 l=以前]{token(s=前 p=名詞-普通名詞-副詞可能 l=前 t= f=)}
+
+rule verb_sense.dekiru_arise_since_building =
+    (< [p=名詞|接尾辞-名詞的 nc=place|org] [p=助詞-格助詞 s=が|の])
+    [p=動詞-非自立可能 l=出来る]{lemma(出来る_생기다)}
+    (> [p=助詞-接続助詞 s=て] [p=助詞-格助詞 s=から])
 
 rule verb_sense.dekiru_arise_topic =
     (< [p=名詞|代名詞 sc=arise_subject] [p=助詞 s=は])
@@ -146,11 +218,20 @@ rule verb_sense.dekiru_complete_ta =
     (> [p=助動詞 l=ます]? [p=助動詞 l=た|たら])
 
 rule verb_sense.dekiru_arise_result =
-    (< [p=名詞-普通名詞|接尾辞-名詞的 !p=名詞-普通名詞-サ変可能 !p=接尾辞-名詞的-サ変可能 !sc=formal_noun_lemma !sc=complete_subject !wc=1.3101 !wc=1.3230 !wc=1.3330 !wc=1.3374 !wc=1.4560] [p=助詞 s=が] [p=補助記号-読点]?)
+    (< [p=名詞-普通名詞|接尾辞-名詞的 !p=名詞-普通名詞-サ変可能 !p=接尾辞-名詞的-サ変可能 !sc=formal_noun_lemma !sc=complete_subject !wc=1.3101 !wc=1.3230 !wc=1.3330 !wc=1.3374 !wc=1.4560] [p=助詞 s=が] [p=補助記号-読点]? [p=副詞|名詞-普通名詞-副詞可能 l=沢山|一杯]? [p=補助記号-読点]?)
     [p=動詞-非自立可能 l=出来る f=連用形]{lemma(出来る_생기다)}
     (> [p=助動詞 l=た|たら|ちゃう|ちまう|てる | p=助詞-接続助詞 s=て|で])
     (!> [p=助動詞 l=てる] [p=助動詞 l=ます]? [p=助動詞 l=ない|ず|ぬ])
     (!> [p=助詞-接続助詞 s=て|で] [p=助動詞 l=ます]? [p=助動詞 l=ない|ず|ぬ])
+
+rule verb_sense.toru_take_in_nutrient =
+    (< [p=名詞 l=水分|塩分|糖分|鉄分|油分|脂肪分|養分|栄養|栄養素] [p=助詞 s=を|も|は] [p=副詞]?)
+    verb:[p=動詞 l=取る|摂る]{token(s=$verb.k l=摂る)}
+
+rule verb_sense.punpun_smell =
+    (< [s=匂い|臭い|香り|におい|ニオイ|匂|臭] [p=助詞 s=が|を|は|も]? [p=補助記号-読点]?)
+    adv:[p=副詞 l=ぷんぷん]{blank}
+    suru:[p=動詞 l=為る]{lemma(匂わす)}
 
 rule verb_sense.kiku_ask_after_ka = (< [p=助動詞 | p=動詞 | p=形容詞 | p=副詞 l=どう] [p=助詞 s=か]) [p=動詞 l=聞く s=^聞]{lemma(聞く_묻다)}
 
@@ -259,7 +340,7 @@ rule verb_sense.yoi_to_wish_but =
 rule verb_sense.yoi_wish_noni =
     (< [p=助詞-接続助詞 s=ば|と | f=仮定形-融合 | p=助動詞 l=た|たら f=仮定形])
     [p=形容詞-非自立可能 l=良い]{lemma("良い_좋을 테")}
-    (> [p=補助記号]*3? [p=助詞-準体助詞 s=の] [s=に|にー|にぃ] [s=、]? [EOS | s=。|.|!|?|…|っ|ッ|ぅ|ぁ|ぃ|ぇ|ぉ|ゃ|ゅ|ょ|ー|〜|~|♪|☆|★|♡|♥|―|—])
+    (> [p=補助記号]*3? [p=助詞-準体助詞 s=の] [s=に|にー|にぃ] [s=、]? [EOS | s=。|.|!|?|…|っ|ッ|ぅ|ぁ|ぃ|ぇ|ぉ|ゃ|ゅ|ょ|ー|〜|~|☆|★|―|— | p=補助記号 s:feeling])
 
 rule verb_sense.yoi_ba_become =
     (< [p=助詞-接続助詞 s=ば | f=仮定形-融合])
@@ -294,6 +375,25 @@ rule verb_sense.kiku_ask_person_dative_nasai =
     [p=動詞 l=聞く|訊く t=五段 f=連用形]{lemma(聞く_물어보다)}
     (> [p=動詞-非自立可能 l=為さる])
 
+rule verb_sense.kamaeru_take_it_easy =
+    (< [p=名詞|形状詞 s=気楽] [s=に])
+    [p=動詞 l=構える]{lemma(構える_생각하다)}
+
+rule verb_sense.kamaeru_idle =
+    (< [p=名詞|形状詞 s=呑気|のんき|暢気|悠長] [s=に])
+    [p=動詞 l=構える]{lemma(構える_굴다)}
+
+rule verb_sense.hipparu_lead_by_hand =
+    (< [p=動詞 l=握る|掴む|取る|繋ぐ] [p=助詞-接続助詞 s=て|で])
+    [p=動詞 l=引っ張る]{lemma(引っ張る_끌다)}
+    (> [p=助詞-接続助詞 s=て] [p=動詞 l=行く|来る|歩く|連れる])
+
+rule verb_sense.hipparu_lead_person =
+    (< [p=代名詞 %ANIMATE | p=名詞 %ANIMATE | p=名詞-固有名詞-人名 | p=名詞 s=相手 | p=接尾辞 s=さん|ちゃん|くん|君|様|先生|達|たち] [p=助詞-格助詞 s=を])
+    [p=動詞 l=引っ張る]{lemma(引っ張る_끌다)}
+    (> [p=助詞-接続助詞 s=て])
+    (!> [p=助詞-接続助詞 s=て] [p=動詞 l=呉れる|貰う|下さる|頂く])
+
 rule verb_sense.motsu_carry_for_other =
     (!< [p=助詞-格助詞 s=を])
     [p=動詞 l=持つ]{lemma(持つ_들다)}
@@ -319,6 +419,51 @@ rule verb_sense.motsu_carry_object_short_passive =
     (< [p=名詞 nf=baggage] [p=助詞-格助詞 s=を] [p=補助記号-読点]?)
     carried:[p=動詞 l=持たす t=五段-サ行 f=未然形]{lemma($carried.l"_들다")}
     (> [p=助動詞 l=れる|られる])
+
+rule verb_sense.motsu_hold_handset_while =
+    (< [p=名詞 wc=1.4620.07] [p=助詞-格助詞 s=を])
+    [p=動詞 l=持つ]{lemma(持つ_들다)}
+    (> [p=名詞 s=とき|時|際])
+
+rule verb_sense.tanomu_ask_entrust =
+    [p=動詞 l=頼む t=五段-マ行]{lemma(頼む_부탁하다)}
+    (> [p=助動詞 l=た] [p=助詞-終助詞 s=ぞ|ぜ])
+
+rule verb_sense.tanomu_order_food =
+    (< [p=名詞 wc=1.4300|1.4310|1.4320|1.4330|1.4340|1.4350|1.42] [p=助詞 s=を|も]? [p=補助記号-読点 | p=副詞]?)
+    [p=動詞 l=頼む t=五段-マ行]{lemma(頼む_주문하다)}
+
+rule verb_sense.tanomu_order_food_of =
+    (< [p=名詞 wc=1.4300|1.4310|1.4320|1.4330|1.4340|1.4350|1.42] [p=助詞-格助詞 s=を] [p=名詞|代名詞|接尾辞] [p=助詞-格助詞 s=に|から])
+    [p=動詞 l=頼む t=五段-マ行]{lemma(頼む_주문하다)}
+
+rule verb_sense.tanomu_ask_act =
+    (< [p=名詞 wc=1.3|1.1000] [p=助詞 s=を|は|も]? [p=補助記号-読点 | p=副詞]?)
+    [p=動詞 l=頼む t=五段-マ行]{lemma(頼む_부탁하다)}
+
+rule verb_sense.tanomu_ask_act_of =
+    (< [p=名詞 wc=1.3|1.1000] [p=助詞 s=を|は] [p=名詞|代名詞|接尾辞] [p=助詞-格助詞 s=に|から])
+    [p=動詞 l=頼む t=五段-マ行]{lemma(頼む_부탁하다)}
+
+rule verb_sense.tanomu_ask_to =
+    (< [p=形状詞-助動詞語幹 l=様] [p=助動詞 l=だ s=に]? [p=名詞|代名詞|接尾辞]? [p=助詞-格助詞 s=に|から]?)
+    [p=動詞 l=頼む t=五段-マ行]{lemma(頼む_부탁하다)}
+
+rule verb_sense.tanomu_ask_said =
+    (< [p=助詞 s=と|って|か] [p=補助記号-読点]?)
+    [p=動詞 l=頼む t=五段-マ行]{lemma(頼む_부탁하다)}
+
+rule verb_sense.tanomu_ask_passive =
+    [p=動詞 l=頼む t=五段-マ行 f=未然形]{lemma(頼む_부탁하다)}
+    (> [p=助動詞 l=れる])
+
+rule verb_sense.tanomu_ask_receive =
+    [p=動詞 l=頼む t=五段-マ行]{lemma(頼む_부탁하다)}
+    (> [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=貰う|頂く])
+
+rule verb_sense.nerikomu_mix_in =
+    (< [p=名詞 wc=1.42|1.43] [p=助詞 s=に|を|が] [p=補助記号-読点]?)
+    [p=動詞 l=練り込む]{lemma(練り込む_섞다)}
 
 rule verb_sense.yaru_give_feed =
     (< [p=助詞-格助詞 s=に] [s=水|餌|エサ|えさ|肥料|栄養|ミルク|牛乳] [p=助詞-格助詞 s=を])
@@ -375,6 +520,10 @@ rule verb_sense.semaru_approach_te_kuru =
     (> [p=助詞-接続助詞 s=て] [p=動詞-非自立可能 l=来る])
     (!< [p=名詞-固有名詞-人名 | p=名詞|代名詞 %PERSON_WLSP] [p=助詞 s=は|が|も])
 
+rule verb_sense.mairu_welcome =
+    (< [s=よく] [s=ぞ]?)
+    [p=動詞 l=参る]{lemma(参る_오다)}
+
 rule verb_sense.nenkan_after_numeral = (< [p=名詞-数詞]) [p=名詞-普通名詞-助数詞可能 l=年間]{lemma(年間_년간)}
 
 rule verb_sense.aitsugu_te_adverb = [p=動詞 l=相次ぐ f=連用形]{retag(副詞, 相次いで)} [p=助詞-接続助詞 s=て|で adj]{blank} (> [!(p=動詞-非自立可能)])
@@ -386,6 +535,10 @@ rule verb_sense.ogoru_passive =
 rule verb_sense.ogoru_kana_treat = [p=動詞 l=驕る s=^おご]{lemma(奢る)}
 
 rule verb_sense.wake_demo_nai = (< [p=名詞 l=訳] [p=助詞-格助詞 s=で] [p=助詞-係助詞 s=も]) [p=形容詞 l=無い]{lemma(無い_아니)}
+
+rule verb_sense.toiu_koto_mo_nai =
+    (< [l=言う] [p=名詞 l=事] [p=助詞-係助詞 s=も])
+    [p=形容詞 l=無い]{lemma(無い_아니)}
 
 rule verb_sense.shitagau_potential =
     (< [p=助詞-格助詞 s=に] [p=助詞-係助詞 l=は|も]?)
@@ -521,6 +674,28 @@ rule verb_sense.kamau_attend =
     [p=動詞 l=構う]{lemma(構う_상대하다)}
     (> (%TE_BENEFACTIVE | %TE_HOSHII))
 
+rule verb_sense.kamau_leave_alone =
+    (!< [p=助詞|動詞|助動詞|名詞|代名詞|形容詞|形状詞])
+    [p=動詞 l=構う f=未然形]{lemma("構う_신경 쓰다")}
+    (> [p=助動詞 l=ない] [p=助詞-接続助詞 s=で])
+    (!> [p=助動詞 l=ない] [p=助詞-接続助詞 s=で] [p=名詞|代名詞|副詞|形状詞|助詞-係助詞 | p=形容詞 !l=欲しい|良い | p=動詞 !l=呉れる|下さる|置く])
+
+rule verb_sense.iu_reckoned_by_time =
+    (< [p=名詞 nc=time !s=後|あと|先|前|最後|最初] [p=助詞-格助詞 s=で])
+    [p=動詞 l=言う]{lemma(言う_치다)}
+    (> [s=と|ば|なら|たら])
+
+rule verb_sense.iu_reckoned_adnominal =
+    (< [p=名詞 nc=time !s=後|あと|先|前|最後|最初] [p=助詞-格助詞 s=で])
+    [p=動詞 l=言う f=連体形-一般|終止形-一般]{token(p=副詞 l=で言う_치면 t= f=)}
+    (> [p=名詞|代名詞 !l=所])
+
+rule verb_sense.iu_reckoned_adnominal_tokoro =
+    (< [p=名詞 nc=time !s=後|あと|先|前|最後|最初] [p=助詞-格助詞 s=で])
+    [p=動詞 l=言う f=連体形-一般|終止形-一般]{token(p=副詞 l=で言う_치면 t= f=)}
+    [p=名詞 l=所]{blank}
+    [p=助詞-格助詞 s=の]{blank}
+
 rule verb_sense.tsui_luck_negated =
     [p=動詞 l=付く s=ツイ]{lemma("付く_운이 있")}
     (> (%TE_IRU_PROGRESSIVE | %TERU_CONTRACTED | %TE_UNCONTRACTED) [p=助動詞 l=ます]? [%NEGATING_TAIL])
@@ -616,3 +791,550 @@ rule verb_sense.approach_of_subject =
 rule verb_sense.approach_of_speaker =
     (< [p=代名詞 l=私|俺|僕] [p=助詞-格助詞 s=が])
     [p=動詞 l=近付く !f=未然形]{lemma(近付く_다가가다)}
+
+rule verb_sense.tadoritsuku_reachable_abstract =
+    (< [p=名詞 wc=1.10|1.11|1.12|1.13|1.1643|1.1690|1.30|1.31 !l=こと|事|もの|物|ところ|所|わけ|はず|の|ため|先|とこ] [p=助詞-格助詞 s=に|へ|まで] [p=助詞 s=と|は|も]? [p=副詞|補助記号-読点]?)
+    [p=動詞 l=辿り着く|辿りつく|たどり着く|たどりつく t=下一段-カ行]{lemma(辿り着ける_도달)}
+    (!> [p=助動詞 l=ます]? [p=助動詞 l=た])
+
+rule verb_sense.tadoritsuku_reachable_head =
+    [p=動詞 l=辿り着く|辿りつく|たどり着く|たどりつく t=下一段-カ行]{lemma(辿り着ける_도달)}
+    (> [p=助動詞 l=ない|ず] [p=名詞 wc=1.10|1.11|1.12|1.13|1.1643|1.1690|1.30|1.31 !l=こと|事|もの|物|ところ|所|わけ|はず|の|ため|先|とこ])
+
+rule verb_sense.tadoritsuku_reachable =
+    [p=動詞 l=辿り着く|辿りつく|たどり着く|たどりつく t=下一段-カ行]{lemma(辿り着ける_도착)}
+    (!> [p=助動詞 l=ます]? [p=助動詞 l=た])
+
+rule verb_sense.tadoritsuku_reach_abstract =
+    (< [p=名詞 wc=1.10|1.11|1.12|1.13|1.1643|1.1690|1.30|1.31 !l=こと|事|もの|物|ところ|所|わけ|はず|の|ため|先|とこ] [p=助詞-格助詞 s=に|へ|まで] [p=助詞 s=と|は|も]? [p=副詞|補助記号-読点]?)
+    [p=動詞 l=辿り着く|辿りつく|たどり着く|たどりつく]{lemma(辿り着く_도달)}
+
+rule verb_sense.tadoritsuku_reached_head =
+    [p=動詞 l=辿り着く|辿りつく|たどり着く|たどりつく]{lemma(辿り着く_도달)}
+    (> [p=助動詞]? [p=名詞 wc=1.10|1.11|1.12|1.13|1.1643|1.1690|1.30|1.31 !l=こと|事|もの|物|ところ|所|わけ|はず|の|ため|先|とこ])
+
+rule verb_sense.tadoritsuku_arrive =
+    [p=動詞 l=辿り着く|辿りつく|たどり着く|たどりつく]{lemma(辿り着く_도착)}
+
+rule verb_sense.niou_caused = [p=動詞 l=匂う]{lemma(匂う_풍기)} (> [p=助動詞 l=せる])
+
+rule verb_sense.chirachira_light_suru =
+    (< [p=名詞|接尾辞 wc=1.5010.01|1.5010.05|1.5010.20|1.4600|1.5161.01|1.5161.02|1.5161.03|1.5161.08 | p=名詞 l=星] [p=助詞 s=が|は|も] [p=補助記号-読点]?)
+    adverb:[p=副詞 l=ちらちら]{blank}
+    to:[p=助詞 s=と]?{blank}
+    verb:[p=動詞 l=為る]{token(l=ちらちらする_깜빡이다)}
+
+rule verb_sense.chirachira_light_adverb =
+    (< [p=名詞|接尾辞 wc=1.5010.01|1.5010.05|1.5010.20|1.4600|1.5161.01|1.5161.02|1.5161.03|1.5161.08 | p=名詞 l=星] [p=助詞 s=が|は|も] [p=補助記号-読点]?)
+    [p=副詞 l=ちらちら]{lemma(ちらちら_깜빡)}
+    (!> [p=助詞 s=と]? [p=動詞 l=見る|窺う|覗く|目配せ])
+
+rule verb_sense.chirachira_light_head =
+    [p=副詞 l=ちらちら]{lemma(ちらちら_깜빡)}
+    (> [p=助詞 s=と]? [p=動詞 l=光る|瞬く|揺れる] [p=名詞|接尾辞 wc=1.5010.01|1.5010.05|1.5010.20|1.4600|1.5161.03|1.5161.08 | p=名詞 l=星])
+
+rule verb_sense.chirachira_light_suru_head =
+    adverb:[p=副詞 l=ちらちら]{blank}
+    to:[p=助詞 s=と]?{blank}
+    verb:[p=動詞 l=為る]{token(l=ちらちらする_깜빡이다)}
+    (> [p=名詞|接尾辞 wc=1.5010.01|1.5010.05|1.5010.20|1.4600|1.5161.03|1.5161.08 | p=名詞 l=星])
+
+rule verb_sense.chirachira_flake_suru =
+    (< [p=名詞 wc=1.5153.11|1.5410.22|1.5410.23|1.5161.16|1.5112.12] [p=助詞 s=が|は|も] [p=補助記号-読点]?)
+    adverb:[p=副詞 l=ちらちら]{blank}
+    to:[p=助詞 s=と]?{blank}
+    verb:[p=動詞 l=為る]{token(l=ちらちらする_흩날리다)}
+
+rule verb_sense.chirachira_flake_fall =
+    (< [p=名詞 wc=1.5153.11|1.5410.22|1.5410.23|1.5161.16|1.5112.12] [p=助詞 s=が|は|も] [p=補助記号-読点]?)
+    [p=副詞 l=ちらちら]{lemma(ちらちら_흩날리듯)}
+    (> [p=助詞 s=と]? [p=動詞 l=降る|落ちる])
+
+rule verb_sense.chirachira_flake_dance =
+    (< [p=名詞 wc=1.5153.11|1.5410.22|1.5410.23|1.5161.16|1.5112.12] [p=助詞 s=が|は|も] [p=補助記号-読点]?)
+    [p=副詞 l=ちらちら]{lemma(ちらちら_팔랑)}
+    (> [p=助詞 s=と]? [p=動詞 l=舞う|散る])
+
+rule verb_sense.chirachira_flake_head =
+    [p=副詞 l=ちらちら]{lemma(ちらちら_흩날리듯)}
+    (> [p=助詞 s=と]? [p=動詞 l=降る|落ちる] [p=名詞 wc=1.5153.11|1.5410.22|1.5410.23|1.5161.16|1.5112.12])
+
+rule verb_sense.chirachira_flake_dance_head =
+    [p=副詞 l=ちらちら]{lemma(ちらちら_팔랑)}
+    (> [p=助詞 s=と]? [p=動詞 l=舞う|散る] [p=名詞 wc=1.5153.11|1.5410.22|1.5410.23|1.5161.16|1.5112.12])
+
+rule verb_sense.shuchu_demand =
+    (< [p=名詞 wc=1.3670.04|1.3660.03|1.3141.01|1.3530.01|1.3311.15|1.3132.02|1.1902.08] [p=助詞 s=が|も|は] [p=補助記号-読点]? [p=名詞|代名詞|接尾辞|接頭辞|連体詞|形状詞 | p=副詞 | p=助詞-格助詞 s=の|に|へ]*8?)
+    (!< [p=接頭辞])
+    noun:[p=名詞-普通名詞-サ変可能 l=集中]{blank}
+    verb:[p=動詞 l=為る]{token(l=集中する_몰리다)}
+    (!> [p=助動詞 l=れる|せる|させる])
+
+rule verb_sense.shuchu_crowd =
+    (< [p=名詞|接尾辞 wc=1.2220.03|1.2220.06 | p=名詞 nc=vehicle] [p=接尾辞 l=様|さん|達|ら]? [p=助詞 s=が|も] [p=補助記号-読点]? [p=副詞]*2?)
+    (!< [p=接頭辞])
+    noun:[p=名詞-普通名詞-サ変可能 l=集中]{blank}
+    verb:[p=動詞 l=為る]{token(l=集中する_몰리다)}
+    (!> [p=助動詞 l=れる|せる|させる])
+    (!> [p=助詞-接続助詞 s=て] [p=動詞 l=見る|聞く|読む])
+
+rule verb_sense.shuchu_people_to_place =
+    (< [p=名詞|接尾辞 wc=1.2220.03|1.2220.06 | p=名詞 l=人|人々|人人] [p=接尾辞 l=達|ら]? [p=助詞 s=が|も] [p=名詞|代名詞|接尾辞|接頭辞|連体詞|形状詞 | p=副詞 | p=助詞-格助詞 s=の]*5? [p=名詞|接尾辞 nc=place | p=名詞|接尾辞 l=箇所|所 | p=名詞 s=一点|一部 | p=代名詞 l=此処|其処|彼処|そちら|そっち] [p=助詞-格助詞 s=に|へ] [p=副詞]*2?)
+    (!< [p=接頭辞])
+    noun:[p=名詞-普通名詞-サ変可能 l=集中]{blank}
+    verb:[p=動詞 l=為る]{token(l=集中する_몰리다)}
+    (!> [p=助動詞 l=れる|せる|させる])
+
+rule verb_sense.shuchu_place_people =
+    (< [p=名詞|接尾辞 nc=place | p=名詞|接尾辞 l=箇所|所 | p=名詞 s=一点|一部 | p=代名詞 l=此処|其処|彼処|そちら|そっち] [p=助詞-格助詞 s=に|へ] [p=助詞-係助詞 s=も|は]? [p=名詞|接尾辞 wc=1.2220.03|1.2220.06 | p=名詞 l=人|人々|人人] [p=接尾辞 l=達|ら]? [p=助詞 s=が|も] [p=補助記号-読点]? [p=副詞]*2?)
+    (!< [p=接頭辞])
+    noun:[p=名詞-普通名詞-サ変可能 l=集中]{blank}
+    verb:[p=動詞 l=為る]{token(l=集中する_몰리다)}
+    (!> [p=助動詞 l=れる|せる|させる])
+
+rule verb_sense.shuchu_people_excess =
+    (< [p=名詞 l=人|人々|人人] [p=接尾辞 l=達|ら]? [p=助詞 s=が|も] [p=補助記号-読点]? [p=副詞]*2?)
+    (!< [p=接頭辞])
+    noun:[p=名詞-普通名詞-サ変可能 l=集中]{blank}
+    verb:[p=動詞 l=為る]{token(l=集中する_몰리다)}
+    (> ([p=動詞 l=過ぎる] | [p=名詞 nc=place]))
+
+rule verb_sense.toritsukeru_agreement =
+    (< [p=名詞 wc=1.3530|1.3532|1.3540] [p=助詞-格助詞 s=を])
+    [p=動詞 l=取り付ける]{lemma(取り付ける_얻어내다)}
+
+rule verb_sense.wareru_identity =
+    (< [p=名詞 wc=1.1700|1.3410 | p=名詞 l=場所|居場所|居所|正体|素性|アジト|身元] [p=助詞 s=が|も|は])
+    [p=動詞 l=割れる]{lemma(割れる_드러나다)}
+
+rule verb_sense.yokusuru_favour =
+    [p=助詞-格助詞 s=に]{token(s=を l=を)}
+    [p=動詞 l=浴する]{lemma(浴する_누리다)}
+
+rule verb_sense.relax_face =
+    (< [p=名詞 wc=1.5601|1.3030 | p=名詞 l=口角] [p=助詞 s=を|も]?)
+    [p=動詞 l=緩める|和らげる]{lemma(解く)}
+
+rule verb_sense.hold_body_part =
+    (< [p=名詞 wc=1.5601|1.5602|1.5603] [p=助詞 s=を|も]?)
+    [p=動詞 l=抑える]{lemma(押さえる)}
+
+rule verb_sense.hold_forehead =
+    (< [p=名詞 l=額 adj])
+    [p=動詞 l=抑える]{lemma(押さえる)}
+    (> [EOS | p=補助記号])
+
+rule verb_sense.bare_lips_laid =
+    (< [p=名詞 l=唇 adj])
+    [p=動詞 l=重ねる]{lemma(重ねる_겹치다)}
+
+rule verb_sense.lay_bare_hand =
+    (< [p=名詞 l=手|両手|片手 adj])
+    [p=動詞 l=添える]{lemma(当てる)}
+
+rule verb_sense.lay_hand =
+    (< [p=名詞 l=手|指|両手|片手] [p=助詞 s=を|も]?)
+    [p=動詞 l=添える]{lemma(当てる_대다)}
+
+rule verb_sense.hold_out_spelling =
+    [p=動詞 l=差出す]{lemma(差し出す)}
+
+rule verb_sense.kasaneru_years =
+    (< [p=名詞 l=年齢] [p=助詞-格助詞 s=を])
+    [p=動詞 l=重ねる]{lemma(重ねる_먹다)}
+
+rule verb_sense.kasaneru_experience =
+    (< [p=名詞 l=経験|実績|キャリア] [p=助詞 s=を|も])
+    [p=動詞 l=重ねる]{lemma(重ねる_쌓다)}
+
+rule verb_sense.otosu_body_fat =
+    (< [p=名詞 l=体重|脂肪|体脂肪] [p=助詞 s=を|も] [p=名詞|接尾辞|副詞]*3?)
+    [p=動詞 l=落とす]{lemma(落とす_빼다)}
+
+rule verb_sense.otosu_body_flesh =
+    (< [p=名詞 wc=1.5601|1.5602|1.5603] [p=助詞-格助詞 s=の] [p=名詞 l=肉] [p=助詞 s=を|も])
+    [p=動詞 l=落とす]{lemma(落とす_빼다)}
+
+rule verb_sense.sashiireru_refreshment =
+    (!< [p=名詞 wc=1.1830|1.4440|1.4460 | p=名詞 l=小窓] [p=助詞-格助詞 s=から|に] [p=接頭辞|名詞]*3? [p=助詞 s=を|も])
+    (< [p=名詞 wc=1.43] [p=助詞 s=を|も])
+    [p=動詞 l=差し入れる]{lemma("差し入れる_갖다 주다")}
+    (!> [p=接頭辞]? [p=名詞 wc=1.1830|1.4440|1.4460 | p=名詞 l=小窓])
+
+rule verb_sense.sashidasu_life =
+    (< [p=名詞 l=命|生命|魂|心臓] [p=助詞 s=を|も|は] [!p=動詞|補助記号]*4?)
+    [p=動詞 l=差し出す]{lemma(差し出す_바치다)}
+
+rule verb_sense.sashidasu_price =
+    (< [p=名詞 l=代償|生け贄|生贄] [p=助詞-格助詞 s=に|と] [!p=補助記号]*4?)
+    [p=動詞 l=差し出す]{lemma(差し出す_바치다)}
+
+rule verb_sense.sashidasu_person =
+    (< [p=名詞|代名詞|接尾辞 nc=person] [p=助詞-格助詞 s=を] [!p=動詞|補助記号]*6?)
+    [p=動詞 l=差し出す]{lemma(差し出す_내놓다)}
+
+rule verb_sense.satsuei_spelling =
+    [p=動詞 l=取る s=^撮 t=五段-ラ行]{lemma(撮る)}
+
+rule verb_sense.upload_media =
+    (< [p=名詞 l=写真|画像|動画|映像] [p=助詞 s=を|も] [p=名詞|接尾辞|記号-文字 | p=副詞 | p=助詞-格助詞 s=に|へ]*6?)
+    noun:[p=名詞-普通名詞-サ変可能 l=アップ-up]{blank}
+    verb:[p=動詞 l=為る]{token(l=アップする_올리다)}
+    (!> [p=助動詞 l=れる])
+
+rule verb_sense.peek_not_ask =
+    (< [p=名詞 l=様子|顔色|機会|隙|動静|反応|気配|出方|機嫌] [p=助詞 s=を|も])
+    [p=動詞 l=伺う]{lemma(窺う)}
+
+rule verb_sense.repeat_crime =
+    (< [p=名詞 l=罪|悪事|失敗|過ち] [p=助詞 s=を|も])
+    [p=動詞 l=重ねる]{lemma(重ねる_거듭하다)}
+
+rule verb_sense.lower_volume =
+    (< [p=名詞 l=音量|ボリューム-volume|声量] [p=助詞 s=を|も])
+    [p=動詞 l=落とす]{lemma(落とす_낮추다)}
+
+rule verb_sense.take_copy =
+    (< [p=名詞 l=コピー-copy|写し|控え] [p=助詞 s=を|も])
+    [p=動詞 l=取る]{lemma(取る_뜨다)}
+
+rule verb_sense.cling_able =
+    (< [p=助詞-格助詞 s=に])
+    [p=動詞 l=末枯れる s=^すが]{lemma(縋る)}
+
+rule verb_sense.restful_room =
+    (< [p=名詞 l=部屋|家|店|空間|自宅|我が家|カフェ-cafe|椅子|ここ|場所] [p=助詞 s=が|は|も] [p=副詞]?)
+    [p=動詞 l=落ち着く]{lemma(落ち着く_편안하다)}
+    (!> [p=助動詞 l=た])
+
+rule verb_sense.commit_wrong =
+    [p=名詞 l=不正|悪行|非道|不埒|背信|裏切り|不貞|行為]
+    [p=助詞-格助詞|助詞-係助詞 s=を|は|も]
+    [p=動詞 l=働く]{lemma("働く_저지르다")}
+
+rule verb_sense.grow_hair =
+    (< [p=名詞 l=髪|毛|前髪|後ろ髪|黒髪|髭|鬚|髯|口髭|顎髭|無精髭|もみあげ|爪]
+        [p=助詞-格助詞|助詞-係助詞 s=を|は|も] [p=形容詞 l=長い]?)
+    [p=動詞 l=伸ばす]{lemma("伸ばす_기르다")}
+
+rule verb_sense.downcast_at_opening =
+    (< [BOS | p=補助記号-句点|補助記号-括弧開|感動詞])
+    [p=動詞 l=凹む]{lemma("凹む_풀이 죽다")}
+    (!> [p=助詞-接続助詞|助動詞|動詞-非自立可能]* [p=名詞|接尾辞 !l=時|事|訳|様|所為])
+
+rule verb_sense.downcast_after_clause =
+    (!< [l=ぶつける|ぶつかる|当たる|当てる|叩く|踏む|押す|落とす|殴る|蹴る] [p=助詞-接続助詞])
+    (< [p=助詞-接続助詞] [p=補助記号-読点]?)
+    [p=動詞 l=凹む]{lemma("凹む_풀이 죽다")}
+    (!> [p=助詞-接続助詞|助動詞|動詞-非自立可能]* [p=名詞|接尾辞 !l=時|事|訳|様|所為])
+
+rule verb_sense.downcast_after_manner =
+    (!< [p=名詞] [s=が|は|も|の] [p=副詞|形状詞] [s=で]?)
+    (!< [s=ここ|そこ|あそこ|これ|それ|あれ|どこ] [s=が|は|も] [p=副詞|形状詞] [s=で]?)
+    (< [p=副詞|形状詞] [s=で]?)
+    [p=動詞 l=凹む]{lemma("凹む_풀이 죽다")}
+    (!> [p=助詞-接続助詞|助動詞|動詞-非自立可能]* [p=名詞|接尾辞 !l=時|事|訳|様|所為])
+
+rule verb_sense.downcast_person_pronoun =
+    (< [p=代名詞 !s=これ|それ|あれ|ここ|そこ|あそこ|どこ|こっち|そっち|何]
+        [p=助詞-格助詞|助詞-係助詞 s=が|は|も] [p=副詞|形状詞]?)
+    [p=動詞 l=凹む]{lemma("凹む_풀이 죽다")}
+
+rule verb_sense.downcast_person_named =
+    (< [p=接尾辞 l=さん|ちゃん|君|様|達 | p=名詞-固有名詞-人名]
+        [p=助詞-格助詞|助詞-係助詞 s=が|は|も] [p=副詞|形状詞]?)
+    [p=動詞 l=凹む]{lemma("凹む_풀이 죽다")}
+
+rule verb_sense.beaten_by_person =
+    (< [p=代名詞|名詞 %PERSON_WLSP !s=こちら|そちら|あちら|どちら|こっち|そっち|あっち|どっち|自分 | p=接尾辞 l=さん|ちゃん|君|様|達 | p=名詞-固有名詞-人名]
+        [p=助詞-格助詞 s=に] [p=助詞-係助詞 s=は|も] [p=副詞]? [p=補助記号-読点]?)
+    [p=動詞 l=参る]{lemma("参る_두 손 들다")}
+
+rule verb_sense.beaten_by_person_postposed =
+    (!< [p=助詞 s=に|へ|まで|から] [p=副詞]?)
+    [p=動詞 l=参る]{lemma("参る_두 손 들다")}
+    (> [p=動詞-非自立可能|助動詞 l=仕舞う|ちゃう|じゃう]? [p=助動詞 s=た|だ]? [p=助詞-終助詞]* [p=補助記号-読点]
+        [p=代名詞|名詞 %PERSON_WLSP | p=接尾辞 l=さん|ちゃん|君|様|達 | p=名詞-固有名詞-人名]
+        [p=助詞-格助詞 s=に] [p=助詞-係助詞 s=は|も])
+
+rule verb_sense.force_acts =
+    (< [p=名詞|接尾辞-名詞的 l=力$|作用$|心理$|心$|本能|慣性|法則|原理] [p=助詞-格助詞|助詞-係助詞 s=が|は|も] [p=副詞]?)
+    [p=動詞 l=働く]{lemma(働く_작용하다)}
+
+rule verb_sense.works_for_side =
+    (< [p=名詞|形状詞 s=有利|不利|好都合|不都合] [p=助詞-格助詞|助動詞 s=に] [p=助詞-係助詞 s=は|も]? [p=副詞]?)
+    [p=動詞 l=働く]{lemma(働く_작용하다)}
+
+rule verb_sense.hunch_comes =
+    (< [p=名詞 l=勘] [p=助詞-格助詞|助詞-係助詞 s=が|は|も] [p=副詞]?)
+    [p=動詞 l=働く]{lemma(働く_오다)}
+
+rule verb_sense.grow_taller =
+    noun:[p=名詞 l=背]{lemma(背_키)}
+    [p=助詞-格助詞|助詞-係助詞 s=を|も] [p=副詞]?
+    verb:[p=動詞 l=伸ばす]{lemma(伸ばす_키우다)}
+    (> [p=助動詞 l=たい])
+
+rule verb_sense.raise_score =
+    (< [p=名詞 l=成績|点数|得点|順位|スコア|スコア-score] [p=助詞-格助詞|助詞-係助詞 s=を|は|も] [p=副詞]?)
+    [p=動詞 l=伸ばす]{lemma(伸ばす_올리다)}
+
+rule verb_sense.glass_in_material_list =
+    (< [p=名詞 nc=material !wc=1.43 | p=名詞 wc=1.41] [s=、|や|と|・])
+    [p=名詞 l=グラス-glass|グラス]{retag(名詞-普通名詞-一般, ガラス)}
+
+rule verb_sense.glass_later_in_material_list =
+    (< [p=名詞 nc=material !wc=1.43 | p=名詞 wc=1.41] [s=、|や|と|・] [p=名詞] [s=、|や|と|・])
+    [p=名詞 l=グラス-glass|グラス]{retag(名詞-普通名詞-一般, ガラス)}
+
+rule verb_sense.glass_heading_material_list =
+    [p=名詞 l=グラス-glass|グラス]{retag(名詞-普通名詞-一般, ガラス)}
+    (> [s=、|や|と|・] [p=名詞 nc=material !wc=1.43 | p=名詞 wc=1.41])
+
+rule verb_sense.glass_fiber =
+    [p=名詞 l=グラス-glass|グラス]{retag(名詞-普通名詞-一般, ガラス)}
+    (> [p=名詞 l=繊維|ウール])
+
+rule verb_sense.repel_opposed_object =
+    (< [p=名詞|接尾辞 wc=1.3 !wc=1.4|1.5 | p=名詞|接尾辞 l=敵|軍|勢|敵軍|挑戦者|刺客] [p=助詞-格助詞|助詞-係助詞 s=を|は|も] [p=形状詞|副詞]? [s=に]?)
+    [p=動詞 l=退ける]{lemma("退ける_물리치다")}
+
+rule verb_sense.repel_objectless_manner =
+    (< [BOS | p=補助記号-句点|補助記号-読点|補助記号-括弧開] [p=形状詞] [s=に])
+    [p=動詞 l=退ける]{lemma("退ける_물리치다")}
+    (> [p=助動詞 s=た|ます|まし])
+
+rule verb_sense.backbite =
+    (< [p=名詞 l=陰口|悪口] [p=助詞-格助詞|助詞-係助詞|助詞-副助詞 s=を|は|も|ばかり]?)
+    [p=動詞 l=叩く]{lemma(為る)}
+    (!> [p=助動詞 l=れる])
+
+rule verb_sense.backbitten =
+    (< [p=名詞 l=陰口|悪口] [p=助詞-格助詞|助詞-係助詞|助詞-副助詞 s=を|は|も|ばかり]?)
+    [p=動詞 l=叩く f=未然形-一般]{token(s=言わ l=言う t=五段-ワア行)}
+    (> [p=助動詞 l=れる])
+
+rule verb_sense.spout_complaints =
+    (< [p=名詞 l=文句|御託|説教|能書き|講釈|理屈|屁理屈|愚痴|泣き言|小言] [p=助詞-格助詞|助詞-係助詞|助詞-副助詞 s=を|は|も|ばかり]?)
+    [p=動詞 l=垂れる]{lemma("垂れる_늘어놓다")}
+
+rule verb_sense.versed_person_particle =
+    [p=助詞-格助詞 s=に]{token(s=を l=を)}
+    (> [p=形容詞 l=詳しい f=連体形-一般] [p=名詞 l=人|方|者|奴|やつ|人物|人間 | p=名詞 %PERSON_WLSP] [!p=名詞])
+
+rule verb_sense.versed_attributive =
+    (!< [s=より|もっと])
+    [p=形容詞 l=詳しい f=連体形-一般]{token(p=動詞-一般 l="知る_잘 알다" t=五段-ラ行 f=連体形-一般)}
+    (> [p=名詞 l=人|方|者|奴|やつ|人物|人間 | p=名詞 %PERSON_WLSP] [!p=名詞])
+
+rule verb_sense.versed_subject_particle =
+    (< [p=代名詞|名詞 %PERSON_WLSP | p=接尾辞 l=さん|ちゃん|君|様 | p=名詞-固有名詞-人名] [p=助詞-係助詞|助詞-格助詞 s=は|も] [p=名詞|接尾辞|連体詞]*4?)
+    (< [p=名詞|接尾辞|代名詞])
+    [p=助詞-格助詞 s=に]{token(s=を l=を)}
+    (> [p=形容詞 l=詳しい f=終止形-一般|連体形-一般] [!p=名詞|代名詞|接尾辞])
+
+rule verb_sense.versed_final =
+    (< [p=代名詞|名詞 %PERSON_WLSP | p=接尾辞 l=さん|ちゃん|君|様 | p=名詞-固有名詞-人名] [p=助詞-係助詞|助詞-格助詞 s=は|も] [p=名詞|接尾辞|連体詞]*4? [p=名詞|接尾辞|代名詞] [s=を|に])
+    [p=形容詞 l=詳しい f=終止形-一般|連体形-一般]{token(p=動詞-一般 l="知る_잘 알다" t=五段-ラ行)}
+    (!> [p=名詞|代名詞|接尾辞])
+
+rule verb_sense.burdensome_person =
+    [p=形容詞 l=重い f=連体形-一般]{lemma("重い_부담스럽다")}
+    (> [p=名詞 l=女|男|彼女|彼氏] [!p=名詞])
+
+rule verb_sense.burdensome_affection =
+    (< [p=名詞 l=愛|愛情|想い|思い|好意] [p=助詞-格助詞|助詞-係助詞 s=が|は] [p=副詞]?)
+    [p=形容詞 l=重い]{lemma("重い_부담스럽다")}
+
+rule verb_sense.voluptuous_body =
+    (!< [p=名詞|助詞-格助詞|助動詞])
+    [p=形状詞 l=豊か]{lemma(豊満)}
+    (> [p=助動詞 s=な] [p=名詞 l=胸|体|身体|肢体|女性|乳房|バスト|ボディ|ヒップ|太腿|太もも] [!p=名詞|接尾辞])
+
+rule verb_sense.chosen_for_role =
+    (< [p=名詞|接尾辞 sc=role_title | p=名詞 wc=1.2340|1.2410|1.2430|1.2450] [p=助詞-格助詞 s=に] [p=副詞]?)
+    [p=動詞 l=選ぶ]{lemma("選ぶ_뽑")}
+    (> [p=助動詞 l=れる])
+
+rule verb_sense.chosen_by_chooser =
+    (< [p=代名詞 %PERSON_WLSP | p=名詞-固有名詞-人名 | p=名詞 wc=1.2030|1.4550|1.1940.04|1.3310.04] [p=助詞-格助詞 s=に] [p=副詞]?)
+    [p=動詞 l=選ぶ]{lemma("選ぶ_선택받")}
+    (> [p=助動詞 l=れる])
+
+rule verb_sense.push_call_button =
+    (< [p=名詞 l=ペダル-pedal|エレベーター-elevator]
+        [p=助詞-格助詞|助詞-係助詞 s=を|は|も] [p=副詞]?)
+    [p=動詞 l=押す]{lemma(押す_누르다)}
+
+rule verb_sense.push_wheels =
+    (< [p=名詞 wc=1.4650 | p=名詞 l=車椅子|車いす|台車|手押し車|乳母車|ベビーカー|カート-cart|ワゴン-wagon|自転車 | p=接尾辞 l=車]
+        [p=助詞-格助詞|助詞-係助詞 s=を|は|も] [p=副詞]?)
+    [p=動詞 l=押す]{lemma(押す_밀다)}
+
+rule verb_sense.turn_over_leaf =
+    (< [p=名詞 wc=1.3160 | p=名詞 l=ページ-page|頁|カレンダー-calendar|日捲り|ノート-note|アルバム-album|メニュー-menu|手帳|プリント-print|書類|資料|カード-card|札|漫画|台本]
+        [p=助詞-格助詞|助詞-係助詞 s=を|は|も] [p=副詞]?)
+    [p=動詞 l=捲る s=^めく|^捲]{lemma(振る_넘기다)}
+
+rule verb_sense.kick_away_offer =
+    (< [p=名詞 l=誘い|申し出|申し入れ|提案|縁談|話|オファー-offer|依頼|要請|招待|勧誘|要求]
+        [p=助詞-格助詞|助詞-係助詞 s=を|は|も] [p=副詞]?)
+    [p=動詞 l=蹴る]{lemma(蹴る_거절하다)}
+
+rule verb_sense.hold_up_device =
+    (< [p=名詞 l=コントローラー-controller|カメラ-camera|ビデオカメラ|スマホ|携帯|スマートフォン-smartphone|マイク-mike]
+        [p=助詞-格助詞 s=を] [p=副詞]?)
+    [p=動詞 l=構える]{lemma(持つ_들다)}
+
+rule verb_sense.break_wind =
+    (< [p=名詞 l=おなら|屁] [p=助詞-格助詞|助詞-係助詞 s=を|も]? [p=副詞]?)
+    [p=動詞 l=為る|放く]{lemma(為る_뀌다)}
+
+rule verb_sense.relieve_oneself =
+    (< [p=名詞 l=うんち|うんこ|おしっこ] [p=助詞-格助詞|助詞-係助詞 s=を|も]? [p=副詞]?)
+    [p=動詞 l=為る|漏らす]{lemma(出す_싸다)}
+
+rule verb_sense.vomit_slang_object =
+    (< [p=名詞 l=げろ] [p=助詞-格助詞|助詞-係助詞 s=を|も])
+    [p=動詞 l=為る]{lemma(吐く)}
+
+rule verb_sense.dot_mole =
+    (< [p=名詞 l=黒子] [p=助詞-格助詞|助詞-係助詞 s=を|も] [p=副詞]?)
+    [p=動詞 l=付ける]{lemma(打つ_찍다)}
+
+rule verb_sense.take_off_worn =
+    (< [p=名詞 l=ウイッグ-wig|鬘|マスク-mask|帽子|眼鏡|サングラス-sunglasses|仮面|お面|ヘルメット-helmet]
+        [p=助詞-格助詞|助詞-係助詞 s=を|は|も] [p=副詞]?)
+    [p=動詞 l=取る|外す]{lemma(取る_벗다)}
+    (!> [p=助詞-接続助詞 s=て] [p=動詞 l=呉れる|下さる|貰う])
+
+rule verb_sense.break_wind_kana =
+    (< [p=名詞 l=おなら|屁] [p=助詞-格助詞 s=を])
+    [p=名詞 s=こく]{token(p=動詞-一般 l=為る_뀌다 t=五段-カ行 f=終止形-一般)}
+
+rule verb_sense.wipe_off_disgrace =
+    (< [p=名詞 l=汚名|恥|汚点|恥辱|屈辱|不名誉|汚辱] [p=助詞-格助詞|助詞-係助詞 s=を|は|も] [p=副詞]?)
+    [p=動詞 l=拭う t=五段-ワア行]{lemma(拭う_씻다)}
+
+rule verb_sense.doubt_wiped_object =
+    (< [p=名詞 l=感|不安|疑念|疑問|疑い|不信])
+    [p=助詞-格助詞 s=が]{token(s=を l=を)}
+    (> [p=副詞]? [p=動詞 l=拭う] [p=動詞 l=切る])
+
+rule verb_sense.feel_as_state =
+    [p=名詞 l=不安|不思議]{token(p=形状詞-一般)}
+    [p=助詞-格助詞 s=に]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ)}
+    (> [p=動詞 l=感ずる])
+
+rule verb_sense.time_passes_tatsu =
+    (< [p=名詞 l=時間|時|月日|歳月|年月] [p=助詞-格助詞|助詞-係助詞 s=が|は] [p=副詞]?)
+    [p=動詞 l=立つ]{lemma(過ぎる_지나다)}
+
+rule verb_sense.counted_time_tatsu =
+    (< [p=名詞-数詞] [p=名詞 | p=接尾辞 l=年|時間|箇月|ヶ月|か月|週間|日|分]
+        [p=助詞-格助詞 s=が] [p=副詞]?)
+    [p=動詞 l=立つ]{lemma(過ぎる_지나다)}
+
+rule verb_sense.wipe_off_doubt =
+    (< [p=名詞 l=感|疑念|疑問|疑い|不信] [p=助詞-格助詞|助詞-係助詞 s=を|が|は|も] [p=副詞]?)
+    [p=動詞 l=拭う t=五段-ワア行]{lemma(拭う_지우다)}
+
+rule verb_sense.no_koto_o_suki =
+    (< [p=助詞-格助詞 s=の] [p=名詞 l=事] [p=助詞 s=が|は|も])
+    [p=接頭辞 l=御]{blank}
+    (> [p=形状詞 l=好き|嫌い|大好き|大嫌い])
+
+rule verb_sense.make_a_sound =
+    (< [p=名詞 wc=1.5030] [p=助詞 s=を|も|は] [p=副詞]?)
+    [p=動詞 l=立てる]{lemma(出す)}
+
+rule verb_sense.play_a_card =
+    (< [p=名詞 l=切り札|切札|手札|カード|カード-card] [p=助詞 s=を|も|は] [p=副詞]?)
+    [p=動詞 l=切る]{lemma(使う)}
+
+rule verb_sense.able_to_fall_asleep =
+    [p=名詞 l=眠り]{blank}
+    [p=助詞-格助詞 s=に]{blank}
+    [p=動詞 l=付ける|就ける]{token(l=寝付く)}
+
+rule verb_sense.tsuku_mouth_blurt =
+    (< [p=名詞 l=口])
+    [p=助詞-格助詞 s=を]{token(s=から p=助詞-格助詞 l=から t= f=)}
+    [p=動詞 s=つい|突い|衝い|付い|吐い]{blank}
+    [p=助詞-接続助詞 s=て]{blank}
+    (> [p=動詞 l=出る|出す|零れる|漏れる])
+
+rule verb_sense.tsukare_after_object =
+    (< [p=助詞-格助詞 s=を])
+    [p=動詞 s=つか f=未然形]{token(s=突か)}
+    (> [p=助動詞 l=れる])
+
+rule verb_sense.tsuku_elbow =
+    (< [p=名詞 wc=1.5603.19.02 | p=名詞 l=肩肘|両肘] [p=助詞-格助詞 s=を] [p=名詞]? [p=助詞-格助詞 s=に]?)
+    [p=動詞 l=付く|つく|突く|吐く]{lemma(付く_짚다)}
+
+rule verb_sense.tsuku_finger =
+    (< [p=名詞 wc=1.5603.20] [p=助詞-格助詞 s=を] [p=名詞]? [p=助詞-格助詞 s=に]?)
+    [p=動詞 l=付く|つく|突く]{lemma(付く_짚다)}
+
+rule verb_sense.tsuku_breath =
+    (< [p=名詞 l=息] [p=助詞 s=を|も] [p=副詞]?)
+    [p=動詞 l=付く|つく]{lemma(吐く)}
+
+rule verb_sense.tsuku_abuse =
+    (< [p=名詞 wc=1.3100.21] [p=助詞 s=を|も|は] [p=副詞]?)
+    [p=動詞 l=付く|つく|突く]{lemma(吐く)}
+
+rule verb_sense.tsuku_bell =
+    (< [p=名詞 wc=1.4560.06] [p=助詞 s=を|も|は] [p=副詞]?)
+    [p=動詞 l=付く|つく|突く|吐く|撞く]{lemma(撞く)}
+
+rule verb_sense.tsuku_follow =
+    (< [p=名詞 wc=1.1740|1.1670|1.1710 | p=名詞 l=背中] [p=助詞-格助詞 s=を])
+    [p=動詞 l=付く|つく]{lemma(付く_따르다)}
+    (> [p=助詞-接続助詞 l=て] [p=動詞 l=来る|行く|回る|歩く])
+
+rule verb_sense.tsuku_point =
+    (< [p=名詞 wc=1.1030|1.1331|1.1742|1.1830|1.1120.08|1.3045|1.3062|1.3070 !l=真相] [p=助詞-格助詞 s=を]
+        [p=副詞]?)
+    [p=動詞 l=付く|つく|突く|吐く|衝く]{lemma(突く)}
+
+rule verb_sense.kamasu_face =
+    (< [p=名詞 s=顔$] [p=助詞-格助詞 s=を])
+    [p=動詞 l=噛ます]{lemma(為る)}
+
+rule verb_sense.widen_the_eyes =
+    (< [p=名詞 l=目|眼] [p=助詞-格助詞 s=を])
+    [p=動詞 l=見張る]{lemma(見開く)}
+
+rule verb_sense.such_a_mood =
+    (< [p=連体詞])
+    [p=名詞 s=気]{lemma(気_마음)}
+    [p=助詞-格助詞 s=に]{token(s=が l=が)}
+    [p=動詞 l=成る|生る]{lemma(入る_들다)}
+
+rule verb_sense.iru_needed_thing =
+    (< [p=名詞 wc=1.11|1.14|1.16|1.3 !wc=1.2|1.3030|1.5 !nc=person|animal !p=名詞-固有名詞 !l=見張り|監視|護衛|案内|番|手本|年 | p=名詞 l=金|力] [p=助詞 s=が|も])
+    [p=動詞 l=居る s=いる]{lemma(要る)}
+
+rule verb_sense.iru_needed_item =
+    (!< [p=代名詞 sc=deictic_place_pronoun_near | p=代名詞 ss=place_pronoun_surface] [p=助詞-格助詞 s=に] [!p=補助記号]*16?)
+    (!< [p=接頭辞 !s=お|ご|御 | s=々] [p=名詞] [p=助詞 s=が|も])
+    (< [p=名詞 wc=1.17|1.4 !wc=1.2|1.3030|1.54|1.4570|1.4630.02|1.4650|1.4660|1.4670|1.53|1.55 !nc=person|animal !p=名詞-固有名詞 !l=見張り|監視|護衛|案内|番|手本|年|物] [p=助詞 s=が|も])
+    [p=動詞 l=居る s=いる]{lemma(要る)}
+
+rule verb_sense.blush_suddenly =
+    [p=副詞 s=ポッ|ぽっ]{token(s=ポッと p=副詞 l=ポッと_화끈)}
+    [s=と adj]{blank}
+    (> [l=赤い|赤らむ|赤らめる|染まる|染める|火照る|熱い|頬|顔])
+
+rule verb_sense.blush_in_one_word =
+    [p=副詞 s=ポッと|ぽっと]{token(s=ポッと p=副詞 l=ポッと_화끈)}
+    (> [l=赤い|赤らむ|赤らめる|染まる|染める|火照る|熱い|頬|顔])
+
+rule verb_sense.contracted_heat =
+    [p=形容詞 l=厚い s=あちい|あちぃ|あちー|あちっ]{lemma(暑い)}
+
+rule verb_sense.shimesu_clause_fact =
+    (< [p=助動詞|動詞|形容詞] [p=名詞-普通名詞-一般|名詞-普通名詞-副詞可能 l=事] [p=助詞 s=を|も|は])
+    [p=動詞 l=示す]{lemma(示す_보여주다)}

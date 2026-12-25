@@ -5,7 +5,7 @@ use jk_trans_text::kana_char::is_katakana_char;
 use jk_trans_text::kanji_char::is_unified_kanji_or_repeat_mark;
 
 use crate::dictionary::{Dictionary, PinnedPhraseKind, PinnedPhraseTrie};
-use crate::ja_form::CForm;
+use crate::ja_form::{CForm, JaForm};
 use crate::kana_names::is_name_before_honorific;
 use crate::mecab::{BoundaryKind, CostedDocument, LatticeConstraint, MecabAnalyzer, MecabError};
 use crate::token::{ctype, pos, PosClass, Token};
@@ -23,6 +23,7 @@ const MIN_NAME_CHARS: usize = 2;
 const MIN_WORD_CHARS: usize = 2;
 const MAX_LISTED_NAME_CHARS: usize = 5;
 const MIN_SPLIT_PIECES: usize = 2;
+const FORMAL_TIME_NOUN: &str = "時";
 const PERSON_NAME_POS: &str = "名詞-固有名詞-人名";
 
 const NAME_RUN_HARD_STOPPERS: PosClass = pos::PARTICLE
@@ -335,6 +336,38 @@ fn splits_longer_word(original: &NormalizedDocument, trial: &NormalizedDocument,
     starts_longer_word && !rest_is_particle
 }
 
+fn is_grammar_word(token: &Token) -> bool {
+    token.is(pos::PARTICLE)
+        || token.is(pos::AUX_VERB)
+        || token.is(pos::ADJECTIVE_NON_INDEPENDENT)
+        || token.is_lemma(pos::NOUN_COMMON_ADVERBIAL_CAPABLE, FORMAL_TIME_NOUN)
+}
+
+fn is_grammar_run(document: &NormalizedDocument, name: &Range<usize>) -> bool {
+    let words = tokens_within(document, name);
+    let Some(last) = words.last().filter(|item| item.source_range.end == name.end) else { return false };
+    let Some(next) = document.tokens.iter().find(|item| item.source_range.start == name.end) else { return false };
+    let leads_on = if next.token.is(pos::ADVERB) {
+        last.token.is(pos::CONJUNCTIVE_PARTICLE) || last.token.is(pos::NOUN_COMMON_ADVERBIAL_CAPABLE)
+    } else {
+        next.token.is(pos::ADJECTIVAL_NOUN_AUX_STEM) && last.token.is(pos::PARTICLE)
+    };
+    leads_on
+        && words.first().is_some_and(|item| item.source_range.start == name.start)
+        && words.iter().all(|item| is_grammar_word(&item.token))
+}
+
+fn cuts_word_before_person(document: &NormalizedDocument, name: &Range<usize>) -> bool {
+    document.tokens.windows(2).any(|pair| {
+        let [word, person] = pair else { return false };
+        word.source_range.start < name.start
+            && name.start < word.source_range.end
+            && person.source_range == (word.source_range.end..name.end)
+            && person.token.is(pos::NOUN_PROPER_PERSON)
+            && closes_before_name(word)
+    })
+}
+
 fn listed_name_spans(text: &str, document: &NormalizedDocument, honorific: &Range<usize>) -> Vec<HonorificSpan> {
     if !semantic_class::starts_with_class(&text[honorific.start..], SemClass::ListedNameHonorific)
         || is_negated_verb(document, honorific)
@@ -349,6 +382,11 @@ fn listed_name_spans(text: &str, document: &NormalizedDocument, honorific: &Rang
         }
         let is_word = is_word_with_honorific(document, &name, honorific);
         let fusion = if is_word || !follows_word(text, start) { Fusion::ListedName } else { Fusion::ListedNameAfterWord };
+        if fusion == Fusion::ListedNameAfterWord
+            && (is_grammar_run(document, &name) || cuts_word_before_person(document, &name))
+        {
+            continue;
+        }
         spans.push(HonorificSpan { name, honorific: honorific.clone(), fusion });
         if is_word {
             break;
@@ -477,9 +515,18 @@ fn is_adopted(trial: &NormalizedDocument, span: &HonorificSpan) -> bool {
             && item.source_range.end <= span.honorific.start
             && item.token.is_predicate_word()
     });
-    let follows_particle = span.fusion != Fusion::ListedNameAfterWord
-        || trial.tokens.iter().any(|item| item.source_range.end == span.name.start && item.token.is(pos::PARTICLE));
-    honorific_is_suffix && !name_has_predicate && follows_particle
+    let follows_closed_word = span.fusion != Fusion::ListedNameAfterWord
+        || trial.tokens.iter().any(|item| item.source_range.end == span.name.start && closes_before_name(item));
+    honorific_is_suffix && !name_has_predicate && follows_closed_word
+}
+
+fn closes_before_name(item: &NormalizedToken) -> bool {
+    let token = &item.token;
+    let stands_alone = token.is(pos::INTERJECTION) || token.is(pos::CONJUNCTION);
+    let is_full_word = token.surface.chars().nth(MIN_WORD_CHARS - 1).is_some();
+    let ends_predicate = token.is(pos::AUX_VERB)
+        && [JaForm::Adnominal, JaForm::Terminal, JaForm::Volitional].into_iter().any(|form| token.form.is(form));
+    token.is(pos::PARTICLE) || (stands_alone && is_full_word) || ends_predicate
 }
 
 fn trial_analysis(

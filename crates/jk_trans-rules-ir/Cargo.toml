@@ -1,6 +1,6 @@
 [package]
 name = "jk_trans-rules-ir"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 
 [lib]
@@ -8,6 +8,7 @@ path = "src/lib.rs"
 
 [dependencies]
 bumpalo = "3.20"
-jk_trans-text = { path = "../jk_trans-text" }
+jk_trans-rules-wire-derive = { path = "../jk_trans-rules-wire-derive" }
+jk_trans-text-base = { path = "../jk_trans-text-base" }
 strum = { version = "0.28", features = ["derive"] }
 winnow = "1.0.5"

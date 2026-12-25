@@ -16,8 +16,14 @@ rule iranai =
 rule nari.no =
     [p=名詞 !p=名詞-普通名詞-形状詞可能 !l=近く|悠久]
     なる:[p=助動詞 l=なり-断定 s=なる f=連体]{token(s=の p=助詞-格助詞 l=の t= f=)}
-    (> [p=名詞 | p=形状詞])
+    (> [p=名詞 | p=形状詞 | p=連体詞 | p=接頭辞])
     anchor なる: l=なり-断定
+
+rule nari.no_before_prefix =
+    [p=名詞 !p=名詞-普通名詞-形状詞可能 !l=近く|悠久]
+    なる:[p=動詞 l=成る s=なる f=連体形]{token(s=の p=助詞-格助詞 l=の t= f=)}
+    (> [p=接頭辞])
+    anchor なる: l=成る
 
 rule dou.shita.mo =
     [p=副詞 s=どう]{retag(副詞, "どうしたもこうしたも_어떻게 된 거고 뭐고")}

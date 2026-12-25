@@ -91,10 +91,25 @@ fact licenses_tte_quote : bool @next =
                 || (to_after_passive_before(self) && content_first_lemma_untagged_kiku(quote_target))
                 || (to_after_received_speech && quote_target.content.first: [sc=quote_response_noun]))))
 
+scan quote_reason_head : Seg @next = ahead over seg from self
+    skip self.content.first: [l=言う] once
+    yield self
+
+fact reason_formal_head : bool @next =
+    quote_reason_head.span.first: [p=助詞 s=の|だけ|より]
+    || (quote_reason_head.content.first: [sc=pc_kara_tte] && !quote_reason_head.function.first: [s=で])
+    || (self.content.first: [l=言う] && self.function any [p=助詞 s=の|だけ|より])
+
+fact reason_ground_head : bool @next =
+    self.content.first: [p=名詞 l=理由|口実|名目]
+
 fact licenses_nominal_copula_quote : bool @next =
     to_quotes_across_subject
     || (quote_target.kind == Adverbial && quote_target.content.first: [l=言う_해도])
     || (quote_target.kind == Predicate && nominal_copula_verb_licensed(quote_target))
+    || (quote_target.kind == Predicate && quote_target.content.first: [p=動詞 l=為る s=しよう])
+    || (quote_target.kind == Predicate && quote_target.content.first: [p=動詞 l=為る s=し]
+        && quote_target.function.first: [p=助動詞 l=ます f=意志推量形])
 
 fact quote_target_potential : bool @next =
     quote_target.kind == Predicate && function_has_potential(quote_target)

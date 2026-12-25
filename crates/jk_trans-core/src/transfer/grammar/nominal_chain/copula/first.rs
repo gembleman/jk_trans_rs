@@ -513,11 +513,19 @@ fn first_de_connective(input: &CopulaInput<'_>, m: &mut CopulaState) -> FirstRes
     {
         m.ending = Some(de_manner_ending(head, &tokens[site.lemma_at], site.reading));
         "chain.copula_de_manner"
+    } else if is_compound_deficiency(tokens, end - slice.len(), head) {
+        m.ending = Some(FrameEnding::ADVERBIAL);
+        "chain.copula_de_manner"
     } else {
         m.ending = Some(ir::relation(Rel::And));
         "chain.copula_and"
     };
     Ok(rule_id)
+}
+
+fn is_compound_deficiency(tokens: &[Token], copula_at: usize, head: &Token) -> bool {
+    semantic_class::has_sym(head.lemma.untagged_sym(), SemClass::DeficientState)
+        && copula_at.checked_sub(2).is_some_and(|modifier| tokens[modifier].is(pos::NOUN))
 }
 
 fn is_de_manner_head(head: &Token) -> bool {
@@ -1341,7 +1349,10 @@ fn na_final_particle_mood(input: &CopulaInput<'_>, m: &mut CopulaState) -> First
 
 fn asks_itself(input: &CopulaInput<'_>) -> bool {
     let CopulaInput { quote_next, head, sentence_final, .. } = *input;
-    (quote_next.darou_site().wondering || is_interrogative_pronoun_head(head) || head.lemma.as_ref() == "どう")
+    (quote_next.darou_site().wondering
+        || quote_next.sentence.degree_scope_before
+        || is_interrogative_pronoun_head(head)
+        || head.lemma.as_ref() == "どう")
         && (sentence_final || quote_next.is_comma() || quote_next.is_closing_bracket_only())
 }
 

@@ -1,10 +1,13 @@
 use std::ops::Range;
 
 use jk_trans_text::hangul::is_hangul_syllable;
+use crate::transfer::surface_marks::is_opening_punctuation;
 use super::*;
 use super::renderer::GENITIVE_JOSA;
 
 const GEOT_DETERMINERS: [&str; 3] = ["그", "이", "저"];
+const JOSA_BY_CODA: [(&str, &str); 7] =
+    [("은", "는"), ("이", "가"), ("을", "를"), ("과", "와"), ("으로", "로"), ("이랑", "랑"), ("이라고", "라고")];
 const ADVERB_DA: &str = "다";
 const SPOKEN_GEOT_HEADS: [char; 5] = ['거', '겁', '건', '걸', '게'];
 
@@ -166,13 +169,26 @@ impl GeotOutput<'_> {
         let outer_formal = !casual && ends_with_formal_word(&outer_text, polite);
         let outer_unpacks = !casual && unpacks(&outer_text);
         for (&(piece_at, piece), &(start, end)) in outer_pieces.iter().zip(&spans) {
-            self.push_piece(piece, at + piece_at, outer_formal, outer_unpacks);
+            self.push_piece_after_quote(piece, at + piece_at, outer_formal, outer_unpacks);
             let inner = &sentence[start..end];
             let inner_formal = ends_with_formal_word(inner, polite);
             self.push_piece(inner, at + start, inner_formal, unpacks(inner));
         }
         let (last_at, last) = outer_pieces[spans.len()];
-        self.push_piece(last, at + last_at, outer_formal, outer_unpacks);
+        self.push_piece_after_quote(last, at + last_at, outer_formal, outer_unpacks);
+    }
+
+    fn push_piece_after_quote(&mut self, piece: &str, at: usize, formal: bool, unpack: bool) {
+        let contracted = self.source[..at].trim_end_matches(is_closing_quote_or_bracket).ends_with('것')
+            && self.result.trim_end_matches(is_closing_quote_or_bracket).ends_with('거');
+        let josa_end = piece.find(|character: char| !is_hangul_syllable(character)).unwrap_or(piece.len());
+        let open_form = JOSA_BY_CODA.iter().find(|(coda, _)| contracted && *coda == &piece[..josa_end]);
+        let Some(&(coda, open)) = open_form else {
+            return self.push_piece(piece, at, formal, unpack);
+        };
+        let edit = WordEdit { at: 0, removed: coda.len(), inserted: open };
+        self.push_edited(coda, at, &edit, Producer::GeotPair);
+        self.push_piece(&piece[coda.len()..], at + coda.len(), formal, unpack);
     }
 
     fn push_piece(&mut self, piece: &str, at: usize, formal: bool, unpack: bool) {
@@ -188,7 +204,7 @@ impl GeotOutput<'_> {
         let mut copied = at;
         while let Some(site) = self.next_site(copied..end) {
             let word_at = self.source[copied..site]
-                .rfind(char::is_whitespace)
+                .rfind(|character: char| character.is_whitespace() || is_touching_mark(character))
                 .map_or(copied, |space| self.source.ceil_char_boundary(copied + space + 1));
             self.result.push_str(&self.source[copied..word_at]);
             let (word, gap, after) = split_first_word(&self.source[word_at..end]);
@@ -278,6 +294,8 @@ fn contracted_geot(stem: &str, determined: bool, formal: bool) -> Option<&'stati
         "것이잖아요" => "거잖아요",
         "것이니까" => "거니까",
         "것이라고" => "거라고",
+        "것이래" => "거래",
+        "것이래요" => "거래요",
         "것이었어" => "거였어",
         "것이었구나" => "거였구나",
         "것이었어요" => "거였어요",
@@ -298,8 +316,24 @@ fn contracted_geot(stem: &str, determined: bool, formal: bool) -> Option<&'stati
     })
 }
 
+fn is_touching_mark(character: char) -> bool {
+    (!character.is_ascii() || matches!(character, '/' | '~' | '^'))
+        && !character.is_alphanumeric()
+        && !character.is_whitespace()
+        && !is_closing_quote_or_bracket(character)
+        && !is_opening_punctuation(character.encode_utf8(&mut [0; 4]))
+}
+
 fn split_first_word(rest: &str) -> (&str, &str, &str) {
-    let word_end = rest.find(char::is_whitespace).unwrap_or(rest.len());
+    let spaced_end = rest.find(char::is_whitespace).unwrap_or(rest.len());
+    let word_end = rest[..spaced_end]
+        .find(is_touching_mark)
+        .filter(|&mark| rest[..mark].contains(char::is_alphanumeric))
+        .map_or(spaced_end, |mark| {
+            rest[mark..spaced_end]
+                .find(char::is_alphanumeric)
+                .map_or(spaced_end, |next| mark + next)
+        });
     let gap = rest[word_end..]
         .find(|character: char| !character.is_whitespace())
         .map_or(rest.len(), |offset| word_end + offset);

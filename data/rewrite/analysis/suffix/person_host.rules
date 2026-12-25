@@ -6,6 +6,12 @@ rule person_host.common_noun =
     san:[p=接尾辞-名詞的 l=さん adj !mk=shop_host]{token(s=$s)}
     => mark san person_host
 
+rule person_host.common_noun_sama =
+    (!< [p=名詞-固有名詞])
+    [p=名詞-普通名詞|接尾辞-名詞的 !l=屋|さん|様]
+    sama:[p=接尾辞-名詞的 l=様 k=サマ adj !mk=shop_host]{token(s=$s)}
+    => mark sama person_host
+
 rule person_host.title_chama =
     b:[s=坊|嬢 p=名詞] c:[s=ちゃま p=接尾辞-名詞的]
     => b, c => merge(s=$s p=名詞-普通名詞-一般 l=$b.lちゃん k=$b.kチャン fresh)

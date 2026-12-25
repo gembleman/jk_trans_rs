@@ -7,6 +7,7 @@ use crate::transfer::sentence_idiom::{
 };
 use crate::transfer::{NodeTag, PlanNode, PlanNodeKind, PunctPlacement};
 use crate::hangul;
+use jk_trans_rules_ir::char_class::{is_feeling_mark, is_pictograph};
 use jk_trans_text::kana_char::is_long_mark;
 use crate::token::Token;
 
@@ -54,26 +55,22 @@ fn apply_gap_particle(tokens: &[Token], nodes: &mut [PlanNode], index: usize) ->
     if !next_content {
         return false;
     }
-    let phrase = match tokens[start].surface.as_ref() {
-        "は" => format!("{korean}{}", hangul::josa(&korean, "은", "는")),
-        "が" => subject_phrase(&korean),
-        "を" => format!("{korean}{}", hangul::josa(&korean, "을", "를")),
-        "に" => format!("{korean}에"),
-        "も" => format!("{korean}도"),
-        "の" => format!("{korean}의"),
+    let (with_coda, without_coda) = match tokens[start].surface.as_ref() {
+        "は" => ("은", "는"),
+        "が" => ("이", "가"),
+        "を" => ("을", "를"),
+        "に" => ("에", "에"),
+        "も" => ("도", "도"),
+        "の" => ("의", "의"),
         _ => return false,
     };
-    set_previous_korean(&mut nodes[previous], phrase);
-    nodes[gap].set_kind(PlanNodeKind::Layout(String::new()));
-    nodes[index].rewrite(PlanNodeKind::Layout(String::new()), "idiom.gap_particle", NodeTag::Other);
-    true
-}
-
-fn subject_phrase(korean: &str) -> String {
-    match hangul::contracted_pronoun(korean) {
-        Some(contracted) => format!("{contracted}가"),
-        None => format!("{korean}{}", hangul::josa(korean, "이", "가")),
+    if with_coda == "이" && let Some(contracted) = hangul::contracted_pronoun(&korean) {
+        set_previous_korean(&mut nodes[previous], contracted.to_string());
     }
+    nodes[gap].set_kind(PlanNodeKind::Layout(String::new()));
+    let josa = PlanNodeKind::QuotedJosa { with_coda, without_coda };
+    nodes[index].rewrite(josa, "idiom.gap_particle", NodeTag::Other);
+    true
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -148,7 +145,9 @@ fn mark_shape_ending_at(node: &PlanNode, end: usize) -> Option<MarkShape> {
 }
 
 fn is_ornament_text(text: &str) -> bool {
-    !text.is_empty() && text.chars().all(|c| matches!(c, '♡' | '♥' | '♪' | '☆' | '★'))
+    !text.is_empty() && text.chars().all(|c| {
+            matches!(c, '☆' | '★') || (is_feeling_mark(c) && !is_pictograph(c))
+        })
 }
 
 fn is_plain_mark(node: &PlanNode, is_mark_text: fn(&str) -> bool) -> bool {

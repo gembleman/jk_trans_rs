@@ -1,4 +1,6 @@
+use jk_trans_rules_ir::char_class::is_feeling_mark;
 use jk_trans_text::kanji_char::is_unified_kanji;
+use crate::transfer::context::punct::feeling_mark_ends_at;
 use crate::token::{CopulaForm, ctype, joined_surface, pos};
 use crate::ja_form::JaForm;
 use crate::transfer::token_origins::SlottedOwned;
@@ -404,7 +406,7 @@ fn leaves_darou_stranded(tokens: &[Token], start: usize) -> bool {
     let Some(previous) = start.checked_sub(1).map(|before| &tokens[before]) else {
         return true;
     };
-    let stretch = previous.surface.chars().all(|c| is_stretch_char(c) || "♪♡♥".contains(c));
+    let stretch = previous.surface.chars().all(|c| is_stretch_char(c) || is_feeling_mark(c));
     if !is_non_closing_punct(previous) || stretch {
         return false;
     }
@@ -502,7 +504,8 @@ fn orphan_explanation_darou(tokens: &[Token], segment: &Bunsetsu, span: &[Token]
     }
     let start = segment.span.start;
     let follows_non_pause_word = start.checked_sub(1).map(|before| &tokens[before]).is_some_and(|previous| {
-        !previous.surface.chars().all(|c| "、,…‥・.─―—ー〜~♪♥♡!?。”」』)’".contains(c))
+        !previous.surface.chars().all(|c| "、,…‥・.─―—ー〜~!?。”」』)’".contains(c))
+            && !feeling_mark_ends_at(tokens, start)
     });
     if follows_non_pause_word {
         return None;
@@ -614,7 +617,7 @@ pub(in crate::transfer) fn question_mark_next(tokens: &[Token], end: usize) -> b
         if is_question_surface(surface) {
             return true;
         }
-        if !surface.chars().all(|c| is_stretch_char(c) || "…‥・!♪♡♥".contains(c)) {
+        if !surface.chars().all(|c| is_stretch_char(c) || "…‥・!".contains(c) || is_feeling_mark(c)) {
             return false;
         }
     }

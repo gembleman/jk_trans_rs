@@ -96,6 +96,7 @@ pub use transfer::pattern_trace;
 pub use transfer::scope::ScopeView;
 pub use transfer::hou_sites::HouSite;
 pub use transfer::kara_sites::KaraSite;
+pub use transfer::tame_sites::TameSite;
 pub use transfer::omission_sites::OmissionSite;
 pub use transfer::benefactive_frame::BenefactiveFrame;
 pub use transfer::teiru_sites::TeiruSite;
@@ -654,9 +655,15 @@ impl Translator {
         line: &str,
     ) -> Result<(Option<PreparedLine>, Translation), MecabError> {
         let session = self.options.trace_patterns.then(pattern_trace::begin_line);
-        let (prepared, mut translation) = match Alternatives::of(line) {
-            Some(alternatives) => self.translate_alternatives_line(&alternatives)?,
-            None => self.translate_single_line(line)?,
+        let guarded = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            match Alternatives::of(line) {
+                Some(alternatives) => self.translate_alternatives_line(&alternatives),
+                None => self.translate_single_line(line),
+            }
+        }));
+        let (prepared, mut translation) = match guarded {
+            Ok(result) => result?,
+            Err(_) => (None, Self::panic_fallback(line)),
         };
         if let Some(session) = session {
             Self::record_final_disposition(&translation);
@@ -696,15 +703,8 @@ impl Translator {
         &self,
         line: &str,
     ) -> Result<(Option<PreparedLine>, Translation), MecabError> {
-        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            self.translate_line_unguarded(line)
-        })) {
-            Ok(result) => {
-                let (prepared, translation) = result?;
-                Ok((prepared, translation.with_last_resort()))
-            }
-            Err(_) => Ok((None, Self::panic_fallback(line))),
-        }
+        let (prepared, translation) = self.translate_line_unguarded(line)?;
+        Ok((prepared, translation.with_last_resort()))
     }
 
     fn translate_marked_line(
@@ -722,13 +722,19 @@ impl Translator {
     }
 
     fn return_markup(&self, marked: &MarkedLine, translation: &mut Translation) {
-        match translation.fallback {
-            Some(FallbackReason::Verbatim) => translation.text = marked.line().to_owned(),
-            Some(FallbackReason::Panic) => translation.text = markup_project::between_tags(marked),
-            None => markup_project::restore(marked, translation),
+        if translation.fallback == Some(FallbackReason::Verbatim) {
+            translation.text = marked.line().to_owned();
+        } else {
+            markup_project::restore(marked, translation);
         }
         if !self.options.gloss_sites {
             translation.gloss_sites = None;
+        }
+        for site in &mut translation.kara_sites {
+            site.return_markup(marked);
+        }
+        for site in &mut translation.tame_sites {
+            site.return_markup(marked);
         }
     }
 
@@ -760,12 +766,19 @@ impl Translator {
 
     fn panic_fallback(line: &str) -> Translation {
         transfer::reset_line_state();
-        Translation {
-            text: line.to_owned(),
+        let source = |text: &str| Translation {
+            text: text.to_owned(),
             fallback: Some(FallbackReason::Panic),
             ..Translation::default()
-        }
-        .with_last_resort()
+        };
+        std::panic::catch_unwind(|| match markup::split(line) {
+            Some(marked) => Translation {
+                text: markup_project::between_tags(&marked),
+                ..source(marked.visible()).with_last_resort()
+            },
+            None => source(line).with_last_resort(),
+        })
+        .unwrap_or_else(|_| source(line))
     }
 
     pub fn set_document_names(&mut self, names: Option<DocumentNames>) {

@@ -19,6 +19,7 @@ const MIN_LOOSE_LAST_UNIT_CHARS: usize = 3;
 const MAX_UNIT_CHARS: usize = 4;
 const LOOKAHEAD_TOKENS: usize = 3;
 const PLACE_POS: &str = "名詞-固有名詞-地名-一般";
+const DIVISION_NOUN_POS: &str = "名詞-普通名詞-一般";
 
 pub struct PlaceTable {
     anchors: Vec<&'static str>,
@@ -207,6 +208,35 @@ impl Run<'_> {
             .map(|(_, end)| end)
     }
 
+    fn is_division_mark(&self, at: usize, table: &PlaceTable) -> bool {
+        self.chars.get(at).is_some_and(|mark| {
+            table.suffixes.contains(mark)
+                && table.capital_follows.iter().any(|follow| follow.chars().eq([*mark]))
+        })
+    }
+
+    fn capital_division_len(&self, table: &PlaceTable) -> usize {
+        let first = self.tokens.start;
+        let opens_longer_noun = self.source[first].token.is(pos::NOUN_COMMON)
+            && (self.bounds[1] > 1
+                || self.source[first + 1..self.tokens.end].first().is_some_and(|next| next.token.is(pos::SUFFIX)));
+        usize::from(self.is_division_mark(0, table) && !opens_longer_noun)
+    }
+
+    fn is_city_before_division(&self, unit: &Range<usize>, table: &PlaceTable) -> bool {
+        unit.end < self.chars.len() && self.is_division_mark(unit.end - 1, table)
+    }
+
+    fn division_token(&self, piece: Range<usize>) -> NormalizedToken {
+        let at = self.token_containing(piece.start);
+        if self.bounds[at] == piece.start && self.bounds[at + 1] == piece.end {
+            return self.source[self.tokens.start + at].clone();
+        }
+        let surface: String = self.chars[piece.clone()].iter().collect();
+        let source_range = self.byte_start(piece.start)..self.byte_start(piece.end);
+        NormalizedToken { token: Token::new(&surface, DIVISION_NOUN_POS, &surface), source_range }
+    }
+
     fn follows_street_number_or_hangul(&self) -> bool {
         let end = self.tokens.end;
         let tokens = self.source;
@@ -270,7 +300,12 @@ impl Run<'_> {
             && !self.dictionary.has_compound_key(&surface)
     }
 
-    fn unit_edit(&self, units: &[Range<usize>], table: &PlaceTable) -> Option<Edit> {
+    fn unit_edit(
+        &self,
+        units: &[Range<usize>],
+        division: usize,
+        table: &PlaceTable,
+    ) -> Option<Edit> {
         let valid: Vec<&Range<usize>> = units
             .iter()
             .enumerate()
@@ -281,15 +316,18 @@ impl Run<'_> {
         let first_token = self.token_containing(first.start);
         let last_token = self.token_ending_at_or_after(last.end);
         let region = self.bounds[first_token]..self.bounds[last_token];
-        let mut pieces = Vec::new();
+        let mut with = Vec::new();
         let mut cursor = region.start;
+        if cursor < division {
+            with.push(self.division_token(cursor..division));
+            cursor = division;
+        }
         for unit in valid {
-            pieces.extend(self.gap_pieces(cursor..unit.start).into_iter().map(|gap| (gap, false)));
-            pieces.push((unit.clone(), true));
+            with.extend(self.gap_pieces(cursor..unit.start).into_iter().map(|gap| self.piece_token(gap, false)));
+            with.push(self.piece_token(unit.clone(), true));
             cursor = unit.end;
         }
-        pieces.extend(self.gap_pieces(cursor..region.end).into_iter().map(|gap| (gap, false)));
-        let with = pieces.into_iter().map(|(piece, is_unit)| self.piece_token(piece, is_unit)).collect();
+        with.extend(self.gap_pieces(cursor..region.end).into_iter().map(|gap| self.piece_token(gap, false)));
         Some(Edit::Replace { tokens: self.tokens.start + first_token..self.tokens.start + last_token, with })
     }
 
@@ -301,8 +339,10 @@ impl Run<'_> {
     fn context_edits(&self, table: &PlaceTable) -> Vec<Edit> {
         let (mut units, complete) =
             self.split_units(0, &table.context_split_suffixes, &table.tail_suffixes);
-        units.retain(|unit| !self.has_known_stem(unit));
-        let unit_edit = self.unit_edit(&units, table).filter(|_| complete);
+        units.retain(|unit| {
+            !self.has_known_stem(unit) || self.is_city_before_division(unit, table)
+        });
+        let unit_edit = self.unit_edit(&units, 0, table).filter(|_| complete);
         if unit_edit.is_some() {
             return unit_edit.into_iter().collect();
         }
@@ -325,17 +365,19 @@ impl Run<'_> {
         Edit::Replace { tokens: at..at + 1, with }
     }
 
-    fn unlisted_run_edit(&self) -> Option<Edit> {
-        let surface: String = self.chars.iter().collect();
+    fn unlisted_run_edit(&self, from: usize) -> Option<Edit> {
+        let surface: String = self.chars[from..].iter().collect();
         let length = self.chars.len();
-        let unlisted = (MIN_UNIT_CHARS..=MAX_UNIT_CHARS).contains(&length)
+        let unlisted = (MIN_UNIT_CHARS..=MAX_UNIT_CHARS).contains(&(length - from))
             && !self.dictionary.has_compound_key(&surface);
-        let source_range = self.byte_start(0)..self.byte_start(length);
-        let mut token = Token::new(&surface, PLACE_POS, &surface);
-        token.mark.place_unit = Some(unit_mark(&self.chars));
-        unlisted.then(|| Edit::Replace {
-            tokens: self.tokens.clone(),
-            with: vec![NormalizedToken { token, source_range }],
+        unlisted.then(|| {
+            let first = self.token_containing(from);
+            let source_range = self.byte_start(from)..self.byte_start(length);
+            let mut token = Token::new(&surface, PLACE_POS, &surface);
+            token.mark.place_unit = Some(unit_mark(&self.chars[from..]));
+            let head = (self.bounds[first] < from).then(|| self.division_token(self.bounds[first]..from));
+            let with = head.into_iter().chain([NormalizedToken { token, source_range }]).collect();
+            Edit::Replace { tokens: self.tokens.start + first..self.tokens.end, with }
         })
     }
 
@@ -349,12 +391,15 @@ impl Run<'_> {
     fn edits(&self, table: &PlaceTable, signals: LineSignals) -> Vec<Edit> {
         let LineSignals { line_anchored, korean_context } = signals;
         let capital = follows_capital(self.source, self.tokens.start, table);
-        let anchor_end = capital.map(|_| 0).or_else(|| line_anchored.then(|| self.anchor_end(table)).flatten());
+        let division = capital.map_or(0, |_| self.capital_division_len(table));
+        let anchor_end = capital
+            .map(|_| division)
+            .or_else(|| line_anchored.then(|| self.anchor_end(table)).flatten());
         if let Some(from) = anchor_end {
             let (units, _) = self.split_units(from, &table.suffixes, &table.tail_suffixes);
-            let mut edits: Vec<Edit> = self.unit_edit(&units, table).into_iter().collect();
+            let mut edits: Vec<Edit> = self.unit_edit(&units, division, table).into_iter().collect();
             let needs_run = capital.is_some() && edits.is_empty();
-            let run_edit = if needs_run { self.unlisted_run_edit() } else { None };
+            let run_edit = if needs_run { self.unlisted_run_edit(from) } else { None };
             let run_found = run_edit.is_some();
             edits.extend(run_edit);
             edits.extend(capital.filter(|_| !units.is_empty() || run_found).map(Edit::Capital));
@@ -372,7 +417,7 @@ impl Run<'_> {
         let qualifies = complete
             && last_is_loose
             && (line_anchored || (last_is_long && self.follows_street_number_or_hangul()));
-        if qualifies { self.unit_edit(&units, table).into_iter().collect() } else { Vec::new() }
+        if qualifies { self.unit_edit(&units, 0, table).into_iter().collect() } else { Vec::new() }
     }
 }
 

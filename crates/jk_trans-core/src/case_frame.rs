@@ -141,6 +141,7 @@ pub struct NextVerb {
     pub lemma: Option<&'static str>,
     pub lemma_text: GovernmentKey,
     pub classes: crate::semantic_class::ClassSet,
+    pub far_governor_classes: crate::semantic_class::ClassSet,
     pub passive: bool,
     pub causative: bool,
     pub te_morau: bool,
@@ -178,6 +179,10 @@ trait TableVerb {
     fn lemma(&self) -> Option<&'static str>;
     fn has_class(&self, class: SemClass) -> bool;
     fn holds(&self, cond: Self::Cond) -> bool;
+
+    fn governor_has_class(&self, class: SemClass) -> bool {
+        self.has_class(class)
+    }
 }
 
 impl NextVerb {
@@ -203,6 +208,10 @@ impl TableVerb for NextVerb {
 
     fn has_class(&self, class: SemClass) -> bool {
         NextVerb::has_class(self, class)
+    }
+
+    fn governor_has_class(&self, class: SemClass) -> bool {
+        self.classes.contains(class) || self.far_governor_classes.contains(class)
     }
 
     fn holds(&self, cond: VerbCond) -> bool {
@@ -236,6 +245,9 @@ impl TableVerb for NextVerb {
             }
             VerbCond::GovernsNiAcc => {
                 crate::verb_government::governs_ni_acc(self.sense_governor)
+            }
+            VerbCond::GovernsNiIns => {
+                crate::verb_government::governs_ni_ins(self.sense_governor)
             }
             VerbCond::MayGovernNi => {
                 crate::verb_government::any_row_may_govern_ni(self.headword_text)
@@ -429,7 +441,11 @@ fn with_verb_columns<Verb: TableVerb, Found>(
     let verb_class = |name: &str| resolve_class(name).is_some_and(|class| verb.has_class(class));
     let verb_fact = |cond: Verb::Cond| verb.holds(cond);
     let lexeme = LexemeIn { lemma: verb.lemma(), class: &verb_class };
-    run(lexeme, fact_cell(&verb_fact))
+    let governor_class = |name: &str| {
+        resolve_class(name).is_some_and(|class| verb.governor_has_class(class))
+    };
+    let facts = FactsIn { lemma: None, head: None, fact: &verb_fact, class: &governor_class };
+    run(lexeme, facts)
 }
 
 fn selected_row<'a, S: Shape>(table: TableRef<S>, input: &S::In<'a>) -> Option<Row<S>>

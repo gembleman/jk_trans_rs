@@ -127,3 +127,4 @@ rule iya_drawn.remark =
     (!< [s=い|イ] [p=補助記号]*4?)
     [%DRAWN_IYA]{retag(感動詞-一般, いや_이야)}
     (!> [p=補助記号]*4 [%CONTRARY])
+    (!> [p=補助記号]*4 [s=それ] [!s=に|が])

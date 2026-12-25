@@ -78,6 +78,10 @@ fn tame_after_clause(site: &MergeSite) -> Option<usize> {
     None
 }
 
+fn repeats_host_verb(site: &MergeSite, verb: &Token) -> bool {
+    site.first.content(site.tokens).last().is_some_and(|host| host.lemma == verb.lemma)
+}
+
 fn purpose_ni_before_verb(site: &MergeSite) -> Option<usize> {
     let MergeSite { tokens, segments, at, first_function, .. } = *site;
     if first_function.len() == 1
@@ -86,7 +90,7 @@ fn purpose_ni_before_verb(site: &MergeSite) -> Option<usize> {
         && second
             .content(tokens)
             .first()
-            .is_some_and(takes_purpose_ni)
+            .is_some_and(|verb| takes_purpose_ni(verb) && !repeats_host_verb(site, verb))
     {
         return Some(2);
     }

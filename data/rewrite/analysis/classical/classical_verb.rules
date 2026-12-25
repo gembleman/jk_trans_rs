@@ -1,8 +1,23 @@
 phase analysis
 
+rule classical_verb.short_volitional_quote =
+    a:[p=動詞 f=意志推量形 s=って$]
+    anchor a: s=*
+    => a => split(token(s=$a.s[:-2] p=$a.p l=$a.l t=$a.t f=意志推量形 fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
+
+rule classical_verb.short_volitional_ro =
+    v:[p=動詞 t=^五段 f=命令形 s=ろ$]{token(f=意志推量形)}
+    (> [p=助詞 s=って|と|か])
+    anchor v: s=*
+
+rule classical_verb.short_volitional_yo =
+    v:[p=動詞 t=^下一段|^上一段 f=命令形 s=よ$]{token(f=意志推量形)}
+    (> [p=助詞 s=って|と] [l=思う|考える])
+    anchor v: s=*
+
 rule classical_verb.imperative_yo =
     v:[p=動詞 t=^下一段|^上一段 f=意志推量形 s=よ$]{token(f=命令形)}
-    (> [!(p=助動詞 s=う) !(p=助詞 s=^か)])
+    (> [!(p=助動詞 s=う) !(p=助詞 s=^か) !(p=助詞 s=って) !(p=補助記号 s=?)])
     anchor v: s=*
 
 rule classical_verb.adjective_u_onbin =

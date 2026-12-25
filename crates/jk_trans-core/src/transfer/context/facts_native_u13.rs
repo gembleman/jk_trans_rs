@@ -16,13 +16,7 @@ fn orphan_no_chain_here(env: &FactData, at: usize) -> bool {
 }
 
 fn name_symbol_follows(env: &FactData, at: usize) -> bool {
-    next_is_name_symbol(
-        env.tokens,
-        env.origins,
-        &env.segments[at],
-        env.segments.get(at + 1),
-        env.segments.get(at + 2),
-    )
+    next_is_name_symbol(env.tokens, env.origins, &env.segments[at], &env.segments[at + 1..])
 }
 
 pub(super) fn segment_native(native: ContextSegNative, env: &FactData, at: usize) -> bool {

@@ -28,6 +28,12 @@ rule hajimete.copula.negated =
     [p=助詞-係助詞 l=は adj]
     (> [p=形容詞 l=無い | p=動詞 l=有る])
 
+rule hajimete.predicate =
+    (< [p=動詞|形容詞|助動詞|連体詞|形状詞] [p=助詞 s=の|ん] [p=助詞-係助詞 l=は]? [p=補助記号-読点]?)
+    [p=副詞 l=初めて k=ハジメテ]{retag(副詞, 初めて_처음이야)}
+    (> [EOS | p=補助記号-句点|補助記号-一般])
+    (!> [p=補助記号]* [p=助動詞 l=です])
+
 rule deiru.sasuga = [p=副詞 l=流石 k=サスガ]{retag(形状詞-一般, さすが_대단)} [p=助動詞 l=だ s=で] [p=動詞 l=居る|いらっしゃる]
 
 rule deiru.ichiban = [p=副詞 s=一番]{retag(名詞-普通名詞-一般, 一番_일등)} [p=助動詞 l=だ s=で] [p=動詞 l=居る]
@@ -167,3 +173,8 @@ rule tte.dake.noun =
     (< [BOS | p=補助記号])
     [p=助詞 s=って]{token(s=ってだけ p=名詞-普通名詞-一般 l="ってだけ_라는 것뿐" t= f=)}
     だけ:[p=助詞-副助詞 s=だけ]{blank}
+
+rule quote.na_before_nado =
+    (< [p=助動詞|形容詞 f=終止形])
+    [p=助詞-終助詞 s=な|なあ|なぁ adj]{blank}
+    (> [p=助詞-副助詞 l=など s=など|等] [p=助詞-格助詞 s=と])

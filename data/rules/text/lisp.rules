@@ -4,7 +4,7 @@ cond lisp_h_before = peek back within 0..=3 ([ひふ]) | peek back within 0..=5 
 
 cond lisp_after_mark = peek back((alnum - [っーぁぃぅぇぉ]) [、…])
 
-cond lisp_desu_alone = !%lisp_after_mark !peek back(alnum) !peek back([♡♥♪])
+cond lisp_desu_alone = !%lisp_after_mark !peek back(alnum) !peek back(feeling)
 
 cond lisp_desu_blocked = %lisp_desu_alone | peek back("なん") | peek back("へんたい") | peek back("へーき") | %lisp_h_before
 
@@ -27,7 +27,7 @@ table lisp_elong part select first {
     row lisp_elong_e: [えぇ] [いうえぃぅぇ]* %lisp_tail_closed => "ぇ"
 }
 
-table lisp select first log lisp gate "ら" "れ" "ち" "ふ" "ひ" "ゅ" "ょ" "ゃ" "ぇ" "くだ" "っつ" {
+table lisp select first log lisp gate "ほんろ" "ありがろ" "ら" "れ" "ち" "ふ" "ひ" "ゅ" "ょ" "ゃ" "ぇ" "くだ" "っつ" {
     row lisp_wake_nya: peek back("わけ") "にゃ" peek("いか") => "には"
     row lisp_nya_ikan: peek back([らかさたまわがなばじくれえけせてねめべぜきしちにみりひびぎこいゃ]) "にゃ" peek("いかん") => "なきゃ"
     row lisp_nya_ikanee: peek back([らかさたまわがなばじくれえけせてねめべぜきしちにみりひびぎこいゃ]) "にゃ" peek("いかね") => "なきゃ"
@@ -45,6 +45,15 @@ table lisp select first log lisp gate "ら" "れ" "ち" "ふ" "ひ" "ゅ" "ょ" 
     row lisp_nyakatta: peek back([らかさたまわがなばじくれえけせてねめべぜきしちにみりひびぎこいゃ]) "にゃ" peek("かっ") => "な"
     row lisp_nyakute: peek back([らかさたまわがなばじくれえけせてねめべぜきしちにみりひびぎこいゃ]) "にゃ" peek("くて") => "な"
     row lisp_konnya: peek back([こそど]) "んにゃ" !peek([くろ]) !peek((kana - hiragana)) => "んな"
+    row lisp_nyandemo: !peek back([ーゃ]) !peek back(kanji) !peek back((kana - hiragana)) "にゃん" peek([でだ] [もか]) => "なん"
+    row lisp_nyande: !peek back(alnum) "にゃん" peek("で") => "なん"
+    row lisp_nyante: peek back([うくすつぬぶむるただい]) "にゃん" peek("て") => "なん"
+    row lisp_nanoda_nya: peek back([うけこ]) "にゃん" peek([だで]) => "なん"
+    row lisp_nyani: !peek back(alnum) "にゃに" !peek("ゃ") !peek("にゃ") => "なに"
+    row lisp_nyaka: !peek back(alnum) "にゃか" peek([でにを]) => "なか"
+    row lisp_nyanoni: peek back(alnum) !peek back([ーゃ]) "にゃ" peek("の" [にで]) => "な"
+    row lisp_nyasai: peek back([めえけりんし]) "にゃさ" peek("い") => "なさ"
+    row lisp_minnya: peek back("み") "んにゃ" !peek([ーあぁ]) => "んな"
     row lisp_rarya: peek back([えけせてげねめべれ]) "りゃれ" !peek([ゅょゃ]) => "られ"
     row lisp_shu_suki: !peek back("うい") !peek back([しち] "ゅき") "しゅき" !peek([しち] "ゅき") !peek("っ" [だへ]) !peek([まょゃゅ]) @lisp_elong? => "好き" @lisp_elong
     row lisp_chu_suki: !peek back(alnum) !peek back("しゅき") "ちゅき" !peek([まょゃゅ]) !peek("ね" [ぇえ]) !peek("しゅき") !peek("ちゅ") @lisp_elong? => "好き" @lisp_elong
@@ -74,6 +83,14 @@ table lisp select first log lisp gate "ら" "れ" "ち" "ふ" "ひ" "ゅ" "ょ" 
     row lisp_kuda_sha: "くだしゃ" [ぃいぁー]+ => "ください"
     row lisp_kuda_cha: "くだちゃ" [ぃいぁー]+ => "ください"
     row lisp_kuda_fa: "くだふぁ" [ぃいぁー]+ => "ください"
+    row lisp_kuda_sahi: "くださひ" [ぃいぁー]* => "ください"
+    row lisp_kura_sai: !peek back([まさ]) "くらさ" [いひ] [ぃいぁー]* => "ください"
+    row lisp_kura_shai: !peek back([まさ]) "くら" [しひ] "ゃい" [ぃいぁー]* => "ください"
+    row lisp_honto_u: "ほんろう" peek("に") => "ほんとう"
+    row lisp_honto: "ほんろ" !peek([うんくしぽ]) => "ほんと"
+    row lisp_arigato: "ありがろ" !peek([んす]) => "ありがと"
+    row lisp_daisuki: !peek back(alnum) "らいすき" => "大好き"
+    row lisp_dakara: !peek back(alnum) "らから" => "だから"
     row lisp_ureshii: "うれひ" [いぃ] => "嬉しい"
     row lisp_resu_shu: !peek back("う") !%lisp_desu_blocked "れしゅ" %lisp_tail_wide @lisp_elong? => "です"
     row lisp_resu: !peek back((hiragana - [いうめきぶぃぅったかし])) !%lisp_desu_blocked "れ" [すふ] %lisp_tail_narrow @lisp_elong? => "です"

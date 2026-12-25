@@ -5,3 +5,8 @@ rule speaker_tag.native_word =
     a:[p=名詞-普通名詞 s:kata adj]{token(p=名詞-固有名詞-人名-名 l=$s t= f=)}
     (> [p=補助記号-括弧閉 s=> adj])
     anchor a: s=*
+
+rule speaker_tag.sound_word_before_title =
+    a:[p=副詞|感動詞 s:kata !s=ドン]{token(p=名詞-固有名詞-人名-姓 l=$s t= f=)}
+    (> [p=名詞 s=監督|教授|博士|社長|会長|部長|課長|議員|選手|先生|大統領 adj])
+    anchor a: s=*

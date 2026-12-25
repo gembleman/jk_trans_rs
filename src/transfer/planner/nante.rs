@@ -1,7 +1,8 @@
 use crate::conjugate::{PredKind, Stem};
 use crate::token::{joined_surface, pos};
 use crate::ja_form::JaForm;
-use crate::transfer::context::punct::{COMMA_MARKS, QUESTION_MARKS};
+use crate::transfer::context::punct::{COMMA_MARKS, QUESTION_MARKS, feeling_mark_ends_at};
+use jk_trans_rules_ir::char_class::is_heart_or_note;
 use super::*;
 use crate::transfer::grammar::predicate_chain::{
     is_nante_time_word, nante_ask_verb_content, nante_quote_verb_content, nante_thought_verb,
@@ -520,7 +521,8 @@ fn mark_of(text: &str, placement: PunctPlacement) -> Option<Mark> {
         '…' | '‥' | '⋯' | '.' | '・' | 'ー' | '―' | '─' | '—' | '~' | '〜' => {
             Some(Mark::Weak)
         }
-        '。' | '!' | '?' | '♪' | '☆' | '♥' | '♡' | '♀' | '♂' | '❤' => Some(Mark::Stop),
+        '。' | '!' | '?' | '☆' | '♀' | '♂' => Some(Mark::Stop),
+        c if is_heart_or_note(c) => Some(Mark::Stop),
         _ => None,
     }
 }
@@ -600,7 +602,12 @@ fn read_previous_mark(
                 && previous_nonblank_node(nodes, at).is_some_and(|host| {
                     adjacent(nodes, host, at) && host_ok(tokens, nodes, host)
                 });
-            let Some(mark) = mark_of(text, *placement) else {
+            let pictograph_stop = || {
+                occupied_span(&nodes[at])
+                    .is_some_and(|(_, end)| feeling_mark_ends_at(tokens, end))
+                    .then_some(Mark::Stop)
+            };
+            let Some(mark) = mark_of(text, *placement).or_else(pictograph_stop) else {
                 return MarkRead::Reply(None);
             };
             site.mark = Some(mark);

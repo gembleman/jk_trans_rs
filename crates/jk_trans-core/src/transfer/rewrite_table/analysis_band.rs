@@ -1,8 +1,9 @@
 use super::super::token_repair::elongation_base;
 use super::*;
-use crate::analysis::elongation::PROLONGED_SOUND_MARK;
+use crate::analysis::elongation::{PROLONGED_SOUND_MARK, is_elongation_mark};
 use crate::transfer::rule_fault;
 use jk_trans_rules_ir::span_math::{TokenRange, ordered_disjoint};
+use jk_trans_text::kana_char::is_long_mark;
 
 struct Found {
     first: usize,
@@ -82,6 +83,38 @@ fn mark_merged_tail_long_mark(token: &mut Token, tail: &Token) {
         !token.mark.elongated && stretch.contains(PROLONGED_SOUND_MARK) && token.surface.ends_with(stretch);
 }
 
+fn source_text(pieces: &[NormalizedToken], covered: &Range<usize>) -> Option<String> {
+    let text: String = pieces.iter().map(|piece| piece.token.surface.as_ref()).collect();
+    (text.len() == covered.len()).then_some(text)
+}
+
+fn drawn_len(source: &str, word: &str) -> Option<usize> {
+    let mut letters = word.chars().peekable();
+    let mut taken = 0;
+    for letter in source.chars() {
+        let drawn_out = match letters.peek() {
+            Some(&next) if next == letter => {
+                letters.next();
+                true
+            }
+            Some(_) => taken > 0 && is_elongation_mark(letter),
+            None => is_long_mark(letter),
+        };
+        if !drawn_out {
+            break;
+        }
+        taken += letter.len_utf8();
+    }
+    letters.next().is_none().then_some(taken)
+}
+
+fn respell_as_drawn(token: &mut Token, source: Option<&str>) {
+    let Some(source) = source else { return };
+    if token.surface.as_ref() != source && drawn_len(source, &token.surface) == Some(source.len()) {
+        token.surface = source.into();
+    }
+}
+
 fn joined_readings(pieces: &[NormalizedToken], reading: fn(&Token) -> &str) -> String {
     let readings: Vec<&str> = pieces.iter().map(|piece| reading(&piece.token)).collect();
     if readings.contains(&"") { String::new() } else { readings.concat() }
@@ -102,6 +135,8 @@ fn analysis_replace(
         Act::Edit(edit) => {
             let mut token = apply_edit(&view.token, None, None, edit, origin);
             restore_tail_stretch(&mut token, &view.token, &view.source_range);
+            let source = source_text(&tokens[at..=at], &view.source_range);
+            respell_as_drawn(&mut token, source.as_deref());
             (at, vec![NormalizedToken { token, source_range: view.source_range.clone() }])
         }
         Act::Merge { last, edit } => {
@@ -134,6 +169,7 @@ fn analysis_replace(
             token.mark.elongated = marks.elongated_after(tail.mark.elongated, tail, &token);
             let covered = view.source_range.start..tokens[to].source_range.end;
             restore_tail_stretch(&mut token, tail, &covered);
+            respell_as_drawn(&mut token, source_text(pieces, &covered).as_deref());
             mark_merged_tail_long_mark(&mut token, tail);
             (to, vec![NormalizedToken { token, source_range: covered }])
         }
@@ -143,13 +179,23 @@ fn analysis_replace(
                 return None;
             }
             let range = &(view.source_range.start..tokens[to].source_range.end);
+            let written: String = pieces
+                .iter()
+                .filter_map(|edit| match &edit.surface {
+                    Text::Read(cut) => Some(eval_read(cut, &ActionRead { surface: "", kana: "", origin })),
+                    Text::Keep => None,
+                })
+                .collect();
+            let source = source_text(&tokens[at..=to], range).filter(|text| *text != written);
+            let source_from = |start: usize| source.as_ref().map(|text| &text[start - range.start..]);
             let mut start = range.start;
             let mut new = Vec::with_capacity(pieces.len());
             for (index, edit) in pieces.iter().enumerate() {
                 let end = match (index + 1 == pieces.len(), &edit.surface) {
                     (true, _) => range.end,
                     (false, Text::Read(cut)) => {
-                        start + eval_read(cut, &ActionRead { surface: "", kana: "", origin }).len()
+                        let word = eval_read(cut, &ActionRead { surface: "", kana: "", origin });
+                        start + source_from(start).and_then(|rest| drawn_len(rest, &word)).unwrap_or(word.len())
                     }
                     (false, Text::Keep) => unreachable!("the surface of a split piece is written as letters"),
                 };
@@ -163,6 +209,7 @@ fn analysis_replace(
                 if end == range.end {
                     restore_tail_stretch(&mut token, tail, &(start..end));
                 }
+                respell_as_drawn(&mut token, source_from(start).and_then(|rest| rest.get(..end - start)));
                 new.push(NormalizedToken { token, source_range: start..end });
                 start = end;
             }

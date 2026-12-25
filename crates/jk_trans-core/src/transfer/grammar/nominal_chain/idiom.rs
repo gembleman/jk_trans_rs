@@ -1027,13 +1027,16 @@ pub enum KiIdiom {
     Settle,
     Click,
     Faint,
+    Think,
+    Seem,
 }
 
 impl KiIdiom {
     pub fn predicate_dictionary_form(self) -> &'static str {
         match self {
             KiIdiom::Bothers => "쓰이다",
-            KiIdiom::Mind | KiIdiom::MindPast | KiIdiom::Feel => "들다",
+            KiIdiom::Mind | KiIdiom::MindPast | KiIdiom::Feel | KiIdiom::Think => "들다",
+            KiIdiom::Seem => "같다",
             KiIdiom::Care => "쓰다",
             KiIdiom::Take => "받아들이다",
             KiIdiom::Wake => "차리다",
@@ -1072,6 +1075,63 @@ fn names_what_is_noticed(tokens: &[Token], ki: usize) -> bool {
     let is_notice_case =
         particle.is(pos::CASE_PARTICLE) && matches!(particle.surface.as_ref(), "に" | "を");
     is_notice_case && !noun.is(pos::NOUN_COMMON_ADVERBIAL_CAPABLE)
+}
+
+const DENIAL_REACH: usize = 2;
+
+fn is_denied_after(tokens: &[Token], verb_index: usize) -> bool {
+    tokens
+        .iter()
+        .skip(verb_index + 1)
+        .take(DENIAL_REACH)
+        .any(|token| ["ない", "ぬ", "ず"].contains(&token.lemma.as_ref()))
+}
+
+fn ki_feeling(modifying: &[Token], is_denied: bool) -> KiIdiom {
+    let Some((last, before)) = modifying.split_last() else {
+        return KiIdiom::Feel;
+    };
+    let is_class = |token: &Token, class| semantic_class::has_sym(token.lemma.sym(), class);
+    let is_quoting = last.is_lemma(pos::VERB, "言う")
+        || last.is_lemma_untagged(pos::AUX_VERB, "つう")
+        || last.is_surface(pos::ADVERBIAL_PARTICLE, "って");
+    if is_quoting || is_class(last, SemClass::KiDemonstrativeLemma) {
+        return KiIdiom::Think;
+    }
+    if last.is_da_aux() && last.surface.as_ref() == "な" {
+        return match before.last() {
+            Some(stem) if is_class(stem, SemClass::KiMoodModifierLemma) => KiIdiom::Feel,
+            Some(stem) if stem.is(pos::ADJECTIVAL_NOUN_AUX_STEM) => {
+                if is_class(stem, SemClass::KiLikenessStemLemma) {
+                    KiIdiom::Think
+                } else {
+                    KiIdiom::Feel
+                }
+            }
+            _ => KiIdiom::Seem,
+        };
+    }
+    if is_class(last, SemClass::KiMoodModifierLemma) {
+        let is_judgement = !is_denied
+            && is_class(last, SemClass::KiWeighedModifierLemma)
+            && before.last().is_some_and(|token| token.is(pos::PARTICLE));
+        return if is_judgement { KiIdiom::Seem } else { KiIdiom::Feel };
+    }
+    let is_i_adnominal = last.is(pos::ADNOMINAL) && last.surface.ends_with('い');
+    let is_predicate = last.is(pos::ADJECTIVE) || last.is(pos::AUX_VERB) || last.is(pos::VERB);
+    if is_i_adnominal || (is_predicate && last.form.is(JaForm::Adnominal)) {
+        KiIdiom::Seem
+    } else {
+        KiIdiom::Feel
+    }
+}
+
+fn evokes_a_mind(tokens: &[Token], ki: usize, verb_index: usize) -> bool {
+    let modified = ki
+        .checked_sub(1)
+        .and_then(|index| tokens.get(index))
+        .is_some_and(|previous| previous.is(pos::ADNOMINAL) || previous.form.is(JaForm::Adnominal));
+    modified && tokens.get(verb_index + 1).is_some_and(Token::is_causative_aux)
 }
 
 fn ki_idiom_at(tokens: &[Token], ki: usize) -> Option<KiIdiom> {
@@ -1113,9 +1173,10 @@ fn ki_idiom_at(tokens: &[Token], ki: usize) -> Option<KiIdiom> {
                 _ => Some(KiIdiom::Bothers),
             }
         }
+        ("に", "為る") if is_ki && evokes_a_mind(tokens, ki, verb_index) => Some(KiIdiom::Mind),
         ("に", "為る" | "出来る") if is_ki => Some(KiIdiom::Care),
         ("に", "為る" | "出来る") if is_honki => Some(KiIdiom::Take),
-        ("が", "為る") if is_ki => Some(KiIdiom::Feel),
+        ("が", "為る") if is_ki => Some(ki_feeling(&tokens[..ki], is_denied_after(tokens, verb_index))),
         ("が", "付く") if is_ki => {
             let is_condition = tokens.get(verb_index + 1).is_some_and(|next| {
                 (next.is_lemma(pos::AUX_VERB, "たら") && next.form.is(JaForm::Conditional))
@@ -1186,6 +1247,8 @@ pub fn apply_ki_idiom(chain: &mut NominalChainMatch, idiom: KiIdiom) {
         KiIdiom::MindPast => ("기분", vec![ParticleKind::Subject]),
         KiIdiom::Take => ("진심으로", Vec::new()),
         KiIdiom::Feel => ("기분", vec![ParticleKind::Subject]),
+        KiIdiom::Think => ("생각", vec![ParticleKind::Subject]),
+        KiIdiom::Seem => ("것", Vec::new()),
         KiIdiom::Wake | KiIdiom::Faint => ("정신", vec![ParticleKind::Object]),
         KiIdiom::Like => ("마음", vec![ParticleKind::Dative { personal: false }]),
         KiIdiom::Careful | KiIdiom::Notice => {
@@ -1206,6 +1269,7 @@ pub fn apply_ki_idiom(chain: &mut NominalChainMatch, idiom: KiIdiom) {
     }
     chain.particles = match written {
         ParticleKind::TopicIn | ParticleKind::AlsoIn if idiom == KiIdiom::Like => vec![written],
+        ParticleKind::Topic if idiom == KiIdiom::Seem => particles,
         ParticleKind::TopicIn => vec![ParticleKind::Topic],
         ParticleKind::AlsoIn => vec![ParticleKind::Additive],
         ParticleKind::Subject

@@ -270,7 +270,11 @@ impl CondHit for Cond {
             Kind::Edge => false,
             Kind::Vacant => is_vacant_slot(at.token()),
             Kind::Extern(ids) => at.line.dictionary().is_some_and(|dictionary| {
-                ids.iter().any(|&id| guards::token_guard_by_id(id, at.token(), dictionary))
+                let near = |offset: isize| {
+                    let index = at.index.checked_add_signed(offset)?;
+                    (index < at.line.len()).then(|| at.line.token(index))
+                };
+                ids.iter().any(|&id| guards::token_guard_by_id(id, at.token(), &near, dictionary))
             }),
         })
     }
@@ -737,7 +741,7 @@ const UDAN_TO: &str = "くぐすつぬぶむるう";
 const EDAN_FROM: &str = "えけげせてねべめれ";
 const EDAN_TO: &str = "うくぐすつぬぶむる";
 
-fn apply_filter(filter: rewrite_syntax::Filter, text: &str) -> String {
+pub(crate) fn apply_filter(filter: rewrite_syntax::Filter, text: &str) -> String {
     use super::super::token_repair::katakana_to_hiragana;
     use jk_trans_text::kana_char::hiragana_to_katakana;
     match filter {

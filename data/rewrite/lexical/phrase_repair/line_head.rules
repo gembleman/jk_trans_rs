@@ -45,6 +45,13 @@ rule head.toyuuka =
     か:[p=助詞 s=か]
     => ゆ, か => blank
 
+rule head.toyuuka_after_pause =
+    (< [p=補助記号-一般|補助記号-読点 s=…|―|─|—|、])
+    [p=助詞 s=て|って]{retag(接続詞, というか_그보다)}
+    ゆ:[s=ゆ|ゆう|ゆー|ゆぅ]
+    か:[p=助詞 s=か]
+    => ゆ, か => blank
+
 rule head.toiimasuka =
     (< [%LINE_BOUNDARY])
     [p=助詞 s=と]{retag(接続詞, といいますか_그보다도요)}

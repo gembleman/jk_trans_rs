@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
-pub const CLASS_WORDS: usize = 12;
+pub const CLASS_WORDS: usize = 14;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ClassDef {

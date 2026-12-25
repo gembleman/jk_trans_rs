@@ -67,7 +67,7 @@ named_enum! {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct CollocationEntry<'a> {
     pub mark: CollocationMark,
     pub phrase: &'a str,
@@ -115,7 +115,7 @@ named_enum! {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct CompoundWord<'a> {
     pub lemma: &'a str,
     pub reading: &'a str,
@@ -133,13 +133,13 @@ pub struct CompoundRow<'a> {
     pub word: CompoundWord<'a>,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum ClassSurfaces<'a> {
     Chars { first: char, last: char, spared: &'a str },
     Listed(&'a [&'a str]),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct ClassShift<'a> {
     pub surfaces: ClassSurfaces<'a>,
     pub delta: i64,

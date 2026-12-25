@@ -17,6 +17,30 @@ cond SPREAD_INTRANSITIVE = p=名詞-普通名詞-サ変可能 l=普及|浸透 | 
 
 cond ASKING_KNOWING_LEMMA = l=知る|分かる|判る|解る|聞く|訊く|尋ねる|問う|思い出す|覚える|調べる|確かめる|考える|悩む|迷う|忘れる|気付く|確認|調査|疑問|不明
 
+list POWER_HOSTS = 電源|バッテリー-battery
+
+list BREAKER_HOSTS = ブレーカー-breaker
+
+list STAIN_HOSTS = メーク-make|化粧|汚れ
+
+list LINE_HOSTS = 回線|接続|通信
+
+list LINK_HOSTS = リンク-link|回線|接続|通信
+
+list CRASHING_HOSTS = サーバー-server|鯖|アプリ-application|ブラウザ-browser|システム-system|サイト-site|パソコン|ゲーム-game
+
+list SUPPLY_HOSTS = フィルム-film|インク-ink|電池|バッテリー-battery|充電|トナー-toner|タバコ-tabaco|煙草|酒|飲み物|ガス-gas|オイル-oil|弾薬|在庫|油|金
+
+list DEPLETED_HOSTS = 魔力|体力|燃料|弾薬|酸素|資金|MP|HP
+
+list EXPIRY_HOSTS = ビザ-visa|ビザ|契約|免許|任期|期限|期間
+
+list COLLOCATED_CUT_HOSTS = 電池|バッテリー-battery|任期|期限
+
+list TEMPER_HOSTS = まじ|がち|本気|半|激
+
+list OMISSION_HOSTS = 記入|申告|登録|入力|記載|確認|チェック-check|計上|請求
+
 list HONORIFIC_PREFIX = お|ご|御
 
 list COMPOUND_PARTICLE_HOST_VERBS = 付く|つく|対する|関する|因る|取る|応ずる|基づく|伴う|沿う|従う|向ける|限る|於く|通ずる|通す

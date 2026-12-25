@@ -1,4 +1,5 @@
 use super::*;
+use super::stem::aux_verb::compound_layer::v2_after_voice_stem;
 use crate::transfer::{pattern_trace, rule_fault, rule_log, stage_counts};
 use jk_trans_rules_ir::span_math::Consumed;
 
@@ -248,6 +249,20 @@ fn write_notes(input: &ChainInput<'_>, trace: &mut ChainTrace<'_>, notes: Vec<No
     }
 }
 
+fn consume_v2_after_voice(state: &mut ChainState, input: &ChainInput<'_>) {
+    let found = v2_after_voice_stem(
+        input.dictionary,
+        input.content,
+        input.tokens,
+        state.cursor,
+        &state.stem,
+    );
+    if let Some(stem) = found {
+        state.replace_stem(stem);
+        state.advance(input, 1);
+    }
+}
+
 pub fn apply(
     state: &mut ChainState,
     input: &ChainInput<'_>,
@@ -278,6 +293,7 @@ pub fn apply(
             if let Some(op) = transition.op {
                 trace.note_head(input.tokens, start..state.cursor, op, state.head, state.head_form);
             }
+            consume_v2_after_voice(state, input);
             write_notes(input, trace, transition.after);
             Step::Continue
         }

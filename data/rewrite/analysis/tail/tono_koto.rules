@@ -15,3 +15,58 @@ rule tono_koto_hearsay_past =
     こと:[s=こと|事 p=名詞]
     (> [p=助動詞 l=だ f=連用形-促音便] [p=助動詞 l=た] [EOS | p=補助記号-句点 | p=補助記号-括弧閉])
     => の, こと => merge(s=$s p=動詞-一般 l=言う t=五段-ワア行 f=終止形-一般 k= fresh)
+
+rule tono_koto_hearsay_predicate =
+    [p=動詞|助動詞|形容詞 f=終止形|連体形 !l=ず]
+    と:[s=と p=助詞]
+    の:[s=の p=助詞]
+    こと:[s=こと|事 p=名詞]
+    da:[p=助動詞 l=だ s=だ adj]?
+    (> [EOS | p=補助記号-句点 | p=補助記号-括弧閉 | p=助動詞 l=です f=終止形 | p=助詞-終助詞])
+    => の, こと, da => merge(s=$s p=動詞-一般 l=言う t=五段-ワア行 f=終止形-一般 k= fresh)
+
+rule tono_koto_hearsay_predicate_past =
+    [p=動詞|助動詞|形容詞 f=終止形|連体形 !l=ず]
+    と:[s=と p=助詞]
+    の:[s=の p=助詞]
+    こと:[s=こと|事 p=名詞]
+    (> [p=助動詞 l=だ f=連用形-促音便] [p=助動詞 l=た] [EOS | p=補助記号-句点 | p=補助記号-括弧閉])
+    => の, こと => merge(s=$s p=動詞-一般 l=言う t=五段-ワア行 f=終止形-一般 k= fresh)
+
+rule tono_koto_hearsay_headcount =
+    (< [p=名詞-数詞])
+    [p=名詞|接尾辞 l=人|名]
+    と:[s=と p=助詞-格助詞]
+    の:[s=の p=助詞]
+    こと:[s=こと|事 p=名詞]
+    da:[p=助動詞 l=だ s=だ adj]?
+    (> [EOS | p=補助記号-句点 | p=補助記号-括弧閉 | p=助動詞 l=です f=終止形 | p=助詞-終助詞])
+    => の, こと, da => merge(s=$s p=動詞-一般 l=言う t=五段-ワア行 f=終止形-一般 k= fresh)
+
+rule tono_koto_hearsay_headcount_past =
+    (< [p=名詞-数詞])
+    [p=名詞|接尾辞 l=人|名]
+    と:[s=と p=助詞-格助詞]
+    の:[s=の p=助詞]
+    こと:[s=こと|事 p=名詞]
+    (> [p=助動詞 l=だ f=連用形-促音便] [p=助動詞 l=た] [EOS | p=補助記号-句点 | p=補助記号-括弧閉])
+    => の, こと => merge(s=$s p=動詞-一般 l=言う t=五段-ワア行 f=終止形-一般 k= fresh)
+
+rule tono_koto_hearsay_person =
+    (< [p=助詞 s=は|が|も] [p=名詞|接頭辞|形容詞 | p=助詞-格助詞 s=の]*3)
+    [p=名詞|接尾辞 nf=person]
+    と:[s=と p=助詞-格助詞]
+    の:[s=の p=助詞]
+    こと:[s=こと|事 p=名詞]
+    da:[p=助動詞 l=だ s=だ adj]?
+    (> [EOS | p=補助記号-句点 | p=補助記号-括弧閉 | p=助動詞 l=です f=終止形 | p=助詞-終助詞])
+    => の, こと, da => merge(s=$s p=動詞-一般 l=言う t=五段-ワア行 f=終止形-一般 k= fresh)
+
+rule tono_koto_hearsay_person_past =
+    (< [p=助詞 s=は|が|も] [p=名詞|接頭辞|形容詞 | p=助詞-格助詞 s=の]*3)
+    [p=名詞|接尾辞 nf=person]
+    と:[s=と p=助詞-格助詞]
+    の:[s=の p=助詞]
+    こと:[s=こと|事 p=名詞]
+    (> [p=助動詞 l=だ f=連用形-促音便] [p=助動詞 l=た] [EOS | p=補助記号-句点 | p=補助記号-括弧閉])
+    => の, こと => merge(s=$s p=動詞-一般 l=言う t=五段-ワア行 f=終止形-一般 k= fresh)

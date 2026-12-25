@@ -1,5 +1,6 @@
 phase branch
 
+use common::phrase_frames::{%NI_TIME_GAP}
 use common::people::{%AGENT_NOUN, %ANIMAL_WLSP, %ANIMATE, %PERSON_WLSP}
 use common::verb_senses::{
     %ABSTRACT_QUALITY_NOUN,
@@ -22,10 +23,14 @@ use common::verb_senses::{
     %TE_IRU_PROGRESSIVE,
 }
 
+rule verb_sense.kiku_grant_request =
+    [p=動詞 l=聞く|訊く t=五段]{lemma(聞く_듣다)}
+    (< [s=願い|頼み|わがまま|ワガママ|我が儘|我儘|相談|悩み|言い訳|願い事|頼み事|頼みごと|相談事|悩み事] [p=助詞-係助詞 s=は|も]?)
+
 rule verb_sense.kiku_ask_person_object =
     [p=動詞 l=聞く|訊く t=五段]{lemma(聞く_묻다)}
     (dep [!p=補助記号]*? [p=名詞-固有名詞-人名 | p=名詞|代名詞 %PERSON_WLSP | p=接尾辞 s=さん|ちゃん|くん|君|様|先生] [p=助詞-格助詞 s=に])
-    (dep [!p=補助記号]*? [p=名詞 !s=話|噂|うわさ|ウワサ|声|音|歌|曲|講義|講演|演説|悲鳴|評判|愚痴|説教] [p=助詞-格助詞 s=を])
+    (dep [!p=補助記号]*? [p=名詞 !s=願い|頼み|わがまま|ワガママ|我が儘|我儘|相談|悩み|言い訳|願い事|頼み事|頼みごと|相談事|悩み事 !s=話|噂|うわさ|ウワサ|声|音|歌|曲|講義|講演|演説|悲鳴|評判|愚痴|説教] [p=助詞-格助詞 s=を])
     (!> [p=助動詞 l=れる|られる|せる|させる])
 
 rule verb_sense.yaru_give_person =
@@ -41,6 +46,12 @@ rule verb_sense.takai_price_topic =
     (dep [!p=補助記号]*? [p=名詞 nf=price|shop|goods !wc=1.1901.01 | p=名詞 wc=1.3160 | p=接尾辞 nf=price] [p=助詞 s=は|が|も])
     (!dep [!p=補助記号]*? [p=名詞 !nf=shop|goods|price !wc=1.3160] [p=助詞 s=が])
     (!< [p=名詞 !nf=shop|goods])
+    (!> [p=名詞])
+
+rule verb_sense.takai_price_adjacent_topic =
+    [p=形容詞 l=高い]{lemma(高い_비싸다)}
+    (< [p=名詞 nf=price|shop|goods !wc=1.1901.01 | p=名詞 wc=1.3160 | p=接尾辞 nf=price] [p=助詞-係助詞 s=は|も])
+    (!dep [!p=補助記号]*? [p=名詞 !nf=shop|goods|price !wc=1.3160] [p=助詞 s=が])
     (!> [p=名詞])
 
 rule verb_sense.takai_price_buy_head =
@@ -130,6 +141,71 @@ rule verb_sense.tataku_living_object =
     [p=動詞 l=叩く]{lemma(叩く_때리)}
     (dep [!p=補助記号]*? [p=名詞-固有名詞-人名 | p=名詞|代名詞 %ANIMATE !wc=1.44] [p=助詞-格助詞 s=を])
 
+rule verb_sense.tsukkomu_charge_toward =
+    [p=動詞 l=突き込む]{lemma(突き込む_돌진)}
+    (dep [!p=補助記号]*? [l=向かって_향해|目掛ける])
+
+rule verb_sense.tsukkomu_insert_object =
+    (!< [p=形容詞 l=深い])
+    [p=動詞 l=突き込む]{lemma(突き込む_넣)}
+    (dep [!p=補助記号]*? [p=名詞|代名詞|接尾辞 !l=車|事|所|点|其処|此処|何処] [p=助詞-格助詞 s=を] [!l=向かう|向かって_향해|目掛ける])
+    (!< [l=首|足|口|嘴] [p=助詞-格助詞 s=を])
+    (!> [p=助詞-接続助詞 s=で|て] [l=聞く|訊く])
+
+rule verb_sense.tsukkomu_insert_also_object =
+    [p=動詞 l=突き込む]{lemma(突き込む_넣)}
+    (dep [!p=補助記号]*? [p=名詞-普通名詞-一般] [p=助詞-係助詞 s=も])
+    (!< [l=首|足|口] [p=助詞-係助詞 s=も])
+
+rule verb_sense.tsukkomu_insert_bare_object =
+    (< [p=名詞-普通名詞-一般|名詞-普通名詞-助数詞可能 !%ANIMATE !l=首|足|口])
+    [p=動詞 l=突き込む]{lemma(突き込む_넣)}
+
+rule verb_sense.tsukkomu_inserted_deep =
+    [p=動詞 l=突き込む]{lemma(突き込む_넣)}
+    (> [p=助動詞 l=れる])
+    (dep [!p=補助記号]*? [l=奥|中|口] [p=助詞-格助詞 s=に])
+
+rule verb_sense.tsukkomu_into_mouth =
+    [p=動詞 l=突き込む]{lemma(突き込む_넣)}
+    (dep [!p=補助記号]*? [p=名詞 l=口|鼻|耳|尻|膣|奥|穴|袋|鞄|財布|箱|塵箱|懐|引き出し | p=名詞 s=ケツ|アナル|ポケット|ポッケ|バッグ|カバン|ロッカー|ゴミ箱|マンコ|まんこ] [p=助詞-格助詞 s=に])
+    (!dep [!p=補助記号]*? [l=車|トラック|バイク|バス|猫|犬] [p=助詞-格助詞 s=が])
+    (!dep [!p=補助記号]*? [l=頭] [p=助詞-格助詞 s=から])
+
+rule verb_sense.tsukkomu_inserted_thing =
+    [p=動詞 l=突き込む]{lemma(突き込む_넣)}
+    (> [p=助動詞 l=た] [l=手|指|物])
+    (dep [!p=補助記号]*? [p=名詞] [p=助詞-格助詞 s=に])
+
+rule verb_sense.tsukkomu_retort_quoted =
+    (< [p=助詞-終助詞|補助記号-括弧閉 | p=助動詞|形容詞 f=終止形] [s=と|って p=助詞])
+    [p=動詞 l=突き込む]{lemma(突き込む_태클)}
+    (!> [p=助詞-接続助詞] [l=来る|行く])
+
+rule verb_sense.tsukkomu_retort_katakana =
+    (!< [p=助詞-格助詞 s=から])
+    [p=動詞 l=突き込む s=^ツッコ]{lemma(突き込む_태클)}
+    (!dep [!p=補助記号]*? [p=名詞|代名詞] [p=助詞-格助詞 s=を])
+
+rule verb_sense.tsukkomu_charge_motion =
+    [p=動詞 l=突き込む]{lemma(突き込む_돌진)}
+    (> [p=助詞-接続助詞 s=で|て] [l=来る|行く])
+    (!dep [!p=補助記号]*? [p=名詞|代名詞] [p=助詞-格助詞 s=を])
+    (!dep [!p=補助記号]*? [p=名詞|代名詞 wc=1.10|1.13|1.3] [s=に p=助詞-格助詞]? [p=助詞 s=まで])
+
+rule verb_sense.tsukkomu_charge_order =
+    [p=動詞 l=突き込む f=命令形]{lemma(突き込む_돌진)}
+    (!dep [!p=補助記号]*? [p=名詞|代名詞] [p=助詞-格助詞 s=を])
+
+rule verb_sense.tsukkomu_charge_into =
+    (!< [l=首|足|口])
+    (!< [p=名詞|接尾辞])
+    [p=動詞 l=突き込む]{lemma(突き込む_돌진)}
+    (!> [p=助動詞 l=れる|せる|ない])
+    (!> [p=助詞-接続助詞 s=で|て] [!l=仕舞う])
+    (dep [!p=補助記号]*? [p=名詞 !%ANIMATE] [p=助詞-格助詞 s=に|へ])
+    (!dep [!p=補助記号]*? [p=名詞|代名詞] [p=助詞-格助詞 s=を])
+
 rule verb_sense.tsumeru_garment =
     [p=動詞 l=詰める]{lemma(詰める_줄이)}
     (dep [!p=補助記号]*? [p=名詞 %GARMENT_NOUN] [p=助詞-格助詞 s=を])
@@ -151,6 +227,11 @@ rule verb_sense.harau_dust =
     [p=動詞 l=払う]{lemma(払う_털)}
     (dep [!p=補助記号]*? [p=名詞 %SHAKEN_OFF_DEBRIS_NOUN] [p=助詞-格助詞 s=を])
 
+rule verb_sense.both_as_subjects =
+    (< [p=名詞|代名詞|接尾辞] [s=とも|共 l=共 !k=ドモ])
+    [p=助詞-格助詞 s=に]{blank}
+    (head [!sc=speech_verb_lemma !sc=active_recipient_verb !sc=ni_recipient_verb !sc=rareru_negated_recipient_verb !sc=sore_ni_dative_verb])
+
 rule verb_sense.kaburu_doused_material =
     [p=動詞 l=被る|冠る]{lemma(被る_뒤집어쓰)}
     (dep [!p=補助記号]*? [p=名詞 %DOUSED_MATERIAL_NOUN] [p=助詞-格助詞 s=を])
@@ -158,6 +239,29 @@ rule verb_sense.kaburu_doused_material =
 rule verb_sense.kaburu_headwear =
     [p=動詞 l=被る|冠る]{lemma(被る_쓰)}
     (dep [!p=補助記号]*? [p=名詞 %HEADWEAR_NOUN] [p=助詞-格助詞 s=を])
+
+rule verb_sense.kaburu_overlap =
+    (!< [p=名詞 %HEADWEAR_NOUN | p=名詞 l=猫])
+    [p=動詞 l=被る|冠る]{lemma(重なる)}
+    (!> [p=助動詞 l=た]? [p=名詞 !l=場合|時|所])
+    (dep [!p=補助記号]*? [p=名詞 !p=名詞-固有名詞 !l=企業|産業|経済 !%ANIMATE !%HEADWEAR_NOUN !%DOUSED_MATERIAL_NOUN !wc=1.2|1.5 | p=名詞 wc=1.50] [p=助詞-格助詞 s=が])
+    (!dep [!p=補助記号]*? [p=助詞-格助詞 s=を | p=名詞 l=被害|損害|損失|損傷|罪|責任])
+    (!dep [!p=補助記号]*? [p=名詞 %HEADWEAR_NOUN | p=名詞 %DOUSED_MATERIAL_NOUN | p=名詞 wc=1.4270|1.5155] [p=助詞-係助詞|補助記号-読点])
+
+rule verb_sense.kaburu_overlap_topic =
+    (!< [p=名詞 %HEADWEAR_NOUN | p=名詞 l=猫])
+    [p=動詞 l=被る|冠る]{lemma(重なる)}
+    (!> [p=助動詞 l=た]? [p=名詞 !l=場合|時|所])
+    (dep [!p=補助記号]*? [p=名詞 wc=1.3084|1.3102] [p=助詞-係助詞 s=は|も])
+    (!dep [!p=補助記号]*? [p=助詞-格助詞 s=を | p=名詞 l=被害|損害|損失|損傷|罪|責任])
+    (!dep [!p=補助記号]*? [p=名詞 %HEADWEAR_NOUN | p=名詞 %DOUSED_MATERIAL_NOUN | p=名詞 wc=1.4270|1.5155] [p=助詞-係助詞|補助記号-読点])
+
+rule verb_sense.kaburu_overlap_with =
+    (< [p=名詞|代名詞|接尾辞 !%HEADWEAR_NOUN !%DOUSED_MATERIAL_NOUN] [p=助詞-格助詞 s=と] [p=助詞-係助詞 s=は|も]?)
+    [p=動詞 l=被る|冠る]{lemma(重なる)}
+    (!> [p=助動詞 l=た]? [p=名詞 !l=場合|時|所])
+    (!dep [!p=補助記号]*? [p=助詞-格助詞 s=を | p=名詞 l=被害|損害|損失|損傷|罪|責任])
+    (!dep [!p=補助記号]*? [p=名詞 %HEADWEAR_NOUN | p=名詞 %DOUSED_MATERIAL_NOUN | p=名詞 wc=1.4270|1.5155] [p=助詞-係助詞|補助記号-読点])
 
 rule verb_sense.usui_mind_noun =
     (< [p=名詞 wc=1.30|1.1030|1.1110|1.1112|1.1113|1.1330.18 !wc=1.5|1.3030 !l=興味|印象] [p=助詞 s=が|は|も|の] [p=副詞]?)
@@ -203,6 +307,11 @@ rule verb_sense.tsukusu_person =
     [p=動詞 l=尽くす]{lemma(尽くす_헌신하)}
     (dep [!p=補助記号]*? [p=名詞-固有名詞-人名 | p=名詞|代名詞 %AGENT_NOUN | p=接尾辞 s=さん|ちゃん|くん|君|様|先生] [p=助詞-格助詞 s=の]? [p=助詞-格助詞 s=に])
     (!dep [!p=補助記号]*? [p=助詞-格助詞 s=を])
+
+rule verb_sense.tsukusu_no_object =
+    (< [BOS | p=補助記号])
+    [p=動詞 l=尽くす]{lemma(尽くす_헌신하)}
+    (> [EOS | p=補助記号|助詞|助動詞|動詞-非自立可能 | p=名詞 %AGENT_NOUN])
 
 rule verb_sense.tsukusu_tame =
     (!< [p=動詞])
@@ -255,6 +364,19 @@ rule verb_sense.uketoru_seriously =
     (< [p=名詞|形状詞 s=本気] [p=助動詞|助詞 s=に])
     [p=動詞 l=受け取る]{lemma(受け入れる)}
 
+rule verb_sense.uketoru_judged_topic =
+    (< [!p=代名詞|副詞 !%PERSON_WLSP !p=名詞-固有名詞-人名 !nc=time] [p=助詞-格助詞|助動詞 s=に|と] [p=助詞-係助詞 s=は|も])
+    [p=動詞 l=受け取る]{lemma(受け入れる)}
+
+rule verb_sense.uketoru_judged_topic_manner =
+    (< [p=副詞 | p=形容詞 f=連用形] [p=助詞-係助詞 s=は|も])
+    [p=動詞 l=受け取る]{lemma(受け入れる)}
+
+rule verb_sense.uketoru_refused_opinion =
+    [p=動詞 l=受け取る s=受け取れ|受取れ|うけとれ]{lemma(受け入れる)}
+    (dep [!p=補助記号]*? [p=名詞 wc=1.3061|1.3100|1.3640] [p=助詞 s=は|を|も|が])
+    (> [p=助動詞 l=ます]? [p=助動詞 l=ない|ず|ぬ])
+
 rule verb_sense.tomeru_vain_dissuasion =
     (!< [p=名詞|代名詞 !%PERSON_WLSP !p=名詞-固有名詞-人名] [p=助詞 s=を|は] [!p=補助記号|動詞]*5?)
     [p=動詞 l=止める s=止め|とめ]{lemma(止める_말리다)}
@@ -276,5 +398,5 @@ rule verb_sense.ataru_consult =
     (!< [p=名詞|代名詞 !%PERSON_WLSP !p=名詞-固有名詞-人名] [p=助詞 s=は|が] [!p=補助記号|動詞]*5?)
     [p=名詞 s=資料|史料|文献|原典|辞書|辞典|事典]
     [p=助詞-格助詞 s=に]{token(s=を p=助詞-格助詞 l=を)}
-    [p=副詞]?
+    [%NI_TIME_GAP]*4
     [p=動詞 l=当たる]{lemma(当たる_찾아보다)}

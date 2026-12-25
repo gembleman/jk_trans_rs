@@ -1,8 +1,30 @@
 use super::*;
 use crate::conjugate::Stem;
+use crate::transfer::bunsetsu::is_quote_verb;
 use crate::transfer::grammar::ResultComplement;
 use crate::transfer::inflection::Inflection;
 use crate::transfer::ir::Role;
+
+fn is_causative_passive(tokens: &[Token], segment: &Bunsetsu) -> bool {
+    let function = segment.function(tokens);
+    let long_form = matches!(
+        function,
+        [causative, passive, ..] if causative.is_causative_aux() && passive.is_passive_aux()
+    );
+    let short_form = segment.content(tokens).last().is_some_and(|verb| {
+        verb.conjugation_type.is(ctype::GODAN_SA)
+            && verb.form.is(JaForm::Irrealis)
+            && verb.surface.ends_with('さ')
+    }) && function.first().is_some_and(Token::is_passive_aux);
+    long_form || short_form
+}
+
+fn ends_in_role_title(nominal: &[Token]) -> bool {
+    nominal
+        .iter()
+        .rfind(|token| !token.is(pos::PARTICLE))
+        .is_some_and(|head| semantic_class::has_sym(head.surface.sym(), SemClass::RoleTitle))
+}
 
 fn asks_opinion_content(asked: &[Token], verb: &[Token]) -> bool {
     let [verb] = verb else {
@@ -16,6 +38,71 @@ fn asks_opinion_content(asked: &[Token], verb: &[Token]) -> bool {
     let asks = semantic_class::has_base(&what.lemma, SemClass::AskedOpinionManner)
         || (what.lemma_untagged() == "何" && quotes_or_governs);
     asks && semantic_class::has_exact_lemma(verb, SemClass::OpinionVerb)
+}
+
+fn is_intransitive_head(content: &[Token]) -> bool {
+    content
+        .last()
+        .is_some_and(|verb| verb.is(pos::VERB) && crate::verb_transitivity::is_intransitive_verb(verb.lemma_base()))
+}
+
+fn is_accompanying_clause(clause: &[Token]) -> bool {
+    let [verb, .., link] = clause else {
+        return false;
+    };
+    if !link.is_surface(pos::CONJUNCTIVE_PARTICLE, "ながら") || clause.iter().any(Token::is_passive_aux) {
+        return false;
+    }
+    let key = grammar::headword_government_key_of(verb, false);
+    !crate::verb_government::governs_ni_dative(key) && !crate::verb_government::governs_ni_acc(key)
+}
+
+fn subject_stands_between(tokens: &[Token], segment: &Bunsetsu, agent: &AgentFound) -> bool {
+    tokens[agent.particle_token + 1..segment.span.start].iter().any(|token| {
+        token.is_surface(pos::CASE_PARTICLE, "が") || token.is_surface(pos::BINDING_PARTICLE, "は")
+    })
+}
+
+fn quoted_under_passive_or_saying(tokens: &[Token], segment: &Bunsetsu) -> bool {
+    let mut after_verb = tokens[segment.content.end..].iter().skip_while(|token| {
+        token.is(pos::AUX_VERB) || token.is_te_de() || token.is(pos::VERB_NON_INDEPENDENT)
+    });
+    if !after_verb.next().is_some_and(|to| to.is_surface(pos::CASE_PARTICLE, "と")) {
+        return false;
+    }
+    let mut outer = after_verb
+        .take_while(|token| !token.is_sentence_end_mark())
+        .skip_while(|token| !(token.is(pos::VERB) || token.is_suru_verb()));
+    outer.next().is_some_and(|verb| {
+        is_quote_verb(verb)
+            || outer.next().is_some_and(|aux| {
+                aux.is_lemma(pos::AUX_VERB, "れる") || aux.is_lemma(pos::AUX_VERB, "られる")
+            })
+    })
+}
+
+const EXPERIENCE_TAIL_REACH: usize = 5;
+
+pub(super) fn told_as_experience(tokens: &[Token], segment: &Bunsetsu) -> bool {
+    let mut after = tokens[segment.content.end..]
+        .iter()
+        .skip_while(|token| token.is(pos::AUX_VERB) && !token.is_ta_aux());
+    after.next().is_some_and(Token::is_ta_aux)
+        && after.next().is_some_and(|koto| koto.is(pos::NOUN) && koto.lemma.as_ref() == "事")
+        && after
+            .take(EXPERIENCE_TAIL_REACH)
+            .take_while(|token| !token.is(pos::SUPPLEMENTARY_SYMBOL))
+            .any(|token| matches!(token.lemma.as_ref(), "有る" | "無い"))
+}
+
+pub(super) fn agent_belongs_to_outer_verb(
+    tokens: &[Token],
+    segment: &Bunsetsu,
+    agent: &AgentFound,
+) -> bool {
+    tokens[agent.particle_token].is_surface(pos::CASE_PARTICLE, "から")
+        && subject_stands_between(tokens, segment, agent)
+        && quoted_under_passive_or_saying(tokens, segment)
 }
 
 fn is_open_adverbial(stem: &Stem, inflection: &Inflection) -> bool {
@@ -121,7 +208,9 @@ impl TransferPlanner<'_> {
                         }
                         Some(ParticleKind::Dative { personal: false })
                             if is_agent_noun(&tokens[span.start..span.end])
-                                || (opinion_asked
+                                || (is_causative_passive(tokens, segment)
+                                    && ends_in_role_title(&tokens[span.start..span.end]))
+                                || ((opinion_asked || is_intransitive_head(segment.content(tokens)))
                                     && semantic_class::has_base(&tokens[span.start].lemma, SemClass::OpinionHolderNoun)) =>
                         {
                             return Some(found);
@@ -133,9 +222,8 @@ impl TransferPlanner<'_> {
                             return Some(AgentFound { organization: true, ..found });
                         }
                         Some(ParticleKind::From(grammar::nominal_chain::FromSense::Person)) => {
-                            let content = segment.content(tokens);
                             let source_argument =
-                                grammar::content_has_source_slot(content.first(), content.get(1));
+                                grammar::content_has_source_slot(segment.content(tokens));
                             return Some(AgentFound { source_argument, ..found });
                         }
                         None => loose = true,
@@ -161,6 +249,7 @@ impl TransferPlanner<'_> {
                 }
                 PlanNodeKind::Predicate(_)
                     if object_seen && is_attributive_adjective(&tokens[span.start..span.end]) => {}
+                PlanNodeKind::Predicate(_) if is_accompanying_clause(&tokens[span.start..span.end]) => {}
                 PlanNodeKind::Predicate(_)
                     if is_command_content_clause(&tokens[span.start..span.end]) && is_reported_command(segment.content(tokens)) =>
                 {
@@ -230,22 +319,24 @@ impl TransferPlanner<'_> {
 
     pub(super) fn compound_agent_scan(&self, tokens: &[Token]) -> CompoundAgentScan {
         use grammar::nominal_chain::{NominalTail, ParticleKind};
-        let mut scan = CompoundAgentScan::default();
-        for node in self.state.nodes.iter().rev() {
+        let nodes = &self.state.nodes;
+        let step = |node: &PlanNode| {
+            let mut scan = CompoundAgentScan::default();
             match node.kind() {
                 _ if host::is_pause_gap(node) => {}
                 PlanNodeKind::Word { .. } => {}
                 PlanNodeKind::Nominal(chain) if chain.tail == NominalTail::None => {
-                    scan.agent_precedes |= matches!(
+                    scan.agent_precedes = matches!(
                         chain.particles.last(),
                         Some(ParticleKind::Compound { passive: true, .. })
                     );
-                    scan.ni_argument_in_clause |= is_ni_argument(chain, tokens, &node.origin);
+                    scan.ni_argument_in_clause = is_ni_argument(chain, tokens, &node.origin);
                 }
-                _ => break,
+                _ => return ControlFlow::Break(scan),
             }
-        }
-        scan
+            ControlFlow::Continue(scan)
+        };
+        nodes.compound_agent.over(nodes, step, CompoundAgentScan::join)
     }
 
     pub(super) fn ni_giver_is_honored_title(&self, tokens: &[Token]) -> bool {
@@ -490,6 +581,13 @@ pub(super) struct CompoundAgentScan {
 }
 
 impl CompoundAgentScan {
+    fn join(self, farther: Self) -> Self {
+        Self {
+            agent_precedes: self.agent_precedes || farther.agent_precedes,
+            ni_argument_in_clause: self.ni_argument_in_clause || farther.ni_argument_in_clause,
+        }
+    }
+
     pub(super) fn ni_beside_agent(self) -> bool {
         self.agent_precedes && self.ni_argument_in_clause
     }

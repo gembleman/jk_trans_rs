@@ -1,0 +1,9 @@
+phase lexical
+
+rule suki_volition.negated_explanation =
+    (!< [s=を])
+    [p=形状詞 l=好き]{retag(副詞, 好きで_좋아서)}
+    [p=助動詞 l=だ s=で adj]{blank}
+    (!> [s=は|も])
+    (!> [l=無い|好き|仕方|仕方無い|堪る])
+    (> [!p=補助記号]*8? [s=わけ|訳|ん|の] [s=じゃ|で]? [s=は|も]? [l=無い|有る])

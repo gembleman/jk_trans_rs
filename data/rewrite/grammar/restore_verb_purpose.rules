@@ -11,8 +11,28 @@ rule restore_verb_purpose.focus =
 
 rule restore_verb_purpose.object =
     [p=助詞-格助詞 s=を]
-    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎしちにびみり" ex=renyou_noun_verb_listed !ex=light_verb_event_noun]
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎしちにびみり" ex=renyou_noun_verb_listed !ex=light_verb_event_noun !l=お使い_심부름]
     ni:[p=助詞-格助詞 s=に]
     [p=動詞|動詞-非自立可能 l=行く|来る]
     anchor ni
     => noun => token(p=動詞-一般 l=$noun.s|dict t=$noun.s|row f=連用形-一般)
+
+rule restore_verb_purpose.object_ichidan =
+    [p=助詞-格助詞 s=を]
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"えけげせてねべめれ" ex=renyou_noun_ichidan_verbal !ex=light_verb_event_noun]
+    ni:[p=助詞-格助詞 s=に]
+    [p=動詞|動詞-非自立可能 l=行く|来る|参る]
+    anchor ni
+    => noun => token(p=動詞-一般 l=$noun.sる t= f=連用形-一般)
+
+rule restore_verb_purpose.isogi_adverbial =
+    (!< [p=接頭辞 | p=連体詞 | s=の p=助詞-格助詞])
+    noun:[p=名詞-普通名詞-副詞可能 l=急ぎ]
+    (> [p=動詞 | p=接頭辞 l=御 | p=補助記号-読点])
+    => noun => token(p=副詞 l=急ぎ_급히)
+
+rule restore_verb_purpose.isogi_before_object =
+    (!< [p=接頭辞 | p=連体詞 | s=の p=助詞-格助詞])
+    noun:[p=名詞-普通名詞-副詞可能 l=急ぎ]
+    (> [p=名詞] [p=助詞-格助詞 s=を])
+    => noun => token(p=副詞 l=急ぎ_급히)

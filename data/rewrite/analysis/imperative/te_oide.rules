@@ -6,3 +6,32 @@ rule te_oide.quote.join =
     でっ:[p=助動詞 l=てく s=でっ adj]
     て:[p=助詞-接続助詞 s=て adj]
     => おい, でっ, て => split(token(s=おいで p=動詞-非自立可能 l=来る t=カ行変格 f=命令形 k=オイデ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
+
+rule te_oide.command =
+    (< [p=助詞-接続助詞 s=て|で|と])
+    お:[p=接頭辞 s=お]
+    いで:[p=動詞 l=出でる s=いで|いでよ f=連用形|命令形]
+    (> [EOS | p=補助記号|助詞-終助詞])
+    => お, いで => merge(s=$s p=動詞-非自立可能 l=来る t=カ行変格 f=命令形 k=オイデ fresh)
+
+rule te_oide.command_read_as_oku =
+    (< [p=助詞-接続助詞 s=て])
+    おい:[p=動詞-非自立可能 l=置く s=おい]
+    で:[p=助詞-接続助詞 s=で|でー]
+    (> [EOS | p=補助記号|助詞-終助詞])
+    => おい, で => merge(s=$s p=動詞-非自立可能 l=来る t=カ行変格 f=命令形 k=オイデ fresh)
+
+rule te_oide.honorific_ni_naru =
+    (< [p=助詞-接続助詞 s=て|で])
+    お:[p=接頭辞 s=お]
+    いで:[p=動詞 l=出でる s=いで]
+    ni:[p=助詞-格助詞 s=に]
+    naru:[p=動詞-非自立可能 l=成る]
+    => お, いで, ni, naru => merge(s=$s p=動詞-非自立可能 l=いらっしゃる t=五段-ラ行 f=$naru.f k=オイデニナル fresh)
+
+rule te_oide.honorific_command =
+    (< [p=助詞-接続助詞 s=て|で])
+    お:[p=接頭辞 s=お]
+    いで:[p=動詞 l=出でる s=いで]
+    nasai:[p=動詞-非自立可能 l=為さる f=命令形|連用形-イ音便]
+    => お, いで, nasai => merge(s=$s p=動詞-非自立可能 l=いらっしゃる t=五段-ラ行 f=$nasai.f k=オイデナサイ fresh)

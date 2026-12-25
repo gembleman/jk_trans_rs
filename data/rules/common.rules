@@ -5,4 +5,4 @@ mod archaic, kana_script, cha, dialect, nante_nya, iyaiya_kagiri, drawn_shouts, 
 mod table_tail, muku, food, korean_place_cue, praise, unbearable_tail, tokoro, honorific_suru
 mod phrase_frames, sino_reading, korean_place, weather
 mod fixed_phrase, idiom_tail, daitai, tari_nouns, yori_start, adverb_to
-mod hou_sense, sino_ue, mae_sense, distal, school_year, shimatte_finished
+mod hou_sense, sino_ue, mae_sense, distal, school_year, shimatte_finished, crowd

@@ -1,5 +1,8 @@
 phase analysis
 
+use common::muku::{@MUKU_DIRECTION_WORDS}
+use common::people::{%TOTALITY_HOST}
+
 rule reading_lemma.anta =
     [p=代名詞 l=貴方 s=あんた|アンタ]{token(l=あんた)}
 
@@ -39,6 +42,15 @@ rule reading_lemma.dereru =
 rule reading_lemma.dere_past =
     [p=名詞 s=デレ]{token(p=動詞-一般 l=デレる t=下一段-ラ行 f=連用形-一般)} [p=助動詞 l=た|てる adj]
 
+rule reading_lemma.quit_kanji =
+    [p=動詞 l=止める s=^辞め|^罷め f=未然形-一般]{lemma(辞める)}
+    (> [l=られる])
+
+rule reading_lemma.quit_kana =
+    (< [p=助詞-格助詞 s=が|に])
+    [p=動詞 l=止める s=^やめ f=未然形-一般]{lemma(辞める)}
+    (> [l=られる] [l=た|てる|ます])
+
 rule reading_lemma.hiku_in_kana =
     (!< [l=豆|珈琲|コーヒー|粉|肉|木] [p=助詞-格助詞 s=を]?)
     [p=動詞 l=挽く s=^ひ]{lemma(引く-他動詞)}
@@ -56,6 +68,114 @@ rule reading_lemma.even_if_not_parts =
     [p=助詞-接続助詞 s=とも adj]{split(token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh) + token(s=も p=助詞-係助詞 l=も t= f= k=モ fresh))}
     (!> [EOS | p=補助記号-句点 | p=助詞-終助詞])
 
+rule reading_lemma.noun_tomo_comitative =
+    (!< [p=名詞-数詞] [p=接尾辞|名詞]?)
+    (!< [p=名詞 %TOTALITY_HOST | l=^両])
+    (!< [p=接頭辞 l=両|各] [p=名詞])
+    (!< [s=・|、] [p=名詞])
+    (< [p=名詞|代名詞|接尾辞-名詞的 !nc=time])
+    [p=接尾辞-名詞的|名詞-普通名詞-一般 l=共 s=とも adj]{split(token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh) + token(s=も p=助詞-係助詞 l=も t= f= k=モ fresh))}
+    (!> [s=に])
+
 rule reading_lemma.more_than_people =
     (< [p=名詞-数詞])
     [p=名詞 s=余人 adj]{split(token(s=余 p=接尾辞-名詞的-一般 l=余 t= f= k=ヨ fresh) + token(s=人 p=接尾辞-名詞的-一般 l=人 t= f= k=ニン fresh))}
+
+rule reading_lemma.nature_as_surrounding_agent =
+    n:[p=形状詞 l=自然]{token(p=名詞-普通名詞-一般)}
+    ni:[p=助動詞 l=だ s=に adj]{token(p=助詞-格助詞 l=に)}
+    (> [p=動詞 l=囲む|囲う|包む f=未然形] [p=助動詞 l=れる])
+
+rule reading_lemma.nature_as_met_thing =
+    (!< [p=名詞 wc=1.56] [p=助詞])
+    n:[p=形状詞 l=自然]{token(p=名詞-普通名詞-一般)}
+    ni:[p=助動詞 l=だ s=に adj]{token(p=助詞-格助詞 l=に)}
+    (> [p=動詞 l=触れる|親しむ|還る|帰る|返る | p=名詞 s=感謝])
+
+rule reading_lemma.master_after_clause =
+    (< [p=助動詞|動詞 f=連体形])
+    [p=副詞 s=主に adj]{split(token(s=主 p=名詞-普通名詞-一般 l=主_주인 t= f= k=ヌシ fresh) + token(s=に p=助詞-格助詞 l=に t= f= k=ニ fresh))}
+    (> [p=動詞])
+
+rule reading_lemma.master_after_clause_action =
+    (< [p=助動詞|動詞 f=連体形])
+    [p=副詞 s=主に adj]{split(token(s=主 p=名詞-普通名詞-一般 l=主_주인 t= f= k=ヌシ fresh) + token(s=に p=助詞-格助詞 l=に t= f= k=ニ fresh))}
+    (> [p=名詞-普通名詞-サ変可能] [p=動詞 l=為る])
+
+rule reading_lemma.turn_to_direction =
+    (< [s=@MUKU_DIRECTION_WORDS] [p=助詞-格助詞 s=を|へ|に])
+    [p=動詞 l=剥く s=^む]{lemma(向く)}
+
+rule reading_lemma.strike_stem_after_object =
+    (< [p=助詞-格助詞 s=を])
+    [p=代名詞|名詞 s=うち adj]{token(p=動詞-一般 l=打つ t=五段-タ行 f=連用形-一般)}
+    (> [EOS | p=補助記号-読点|補助記号-括弧閉])
+
+rule reading_lemma.hand_stem_after_object =
+    (< [p=助詞-格助詞 s=を])
+    [p=代名詞 s=わたし adj]{token(p=動詞-一般 l=渡す t=五段-サ行 f=連用形-一般)}
+    (> [EOS | p=補助記号-読点|補助記号-括弧閉])
+
+rule reading_lemma.hand_to_receiver =
+    (< [p=助詞-格助詞 s=を] [p=名詞|代名詞|接尾辞|助詞-格助詞]*3? [p=助詞-格助詞 s=に])
+    [p=代名詞 s=わたし adj]{token(p=動詞-一般 l=渡す t=五段-サ行 f=連用形-一般)}
+    (> [EOS | p=補助記号-読点|補助記号-括弧閉])
+
+rule reading_lemma.cross_limbs =
+    (< [p=名詞 l=腕|手|足|脚|肩|胡座|膝] [p=助詞 s=を|も]?)
+    [p=動詞 l=汲む s=^く|^ク]{lemma(組む)}
+
+rule reading_lemma.suited_to_person =
+    (< [p=代名詞 | sc=person | nc=person] [p=助詞-格助詞 s=に] [p=助詞-係助詞]?)
+    [p=動詞 l=剥く s=むい]{lemma(向く)}
+    (> [p=助詞-接続助詞 l=て | p=助動詞 l=てる])
+
+rule reading_lemma.take_a_seat =
+    (!< [p=名詞-数詞] [p=名詞|接尾辞]? [p=助詞-格助詞 s=の] [p=名詞] [p=助詞-格助詞 s=に])
+    (< [p=名詞 s=ソファ|ソファー|椅子|いす|テーブル|食卓|席] [p=助詞-格助詞 s=に])
+    [p=動詞 l=つく s=つき]{token(l="着く_앉다")}
+    (> [EOS | p=補助記号-読点|補助記号-括弧閉])
+
+rule reading_lemma.counted_excess =
+    (< [p=名詞-数詞] [p=接尾辞|名詞 !p=名詞-数詞]?)
+    [p=形状詞-一般 l=余り]{token(p=名詞-普通名詞-一般 t= f=)}
+
+rule reading_lemma.way_of_being =
+    ari:[p=動詞 l=有る s=あり]
+    kata:[p=接尾辞 s=方|かた l=方 adj]
+    => ari, kata => merge(s=$s p=名詞-普通名詞-一般 l=在り方 t= f= k=アリカタ fresh=和)
+
+rule reading_lemma.uruse_long_before_noun =
+    [p=名詞 s=ウルセー|ウルセェ|ウルセエ]{token(p=形容詞-一般 l=煩い t=形容詞 f=連体形-一般)}
+    (> [p=名詞|代名詞|接頭辞])
+
+rule reading_lemma.uruse_long =
+    [p=名詞 s=ウルセー|ウルセェ|ウルセエ]{token(p=形容詞-一般 l=煩い t=形容詞 f=終止形-一般)}
+
+rule reading_lemma.comb_hair =
+    (< [p=名詞 l=髪|髪の毛] [p=助詞-係助詞 s=も|は])
+    to:[p=助詞 s=と]
+    ka:[p=助詞 s=か adj]
+    shi:[p=動詞 l=為る s=し adj]
+    => to, ka, shi => merge(s=$s p=動詞-一般 l=梳かす t=五段-サ行 f=連用形-一般 k=トカシ fresh=和)
+
+rule reading_lemma.eye_not_ordinal =
+    (< [p=名詞-普通名詞-副詞可能|副詞|助詞])
+    [p=接尾辞 s=目]{token(p=名詞-普通名詞-一般 l=目)}
+    (> [p=助詞-格助詞 s=で|を] [p=動詞 l=追う|見る|訴える|合図|逸らす|閉じる|開ける])
+
+rule reading_lemma.lie_told =
+    [p=名詞 s=嘘吐 l=嘘吐き]{token(p=名詞-普通名詞-一般 l=嘘)}
+    [p=動詞 l=居る s=い]{token(p=動詞-一般 l=吐く t=五段-カ行 f=連用形-イ音便)}
+    (> [p=助動詞 l=た | p=助詞-接続助詞 s=て])
+
+rule reading_lemma.ja_nou =
+    [p=助動詞 s=じゃ|ぢゃ]{token(l=じゃ t=助動詞-ジャ f=終止形-一般)} nou:[p=形容詞 l=無い s=のう]{token(p=助詞-終助詞 l=のう)} (> [EOS | p=補助記号])
+    anchor nou: s=のう
+
+rule reading_lemma.clause_koto_ja =
+    (< [p=動詞|形容詞 f=^連体形 | p=助動詞 l=た|ず f=^連体形 | s=って]) [p=名詞 l=事|物] [p=助動詞 s=じゃ f=連用形-融合]{token(l=じゃ t=助動詞-ジャ f=終止形-一般)} (> [EOS | s=。|」|』])
+
+rule reading_lemma.wish_kanau =
+    [p=名詞] [p=助詞 s=が|は|も] [p=動詞 l=敵う|適う s=^かな f=^連用形|^終止形|^連体形]{token(l=叶う)}
+    (!> [p=助動詞 l=ます f=^未然形 | s=っこ | l=相手|敵])

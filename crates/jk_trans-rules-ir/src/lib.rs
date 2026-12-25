@@ -37,3 +37,4 @@ pub mod table_ir;
 pub mod table_ref;
 pub mod text_ir;
 pub mod value_text;
+pub mod wire;

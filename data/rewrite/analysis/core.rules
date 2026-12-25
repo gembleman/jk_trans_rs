@@ -9,7 +9,23 @@ use common::analysis_tails::{
 }
 use common::food::{%TASTE_FOOD_NOUN}
 use common::pos::{@ADNOMINAL_DEMONSTRATIVES, @HAND_SENSE_NOUNS, @PLEASANT_ADJECTIVES, %OMOI}
+use common::people::{%PERSON_WLSP}
 use common::verb_senses::{%TE_AUX_VERB}
+
+rule omoi.adj.saseru =
+    (< [!p=連体詞 !s=@ADNOMINAL_DEMONSTRATIVES])
+    [p=形容詞 !l=@PLEASANT_ADJECTIVES f=連体]{token(f=連用形-一般)}
+    思い:[p=動詞 l=思う s=思い|おもい]
+    させ:[p=助動詞 l=させる s=^させ]
+    (> [!l=れる|られる])
+    => 思い, させ => merge(s=$s l=せる)
+
+rule omoi.noun_before_sase =
+    [p=形容詞 f=連体 | p=助動詞 l=だ s=な f=連体 | p=連体詞]
+    思い:[p=動詞 l=思う s=思い|おもい]
+    させ:[p=助動詞 l=させる s=^させ]
+    => 思い => token(s=$s p=名詞-普通名詞-一般 l=思い t= f=)
+       させ => split(token(s=さ p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-サ k=サ) + token(s=$させ.s[1:] p=助動詞 l=せる t=下一段-サ行 f=$させ.f k=セ))
 
 rule omoi.adj.sase.wo =
     (< [!p=連体詞 !s=@ADNOMINAL_DEMONSTRATIVES])
@@ -45,6 +61,14 @@ rule nandesuno.daka =
     ん:[p=助詞-準体助詞 l=の s=ん adj]
     [p=助動詞 l=だ s=だ]
     [p=助詞 l=か]
+    anchor ん
+    => な, ん => merge(s=なん p=代名詞 l=何 t= f= k=ナン fresh)
+
+rule nandattan.wondering =
+    (< [p=名詞|代名詞|接尾辞-名詞的|助詞-準体助詞 !p=名詞-普通名詞-形状詞可能|名詞-普通名詞-サ変形状詞可能])
+    な:[p=助動詞 l=だ s=な]
+    ん:[p=助詞-準体助詞 l=の s=ん adj]
+    (> [p=助動詞 l=だ s=だっ] [p=助動詞 l=た] [p=助詞-準体助詞] [p=助動詞 f=意志推量形])
     anchor ん
     => な, ん => merge(s=なん p=代名詞 l=何 t= f= k=ナン fresh)
 
@@ -332,6 +356,13 @@ rule baby.issho_re =
     (> [p=助動詞 l=です s=す adj])
     => いっ, それ => merge(s=$s p=名詞-普通名詞-副詞可能 l=一緒 t= f= k=イッショ fresh=和)
 
+rule lit.isogi_de =
+    (!< [p=接頭辞 | p=連体詞 | s=の p=助詞-格助詞])
+    急ぎ:[p=名詞 l=急ぎ k=イソギ]
+    で:[p=助詞-格助詞 s=で]
+    (> [p=名詞 | p=代名詞 | p=動詞 | p=副詞 | p=補助記号-読点])
+    => 急ぎ, で => merge(s=$s p=副詞 l=急ぎ_급하게 t= f= k=イソギデ fresh)
+
 rule lit.hijou_ni = 非常:[p=形状詞-一般 l=非常 k=ヒジョウ] に:[p=助動詞 l=だ s=に adj] => 非常, に => merge(s=$s p=副詞 l=非常に t= f= k=ヒジョウニ fresh)
 
 rule demonstrative.sonna_ni_ka =
@@ -409,6 +440,28 @@ rule lit.toki_niwa =
     は:[p=助詞-係助詞 l=は adj]
     => 時, に, は => merge(s=$s p=副詞 l=時には_때로는 t= f= k=トキニワ fresh=和)
 
+rule lit.toki_ni_opening =
+    (< [BOS | p=補助記号])
+    時:[p=名詞 s=時|とき]
+    に:[p=助詞-格助詞 s=に adj]
+    (!> [p=助詞])
+    (!> [p=補助記号-読点])
+    (!> [p=名詞|代名詞] [p=接尾辞]*1 [p=補助記号-読点])
+    (!> [p=動詞 sc=relation_verb_lemma|ahead_target_ni_verb])
+    (!> [p=動詞] [p=助動詞 l=れる|られる])
+    (!> [p=名詞 s=身] [s=を])
+    => 時, に => merge(s=$s p=副詞 l=時には_때로는 t= f= k=トキニ fresh=和)
+
+rule lit.toki_ni_inner =
+    (< [p=接続詞|副詞 | p=形容詞 f=連用形 | p=助動詞 s=に | p=助詞 !s=の|ん|と|という|って])
+    時:[p=名詞 s=時|とき]
+    に:[p=助詞-格助詞 s=に adj]
+    (!> [p=助詞])
+    (!> [p=動詞 sc=relation_verb_lemma|ahead_target_ni_verb])
+    (!> [p=動詞] [p=助動詞 l=れる|られる])
+    (!> [p=名詞 s=身] [s=を])
+    => 時, に => merge(s=$s p=副詞 l=時には_때로는 t= f= k=トキニ fresh=和)
+
 rule lit.sakidatte =
     先立っ:[p=動詞 l=先立つ k=サキダッ f=連用形-促音便]
     て:[p=助詞-接続助詞 s=て adj]
@@ -463,6 +516,20 @@ rule lit.per_person_atari =
     [p=接尾辞-名詞的-一般]
     [p=名詞-普通名詞-副詞可能 l=辺り k=アタリ adj]{retag(接尾辞-名詞的-副詞可能, 当たり_당)}
     (> [p=名詞|補助記号 | p=助詞-格助詞 s=の])
+
+rule lit.errand_after_particle =
+    (< [p=助詞 !s=だけ|のみ|まで])
+    [p=接尾辞-名詞的-一般 l=用 adj]{token(p=名詞-普通名詞-一般)}
+    (> [p=助詞|助動詞|補助記号|動詞|形容詞])
+
+rule lit.hanbun_kaisuru_join =
+    h:[s=半分]
+    k:[p=動詞 l=解する s=解し|解さ|解する]
+    => h, k => merge(s=$s p=動詞-一般 l=半分解する t=サ行変格 f=$k.f k=ハンブンカイ fresh=漢)
+
+rule lit.hanbun_kaisuru_split =
+    v:[p=動詞-一般 l=半分解する]
+    => v => split(token(s=半 p=名詞-普通名詞-一般 l=半 t= f= k=ハン) + token(s=分解 p=名詞-普通名詞-サ変可能 l=分解 t= f= k=ブンカイ) + token(s=$v.s[3:] p=動詞-非自立可能 l=為る t=サ行変格 f=$v.f))
 
 rule lit.ni_ataru_equal =
     (< [p=名詞-数詞 | p=接尾辞-名詞的-助数詞 | p=名詞-普通名詞-助数詞可能 | s=%])
@@ -525,10 +592,17 @@ rule lit.shitagatte_conj =
     => 従っ, て => merge(s=$s p=接続詞 l=したがって_따라서 t= f= k=シタガッテ fresh=和)
 
 rule lit.narabini_conj =
-    (< [p=名詞])
+    (< [p=名詞|接尾辞-名詞的|記号 | p=補助記号-括弧閉])
     並び:[p=名詞 l=並び k=ナラビ]
     に:[p=助詞-格助詞 s=に adj]
-    (> [p=名詞 | p=代名詞])
+    (> [p=名詞|代名詞|接頭辞|形状詞|連体詞|副詞|記号|補助記号])
+    => 並び, に => merge(s=$s p=接続詞 l=並びに_및 t= f= k=ナラビニ fresh=和)
+
+rule lit.narabini_conj_after_pause =
+    (< [p=補助記号-読点|補助記号-句点 | s=,])
+    並び:[p=名詞 l=並び k=ナラビ]
+    に:[p=助詞-格助詞 s=に adj]
+    (> [p=名詞|代名詞|接頭辞|形状詞|連体詞|副詞|形容詞|記号|補助記号 | p=動詞 f=^連体形])
     => 並び, に => merge(s=$s p=接続詞 l=並びに_및 t= f= k=ナラビニ fresh=和)
 
 rule lit.sore_to_conj.tone.polite =
@@ -587,6 +661,157 @@ rule ka_ina.no =
 
 rule lit.mobile = [p=名詞-普通名詞-一般 k=モバイル l=モビール-mobile]{lemma(モバイル)}
 
+rule lit.kyoushuku_state = [p=名詞-普通名詞 l=恐縮]{retag(形状詞-一般, 恐縮_죄송하)} (> [p=助動詞 l=です|だ])
+rule lit.kyoushuku_state_topic = [p=名詞-普通名詞 l=恐縮]{retag(形状詞-一般, 恐縮_죄송하)} (> [p=助詞-格助詞 s=で adj] [p=助詞-係助詞 s=は adj])
+
+rule lit.ojikezuku_noun =
+    a:[p=名詞 l=怖じ気]
+    b:[p=動詞 l=付く]
+    => a, b => merge(s=$s p=動詞-一般 l=怖じ気づく_겁먹다 t=$b.t f=$b.f k=$k fresh=和)
+
+rule lit.ojikezuku_suffix =
+    a:[p=名詞 l=怖じ気]
+    b:[p=接尾辞-名詞的 s=づき|付き]
+    => a, b => merge(s=$s p=動詞-一般 l=怖じ気づく_겁먹다 t=五段-カ行 f=連用形-一般 k=$k fresh=和)
+
+rule lit.ojikezuku_verb =
+    a:[p=動詞 l=怖じける]
+    b:[p=動詞 l=付く]
+    => a, b => merge(s=$s p=動詞-一般 l=怖じ気づく_겁먹다 t=$b.t f=$b.f k=$k fresh=和)
+
+rule lit.ojikezuku_kizuku =
+    a:[p=動詞 l=怖じる]
+    b:[p=動詞 l=気付く]
+    => a, b => merge(s=$s p=動詞-一般 l=怖じ気づく_겁먹다 t=$b.t f=$b.f k=$k fresh=和)
+
+rule lit.hitori_nomi =
+    a:[p=名詞 s=一人|ひとり|独り]
+    b:[s=飲み|呑み l=飲む|飲み]
+    (> [p=助詞-格助詞|助詞-係助詞|助詞-副助詞|助詞-終助詞|補助記号|記号|名詞|接尾辞|形状詞|副詞|代名詞 | EOS | p=助動詞 l=だ|です | p=動詞 l=為る|出来る|楽しむ|始める])
+    => a, b => merge(s=$s p=名詞-普通名詞-サ変可能 l=一人飲み_혼술 t= f= k=ヒトリノミ fresh=和)
+
+rule lit.taku_nomi =
+    a:[p=名詞 s=宅]
+    b:[s=飲み|呑み l=飲む|飲み]
+    (> [p=助詞-格助詞|助詞-係助詞|助詞-副助詞|助詞-終助詞|補助記号|記号|名詞|接尾辞|形状詞|副詞|代名詞 | EOS | p=助動詞 l=だ|です | p=動詞 l=為る|出来る|楽しむ|始める])
+    => a, b => merge(s=$s p=名詞-普通名詞-サ変可能 l=家飲み t= f= k=タクノミ fresh=和)
+
+rule lit.kakushigoto_suru =
+    a:[p=名詞 l=隠し事]
+    o:[p=助詞-格助詞 s=を]
+    b:[p=動詞 l=為る]
+    => a, o, b => merge(s=$s p=動詞-一般 l=隠し事する t=$b.t f=$b.f k=$k fresh=和)
+
+rule lit.kaodashi_visit_purpose =
+    a:[p=名詞 l=顔出し]
+    (> [p=助詞-格助詞 s=に adj] [l=行く|来る])
+    => a => token(p=動詞-一般 l="顔出しする_얼굴을 비치다" t=サ行変格 f=連用形-一般)
+
+rule lit.kaodashi_act =
+    a:[p=名詞 l=顔出し]
+    (> [p=助詞-格助詞|助詞-係助詞|助詞-副助詞 s=が|だけ|は|も|を])
+    => a => token(l="顔出し_얼굴 비치기")
+
+rule lit.oshaburi_suru =
+    a:[p=名詞 s=おしゃぶり]
+    b:[p=動詞 l=為る]
+    => a, b => merge(s=$s p=動詞-一般 l=おしゃぶりする t=$b.t f=$b.f k=$k fresh=和)
+
+rule lit.musha_kusha_suru =
+    a:[p=副詞 l=むしゃくしゃ]
+    b:[p=動詞 l=為る]
+    => a, b => merge(s=$s p=動詞-一般 l="むしゃくしゃする_짜증 나다" t=$b.t f=$b.f k=$k fresh=和)
+
+rule lit.musha_kusha_naru =
+    a:[p=副詞 l=むしゃくしゃ]
+    ni:[p=助詞-格助詞 s=に]
+    b:[p=動詞 l=成る]
+    => a, ni, b => merge(s=$s p=動詞-一般 l="むしゃくしゃする_짜증 나다" t=$b.t f=$b.f k=$k fresh=和)
+
+rule lit.tsukisoi_person =
+    a:[l=付き添い|付き添う s=付き添い|付添い|付添|つきそい|付きそい]
+    b:[p=名詞|接尾辞 s=人]
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=付き添い人_동행인 t= f= k=ツキソイニン fresh=和)
+
+rule lit.tsukisoi_no_person =
+    a:[p=名詞 l=付き添い]
+    no:[p=助詞-格助詞 s=の]
+    b:[p=名詞|接尾辞 s=人]
+    => a, no, b => merge(s=$s p=名詞-普通名詞-一般 l=付き添い人_동행인 t= f= k=ツキソイノヒト fresh=和)
+
+rule lit.tsukisoi_compound = [p=動詞 l=付き添う s=付き添い|付添い|付添|つきそい|付きそい f=連用形 !fk=fused]{retag(名詞-普通名詞-一般, 付き添い_동행)} (> [p=名詞|接尾辞 !s=人 | p=助詞-格助詞 s=で|を|の|と | p=助詞-係助詞 s=も | p=助動詞 l=です])
+
+rule lit.tsukisoi_ni = [p=動詞 l=付き添う s=付き添い|付添い|付添 f=連用形 !fk=fused]{retag(名詞-普通名詞-一般, 付き添い_동행)} (> [p=助詞-格助詞 s=に adj] [!l=行く|来る|出掛ける])
+
+rule lit.tsukisoi_purpose =
+    (!< [p=助詞-格助詞 s=の])
+    a:[p=名詞 l=付き添い]
+    (> [p=助詞-格助詞 s=に adj] [l=行く|来る])
+    => a => token(p=動詞-一般 l=付き添う t=五段-ワア行 f=連用形-一般)
+
+rule lit.teuchi_deal =
+    (< [p=代名詞 l=此れ|其れ|此処|此れら|此いら] [p=助詞] [p=助詞]?)
+    a:[p=名詞 l=手打ち]
+    ni:[s=に|と]
+    b:[p=動詞 l=為る|致す]
+    => a, ni, b => merge(s=$s p=動詞-一般 l=手打ちにする_합의하다 t=$b.t f=$b.f k=$k fresh=和)
+
+rule lit.teuchi_slay_done_to =
+    a:[p=名詞 l=手打ち]
+    ni:[s=に]
+    b:[p=動詞 l=為る]
+    (> [s=て]? [l=呉れる|遣る|れる|られる|たい])
+    => a, ni, b => merge(s=$s p=動詞-一般 l=手打ちにする_처단하다 t=$b.t f=$b.f k=$k fresh=和)
+
+rule lit.teuchi_slay_retainer =
+    (< [p=名詞 wc=1.2] [s=を])
+    a:[p=名詞 l=手打ち]
+    ni:[s=に]
+    b:[p=動詞 l=為る|致す]
+    => a, ni, b => merge(s=$s p=動詞-一般 l=手打ちにする_처단하다 t=$b.t f=$b.f k=$k fresh=和)
+
+rule lit.teuchi_slay_humble =
+    a:[p=名詞 l=手打ち]
+    ni:[s=に]
+    b:[p=動詞 l=致す]
+    => a, ni, b => merge(s=$s p=動詞-一般 l=手打ちにする_처단하다 t=$b.t f=$b.f k=$k fresh=和)
+
+rule lit.teuchi_settle =
+    (!< [p=名詞 wc=1.4] [p=助詞])
+    (!< [s=を])
+    a:[p=名詞 l=手打ち]
+    ni:[s=に]
+    b:[p=動詞 l=為る]
+    (!> [s=て] [l=居る|ます])
+    => a, ni, b => merge(s=$s p=動詞-一般 l=手打ちにする_합의하다 t=$b.t f=$b.f k=$k fresh=和)
+
+rule lit.ehoumaki =
+    a:[s=恵方]
+    b:[p=名詞 l=巻き s=巻き]
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=恵方巻き_에호마키 t= f= k=エホウマキ fresh=和)
+
+rule lit.ittou_stroke =
+    a:[s=一刀]
+    b:[p=助詞-格助詞 s=で|に]
+    (> [p=動詞|名詞 l=切る|切り捨てる|切り伏せる|切り落とす|仕留める|伏す|伏する|両断])
+    => a, b => merge(s=$s p=副詞 l=一刀で_단칼에 t= f= k=イットウデ fresh=和)
+
+rule lit.ittou_school =
+    a:[s=一刀]
+    b:[s=流]
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=一刀流_일도류 t= f= k=イットウリュウ fresh=和)
+
+rule lit.makeup_remover =
+    a:[s=メイク|メーク]
+    b:[p=名詞 s=落とし|落し|おとし]
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=メイク落とし_클렌징 t= f= k=メイクオトシ fresh=和)
+
+rule lit.queue_jump =
+    a:[p=名詞 l=列|順番]
+    b:[s=抜かし]
+    (!> [p=助詞-接続助詞|助動詞])
+    => a, b => merge(s=$s p=名詞-普通名詞-サ変可能 l=順番抜かし_새치기 t= f= k=ヌカシ fresh=和)
+
 rule lit.smart_noun = [p=形状詞-一般 l=スマート-smart k=スマート]{retag(名詞-普通名詞-一般, スマート)} (> [p=名詞 !s=フォン])
 
 rule lit.public_noun = [p=形状詞-一般 l=パブリック-public k=パブリック]{retag(名詞-普通名詞-一般, パブリック)} (> [p=名詞])
@@ -594,6 +819,16 @@ rule lit.public_noun = [p=形状詞-一般 l=パブリック-public k=パブリ�
 rule demonstrative_me.noun =
     [p=形状詞 s=こんな|そんな|あんな|どんな]{token(p=連体詞)}
     [p=接尾辞-名詞的 l=目]{token(p=名詞-普通名詞-一般 t= f=)}
+
+rule demonstrative.clipped_exclaim =
+    [p=形状詞 s=そんな|こんな|あんな]{token(p=連体詞 l=$s t= f=)}
+    (> [s=っ|ッ] [p=補助記号])
+
+rule wanted_thing.person_no_hoshii =
+    (< [p=代名詞 | p=名詞-固有名詞-人名 | p=接尾辞 s=さん|ちゃん|くん|君|様|先輩|先生 | p=名詞 %PERSON_WLSP])
+    [p=助詞-格助詞 s=の]{token(p=助詞-準体助詞 l=の)}
+    (> [p=形容詞 l=欲しい !f=語幹])
+    (!> [p=形容詞 l=欲しい] [p=名詞|代名詞|形状詞|接頭辞])
 
 rule demonstrative.bare_adnominal =
     [p=形状詞 s=@ADNOMINAL_DEMONSTRATIVES]{token(p=連体詞 l=$s t= f=)}
@@ -696,6 +931,10 @@ rule pejorative_me.after_vocative_adjectival_noun =
     (< [BOS | p=補助記号 | p=連体詞 | p=感動詞] [p=形状詞])
     [p=接尾辞-名詞的 l=目|奴 s=め]{token(p=名詞-普通名詞-一般 l=奴 t= f=)}
     (> [EOS | p=補助記号])
+
+rule nickname_kou.after_short_kana_base =
+    (< [p=名詞 s:kata s:any[2:3]])
+    [p=接尾辞-名詞的 l=公 s=公]{token(p=名詞-普通名詞-一般 l=奴 t= f= k=ヤツ)}
 
 rule kanari.adverb = [p=形状詞 l=可成]{token(p=副詞)}
 
@@ -802,6 +1041,17 @@ rule nanto.hai.tail =
 
 rule sasu.pierce = [p=動詞 l=差す-他動詞 s=^刺]{token(l=刺す)}
 
+rule sasu.pierced_with_blade =
+    (< [p=名詞 wc=1.4550|1.4551.01|1.4551.03|1.4520.15.01|1.5410.42.01|1.4153.01.01])
+    [p=助詞-格助詞 s=で adj]
+    [p=動詞 l=差す-他動詞 s=^さ adj]{token(l=刺す)}
+
+rule sasu.part_pierced_with_blade =
+    (< [p=名詞 wc=1.4550|1.4551.01|1.4551.03|1.4520.15.01|1.5410.42.01|1.4153.01.01] [p=助詞-格助詞 s=で])
+    [p=名詞 !l=指]
+    [p=助詞-格助詞 s=を adj]
+    [p=動詞 l=差す-他動詞 s=^さ adj]{token(l=刺す)}
+
 rule sasu.point = [p=動詞 l=差す-他動詞 s=^指]{token(l=指す)}
 
 rule sasu.insert = [p=動詞 l=差す-他動詞 s=^挿]{token(l=挿す)}
@@ -816,6 +1066,13 @@ rule n.nominalizer.da =
     [p=助動詞 l=だ s=だ adj]
     (> [p=助詞-終助詞 s=よ | p=連体詞 | p=代名詞 | p=助動詞 l=つう])
 
+rule nande.reason_closing =
+    (< [p=助詞-副助詞|形状詞 !s=なんで | p=副詞 l=折角|未だ])
+    [p=代名詞 l=何 s=なん adj]{split(token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ fresh=和) + token(s=ん p=助詞-準体助詞 l=の t= f= k=ン fresh=和))}
+    [p=助詞-格助詞 s=で adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    (> [EOS | p=補助記号-読点 | p=補助記号-句点])
+    (!> [s=?|!]*? [s=?])
+
 rule na_ellipsis_n.after_adnominal =
     v:[p=動詞 f=連体形]{token(f=終止形-一般)}
     [p=代名詞 l=何 s=な…ん]{split(token(s=な p=助詞-終助詞 l=な t= f= k=ナ fresh) + token(s=… p=補助記号-一般 l=… t= f= k= fresh) + token(s=ん p=感動詞-一般 l=ん t= f= k=ン fresh))}
@@ -823,6 +1080,10 @@ rule na_ellipsis_n.after_adnominal =
 rule na_ellipsis_n.split =
     (< [!(p=動詞 f=連体形)])
     [p=代名詞 l=何 s=な…ん]{split(token(s=な p=助詞-終助詞 l=な t= f= k=ナ fresh) + token(s=… p=補助記号-一般 l=… t= f= k= fresh) + token(s=ん p=感動詞-一般 l=ん t= f= k=ン fresh))}
+
+rule dai.prefix_of_conflict_noun =
+    dai:[p=接尾辞 l=大-大学 s=大]{token(p=接頭辞 l=大 k=ダイ)}
+    (> [p=名詞 wc=1.3550|1.3551|1.3560])
 
 rule chikara_iri.split =
     [p=名詞-普通名詞-一般 s=力入り]{split(token(s=力 p=名詞-普通名詞-一般 l=力 t= f= k=チカラ fresh) + token(s=入り p=動詞-一般 l=入る t=五段-ラ行 f=連用形-一般 k=ハイリ fresh))}
@@ -905,6 +1166,11 @@ rule core.na_before_explanation =
     [p=助詞-終助詞 l=な s=な]{token(p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)}
     (> [p=補助記号 s=…|‥|⋯|.|、|・] [p=補助記号 s=…|‥|⋯|.|・]*6 [p=助詞-準体助詞 s=ん|の] [p=助動詞 l=だ|です])
 
+rule core.na_final_before_aside =
+    (< [p=動詞|形容詞|助動詞 f=終止形])
+    [p=助動詞 l=だ s=な f=連体形]{token(p=助詞-終助詞 l=な t= f=)}
+    (> [p=補助記号-括弧開 | p=名詞 s=笑 | p=記号 s=w|W])
+
 rule core.waga_subject =
     [p=連体詞 l=我が s=我が]{split(token(s=我 p=代名詞 l=我 t= f= k=ワレ fresh) + token(s=が p=助詞-格助詞 l=が t= f= k=ガ fresh))}
     (> [p=副詞]? [p=動詞])
@@ -919,3 +1185,117 @@ rule potential_negative.split =
     (> [EOS | p=補助記号 | p=助詞-終助詞 !l=か|の|かい])
     anchor v: s=*
     => v => split(token(s=$v.s[:-1] f=未然形-一般 k=$v.k[:-1] fresh=和) + token(s=ん p=助動詞 l=ず t=助動詞-ヌ f=終止形-撥音便 k=ン fresh=和))
+
+rule lit.tsugi_kara_tsugi =
+    mae:[p=名詞 s=次|つぎ]
+    kara:[p=助詞-格助詞 s=から]
+    ato:[p=名詞 s=次|つぎ adj]
+    e:[p=助詞-格助詞 s=へ|に adj]
+    (!> [p=助詞-格助詞 s=の])
+    => mae, kara, ato, e => merge(s=$s p=副詞 l=次から次へ t= f= k= fresh)
+
+rule year_around.spaced =
+    (< [p=名詞-数詞])
+    year:[s=年 !adj] around:[s=頃|ごろ|ころ adj]
+    => year, around => merge(s=$s p=名詞-普通名詞-副詞可能 l=年頃_년쯤)
+
+rule lit.furyou.person_before_passive =
+    (!< [p=名詞])
+    [p=名詞 l=不良]{lemma(不良_불량배)}
+    [p=助動詞 s=に]{retag(助詞-格助詞, に)}
+    (> [p=動詞 f=未然] [p=助動詞 l=れる|られる])
+
+rule lit.furyou.person_before_passive_particle =
+    (!< [p=名詞])
+    [p=名詞 l=不良]{lemma(不良_불량배)}
+    (> [p=助詞-格助詞 s=に] [p=動詞 f=未然] [p=助動詞 l=れる|られる])
+
+rule lit.furyou.person_with_object =
+    (!< [p=名詞])
+    [p=名詞 l=不良]{lemma(不良_불량배)}
+    (> [p=助詞-格助詞 s=が] [p=名詞] [p=助詞-格助詞 s=を])
+
+rule lit.furyou.person_coming_at =
+    (!< [p=名詞])
+    [p=名詞 l=不良]{lemma(不良_불량배)}
+    (> [p=助詞-格助詞 s=が] [p=動詞] [p=助詞-接続助詞 s=て|で] [l=来る])
+
+rule lit.karamu.suffered_quarrel =
+    (< [p=代名詞|接尾辞-名詞的-一般 | p=名詞 nc=person | p=名詞 wc=1.2 | p=名詞 l=不良|不良_불량배]
+        [s=に p=助詞-格助詞|助動詞])
+    [p=動詞 l=絡む f=未然]{lemma(絡む_시비)}
+    (> [p=助動詞 l=れる])
+
+rule lit.karamu.suffered_quarrel_unsaid =
+    (< [BOS | p=副詞|接続詞])
+    [p=動詞 l=絡む f=未然]{lemma(絡む_시비)}
+    (> [p=助動詞 l=れる])
+
+rule lit.karamu.person_comes_at =
+    (< [p=代名詞 | p=名詞 nc=person | p=名詞 l=不良|不良_불량배] [p=助詞-格助詞 s=が])
+    [p=動詞 l=絡む f=連用]{lemma(絡む_시비)}
+    (> [p=助詞-接続助詞 s=で|て] [l=来る])
+
+rule lit.karamu.quarrel_at_person =
+    (< [p=代名詞|接尾辞-名詞的-一般 | p=名詞 nc=person | p=名詞 wc=1.2] [p=助詞-格助詞 s=に])
+    [p=動詞 l=絡む f=連用|終止]{lemma(絡む_시비)}
+    (!> [p=名詞|代名詞|接頭辞])
+    (!> [p=助動詞] [p=名詞|代名詞|接頭辞])
+
+rule lit.taken_back.kept_object =
+    (< [p=助詞-格助詞 s=を])
+    [p=動詞 l=取り返す|取り戻す|奪い返す|取り上げる|引き手繰る|引っ手繰る|巻き上げる|騙し取る|抜き取る|持ち去る|掠め取る|奪い取る|盗み取る|ふんだくる f=未然]{lemma(奪う_빼앗)}
+    aux:[p=助動詞 l=れる|られる]{lemma(れる)}
+
+rule lit.taken_back.kept_object_by_agent =
+    (< [p=助詞-格助詞 s=を] [p=名詞|代名詞] [p=助詞-格助詞 s=に])
+    [p=動詞 l=取り返す|取り戻す|奪い返す|取り上げる|引き手繰る|引っ手繰る|巻き上げる|騙し取る|抜き取る|持ち去る|掠め取る|奪い取る|盗み取る|ふんだくる f=未然]{lemma(奪う_빼앗)}
+    aux:[p=助動詞 l=れる|られる]{lemma(れる)}
+
+rule lit.taken_back.kept_object_warning =
+    (< [p=名詞|代名詞|接尾辞 !nc=abstract] [p=助詞-格助詞 s=を] [p=動詞 l=取り上げる|奪う_빼앗])
+    aux:[p=助動詞 l=られる]{lemma(れる)}
+    (> [p=助動詞 l=ない] [l=様])
+
+rule lit.taken_back.carried_off =
+    (< [p=助詞-格助詞 s=を])
+    take:[p=動詞 l=持つ]
+    te:[p=助詞-接続助詞 s=て]
+    go:[p=動詞 l=行く f=未然]
+    (> [p=助動詞 l=れる])
+    => take, te, go => merge(s=$s p=動詞-一般 l=奪う_빼앗 t=$go.t f=$go.f k=ウバウ)
+
+rule lit.taken_back.picked_pocket =
+    (< [!s=ごま|胡麻|ゴマ] [p=助詞-格助詞 s=を])
+    su:[p=動詞 l=為る s=す f=終止形-一般]{token(p=動詞-一般 t=五段-マ行 f=未然形-一般 l=盗む_도둑)}
+    aux:[p=助動詞 l=られる]{lemma(れる)}
+
+rule lit.taken_back.picked_pocket_split =
+    (< [!s=ごま|胡麻|ゴマ] [p=助詞-格助詞 s=を])
+    su:[p=動詞 l=掏る|擦る|摺る|擂る s=すら|スら|掏ら f=未然形]{lemma(盗む)}
+    (> [p=助動詞 l=れる])
+
+rule lit.taken_back.shoplifted =
+    (< [p=助詞-格助詞 s=を])
+    act:[p=名詞 s=万引き|持ち逃げ]
+    do:[p=動詞 l=為る f=未然形]
+    (> [p=助動詞 l=れる])
+    => act, do => merge(s=$s p=動詞-一般 l=盗む t=五段-マ行 f=未然形-一般 k=ヌスマ)
+
+rule lit.taken_back.cut_in =
+    (< [p=助詞-格助詞 s=を])
+    act:[p=名詞 s=横取り]
+    do:[p=動詞 l=為る f=未然形]
+    (> [p=助動詞 l=れる])
+    => act, do => merge(s=$s p=動詞-一般 l=奪う_빼앗 t=五段-ワア行 f=未然形-一般 k=ウバワ)
+
+rule lit.hito_bout_read_apart =
+    hi:[p=感動詞 s=ひ]
+    to:[p=助詞-格助詞 s=と]
+    (> [p=動詞 f=連用形] [p=動詞 l=為る])
+    => hi, to => merge(s=$s p=名詞-数詞 l=一 k=ヒト)
+
+rule lit.utsumuki_komu =
+    utsumuki:[s=俯き|うつむき p=名詞|動詞]
+    komu:[p=動詞-非自立可能 l=込む adj]
+    => utsumuki, komu => merge(s=$s p=動詞-一般 l="俯く_푹 숙이다" t=五段-カ行 f=$komu.f k=ウツムキ fresh)

@@ -15,12 +15,20 @@ fn head_classes(previous: Option<&Token>, head: &Token) -> &'static [NounClass] 
 }
 
 fn is_time_head(previous: Option<&Token>, head: &Token) -> bool {
-    if head.is(pos::NOUN_COMMON_COUNTER_CAPABLE) {
-        return false;
-    }
+    !head.is(pos::NOUN_COMMON_COUNTER_CAPABLE) && has_time_as_first_class(previous, head)
+}
+
+fn has_time_as_first_class(previous: Option<&Token>, head: &Token) -> bool {
     let classes = head_classes(previous, head);
     classes.first() == Some(&NounClass::Time)
         && !classes.iter().any(|class| NON_TIME_COMPANION_CLASSES.contains(class))
+}
+
+fn is_suffixed_time_compound(previous: Option<&Token>, head: &Token) -> bool {
+    head.is(pos::SUFFIX_NOMINAL_ADVERBIAL_CAPABLE)
+        && previous.is_some_and(|first| {
+            noun_class::compound_noun_classes(first, head).first() == Some(&NounClass::Time)
+        })
 }
 
 fn is_time_like_korean(chain: &NominalChainMatch) -> bool {
@@ -49,7 +57,7 @@ fn particle_context(chain: &NominalChainMatch) -> Option<ParticleContext> {
 
 fn refuses_e(chain: &NominalChainMatch, head: &Token) -> bool {
     particle_context(chain).is_some_and(|context| {
-        let by_ja = (chain.words.len() == 1)
+        let by_ja = (chain.words.len() == 1 && head.is(pos::NOUN))
             .then(|| time_e_rate::takes_e_by_ja(head.lemma_base(), context))
             .flatten();
         by_ja.or_else(|| time_e_rate::takes_e(&joined_korean(chain), context)) == Some(false)
@@ -88,11 +96,27 @@ fn is_kanji_variant_of_lemma(head: &Token) -> bool {
 }
 
 const PRESENT_STATE_TIME_KOREAN: &str = "요즘";
+const DURING_KOREAN: char = '중';
+
+fn is_during_span(content: &[Token]) -> bool {
+    matches!(content, [.., span, during]
+        if during.lemma_base() == "中"
+            && &*during.kana == "チュウ"
+            && (span.is(pos::SURU_CAPABLE) || span.is(pos::ADVERBIAL_CAPABLE)))
+}
+
+pub(super) fn names_a_time(content: &[Token]) -> bool {
+    let Some((head, before)) = content.split_last() else {
+        return false;
+    };
+    is_during_span(content) || has_time_as_first_class(before.last(), head)
+}
 
 pub struct TimeTopicHead {
     pub is_action: bool,
     pub is_state: bool,
     pub is_present: bool,
+    pub keeps_bare: bool,
 }
 
 fn is_present_state_time_noun(head: &Token) -> bool {
@@ -131,13 +155,22 @@ pub fn apply_time_topic_adverbial(
         }
         return;
     }
-    if !head.is(pos::NOUN) || refuses_e(chain, head)
-        || ends_in_time_word(chain)
-        || is_duration_in_korean(chain) {
+    if is_during_span(bunsetsu.content(tokens)) && joined_korean(chain).ends_with(DURING_KOREAN) {
+        match chain.particles.as_slice() {
+            [ParticleKind::Topic] => chain.particles = vec![ParticleKind::TopicIn],
+            [ParticleKind::Additive] => chain.particles = vec![ParticleKind::AlsoIn],
+            _ => {}
+        }
         return;
     }
     let content = bunsetsu.content(tokens);
     let previous = content.len().checked_sub(2).and_then(|at| content.get(at));
+    if !(head.is(pos::NOUN) || is_suffixed_time_compound(previous, head))
+        || refuses_e(chain, head)
+        || ends_in_time_word(chain)
+        || is_duration_in_korean(chain) {
+        return;
+    }
     let honorific_prefixed = content.iter().any(|token| token.is_go_prefix());
     let head_takes_e = head_is_action
         || (predicate.is_state && corpus_takes_e_in_particle(chain, head));
@@ -155,7 +188,9 @@ pub fn apply_time_topic_adverbial(
     match chain.particles.as_slice() {
         [ParticleKind::Topic] if time_head || time_like => chain.particles = vec![ParticleKind::TopicIn],
         [ParticleKind::Additive] if time_head || time_like => chain.particles = vec![ParticleKind::AlsoIn],
-        [] if time_head => chain.particles = vec![ParticleKind::Dative { personal: false }],
+        [] if time_head && !predicate.keeps_bare => {
+            chain.particles = vec![ParticleKind::Dative { personal: false }];
+        }
         _ => {}
     }
 }

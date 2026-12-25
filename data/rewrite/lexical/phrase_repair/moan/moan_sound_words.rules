@@ -37,7 +37,7 @@ rule moan.yatsu_sound =
 rule moan.sound_word.nku =
     (< [BOS | p=補助記号 | p=感動詞 | p=副詞 | p=助動詞 s=んく])
     sound:[p=助動詞 l=ず s=んく]{retag(感動詞-一般, んく)}
-    (> [EOS | p=補助記号 s=、|…|!|?|。|▼|♡|~ | p=感動詞 | p=副詞 | s=^ん|^ン])
+    (> [EOS | p=補助記号 s=、|…|!|?|。|▼|~ | p=補助記号 s:feeling | p=感動詞 | p=副詞 | s=^ん|^ン])
 
 rule counting.juu =
     (< [BOS | p=補助記号])

@@ -1,6 +1,7 @@
 use crate::token::{PosClass, pos, CopulaForm};
 use crate::transfer::grammar::adverbial_frame::{
-    AdverbialFrame, Governor, GovernorFacts, HostContent, NiMark, YouHead, YouHost, you_ni_frame,
+    AdverbialFrame, Governor, GovernorFacts, HostContent, NiMark, YouHead, YouHost, YouNiRole, YouNiVerb,
+    you_ni_frame,
 };
 use super::*;
 
@@ -73,6 +74,20 @@ pub fn naku_negated_base(stem: &Stem) -> Option<Stem> {
 }
 
 pub fn naku_mo_nai_stem(stem: &Stem) -> Stem {
+    let favour = stem.outer_layer().is_some_and(|layer| {
+        matches!(layer.op, LayerOp::Benefactive | LayerOp::BenefactiveHonorific)
+    });
+    if favour {
+        return Stem::layered_regular(
+            stem,
+            Layer::new(
+                LayerOp::Potential { sahen: false },
+                Join::Prospective { past: false },
+                " 수도 있",
+                PredKind::Existence,
+            ),
+        );
+    }
     match naku_negated_base(stem) {
         Some(base) => Stem::layered_regular(
             &base,
@@ -151,7 +166,7 @@ pub const APPEARANCE: &[Pat] = &[Pat::Lemma(pos::ADJECTIVAL_NOUN_AUX_STEM, "そ�
 pub fn match_ni_iku_kuru(tokens: &[Token]) -> Option<usize> {
     seq_prefix(tokens, &[Pat::Surface(pos::CASE_PARTICLE, "に")])?;
     let head = tokens.get(1)?;
-    is_move_verb(head).then_some(2)
+    (is_move_verb(head) && !head.mark.repeated_potential).then_some(2)
 }
 
 pub fn match_adjective_ku_ha_nai(tokens: &[Token]) -> Option<(usize, bool)> {
@@ -334,6 +349,7 @@ pub fn seeming_head(tokens: &[Token], cursor: usize) -> Option<bool> {
 }
 
 const ADVERBIAL_NI_FORM: CForm = CForm::CONTINUATIVE_NI;
+const LIKENESS_NI_KANA: &str = "ゴトク";
 
 fn host_verb_in_class(input: &ChainInput<'_>, state: &ChainState, class: SemClass) -> bool {
     last_token_before(input, state.cursor)
@@ -413,7 +429,63 @@ impl SeemingSite<'_> {
             knowledge_state: self.names_knowledge_state(),
             key_verb_acts: self.progressive_over_action(),
             simile_marked: self.input.ctx.before.simile_adverb(),
+            likens: self.marked_likeness() || self.likens(),
         }
+    }
+
+    fn marked_likeness(&self) -> bool {
+        let ni = self.input.tokens.get(self.state.cursor + 1);
+        ni.is_some_and(|ni| ni.kana.as_ref() == LIKENESS_NI_KANA)
+    }
+
+    fn host_verb(&self) -> Option<YouNiVerb<'_>> {
+        if self.state.stem.kind != PredKind::Action {
+            return None;
+        }
+        match &self.input.content[..] {
+            [.., noun, suru] if suru.lemma_base() == "為る" => Some(YouNiVerb::of(noun)),
+            [.., verb] if verb.is(pos::VERB) => Some(YouNiVerb::of(verb)),
+            _ => None,
+        }
+    }
+
+    fn next_governs(&self, role: YouNiRole) -> bool {
+        self.input.ctx.next.kind() == Some(BunsetsuKind::Predicate)
+            && self.input.next_first().is_some_and(|first| YouNiVerb::of(first).takes(role))
+    }
+
+    fn likens(&self) -> bool {
+        if self.next_governs(YouNiRole::Aims) || self.made_clear_to_someone() {
+            return false;
+        }
+        let voices = &self.input.tokens[..self.state.cursor];
+        if voices.iter().any(Token::is_causative_aux) {
+            return false;
+        }
+        let passive = voices.iter().any(Token::is_passive_aux);
+        let role = match (self.next_governs(YouNiRole::Orders), passive) {
+            (true, true) => return false,
+            (true, false) => YouNiRole::LikensSaying,
+            (false, true) => YouNiRole::LikensPassive,
+            (false, false) if self.input.ctx.next.is_comma() => YouNiRole::LikensComma,
+            (false, false) => YouNiRole::Likens,
+        };
+        self.host_verb().is_some_and(|verb| verb.takes(role))
+    }
+
+    fn made_clear_to_someone(&self) -> bool {
+        let ctx = &self.input.ctx;
+        (ctx.scope.agent_ni_before || ctx.prev.previous_nominal_ni_mo())
+            && host_verb_in_class(self.input, self.state, SemClass::UnderstandKnowVerb)
+    }
+
+    fn ordered(&self) -> bool {
+        self.next_governs(YouNiRole::Orders)
+            && self.input.tokens.len() == self.state.cursor + self.head_len()
+            && self.host_verb().is_some_and(|verb| {
+                let manner = verb.takes(YouNiRole::LikensSaying) && !self.next_governs(YouNiRole::Aims);
+                !manner && !verb.takes(YouNiRole::AimsSaying)
+            })
     }
 
     fn progressive_over_action(&self) -> bool {
@@ -476,7 +548,7 @@ impl SeemingSite<'_> {
             directs: self.input.ctx.next.main_predicate_directs(),
             passive: self.input.ctx.next.main_predicate_passive(),
             addressed: self.input.ctx.next.main_predicate_addressed(),
-            quoted: self.quoted() || self.says_passively(),
+            quoted: self.quoted() || self.says_passively() || self.ordered(),
             says: self.input.ctx.next.quote.licenses_tte_quote(),
             quote_extended: self.quote_extended(),
             predicate_follows,
@@ -494,6 +566,7 @@ impl SeemingSite<'_> {
         match frame {
             AdverbialFrame::Comparison => self.simile(self.head_len()),
             AdverbialFrame::Manner => self.attributed_manner(),
+            AdverbialFrame::Likeness => self.likeness(),
             AdverbialFrame::Purpose => self.purpose(false),
             AdverbialFrame::Wish => self.purpose(true),
             AdverbialFrame::QuotedWish => self.quoted_wish(),
@@ -530,10 +603,25 @@ impl SeemingSite<'_> {
         self.seeming(stem, self.head_len(), frame)
     }
 
+    fn likeness(&self) -> SeemingFrom {
+        let layer = Layer::phrase(Join::Go, "듯이", self.stem.kind);
+        let stem = Stem::layered(self.stem, layer).with_closed();
+        self.seeming(stem, self.head_len(), AdverbialFrame::Likeness)
+    }
+
     fn quoted_wish(&self) -> SeemingFrom {
         let layer = Layer::phrase(Join::Go, "기를 바라", PredKind::Action);
         let stem = Stem::layered(self.stem, layer);
         self.seeming(stem, self.head_len(), AdverbialFrame::QuotedWish)
+    }
+
+    fn asked_favor(&self) -> Option<Stem> {
+        let base = &self.state.stem;
+        last_token_before(self.input, self.state.cursor)
+            .filter(|giving| giving.is_lemma(pos::VERB, "呉れる"))?;
+        let favor = base.text.strip_suffix('주')?.trim_end();
+        let asked = Layer::phrase(Join::Text, " 달", PredKind::Action);
+        Some(Stem::layered_text_over(base, favor, PredKind::Action, asked))
     }
 
     fn directive(&self) -> SeemingFrom {
@@ -541,6 +629,8 @@ impl SeemingSite<'_> {
             Stem::layered(self.stem, Layer::phrase(Join::Go, "도록 하", PredKind::Action))
         } else if self.state.polarity == Polarity::Negative {
             prohibit_stem(&self.state.stem)
+        } else if let Some(favor) = self.asked_favor() {
+            favor
         } else {
             self.state.stem.clone()
         };

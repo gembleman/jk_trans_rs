@@ -54,6 +54,12 @@ impl grammar::PairRoles<'_> {
         env.data().genitive_drops.quality_adnominal(env.tokens, env.segments, index)
     }
 
+    pub fn modifies_thing_noun(&self) -> bool {
+        self.lazy.env_and_index().is_some_and(|(env, index)| {
+            env.data().genitive_drops.modifies_thing_noun(env.tokens, env.segments, index)
+        })
+    }
+
     pub fn genitive_drops_when_spoken(&self) -> bool {
         self.lazy.env_and_index().is_some_and(|(env, index)| {
             env.data().genitive_drops.drops_when_spoken(env.tokens, env.segments, index)

@@ -1,0 +1,29 @@
+phase grammar
+
+rule kumu_sense.wish =
+    (< [p=名詞 wc=1.3045|1.3660.05|1.3042.06|1.3001.05|1.3010 | p=名詞 l=思い] [p=助詞 s=を|も])
+    [p=動詞 l=汲む|酌む]{lemma(汲む_헤아리다)}
+
+rule kumu_sense.into_cup =
+    (< [p=名詞 s=コップ|グラス|カップ|椀|杯] [p=助詞-格助詞 s=に] [p=接頭辞]? [p=名詞 l=水|湯] [p=助詞 s=を|も])
+    [p=動詞 l=汲む|酌む]{lemma(汲む_뜨다)}
+
+rule kumu_sense.tea =
+    (< [p=名詞 l=茶|酒|コーヒー-coffee|コーヒー|珈琲] [p=助詞 s=を|も])
+    [p=動詞 l=汲む|酌む]{lemma(汲む_따르다)}
+
+rule kumu_sense.water =
+    (< [p=名詞 l=水|湯|井戸水|清水] [p=助詞 s=を|も])
+    [p=動詞 l=汲む|酌む]{lemma(汲む_긷다)}
+
+rule kumu_sense.from_well =
+    (< [p=名詞 l=井戸|井|泉] [p=助詞-格助詞 s=で|から])
+    [p=動詞 l=汲む|酌む]{lemma(汲む_긷다)}
+
+rule kumu_sense.water_drawn =
+    [p=動詞 l=汲む|酌む]{lemma(汲む_긷다)}
+    (> [p=助動詞 l=た] [p=名詞 l=水|湯])
+
+rule kumu_sense.fetching =
+    [p=動詞 l=汲む]{lemma(汲む_긷다)}
+    (> [p=助詞-格助詞 s=に] [p=動詞|動詞-非自立可能 l=行く|来る|参る])

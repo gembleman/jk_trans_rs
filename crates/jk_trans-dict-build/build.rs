@@ -18,8 +18,10 @@ fn table_inputs() -> [&'static str; 8] {
     ]
 }
 
-const LAYER_BUILDER_SOURCES: [&str; 16] = [
+const LAYER_BUILDER_SOURCES: [&str; 20] = [
     "Cargo.lock",
+    "crates/jk_trans-collocation-rows/Cargo.toml",
+    "crates/jk_trans-collocation-rows/src",
     "crates/jk_trans-data/src/runtime_files.in",
     "crates/jk_trans-dict-build/Cargo.toml",
     "crates/jk_trans-dict-build/build.rs",
@@ -31,6 +33,8 @@ const LAYER_BUILDER_SOURCES: [&str; 16] = [
     "crates/jk_trans-rules-ir/src",
     "crates/jk_trans-text/Cargo.toml",
     "crates/jk_trans-text/src",
+    "crates/jk_trans-text-base/Cargo.toml",
+    "crates/jk_trans-text-base/src",
     table_schema::HADA_CONTRACTION.file,
     table_schema::KOREAN_PREDICATE_POS.file,
     table_schema::ADVERB_VERB.file,
@@ -46,7 +50,7 @@ fn emit_layer_builder_hash(root: &Path) {
         .chain(Reader::Lexicon.generation_inputs())
         .map(PathBuf::from)
         .collect();
-    inputs.push(SkeletonFile::Lexicon.tree_path().into());
+    inputs.extend([SkeletonFile::Lexicon, SkeletonFile::Collocations].map(|file| file.tree_path().into()));
     let mut hasher = SourceHasher::new();
     for input in &inputs {
         println!("cargo:rerun-if-changed={}", root.join(input).display());

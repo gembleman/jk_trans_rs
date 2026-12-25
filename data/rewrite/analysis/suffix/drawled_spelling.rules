@@ -1,0 +1,150 @@
+phase analysis
+
+rule drawled_spelling.mitaku_as_likeness =
+    (< [p=名詞|代名詞|接尾辞-名詞的|動詞|助動詞])
+    [p=形状詞-助動詞語幹 l=みたい s=みたく]{split(token(s=みた p=形状詞-助動詞語幹 l=みたい t= f= k=ミタ fresh) + token(s=く p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ k=ク fresh))}
+    (!> [p=形容詞|助動詞 l=無い|ない])
+
+rule drawled_spelling.mitaku_after_person =
+    (< [nc=person])
+    mi:[p=動詞 l=見る s=み f=連用形-一般]
+    taku:[p=助動詞 l=たい s=たく]
+    (!> [p=形容詞|助動詞 l=無い|ない])
+    => mi, taku => split(token(s=みた p=形状詞-助動詞語幹 l=みたい t= f= k=ミタ fresh) + token(s=く p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ k=ク fresh))
+
+rule drawled_spelling.volitional_drawl =
+    (!< [p=名詞 l=恋])
+    verb:[p=動詞 s=こ$|ご$|そ$|と$|の$|ぼ$|も$|ろ$|お$ f=意志推量形 | p=動詞 s=ろ$ t=五段-ラ行 f=命令形 !s=きろ | p=動詞 s=よ$ f=命令形|意志推量形 !l=来る]
+    bar:[p=補助記号-一般 s=ー adj]
+    (> [EOS | p=補助記号 | p=助詞-終助詞])
+    => verb, bar => merge(s=$s p=$verb.p l=$verb.l t=$verb.t f=意志推量形)
+
+rule drawled_spelling.try_doing_drawl =
+    (< [p=助詞-接続助詞 s=て|で])
+    mi:[p=動詞 l=見る s=み]
+    yo:[p=助詞|補助記号 l=よ]
+    => mi, yo => merge(s=$s p=$mi.p l=$mi.l t=$mi.t f=意志推量形)
+
+rule drawled_spelling.do_together_drawl =
+    (< [p=助詞 s=も|で|を|に|から])
+    [p=名詞 l=野郎 s=やろー|やろう]{token(p=動詞-非自立可能 l=遣る t=五段-ラ行 f=意志推量形)}
+    (> [EOS | p=補助記号-句点 | p=助詞-終助詞 s=よ|ぜ|ね|か])
+
+rule drawled_spelling.to_yuu_ka =
+    (< [p=名詞|代名詞|接尾辞-名詞的] [p=助詞-格助詞 s=と])
+    [p=動詞 l=言う s=ゆ|ゆー]{token(f=連体形-一般)}
+    (> [p=補助記号-一般 s=ー]? [p=助詞 s=か])
+
+rule drawled_spelling.yuu_before_noun =
+    (< [p=助詞-格助詞|助詞-副助詞 s=と|って|て])
+    yu:[p=動詞 l=言う s=ゆ]
+    bar:[p=補助記号-一般 s=ー adj]
+    (> [p=名詞|助詞-準体助詞])
+    => yu, bar => merge(s=$s p=$yu.p l=$yu.l t=$yu.t f=連体形-一般)
+
+rule drawled_spelling.saikou_ni =
+    (< [p=名詞 l=柴胡 s=さいこ] [p=補助記号-一般 s=ー adj])
+    [p=助詞-格助詞 s=に adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ k=ニ)}
+    (> [p=形容詞|形状詞|副詞])
+
+rule drawled_spelling.saikou =
+    saiko:[p=名詞 l=柴胡 s=さいこ]
+    bar:[p=補助記号-一般 s=ー adj]
+    => saiko, bar => merge(s=$s p=名詞-普通名詞-形状詞可能 l=最高 t= f= k=サイコウ)
+
+rule drawled_spelling.troublesome =
+    head:[p=形容詞 l=めんどい s=めんどく|面倒く]
+    se:[p=動詞 l=為る s=せー|せぇ|せえ|せ adj]
+    => head, se => merge(s=$s p=形容詞-一般 l=面倒臭い t=形容詞 f=終止形-一般)
+
+rule drawled_spelling.errand =
+    (< [p=代名詞 l=何] [p=助詞-格助詞 s=の])
+    [p=形状詞-助動詞語幹 l=様 s=よう]{token(p=名詞-普通名詞-サ変可能 l=用 t= f= k=ヨウ)}
+    (> [EOS | p=補助記号 | p=助動詞 l=だ s=だ|だっ|じゃ | p=助動詞 l=です|だろう|でしょう | p=助詞-終助詞])
+
+rule drawled_spelling.final_ne =
+    ne:[p=助詞-終助詞 l=ね s=ね]
+    e:[p=感動詞 s=え|ぇ|あ|ぁ adj]
+    (> [EOS | p=補助記号])
+    => ne, e => merge(s=$s p=$ne.p l=$ne.l t= f=)
+
+rule drawled_spelling.final_na =
+    (!< [p=動詞 | p=助動詞 l=せる|させる])
+    na:[p=助詞-終助詞 l=な s=な]
+    a:[p=感動詞 s=え|ぇ|あ|ぁ adj]
+    (> [EOS | p=補助記号])
+    => na, a => merge(s=$s p=$na.p l=$na.l t= f=)
+
+rule drawled_spelling.pitiful =
+    kawai:[p=形容詞 l=可愛い s=かわい]
+    sou:[p=形状詞-助動詞語幹 s=そー|そぉ adj]
+    => kawai, sou => merge(s=$s p=形状詞-一般 l=可哀想 t= f= k=カワイソウ)
+
+rule drawled_spelling.go_home =
+    verb:[p=動詞 l=返る s=帰ろ|かえろ f=命令形]
+    bar:[p=補助記号-一般 s=ー adj]
+    (> [EOS | p=補助記号 | p=助詞-終助詞])
+    => verb, bar => merge(s=$s p=$verb.p l=帰る t=五段-ラ行 f=意志推量形)
+
+rule drawled_spelling.person_of_kind =
+    (< [p=副詞|感動詞 s=こー|そー|あー|こう|そう] [s=ゆー adj])
+    [p=接尾辞-名詞的 s=人]{token(p=名詞-普通名詞-一般 l=人 t= f= k=ヒト)}
+
+rule drawled_spelling.this_kind =
+    head:[p=副詞|感動詞 s=こー|こう]
+    yu:[p=名詞|動詞|感動詞 s=ゆー adj]
+    (> [p=名詞|代名詞|形状詞|助詞-準体助詞|助詞-格助詞 !s=こと|事|ところ|所|意味 | p=接尾辞-名詞的 s=人])
+    => head, yu => merge(s=$s p=連体詞 l=こんな t= f=)
+
+rule drawled_spelling.that_kind =
+    head:[p=副詞|感動詞 s=そー|そう]
+    yu:[p=名詞|動詞|感動詞 s=ゆー adj]
+    (> [p=名詞|代名詞|形状詞|助詞-準体助詞|助詞-格助詞 !s=こと|事|ところ|所|意味 | p=接尾辞-名詞的 s=人])
+    => head, yu => merge(s=$s p=連体詞 l=そんな t= f=)
+
+rule drawled_spelling.such_kind =
+    head:[p=副詞|感動詞 s=あー|あう]
+    yu:[p=名詞|動詞|感動詞 s=ゆー adj]
+    (> [p=名詞|代名詞|形状詞|助詞-準体助詞|助詞-格助詞 !s=こと|事|ところ|所|意味 | p=接尾辞-名詞的 s=人])
+    => head, yu => merge(s=$s p=連体詞 l=あんな t= f=)
+
+rule drawled_spelling.errand_means =
+    (< [p=代名詞 l=何] [p=助詞-格助詞 s=の])
+    you:[p=形状詞-助動詞語幹 l=様 s=よう]
+    de:[p=助動詞 l=だ s=で adj]
+    (> [p=代名詞|動詞|副詞|名詞])
+    => you, de => split(token(s=よう p=名詞-普通名詞-サ変可能 l=用 t= f= k=ヨウ fresh) + token(s=で p=助詞-格助詞 l=で t= f= k=デ fresh))
+
+rule drawled_spelling.pain_cry =
+    (< [BOS | p=代名詞|補助記号|助詞|感動詞])
+    [p=接尾辞-名詞的 l=痛 s=痛]{token(p=形容詞-一般 l=痛い t=形容詞 f=語幹-一般 k=イタ)}
+    (> [p=補助記号])
+
+rule drawled_spelling.exclaimed_ya =
+    (< [p=形容詞 f=終止形])
+    [p=助詞-副助詞|助動詞|感動詞 s=や adj]{token(p=助詞-終助詞 l=や t= f= k=ヤ)}
+    (> [EOS | p=補助記号])
+
+rule drawled_spelling.exclaimed_drawled_ya =
+    (< [p=形容詞 s=え$|げ$|ね$|て$|べ$ f=終止形])
+    [p=感動詞 l=いや s=いや adj]{token(p=助詞-終助詞 l=や t= f= k=ヤ)}
+    (> [EOS | p=補助記号])
+
+rule drawled_spelling.struck_kana =
+    (< [p=助詞-格助詞 s=を])
+    [p=動詞 l=疲れる s=つかれる]{split(token(s=つか p=動詞-一般 l=突く t=五段-カ行 f=未然形-一般 k=ツカ fresh) + token(s=れる p=助動詞 l=れる t=助動詞-レル f=終止形-一般 k=レル fresh))}
+    (!> [p=助動詞 l=させる])
+
+rule drawled_spelling.struck_kana_joined =
+    (< [p=助詞-格助詞 s=を])
+    [p=動詞 l=疲れる s=つかれ]{split(token(s=つか p=動詞-一般 l=突く t=五段-カ行 f=未然形-一般 k=ツカ fresh) + token(s=れ p=助動詞 l=れる t=助動詞-レル f=連用形-一般 k=レ fresh))}
+    (!> [p=助動詞 l=させる])
+
+rule drawled_spelling.go_somewhere =
+    (< [p=代名詞 l=何処|此処|其処|彼処|此方|其方|彼方] [p=助詞-副助詞 s=か]? [p=助詞-格助詞 s=に|へ]? [p=助詞-係助詞 s=も|は]?)
+    [p=動詞 l=言う s=いっ f=連用形-促音便]{token(p=動詞-非自立可能 l=行く t=五段-カ行)}
+
+rule drawled_spelling.go_away =
+    (< [BOS | p=補助記号|感動詞])
+    [p=動詞 l=言う s=いっ f=連用形-促音便]{token(p=動詞-非自立可能 l=行く t=五段-カ行)}
+    (> [p=助詞|助動詞 s=ちゃ] [p=形状詞|感動詞|名詞 l=嫌|いや|駄目])

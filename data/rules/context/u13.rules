@@ -24,7 +24,17 @@ scan degree_demo_back : bool @seg = back over seg from prev limit 3 seg
 
 fact previous_degree_demo : bool @seg = degree_demo_back
 
-fact orphan_no_follows : bool @seg = orphan_no_follows_here(self)
+fact orphan_no_follows : bool @seg =
+    orphan_no_follows_here(self)
+    || (self.kind == Predicate
+        && self.span any [f~終止|連体]
+        && next.kind == Symbol
+        && next.span any [s=」|』|")"|”|】|》|〉]
+        && rule_orphan_function(next2)
+        && next2.span any [s=の]
+        && next2.span any [s=は|が|を]
+        && !next2.span any [s=って|だ])
+    || (self.kind == Predicate && next.span any [p=補助記号 l=の])
 
 fact orphan_no_is_chain : bool @seg = orphan_no_follows_here(self) && orphan_no_chain_here(self)
 

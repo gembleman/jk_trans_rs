@@ -1,0 +1,29 @@
+phase lexical
+
+rule rumor_hearsay.rashii =
+    (< [p=動詞|形容詞|助動詞|名詞|形状詞|接尾辞|代名詞])
+    [p=助動詞 l=らしい f=終止形]{blank}
+    (> [s=って|と|という] [p=動詞 l=言う]? [p=助詞 s=の]? [p=名詞 l=噂|話|評判])
+
+rule rumor_hearsay.sou_da =
+    (< [p=動詞|形容詞|助動詞 f=終止形-一般|連体形-一般])
+    [s=そう p=名詞|形状詞]{blank}
+    [p=助動詞 l=だ s=だ]{blank}
+    (> [s=って|と|という] [p=動詞 l=言う]? [p=助詞 s=の]? [p=名詞 l=噂|話|評判])
+
+rule rumor_hearsay.tte_tte =
+    [s=って]{blank}
+    (> [s=って] [p=名詞 l=噂|話|評判])
+
+rule rumor_hearsay.n_da =
+    (< [p=動詞|形容詞 f=終止形-一般|連体形-一般])
+    [p=助詞-準体助詞 s=ん]{blank}
+    [p=助動詞 l=だ s=だ]{blank}
+    (> [s=そう]? [s=だ]? [s=って] [s=って]? [p=名詞 l=噂|話|評判])
+
+rule rumor_hearsay.na_n_da =
+    (< [p=名詞|形状詞|代名詞])
+    [p=助動詞 l=だ s=な]{blank}
+    [p=助詞-準体助詞 s=ん]{blank}
+    [p=助動詞 l=だ s=だ]{blank}
+    (> [s=って] [p=名詞 l=噂|話|評判])

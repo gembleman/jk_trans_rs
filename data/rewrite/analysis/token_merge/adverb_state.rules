@@ -1,5 +1,47 @@
 phase analysis
 
+rule adverb_state.not_a_bit =
+    pron:[p=代名詞 l=此れ]
+    amount:[l=ぽっち adj]
+    mo:[p=助詞-係助詞 s=も adj]
+    => pron, amount, mo => merge(s=$s p=副詞 l=これっぽっちも_눈곱만큼도 t= f= k=コレッポッチモ fresh=和)
+
+rule adverb_state.this_little =
+    pron:[p=代名詞 l=此れ]
+    amount:[l=ぽっち adj]
+    => pron, amount => merge(s=$s p=名詞-普通名詞-一般 l="これっぽっち_이 정도" t= f= k=コレッポッチ fresh=和)
+
+rule adverb_state.that_little =
+    pron:[p=代名詞 l=其れ|彼れ|彼]
+    amount:[l=ぽっち adj]
+    => pron, amount => merge(s=$s p=名詞-普通名詞-一般 l="それっぽっち_그 정도" t= f= k=ソレッポッチ fresh=和)
+
+rule adverb_state.each_and_every =
+    a:[p=代名詞 l=何奴]
+    b:[p=助詞-係助詞 s=も adj]
+    c:[p=代名詞 l=此奴 adj]
+    d:[p=助詞-係助詞 s=も adj]
+    => a, b, c, d => merge(s=$s p=副詞 l=どいつもこいつも_다들 t= f= k=ドイツモコイツモ fresh=和)
+
+rule adverb_state.a_step_ahead =
+    a:[p=名詞 l=一足]
+    b:[p=名詞 l=先 adj]
+    c:[p=助詞-格助詞 s=に adj]
+    => a, b, c => merge(s=$s p=副詞 l="一足先に_한발 먼저" t= f= k=ヒトアシサキニ fresh=和)
+
+rule adverb_state.clear_state_to =
+    adv:[p=副詞 l=はっきり]
+    to:[p=助詞-格助詞 s=と adj]
+    suru:[p=動詞 l=為る s=し adj]
+    (> [p=助詞-接続助詞 l=て] [p=動詞 l=居る|おる !f=命令形])
+    => adv, to, suru => merge(suru s=$s p=動詞-一般 l=はっきりする_확실하다 k=)
+
+rule adverb_state.clear_change_come =
+    adv:[p=副詞 l=はっきり]
+    suru:[p=動詞 l=為る s=し adj]
+    (> [p=助詞-接続助詞 l=て] [p=動詞 l=来る])
+    => adv, suru => merge(suru s=$s p=動詞-一般 l=はっきりする_확실해지다 k=)
+
 rule adverb_state.clear_state =
     adv:[p=副詞 l=はっきり]
     suru:[p=動詞 l=為る s=し adj]
@@ -29,3 +71,38 @@ rule adverb_state.solid_bound =
     suru:[p=動詞 l=為る s=し adj]
     (> [p=助動詞 l=てる|とる !f=命令形|意志推量形])
     => adv, suru => merge(suru s=$s p=動詞-一般 l=しっかりする_야무지다 k=)
+
+rule adverb_state.ganbatte_before_verb =
+    (!< [p=助詞-格助詞 s=を|に | p=助詞-係助詞 s=も])
+    ganbaru:[p=動詞-一般 l=頑張る f=連用形-促音便]
+    te:[p=助詞-接続助詞 s=て adj]
+    (> [p=動詞-一般 adj])
+    => ganbaru, te => merge(s=$s p=副詞 l=一生懸命 t= f= k=ガンバッテ fresh=和)
+
+rule adverb_state.ganbatte_before_yatte =
+    (!< [p=助詞-格助詞 s=を|に | p=助詞-係助詞 s=も])
+    ganbaru:[p=動詞-一般 l=頑張る f=連用形-促音便]
+    te:[p=助詞-接続助詞 s=て adj]
+    (> [p=動詞-非自立可能 l=遣る adj] [p=助詞-接続助詞 s=て])
+    => ganbaru, te => merge(s=$s p=副詞 l=一生懸命 t= f= k=ガンバッテ fresh=和)
+
+rule adverb_state.ganbatte_before_object =
+    (!< [p=助詞-格助詞 s=を|に | p=助詞-係助詞 s=も])
+    ganbaru:[p=動詞-一般 l=頑張る f=連用形-促音便]
+    te:[p=助詞-接続助詞 s=て adj]
+    (> [p=接頭辞]? [p=名詞]*3 [p=助詞-格助詞 s=を] [p=動詞])
+    => ganbaru, te => merge(s=$s p=副詞 l=一生懸命 t= f= k=ガンバッテ fresh=和)
+
+rule adverb_state.ganbatte_before_sahen =
+    (!< [p=助詞-格助詞 s=を|に | p=助詞-係助詞 s=も])
+    ganbaru:[p=動詞-一般 l=頑張る f=連用形-促音便]
+    te:[p=助詞-接続助詞 s=て adj]
+    (> [p=接頭辞]? [p=名詞]*2 [p=動詞-非自立可能 l=為る])
+    => ganbaru, te => merge(s=$s p=副詞 l=一生懸命 t= f= k=ガンバッテ fresh=和)
+
+rule adverb_state.a_step_ahead_after_word =
+    one:[p=名詞-数詞 s=一|ひと]
+    foot:[l=足 s=足|あし adj]
+    first:[p=名詞 l=先 adj]
+    ni:[p=助詞-格助詞 s=に adj]
+    => one, foot, first, ni => merge(s=$s p=副詞 l="一足先に_한발 먼저" t= f= k=ヒトアシサキニ fresh=和)

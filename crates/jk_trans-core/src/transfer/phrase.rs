@@ -428,7 +428,6 @@ struct DoushitaClose {
 
 fn is_dou_adverb(token: &Token) -> bool {
     token.is_lemma(pos::ADVERB, "どう")
-        && semantic_class::has_sym(token.surface.sym(), SemClass::PhraseDouSurface)
 }
 
 fn is_phrase_particle(token: &Token) -> bool {

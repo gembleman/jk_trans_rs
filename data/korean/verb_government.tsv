@@ -1,5 +1,6 @@
 head	base	senses	union	source
 가까워지다	가깝다	NOM,LOC,(COM);NOM,(COM);NOM,LOC;NOM;NOM,LOC|DAT,(COM)	NOM,LOC,DAT,(COM)	dict
+가까이하다		NOM,ACC,(COM);NOM,ACC	NOM,ACC,(COM)	dict
 가깝다		NOM,LOC|DAT,SRC,(COM);NOM,(COM);NOM,LOC;NOM	NOM,LOC,DAT,(COM),SRC	dict
 가꾸다		NOM,ACC;NOM,ACC,(INS);NOM,ACC,INS	NOM,ACC,INS	dict
 가난하다		NOM	NOM	dict
@@ -368,6 +369,7 @@ head	base	senses	union	source
 골라내다	고르다	NOM,ACC,(SRC);NOM,ACC,SRC	NOM,ACC,SRC	dict
 골라잡다		NOM,ACC,(SRC);NOM,ACC,SRC;NOM,ACC,INS,SRC	NOM,ACC,INS,SRC	dict
 곪다		NOM	NOM	dict
+곯다		NOM;NOM,ACC;NOM,LOC	NOM,ACC,LOC	dict
 곯아떨어지다		NOM,(LOC);NOM,LOC	NOM,LOC	dict
 곱다		NOM	NOM	dict
 곱슬곱슬하다		NOM	NOM	dict
@@ -587,6 +589,7 @@ head	base	senses	union	source
 긴장시키다		NOM,ACC	NOM,ACC	dict
 긴장하다		NOM	NOM	dict
 긴축시키다	긴축하다	NOM,ACC	NOM,ACC	derived:시키다
+긷다		NOM,ACC	NOM,ACC	dict
 길다		NOM	NOM	dict
 길들다		NOM,LOC|DAT;NOM,LOC	NOM,LOC,DAT	dict
 길들이다		NOM,ACC;NOM,ACC,LOC	NOM,ACC,LOC	dict
@@ -911,6 +914,7 @@ head	base	senses	union	source
 놔두다	놓다	NOM,ACC,LOC;NOM,ACC	NOM,ACC,LOC	dict
 누그러지다		NOM	NOM	dict
 누다		NOM,ACC	NOM,ACC	dict
+누락되다		NOM,LOC|SRC;NOM,LOC,SRC	NOM,LOC,SRC	dict
 누르다		NOM,ACC;NOM,LOC;NOM	NOM,ACC,LOC	dict
 누리다		NOM,ACC;NOM	NOM,ACC	dict
 누비다		NOM,ACC	NOM,ACC	dict
@@ -973,6 +977,7 @@ head	base	senses	union	source
 다스리다		NOM,ACC;NOM,ACC,INS	NOM,ACC,INS	dict
 다시다		NOM,ACC	NOM,ACC	dict
 다양하다		NOM	NOM	dict
+다운되다		NOM	NOM	dict
 다잡다		NOM,ACC	NOM,ACC	dict
 다지다		NOM,ACC;NOM,ACC,DAT,C고	NOM,ACC,DAT,C고	dict
 다짐하다		NOM,ACC,LOC|DAT,C고;NOM,ACC,C고	NOM,ACC,LOC,DAT,C고	dict
@@ -1311,6 +1316,7 @@ head	base	senses	union	source
 들여다보이다		NOM	NOM	dict
 들여오다		NOM,ACC,LOC|INS;NOM,ACC,LOC,INS;NOM,ACC;NOM,ACC,SRC	NOM,ACC,LOC,INS,SRC	dict
 들이다		NOM,ACC,LOC|INS;NOM,ACC,LOC;NOM,ACC,LOC|DAT;NOM,ACC,LOC,INS	NOM,ACC,LOC,DAT,INS	dict
+들이닥치다		NOM,LOC|DAT|INS;NOM,LOC|DAT,INS	NOM,LOC,DAT,INS	dict
 들이대다		NOM,LOC|DAT;NOM,ACC,LOC|DAT	NOM,ACC,LOC,DAT	dict
 들이마시다		NOM,ACC	NOM,ACC	dict
 들이밀다		NOM,ACC,LOC|INS;NOM,ACC,LOC|DAT;NOM,ACC;NOM,ACC,LOC,INS	NOM,ACC,LOC,DAT,INS	dict
@@ -1319,6 +1325,7 @@ head	base	senses	union	source
 들이쬐다	쬐다	NOM,ACC,(LOC)	NOM,ACC,(LOC)	override
 들이켜다		NOM,ACC	NOM,ACC	dict
 들이키다		NOM,ACC,INS;NOM,ACC	NOM,ACC,INS	dict
+들추다		NOM,ACC	NOM,ACC	dict
 들추어내다		NOM,ACC	NOM,ACC	dict
 들켜버리다	들키다	NOM,DAT;NOM,ACC,DAT	NOM,ACC,DAT	derived:보조
 들키다		NOM,DAT;NOM,ACC,DAT	NOM,ACC,DAT	dict
@@ -2236,6 +2243,7 @@ head	base	senses	union	source
 뿜다		NOM,ACC	NOM,ACC	dict
 뿜어올리다	올리다	NOM,ACC	NOM,ACC	derived:합성동사
 삐걱거리다		NOM,ACC;NOM,(ACC)	NOM,ACC	dict
+삐끗하다		NOM;NOM,ACC;NOM,(ACC)	NOM,ACC	dict
 삐뚤어지다		NOM	NOM	dict
 사과하다		NOM,ACC,LOC|DAT,C고,C음+을	NOM,ACC,LOC,DAT,C고,C음+을	dict
 사귀다		NOM,ACC,(COM)	NOM,ACC,(COM)	dict
@@ -2385,6 +2393,7 @@ head	base	senses	union	source
 선염하다		NOM,ACC	NOM,ACC	dict
 선전하다		NOM,ACC,LOC|DAT,INS,C고;NOM;NOM,(ACC)	NOM,ACC,LOC,DAT,INS,C고	dict
 선택되다		NOM,LOC|INS;NOM,LOC,INS	NOM,LOC,INS	dict
+선택받다	선택하다	NOM,(DAT|SRC_P)	NOM,(DAT),(SRC_P)	derived:받다
 선택하다		NOM,ACC,LOC|INS;NOM,ACC,LOC,INS	NOM,ACC,LOC,INS	dict
 선택해주다	선택하다	NOM,ACC,LOC|INS,(DAT);NOM,ACC,LOC,INS,(DAT)	NOM,ACC,LOC,(DAT),INS	derived:주다
 선하다		NOM,LOC;NOM	NOM,LOC	dict
@@ -2675,7 +2684,6 @@ head	base	senses	union	source
 썰어넣다	넣다	NOM,ACC,LOC	NOM,ACC,LOC	derived:합성동사
 쏘다		NOM,ACC,LOC|DAT,INS;NOM,DAT,C고;NOM,ACC;NOM,ACC,DAT;NOM,ACC,LOC|DAT,INS,C고	NOM,ACC,LOC,DAT,INS,C고	dict
 쏘다니다		NOM,ACC|LOC|INS;NOM,ACC,LOC,INS	NOM,ACC,LOC,INS	dict
-쏘아대다	쏘다	NOM,ACC,LOC|DAT,INS;NOM,DAT,C고;NOM,ACC;NOM,ACC,DAT;NOM,ACC,LOC|DAT,INS,C고	NOM,ACC,LOC,DAT,INS,C고	derived:보조
 쏘아올리다	올리다	NOM,ACC	NOM,ACC	derived:합성동사
 쏟다		NOM,ACC,LOC|DAT|INS;NOM,ACC,LOC|DAT;NOM,ACC;NOM,ACC,LOC|DAT,INS;NOM,(ACC)	NOM,ACC,LOC,DAT,INS	dict
 쏟아내다	쏟다	NOM,ACC,LOC|DAT|INS;NOM,ACC,LOC|DAT;NOM,ACC;NOM,ACC,LOC|DAT,INS;NOM,(ACC)	NOM,ACC,LOC,DAT,INS	derived:보조
@@ -2991,6 +2999,7 @@ head	base	senses	union	source
 오가다		NOM;NOM,ACC|LOC;NOM,ACC;NOM,(COM);NOM,ACC,LOC,SRC	NOM,ACC,LOC,(COM),SRC	dict
 오그라들다		NOM	NOM	dict
 오그라지다		NOM	NOM	dict
+오냐오냐하다		NOM,ACC,LOC|DAT	NOM,ACC,LOC,DAT	dict
 오다		NOM,ACC|LOC|DAT|INS;NOM,LOC|DAT|INS;NOM,LOC|INS;NOM,LOC|DAT;NOM;NOM,LOC;NOM,LOC|UNTIL;NOM,INS;NOM,SRC|SRC_P|SRC_T;NOM,ACC;NOM,ACC,LOC|DAT|INS;NOM,ACC,LOC|DAT,INS;NOM,LOC|DAT,INS;NOM,SRC|SRC_P	NOM,ACC,LOC,DAT,INS,SRC,SRC_P,SRC_T,UNTIL	dict
 오락가락하다		NOM,ACC|SRC;NOM;NOM,ACC,SRC	NOM,ACC,SRC	dict
 오래가다		NOM	NOM	dict
@@ -2998,6 +3007,7 @@ head	base	senses	union	source
 오려내다	오리다	NOM,ACC	NOM,ACC	derived:보조
 오르내리다		NOM,ACC;NOM,LOC;NOM,ACC,LOC;NOM,ACC,LOC,INS	NOM,ACC,LOC,INS	dict
 오르다		NOM,ACC|LOC;NOM,LOC;NOM;NOM,ACC,LOC	NOM,ACC,LOC	dict
+오므리다		NOM,ACC	NOM,ACC	dict
 오싹하다		NOM	NOM	dict
 오싹해지다	해지다	NOM	NOM	phrase
 오인당하다	오인하다	NOM,(DAT)	NOM,(DAT)	derived:당하다
@@ -3051,6 +3061,7 @@ head	base	senses	union	source
 요망되다	요망하다	NOM;NOM,C기+를	NOM,C기+를	derived:되다
 요약하다		NOM,ACC,INS	NOM,ACC,INS	dict
 요청하다		NOM,ACC,LOC|DAT,C고,C도록	NOM,ACC,LOC,DAT,C고,C도록	dict
+욕먹다		NOM,DAT	NOM,DAT	dict
 욕보이다		NOM,ACC	NOM,ACC	dict
 욕심부리다	부리다	NOM	NOM	override
 욕하다		NOM,DAT,C고;NOM,LOC|DAT,C고	NOM,LOC,DAT,C고	dict
@@ -3433,6 +3444,7 @@ head	base	senses	union	source
 재워지다	재우다	NOM	NOM	derived:어지다
 재잘거리다		NOM	NOM	dict
 재정렬하다		NOM,(ACC)	NOM,(ACC)	dict
+재정비하다		NOM,ACC	NOM,ACC	dict
 재조사하다		NOM,ACC;NOM,ACC,Cㄴ지+를	NOM,ACC,Cㄴ지+를	dict
 재촉당하다	재촉하다	NOM,(DAT),(C고)	NOM,(DAT),(C고)	override
 재촉하다		NOM,ACC,LOC|DAT,C고;NOM,ACC,LOC|DAT,C고,C기+를	NOM,ACC,LOC,DAT,C고,C기+를	dict
@@ -3655,6 +3667,7 @@ head	base	senses	union	source
 주다		NOM,ACC,LOC|DAT;NOM,ACC,LOC|DAT|INS	NOM,ACC,LOC,DAT,INS	dict
 주도면밀하다		NOM,LOC	NOM,LOC	dict
 주름지다	지다	NOM	NOM	override
+주먹다짐하다		NOM,(COM);NOM,DAT	NOM,DAT,(COM)	dict
 주목받다	주목하다	NOM,(DAT|SRC_P)	NOM,(DAT),(SRC_P)	override
 주목하다		NOM,ACC,LOC;NOM,ACC,LOC|DAT	NOM,ACC,LOC,DAT	dict
 주무르다		NOM,ACC	NOM,ACC	dict
@@ -3979,6 +3992,7 @@ head	base	senses	union	source
 책하다		NOM,ACC	NOM,ACC	dict
 챙기다		NOM,ACC	NOM,ACC	dict
 처넣다		NOM,ACC,LOC	NOM,ACC,LOC	dict
+처단하다		NOM,ACC	NOM,ACC	dict
 처들이다		NOM,ACC,LOC|DAT	NOM,ACC,LOC,DAT	dict
 처리되다		NOM,INS,C게	NOM,INS,C게	dict
 처리하다		NOM,ACC,INS,C게	NOM,ACC,INS,C게	dict
@@ -4035,6 +4049,7 @@ head	base	senses	union	source
 쳐올라가다	올라가다	NOM,ACC|LOC	NOM,ACC,LOC	override
 쳐올리다		NOM,ACC	NOM,ACC	dict
 쳐죽이다	죽이다	NOM,ACC	NOM,ACC	derived:합성동사
+초과되다		NOM	NOM	dict
 초과하다		NOM,ACC;NOM,(ACC)	NOM,ACC	dict
 초대되다		NOM,LOC	NOM,LOC	dict
 초대받다	초대하다	NOM,(LOC),(DAT|SRC_P),(INS)	NOM,(LOC),(DAT),(INS),(SRC_P)	override
@@ -4118,7 +4133,6 @@ head	base	senses	union	source
 충실하다		NOM;NOM,LOC|DAT	NOM,LOC,DAT	dict
 충족시키다		NOM,ACC	NOM,ACC	dict
 충천하다		NOM	NOM	dict
-충혈되다	충혈	NOM	NOM	derived:되다>noun
 취급되다		NOM;NOM,INS,C게	NOM,INS,C게	dict
 취급하다		NOM,ACC;NOM,ACC,INS,C게	NOM,ACC,INS,C게	dict
 취득하다		NOM,ACC	NOM,ACC	dict
@@ -4409,6 +4423,7 @@ head	base	senses	union	source
 하다		NOM,ACC;NOM,ACC,C게;NOM,ACC,INS;NOM,ACC,C고;NOM,INS;NOM,C고;NOM,LOC|DAT,C게;NOM,C게;NOM;NOM,ACC,INS,C기+로	NOM,ACC,LOC,DAT,INS,C게,C고,C기+로	dict
 하대하다		NOM,ACC;NOM,DAT	NOM,ACC,DAT	dict
 하락하다		NOM	NOM	dict
+하면				garbage
 하명하여주다	하명하다	NOM,ACC,DAT,(C고)	NOM,ACC,DAT,(C고)	override
 하사하다		NOM,ACC,LOC|DAT	NOM,ACC,LOC,DAT	dict
 하산하다		NOM;NOM,ACC	NOM,ACC	dict
@@ -4517,7 +4532,6 @@ head	base	senses	union	source
 헛되다		NOM	NOM	dict
 헛듣다		NOM,ACC	NOM,ACC	dict
 헛디디다		NOM,ACC	NOM,ACC	dict
-헝클어지다		NOM	NOM	dict
 헤매다		NOM,ACC|SRC;NOM;NOM,ACC|LOC|SRC;NOM,ACC,SRC;NOM,ACC,LOC,SRC	NOM,ACC,LOC,SRC	dict
 헤벌쭉거리다		NOM,ACC	NOM,ACC	dict
 헤벌쭉하다		NOM,ACC;NOM	NOM,ACC	dict

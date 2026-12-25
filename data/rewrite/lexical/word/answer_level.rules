@@ -1,11 +1,44 @@
 phase lexical
 
+use common::drawn_shouts::{%AGREE_LEAD, %EH, %HELD, %SMALL_EH, %STAMMERED_E, %TRAILED}
 use common::phrase_frames::{%PLAIN_SENTENCE_CLOSE, %POLITE_ENDING_WORD, %SENTENCE_STOP_MARK}
 
-rule answer_level.reluctant =
+rule answer_level.asked_back =
     (< [BOS | p=補助記号])
-    [p=感動詞 l=ええ s=えぇ]{retag(感動詞-一般, ええ_에)}
-    (> [p=補助記号 s=…])
+    [%EH]{retag(感動詞-一般, ええ_에)}
+    (> [%HELD]*8 [p=補助記号 s=?])
+
+rule answer_level.cried_out =
+    (< [BOS | p=補助記号])
+    [%SMALL_EH]{retag(感動詞-一般, ええ_에)}
+    (> [%HELD]*8 [p=補助記号 s=!])
+
+rule answer_level.stammered_shock =
+    (< [%STAMMERED_E] [p=補助記号 s=、|…])
+    [%EH]{retag(感動詞-一般, ええ_에)}
+    (> [%HELD]*8 [p=補助記号 s=!] [p=補助記号]*3? [l=そんな|何で|何故|何|如何|どう|どうしよう|どうしよう_어떡하지|嘘|待つ])
+
+rule answer_level.stammered_shock_cut =
+    (< [%STAMMERED_E] [p=補助記号 s=、|…])
+    [%EH]{retag(感動詞-一般, ええ_에)}
+    (> [%HELD]*8 [p=補助記号 s=!] [s=そ|な|ど|う|ま] [p=補助記号 s=、] [l=そんな|何で|何故|何|如何|どう|どうしよう|どうしよう_어떡하지|嘘|待つ])
+
+rule answer_level.cried_out_plain =
+    (!< [%STAMMERED_E] [p=補助記号 s=、|…])
+    (< [BOS | p=補助記号])
+    [%EH]{retag(感動詞-一般, ええ_에)}
+    (> [%HELD]*8 [p=補助記号 s=!])
+    (!> [!p=空白]*40? [%POLITE_ENDING_WORD])
+
+rule answer_level.trailed_off =
+    (< [BOS | p=補助記号])
+    [%EH]{retag(感動詞-一般, ええ_에)}
+    (> [%TRAILED] [%HELD]*8 [EOS | p=補助記号-括弧閉])
+
+rule answer_level.small_question =
+    (< [BOS | p=補助記号])
+    [%SMALL_EH]{retag(感動詞-一般, ええ_에)}
+    (> [p=補助記号 s=、|…|‥|ー|~|〜] [!%SENTENCE_STOP_MARK]*40? [p=補助記号 s=?])
 
 rule answer_level.reluctant_question =
     (< [BOS | p=補助記号])
@@ -23,6 +56,12 @@ rule answer_level.yes_plain_small_kana =
     (< [BOS | p=補助記号])
     [p=感動詞 l=ええ s=えぇ]{retag(感動詞-一般, ええ_응)}
     (> [p=補助記号 s=、|。] [!%POLITE_ENDING_WORD !%SENTENCE_STOP_MARK]*40? [%PLAIN_SENTENCE_CLOSE] [p=補助記号 !s=、]*3? [EOS | %SENTENCE_STOP_MARK])
+    (!> [!p=空白]*40? [p=助動詞 l=です|ます])
+
+rule answer_level.yes_small_agreed =
+    (< [BOS | p=補助記号])
+    [%SMALL_EH]{retag(感動詞-一般, ええ_응)}
+    (> [p=補助記号 s=、|…|‥] [%TRAILED]*8 [%AGREE_LEAD] [!%POLITE_ENDING_WORD !%SENTENCE_STOP_MARK]*40? [%PLAIN_SENTENCE_CLOSE] [p=補助記号 !s=、]*3? [EOS | %SENTENCE_STOP_MARK])
     (!> [!p=空白]*40? [p=助動詞 l=です|ます])
 
 rule answer_level.no_plain =
@@ -47,3 +86,9 @@ rule answer_level.no_plain_hearsay =
     [p=感動詞 l=いいえ|いえ s=いいえ|いえ]{retag(感動詞-一般, いいえ_아니)}
     (> [p=補助記号 s=、|…|。] [!%POLITE_ENDING_WORD !%SENTENCE_STOP_MARK]*40? [p=助詞-準体助詞 s=ん] [p=助動詞 l=です adj] [p=助詞 s=って adj])
     (!> [!p=空白]*40? [%POLITE_ENDING_WORD] [EOS | !s=って])
+
+rule answer_level.small_hesitant =
+    (< [BOS | p=補助記号])
+    [%SMALL_EH]{retag(感動詞-一般, ええ_에)}
+    (> [p=補助記号 s=…|‥|ー|~|〜])
+    (!> [%TRAILED] [%TRAILED]*8 [%AGREE_LEAD])

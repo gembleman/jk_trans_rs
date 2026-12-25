@@ -1,6 +1,7 @@
 phase analysis
 
 use common::analysis_tails::{%IMPERATIVE_END, %IMPERATIVE_END_COMMA, %IMPERATIVE_QUOTE_TAIL}
+use common::people::{%PERSON_WLSP}
 
 rule final_imperative.tate_verb =
     (< [!(p=助詞-格助詞 s=を)])
@@ -22,8 +23,31 @@ rule final_imperative.oke_te_quote =
     [p=名詞 s=おけ]{token(p=動詞-非自立可能 l=置く t=五段-カ行 f=命令形)}
     (> %IMPERATIVE_QUOTE_TAIL)
 
+rule final_imperative.tate_again =
+    (< [BOS | p=補助記号 | p=感動詞])
+    (!< [p=動詞 !s=立て] [p=補助記号 s=、])
+    [p=動詞 t=下一段- f=連用形|終止形-促音便 !fk=fused s=立て|立てっ l=立てる | p=名詞-普通名詞-助数詞可能 s=立て]{token(p=動詞-一般 l=立ち上がる t=五段-ラ行 f=命令形)}
+    (> [p=補助記号 s=、|!|…] [p=補助記号 s=…]* [p=接続詞]? [s=立て|立てっ | p=動詞 l=立つ|立ち上がる | p=動詞 f=命令形])
+
+rule final_imperative.tate_calling_person =
+    (< [BOS | p=補助記号 | p=感動詞])
+    (!< [p=動詞] [p=補助記号 s=、])
+    [p=動詞 t=下一段- f=連用形 !fk=fused s=立て l=立てる | p=名詞-普通名詞-助数詞可能 s=立て]{token(p=動詞-一般 l=立ち上がる t=五段-ラ行 f=命令形)}
+    (> [p=補助記号 s=、|!] [p=連体詞]? [p=名詞|代名詞 %PERSON_WLSP | p=名詞-固有名詞-人名] [p=接尾辞]*? [p=助詞-終助詞 s=よ]? [%IMPERATIVE_END])
+
+rule final_imperative.tate_vocative =
+    (< [BOS | p=補助記号 | p=感動詞])
+    (!< [p=動詞] [p=補助記号 s=、])
+    [p=動詞 t=下一段- f=連用形 !fk=fused s=立て l=立てる | p=名詞-普通名詞-助数詞可能 s=立て]{token(p=動詞-一般 l=立ち上がる t=五段-ラ行 f=命令形)}
+    (> [p=補助記号 s=、|!] [p=連体詞]? [p=名詞|代名詞|形状詞] [p=接尾辞|名詞|形状詞 | s=・]*? [p=助詞-終助詞 s=よ]? [p=補助記号 s=!])
+
 rule final_imperative.tate_noun =
     (< [BOS | p=補助記号])
+    [p=名詞-普通名詞-助数詞可能 s=立て]{token(p=動詞-一般 l=立ち上がる t=五段-ラ行 f=命令形)}
+    (> [p=助詞-終助詞 s=よ]? [p=補助記号-括弧閉]* [%IMPERATIVE_END])
+
+rule final_imperative.tate_after_count =
+    (< [p=名詞-数詞] [s=度|回])
     [p=名詞-普通名詞-助数詞可能 s=立て]{token(p=動詞-一般 l=立ち上がる t=五段-ラ行 f=命令形)}
     (> [p=助詞-終助詞 s=よ]? [p=補助記号-括弧閉]* [%IMPERATIVE_END])
 
@@ -38,3 +62,13 @@ rule final_imperative.shine =
     ね:[p=助詞-終助詞 s=ね adj]
     (> [p=助詞-終助詞 s=よ]? [p=補助記号-括弧閉]* [%IMPERATIVE_END])
     => 死, ね => merge(死 s=$s p=動詞-一般 l=死ぬ t=五段-ナ行 f=命令形 k=シネ)
+
+rule final_imperative.doke_after_break =
+    (!< [p=動詞 | p=助詞-接続助詞])
+    [p=助動詞 l=とく s=どけ f=仮定形]{token(p=動詞-一般 l=退ける t=下一段-カ行 f=連用形-一般)}
+    (> [p=助詞-接続助詞 l=て])
+
+rule final_imperative.doke_order_after_break =
+    (!< [p=動詞 | p=助詞-接続助詞])
+    [p=助動詞 l=とく s=どけ f=命令形|仮定形]{token(p=動詞-一般 l=退く t=五段-カ行 f=命令形)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞])

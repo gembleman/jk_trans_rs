@@ -1256,7 +1256,10 @@ impl Choice<'_, '_> {
             GlossVerdict::AmbiguousConjugation
         } else if self.sentence.breaks_suru_verb(at, old.lemma, new.form) {
             GlossVerdict::NounOfSuru
-        } else if self.sentence.precedes_passive_aux(at) && is_affixed_passive(old.lemma, new.lemma) {
+        } else if self.sentence.precedes_passive_aux(at)
+            && (is_affixed_passive(old.lemma, new.lemma)
+                || jk_trans_lexicon::korean_predicate_pos::reads_as_adjective(new.lemma))
+        {
             GlossVerdict::VoiceOfAuxiliary
         } else if self.sentence.leaves_object_without_slot(at, old.lemma, new.form) {
             GlossVerdict::ObjectWithoutSlot

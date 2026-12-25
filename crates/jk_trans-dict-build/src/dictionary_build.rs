@@ -1,10 +1,13 @@
+use std::borrow::Cow;
+
 use jk_trans_lexicon::dictionary::{Dictionary, DictionaryError, TekiBaseRows};
 use jk_trans_lexicon::ko_gloss::GlossCache;
-use jk_trans_lexicon::lexicon_data::{COLLOCATION_ROWS, DERIVED_COLLOCATION_ROWS};
+use jk_trans_collocation_rows::{COLLOCATION_ROWS, DERIVED_COLLOCATION_ROWS};
 use jk_trans_text::fast_hash::HashSet;
 use jk_trans_text::table_schema;
 
 const TEKI_OPEN_SOURCE: &str = "open";
+const DEFINITION_GLOSS_LAYER: &str = "data/extended.tsv";
 const TEKI_ATTESTED_STANDARD_SOURCE: &str = "std";
 const TEKI_ATTESTED_BASIC_SOURCE: &str = "basic";
 
@@ -24,8 +27,11 @@ pub struct BuiltDictionary {
     pub unanalyzed_glosses: Vec<String>,
 }
 
+pub type DefinitionGlosses = HashSet<(Box<str>, Box<str>)>;
+
 pub fn full_from_tsv(
     sources: &[WordSource],
+    definitions: &DefinitionGlosses,
     gloss_cache: &GlossCache<'_>,
     sino_verbal_nouns: HashSet<Box<str>>,
     teki_bases: TekiBaseRows,
@@ -38,7 +44,12 @@ pub fn full_from_tsv(
     }
     for WordSource { path, text } in sources {
         dictionary.begin_origin_file(path);
-        dictionary.load_tsv_no_compact(text).map_err(|error| load_error(path, error))?;
+        let kept = if path == DEFINITION_GLOSS_LAYER {
+            without_rows(text, definitions)
+        } else {
+            Cow::Borrowed(text.as_str())
+        };
+        dictionary.load_tsv_no_compact(&kept).map_err(|error| load_error(path, error))?;
     }
     dictionary.finish_bulk_load(
         DERIVED_COLLOCATION_ROWS,
@@ -49,6 +60,32 @@ pub fn full_from_tsv(
     )?;
     let unanalyzed_glosses = dictionary.attach_gloss_analysis(gloss_cache);
     Ok(BuiltDictionary { dictionary, unanalyzed_glosses })
+}
+
+fn without_rows<'a>(text: &'a str, skipped: &DefinitionGlosses) -> Cow<'a, str> {
+    if skipped.is_empty() {
+        return Cow::Borrowed(text);
+    }
+    let is_skipped = |line: &str| {
+        let mut cells = line.split('\t');
+        let head = cells.next().unwrap_or_default();
+        let gloss = cells.nth(1).unwrap_or_default();
+        skipped.contains(&(head.into(), gloss.into()))
+    };
+    let mut kept = String::with_capacity(text.len());
+    for line in text.split_inclusive('\n') {
+        if is_skipped(line.trim_end_matches(['\r', '\n'])) {
+            kept.push('\n');
+        } else {
+            kept.push_str(line);
+        }
+    }
+    Cow::Owned(kept)
+}
+
+pub fn definition_glosses(text: &str) -> Result<DefinitionGlosses, String> {
+    let rows = table_schema::DEFINITION_GLOSSES.rows(text)?;
+    Ok(rows.iter().map(|row| (row.cell(0).into(), row.cell(1).into())).collect())
 }
 
 fn load_error(path: &str, error: DictionaryError) -> String {

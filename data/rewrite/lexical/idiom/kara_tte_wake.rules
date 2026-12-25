@@ -10,7 +10,7 @@ rule kara_tte_wake.tame =
 
 rule kara_tte_wake.copula =
     [p=助動詞 l=だ s=だ]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)}
-    (> [p=助詞-接続助詞 s=から] [p=助動詞|助詞-副助詞 s=って] [p=名詞 l=訳|事] [s=じゃ|で])
+    (> [p=助詞-接続助詞 s=から] [p=助動詞|助詞-副助詞 s=って] [p=名詞 l=訳|事] [s=じゃ|で] [s=も|は|ない|なかっ|なく|あり|ござい])
 
 rule kara_tte_wake.also =
     [p=助詞-接続助詞 s=から]{token(s=の p=助詞-準体助詞 l=の)}
@@ -23,3 +23,44 @@ rule kara_tte_wake.sou_iu =
     [p=助動詞|助詞-副助詞 s=って]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
     [p=名詞 l=訳|事]{lemma("そういうわけ_그런 건")}
     (> [s=じゃ|で] [s=は|ない|なかっ|なく|あり|ござい])
+
+rule kara_tte_wake.to_iu_copula =
+    [p=助動詞 l=だ s=だ]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)}
+    (> [p=助詞-接続助詞 s=から] [s=と] [l=言う s=いう|言う] [p=名詞 l=訳] [s=じゃ|で] [s=も|は|ない|なかっ|なく|あり|ござい])
+
+rule kara_tte_wake.to_iu_no_copula =
+    [p=助動詞 l=だ s=だ]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)}
+    (> [p=助詞-接続助詞 s=から] [s=と] [l=言う s=いう|言う] [p=助詞-準体助詞 l=の] [s=も] [l=有る])
+
+rule kara_tte_wake.to_iu_not_but =
+    [p=助詞-接続助詞 s=から]{token(s=の p=助詞-準体助詞 l=の)}
+    [s=と]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    [l=言う s=いう|言う]{token(s=そんな p=連体詞 l=そんな f=)}
+    [p=名詞 l=訳]{token(s=の p=助詞-準体助詞 l=の)}
+    (> [s=じゃ|で] [s=は]? [s=なく])
+
+rule kara_tte_wake.to_iu_not =
+    [p=助詞-接続助詞 s=から]{token(s=の p=助詞-準体助詞 l=の)}
+    [s=と]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    [l=言う s=いう|言う]{blank}
+    [p=名詞 l=訳]{lemma("そういうわけ_그런 건")}
+    (> [s=じゃ|で] [s=は|ない|なかっ|なく|あり|ござい])
+
+rule kara_tte_wake.to_iu_also =
+    [p=助詞-接続助詞 s=から]{token(s=の p=助詞-準体助詞 l=の)}
+    [s=と]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    [l=言う s=いう|言う]{token(s=そんな p=連体詞 l=そんな f=)}
+    (> [p=助詞-準体助詞 l=の] [s=も] [l=有る])
+
+rule kara_tte_wake.to_iu_wake_also =
+    [p=助詞-接続助詞 s=から]{token(s=の p=助詞-準体助詞 l=の)}
+    [s=と]{token(s=で p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    [l=言う s=いう|言う]{blank}
+    [p=名詞 l=訳]{lemma(そういうわけ)}
+    (> [s=じゃ|で] [s=も])
+
+rule kara_tte_wake.reason_pause =
+    (< [p=助動詞 l=だ s=だ] [p=助詞-接続助詞 s=から] [p=助動詞|助詞-副助詞 s=って])
+    [p=名詞 l=事]{blank}
+    [s=で]{blank}
+    (> [p=補助記号])

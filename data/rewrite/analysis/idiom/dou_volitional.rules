@@ -1,9 +1,15 @@
 phase analysis
 
+rule dou_volitional.plain_to_person =
+    どう:[p=副詞 l=どう]
+    suru:[p=動詞 l=為る f=意志推量形 adj]
+    (> [p=名詞-固有名詞-人名 adj])
+    => どう, suru => merge(s=$s p=感動詞-一般 l=どうしよう_어떡하지 t= f= k=$k fresh)
+
 rule dou_volitional.plain =
     どう:[p=副詞 l=どう]
     suru:[p=動詞 l=為る f=意志推量形 adj]
-    (> [p=補助記号 | EOS])
+    (> [p=補助記号 | EOS | p=名詞|代名詞|接頭辞|感動詞|副詞|接続詞|連体詞|形状詞|形容詞|動詞])
     => どう, suru => merge(s=$s p=副詞 l=どうしよう_어떡하지 t= f= k=$k fresh)
 
 rule dou_volitional.plain_tte_omou =
@@ -12,11 +18,35 @@ rule dou_volitional.plain_tte_omou =
     (> [p=助詞 s=って adj] [p=動詞 l=思う])
     => どう, suru => merge(s=$s p=副詞 l=どうしよう_어떡하지 t= f= k=$k fresh)
 
+rule dou_volitional.plain_quoted_worry =
+    (< [!p=補助記号 !p=助詞-格助詞 !p=助詞-係助詞])
+    どう:[p=副詞 l=どう]
+    suru:[p=動詞 l=為る f=意志推量形 adj]
+    (> [p=助詞 s=って adj])
+    (!> [p=助詞] [p=補助記号])
+    (!> [p=助詞] [p=助詞]? [p=動詞 l=言う|聞く|申す])
+    => どう, suru => merge(s=$s p=副詞 l=どうしよう_어떡하지 t= f= k=$k fresh)
+
+rule dou_volitional.plain_after_condition =
+    (< [p=助動詞|助詞 s=たら|だら] [p=補助記号]?)
+    どう:[p=副詞 l=どう]
+    suru:[p=動詞 l=為る f=意志推量形 adj]
+    (> [p=助詞 s=って|と adj])
+    (!> [p=助詞] [p=助詞]? [p=動詞 l=言う|聞く|申す])
+    => どう, suru => merge(s=$s p=副詞 l=どうしよう_어떡하지 t= f= k=$k fresh)
+
+rule dou_volitional.polite_to_person =
+    どう:[p=副詞 l=どう]
+    shi:[p=動詞 l=為る f=連用形 adj]
+    mashou:[p=助動詞 l=ます f=意志推量形 adj]
+    (> [p=名詞-固有名詞-人名 adj])
+    => どう, shi, mashou => merge(s=$s p=感動詞-一般 l=どうしましょう_어떡하죠 t= f= k=$k fresh)
+
 rule dou_volitional.polite =
     どう:[p=副詞 l=どう]
     shi:[p=動詞 l=為る f=連用形 adj]
     mashou:[p=助動詞 l=ます f=意志推量形 adj]
-    (> [p=補助記号 | EOS])
+    (> [p=補助記号 | EOS | p=名詞|代名詞|接頭辞|感動詞|副詞|接続詞|連体詞|形状詞|形容詞|動詞])
     => どう, shi, mashou => merge(s=$s p=副詞 l=どうしましょう_어떡하죠 t= f= k=$k fresh)
 
 rule dou_volitional.polite_tte_omou =
@@ -24,4 +54,23 @@ rule dou_volitional.polite_tte_omou =
     shi:[p=動詞 l=為る f=連用形 adj]
     mashou:[p=助動詞 l=ます f=意志推量形 adj]
     (> [p=助詞 s=って adj] [p=動詞 l=思う])
+    => どう, shi, mashou => merge(s=$s p=副詞 l=どうしましょう_어떡하죠 t= f= k=$k fresh)
+
+rule dou_volitional.polite_quoted_worry =
+    (< [!p=補助記号 !p=助詞-格助詞 !p=助詞-係助詞])
+    どう:[p=副詞 l=どう]
+    shi:[p=動詞 l=為る f=連用形 adj]
+    mashou:[p=助動詞 l=ます f=意志推量形 adj]
+    (> [p=助詞 s=って adj])
+    (!> [p=助詞] [p=補助記号])
+    (!> [p=助詞] [p=助詞]? [p=動詞 l=言う|聞く|申す])
+    => どう, shi, mashou => merge(s=$s p=副詞 l=どうしましょう_어떡하죠 t= f= k=$k fresh)
+
+rule dou_volitional.polite_after_condition =
+    (< [p=助動詞|助詞 s=たら|だら] [p=補助記号]?)
+    どう:[p=副詞 l=どう]
+    shi:[p=動詞 l=為る f=連用形 adj]
+    mashou:[p=助動詞 l=ます f=意志推量形 adj]
+    (> [p=助詞 s=って|と adj])
+    (!> [p=助詞] [p=助詞]? [p=動詞 l=言う|聞く|申す])
     => どう, shi, mashou => merge(s=$s p=副詞 l=どうしましょう_어떡하죠 t= f= k=$k fresh)

@@ -258,7 +258,7 @@ fact before_third_person_topic : bool @seg = third_person_topic_dep && !second_p
 
 scan before_speaker_cue : bool @seg = back over tok from self
     stop guard(sentence_end) | [s=「|『]
-    find latest guard(first_person_subject) | [s=じゃあ|じゃ|それじゃ|それじゃあ|では|さて|ちょっと|お風呂|風呂|トイレ|シャワー|お手洗い]
+    find latest guard(first_person_subject) | [p=感動詞 l=よし] | [s=じゃあ|じゃ|それじゃ|それじゃあ|では|さて|ちょっと|お風呂|風呂|トイレ|シャワー|お手洗い]
 
 scan before_future_cue : bool @seg = back over tok from self
     stop guard(sentence_end) | [s=「|『]

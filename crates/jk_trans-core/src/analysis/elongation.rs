@@ -20,10 +20,12 @@ pub const PROLONGED_SOUND_MARK: char = 'ー';
 const SMALL_WA: char = 'ゎ';
 const SMALL_E: char = 'ぇ';
 const E_VOWEL: char = 'え';
+const WESTERN_GOOD: [char; 2] = ['え', 'え'];
+const TE_FORM_ENDINGS: [char; 2] = ['て', 'で'];
 const A_VOWEL: char = 'あ';
 const U_VOWEL: char = 'う';
 const I_VOWEL: char = 'い';
-const SOKUON: [char; 2] = ['っ', 'ッ'];
+pub(super) const SOKUON: [char; 2] = ['っ', 'ッ'];
 const MIN_TAIL_VOWELS: usize = 2;
 const MIN_WORD_LIKE_TAIL_VOWELS: usize = 3;
 const MIN_LENGTHENED_MORAE: usize = 2;
@@ -49,7 +51,7 @@ struct ElongationRun {
     phrase_initial: bool,
 }
 
-fn is_elongation_mark(character: char) -> bool {
+pub(crate) fn is_elongation_mark(character: char) -> bool {
     is_small_vowel(character) || is_long_mark(character)
 }
 
@@ -67,7 +69,7 @@ fn accepts_run(base: char, marks: &[char]) -> bool {
     (is_kana_base || is_kanji(base)) && !untouched_long_run && !foreign_spelling
 }
 
-fn is_kana_or_kanji(character: char) -> bool {
+pub(super) fn is_kana_or_kanji(character: char) -> bool {
     is_hiragana(character)
         || matches!(KanaScript::of(character), Some(KanaScript::Katakana))
         || is_kanji(character)
@@ -386,8 +388,10 @@ impl DrawnInside {
         let marks: Vec<char> =
             view.chars_in(base + 1..end).filter(|&c| vowel_letter(c).is_some()).collect();
         let small = marks.iter().copied().any(is_small_vowel);
+        let before_nasal = view.char_at(end).is_some_and(|next| MORAIC_NASALS.contains(&next));
+        let is_word = before_nasal && is_western_good_after_te(view, base + 1, end);
         let drawn = small || marks.len() >= MIN_FULL_VOWEL_RUN;
-        drawn.then(|| Self::spanning(view, base, end))
+        (drawn && !is_word).then(|| Self::spanning(view, base, end))
     }
 
     fn marked_kanji(view: &CharView, base: usize) -> Option<Self> {
@@ -419,7 +423,9 @@ impl DrawnInside {
     fn drawl_end(&self, text: &str) -> usize {
         let drawn_on = &text[self.start..self.end];
         let drawl = drawn_on.trim_end_matches(is_long_mark);
-        let inside = self.goes_on_as_word(text) || text[self.end..].starts_with(MORAIC_NASALS);
+        let inside = self.goes_on_as_word(text)
+            || self.goes_on_past_sokuon(text)
+            || text[self.end..].starts_with(MORAIC_NASALS);
         if drawl.is_empty() || inside {
             self.end
         } else {
@@ -479,6 +485,30 @@ impl DrawnInside {
         })
     }
 
+    fn goes_on_past_sokuon(&self, text: &str) -> bool {
+        let rest = &text[self.end..];
+        rest.starts_with(SOKUON)
+            && rest.trim_start_matches(SOKUON).chars().next().is_some_and(is_kana_or_kanji)
+    }
+
+    fn joins_across_sokuon(
+        &self,
+        text: &str,
+        plain: &NormalizedToken,
+        before: &NormalizedDocument,
+    ) -> bool {
+        let rest = &text[self.end..];
+        let tail_start = text.len() - rest.trim_start_matches(SOKUON).len();
+        let joined_end = plain.source_range.end + (self.end - self.start);
+        let long_tail = text
+            .get(tail_start..joined_end)
+            .is_some_and(|tail| mora_count(tail.chars()) >= MIN_LENGTHENED_MORAE);
+        let unfit = pos::VERB | pos::AUX_VERB | pos::INTERJECTION | pos::NOUN_PROPER;
+        long_tail
+            && !plain.token.is(unfit)
+            && !before.tokens.iter().any(|found| self.covered_by(found, joined_end))
+    }
+
     fn closes_word(&self, text: &str) -> bool {
         let rest = text[self.end..].trim_start_matches(SOKUON);
         !rest.chars().next().is_some_and(is_kana_or_kanji)
@@ -514,7 +544,7 @@ impl DrawnInside {
     fn may_win(&self, text: &str, before: &NormalizedDocument) -> bool {
         if self.follows_kanji(text) {
             !self.is_read_through(before)
-        } else if self.is_drawn_before_nasal(text) {
+        } else if self.is_drawn_before_nasal(text) || self.goes_on_past_sokuon(text) {
             !self.is_inflected_in(before)
         } else if self.goes_on_as_word(text) {
             !self.is_inflected_in(before)
@@ -545,6 +575,9 @@ impl DrawnInside {
         }
         if self.is_drawn_before_nasal(text) {
             return self.takes_nasal(text, plain, after);
+        }
+        if self.goes_on_past_sokuon(text) {
+            return self.joins_across_sokuon(text, plain, before);
         }
         if self.goes_on_as_word(text) {
             let joined = spans && inflects(&plain.token) && !self.is_inflected_in(before);
@@ -638,7 +671,9 @@ impl DrawnNasal {
         let base = start.checked_sub(1)?;
         let vowel = base_vowel(view.expect_char_at(base))?;
         let echoes = |c: char| is_long_mark(c) || vowel_letter(c) == Some(vowel);
-        let is_drawn = start < nasal && view.chars_in(start..nasal).all(echoes);
+        let is_drawn = start < nasal
+            && view.chars_in(start..nasal).all(echoes)
+            && !is_western_good_after_te(view, start, nasal);
         is_drawn.then(|| Self {
             has_long_mark: view.chars_in(start..nasal).any(is_long_mark),
             is_cry: is_cry(view, nasal),
@@ -677,6 +712,11 @@ impl DrawnNasal {
                     document.tokens[before].token.is(pos::VERB | pos::AUX_VERB)
                 }))
     }
+}
+
+fn is_western_good_after_te(view: &CharView, start: usize, nasal: usize) -> bool {
+    TE_FORM_ENDINGS.contains(&view.expect_char_at(start - 1))
+        && view.chars_in(start..nasal).eq(WESTERN_GOOD)
 }
 
 fn is_cry(view: &CharView, nasal: usize) -> bool {
@@ -880,7 +920,8 @@ impl VowelTail {
         let after_interjection = before.next().is_some_and(|found| {
             found.token.is(pos::INTERJECTION) && found.source_range.end == base.source_range.start
         });
-        morae >= MIN_LENGTHENED_MORAE && !after_interjection
+        let may_be_the_cry = after_interjection && !base.token.surface.chars().any(is_kanji);
+        morae >= MIN_LENGTHENED_MORAE && !may_be_the_cry
     }
 
     fn cut(&self, text: &str, document: &NormalizedDocument) -> Option<usize> {

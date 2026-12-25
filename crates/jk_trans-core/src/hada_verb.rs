@@ -147,6 +147,17 @@ pub fn is_basic_hada_adjective(noun: &str, head_surface: &str) -> bool {
             .is_some_and(|adjective| names_head_kanji(adjective.hanja, head_surface))
 }
 
+pub fn is_attributive_hada_adjective(noun: &str, head_surface: &str, attributive: bool) -> bool {
+    let takes_mimetic = attributive && crate::dictionary::is_reduplicated(noun);
+    noun.chars().count() >= MIN_BASIC_ADJECTIVE_SYLLABLES
+        && TABLE
+            .get()
+            .adjectives
+            .get(noun)
+            .filter(|adjective| adjective.basic || takes_mimetic)
+            .is_some_and(|adjective| names_head_kanji(adjective.hanja, head_surface))
+}
+
 pub fn basic_adjective_named_by(head_surface: &str) -> Option<&'static str> {
     if !head_surface.chars().all(is_kanji) {
         return None;

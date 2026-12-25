@@ -1,4 +1,5 @@
 phase lexical
+use common::people::{%PERSON_WLSP}
 
 rule judged.kudaranai =
     [p=動詞 l=下る f=未然形 s=下ら]{blank}
@@ -135,11 +136,12 @@ rule judged.donata_ka =
 
 rule judged.sokora_juu =
     [p=代名詞 l=其処|此処 s=そこ|そこい|ここ]{retag(名詞-普通名詞-一般, そこら中_사방)}
-    [s=ら adj]{blank}
+    [s=ら|いら adj]{blank}
     [s=中|じゅう adj]{blank}
 
 rule judged.maitta_na =
     (< [BOS | p=補助記号|感動詞|副詞])
+    (!< [s=よく] [s=ぞ]?)
     [p=動詞 l=参る f=連用形]{blank}
     [p=助動詞 s=た adj]{token(s=困る p=形容詞-一般 l=参った_곤란하다 t=形容詞 f=終止形-一般)}
     (> [p=助詞-終助詞 s=な|ね|わ|なあ|なぁ|ねえ])
@@ -214,7 +216,7 @@ rule judged.ni_tsuite_kuru =
 
 rule judged.kokora_de =
     [p=代名詞 l=此処]{retag(副詞, ここらで_이쯤에서)}
-    [s=ら adj]{blank}
+    [s=ら|いら adj]{blank}
     [s=で adj]{blank}
 
 rule judged.kakete_mo_ii =
@@ -365,7 +367,8 @@ rule judged.shouchi_shinai =
     (!< [s=を|は])
     [p=名詞 l=承知]{blank}
     [p=動詞 l=為る adj]{retag(動詞-一般, "承知する_가만 두다")}
-    (> [p=助動詞 l=ない f=終止形|連体形])
+    (> [p=助動詞 l=ます]? [p=助動詞 l=ない|ず|ぬ f=終止形|連体形])
+    (!> [p=助動詞 l=ます] [p=助動詞 l=ず] [p=助動詞 l=です] [p=助動詞 l=た])
 
 rule judged.nanorinaru_name =
     (!< [s=と|って|を])
@@ -481,6 +484,8 @@ rule judged.koto_alias =
 rule judged.maitta_yare =
     (< [BOS | p=補助記号|感動詞|代名詞|助詞-係助詞] [p=補助記号]?)
     (!< [nc=person] [s=は|も])
+    (!< [p=代名詞|名詞 %PERSON_WLSP | p=接尾辞 l=さん|ちゃん|君|様|達 | p=名詞-固有名詞-人名] [p=助詞-格助詞 s=に] [p=助詞-係助詞 s=は|も])
+    (!< [s=よく] [s=ぞ]?)
     [p=動詞 l=参る s=参っ]{blank}
     [p=助動詞 s=た adj]{token(s=困る p=形容詞-一般 l=参った_곤란하다 t=形容詞 f=終止形-一般)}
     (> [p=助詞-終助詞|補助記号 | EOS])

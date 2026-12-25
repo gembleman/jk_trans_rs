@@ -657,6 +657,7 @@ fn ni_iku_host_function(function: &[Token]) -> Option<bool> {
 struct ExistenceHost {
     negated: bool,
     past: bool,
+    light: bool,
 }
 
 impl ExistenceHost {
@@ -678,9 +679,11 @@ impl ExistenceHost {
             || ni_iku == Some(true);
         let accepted_function = first_function.is_empty() || negated || past || ni_iku.is_some();
         let verb_host = first.content(tokens).last().is_some_and(|token| {
-            token.is(pos::VERB) && !semantic_class::has_exact_lemma(token, SemClass::IuDekiruLemma)
+            (token.is(pos::VERB) || token.is(pos::SUFFIX_VERBAL))
+                && !semantic_class::has_exact_lemma(token, SemClass::IuDekiruLemma)
         });
-        (accepted_function && verb_host).then_some(Self { negated, past })
+        let light = is_bare_light_verb(first.content(tokens));
+        (accepted_function && verb_host).then_some(Self { negated, past, light })
     }
 
     fn accepts(self, existence: &Token, koto_marked: bool) -> bool {
@@ -690,7 +693,7 @@ impl ExistenceHost {
             && (existence.form.is(JaForm::Terminal) || existence.form.is(JaForm::Adnominal));
         (is_aru || (!self.negated && is_nai))
             && (!self.negated || koto_marked)
-            && (koto_marked || self.past || nai_closes)
+            && (koto_marked || self.past || nai_closes || (self.light && is_aru))
     }
 }
 
@@ -1019,6 +1022,11 @@ pub fn ends_with_terminal_aux(first_function: &[Token]) -> bool {
         }
         _ => semantic_class::has_exact_lemma(last, SemClass::AuxTerminalLemma),
     }
+}
+
+pub fn is_bare_light_verb(content: &[Token]) -> bool {
+    matches!(content, [verb]
+        if semantic_class::has_exact_lemma(verb, SemClass::VoiceKotoGapLightVerb))
 }
 
 fn is_negation_only_function(first_function: &[Token]) -> bool {

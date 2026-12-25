@@ -3,6 +3,7 @@ use jk_trans_lexicon::adverb_verb::{LightVerbStems, light_verb_stems};
 use crate::token::{CopulaForm, pos};
 use crate::transfer::grammar::nominal_chain::{is_tari_suru_host, tari_suru_adjective_stem};
 use super::te_aux::BECOME_GE_DOE;
+use crate::transfer::context::facts_native_u11::subject_first_person;
 use super::*;
 
 const SURU_LEMMA: &str = "為る";
@@ -83,6 +84,7 @@ pub fn select_predicate_stem<'t>(
     let ki_idiom = ki_idiom_of_predicate(head.tokens, head.bunsetsu);
     let stem = ki_idiom_stem(&head, ki_idiom, stem);
     let stem = omoidasu_stem(&head, stem);
+    let stem = thing_sensed_stem(&head, stem);
     let stem = hiraku_open_stem(&head, stem);
     let has_godan_potential_base =
         head_has_godan_potential_base(&head, adj_become.is_some(), adj_potential);
@@ -315,7 +317,8 @@ fn adverb_verb_stem(head: &PredicateHead<'_>, stem: Stem) -> Stem {
 
 fn ki_idiom_stem(head: &PredicateHead<'_>, ki_idiom: Option<KiIdiom>, stem: Stem) -> Stem {
     let ki_stem = ki_idiom.and_then(|idiom| {
-        let stem = Stem::from_rule_form(idiom.predicate_dictionary_form(), PredKind::Action)?;
+        let kind = if idiom == KiIdiom::Seem { PredKind::Descriptive } else { PredKind::Action };
+        let stem = Stem::from_rule_form(idiom.predicate_dictionary_form(), kind)?;
         let verb = head.content_tokens.first()?;
         Some(if verb.is_lemma(pos::VERB, "出来る") {
             sahen_potential_stem(&stem)
@@ -333,9 +336,62 @@ fn ki_idiom_stem(head: &PredicateHead<'_>, ki_idiom: Option<KiIdiom>, stem: Stem
     ki_tsuku_stem(head.content_tokens, ki_idiom, stem, head.content_span())
 }
 
+const SENSE_KOREAN_STEM: &str = "느끼";
+
+fn thing_sensed_stem(head: &PredicateHead<'_>, stem: Stem) -> Stem {
+    let voiced = head
+        .function()
+        .first()
+        .is_some_and(|aux| aux.is_passive_aux() || aux.is_causative_aux());
+    if stem.text != SENSE_KOREAN_STEM || voiced || !quality_of_thing_is_sensed(head) {
+        return stem;
+    }
+    passive_stem(&stem, false, None, None)
+}
+
+fn quality_of_thing_is_sensed(head: &PredicateHead<'_>) -> bool {
+    head.ctx.prev.lazy.env_and_index().is_some_and(|(env, predicate)| {
+        let Some(quality) = predicate.checked_sub(1) else {
+            return false;
+        };
+        let is_quality = |bunsetsu: &Bunsetsu| {
+            bunsetsu.function(env.tokens).is_empty()
+                && bunsetsu.content(env.tokens).last().is_some_and(|token| {
+                    token.is(pos::ADJECTIVE) && token.has_continuative_surface()
+                })
+        };
+        if !is_quality(&env.segments[quality]) {
+            return false;
+        }
+        for bunsetsu in env.segments[..quality].iter().rev() {
+            if bunsetsu.kind == BunsetsuKind::Predicate && !is_quality(bunsetsu) {
+                return false;
+            }
+            let Some(particle) = bunsetsu.function(env.tokens).last() else {
+                continue;
+            };
+            if particle.is_surface(pos::CASE_PARTICLE, "を") {
+                return false;
+            }
+            if particle.is_ga_case_particle() {
+                return bunsetsu
+                    .content(env.tokens)
+                    .last()
+                    .is_some_and(|noun| !subject_first_person(noun));
+            }
+        }
+        false
+    })
+}
+
 fn omoidasu_stem(head: &PredicateHead<'_>, stem: Stem) -> Stem {
     if omoidasu_transitive(head.content_tokens, head.function(), head.ctx.scope.object_before) {
-        Stem::new("떠올리", PredKind::Action)
+        let recalled = Stem::new("떠올리", PredKind::Action);
+        if head.content_tokens.last().is_some_and(is_godan_potential) {
+            potential_stem(&recalled)
+        } else {
+            recalled
+        }
     } else {
         stem
     }

@@ -1,0 +1,8 @@
+phase analysis
+
+rule mochiron_no_koto =
+    head:[p=副詞|形状詞 l=勿論|無論]
+    の:[s=の p=助詞 adj]
+    こと:[s=こと|事 p=名詞 adj]
+    (!> [p=助詞 s=を|が|に|は])
+    => head, の, こと => merge(s=$s p=副詞 l=$head.l t= f= k=モチロン fresh)

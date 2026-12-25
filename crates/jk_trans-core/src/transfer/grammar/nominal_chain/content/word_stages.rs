@@ -10,14 +10,15 @@ use crate::transfer::carry_log::CarryStage;
 use crate::transfer::rule_log::SpanSite;
 use crate::transfer::humble_pronoun::is_humbled_by_me;
 use crate::transfer::grammar::predicate_chain::voice::passive_stem;
-use crate::transfer::lexicon::{kata_noun_of, record_site_chars};
+use crate::transfer::inflection::realize_prospective;
+use crate::transfer::lexicon::{HostedAdnominal, HostedNoun, hosted_noun_after, record_site_chars};
 use crate::transfer::pattern_trace::{self, Outcome, Phase, Record};
 use super::*;
 use crate::own_error;
 use crate::symbol_map::{KINSHIP_PLAIN, KINSHIP_SAMA};
 use crate::transfer::spoken_gloss::{WordSite, voice_words};
 use super::super::affix_tight::{
-    SingleTokenWord, is_bound_suffix_form, tighten_affixes, tighten_digit_units,
+    SingleTokenWord, is_bound_suffix_form, tighten_affixes, tighten_digit_units, tighten_headwords,
     tighten_prefix_run,
 };
 use super::super::stages::first_hit;
@@ -137,6 +138,7 @@ pub fn translate_content_read_at(
     tighten_affixes(&mut words, &singles);
     let terminal_single = terminal_single.filter(|&index| is_ordinary_terminal(&words, index));
     tighten_digit_units(&mut words, &singles);
+    tighten_headwords(&mut words, &singles);
     ContentRead { words, terminal_single }
 }
 
@@ -250,6 +252,7 @@ fn held_by_previous(scan: &WordScan<'_>, words: &mut Vec<NominalWord>) -> Option
 fn word_stage(scan: &WordScan<'_>, words: &mut Vec<NominalWord>) -> Option<usize> {
     first_hit!(|member| member(scan, &mut *words);
         "HeldByPrevious" => held_by_previous,
+        "BodyName" => body_name,
         "Table.Opening" => word_table::opening_rows,
         "Futari" => futari,
         "GoPrefix" => go_prefix,
@@ -766,6 +769,7 @@ fn numeral_lexeme(scan: &WordScan<'_>, words: &mut Vec<NominalWord>) -> Option<u
         if let Some(compound_len) = push_compound_beyond_numeral(scan, words, lexeme.len) {
             return Some(compound_len);
         }
+        let lexeme = with_ordinal_me(content_tokens, offset, lexeme);
         let last_token = &content_tokens[offset + lexeme.len - 1];
         let tight_start = is_arabic_digit_token(token) || unit_attaches_to_digits(content_tokens, offset);
         let tight_end = is_arabic_digit_token(last_token)
@@ -798,11 +802,24 @@ fn korean_name(scan: &WordScan<'_>, words: &mut Vec<NominalWord>) -> Option<usiz
     Some(consumed)
 }
 
+fn body_name(scan: &WordScan<'_>, words: &mut Vec<NominalWord>) -> Option<usize> {
+    let token = scan.token();
+    if !token.mark.body_name {
+        return None;
+    }
+    words.push(match user_spelling(scan.dictionary, &token.surface, token) {
+        Some(korean) => NominalWord::plain(korean, "lex.user_spelling"),
+        None => NominalWord::plain(sino_name_reading(&token.surface)?, "lex.body_name"),
+    });
+    Some(1)
+}
+
 fn suffix_name(scan: &WordScan<'_>, words: &mut Vec<NominalWord>) -> Option<usize> {
     let name = suffix_name_at(scan.dictionary, scan.tokens, scan.offset)?;
     let user = user_spelling(scan.dictionary, &name.spelling, scan.token());
-    let (korean, rule) = user.map_or((name.korean, "lex.suffix_name"), |korean| (korean, "lex.user_spelling"));
-    let word = if name.has_fused_title { format!("{korean} 님") } else { korean.to_owned() };
+    let (korean, rule) = user
+        .map_or((name.korean, "lex.suffix_name"), |korean| (korean.into(), "lex.user_spelling"));
+    let word = if name.has_fused_title { format!("{korean} 님") } else { korean.into_owned() };
     words.push(NominalWord::plain(word, rule));
     Some(name.consumed)
 }
@@ -925,13 +942,16 @@ fn sino_prefixed(scan: &WordScan<'_>, words: &mut Vec<NominalWord>) -> Option<us
 fn renyou_kata(scan: &WordScan<'_>, words: &mut Vec<NominalWord>) -> Option<usize> {
     let token = scan.token();
     let suffix = scan.next_token()?;
-    let noun = kata_noun_of(suffix)?;
-    let stem = if is_renyou_kata(token, Some(suffix)) {
+    let HostedNoun { noun, adnominal } = hosted_noun_after(token, suffix)?;
+    let stem = if is_renyou_host_of_noun(token, Some(suffix)) {
         kata_host_stem(scan.dictionary, token)
     } else {
         nominal_host_kata_stem(scan.dictionary, token)
     }?;
-    let adnominal = realize_adnominal(&stem, Tense::NonPast);
+    let adnominal = match adnominal {
+        HostedAdnominal::Present => realize_adnominal(&stem, Tense::NonPast),
+        HostedAdnominal::Prospective => realize_prospective(&stem, Tense::NonPast),
+    };
     words.push(NominalWord::plain(format!("{adnominal} {noun}"), "lex.renyou_kata"));
     Some(2)
 }
@@ -987,8 +1007,25 @@ fn renyou_noun(scan: &WordScan<'_>, words: &mut Vec<NominalWord>) -> Option<usiz
     None
 }
 
+fn manner_of_noun_renyou(scan: &WordScan<'_>, words: &mut Vec<NominalWord>) -> Option<usize> {
+    let manner = scan.next_token()?;
+    if !manner.is(pos::SUFFIX_NOMINAL)
+        || !matches!(manner.surface.as_ref(), "ぶり" | "っぷり")
+        || !scan.token().surface.chars().any(is_unified_kanji_or_repeat_mark)
+    {
+        return None;
+    }
+    let stem = nominal_host_kata_stem(scan.dictionary, scan.token())?;
+    let text = format!("{} 모습", realize_adnominal(&stem, Tense::NonPast));
+    words.push(NominalWord::plain(text, "lex.renyou_suffix"));
+    Some(2)
+}
+
 fn renyou_suffix_word(scan: &WordScan<'_>, words: &mut Vec<NominalWord>) -> Option<usize> {
     let token = scan.token();
+    if let Some(consumed) = manner_of_noun_renyou(scan, words) {
+        return Some(consumed);
+    }
     if let Some(suffix) = renyou_suffix(token, scan.next_token())
         && let Some(entry) = realize_content_word(scan.dictionary, token)
         && entry.shape.has(GlossShape::PREDICATE)

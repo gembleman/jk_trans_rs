@@ -459,14 +459,17 @@ fn after_break_admits_topic_no(after: crate::transfer::grammar::AfterSoftBreak<'
             Some(function) => function.is(pos::AUX_VERB),
             None => first.is_some_and(|first| {
                 first.is(pos::ADJECTIVAL_NOUN)
-                    || semantic_class::has_sym(
-                        first.surface.sym(),
-                        SemClass::PcTopicNoBeforePredicate2,
-                    )
+                    || first.is(pos::NOUN_COMMON_ADJECTIVAL_CAPABLE)
+                    || states_without_copula(first)
             }),
         },
+        BunsetsuKind::Adverbial => first.is_some_and(states_without_copula),
         _ => false,
     }
+}
+
+fn states_without_copula(token: &Token) -> bool {
+    semantic_class::has_sym(token.surface.sym(), SemClass::PcTopicNoBeforePredicate2)
 }
 
 pub fn head_before(input: &ChainInput<'_>, cursor: usize) -> JaHead {

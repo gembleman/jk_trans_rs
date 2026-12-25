@@ -18,3 +18,201 @@ rule kana_name_split.three =
     (> [p=接尾辞-名詞的-一般 s=@PERSON_HONORIFIC_SUFFIXES adj])
     anchor a: s=*
     => a, b, c => merge(s=$s p=名詞-固有名詞-人名-名 l=$s t= f= k= fresh)
+
+rule kana_name_split.long_head =
+    (< [BOS | p=補助記号 | p=助詞])
+    a:[p=副詞|名詞|形容詞|感動詞 s:any[2:4] s=ー$ !l=もう|そう|こう|ああ|どう !s=もー|さー|そー|こー|あー|どー|ねー|なー|ねぇー !s=@PERSON_HONORIFIC_SUFFIXES]
+    b:[s:hira s:any[1:2] !p=助詞 !p=助動詞 !p=感動詞 !p=接続詞 !p=連体詞 !s=@PERSON_HONORIFIC_SUFFIXES adj | s:hira s:any[2:3] !s=おっ !p=助詞 !p=助動詞 !p=感動詞 !p=接続詞 !p=連体詞 !p=名詞 !s=@PERSON_HONORIFIC_SUFFIXES adj]
+    (> [p=接尾辞-名詞的-一般 s=@PERSON_HONORIFIC_SUFFIXES adj | p=名詞 s=先輩|先生 adj])
+    anchor a: s=*
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k=$k fresh=和)
+
+rule kana_name_split.long_tail =
+    (< [BOS | p=補助記号 | p=助詞])
+    a:[p=副詞|名詞 s:hira s:any[1:3] | p=動詞 f=連用形-促音便 s:hira s:any[1:3]]
+    b:[p=副詞 s:any[2:3] s=ー$ !s=ねー$|にー$|とー|かー|ばー|じー adj]
+    (> [p=接尾辞-名詞的-一般 s=@PERSON_HONORIFIC_SUFFIXES adj | p=名詞 s=先輩|先生 adj])
+    anchor a: s=*
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k=$k fresh=和)
+
+rule kana_name_split.particle_opens_clause =
+    (< [BOS | p=補助記号 !p=補助記号-括弧閉])
+    a:[p=助詞 !p=助詞-終助詞 s:hira s:any[1:2] !s=と|も]
+    b:[s:hira s:any[1:3] p=助詞-終助詞|副詞|動詞|名詞 !s=@PERSON_HONORIFIC_SUFFIXES adj]
+    (> [p=接尾辞-名詞的-一般 s=@PERSON_HONORIFIC_SUFFIXES adj])
+    anchor a: s=*
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k=$k fresh=和)
+
+rule kana_name_split.adverb_beat_before_title =
+    (< [BOS | p=補助記号 | p=助詞])
+    a:[p=名詞|助詞 s:hira s:any[1:4]]
+    b:[p=副詞 s:hira s:any[1:2] !s=う adj | p=副詞 s:hira s:any[2:3] s[1:2]:"ゃゅょ" adj]
+    (> [p=名詞 s=先輩|先生 adj])
+    anchor a: s=*
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k=$k fresh=和)
+
+rule kana_name_split.filler_verb =
+    (< [BOS | p=補助記号 | p=助詞])
+    a:[p=感動詞 s:hira s:any[1:2]]
+    b:[p=動詞 f=連用形 s:hira s:any[2:4] adj]
+    (> [p=接尾辞-名詞的-一般 s=@PERSON_HONORIFIC_SUFFIXES adj | p=名詞 s=先輩|先生 adj])
+    anchor a: s=*
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k=$k fresh=和)
+
+rule kana_name_split.long_tail_cut =
+    (< [BOS | p=補助記号 | p=助詞])
+    a:[p=動詞 f=連用形-促音便 s:hira s:any[1:3]]
+    b:[p=助動詞 s:hira s:any[1:2] !l=た|ちゃう|ちまう|とく|てる adj]
+    c:[p=補助記号 s=ー adj]
+    (> [p=接尾辞-名詞的-一般 s=@PERSON_HONORIFIC_SUFFIXES adj | p=名詞 s=先輩|先生 adj])
+    anchor c: s=ー
+    => a, b, c => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k=$k fresh=和)
+
+rule kana_name_split.grandmother_long =
+    a:[p=名詞-普通名詞 s=おば]
+    b:[p=補助記号 s=ー adj]
+    (> [p=接尾辞-名詞的-一般 s=ちゃん|さん|さま|様 adj])
+    anchor b: s=ー
+    => a, b => split(token(s=お p=接頭辞 l=御 t= f= k=オ fresh=和) + token(s=ばー p=名詞-普通名詞-一般 l=婆 t= f= k=バー fresh=和))
+
+rule kana_name_split.grandfather_long =
+    a:[p=名詞-普通名詞 s=おじ]
+    b:[p=補助記号 s=ー adj]
+    (> [p=接尾辞-名詞的-一般 s=ちゃん|さん|さま|様 adj])
+    anchor b: s=ー
+    => a, b => split(token(s=お p=接頭辞 l=御 t= f= k=オ fresh=和) + token(s=じー p=名詞-普通名詞-一般 l=爺 t= f= k=ジー fresh=和))
+
+rule kana_name_split.kanji_before_uncounted_to =
+    (!< [p=名詞-数詞])
+    a:[!p=名詞-数詞 !p=名詞-普通名詞 !p=名詞-固有名詞-地名 !p=助詞 !p=助動詞 !p=補助記号 !p=接頭辞 s:han s:any[1:2]]
+    b:[p=名詞-普通名詞-助数詞可能 s=斗 adj]
+    anchor b: s=斗
+    => a, b => merge(s=$s p=名詞-固有名詞-人名-名 l=$s t= f= k=$k fresh=固)
+
+rule kana_name_split.unknown_kata_short_head =
+    (!< [s:kata adj])
+    a:[p=名詞-普通名詞-一般|名詞-固有名詞 !p=名詞-固有名詞-人名-姓 s:kata[1:3] l:kata]
+    b:[p=名詞-普通名詞-一般|名詞-固有名詞 s:kata l:kata adj]
+    (!> [p=名詞|接尾辞 !s:hira !s:han adj])
+    where !(b: s=$a.s)
+    anchor a: s=*
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k=$s fresh=固)
+
+rule kana_name_split.unknown_kata_short_tail =
+    (!< [s:kata adj])
+    a:[p=名詞-普通名詞-一般|名詞-固有名詞 !p=名詞-固有名詞-人名-姓 s:kata l:kata]
+    b:[p=名詞-普通名詞-一般|名詞-固有名詞 s:kata[1:3] l:kata adj]
+    (!> [p=名詞|接尾辞 !s:hira !s:han adj])
+    where !(b: s=$a.s)
+    anchor a: s=*
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k=$s fresh=固)
+
+rule kana_name_split.kata_one_letter_tail =
+    (!< [s:kata adj])
+    a:[p=名詞-普通名詞-一般|名詞-固有名詞|形状詞-一般 s:kata[2:]]
+    b:[p=名詞 s:kata[1:2] !s=ガ|ハ|ヲ|ニ|モ|ノ|ヨ|ネ !l=ザ-the adj]
+    (!> [p=名詞|接尾辞|助詞-格助詞 s:kata adj | s=て|た|ちゃっ|ちゃう adj])
+    anchor a: s=*
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k=$s fresh=固)
+
+rule kana_name_split.native_before_unknown_kata =
+    (!< [s:kata adj])
+    a:[p=名詞-普通名詞-一般 s:kata[1:3] !l:kata]
+    b:[p=名詞-普通名詞-一般|名詞-固有名詞-人名 s:kata[1:4] l:kata adj]
+    (!> [p=名詞|接尾辞 s:kata adj])
+    anchor a: s=*
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k=$s fresh=固)
+
+rule kana_name_split.kata_particle_letter_head =
+    (< [BOS | p=補助記号 | p=助詞 s:hira])
+    a:[p=助詞 s=モ|ヘ|サ|ノ|ハ|ニ|ガ|ヲ]
+    b:[p=名詞-普通名詞|名詞-固有名詞|副詞 s:kata !s=ッ$ adj]
+    anchor a: s=*
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k=$s fresh=固)
+
+rule kana_name_split.kata_letter_tail_before_particle =
+    (!< [s:kata adj])
+    a:[p=名詞-普通名詞|名詞-固有名詞 s:kata !s=ー$|ッ$]
+    b:[s=ハ|ガ|フ|タ|ス adj]
+    (> [p=助詞 s=が|を|は|も|に|の|と|って|ね adj | p=接尾辞-名詞的 s=@PERSON_HONORIFIC_SUFFIXES adj])
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k=$s fresh=固)
+
+rule kana_name_split.kata_ka_tail =
+    (!< [s:kata adj])
+    a:[p=名詞-普通名詞|名詞-固有名詞 s:kata !s=ー$|ッ$]
+    b:[p=助詞 s=カ adj]
+    (> [EOS | p=補助記号-句点|補助記号-読点 | p=助詞 s=が|を|は|も|に|の|と|って adj])
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k=$s fresh=固)
+
+rule kana_name_split.filler_letter_before_name =
+    (< [BOS | p=補助記号])
+    a:[p=感動詞 s:hira s:any[1:2] !s=ん]
+    b:[p=名詞-固有名詞 s:hira !s=ぅ$|ゅ$ adj]
+    anchor a: s=*
+    => a, b => merge(s=$s p=名詞-固有名詞-人名-名 l=$s t= f= k=$s fresh=固)
+
+rule kana_name_split.numeral_before_pet_suffix =
+    a:[p=名詞-数詞 s:hira|kata !s=じっ|にぃ|にー]{token(p=名詞-固有名詞-人名-名 l=$a.s|kata t= f= k=$a.s|kata fresh=固)}
+    (> [p=接尾辞-名詞的-一般 s=くん|ちゃん|君|たん adj])
+    anchor a: s=*
+
+rule kana_name_split.grandfather_clipped =
+    a:[p=名詞-数詞 s=じっ]{token(p=名詞-普通名詞-一般 l=爺 t= f= k=ジッ fresh=和)}
+    (> [p=接尾辞-名詞的-一般 s=ちゃん|さん adj])
+    anchor a: s=じっ
+
+rule kana_name_split.predicate_before_pet_suffix =
+    (< [BOS | p=補助記号|接続詞|感動詞|連体詞 | p=助詞 s=を|に|の|が|は|と|も|で|へ])
+    a:[p=動詞|形状詞 s:hira s:any[2:4] !s=そんな|こんな|あんな|どんな]{token(p=名詞-固有名詞-人名-名 l=$a.s|kata t= f= k=$a.s|kata fresh=固)}
+    (> [p=接尾辞-名詞的-一般 s=くん|ちゃん adj])
+    anchor a: s=*
+
+rule kana_name_split.kun_read_as_verb =
+    (< [BOS | p=補助記号|助詞|連体詞|副詞])
+    a:[p=副詞 s:hira s:any[2:3] | p=動詞 f=連体形-一般 s:hira s:any[2:3]]{token(p=名詞-固有名詞-人名-名 l=$a.s|kata t= f= k=$a.s|kata fresh=固)}
+    b:[p=動詞|副詞 s=くん adj]{token(p=接尾辞-名詞的-一般 l=君 t= f= k=クン)}
+    (> [s=って|ってば adj])
+    anchor b: s=くん
+
+rule kana_name_split.kun_read_as_verb_before_tara =
+    (< [BOS | p=補助記号|助詞|連体詞|副詞])
+    a:[p=副詞 s:hira s:any[2:3] | p=動詞 f=連体形-一般 s:hira s:any[2:3]]{token(p=名詞-固有名詞-人名-名 l=$a.s|kata t= f= k=$a.s|kata fresh=固)}
+    b:[p=動詞|副詞 s=くん adj]{token(p=接尾辞-名詞的-一般 l=君 t= f= k=クン)}
+    c:[s=たら|ったら]{token(p=助詞-副助詞 l=たら t= f=)}
+    (> [EOS | p=補助記号 adj])
+    anchor b: s=くん
+
+rule kana_name_split.adverb_before_pronoun_kimi =
+    a:[p=副詞 s=こう|こー|そー]{token(p=名詞-固有名詞-人名-名 l=$a.s|kata t= f= k=$a.s|kata fresh=固)}
+    b:[p=代名詞 s=君 adj]{token(p=接尾辞-名詞的-一般 l=君 t= f= k=クン)}
+    (!> [p=助詞 s=に|が|は|も adj] [p=動詞 l=言う|思う|考える adj])
+    anchor b: s=君
+
+rule kana_name_split.sou_before_kimi =
+    a:[p=副詞 s=そう]{token(p=名詞-固有名詞-人名-名 l=ソウ t= f= k=ソウ fresh=固)}
+    b:[p=代名詞 s=君 adj]{token(p=接尾辞-名詞的-一般 l=君 t= f= k=クン)}
+    (> [EOS | p=補助記号 | p=助詞 s=の adj | p=助動詞 s=だ adj])
+    anchor b: s=君
+
+rule kana_name_split.distance_before_kimi =
+    a:[p=副詞|形状詞 s=はるか]{token(p=名詞-固有名詞-人名-名 l=ハルカ t= f= k=ハルカ fresh=固)}
+    b:[p=代名詞 s=君 adj]{token(p=接尾辞-名詞的-一般 l=君 t= f= k=クン)}
+    (!> [p=助詞 s=より|の adj] [s=方|ほう adj])
+    anchor b: s=君
+
+rule kana_name_split.adverb_ya_before_title =
+    (< [BOS | p=補助記号])
+    a:[p=副詞 s:hira s:any[2:3] !s=そう|どう|こう|ああ]
+    b:[p=助詞-副助詞 s=や adj]
+    (> [p=名詞 s=先輩|先生 adj | p=接尾辞-名詞的-一般 s=くん|ちゃん|さん adj])
+    anchor b: s=や
+    => a, b => merge(s=$s p=名詞-固有名詞-人名-名 l=$s t= f= k=$s fresh=固)
+
+rule kana_name_split.tan_read_as_past =
+    (< [BOS | p=補助記号|助詞|感動詞])
+    a:[p=名詞 s:hira|kata s:any[2:4]]{token(p=名詞-固有名詞-人名-名 l=$a.s|kata t= f= k=$a.s|kata fresh=固)}
+    b:[p=助動詞 s=た l=た adj]
+    c:[s=ん adj]
+    (> [EOS | p=補助記号|形容詞|形状詞|感動詞 | p=助詞 s=が|は|も|を|に|と])
+    anchor b: s=た
+    => b, c => merge(s=$s p=接尾辞-名詞的-一般 l=たん t= f= k=タン fresh=和)

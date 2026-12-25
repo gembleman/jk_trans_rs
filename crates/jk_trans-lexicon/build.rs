@@ -38,7 +38,11 @@ fn bake_sino_headwords(out_dir: &Path) {
         if !seen.insert((surface, headword)) {
             panic!("{}", row.cell_error(1, "the same headword appears earlier"));
         }
-        keys.push(format!("{surface}\u{0}{headword}"));
+        let key = format!("{surface}\u{0}{headword}");
+        if !row.cell(2).is_empty() {
+            keys.push(format!("{key}\u{0}"));
+        }
+        keys.push(key);
     }
     keys.sort_unstable();
     let mut builder = fst::SetBuilder::memory();

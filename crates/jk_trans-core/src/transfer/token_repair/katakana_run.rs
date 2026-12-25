@@ -1,7 +1,7 @@
 use super::*;
 use super::names::is_given_name_honorific;
 use crate::katakana_fragments;
-use crate::katakana_spellings::is_known_spelling;
+use crate::katakana_spellings::{is_known_spelling, one_word_form, reference_form};
 use crate::katakana_words::{CorpusReading, corpus_reading};
 use crate::transfer::lexicon::peek_content_word;
 use crate::analysis::hiragana_vowel;
@@ -37,10 +37,40 @@ fn is_native_fragment(dictionary: &Dictionary, part: &Token) -> bool {
     katakana_fragments::is_fragment(part) && has_native_gloss(dictionary, part)
 }
 
+fn is_drawn_out_word(parts: &[Token]) -> bool {
+    matches!(parts, [_, mark] if is_long_marks(&mark.surface))
+}
+
+fn is_cut_against_references(parts: &[Token]) -> bool {
+    !is_drawn_out_word(parts)
+        && parts.iter().any(|part| !part.is(pos::NOUN_COMMON))
+        && reference_form(&joined_surface(parts)).is_some()
+}
+
+fn piece_glosses(dictionary: &Dictionary, parts: &[Token]) -> String {
+    parts
+        .iter()
+        .filter_map(|part| peek_content_word(dictionary, part))
+        .flat_map(|entry| entry.korean.chars().filter(|&c| c != '_' && c != ' '))
+        .collect()
+}
+
+fn is_cut_name_written_as_one_word(dictionary: &Dictionary, parts: &[Token]) -> bool {
+    let was_cut_from_a_word = parts.iter().any(|part| !part.is(pos::NOUN_COMMON))
+        || parts.iter().all(katakana_fragments::is_fragment_surface);
+    !is_drawn_out_word(parts)
+        && !parts.iter().all(|part| part.is(pos::PRONOUN))
+        && was_cut_from_a_word
+        && one_word_form(&joined_surface(parts))
+            .is_some_and(|form| !piece_glosses(dictionary, parts).starts_with(form))
+}
+
 fn is_unregistered_name_run(dictionary: &Dictionary, parts: &[Token]) -> bool {
     let surface = joined_surface(parts);
     parts.len() >= 2
-        && parts.iter().any(|part| is_native_fragment(dictionary, part))
+        && (is_cut_against_references(parts)
+            || parts.iter().any(|part| is_native_fragment(dictionary, part))
+            || is_cut_name_written_as_one_word(dictionary, parts))
         && !is_registered_whole(dictionary, &surface)
 }
 
@@ -173,6 +203,43 @@ fn merged_token(parts: &[Token], run: MergedRun) -> Token {
     }
 }
 
+fn source_spelling<'d>(document: &'d NormalizedDocument, index: usize) -> &'d str {
+    document.tokens.get(index).map_or("", |token| &document.source[token.source_range.clone()])
+}
+
+fn is_written_in_katakana(token: &Token, source: &str) -> bool {
+    is_katakana_piece(token)
+        || (!source.is_empty()
+            && source.chars().all(|c| matches!(c, 'ァ'..='ヺ' | 'ー'))
+            && kana_to_hiragana(source) == token.surface.as_ref())
+}
+
+fn respelled_name_run(
+    tokens: &SlottedTokens,
+    document: &NormalizedDocument,
+    dictionary: &Dictionary,
+    head: usize,
+) -> Option<(usize, Token)> {
+    let written = |at: usize| is_written_in_katakana(&tokens[at], source_spelling(document, at));
+    if !written(head) {
+        return None;
+    }
+    let limit = (head + 1..tokens.len()).find(|&at| !written(at)).unwrap_or(tokens.len());
+    let end = tokens.view(document).joined_until(head, limit);
+    let parts = &tokens[head..end];
+    if parts.len() < 2 || parts.iter().all(is_katakana_piece) {
+        return None;
+    }
+    let spelling: String = (head..end).map(|at| source_spelling(document, at)).collect();
+    if reference_form(&spelling).is_none() || is_registered_whole(dictionary, &spelling) {
+        return None;
+    }
+    let mut merged = merged_token(parts, unqualified_name());
+    merged.surface = TokenText::from(spelling.as_str());
+    merged.lemma = merged.surface.clone().into();
+    Some((end, merged))
+}
+
 pub fn merge_katakana_fragments(
     tokens: &mut SlottedTokens,
     document: &NormalizedDocument,
@@ -180,23 +247,30 @@ pub fn merge_katakana_fragments(
 ) {
     let mut head = 0;
     while head < tokens.len() {
+        if let Some((end, merged)) = respelled_name_run(tokens, document, dictionary, head) {
+            replace_run(tokens, head, end, merged);
+            head = end;
+            continue;
+        }
         if !is_katakana_piece(&tokens[head]) {
             head += 1;
             continue;
         }
         let end = katakana_run_end(tokens, document, head);
-        let Some(run) = merged_run(tokens, document, dictionary, head, end) else {
-            head = end;
-            continue;
-        };
-        let last = end - 1;
-        let merged = merged_token(&tokens[head..end], run);
-        for slot in head..last {
-            tokens.vacate_moved_into(slot, last);
+        if let Some(run) = merged_run(tokens, document, dictionary, head, end) {
+            let merged = merged_token(&tokens[head..end], run);
+            replace_run(tokens, head, end, merged);
         }
-        tokens[last] = merged;
         head = end;
     }
+}
+
+fn replace_run(tokens: &mut SlottedTokens, head: usize, end: usize, merged: Token) {
+    let last = end - 1;
+    for slot in head..last {
+        tokens.vacate_moved_into(slot, last);
+    }
+    tokens[last] = merged;
 }
 
 fn is_long_marks(surface: &str) -> bool {

@@ -195,6 +195,7 @@ pub struct Dictionary {
     person_phrases: Vec<Box<str>>,
     pinned_phrases: PinnedPhraseTrie,
     next_order: u32,
+    longest_key_chars: usize,
     hit_store: HitStore,
     overwritten_rows: Vec<OverwrittenRow>,
     row_origins: Option<Box<RowOrigins>>,
@@ -487,6 +488,7 @@ impl Default for Dictionary {
             person_phrases: Vec::new(),
             pinned_phrases: PinnedPhraseTrie::default(),
             next_order: 0,
+            longest_key_chars: 0,
             hit_store: HitStore::default(),
             overwritten_rows: Vec::new(),
             row_origins: None,
@@ -807,6 +809,11 @@ impl Dictionary {
 
     pub fn has_gap(&self) -> bool {
         self.gap.is_some()
+    }
+
+    pub fn longest_key_chars(&self) -> usize {
+        let gap = self.gap.as_deref().map_or(0, |gap| gap.longest_key_chars);
+        self.longest_key_chars.max(gap)
     }
 
     pub fn has_overlay_words(&self) -> bool {

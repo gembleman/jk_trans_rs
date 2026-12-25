@@ -30,6 +30,13 @@ rule echo_datte.finite =
     (> [p=助詞-副助詞 s=って adj] [p=補助記号-句点|補助記号-一般|補助記号-括弧閉 | EOS])
     => v, だ => merge(v s=$s)
 
+rule echo_datte.greeting =
+    (< [p=感動詞 s=ます$|ました$])
+    だ:[p=助動詞 l=だ s=だ adj]
+    って:[p=助詞-副助詞 s=って adj]
+    (> [EOS | p=補助記号-句点|補助記号-一般|補助記号-括弧閉 | p=助詞-終助詞])
+    => だ, って => merge(s=$s p=助詞-副助詞 l=って t= f= k=ッテ)
+
 rule echo_datte.potential_imperative =
     v:[p=動詞 t=下一段- f=連用形|未然形 !fk=fused s[-1:]:"えけげせてねべめれ" $s.len==$l.len $s[-1:]|edan==$l[-1:]]
     だ:[p=助動詞 l=だ s=だ f=終止形 adj]

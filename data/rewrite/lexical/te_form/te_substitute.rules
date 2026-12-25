@@ -5,3 +5,17 @@ rule te_substitute.ni_kawatte =
     [p=動詞 l=変わる|代わる|替わる|変える|換わる s=^代|^替|^換 f=連用形]
     te:[p=助詞-接続助詞 s=て|で adj]{lemma("=")}
     => mark te cause_te
+
+rule te_substitute.speech_de_gozaru =
+    (< [p=動詞|形容詞|助動詞 !l=だ|です f=終止形|連体形])
+    [p=助詞-接続助詞 s=で]{blank}
+    [l=御座る s=ござる adj]{blank}
+
+rule te_substitute.speech_de_gozarou =
+    (< [p=動詞|形容詞|助動詞 !l=だ|です f=終止形|連体形])
+    [p=助詞-接続助詞 s=で]{blank}
+    [l=御座る s=ござろう adj]{token(s=だろう p=助動詞 l=だ t=助動詞-ダ f=意志推量形)}
+
+rule te_substitute.te_gozaimasu =
+    (< [p=動詞|形容詞|助動詞 f=連用形] [p=助詞-接続助詞 s=て|で])
+    [p=動詞 l=御座る]{token(l=有る)}

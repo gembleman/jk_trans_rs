@@ -104,6 +104,7 @@ gloss	morphs
 가까이 쳐들어가다	가까이/MAG 쳐들어가/VV+다/EF
 가까이 하다	가까이/MAG 하/VV+다/EF
 가까이하기 어렵다	가까이/MAG+하/XSV+기/ETN 어렵/VA+다/EF
+가까이하다	가까이/MAG+하/XSV+다/EF
 가깝게 느끼게 되다	가깝/VA+게/EC 느끼/VV+게/EC 되/VV+다/EF
 가깝게 하다	가깝/VA+게/EC 하/VX+다/EF
 가깝다	가깝/VA+다/EF
@@ -378,6 +379,7 @@ gloss	morphs
 감격에 겨워하다	감격/NNG+에/JKB 겨워하/VV+다/EF
 감격의 눈물을 흘리다	감격/NNG+의/JKG 눈물/NNG+을/JKO 흘리/VV+다/EF
 감격한 나머지 눈물을 흘리다	감격/NNG+하/XSV+ㄴ/ETM 나머지/NNG 눈물/NNG+을/JKO 흘리/VV+다/EF
+감격해 눈물을 흘리다	감격/NNG+하/XSV+아/EC 눈물/NNG+을/JKO 흘리/VV+다/EF
 감금하다	감금/NNG+하/XSV+다/EF
 감기 걸리다	감기/NNG 걸리/VV+다/EF
 감기 들다	감기/NNG 들/VV+다/EF
@@ -499,6 +501,7 @@ gloss	morphs
 갖다	갖/VV+다/EF
 갖다 대다	갖/VV+다/EC 대/VV+다/EF
 갖다 바치다	갖/VV+다/EC 바치/VV+다/EF
+갖다 주다	갖/VV+다/EC 주/VV+다/EF
 갖지 않다	갖/VV+지/EC 않/VX+다/EF
 갖추다	갖추/VV+다/EF
 갖추어져 있다	갖추/VV+어/EC+지/VX+어/EC 있/VX+다/EF
@@ -607,6 +610,7 @@ gloss	morphs
 거슬리다	거슬리/VV+다/EF
 거역하다	거역/NNG+하/XSV+다/EF
 거의 다	거의/MAG 다/MAG
+거의 다 되다	거의/MAG 다/MAG 되/VV+다/EF
 거의 만족하고 있다	거의/MAG 만족/NNG+하/XSV+고/EC 있/VX+다/EF
 거의 없다	거의/MAG 없/VA+다/EF
 거의 정지가 되다	거의/MAG 정지/NNG+가/JKC 되/VV+다/EF
@@ -666,6 +670,7 @@ gloss	morphs
 건네받다	건네받/VV+다/EF
 건네주다	건네/VV+어/EC+주/VX+다/EF
 건네지다	건네지/VV+다/EF
+건드리다	건드리/VV+다/EF
 건드리면 떨어진다	건드리/VV+면/EC 떨어지/VV+ㄴ다/EF
 건드리면 베인다	건드리/VV+면/EC 베이/VV+ㄴ다/EF
 건물이 생기다	건물/NNG+이/JKS 생기/VV+다/EF
@@ -911,6 +916,7 @@ gloss	morphs
 경배하다	경배/NNG+하/XSV+다/EF
 경배하러 가다	경배/NNG+하/XSV+러/EC 가/VV+다/EF
 경사스럽다	경사/NNG+스럽/XSA+다/EF
+경사지다	경사지/VV+다/EF
 경소하다	경소/NNG+하/XSV+다/EF
 경솔하다	경솔/NNG+하/XSA+다/EF
 경시되다	경시/NNG+되/XSV+다/EF
@@ -1090,7 +1096,6 @@ gloss	morphs
 고속이다	고속/NNG+이/VCP+다/EF
 고스테무요시다	고스테무요시다/NNP
 고시다	고시/VV+다/EF
-고식적이다	고식/NNG+적/XSN+이/VCP+다/EF
 고아하다	고아하/VA+다/EF
 고안해 내다	고안/NNG+하/XSV+아/EC 내/VX+다/EF
 고압적이다	고압/NNG+적/XSN+이/VCP+다/EF
@@ -1173,6 +1178,7 @@ gloss	morphs
 골치를 썩이다	골치/NNG+를/JKO 썩이/VV+다/EF
 골탕을 먹이다	골탕/NNG+을/JKO 먹이/VV+다/EF
 곪다	곪/VV+다/EF
+곯다	곯/VV+다/EF
 곯아떨어지다	곯아떨어지/VV+다/EF
 곰팡내가 많다	곰팡내/NNG+가/JKS 많/VA+다/EF
 곰팡이 냄새가 나다	곰팡이/NNG 냄새/NNG+가/JKS 나/VV+다/EF
@@ -1233,6 +1239,7 @@ gloss	morphs
 공제되다	공제/NNG+되/XSV+다/EF
 공제하다	공제/NNG+하/XSV+다/EF
 공존하다	공존/NNG+하/XSV+다/EF
+공주님 안기를 당하다	공주/NNG+님/XSN 안기/NNG+를/JKO 당하/VV+다/EF
 공중에 뜨다	공중/NNG+에/JKB 뜨/VV+다/EF
 공중에 매달리다	공중/NNG+에/JKB 매달리/VV+다/EF
 공중을 날다	공중/NNG+을/JKO 날/VV+다/EF
@@ -1356,6 +1363,7 @@ gloss	morphs
 괜찮다	괜찮/VA+다/EF
 괜찮습니다	괜찮/VA+습니다/EF
 괜찮았습니다	괜찮/VA+았/EP+습니다/EF
+괜히 기대하다	괜히/MAG 기대/NNG+하/XSV+다/EF
 괴로운 듯하다	괴롭/VA+ㄴ/ETM 듯하/VX+다/EF
 괴로운 상황을 당하다	괴롭/VA+ㄴ/ETM 상황/NNG+을/JKO 당하/VV+다/EF
 괴로운 일을 겪다	괴롭/VA+ㄴ/ETM 일/NNG+을/JKO 겪/VV+다/EF
@@ -1511,6 +1519,7 @@ gloss	morphs
 굳이 닮다	굳이/MAG 닮/VV+다/EF
 굳이 들다	굳이/MAG 들/VV+다/EF
 굳히다	굳히/VV+다/EF
+굴다	굴/VV+다/EF
 굴러 들어가다	굴러/VV 들어가/VV+다/EF
 굴러 들어오다	굴/VV+러/EC 들어오/VV+다/EF
 굴러떨어지다	굴러떨어지/VV+다/EF
@@ -1878,6 +1887,7 @@ gloss	morphs
 기분이 풀리다	기분/NNG+이/JKS 풀리/VV+다/EF
 기분전환을 하다	기분/NNG+전환/NNG+을/JKO 하/VV+다/EF
 기뻐서 우다	기쁘/VA+어서/EC 울/VV+다/EF
+기뻐서 울다	기쁘/VA+어서/EC 울/VV+다/EF
 기뻐하고 있다	기뻐하/VV+고/EC 있/VX+다/EF
 기뻐하다	기뻐하/VV+다/EF
 기뻐해 주다	기뻐하/VV+아/EC 주/VX+다/EF
@@ -1919,7 +1929,6 @@ gloss	morphs
 기염을 토하다	기염/NNG+을/JKO 토하/VV+다/EF
 기요다	기요/NNG+이/VCP+다/EF
 기운 나다	기울/VV+ㄴ/ETM 나/NP+이/VCP+다/EF
-기운을 북돋우다	기운/NNG+을/JKO 북돋우/VV+다/EF
 기운이 나다	기운/NNG+이/JKS 나/VV+다/EF
 기운이 샘솟다	기운/NNG+이/JKS 샘솟/VV+다/EF
 기운이 솟다	기운/NNG+이/JKS 솟/VV+다/EF
@@ -1981,6 +1990,7 @@ gloss	morphs
 긴장하다	긴장/NNG+하/XSV+다/EF
 긴축시키다	긴축/NNG+시키/XSV+다/EF
 긴히 부탁하다	긴히/MAG 부탁/NNG+하/XSV+다/EF
+긷다	긷/VV+다/EF
 길게 머무르다	길/VA+게/EC 머무르/VV+다/EF
 길게 잡다	길/VA+게/EC 잡/VV+다/EF
 길게 잡아 늘이다	길/VA+게/EC 잡/VV+아/EC 늘이/VV+다/EF
@@ -2191,6 +2201,7 @@ gloss	morphs
 꿰뚫다	꿰뚫/VV+다/EF
 꿰뚫어 보다	꿰뚫/VV+어/EC 보/VX+다/EF
 꿰매다	꿰매/VV+다/EF
+뀌다	뀌/VV+다/EF
 끄다	끄/VV+다/EF
 끄덕이다	끄덕이/VV+다/EF
 끄떡도 않다	끄떡/MAG+도/JX 않/VV+다/EF
@@ -2358,6 +2369,7 @@ gloss	morphs
 나이 값도 못하다	나이/NNG 값/NNG+도/JX 못/MAG+하/XSV+다/EF
 나이 들다	나이/NNG 들/VV+다/EF
 나이 차이가 나다	나이/NNG 차이/NNG+가/JKS 나/VV+다/EF
+나이가 많다	나이/NNG+가/JKS 많/VA+다/EF
 나이가 비슷하다	나이/NNG+가/JKS 비슷하/VA+다/EF
 나이는 먹다	나이/NNG+는/JX 먹/VV+다/EF
 나이는 못 속이다	나이/NNG+는/JX 못/MAG 속이/VV+다/EF
@@ -2419,6 +2431,7 @@ gloss	morphs
 날씨가 궂다	날씨/NNG+가/JKS 궂/VA+다/EF
 날씨가 나빠지다	날씨/NNG+가/JKS 나빠지/VV+다/EF
 날씬하다	날씬하/VA+다/EF
+날씬해 보이다	날씬하/VA+아/EC 보이/VV+다/EF
 날씬해 지다	날씬하/VA+아/EC 지/VX+다/EF
 날아 가다	날/VV+아/EC 가/VX+다/EF
 날아 들다	날/VV+아/EC 들/VX+다/EF
@@ -2846,8 +2859,10 @@ gloss	morphs
 누그러지다	누그러지/VV+다/EF
 누나인 척하다	누나/NNG+이/VCP+ㄴ/ETM 척하/VX+다/EF
 누다	누/VV+다/EF
+누락되다	누락/NNG+되/XSV+다/EF
 누렇게 변하다	누렇/VA+게/EC 변하/VV+다/EF
 누르다	누르/VV+다/EF
+누리다	누리/VV+다/EF
 누명을 쓰다	누명/NNG+을/JKO 쓰/VV+다/EF
 누명을 씌우다	누명/NNG+을/JKO 씌우/VV+다/EF
 누비다	누비/VV+다/EF
@@ -2916,6 +2931,7 @@ gloss	morphs
 눈을 뜨다	눈/NNG+을/JKO 뜨/VV+다/EF
 눈을 부릅뜨다	눈/NNG+을/JKO 부릅뜨/VV+다/EF
 눈을 속이다	눈/NNG+을/JKO 속이/VV+다/EF
+눈을 치우다	눈/NNG+을/JKO 치우/VV+다/EF
 눈을 크게 뜨다	눈/NNG+을/JKO 크/VA+게/EC 뜨/VV+다/EF
 눈이 깊다	눈/NNG+이/JKS 깊/VA+다/EF
 눈이 내리다	눈/NNG+이/JKS 내리/VV+다/EF
@@ -3010,6 +3026,7 @@ gloss	morphs
 늦다	늦/VA+다/EF
 늦어져 버리다	늦어지/VV+어/EC 버리/VX+다/EF
 늦어지다	늦어지/VV+다/EF
+늦었다	늦/VA+었/EP+다/EF
 늦잠 자다	늦잠/NNG 자/VV+다/EF
 늦잠을 자다	늦잠/NNG+을/JKO 자/VV+다/EF
 늦지 않다	늦/VA+지/EC 않/VX+다/EF
@@ -3149,6 +3166,7 @@ gloss	morphs
 다양하게 해 보고 있다	다양/NNG+하/XSA+게/EC 하/VX+아/EC 보/VX+고/EC 있/VX+다/EF
 다양하다	다양/NNG+하/XSA+다/EF
 다운 당하다	다운/NNG 당하/VV+다/EF
+다운되다	다운/NNG+되/XSV+다/EF
 다음 말이 안 나오다	다음/NNG 말/NNG+이/JKS 안/MAG 나오/VV+다/EF
 다음과 같다	다음/NNG+과/JKB 같/VA+다/EF
 다음과 같습니다	다음/NNG+과/JKB 같/VA+습니다/EF
@@ -3458,6 +3476,7 @@ gloss	morphs
 더워서 잠을 잘 수가 없다	덥/VA+어서/EC 잠/NNG+을/JKO 자/VV+ㄹ/ETM 수/NNB+가/JKS 없/VA+다/EF
 더위가 심하다	더위/NNG+가/JKS 심하/VA+다/EF
 더위를 먹다	더위/NNG+를/JKO 먹/VV+다/EF
+더위를 식히다	더위/NNG+를/JKO 식히/VV+다/EF
 더위를 쫓다	더위/NNG+를/JKO 쫓/VV+다/EF
 더위를 타다	더위/NNG+를/JKO 타/VV+다/EF
 더위먹다	더위먹/VV+다/EF
@@ -3542,6 +3561,7 @@ gloss	morphs
 도급받다	도급받/VV+다/EF
 도난당하다	도난/NNG+당하/XSV+다/EF
 도달하다	도달/NNG+하/XSV+다/EF
+도달할 수 있다	도달/NNG+하/XSV+ㄹ/ETM 수/NNB 있/VA+다/EF
 도도하게 굴다	도도하/VA+게/EC 굴/VV+다/EF
 도둑맞다	도둑맞/VV+다/EF
 도둑을 연행해 가다	도둑/NNG+을/JKO 연행/NNG+하/XSV+아/EC 가/VX+다/EF
@@ -3602,6 +3622,7 @@ gloss	morphs
 도착하고 있다	도착/NNG+하/XSV+고/EC 있/VX+다/EF
 도착하다	도착/NNG+하/XSV+다/EF
 도착하지 못하고 있다	도착/NNG+하/XSV+지/EC 못하/VX+고/EC 있/VX+다/EF
+도착할 수 있다	도착/NNG+하/XSV+ㄹ/ETM 수/NNB 있/VA+다/EF
 도착해 있다	도착/NNG+하/XSV+아/EC 있/VX+다/EF
 도출되다	도출/NNG+되/XSV+다/EF
 도취되어 듣다	도취/NNG+되/XSV+어/EC 듣/VV+다/EF
@@ -3647,6 +3668,7 @@ gloss	morphs
 돈이 부족하다	돈/NNG+이/JKS 부족/NNG+하/XSA+다/EF
 돈이 썩어 나다	돈/NNG+이/JKS 썩/VV+어/EC 나/VX+다/EF
 돋보이게 하다	돋보이/VV+게/EC 하/VX+다/EF
+돋보이다	돋보이/VV+다/EF
 돋아 나다	돋/VV+아/EC 나/VX+다/EF
 돌고 돌다	돌/VV+고/EC 돌/VV+다/EF
 돌다	돌/VV+다/EF
@@ -3784,6 +3806,7 @@ gloss	morphs
 두 다리 뻗고 자다	두/MMN 다리/NNG 뻗/VV+고/EC 자/VV+다/EF
 두 배로 갚다	두/MMN 배/NNG+로/JKB 갚/VV+다/EF
 두 사람 다	두/MMN 사람/NNG 다/MAG
+두 손 들다	두/MMN 손/NNG 들/VV+다/EF
 두 손 들었습니다	두/MMN 손/NNG 들/VV+었/EP+습니다/EF
 두 손을 모으다	두/MMN 손/NNG+을/JKO 모으/VV+다/EF
 두각을 나타내다	두각/NNG+을/JKO 나타내/VV+다/EF
@@ -3986,6 +4009,7 @@ gloss	morphs
 들은체 만체하다	듣/VV+은/ETM+체/NNB 만체/VA+하/VX+다/EF
 들을 줄 알다	듣/VV+을/ETM 줄/NNB 알/VV+다/EF
 들이다	들이/VV+다/EF
+들이닥치다	들이닥치/VV+다/EF
 들이대다	들이대/VV+다/EF
 들이마시다	들이마시/VV+다/EF
 들이밀다	들이밀/VV+다/EF
@@ -3994,6 +4018,7 @@ gloss	morphs
 들이쬐다	들이쬐/VV+다/EF
 들이켜다	들이켜/VV+다/EF
 들이키다	들이키/VV+다/EF
+들추다	들추/VV+다/EF
 들추어내다	들추어내/VV+다/EF
 들켜 버리다	들키/VV+어/EC 버리/VX+다/EF
 들키다	들키/VV+다/EF
@@ -4030,6 +4055,7 @@ gloss	morphs
 등한시되다	등한시/NNG+되/XSV+다/EF
 디스하다	디스/NNG+하/XSV+다/EF
 따 내다	따/VV+아/EC 내/VX+다/EF
+따귀를 맞다	따귀/NNG+를/JKO 맞/VV+다/EF
 따금한 맛을 보다	따금하/VA+ㄴ/ETM 맛/NNG+을/JKO 보/VV+다/EF
 따끈따끈하다	따끈따끈/MAG+하/XSA+다/EF
 따끔거리다	따끔거리/VV+다/EF
@@ -4069,6 +4095,7 @@ gloss	morphs
 딱 질색이다	딱/MAG 질색/NNG+이/VCP+다/EF
 딱딱하다	딱딱하/VA+다/EF
 딱딱해지다	딱딱하/VA+아/EC+지/VX+다/EF
+딱밤을 맞다	딱밤/NNG+을/JKO 맞/VV+다/EF
 딱지를 붙이다	딱지/NNG+를/JKO 붙이/VV+다/EF
 딱하게 됐습니다	딱하/VA+게/EC 되/VV+었/EP+습니다/EF
 딱하다	딱하/VA+다/EF
@@ -4088,6 +4115,7 @@ gloss	morphs
 땀투성이가 되다	땀/NNG+투성이/XSN+가/JKC 되/VV+다/EF
 땅거미지다	땅거미지/NNG+이/VCP+다/EF
 땅딸막하다	땅딸막하/VA+다/EF
+땅을 파다	땅/NNG+을/JKO 파/VV+다/EF
 땋아 올리다	땋/VV+아/EC 올리/VV+다/EF
 때가 끼다	때/NNG+가/JKS 끼/VV+다/EF
 때가 무르익다	때/NNG+가/JKS 무르익/VV+다/EF
@@ -4294,10 +4322,12 @@ gloss	morphs
 라기보다	라/VV+기/ETN+보다/JKB
 라는 것이 되다	이/VCP+라는/ETM 것/NNB+이/JKC 되/VV+다/EF
 라면 아주 좋아하다	라면/NNG 아주/MAG 좋아하/VV+다/EF
+라이트업하다	라이트/NNG+업/NNG+하/XSV+다/EF
 람바다	람/VV+바/NNG+다/EF
+러프하다	러프하/VA+다/EF
 럽다	럽/VA+다/EF
 레벨을 높일다	레벨/NNG+을/JKO 높이/VV+ㄹ다/EF
-레트르하다	레트르하/VA+다/EF
+레트로하다	레트/NNG+로/JKB+하/VV+다/EF
 렌가의 구붙임에 대해 전구에 다	렌가/NNP+의/JKG 구붙/NNG+이/VCP+ㅁ/ETN+에/JKB 대하/VV+아/EC 전구/NNG+에/JKB 다/MAG
 로 가득 넘치다	로/JKB 가득/MAG 넘치/VV+다/EF
 로 가득 차다	로/JKB 가득/MAG 차/VV+다/EF
@@ -4398,6 +4428,7 @@ gloss	morphs
 로 환가하다	로/JKB 환가/NNG+하/XSV+다/EF
 로 환산하다	로/JKB 환산/NNG+하/XSV+다/EF
 로 활짝 개이다	로/JKB 활짝/MAG 개이/VV+다/EF
+로그오프하다	로그오프/NNG+하/XSV+다/EF
 로는 하기 어렵다	로/JKB+는/JX 하/VV+기/ETN 어렵/VA+다/EF
 로도 끌어들이다	로/JKB+도/JX 끌어들이/VV+다/EF
 로도 연결될지도 모르다	로/JKB+도/JX 연결/NNG+되/XSV+ㄹ지/EF+도/JX 모르/VV+다/EF
@@ -4411,6 +4442,7 @@ gloss	morphs
 로서 취급하다	로서/JKB 취급/NNG+하/XSV+다/EF
 로서 파악하고 있다	로서/JKB 파악/NNG+하/XSV+고/EC 있/VX+다/EF
 로서가 아니다	로서/JKB+가/JKC 아니/VCN+다/EF
+롤아웃하다	롤/NNG+아웃/NNG+하/XSV+다/EF
 루즈를 칠하다	루즈/NNG+를/JKO 칠/NNG+하/XSV+다/EF
 르완다	르완다/NNP
 를 X표시로 하다	를/JKO X/SL+표시/NNG+로/JKB 하/VV+다/EF
@@ -4568,6 +4600,7 @@ gloss	morphs
 마시러 가다	마시/VV+러/EC 가/VV+다/EF
 마시며 돌아다니다	마시/VV+며/EC 돌아다니/VV+다/EF
 마에다	마에다/NNP
+마운팅하다	마운팅/NNG+하/XSV+다/EF
 마음 놓고 안심하다	마음/NNG 놓/VV+고/EC 안심/NNG+하/XSV+다/EF
 마음 대로 하다	마음/NNG 대로/JX 하/VV+다/EF
 마음 든든하다	마음/NNG 든든하/VA+다/EF
@@ -5099,6 +5132,7 @@ gloss	morphs
 먹다	먹/VV+다/EF
 먹다 그만두다	먹/VV+다/EC 그만두/VV+다/EF
 먹다 말다	먹/VV+다/EC 말/VX+다/EF
+먹방하다	먹방하/VV+다/EF
 먹어 들어가다	먹/VV+어/EC 들어가/VV+다/EF
 먹어 버릇하다	먹/VV+어/EC 버릇/NNG+하/XSV+다/EF
 먹어 버리다	먹/VV+어/EC 버리/VX+다/EF
@@ -5223,6 +5257,7 @@ gloss	morphs
 몇 가지가 있다	몇/NR 가지/NNB+가/JKS 있/VA+다/EF
 몇 개월이나 지나다	몇/NR 개월/NNB+이나/JX 지나/VV+다/EF
 몇 겹으로 겹쳐지다	몇/NR 겹/NNG+으로/JKB 겹쳐지/VV+다/EF
+몇 년마다	몇/NR 년/NNB+마다/JX
 몇 시간을 들이다	몇/NR 시간/NNG+을/JKO 들이/VV+다/EF
 몇년 걸리다	몇/NR+년/NNB 걸리/VV+다/EF
 몇년만이다	몇/NR+년/NNB+만/NNB+이/VCP+다/EF
@@ -5283,6 +5318,7 @@ gloss	morphs
 목 졸라 죽이다	목/NNG 조르/VV+아/EC 죽이/VV+다/EF
 목마르게 하다	목마르/VA+게/EC 하/VX+다/EF
 목마르다	목마르/VA+다/EF
+목말을 타다	목말/NNG+을/JKO 타/VV+다/EF
 목소리도 좋다	목소리/NNG+도/JX 좋/VA+다/EF
 목소리를 낮추다	목소리/NNG+를/JKO 낮추/VV+다/EF
 목소리를 높이다	목소리/NNG+를/JKO 높이/VV+다/EF
@@ -5402,6 +5438,7 @@ gloss	morphs
 몹시 황폐해지다	몹시/MAG 황폐/NNG+하/XSV+아/EC+지/VX+다/EF
 몹시 흥분하다	몹시/MAG 흥분/NNG+하/XSV+다/EF
 못 가게 되다	못/MAG 가/VV+게/EC 되/VV+다/EF
+못 떨치다	못/MAG 떨치/VV+다/EF
 못 먹다	못/MAG 먹/VV+다/EF
 못 미치다	못/MAG 미치/VV+다/EF
 못 박히다	못/MAG 박히/VV+다/EF
@@ -5460,6 +5497,7 @@ gloss	morphs
 무릎 꿇다	무릎/NNG 꿇/VV+다/EF
 무릎 위에 두다	무릎/NNG 위/NNG+에/JKB 두/VV+다/EF
 무릎걸음치다	무/XPN+릎걸음치/VV+다/EF
+무릎베개를 받다	무릎베개/NNG+를/JKO 받/VV+다/EF
 무릎을 앞으로 내밀다	무릎/NNG+을/JKO 앞/NNG+으로/JKB 내밀/VV+다/EF
 무리 짓다	무리/NNG 짓/VV+다/EF
 무리가 통하다	무리/NNG+가/JKS 통하/VV+다/EF
@@ -5595,6 +5633,7 @@ gloss	morphs
 물고 늘어지다	물/VV+고/EC 늘어지/VV+다/EF
 물고기를 찌르다	물고기/NNG+를/JKO 찌르/VV+다/EF
 물고기의 회를 뜨다	물고기/NNG+의/JKG 회/NNG+를/JKO 뜨/VV+다/EF
+물구나무 서다	물구나무/NNG 서/VV+다/EF
 물기를 띠다	물/NNG+기/XSN+를/JKO 띠/VV+다/EF
 물기를 빼다	물/NNG+기/XSN+를/JKO 빼/VV+다/EF
 물다	물/VV+다/EF
@@ -5609,6 +5648,7 @@ gloss	morphs
 물렁물렁하다	물렁물렁/MAG+하/XSA+다/EF
 물려 들어가다	물리/VV+어/EC 들어가/VV+다/EF
 물로 개다	물/NNG+로/JKB 개/VV+다/EF
+물로 씻다	물/NNG+로/JKB 씻/VV+다/EF
 물로 희석하다	물/NNG+로/JKB 희석/NNG+하/XSV+다/EF
 물론이다	물론/NNG+이/VCP+다/EF
 물리다	물리/VV+다/EF
@@ -5656,7 +5696,6 @@ gloss	morphs
 미끈미끈해지다	미끈미끈/MAG+하/XSA+아/EC+지/VX+다/EF
 미노다	미노다/NNP
 미덥지 못하다	미덥/VA+지/EC 못하/VX+다/EF
-미덥지 않다	미덥/VA+지/EC 않/VX+다/EF
 미련을 남기다	미련/NNG+을/JKO 남기/VV+다/EF
 미련이 남은 듯하다	미련/NNG+이/JKS 남/VV+은/ETM 듯하/VX+다/EF
 미련하다	미련하/VA+다/EF
@@ -5722,6 +5761,7 @@ gloss	morphs
 밀고 나아가다	밀/VV+고/EC 나아가/VV+다/EF
 밀고 들어가다	밀/VV+고/EC 들어가/VV+다/EF
 밀고하다	밀/VV+고/EC+하/VX+다/EF
+밀다	밀/VV+다/EF
 밀려 올라가다	밀리/VV+어/EC 올라가/VV+다/EF
 밀려 올라오다	밀리/VV+어/EC 올라오/VV+다/EF
 밀려나다	밀려나/VV+다/EF
@@ -5818,9 +5858,11 @@ gloss	morphs
 바보같다	바보/NNG+같/VA+다/EF
 바보같이 웃다	바보/NNG+같이/JKB 웃/VV+다/EF
 바보스럽다	바보/NNG+스럽/XSA+다/EF
+바보처럼 웃다	바보/NNG+처럼/JKB 웃/VV+다/EF
 바빠지다	바쁘/VA+아/EC+지/VX+다/EF
 바쁘게 돌아다니다	바쁘/VA+게/EC 돌아다니/VV+다/EF
 바쁘다	바쁘/VA+다/EF
+바쁘시다	바쁘/VA+시/EP+다/EF
 바쁘시리라 생각되다	바쁘/VA+시/EP+리라/EF 생각/NNG+되/XSV+다/EF
 바쁘실 것이라고 생각하다	바쁘/VA+시/EP+ㄹ/ETM 것/NNB+이/VCP+라고/EC 생각/NNG+하/XSV+다/EF
 바쁜 척 하다	바쁘/VA+ㄴ/ETM 척/NNB 하/VV+다/EF
@@ -6082,6 +6124,7 @@ gloss	morphs
 배로 증가하다	배/NNG+로/JKB 증가/NNG+하/XSV+다/EF
 배를 저어 헤어지다	배/NNG+를/JKO 젓/VV+어/EC 헤어지/VV+다/EF
 배를 주리다	배/NNG+를/JKO 주/VV+리/EF+다/EF
+배를 채우다	배/NNG+를/JKO 채우/VV+다/EF
 배반당하다	배반/NNG+당하/XSV+다/EF
 배반하다	배반/NNG+하/XSV+다/EF
 배부되다	배부/NNG+되/XSV+다/EF
@@ -6118,6 +6161,7 @@ gloss	morphs
 배합하다	배합/NNG+하/XSV+다/EF
 배회하다	배회/NNG+하/XSV+다/EF
 배후에서 조종하다	배후/NNG+에서/JKB 조종/NNG+하/XSV+다/EF
+백덤블링하다	백덤블링하/VA+다/EF
 백되다	백되/VV+다/EF
 백문이 불여일견이다	백문/NNG+이/JKS 불여일견/NNG+이/VCP+다/EF
 백발이 되다	백발/NNG+이/JKC 되/VV+다/EF
@@ -6231,6 +6275,7 @@ gloss	morphs
 벽없다	벽없/VA+다/EF
 벽에 부딪히다	벽/NNG+에/JKB 부딪히/VV+다/EF
 벽엔 귀가 있고 문엔 눈이 있다	벽/NNG+에/JKB+ㄴ/JX 귀/NNG+가/JKS 있/VA+고/EC 문/NNG+에/JKB+ㄴ/JX 눈/NNG+이/JKS 있/VA+다/EF
+벽치기를 당하다	벽치/VV+기/ETN+를/JKO 당하/VV+다/EF
 변경을 가하다	변경/NNG+을/JKO 가하/VV+다/EF
 변덕스럽다	변덕/NNG+스럽/XSA+다/EF
 변동시켰으면 하다	변동/NNG+시키/XSV+었/EP+으면/EC 하/VX+다/EF
@@ -6358,6 +6403,7 @@ gloss	morphs
 보여 드리다	보이/VV+어/EC 드리/VX+다/EF
 보여 주다	보이/VV+어/EC 주/VX+다/EF
 보여드리다	보이/VV+어/EC+드리/VX+다/EF
+보여주다	보이/VV+어/EC+주/VX+다/EF
 보여주지 않다	보이/VV+어/EC+주/VX+지/EC 않/VX+다/EF
 보여지다	보이/VV+어/EC+지/VX+다/EF
 보여지지 않다	보이/VV+어/EC+지/VX+지/EC 않/VX+다/EF
@@ -6460,6 +6506,7 @@ gloss	morphs
 부과하다	부과/NNG+하/XSV+다/EF
 부끄러워하다	부끄러워하/VV+다/EF
 부끄럽다	부끄럽/VA+다/EF
+부담스럽다	부담/NNG+스럽/XSA+다/EF
 부담이 가다	부담/NNG+이/JKS 가/VV+다/EF
 부담해 주시길 바라다	부담/NNG+하/XSV+아/EC 주/VX+시/EP+기/ETN+ㄹ/JKO 바라/VV+다/EF
 부당하다	부당/NNG+하/XSA+다/EF
@@ -6605,6 +6652,7 @@ gloss	morphs
 분수를 모르다	분수/NNG+를/JKO 모르/VV+다/EF
 분수에 넘치다	분수/NNG+에/JKB 넘치/VV+다/EF
 분수에 맞지 않다	분수/NNG+에/JKB 맞/VV+지/EC 않/VX+다/EF
+분에 넘치다	분/NNG+에/JKB 넘치/VV+다/EF
 분연하다	분연하/VA+다/EF
 분위기를 고조시키다	분위기/NNG+를/JKO 고조/NNG+시키/XSV+다/EF
 분을 누르지 못하다	분/NNG+을/JKO 누르/VV+지/EC 못하/VX+다/EF
@@ -6849,7 +6897,9 @@ gloss	morphs
 비열한 수단으로 보복을 하다	비열하/VA+ㄴ/ETM 수단/NNG+으로/JKB 보복/NNG+을/JKO 하/VV+다/EF
 비옥하다	비옥/NNG+하/XSA+다/EF
 비용도 많이 들다	비용/NNG+도/JX 많이/MAG 들/VV+다/EF
+비용을 절감하다	비용/NNG+을/JKO 절감/NNG+하/XSV+다/EF
 비용이 많이 들다	비용/NNG+이/JKS 많이/MAG 들/VV+다/EF
+비용이 상승하다	비용/NNG+이/JKS 상승/NNG+하/XSV+다/EF
 비우다	비우/VV+다/EF
 비웃다	비웃/VV+다/EF
 비웃음을 당하다	비웃음/NNG+을/JKO 당하/VV+다/EF
@@ -7011,6 +7061,7 @@ gloss	morphs
 뻣뻣한 느낌이 들다	뻣뻣하/VA+ㄴ/ETM 느낌/NNG+이/JKS 들/VV+다/EF
 뼈를 깎는 고생을 하다	뼈/NNG+를/JKO 깎/VV+는/ETM 고생/NNG+을/JKO 하/VV+다/EF
 뼈를 부러뜨리다	뼈/NNG+를/JKO 부러뜨리/VV+다/EF
+뼈아프다	뼈아프/VA+다/EF
 뼈에 사무치다	뼈/NNG+에/JKB 사무치/VV+다/EF
 뼈저리게 깨닫게 하다	뼈저리/VA+게/EC 깨닫/VV+게/EC 하/VX+다/EF
 뼈저리게 느끼게 하다	뼈저리/VA+게/EC 느끼/VV+게/EC 하/VX+다/EF
@@ -7047,6 +7098,7 @@ gloss	morphs
 뿔뿔이 흩어지다	뿔뿔이/MAG 흩어지/VV+다/EF
 뿜어 올리다	뿜/VV+어/EC 올리/VV+다/EF
 삐걱거리다	삐걱거리/VV+다/EF
+삐끗하다	삐끗/MAG+하/XSV+다/EF
 사 들이다	사/VV+아/EC 들이/VV+다/EF
 사 모으다	사/VV+아/EC 모으/VV+다/EF
 사 오다	사/VV+아/EC 오/VX+다/EF
@@ -7098,6 +7150,7 @@ gloss	morphs
 사람을 잘못 보다	사람/NNG+을/JKO 잘못/MAG 보/VV+다/EF
 사람이 그립다	사람/NNG+이/JKS 그립/VA+다/EF
 사람이 기뻐하였으면 하다	사람/NNG+이/JKS 기뻐하/VV+았/EP+으면/EC 하/VX+다/EF
+사람이 엄청 많다	사람/NNG+이/JKS 엄청/MAG 많/VA+다/EF
 사람이 좋다	사람/NNG+이/JKS 좋/VA+다/EF
 사람이 지나가다	사람/NNG+이/JKS 지나가/VV+다/EF
 사랑받다	사랑/NNG+받/XSV+다/EF
@@ -7177,6 +7230,7 @@ gloss	morphs
 사장으로 취임하다	사장/NNG+으로/JKB 취임/NNG+하/XSV+다/EF
 사재다	사재/VV+다/EF
 사적 제재적이다	사/NNG+적/XSN 제재/NNG+적/XSN+이/VCP+다/EF
+사전 설치하다	사전/NNG 설치/NNG+하/XSV+다/EF
 사전 준비하다	사전/NNG 준비/NNG+하/XSV+다/EF
 사전에서 찾다	사전/NNG+에서/JKB 찾/VV+다/EF
 사전은 찾기 쉽다	사전/NNG+은/JX 찾/VV+기/ETN 쉽/VA+다/EF
@@ -7223,6 +7277,7 @@ gloss	morphs
 산뜻해지다	산뜻/MAG+하/XSA+아/EC+지/VX+다/EF
 산산이 부서지다	산산이/MAG 부서지/VV+다/EF
 산산조각 내다	산산조각/NNG 내/VV+다/EF
+산을 넘다	산/NNG+을/JKO 넘/VV+다/EF
 산이 깊다	산/NNG+이/JKS 깊/VA+다/EF
 산이 보이다	산/NNG+이/JKS 보이/VV+다/EF
 산출하다	산출/NNG+하/XSV+다/EF
@@ -7346,6 +7401,7 @@ gloss	morphs
 상을 차리다	상/NNG+을/JKO 차리/VV+다/EF
 상응하다	상응/NNG+하/XSV+다/EF
 상의하다	상의/NNG+하/XSV+다/EF
+상이하다	상이하/VA+다/EF
 상자에 채우다	상자/NNG+에/JKB 채우/VV+다/EF
 상절하다	상절/NNG+하/XSV+다/EF
 상처 입히다	상처/NNG 입히/VV+다/EF
@@ -7548,7 +7604,6 @@ gloss	morphs
 서로 더하다	서로/MAG 더/MAG+하/XSV+다/EF
 서로 돕다	서로/MAG 돕/VV+다/EF
 서로 둘도 없다	서로/MAG 둘/NR+도/JX 없/VA+다/EF
-서로 때리다	서로/MAG 때리/VV+다/EF
 서로 떠들다	서로/MAG 떠들/VV+다/EF
 서로 마음이 맞다	서로/MAG 마음/NNG+이/JKS 맞/VV+다/EF
 서로 마음이 통하다	서로/MAG 마음/NNG+이/JKS 통하/VV+다/EF
@@ -7674,6 +7729,7 @@ gloss	morphs
 선전하다	선전/NNG+하/XSV+다/EF
 선조에게 올리다	선조/NNG+에게/JKB 올리/VV+다/EF
 선택되다	선택/NNG+되/XSV+다/EF
+선택받다	선택/NNG+받/VV+다/EF
 선택하기 쉽게 하다	선택/NNG+하/XSV+기/ETN 쉽/VA+게/EC 하/VX+다/EF
 선택하다	선택/NNG+하/XSV+다/EF
 선택해 주다	선택/NNG+하/XSV+아/EC 주/VX+다/EF
@@ -7967,12 +8023,14 @@ gloss	morphs
 솎아내다	솎/VV+아/EC+내/VX+다/EF
 손가락 하나 까딱 않다	손가락/NNG 하나/NR 까딱/MAG 않/VV+다/EF
 손가락으로 가리키다	손가락/NNG+으로/JKB 가리키/VV+다/EF
+손가락을 걸다	손가락/NNG+을/JKO 걸/VV+다/EF
 손가락질 한번 못하게 하다	손가락/NNG+질/XSN 한번/NNG 못/MAG+하/XSV+게/EC 하/VX+다/EF
 손가락질하다	손가락/NNG+질/XSN+하/XSV+다/EF
 손길이 닿다	손길/NNG+이/JKS 닿/VV+다/EF
 손꼽아 기다리다	손꼽/VV+아/EC 기다리/VV+다/EF
 손끝으로 굴리다	손끝/NNG+으로/JKB 굴리/VV+다/EF
 손끝으로 튕기다	손끝/NNG+으로/JKB 튕기/VV+다/EF
+손님을 기다리다	손/NNG+님/XSN+을/JKO 기다리/VV+다/EF
 손대다	손대/VV+다/EF
 손도 안 대고 있다	손/NNG+도/JX 안/MAG 대/VV+고/EC 있/VX+다/EF
 손도 안 대다	손/NNG+도/JX 안/MAG 대/VV+다/EF
@@ -8086,7 +8144,6 @@ gloss	morphs
 수긍하다	수긍/NNG+하/XSV+다/EF
 수납하기 쉽다	수납/NNG+하/XSV+기/ETN 쉽/VA+다/EF
 수납하다	수납/NNG+하/XSV+다/EF
-수년마다	수년/NNG+마다/JX
 수놓다	수놓/VV+다/EF
 수는 없다	수/NNB+는/JX 없/VA+다/EF
 수다	수/VV+다/EF
@@ -8125,6 +8182,7 @@ gloss	morphs
 수선하다	수선하/VA+다/EF
 수세가 되다	수세/NNG+가/JKC 되/VV+다/EF
 수세에 몰리게 되다	수세/NNG+에/JKB 몰리/VV+게/EC 되/VV+다/EF
+수세하다	수세하/VV+다/EF
 수속을 마치다	수속/NNG+을/JKO 마치/VV+다/EF
 수속을 밟다	수속/NNG+을/JKO 밟/VV+다/EF
 수수 방관하다	수수/NNG 방관/NNG+하/XSV+다/EF
@@ -8152,6 +8210,7 @@ gloss	morphs
 수전을 돌아보러 오다	수전/NNG+을/JKO 돌아보/VV+러/EC 오/VV+다/EF
 수절하다	수절/NNG+하/XSV+다/EF
 수정하다	수정/NNG+하/XSV+다/EF
+수줍다	수줍/VA+다/EF
 수줍어하다	수줍어하/VV+다/EF
 수중 등에서 체질하다	수중/NNG 등/NNB+에서/JKB 체질/NNG+하/XSV+다/EF
 수중에 넣다	수중/NNG+에/JKB 넣/VV+다/EF
@@ -8283,6 +8342,7 @@ gloss	morphs
 쉽다	쉽/VA+다/EF
 스다	스다/NNP
 스러지다	스러지/VV+다/EF
+스릴 넘치다	스릴/NNG 넘치/VV+다/EF
 스마트하다	스마트/NNG+하/XSA+다/EF
 스며 나오다	스미/VV+어/EC 나오/VV+다/EF
 스며들다	스며들/VV+다/EF
@@ -8317,6 +8377,7 @@ gloss	morphs
 습격당하다	습격/NNG+당하/XSV+다/EF
 습격하다	습격/NNG+하/XSV+다/EF
 습격해 오다	습격/NNG+하/XSV+아/EC 오/VX+다/EF
+습기가 차다	습기/NNG+가/JKS 차/VV+다/EF
 습기를타다	습기/NNG+를/JKO+타/VV+다/EF
 습기차다	습기차/VV+다/EF
 습득시키다	습득/NNG+시키/XSV+다/EF
@@ -8400,6 +8461,7 @@ gloss	morphs
 시무룩하다	시무룩하/VA+다/EF
 시미즈시 앞바다	시미즈시/NNP 앞바다/NNG
 시비를 가리다	시비/NNG+를/JKO 가리/VV+다/EF
+시비를 걸다	시비/NNG+를/JKO 걸/VV+다/EF
 시샘을 내 봤자 아무 소용없다	시샘/NNG+을/JKO 내/VV+어/EC 보/VX+았/EP+자/EC 아무/MMD 소용없/VA+다/EF
 시샘하다	시샘/NNG+하/XSV+다/EF
 시선을 끌다	시선/NNG+을/JKO 끌/VV+다/EF
@@ -8756,7 +8818,6 @@ gloss	morphs
 쏘다	쏘/VV+다/EF
 쏘다니다	쏘다니/VV+다/EF
 쏘아 꿰뚫다	쏘/VV+아/EC 꿰뚫/VV+다/EF
-쏘아 대다	쏘/VV+아/EC 대/VX+다/EF
 쏘아 떨어뜨리다	쏘/VV+아/EC 떨어뜨리/VV+다/EF
 쏘아 맞히다	쏘/VV+아/EC 맞히/VV+다/EF
 쏘아 올리다	쏘/VV+아/EC 올리/VV+다/EF
@@ -8914,6 +8975,7 @@ gloss	morphs
 아무렇지 않다	아무렇/VA+지/EC 않/VX+다/EF
 아무렇지도 않게 여기다	아무렇/VA+지/EC+도/JX 않/VX+게/EC 여기/VV+다/EF
 아무렇지도 않다	아무렇/VA+지/EC+도/JX 않/VX+다/EF
+아무리 애쓰다	아무리/MAG 애쓰/VV+다/EF
 아무리 해도 불가능하다	아무리/MAG 하/VV+아도/EC 불/XPN+가능/NNG+하/XSA+다/EF
 아무쪼록 해주다	아무쪼록/MAG 하/VV+아/EC+주/VX+다/EF
 아물아물하다	아물아물/MAG+하/XSV+다/EF
@@ -8965,6 +9027,7 @@ gloss	morphs
 아주 정중하다	아주/MAG 정중하/VA+다/EF
 아주 정직하다	아주/MAG 정직/NNG+하/XSA+다/EF
 아주 조용해지다	아주/MAG 조용하/VA+아/EC+지/VX+다/EF
+아주 좋다	아주/MAG 좋/VA+다/EF
 아주 진지하다	아주/MAG 진지하/VA+다/EF
 아주 친숙하다	아주/MAG 친숙/NNG+하/XSA+다/EF
 아주 침착하다	아주/MAG 침착/NNG+하/XSA+다/EF
@@ -9079,6 +9142,7 @@ gloss	morphs
 알기 쉽다	알/VV+기/ETN 쉽/VA+다/EF
 알기 어렵다	알/VV+기/ETN 어렵/VA+다/EF
 알다	알/VV+다/EF
+알뜰하다	알뜰/NNG+하/XSA+다/EF
 알랑거리다	알랑거리/VV+다/EF
 알려 드리다	알리/VV+어/EC 드리/VX+다/EF
 알려 주시기 바라다	알리/VV+어/EC 주/VX+시/EP+기/ETN 바라/VV+다/EF
@@ -9096,6 +9160,7 @@ gloss	morphs
 알맞게 구워지다	알맞/VA+게/EC 굽/VV+어/EC+지/VX+다/EF
 알맞다	알맞/VA+다/EF
 알메이다	알메이다/NNP
+알바하다	알바/NNG+하/XSV+다/EF
 알선을 해 주다	알선/NNG+을/JKO 하/VV+아/EC 주/VX+다/EF
 알선하는데 그치다	알선/NNG+하/XSV+는/ETM+데/NNB 그치/VV+다/EF
 알아 두다	알/VV+아/EC 두/VX+다/EF
@@ -9298,7 +9363,6 @@ gloss	morphs
 양쪽 어깨에 짊어지다	양쪽/NNG 어깨/NNG+에/JKB 짊어지/VV+다/EF
 양쪽이 다	양쪽/NNG+이/VCP 다/EF
 양치질하다	양치/NNG+질/XSN+하/XSV+다/EF
-양퇴진곡에 빠지다	양퇴진곡/NNG+에/JKB 빠지/VV+다/EF
 양해 바라다	양해/NNG 바라/VV+다/EF
 양해 바랍니다	양해/NNG 바라/VV+ㅂ니다/EF
 양해를 얻다	양해/NNG+를/JKO 얻/VV+다/EF
@@ -9391,7 +9455,6 @@ gloss	morphs
 어스름하다	어스름하/VA+다/EF
 어슬렁거리다	어슬렁거리/VV+다/EF
 어슴푸레하다	어슴푸레하/VA+다/EF
-어안이 벙벙하다	어안/NNG+이/JKS 벙벙하/VA+다/EF
 어안이 벙벙해지다	어안/NNG+이/JKS 벙벙하/VA+아/EC+지/VX+다/EF
 어우러져 피다	어우러지/VV+어/EC 피/VV+다/EF
 어우러지다	어우러지/VV+다/EF
@@ -9473,6 +9536,7 @@ gloss	morphs
 언제 하다	언제/MAG 하/VV+다/EF
 언제까지 지나다	언제/NP+까지/JX 지나/VV+다/EF
 언제까지나 변함이 없다	언제/NP+까지/JX+나/JX 변하/VV+ㅁ/ETN+이/JKS 없/VA+다/EF
+얹히다	얹히/VV+다/EF
 얻게 되다	얻/VV+게/EC 되/VV+다/EF
 얻기 어렵다	얻/VV+기/ETN 어렵/VA+다/EF
 얻다	얻/VV+다/EF
@@ -9488,11 +9552,14 @@ gloss	morphs
 얼굴도 모르다	얼굴/NNG+도/JX 모르/VV+다/EF
 얼굴빛이 달라지다	얼굴빛/NNG+이/JKS 달라지/VV+다/EF
 얼굴에 똥칠을 하다	얼굴/NNG+에/JKB 똥칠/NNG+을/JKO 하/VV+다/EF
+얼굴에 싸다	얼굴/NNG+에/JKB 싸/VV+다/EF
 얼굴을 내밀다	얼굴/NNG+을/JKO 내밀/VV+다/EF
 얼굴을 들다	얼굴/NNG+을/JKO 들/VV+다/EF
 얼굴을 마주 보다	얼굴/NNG+을/JKO 마주/MAG 보/VV+다/EF
 얼굴을 마주 봤다	얼굴/NNG+을/JKO 마주/MAG 보/VV+았/EP+다/EF
 얼굴을 맞대다	얼굴/NNG+을/JKO 맞대/VV+다/EF
+얼굴을 붉히다	얼굴/NNG+을/JKO 붉히/VV+다/EF
+얼굴을 비치다	얼굴/NNG+을/JKO 비치/VV+다/EF
 얼굴을 빌려주다	얼굴/NNG+을/JKO 빌리/VV+어/EC+주/VX+다/EF
 얼굴을 숙이다	얼굴/NNG+을/JKO 숙이/VV+다/EF
 얼굴을 찡그리다	얼굴/NNG+을/JKO 찡그리/VV+다/EF
@@ -9547,6 +9614,7 @@ gloss	morphs
 엄하게 꾸짖다	엄하/VA+게/EC 꾸짖/VV+다/EF
 엄하다	엄하/VA+다/EF
 업계를 초월하다	업계/NNG+를/JKO 초월/NNG+하/XSV+다/EF
+업그레이드하다	업그레이드/NNG+하/XSV+다/EF
 업다	업/VV+다/EF
 업무를 하다	업무/NNG+를/JKO 하/VV+다/EF
 업신여기다	업신여기/VV+다/EF
@@ -10044,6 +10112,7 @@ gloss	morphs
 오그라지다	오그라지/VV+다/EF
 오금을 펴지 못하다	오금/NNG+을/JKO 펴/VV+지/EC 못하/VX+다/EF
 오기가 있다	오/NNG+기/ETN+가/JKS 있/VA+다/EF
+오냐오냐하다	오냐오냐하/VV+다/EF
 오냐오냐해 주다	오냐오냐하/VV+아/EC 주/VX+다/EF
 오노노 쓰네에다	오노노/NNP 쓰/NNG+네/EF+에/NNG+이/VCP+다/EF
 오노다	오/VV+노다/EF
@@ -10096,6 +10165,7 @@ gloss	morphs
 오명을 씻다	오명/NNG+을/JKO 씻/VV+다/EF
 오목하다	오목/MAG+하/XSA+다/EF
 오묘하다	오묘하/VA+다/EF
+오므리다	오므리/VV+다/EF
 오버이다	오버/NNG+이/VCP+다/EF
 오붓하다	오붓하/VA+다/EF
 오사다	오사다/NNP
@@ -10188,6 +10258,7 @@ gloss	morphs
 옳다고 하다	옳/VA+다고/EC 하/VV+다/EF
 옷깃을 여미다	옷깃/NNG+을/JKO 여미/VV+다/EF
 옷매무새가 흐트러지다	옷매무새/NNG+가/JKS 흐트러지/VV+다/EF
+옷을 갈아입다	옷/NNG+을/JKO 갈아입/VV+다/EF
 옷을 껴입다	옷/NNG+을/JKO 껴입/VV+다/EF
 옷을 벗다	옷/NNG+을/JKO 벗/VV+다/EF
 옹색하다	옹색하/VA+다/EF
@@ -10287,6 +10358,7 @@ gloss	morphs
 요청을 받고 있다	요청/NNG+을/JKO 받/VV+고/EC 있/VX+다/EF
 요청을 하다	요청/NNG+을/JKO 하/VV+다/EF
 요행수를 노리다	요행수/NNG+를/JKO 노리/VV+다/EF
+욕먹다	욕먹/VV+다/EF
 욕보이다	욕보이/VV+다/EF
 욕심부리다	욕심부리/VV+다/EF
 욕심을 드러내다	욕심/NNG+을/JKO 드러내/VV+다/EF
@@ -10326,6 +10398,7 @@ gloss	morphs
 우거지다	우거지/VV+다/EF
 우겨대다	우겨대/VV+다/EF
 우기다	우기/VV+다/EF
+우는 척하다	울/VV+는/ETM 척하/VX+다/EF
 우다	우/VV+다/EF
 우동을 만들다	우동/NNG+을/JKO 만들/VV+다/EF
 우두 접종을 맞다	우두/MAG 접종/NNG+을/JKO 맞/VV+다/EF
@@ -10465,6 +10538,7 @@ gloss	morphs
 웅크리고 앉다	웅크리/VV+고/EC 앉/VV+다/EF
 웅크리고 있다	웅크리/VV+고/EC 있/VX+다/EF
 웅크리다	웅크리/VV+다/EF
+원격 조종하다	원격/NNG 조종/NNG+하/XSV+다/EF
 원대하다	원대하/VA+다/EF
 원래대로 돌아가다	원래/NNG+대로/JX 돌아가/VV+다/EF
 원리적이다	원리/NNG+적/XSN+이/VCP+다/EF
@@ -11026,6 +11100,8 @@ gloss	morphs
 이면에는 복잡한 사정이 있다	이면/NNG+에/JKB+는/JX 복잡하/VA+ㄴ/ETM 사정/NNG+이/JKS 있/VA+다/EF
 이목을 끌다	이목/NNG+을/JKO 끌/VV+다/EF
 이미 너무 늦다	이미/MAG 너무/MAG 늦/VA+다/EF
+이미지 변신을 하다	이미지/NNG 변신/NNG+을/JKO 하/VV+다/EF
+이미지를 높이다	이미지/NNG+를/JKO 높이/VV+다/EF
 이바지하다	이바지/NNG+하/XSV+다/EF
 이번 달에 들어서다	이번/NNG 달/NNG+에/JKB 들어서/VV+다/EF
 이별을 아쉬워하다	이별/NNG+을/JKO 아쉬워하/VV+다/EF
@@ -11063,7 +11139,6 @@ gloss	morphs
 이야기를 도중에서 가로막다	이야기/NNG+를/JKO 도중/NNG+에서/JKB 가로막/VV+다/EF
 이야기를 시작하다	이야기/NNG+를/JKO 시작/NNG+하/XSV+다/EF
 이야기를 얼버무리다	이야기/NNG+를/JKO 얼버무리/VV+다/EF
-이야기를 주고 받다	이야기/NNG+를/JKO 주/VV+고/EC 받/VV+다/EF
 이야기에 꿏이 피다	이야기/NNG+에/JKB 꿏이/MAG 피/VV+다/EF
 이야기에 빠지다	이야기/NNG+에/JKB 빠지/VV+다/EF
 이야기하다	이야기/NNG+하/XSV+다/EF
@@ -11213,7 +11288,6 @@ gloss	morphs
 인연이 멀다	인연/NNG+이/JKS 멀/VA+다/EF
 인연이 적다	인연/NNG+이/JKS 적/VA+다/EF
 인용하다	인용/NNG+하/XSV+다/EF
-인으로 하다	인/NNG+으로/JKB 하/VV+다/EF
 인입되어 있다	인입/NNG+되/XSV+어/EC 있/VX+다/EF
 인재가 없다	인재/NNG+가/JKS 없/VA+다/EF
 인정 많다	인정/NNG 많/VA+다/EF
@@ -11421,7 +11495,7 @@ gloss	morphs
 입수하다	입수/NNG+하/XSV+다/EF
 입술을 깨물다	입술/NNG+을/JKO 깨물/VV+다/EF
 입시를 보다	입시/NNG+를/JKO 보/VV+다/EF
-입안 가득 넣다	입안/NNG 가득/MAG 넣/VV+다/EF
+입안 가득 먹다	입안/NNG 가득/MAG 먹/VV+다/EF
 입에 넣다	입/NNG+에/JKB 넣/VV+다/EF
 입에 담고 있음에 틀림없다	입/NNG+에/JKB 담/VV+고/EC 있/VX+음/ETN+에/JKB 틀림없/VA+다/EF
 입에 담을 수 없다	입/NNG+에/JKB 담/VV+을/ETM 수/NNB 없/VA+다/EF
@@ -11866,6 +11940,7 @@ gloss	morphs
 장렬하다	장렬하/VA+다/EF
 장례식에 참석해 주시다	장례식/NNG+에/JKB 참석/NNG+하/XSV+아/EC 주/VX+시/EP+다/EF
 장례식을 하다	장례식/NNG+을/JKO 하/VV+다/EF
+장마가 끝나다	장마/NNG+가/JKS 끝나/VV+다/EF
 장마도 개이다	장마/NNG+도/JX 개이/VV+다/EF
 장마에 들어가다	장마/NNG+에/JKB 들어가/VV+다/EF
 장마철에 접어들다	장마철/NNG+에/JKB 접어들/VV+다/EF
@@ -11937,6 +12012,7 @@ gloss	morphs
 재의에 부치다	재의/NNG+에/JKB 부치/VV+다/EF
 재잘거리다	재잘거리/VV+다/EF
 재정렬하다	재정렬/NNG+하/XSV+다/EF
+재정비하다	재정비하/VV+다/EF
 재조사하다	재/XPN+조사/NNG+하/XSV+다/EF
 재주가 있다	재주/NNG+가/JKS 있/VA+다/EF
 재차 인식시키다	재차/MAG 인식/NNG+시키/XSV+다/EF
@@ -11948,7 +12024,9 @@ gloss	morphs
 재판에 회부하다	재판/NNG+에/JKB 회부/NNG+하/XSV+다/EF
 재판하다	재판/NNG+하/XSV+다/EF
 재편성하기 쉽다	재/XPN+편성/NNG+하/XSV+기/ETN 쉽/VA+다/EF
+재해를 입다	재해/NNG+를/JKO 입/VV+다/EF
 잽싸다	잽싸/VA+다/EF
+쟁쟁하다	쟁쟁하/VA+다/EF
 쟁점을 모으다	쟁점/NNG+을/JKO 모으/VV+다/EF
 쟁취하다	쟁취/NNG+하/XSV+다/EF
 쟁탈하다	쟁탈/NNG+하/XSV+다/EF
@@ -12079,6 +12157,7 @@ gloss	morphs
 전보를 치다	전보/NNG+를/JKO 치/VV+다/EF
 전부 가다	전부/MAG 가/VV+다/EF
 전부 나오다	전부/MAG 나오/VV+다/EF
+전부 모으다	전부/MAG 모으/VV+다/EF
 전부 쓸모없어지다	전부/MAG 쓸모없/VA+어/EC+지/VX+다/EF
 전부 칠하다	전부/MAG 칠/NNG+하/XSV+다/EF
 전세 내다	전세/NNG 내/VV+다/EF
@@ -12148,6 +12227,7 @@ gloss	morphs
 절도 있다	절도/NNG 있/VA+다/EF
 절망적이다	절망/NNG+적/XSN+이/VCP+다/EF
 절묘하다	절묘하/VA+다/EF
+절박하다	절박하/VA+다/EF
 절실하다	절실하/VA+다/EF
 절약하다	절약/NNG+하/XSV+다/EF
 절이다	절이/VV+다/EF
@@ -12185,7 +12265,6 @@ gloss	morphs
 점호하다	점호/NNG+하/XSV+다/EF
 접견을 가다	접견/NNG+을/JKO 가/VV+다/EF
 접근시키다	접근/NNG+시키/XSV+다/EF
-접근을 허락하다	접근/NNG+을/JKO 허락/NNG+하/XSV+다/EF
 접근하다	접근/NNG+하/XSV+다/EF
 접다	접/VV+다/EF
 접목하다	접목/NNG+하/XSV+다/EF
@@ -12304,6 +12383,7 @@ gloss	morphs
 정체가 심하다	정체/NNG+가/JKS 심하/VA+다/EF
 정체를 드러내다	정체/NNG+를/JKO 드러내/VV+다/EF
 정체를 알 수 없다	정체/NNG+를/JKO 알/VV+ㄹ/ETM 수/NNB 없/VA+다/EF
+정통으로 맞히다	정통/NNG+으로/JKB 맞히/VV+다/EF
 정통적이다	정통/NNG+적/XSN+이/VCP+다/EF
 정통하고 싶다	정통하/VV+고/EC 싶/VX+다/EF
 정통하다	정통/NNG+하/XSV+다/EF
@@ -12370,6 +12450,7 @@ gloss	morphs
 제의를 뿌리치다	제의/NNG+를/JKO 뿌리치/VV+다/EF
 제의하다	제의/NNG+하/XSV+다/EF
 제자랑을 늘어놓다	저/NP+의/JKG+자랑/NNG+을/JKO 늘어놓/VV+다/EF
+제자리걸음을 하다	제자리걸음/NNG+을/JKO 하/VV+다/EF
 제작을 맡다	제작/NNG+을/JKO 맡/VV+다/EF
 제적하다	제적/NNG+하/XSV+다/EF
 제정신으로 돌아오다	제정신/NNG+으로/JKB 돌아오/VV+다/EF
@@ -12453,6 +12534,7 @@ gloss	morphs
 조용하다	조용하/VA+다/EF
 조용해지다	조용하/VA+아/EC+지/VX+다/EF
 조용히 듣다	조용히/MAG 듣/VV+다/EF
+조용히 시키다	조용히/MAG 시키/VV+다/EF
 조용히 하다	조용히/MAG 하/VV+다/EF
 조우하다	조우/NNG+하/XSV+다/EF
 조의를 표하다	조의/NNG+를/JKO 표/NNG+하/XSV+다/EF
@@ -12577,6 +12659,7 @@ gloss	morphs
 주름지다	주름지/VV+다/EF
 주머니 사정이 좋다	주머니/NNG 사정/NNG+이/JKS 좋/VA+다/EF
 주머니가 두둑하다	주머니/NNG+가/JKS 두둑하/VA+다/EF
+주먹다짐하다	주먹다짐/NNG+하/XSV+다/EF
 주먹으로 타격을 가하다	주먹/NNG+으로/JKB 타격/NNG+을/JKO 가하/VV+다/EF
 주목받다	주목/NNG+받/XSV+다/EF
 주목을 끌다	주목/NNG+을/JKO 끌/VV+다/EF
@@ -12709,6 +12792,7 @@ gloss	morphs
 줄줄이 쓰다	줄줄이/MAG 쓰/VV+다/EF
 줄지어 다니다	줄짓/VV+어/EC 다니/VV+다/EF
 줄지어 있다	줄짓/VV+어/EC 있/VX+다/EF
+줌업하다	줌/NNG+업/NNG+하/XSV+다/EF
 줍다	줍/VV+다/EF
 중간 입장을 취하다	중간/NNG 입장/NNG+을/JKO 취하/VV+다/EF
 중간을 취하다	중간/NNG+을/JKO 취하/VV+다/EF
@@ -12847,6 +12931,7 @@ gloss	morphs
 지내기 불편하다	지내/VV+기/ETN 불편하/VA+다/EF
 지내기가 불편하다	지내/VV+기/ETN+가/JKS 불편/NNG+하/XSA+다/EF
 지내다	지내/VV+다/EF
+지낼 수 있다	지내/VV+ㄹ/ETM 수/NNB 있/VA+다/EF
 지다	지/VV+다/EF
 지당하다	지당하/VA+다/EF
 지당하신 의견입니다	지당하/VA+시/EP+ㄴ/ETM 의견/NNG+이/VCP+ㅂ니다/EF
@@ -13012,6 +13097,7 @@ gloss	morphs
 진취적이다	진취/NNG+적/XSN+이/VCP+다/EF
 진치다	진치/VV+다/EF
 진퇴 유곡에 빠지다	진퇴/NNG 유곡/NNG+에/JKB 빠지/VV+다/EF
+진퇴양난에 빠지다	진퇴양난/NNG+에/JKB 빠지/VV+다/EF
 진하다	진하/VA+다/EF
 진학하다	진학/NNG+하/XSV+다/EF
 진해지다	진하/VA+아/EC+지/VX+다/EF
@@ -13105,6 +13191,7 @@ gloss	morphs
 집에 있으면서 없는 체하다	집/NNG+에/JKB 있/VA+으면서/EC 없/VA+는/ETM 체하/VX+다/EF
 집요하다	집요하/VA+다/EF
 집으로 가다	집/NNG+으로/JKB 가/VV+다/EF
+집을 보다	집/NNG+을/JKO 보/VV+다/EF
 집을 비우다	집/NNG+을/JKO 비우/VV+다/EF
 집을 자주 비우다	집/NNG+을/JKO 자주/MAG 비우/VV+다/EF
 집을 지키다	집/NNG+을/JKO 지키/VV+다/EF
@@ -13252,6 +13339,8 @@ gloss	morphs
 차선을 벗어나다	차선/NNG+을/JKO 벗어나/VV+다/EF
 차압 당하다	차압/NNG 당하/VV+다/EF
 차압하다	차압/NNG+하/XSV+다/EF
+차원이 다르다	차원/NNG+이/JKS 다르/VA+다/EF
+차이 나다	차이/VV 나/VV+다/EF
 차이가 나다	차이/NNG+가/JKS 나/VV+다/EF
 차이가 벌어지다	차이/NNG+가/JKS 벌어지/VV+다/EF
 차이다	차이/VV+다/EF
@@ -13313,6 +13402,7 @@ gloss	morphs
 참아야 하다	참/VV+아야/EC 하/VX+다/EF
 참아주다	참/VV+아/EC+주/VX+다/EF
 참여하다	참여/NNG+하/XSV+다/EF
+참으면 되다	참/VV+으면/EC 되/VV+다/EF
 참을 수 없게 되다	참/VV+을/ETM 수/NNB 없/VA+게/EC 되/VV+다/EF
 참을성이 많다	참을성/NNG+이/JKS 많/VA+다/EF
 참을성이 세다	참을성/NNG+이/JKS 세/VA+다/EF
@@ -13387,6 +13477,7 @@ gloss	morphs
 책하다	책하/VV+다/EF
 챔피온에 등극하다	챔피온/NNG+에/JKB 등극/NNG+하/XSV+다/EF
 처넣다	처넣/VV+다/EF
+처단하다	처단/NNG+하/XSV+다/EF
 처량하다	처량하/VA+다/EF
 처리 등을 하다	처리/NNG 등/NNB+을/JKO 하/VV+다/EF
 처리 완료하다	처리/NNG 완료/NNG+하/XSV+다/EF
@@ -13509,6 +13600,7 @@ gloss	morphs
 쳐서 떨어뜨리다	치/VV+어서/EC 떨어뜨리/VV+다/EF
 쳐올라가다	쳐올라가/VV+다/EF
 쳐올리다	쳐올리/VV+다/EF
+초과되다	초과/NNG+되/XSV+다/EF
 초과하다	초과/NNG+하/XSV+다/EF
 초대되다	초대/NNG+되/XSV+다/EF
 초대받다	초대/NNG+받/VV+다/EF
@@ -13630,6 +13722,7 @@ gloss	morphs
 출가하다	출가/NNG+하/XSV+다/EF
 출근을 보류하다	출근/NNG+을/JKO 보류/NNG+하/XSV+다/EF
 출렁거리다	출렁거리/VV+다/EF
+출력하다	출력/NNG+하/XSV+다/EF
 출마하다	출마/NNG+하/XSV+다/EF
 출발을 미루다	출발/NNG+을/JKO 미루/VV+다/EF
 출발이 늦어 지다	출발/NNG+이/JKS 늦/VA+어/EC 지/VX+다/EF
@@ -13679,7 +13772,6 @@ gloss	morphs
 충실하다	충실/NNG+하/XSA+다/EF
 충족시키다	충족/NNG+시키/XSV+다/EF
 충천하다	충천/NNG+하/XSV+다/EF
-충혈되다	충혈/NNG+되/XSV+다/EF
 충혈을 없애다	충혈/NNG+을/JKO 없애/VV+다/EF
 취급되다	취급/NNG+되/XSV+다/EF
 취급받기 시작하다	취급/NNG+받/VV+기/ETN 시작/NNG+하/XSV+다/EF
@@ -13848,7 +13940,7 @@ gloss	morphs
 코를 막다	코/NNG+를/JKO 막/VV+다/EF
 코를 찌르다	코/NNG+를/JKO 찌르/VV+다/EF
 코를 풀다	코/NNG+를/JKO 풀/VV+다/EF
-코믹컬하다	코믹컬/NNG+하/XSV+다/EF
+코믹하다	코믹/NNG+하/XSA+다/EF
 코방귀 뀌다	코방귀/NNG 뀌/VV+다/EF
 코일을 감다	코일/NNG+을/JKO 감/VV+다/EF
 코킹되다	코킹/NNG+되/XSV+다/EF
@@ -13899,6 +13991,7 @@ gloss	morphs
 크지는 않다	크/VA+지/EC+는/JX 않/VX+다/EF
 크지도 않다	크/VA+지/EC+도/JX 않/VX+다/EF
 큰 돈을 굴리다	크/VA+ㄴ/ETM 돈/NNG+을/JKO 굴리/VV+다/EF
+큰 소리로 웃다	크/VA+ㄴ/ETM 소리/NNG+로/JKB 웃/VV+다/EF
 큰 소리를 지르다	크/VA+ㄴ/ETM 소리/NNG+를/JKO 지르/VV+다/EF
 큰 일을 우선시 해야 하다	크/VA+ㄴ/ETM 일/NNG+을/JKO 우선/NNG+시/XSN 하/VV+아야/EC 하/VX+다/EF
 큰 차가 생기다	크/VA+ㄴ/ETM 차/NNG+가/JKS 생기/VV+다/EF
@@ -13906,6 +13999,7 @@ gloss	morphs
 큰배에 탄 것 같다	크/VA+ㄴ/ETM+배/NNG+에/JKB 타/VV+ㄴ/ETM 것/NNB 같/VA+다/EF
 큰소리 치다	큰소리/NNG 치/VV+다/EF
 큰소리치다	큰소리치/VV+다/EF
+큰일 날 뻔하다	큰일/NNG 나/VV+ㄹ/ETM 뻔하/VX+다/EF
 큰일이 나다	큰일/NNG+이/JKS 나/VV+다/EF
 큰일이 되다	큰일/NNG+이/JKC 되/VV+다/EF
 큰일이다	큰일/NNG+이/VCP+다/EF
@@ -13945,6 +14039,7 @@ gloss	morphs
 타이르다	타이르/VV+다/EF
 타이밍을 재다	타이밍/NNG+을/JKO 재/VV+다/EF
 타이프 치다	타이프/NNG 치/VV+다/EF
+타임슬립하다	타임슬/VV+립/NNG+하/XSV+다/EF
 타파하다	타파/NNG+하/XSV+다/EF
 타협이 되다	타협/NNG+이/JKC 되/VV+다/EF
 타협하다	타협/NNG+하/XSV+다/EF
@@ -13962,6 +14057,7 @@ gloss	morphs
 탄이 걸리다	탄/NNG+이/JKS 걸리/VV+다/EF
 탄탄해지다	탄탄하/VA+아/EC+지/VX+다/EF
 탈고하다	탈고/NNG+하/XSV+다/EF
+탈색하다	탈색/NNG+하/XSV+다/EF
 탈의하다	탈의/NNG+하/XSV+다/EF
 탈이 나다	탈/NNG+이/JKS 나/VV+다/EF
 탈출할 수 없도록 하다	탈출/NNG+하/XSV+ㄹ/ETM 수/NNB 없/VA+도록/EC 하/VX+다/EF
@@ -13972,6 +14068,7 @@ gloss	morphs
 탐욕스럽다	탐욕/NNG+스럽/XSA+다/EF
 탐지하다	탐지/NNG+하/XSV+다/EF
 탐탁지 않다	탐탁하/VA+지/EC 않/VX+다/EF
+탐탁하다	탐탁하/VA+다/EF
 탐하다	탐/NNG+하/XSV+다/EF
 탕진하다	탕진/NNG+하/XSV+다/EF
 탕진해 없애다	탕진/NNG+하/XSV+아/EC 없애/VV+다/EF
@@ -13997,6 +14094,7 @@ gloss	morphs
 태워 주다	태우/VV+어/EC 주/VX+다/EF
 태워 죽이다	태우/VV+어/EC 죽이/VV+다/EF
 태짐을 부리다	태짐/NNG+을/JKO 부리/VV+다/EF
+태클 걸다	태/VV+클/NNG 걸/VV+다/EF
 태평스럽게 마구 지껄이다	태평/NNG+스럽/XSA+게/EC 마구/MAG 지껄이/VV+다/EF
 태평하다	태평/NNG+하/XSA+다/EF
 태풍이 가라앉다	태풍/NNG+이/JKS 가라앉/VV+다/EF
@@ -14026,6 +14124,7 @@ gloss	morphs
 테두리를 두르다	테두리/NNG+를/JKO 두르/VV+다/EF
 테러행위를 하다	테러/NNG+행위/NNG+를/JKO 하/VV+다/EF
 테이블을 둘러싸다	테이블/NNG+을/JKO 둘러싸/VV+다/EF
+테이크아웃하다	테이크아웃하/VV+다/EF
 테크닉을 배우다	테크닉/NNG+을/JKO 배우/VV+다/EF
 텔레비전에 잘 받다	텔레비전/NNG+에/JKB 잘/MAG 받/VV+다/EF
 토대가 되다	토대/NNG+가/JKC 되/VV+다/EF
@@ -14049,6 +14148,7 @@ gloss	morphs
 통솔하다	통솔/NNG+하/XSV+다/EF
 통용되다	통용/NNG+되/XSV+다/EF
 통용되지 않다	통용/NNG+되/XSV+지/EC 않/VX+다/EF
+통이 크다	통/NNG+이/JKS 크/VA+다/EF
 통일되다	통일/NNG+되/XSV+다/EF
 통전하다	통전/NNG+하/XSV+다/EF
 통절하다	통절하/VA+다/EF
@@ -14056,6 +14156,7 @@ gloss	morphs
 통증이 가시다	통증/NNG+이/JKS 가시/VV+다/EF
 통증이 사라지다	통증/NNG+이/JKS 사라지/VV+다/EF
 통지드립니다	통지/VV+드리/VV+ㅂ니다/EF
+통째로 먹다	통/NNG+째/XSN+로/JKB 먹/VV+다/EF
 통채로 삼키다	통채/NNG+로/JKB 삼키/VV+다/EF
 통치하다	통치/NNG+하/XSV+다/EF
 통쾌하다	통쾌/NNG+하/XSA+다/EF
@@ -14204,17 +14305,18 @@ gloss	morphs
 판타직하다	판타직하/VA+다/EF
 팔게 되다	팔/VV+게/EC 되/VV+다/EF
 팔고는 있다	팔/VV+고/EC+는/JX 있/VX+다/EF
-팔기 시작하다	팔/VV+기/ETN 시작/NNG+하/XSV+다/EF
 팔기를 꺼리다	팔/VV+기/ETN+를/JKO 꺼리/VV+다/EF
 팔기를 아까워하다	팔/VV+기/ETN+를/JKO 아까워하/VV+다/EF
 팔다	팔/VV+다/EF
 팔다리를 펴다	팔다리/NNG+를/JKO 펴/VV+다/EF
+팔로업하다	팔로업/NNG+하/XSV+다/EF
 팔리게 되다	팔리/VV+게/EC 되/VV+다/EF
 팔리고 있는 것 같다	팔리/VV+고/EC 있/VX+는/ETM 것/NNB 같/VA+다/EF
 팔리고 있다	팔리/VV+고/EC 있/VX+다/EF
 팔리기 시작하다	팔리/VV+기/ETN 시작/NNG+하/XSV+다/EF
 팔리다	팔리/VV+다/EF
 팔리지 않고 남다	팔리/VV+지/EC 않/VX+고/EC 남/VV+다/EF
+팔베개를 하다	팔베개/NNG+를/JKO 하/VV+다/EF
 팔아 넘기다	팔/VV+아/EC 넘기/VV+다/EF
 팔아 버리다	팔/VV+아/EC 버리/VX+다/EF
 팔아 치우다	팔/VV+아/EC 치우/VX+다/EF
@@ -14224,6 +14326,7 @@ gloss	morphs
 팔장을 끼다	팔장/NNG+을/JKO 끼/VV+다/EF
 팔짱을 끼다	팔짱/NNG+을/JKO 끼/VV+다/EF
 팔팔하게 하다	팔팔하/VA+게/EC 하/VX+다/EF
+팝하다	팝하/VV+다/EF
 패닉에 빠지다	패닉/NNG+에/JKB 빠지/VV+다/EF
 패다	패/VV+다/EF
 패배로 끝나다	패배/NNG+로/JKB 끝나/VV+다/EF
@@ -14256,6 +14359,7 @@ gloss	morphs
 펄쩍 뛰다	펄쩍/MAG 뛰/VV+다/EF
 펄펄 끓다	펄펄/MAG 끓/VV+다/EF
 펑크나다	펑/MAG+크나/VV+다/EF
+페이드아웃하다	페이드아웃/NNG+하/XSV+다/EF
 페인트하여 보다	페인트/NNG+하/XSV+아/EC 보/VX+다/EF
 펜을 들다	펜/NNG+을/JKO 들/VV+다/EF
 펜을 쥐다	펜/NNG+을/JKO 쥐/VV+다/EF
@@ -14272,6 +14376,7 @@ gloss	morphs
 편승하다	편승/NNG+하/XSV+다/EF
 편안하다	편안/NNG+하/XSA+다/EF
 편안해지다	편안/NNG+하/XSA+아/EC+지/VX+다/EF
+편안히 눈을 감다	편안히/MAG 눈/NNG+을/JKO 감/VV+다/EF
 편을 들다	편/NNG+을/JKO 들/VV+다/EF
 편을 짜다	편/NNG+을/JKO 짜/VV+다/EF
 편이 좋다	편/NNG+이/JKS 좋/VA+다/EF
@@ -14361,6 +14466,7 @@ gloss	morphs
 표정이 풀어지다	표정/NNG+이/JKS 풀어지/VV+다/EF
 표준적이다	표준/NNG+적/XSN+이/VCP+다/EF
 표창받다	표창/NNG+받/VV+다/EF
+표하다	표/NNG+하/XSV+다/EF
 표현되다	표현/NNG+되/XSV+다/EF
 표현자인 척하다	표현자/NNG+이/VCP+ㄴ/ETM 척하/VX+다/EF
 표현하기 어렵다	표현/NNG+하/XSV+기/ETN 어렵/VA+다/EF
@@ -14380,6 +14486,7 @@ gloss	morphs
 푹 빠져 있다	푹/MAG 빠지/VV+어/EC 있/VX+다/EF
 푹 빠지게 되다	푹/MAG 빠지/VV+게/EC 되/VV+다/EF
 푹 빠지다	푹/MAG 빠지/VV+다/EF
+푹 숙이다	푹/MAG 숙이/VV+다/EF
 푹 쉬다	푹/MAG 쉬/VV+다/EF
 푹 엎드리다	푹/MAG 엎드리/VV+다/EF
 푹신푹신하다	푹신푹신/MAG+하/XSV+다/EF
@@ -14512,6 +14619,7 @@ gloss	morphs
 하나로 되어 있다	하나/NR+로/JKB 되/VV+어/EC 있/VX+다/EF
 하나로 철하다	하나/NR+로/JKB 철하/VV+다/EF
 하나를 듣고 열을 알다	하나/NR+를/JKO 듣/VV+고/EC 열/NNG+을/JKO 알/VV+다/EF
+하나뿐이다	하나/NR+뿐/JX+이/VCP+다/EF
 하나야마다	하나/NNG+야/JX+마/EF+다/EF
 하나에다	하나에다/NNP
 하나의 전환점을 이루다	하나/NR+의/JKG 전환점/NNG+을/JKO 이루/VV+다/EF
@@ -14532,6 +14640,7 @@ gloss	morphs
 하다가 그만두다	하/VV+다가/EC 그만두/VV+다/EF
 하대하다	하대하/VV+다/EF
 하도록 권유하다	하/VV+도록/EC 권유/NNG+하/XSV+다/EF
+하드하다	하드/NNG+하/XSV+다/EF
 하라는 대로 하다	하/VV+라는/ETM 대로/NNB 하/VV+다/EF
 하락으로 기울다	하락/NNG+으로/JKB 기울/VV+다/EF
 하락이 멈추다	하락/NNG+이/JKS 멈추/VV+다/EF
@@ -14589,6 +14698,7 @@ gloss	morphs
 한 덩어리가 되다	한/MMN 덩어리/NNG+가/JKC 되/VV+다/EF
 한 마디 해 주시다	한/MMN 마디/NNG 하/VV+아/EC 주/VX+시/EP+다/EF
 한 만큼의 보람은 있다	하/VV+ㄴ/ETM 만큼/NNB+의/JKG 보람/NNG+은/JX 있/VA+다/EF
+한 바퀴 돌다	한/MMN 바퀴/NNB 돌/VV+다/EF
 한 발 빠르다	한/MMN 발/NNG 빠르/VA+다/EF
 한 방 먹다	한/MMN 방/NNB 먹/VV+다/EF
 한 번 당한 일이 있다	한/MMN 번/NNB 당하/VV+ㄴ/ETM 일/NNG+이/JKS 있/VA+다/EF
@@ -14642,6 +14752,7 @@ gloss	morphs
 한산하다	한산하/VA+다/EF
 한솥밥을 먹다	한솥밥/NNG+을/JKO 먹/VV+다/EF
 한숨 돌리다	한숨/NNG 돌리/VV+다/EF
+한숨 자다	한숨/NNG 자/VV+다/EF
 한숨도 자지 않다	한숨/NNG+도/JX 자/VV+지/EC 않/VX+다/EF
 한숨을 쉬다	한/XPN+숨/NNG+을/JKO 쉬/VV+다/EF
 한숨을 짓다	한/XPN+숨/NNG+을/JKO 짓/VV+다/EF
@@ -14834,6 +14945,7 @@ gloss	morphs
 행해지다	행하/VV+아/EC+지/VX+다/EF
 행해진 것 같다	행하/VV+아/EC+지/VX+ㄴ/ETM 것/NNB 같/VA+다/EF
 행해질 것임에 틀림없다	행하/VV+아/EC+지/VX+ㄹ/ETM 것/NNB+이/VCP+ㅁ/ETN+에/JKB 틀림없/VA+다/EF
+향긋하다	향긋하/VA+다/EF
 향기가 나다	향기/NNG+가/JKS 나/VV+다/EF
 향기가 풍부하다	향기/NNG+가/JKS 풍부하/VA+다/EF
 향기가 피어오르다	향기/NNG+가/JKS 피어오르/VV+다/EF
@@ -14908,7 +15020,7 @@ gloss	morphs
 헛디디다	헛디디/VV+다/EF
 헛수고가 되다	헛/XPN+수고/NNG+가/JKC 되/VV+다/EF
 헛수고에 그치다	헛/XPN+수고/NNG+에/JKB 그치/VV+다/EF
-헝클어지다	헝클어지/VV+다/EF
+헤드헌팅하다	헤드/NNG+헌팅/NNG+하/XSV+다/EF
 헤매다	헤매/VV+다/EF
 헤벌쭉거리다	헤벌쭉거리/VV+다/EF
 헤벌쭉하다	헤벌쭉/MAG+하/XSA+다/EF
@@ -14990,6 +15102,7 @@ gloss	morphs
 호되게 책하다	호되/VA+게/EC 책하/VV+다/EF
 호되다	호되/VA+다/EF
 호들갑스럽다	호들갑/NNG+스럽/XSA+다/EF
+호락호락 넘어가다	호락호락/MAG 넘어가/VV+다/EF
 호소를 듣다	호소/NNG+를/JKO 듣/VV+다/EF
 호소하기 시작하다	호소/NNG+하/XSV+기/ETN 시작/NNG+하/XSV+다/EF
 호소하다	호소/NNG+하/XSV+다/EF
@@ -15021,6 +15134,7 @@ gloss	morphs
 혼동하다	혼동/NNG+하/XSV+다/EF
 혼연하다	혼연하/VA+다/EF
 혼이 나다	혼/NNG+이/JKS 나/VV+다/EF
+혼자 노래방에 가다	혼자/NNG 노래방/NNG+에/JKB 가/VV+다/EF
 혼자 두다	혼자/NNG 두/VV+다/EF
 혼자 살다	혼자/NNG 살/VV+다/EF
 혼자 있고 싶다	혼자/NNG 있/VA+고/EC 싶/VX+다/EF
@@ -15156,6 +15270,7 @@ gloss	morphs
 회복밖에 없다	회복/NNG+밖에/JX 없/VA+다/EF
 회복을 하다	회복/NNG+을/JKO 하/VV+다/EF
 회복하다	회복/NNG+하/XSV+다/EF
+회사를 그만두다	회사/NNG+를/JKO 그만두/VV+다/EF
 회상하다	회상/NNG+하/XSV+다/EF
 회수 불능금에 대비하다	회수/NNG 불능금/NNG+에/JKB 대비/NNG+하/XSV+다/EF
 회심의 미소를 짓다	회심/NNG+의/JKG 미소/NNG+를/JKO 짓/VV+다/EF
@@ -16087,6 +16202,7 @@ week초반	week/SL+초반/NNG
 가장 행렬	가장/MAG 행렬/NNG
 가장권	가장권/NNG
 가장주문	가장/MAG+주문/NNG
+가장행렬	가장행렬/NNG
 가재길	가재길/NNP
 가재울	가재울/NNP
 가전	가전/NNG
@@ -16576,7 +16692,6 @@ week초반	week/SL+초반/NNG
 개간	개간/NNG
 개개 별별	개개/NNG 별별/MMA
 개개인	개개인/NNG
-개과의 동물	개/NNG+과/NNG+의/JKG 동물/NNG
 개관	개관/NNG
 개관 시간	개관/NNG 시간/NNG
 개괄	개괄/NNG
@@ -16627,7 +16742,6 @@ week초반	week/SL+초반/NNG
 개스코인	개스코인/NNP
 개시 시간	개시/NNG 시간/NNG
 개시의	개시/NNG+의/JKG
-개시일	개시일/NNG
 개신	개신/NNG
 개실	개실/NNP
 개안	개안/NNG
@@ -16663,7 +16777,6 @@ week초반	week/SL+초반/NNG
 개인전	개인전/NNG
 개인주의	개인주의/NNG
 개인파산	개인/NNG+파산/NNG
-개장, 폐장을 알리기 위해 치는	개장/NNG+,/SP 폐장/NNG+을/JKO 알리/VV+기/ETN 위하/VV+아/EC 치/VV+는/ETM
 개재물	개재물/NNG
 개재원인	개재원인/NNG
 개전	개전/NNG
@@ -16748,7 +16861,6 @@ week초반	week/SL+초반/NNG
 거리의 풍문	거리/NNG+의/JKG 풍문/NNG
 거만	거만/NNG
 거만한	거만한/NNG
-거머리과의 환형동물	거머리/NNG+과/NNG+의/JKG 환형동물/NNG
 거머리말	거머리말/NNG
 거물	거묳/VV+얼/EC
 거미줄	거미줄/NNG
@@ -16843,7 +16955,6 @@ week초반	week/SL+초반/NNG
 건조 과일	건조/NNP 과일/NNP
 건조단열감률	건조단열감률/NNG
 건조실	건조실/NNG
-건조지의 먼지폭풍으로 일어나는	건조지/NNG+의/JKG 먼지/NNG+폭풍/NNG+으로/JKB 일어나/VV+는/ETM
 건축 대차권	건축/NNG 대차/NNG+권/XSN
 건축 확인	건축/NNG 확인/NNG
 건축계산	건축/NNG+계산/NNG
@@ -16860,6 +16971,7 @@ week초반	week/SL+초반/NNG
 걸레질	걸레/NNG+질/XSN
 걸리는 시간	걸리/VV+는/ETM 시간/NNG
 걸립꾼	걸립꾸/VV+ㄴ/ETM
+걸맞은	걸맞/VA+은/ETM
 걸물	걸물/NNG
 걸어놓은 표찰	걸/VV+어/EC+놓/VX+은/ETM 표찰/NNG
 걸인	걸인/NNG
@@ -16868,6 +16980,7 @@ week초반	week/SL+초반/NNG
 걸친	걸치/VV+ㄴ/ETM
 걸친 부분	걸치/VV+ㄴ/ETM 부분/NNG
 걸프 협력회의	걸프/NNP 협력/NNG+회의/NNG
+걸핏하면	걸핏하면/MAG
 검, 언월도 따위를 쥐는 자세의	검/NNG+,/SP 언월도/NNG 따위/NNB+를/JKO 쥐/VV+는/ETM 자세/NNG+의/JKG
 검난	검난/NNG
 검날	검나/VV+ㄹ/ETM
@@ -17017,6 +17130,7 @@ week초반	week/SL+초반/NNG
 견본	견본/NNG
 견본 조판	견본/NNG 조판/NNG
 견성 성불	견성/NNG 성불/NNG
+견성성불	견성성불/NNG
 견습 기간	견습/NNG 기간/NNG
 견습 사관	견습/NNG 사관/NNG
 견습기간	견습/NNG+기간/NNG
@@ -17173,6 +17287,7 @@ week초반	week/SL+초반/NNG
 경상지불	경상지불/NNG
 경선	경선/NNG
 경세 제민	경세/NNG 제민/NNG
+경세제민	경세제민/NNG
 경솔	경솔/NNG
 경술	경술/NNG
 경시간	경시간/NNG
@@ -17281,7 +17396,7 @@ week초반	week/SL+초반/NNG
 계기판	계기판/NNG
 계네빈	계네/VA+빈/NNP
 계단	계단/NNG
-계단 교실	계단/NNG 교실/NNG
+계단교실	계단교실/NNG
 계단식 산허리의 논에 비치는 달	계단식/NNG 산허리/NNG+의/JKG 논/NNG+에/JKB 비치/VV+는/ETM 달/NNG
 계단식개간	계단식개간/NNG
 계단실	계단실/NNG
@@ -17473,11 +17588,11 @@ week초반	week/SL+초반/NNG
 고산식물	고산식물/NNG
 고산판	고산판/NNG
 고살	고살/NNG
-고색 창연	고색/NNP 창연/NNP
+고색창연	고색창연/NNG
 고생 모르는	고생/NNG 모르/VV+는/ETM
 고생길	고생길/NNG
 고생물	고생물/NNG
-고성 낙일	고성/NNG 낙일/NNG
+고성낙일	고성낙일/NNG
 고세온센	고세온센/NNG
 고세율	고세율/NNG
 고세이겐	고세이겐/NNP
@@ -17526,7 +17641,6 @@ week초반	week/SL+초반/NNG
 고약한 냄새를 참는 일	고약하/VA+ㄴ/ETM 냄새/NNG+를/JKO 참/VV+는/ETM 일/NNG
 고양이 눈	고양이/NNG 눈/NNG
 고양이 장식물	고양이/NNG 장식물/NNG
-고양이과의 동물	고양이/NNG+과/NNG+의/JKG 동물/NNG
 고양이눈	고양이/NNG+눈/NNG
 고양이들	고양이/NNG+들/XSN
 고양이의 보은	고양이/NNG+의/JKG 보은/NNG
@@ -18035,7 +18149,7 @@ week초반	week/SL+초반/NNG
 관변	관변/NNG
 관부전	관부전/NNG
 관불	관불/NNG
-관상 식물	관상/NNG 식물/NNG
+관상식물	관상식물/NNG
 관선	관선/NNG
 관선 변호인	관선/NNG 변호인/NNG
 관설	관설/NNG
@@ -18052,7 +18166,6 @@ week초반	week/SL+초반/NNG
 관을 놓아두는 선반	관/NNG+을/JKO 놓아두/VV+는/ETM 선반/NNG
 관음보살	관음보살/NNG
 관인	관인/NNG
-관인이 궁중에서 숙직할때 입는	관인/NNG+이/JKS 궁중/NNG+에서/JKB 숙직/NNG+하/XSV+ㄹ/ETM+때/NNG 입/VV+는/ETM
 관장술	관장술/NNG
 관재인	관재인/NNG
 관전	관전/NNG
@@ -18326,7 +18439,6 @@ week초반	week/SL+초반/NNG
 구멍 부분	구멍/NNG 부분/NNG
 구멍 주변	구멍/NNG 주변/NNG
 구멍뚤린 모양의 뜨게질	구멍/NNG+뚤리/VV+ㄴ/ETM 모양/NNG+의/JKG 뜨게질/NNG
-구멍부분	구멍/NNG+부분/NNG
 구멍을 떼는 일	구멍/NNG+을/JKO 떼/VV+는/ETM 일/NNG
 구면	구면/NNG
 구무돈가눈보사루이푸산	구무돈가눈보사루이푸산/NNP
@@ -18433,6 +18545,7 @@ week초반	week/SL+초반/NNG
 구출	구출/NNG
 구츠카케온천	구츠카케/NNP+온천/NNG
 구태 의연	구태/NNG 의/JKG+연/NNG
+구태의연	구태의연/NNG
 구태의연한	구태의연하/VA+ㄴ/ETM
 구테켄	구테켄/NNP
 구토물	구토물/NNG
@@ -18465,7 +18578,6 @@ week초반	week/SL+초반/NNG
 국가기관	국가기관/NNG
 국가독점 자본주의	국가/NNG+독점/NNG 자본주의/NNG
 국가의 승인	국가/NNG+의/JKG 승인/NNG
-국가의 의식이나 인사를 맡았던	국가/NNG+의/JKG 의식/NNG+이나/JC 인사/NNG+를/JKO 맡/VV+았/EP+던/ETM
 국가재건최고회의	국가재건최고회의/NNG
 국가주권	국가주권/NNG
 국가주의	국가주의/NNG
@@ -18579,6 +18691,7 @@ week초반	week/SL+초반/NNG
 국제 투자분쟁 조정기관	국제/NNG 투자/NNG+분쟁/NNG 조정/NNG+기관/NNG
 국제 해사 기관	국제/NNG 해사/NNG 기관/NNG
 국제간	국제간/NNG
+국제결혼	국제결혼/NNG
 국제경찰	국제경찰/NNG
 국제금융기관	국제금융기관/NNG
 국제기관	국제기관/NNG
@@ -18804,8 +18917,8 @@ week초반	week/SL+초반/NNG
 귀인이 사용하시는 물건	귀인/NNG+이/JKS 사용/NNG+하/XSV+시/EP+는/ETM 물건/NNG
 귀일	귀일/NNG
 귀자모신	귀자모신/NNG
-귀족 주의	귀족/NNG 주의/NNG
 귀족원	귀족원/NNG
+귀족주의	귀족주의/NNG
 귀족집의 심부름하는 소년	귀족집/NNG+의/JKG 심부름/NNG+하/XSV+는/ETM 소년/NNG
 귀중품실	귀중품실/NNG
 귀중한 보물	귀중하/VA+ㄴ/ETM 보물/NNG
@@ -18900,7 +19013,6 @@ week초반	week/SL+초반/NNG
 그 정도의	그/MMD 정도/NNG+의/JKG
 그 중 돈	그/MMD 중/NNB 돈/NNG
 그 중에서도 제일	그/MMD 중/NNB+에서/JKB+도/JX 제일/MAG
-그 중의	그/MMD 중/NNB+의/JKG
 그 지방에서 물들인 천	그/MMD 지방/NNG+에서/JKB 물들이/VV+ㄴ/ETM 천/NNG
 그 쪽 분	그/MMD 쪽/NNB 분/NNB
 그 쪽편	그/MMD 쪽편/NNG
@@ -19099,6 +19211,7 @@ week초반	week/SL+초반/NNG
 근친	근친/NNG
 근친 결혼	근친/NNG 결혼/NNG
 근친 상간	근친/NNG 상간/NNG
+근친결혼	근친결혼/NNG
 근친상간	근친상간/NNP
 근친혼	근친혼/NNG
 근하 신년	근하/NNG 신년/NNG
@@ -19198,6 +19311,7 @@ week초반	week/SL+초반/NNG
 금은	금은/NNG
 금일	금일/NNG
 금일휴진	금일휴진/NNG
+금잔	금잔/NNG
 금전	금전/NNG
 금전운	금전/NNG+운/NNG
 금정산	금정산/NNG
@@ -19271,10 +19385,11 @@ week초반	week/SL+초반/NNG
 기관	기관/NNG
 기관실	기관실/NNG
 기괴 천만	기괴/XR 천만/NR
+기괴천만	기괴천만/NNG
 기괴한	기괴한/NNG
 기교주의	기교주의/NNP
 기구별	기구별/NNG
-기국 주의	기/MAG+국/NNG 주의/NNG
+기국주의	기국주의/NNG
 기권	기권/NNG
 기근	기근/NNG
 기난	기나/VV+ㄴ/ETM
@@ -19443,7 +19558,6 @@ week초반	week/SL+초반/NNG
 기와와 돌	기와/NNG+와/JC 돌/NNG
 기왓조각과 돌	기왓조각/NNG+과/JC 돌/NNG
 기요켄	기요케/VV+ㄴ/ETM
-기우제때 용왕을 달래려고 치는	기우제/NNG+때/NNG 용왕/NNG+을/JKO 달래/VV+려고/EC 치/VV+는/ETM
 기운	기운/NNG
 기원	기원/NNG
 기원 목판	기원/NNG 목판/NNG
@@ -19597,7 +19711,6 @@ week초반	week/SL+초반/NNG
 길흉의 기준이 되는 여섯날	길흉/NNG+의/JKG 기준/NNG+이/JKC 되/VV+는/ETM 여섯날/NNG
 김 의원	김/NNP 의원/NNG
 김 정권	김/NNP 정권/NNG
-김 정일	김/NNP 정일/NNP
 김 태완	김/NNP 태완/NNP
 김군	김군/NNP
 김도훈	김도훈/NNP
@@ -19711,7 +19824,6 @@ week초반	week/SL+초반/NNG
 끄는 줄	끌/VV+는/ETM 줄/NNB
 끈	끈/NNG
 끈끈이대나물	끈끈이대나물/NNG
-끈끈이주걱과의 일년생 식충식물	끈끈이주걱과/NNG+의/JKG 일년생/NNG 식충/NNG+식물/NNG
 끈달린 작은 이불	끈/NNG+달리/VV+ㄴ/ETM 작/VA+은/ETM 이불/NNG
 끈으로 양끝을 묶는 일	끈/NNG+으로/JKB 양/MMN+끝/NNG+을/JKO 묶/VV+는/ETM 일/NNG
 끈적끈적한	끈적끈적/MAG+하/XSV+ㄴ/ETM
@@ -19872,7 +19984,7 @@ week초반	week/SL+초반/NNG
 나인	나인/NNG
 나일	나일/NNP
 나일론	나일론/NNG
-나자 식물	나/VV+자/EC 식물/NNG
+나자식물	나자식물/NNG
 나자신	나/NP+자신/NNG
 나전	나전/NNG
 나졸	나졸/NNG
@@ -20032,10 +20144,10 @@ week초반	week/SL+초반/NNG
 남겨지는물건	남기/VV+어/EC+지/VX+는/ETM+물건/NNG
 남경 사건	남경/NNP 사건/NNG
 남구길	남구길/NNP
-남극 노인	남극/NNP 노인/NNG
 남극권	남극권/NNP
+남극노인	남극노인/NNG
 남근	남근/NNG
-남녀 동권	남녀/NNG 동권/NNG
+남녀동권	남녀동권/NNG
 남녀를 맺어주는 신	남녀/NNG+를/JKO 맺/VV+어/EC+주/VX+는/ETM 신/NNG
 남녀별	남녀별/NNG
 남녀의 이별	남녀/NNG+의/JKG 이별/NNG
@@ -20430,7 +20542,6 @@ week초반	week/SL+초반/NNG
 노루발풀	노루발풀/NNG
 노루프록산	노루프록산/NNG
 노르아드레날린	노르아드레날린/NNG
-노름판을 벌리고 그 판돈을 떼는	노름판/NNG+을/JKO 벌리/VV+고/EC 그/MMD 판돈/NNG+을/JKO 떼/VV+는/ETM
 노름판의 주인	노름판/NNG+의/JKG 주인/NNG
 노릇노릇한	노릇노릇/MAG+하/XSA+ㄴ/ETM
 노리액션	노리액션/NNG
@@ -20532,7 +20643,7 @@ week초반	week/SL+초반/NNG
 녹색펄	녹색/VV+펄/NNG
 녹은 시선	녹/VV+은/ETM 시선/NNG
 녹음반	녹음반/NNG
-녹조 식물	녹조/NNG 식물/NNG
+녹조식물	녹조식물/NNG
 녹지공원	녹지공원/NNG
 녹진녹진	녹진녹진/NNG
 녹토비전	녹토비전/NNP
@@ -20665,6 +20776,7 @@ week초반	week/SL+초반/NNG
 누골	누골/NNG
 누관	누관/NNG
 누구긴	누구/NP+이/VCP+기/ETN+ㄴ/JX
+누구나 인정하는	누구/NP+나/JX 인정/NNG+하/XSV+는/ETM
 누구에게서든	누구/NP+에게서/JKB+든/JX
 누글누글	누글누글/MAG
 누나군	누나/NNG+이/VCP+군/EF
@@ -20766,7 +20878,6 @@ week초반	week/SL+초반/NNG
 뉴클레인	뉴클레인/NNG
 뉴타운	뉴타운/NNG
 뉴턴	뉴턴/NNP
-뉴토 온천 마을	뉴토/NNP 온천/NNG 마을/NNG
 뉴트럴	뉴트럴/NNG
 뉴트론	뉴트론/NNG
 뉴헤븐	뉴헤븐/NNG
@@ -20961,10 +21072,10 @@ week초반	week/SL+초반/NNG
 다도에 관한 여러가지 일	다도/NNG+에/JKB 관하/VV+ㄴ/ETM 여러/MMN+가지/NNB 일/NNG
 다도에서 가루차를 마시는 찻잔	다도/NNG+에서/JKB 가루차/NNG+를/JKO 마시/VV+는/ETM 찻잔/NNG
 다도에서 야외에서 차를 마시는	다도/NNG+에서/JKB 야외/NNG+에서/JKB 차/NNG+를/JKO 마시/VV+는/ETM
-다도에서 화로의 숯불을 다루는	다도/NNG+에서/JKB 화로/NNG+의/JKG 숯불/NNG+을/JKO 다루/VV+는/ETM
 다도용 선반	다도/NNG+용/XSN 선반/NNG
 다도의 선반	다도/NNG+의/JKG 선반/NNG
 다도해해상국립공원	다도해해상국립공원/NNP
+다들	다/NNG+들/XSN
 다듬이질	다듬이질/NNG
 다듬잇돌	다듬잇돌/NNG
 다듬질 작업필	다듬/VV+지/EC+ㄹ/JKO 작업필/NNG
@@ -21094,7 +21205,6 @@ week초반	week/SL+초반/NNG
 다이만지산	다이만지산/NNP
 다이묘 파발	다이묘/NNP 파발/NNG
 다이묘 행렬	다이묘/NNG 행렬/NNG
-다이묘가 에도에 가서 근무하던	다이묘/NNP+가/JKS 에도/NNP+에/JKB 가/VV+아서/EC 근무/NNG+하/XSV+던/ETM
 다이묘진	다이묘진/NNP
 다이무겐잔	다이무겐잔/NNP
 다이세이건설	다이세이건설/NNP
@@ -21150,7 +21260,7 @@ week초반	week/SL+초반/NNG
 다인	다인/NNG
 다자키소운	다자키소운/NNP
 다장근	다장근/NNG
-다정 다한	다정/NNG 다/MAG+하/XSV+ㄴ/ETM
+다정다한	다정다한/NNG
 다정하고 깊은 성질	다정/NNG+하/XSA+고/EC 깊/VA+은/ETM 성질/NNG
 다중 세션	다중/NNG 세션/NNG
 다중 정의	다중/NNG 정의/NNG
@@ -21306,7 +21416,7 @@ week초반	week/SL+초반/NNG
 단일예술	단일예술/NNG
 단자균	단자/NNG+균/NNG
 단자론	단자론/NNP
-단자엽 식물	단자엽/NNG 식물/NNG
+단자엽식물	단자엽식물/NNG
 단적인	단적인/NNG
 단전	단전/NNG
 단절	단절/NNG
@@ -21352,6 +21462,7 @@ week초반	week/SL+초반/NNG
 달달한	달달하/VA+ㄴ/ETM
 달러 엔 공동 기준	달러/NNG 엔/NNG 공동/NNG 기준/NNG
 달러기준	달러/NNG+기준/NNG
+달링턴	달링턴/NNP
 달링톤	달링톤/NNP
 달맞이길	달맞이길/NNP
 달문	달문/NNP
@@ -21606,7 +21717,7 @@ week초반	week/SL+초반/NNG
 대부분을	대부분/NNG+을/JKO
 대부분의	대부분/NNG+의/JKG
 대불	대불/NNG
-대불 개안	대불/NNG 개안/NNG
+대불개안	대불개안/NNG
 대불전	대불전/NNG
 대비술	대비/NNG+술/NNG
 대비파사론	대비파사론/NNG
@@ -21770,13 +21881,11 @@ week초반	week/SL+초반/NNG
 대퇴골	대퇴골/NNG
 대퇴사두절	대퇴/NNG+사두절/NNG
 대파란	대파란/NNG
-대패로 재목을 자를 때에 생기는	대패/NNG+로/JKB 재목/NNG+을/JKO 자르/VV+ㄹ/ETM 때/NNG+에/JKB 생기/VV+는/ETM
 대평면	대평면/NNP
 대평원	대평원/NNG
 대포폰	대포/NNG+폰/NNG
 대표 선발전	대표/NNG 선발전/NNG
 대표단	대표단/NNG
-대표입단	대표/NNG+입단/NNG
 대표질문	대표질문/NNG
 대필	대필/NNG
 대하소설	대하소설/NNG
@@ -22102,7 +22211,6 @@ week초반	week/SL+초반/NNG
 도인과 속인	도인/NNG+과/JC 속이/VV+ㄴ/ETM
 도일	도일/NNG
 도일기념일	도일기념일/NNG
-도자기 유약 부분에 생기는 가는	도자기/NNG 유약/XR 부분/NNG+에/JKB 생기/VV+는/ETM 가/VV+는/JX
 도자이선	도자이선/NNP
 도전	도전/NNG
 도전성 유기화합물	도전/NNG+성/XSN 유기/NNG+화합물/NNG
@@ -22372,6 +22480,7 @@ week초반	week/SL+초반/NNG
 동식물	동식물/NNG
 동신	동신/NNP
 동심원	동심원/NNG
+동아줄	동아줄/NNG
 동안	동안/NNG
 동양란	동양란/NNG
 동양인	동양인/NNG
@@ -22433,6 +22542,7 @@ week초반	week/SL+초반/NNG
 동해도선	동해도선/NNP
 동해안	동해안/NNG
 동행이인	동행이인/NNG
+동행인	동행인/NNG
 동향인	동향인/NNG
 동헌	동헌/NNG
 동화 전분	동화/NNG 전분/NNG
@@ -22505,7 +22615,7 @@ week초반	week/SL+초반/NNG
 두정골	두정골/NNG
 두툼한	두툼하/VA+ㄴ/ETM
 두편으로 나뉘어 우열를 가리는	두/MMN+편/NNB+으로/JKB 나뉘/VV+어/EC 우열/NNG+를/JKO 가리/VV+는/ETM
-두한 족열	두한/MMA 족열/NNG
+두한족열	두한족열/NNG
 두해살이식물	두해살이/NNG+식물/NNG
 둔	둔/NNG
 둔갑술	둔갑술/NNG
@@ -22574,7 +22684,7 @@ week초반	week/SL+초반/NNG
 드문드문 내리는 눈	드문드문/MAG 내리/VV+는/ETM 눈/NNG
 드물게는	드물/VA+게/EC+는/JX
 득실	득실/NNG
-득의 만면	득의/NNG 만면/NNG
+득의만면	득의만면/NNG
 득의에 찬 얼굴	득의/NNG+에/JKB 차/VV+ㄴ/ETM 얼굴/NNG
 득표율	득표/NNG+율/XSN
 든 뭐든	든/JX 뭐/NP+든/JX
@@ -22585,6 +22695,7 @@ week초반	week/SL+초반/NNG
 들뜬 기분	들뜨/VV+ㄴ/ETM 기분/NNG
 들락날락하는	들락날락/MAG+하/XSV+는/ETM
 들모란	들모란/NNG
+들어간	들어가/VV+ㄴ/ETM
 들은 바로는	듣/VV+은/ETM 바/NNB+로/JKB+는/JX
 들을 만한 일	듣/VV+을/ETM 만하/VX+ㄴ/ETM 일/NNG
 들을 일	듣/VV+을/ETM 일/NNG
@@ -22605,7 +22716,6 @@ week초반	week/SL+초반/NNG
 등대선	등대선/NNG
 등대초과 유독성식물	등대/NNG+초과/NNG 유독성/NNG+식물/NNG
 등대풀	등대풀/NNG
-등대풀과의 다육식물	등대풀/NNG+과/JKB+의/JKG 다육/NNG+식물/NNG
 등락률	등락률/NNG
 등락율	등락/NNG+율/XSN
 등록기관	등록기관/NNG
@@ -22628,7 +22738,6 @@ week초반	week/SL+초반/NNG
 등심선	등심선/NNG
 등압선	등압선/NNG
 등어선	등어선/NNG
-등에 침상모를 단 쥐과의 동물	등/NNG+에/JKB 침상모/NNG+를/JKO 달/VV+ㄴ/ETM 쥐/NNG+과/NNG+의/JKG 동물/NNG
 등에서는	등/NNG+에서/JKB+는/JX
 등온	등온/NNG
 등온선	등온선/NNG
@@ -22809,6 +22918,7 @@ week초반	week/SL+초반/NNG
 또 다른	또/MAG 다르/VA+ㄴ/ETM
 또 어떤 때에는	또/MAG 어떤/MMD 때/NNG+에/JKB+는/JX
 또 하나의	또/MAG 하나/NR+의/JKG
+또 한 번	또/MAG 한/MMN 번/NNB
 또 한 분	또/MAG 한/MMN 분/NNB
 또는	또는/MAG
 또한	또한/MAG
@@ -22878,6 +22988,7 @@ week초반	week/SL+초반/NNG
 라브리크인	라브리크인/NNG
 라빈	라빈/NNP
 라사열	라사열/NNG
+라스칼	라스칼/NNG
 라스터 스캔	라스터/NNP 스캔/NNG
 라오콘	라오콘/NNP
 라우린산	라우린/NNP+산/XSN
@@ -22965,6 +23076,7 @@ week초반	week/SL+초반/NNG
 런트롤	런트롤/NNG
 럼레이즌	럼레이즌/NNG
 럼블	럼블/NNG
+레귤레이션	레귤레이션/NNG
 레귤레이션 이론	레귤레이션/NNG 이론/NNG
 레그맨	레그맨/NNG
 레뇰	레뇰/NNP
@@ -23486,7 +23598,6 @@ week초반	week/SL+초반/NNG
 마음은 굴뚝이지만	마음/NNG+은/JX 굴뚝/NNG+이/VCP+지만/EC
 마음을 바꾸는 일	마음/NNG+을/JKO 바꾸/VV+는/ETM 일/NNG
 마음이 내켜 성급해 지는 일	마음/NNG+이/JKS 내키/VV+어/EC 성급하/VA+아/EC 지/VX+는/ETM 일/NNG
-마음이 평온하여 만족하고 있는	마음/NNG+이/JKS 평온/NNG+하/XSA+아/EC 만족/NNG+하/XSV+고/EC 있/VX+는/ETM
 마의 산	마/NNG+의/JKG 산/NNG
 마이너스 요인	마이너스/NNG 요인/NNG
 마이너스적인	마이너스적인/NNG
@@ -23996,7 +24107,6 @@ week초반	week/SL+초반/NNG
 메가폰	메가폰/NNG
 메가픽셀	메가픽셀/NNG
 메갈로돈	메갈로돈/NNG
-메과의 덩굴성식물	메/NNG+과/JKB+의/JKG 덩굴성/NNG+식물/NNG
 메니에르 증후군	메니에르/NNP 증후군/NNG
 메달	메달/NNG
 메디신 볼	메/VV+디신/NNG 볼/NNG
@@ -24004,7 +24114,6 @@ week초반	week/SL+초반/NNG
 메디칼 홀	메디칼/NNG 홀/NNG
 메디컬	메디컬/NNP
 메디콘	메디콘/NNP
-메뚜기과의 절족동물	메뚜기/NNG+과/NNG+의/JKG 절족/NNG+동물/NNG
 메론기념일	메론/NNG+기념일/NNG
 메루가와온센	메루가/NNP+와/JC+온센/NNP
 메루유온센	메루유온센/NNP
@@ -24078,6 +24187,7 @@ week초반	week/SL+초반/NNG
 메톡시벤조페논	메톡시벤조페논/NNG
 메톡시프로파놀	메톡시프로파놀/NNG
 메트로 호텔	메트로/NNP 호텔/NNG
+메트로폴리탄	메트로폴리탄/NNG
 메트릭 톤	메트릭/NNP 톤/NNP
 메트포르민	메트포르민/NNG
 메티오닌	메티오닌/NNG
@@ -24149,7 +24259,7 @@ week초반	week/SL+초반/NNG
 멸렬	멸렬/NNG
 멸살	멸살/NNG
 멸실	멸실/NNG
-멸죄 생선	멸죄/NNG 생선/NNG
+멸죄생선	멸죄생선/NNG
 멸진	멸진/NNG
 명 낚시꾼	명/NNG 낚시/NNG+꾼/XSN
 명견	명견/NNP
@@ -24162,12 +24272,12 @@ week초반	week/SL+초반/NNG
 명랑한	명랑한/NNG
 명령문	명령문/NNG
 명령어 인출	명령어/NNG 인출/NNG
-명론 탁설	명론/NNG 탁설/NNG
+명론탁설	명론탁설/NNG
 명륜	명륜/NNG
 명멸	명멸/NNG
 명목 자산	명목/NNG 자산/NNG
-명목 주의	명목/NNG 주의/NNG
 명목계열	명목/NNG+계열/NNG
+명목주의	명목주의/NNG
 명문	명문/NNG
 명물	명물/NNG
 명반	명반/NNG
@@ -24197,7 +24307,6 @@ week초반	week/SL+초반/NNG
 명인전	명인전/NNG
 명전	명전/NNP
 명절	명절/NNG
-명절이나 제례, 경사 등이 있는	명절/NNG+이나/JC 제례/NNG+,/SP 경사/NNG 등/NNB+이/JKS 있/VA+는/ETM
 명주실	명주실/NNG
 명주실 설탕류 가격 안정 사업단	명주실/NNG 설탕/NNG+류/XSN 가격/NNG 안정/NNG 사업단/NNG
 명주실로 짠 천	명주실/NNG+로/JKB 짜/VV+ㄴ/ETM 천/NNG
@@ -24206,6 +24315,7 @@ week초반	week/SL+초반/NNG
 명천	명천/NNP
 명철	명철/NNG
 명철 보신	명철/NNP 보/NNG+시/EP+ㄴ/ETM
+명철보신	명철보신/NNG
 명춘	명춘/NNG
 명칠	명칠/NNP
 명필	명필/NNG
@@ -24281,6 +24391,7 @@ week초반	week/SL+초반/NNG
 모노아민	모노아민/NNG
 모노클로로벤젠	모노클로로벤젠/NNG
 모노톤	모노톤/NNG
+모노폴	모노폴/NNG
 모닝콜	모닝콜/NNG
 모닥불	모닥불/NNG
 모던	모던/NNG
@@ -24363,7 +24474,7 @@ week초반	week/SL+초반/NNG
 모시카이간	모시카이/NNP+간/NNB
 모시풀	모시풀/NNP
 모시풀 두건	모시풀/NNG 두/VV+건/EC
-모악 동물	모악/XR 동물/NNG
+모악동물	모악동물/NNG
 모양체근	모양체근/NNG
 모오카 면직물	모오카/NNP 면직물/NNG
 모우라카이간	모우라카이간/NNP
@@ -24436,20 +24547,18 @@ week초반	week/SL+초반/NNG
 목욕 수건	목욕/NNG 수건/NNG
 목욕 타올	목욕/NNG 타올/NNG
 목욕 타월	목욕/NNG 타월/NNG
-목욕 해면	목욕/NNG 해/NNG+면/EC
 목욕물	목욕물/NNG
-목욕해면	목욕/NNG+하/XSV+아/EC+면/EC
+목욕해면	목욕해면/NNG
 목을 둥글게 판	목/NNG+을/JKO 둥글/VA+게/EC 팔/VV+ㄴ/ETM
 목을 매달아 자살	목/NNG+을/JKO 매달/VV+아/EC 자살/NNG
 목재 질	목재/NNG 질/XSN
-목재만을 이용한 기류를 만드는	목재/NNG+만/JX+을/JKO 이용/NNG+하/XSV+ㄴ/ETM 기류/NNG+를/JKO 만들/VV+는/ETM
 목재운반선	목재운반선/NNG
 목적론	목적론/NNG
 목적물	목적물/NNG
 목적별	목적별/NNG
 목적에 관한	목적/NNG+에/JKB 관하/VV+ㄴ/ETM
 목적인	목적인/NNG
-목적형 주의	목적/NNG+형/XSN 주의/NNG
+목적형주의	목적형주의/NNG
 목전	목전/NNG
 목제 문	목/NNG+제/MAG 문/VV
 목질	목질/NNG
@@ -24733,8 +24842,8 @@ week초반	week/SL+초반/NNG
 무통신	무통신/NNG
 무표정한 얼굴	무표정한/NNP 얼굴/NNP
 무한	무한/NNG
-무한 수열	무한/NNG 수열/NNG
 무한리필	무한리필/NNG
+무한수열	무한수열/NNG
 무한정 의견	무/XPN+한정/NNG 의견/NNG
 무한책임사원	무한책임사원/NNG
 무해 통항권	무해/NNG 통항권/NNG
@@ -24784,6 +24893,7 @@ week초반	week/SL+초반/NNG
 문언	문언/NNG
 문얼굴	문얼굴/NNG
 문외 불출	문외/NNG 불출/NNG
+문외불출	문외/NNG+불출/NNG
 문외한	문외한/NNG
 문원	문원/NNG
 문을 지키는 신	문/NNG+을/JKO 지키/VV+는/ETM 신/NNG
@@ -24885,6 +24995,7 @@ week초반	week/SL+초반/NNG
 뭉실뭉실	뭉실뭉실/NNG
 뭉클뭉클	뭉클뭉클/NNG
 뭐긴	뭐/NP+이/VCP+기/ETN+ㄴ/JX
+뭐냐면	뭐/NP+이/VCP+냐면/EC
 뭐든	뭐/NP+든/JX
 뭐라 하든	뭐/NP+이/VCP+라/EC 하/VV+든/EC
 뭐라든	뭐/NP+이/VCP+라/EF+든/JX
@@ -24997,7 +25108,6 @@ week초반	week/SL+초반/NNG
 미만	미만/NNG
 미망인	미망인/NNG
 미모로산	미모/NNG+로/JKB+산/NNG
-미묘한 양을 재는 데에 사용되는	미묘하/VA+ㄴ/ETM 양/NNG+을/JKO 재/VV+는/ETM 데/NNB+에/JKB 사용/NNG+되/XSV+는/ETM
 미문	미문/NNG
 미물	미물/NNG
 미미나시산	미미나시산/NNP
@@ -25082,6 +25192,7 @@ week초반	week/SL+초반/NNG
 미의	미의/NNG
 미이케 탄전	미이케/NNP 탄전/NNG
 미인	미인/NNG
+미일	미일/NNP
 미자동차부품 국내 조달 법안	미/NNP+자동차/NNG+부품/NNG 국내/NNG 조달/NNG 법안/NNG
 미장센	미장센/NNP
 미장원	미장원/NNP
@@ -25147,6 +25258,7 @@ week초반	week/SL+초반/NNG
 민간인	민간인/NNG
 민간자본	민간자본/NNG
 민간친선사절단	민간친선사절단/NNG
+민관	민관/NNG
 민권	민권/NNG
 민권주의	민권주의/NNG
 민꽃식물	민꽃식물/NNG
@@ -25256,7 +25368,6 @@ week초반	week/SL+초반/NNG
 바둑알	바둑알/NNG
 바둑의 국면	바둑/NNG+의/JKG 국면/NNG
 바둑판	바둑판/NNP
-바둑판 모양으로정연히 분할하는	바둑판/NNG 모양/NNG+으로/JKB+정연히/MAG 분할/NNG+하/XSV+는/ETM
 바드센	바드센/NNP
 바디 라인	바디/NNG 라인/NNG
 바라문	바라문/NNG
@@ -25280,9 +25391,9 @@ week초반	week/SL+초반/NNG
 바바다니온센	바바다니온센/NNP
 바벨	바벨/NNG
 바보 같은 얼굴	바보/NNG 같/VA+은/ETM 얼굴/NNG
-바보 같은 질문	바보/NNG 같/VA+은/ETM 질문/NNG
 바보 얼굴	바보/NNG 얼굴/NNG
 바보 커플	바보/NNG 커플/NNG
+바보같은 질문	바보/NNG+같/VA+은/ETM 질문/NNG
 바비브라운	바비브라운/NNP
 바빌론	바빌론/NNG
 바빙톤	바빙톤/NNP
@@ -25310,6 +25421,7 @@ week초반	week/SL+초반/NNG
 바이블	바이블/NNG
 바이스만 유전설	바이스만/NNP 유전설/NNP
 바이시클 트라이얼	바이시클/NNP 트라이얼/NNG
+바이애슬론	바이애슬론/NNG
 바이어스디스토션	바이어스디스토션/NNG
 바이어스론	바이어스론/NNG
 바이에른	바이에른/NNP
@@ -25477,7 +25589,7 @@ week초반	week/SL+초반/NNG
 발발	발발/NNG
 발버둥질	발버둥/NNG+질/XSN
 발본	발본/NNG
-발본 색원	발본/NNG 색원/NNG
+발본색원	발본색원/NNG
 발분	발분/NNG
 발사 기간	발사/NNG 기간/NNG
 발사분	발사분/NNG
@@ -25566,6 +25678,7 @@ week초반	week/SL+초반/NNG
 밥풀	밥풀/NNG
 밧줄	밧줄/NNG
 방 딸린 노천	방/NNG 딸리/VV+ㄴ/ETM 노천/NNG
+방 한 칸	방/NNG 한/MMN 칸/NNG
 방공 두건	방공/NNG 두건/NNG
 방공식별권	방공식별권/NNG
 방관	방관/NNG
@@ -25818,7 +25931,6 @@ week초반	week/SL+초반/NNG
 백탄	백탄/NNP
 백플랜	백플랜/NNG
 백플레인	백플레인/NNG
-백합과의 덩굴성 낙엽식물	백합/NNG+과/JKB+의/JKG 덩굴/NNG+성/XSN 낙엽/NNG+식물/NNG
 백합수선	백합수선/NNG
 백호주의	백호주의/NNG
 백화 요란	백화/NNG 요란/NNG
@@ -25837,6 +25949,7 @@ week초반	week/SL+초반/NNG
 뱀사골	뱀사골/NNP
 뱀의 길	뱀/NNG+의/JKG 길/NNG
 뱀의 눈	뱀/NNG+의/JKG 눈/NNG
+뱃길	뱃길/NNG
 뱃살	뱃살/NNG
 뱃전	뱃전/NNG
 뱅크 교환	뱅크/NNG 교환/NNG
@@ -25854,6 +25967,7 @@ week초반	week/SL+초반/NNG
 버뮤다 트라이앵글	버뮤다/NNP 트라이앵글/NNG
 버밀리온	버밀리온/NNG
 버밍함 선언	버밍하/VA+ㅁ/ETN 선언/NNG
+버번	버번/NNG
 버본	버본/NNG
 버블	버블/NNP
 버선	버선/NNP
@@ -25950,9 +26064,9 @@ week초반	week/SL+초반/NNG
 법관	법관/NNG
 법권	법권/NNG
 법난	법난/NNG
-법랑 철판	법/NNG+랑/JC 철판/NNG
 법랑 칠	법/NNG+랑/JKB 칠/NNG
 법랑질	법랑질/NNG
+법랑철판	법랑철판/NNG
 법령 심사권	법령/NNG 심사/NNG+권/XSN
 법론	법론/NNG
 법륜	법륜/NNG
@@ -25979,7 +26093,7 @@ week초반	week/SL+초반/NNG
 법인	법인/NNG
 법인세율	법인세/NNG+율/XSN
 법인이론	법인/NNG+이론/NNG
-법장 보살	법장/NNP 보살/NNG
+법장보살	법장보살/NNG
 법전	법전/NNG
 법정 노동시간	법정/NNG 노동/NNG+시간/NNG
 법정 대리인	법정/NNG 대리인/NNG
@@ -26250,7 +26364,6 @@ week초반	week/SL+초반/NNG
 보발	보발/NNG
 보브 돌	보브/NNP 돌/NNG
 보살	보살/NNG
-보살이 깨달음을 위해 수행하는	보살/NNG+이/JKS 깨달음/NNG+을/JKO 위하/VV+아/EC 수행/NNG+하/XSV+는/ETM
 보상지불	보상지불/NNG
 보석원	보석원/NNG
 보선	보선/NNG
@@ -26448,8 +26561,8 @@ week초반	week/SL+초반/NNG
 본드 선물	본드/NNG 선물/NNG
 본디즈 패션	본디즈/NNP 패션/NNG
 본란	본란/NNG
-본래 무일물	본래/NNG 무일물/NNG
 본래 컨디션	본래/NNG 컨디션/NNG
+본래무일물	본래무일물/NNG
 본래의 자신	본래/NNG+의/JKG 자신/NNG
 본론	본론/NNG
 본말	본말/NNG
@@ -26467,7 +26580,7 @@ week초반	week/SL+초반/NNG
 본인	본인/NNG
 본인방전	본인방전/NNP
 본인의 허락하에 제공된 시체의	본인/NNG+의/JKG 허락/NNG+하/XSN+에/JKB 제공/NNG+되/XSV+ㄴ/ETM 시체/NNG+의/JKG
-본적 이문	보/VV+ㄴ/ETM+적/NNB 이문/NNG
+본적이문	본적이문/NNG
 본전	본전/NNG
 본전 하전	본전/NNG 하전/NNG
 본절	본절/NNG
@@ -26679,7 +26792,6 @@ week초반	week/SL+초반/NNG
 부채꼴	부채꼴/NNG
 부채비율	부채/NNG+비율/NNG
 부처님오신날	부처님/NNG+오신/NNG+날/NNG
-부처와 중생은 원래 평등하다는	부처/NNG+와/JC 중생/NNG+은/JX 원래/NNG 평등/NNG+하/XSA+다는/ETM
 부친	부친/NNG
 부타디엔	부타디엔/NNG
 부탁하고 싶은	부탁/NNG+하/XSV+고/EC 싶/VX+은/ETM
@@ -26757,7 +26869,6 @@ week초반	week/SL+초반/NNG
 분리수거일	분리수거/NNG+일/NNG
 분리정제기술	분리정제기술/NNG
 분만	분만/NNG
-분만시 태아의 앞부분에 보이는	분만/NNG+시/NNB 태아/NNG+의/JKG 앞부분/NNG+에/JKB 보이/VV+는/ETM
 분만실	분만실/NNG
 분말	분말/NNG
 분문	분문/NNG
@@ -26778,7 +26889,6 @@ week초반	week/SL+초반/NNG
 분세 9년	분세/NNG 9/SN+년/NNB
 분센	분센/NNP
 분수 모르는	분수/NNG 모르/VV+는/ETM
-분수에 맞지 않는	분수/NNG+에/JKB 맞/VV+지/EC 않/VX+는/ETM
 분식결산	분식결산/NNG
 분신	분신/NNG
 분신술	분신술/NNG
@@ -26948,6 +27058,7 @@ week초반	week/SL+초반/NNG
 불황 카르텔	불황/NNG 카르텔/NNG
 불황중 초인플레이션	불황/NNG+중/NNB 초/XPN+인플레이션/NNG
 불효 불굴	불효/NNG 불굴/NNG
+붉어진 얼굴	붉어지/VV+ㄴ/ETM 얼굴/NNG
 붉으레한 얼굴	붉으레하/VA+ㄴ/ETM 얼굴/NNG
 붉은 가발	붉/VA+은/ETM 가발/NNG
 붉은 눈	붉/VA+은/ETM 눈/NNG
@@ -26960,7 +27071,6 @@ week초반	week/SL+초반/NNG
 붉은 칠	붉/VA+은/ETM 칠/NNG
 붉은여단	붉은/NNG+여단/NNG
 붉은토끼풀	붉은토끼풀/NNG
-붓꽃과의 구근성식물	붓꽃과/NNG+의/JKG 구근/NNG+성/XSN+식물/NNG
 붓꽃원	붓꽃원/NNP
 붓끝의 털	붓끝/NNG+의/JKG 털/NNG
 붓질	붓질/VV
@@ -27006,6 +27116,7 @@ week초반	week/SL+초반/NNG
 브롬화물	브롬화물/NNG
 브루라이프란	브루라이프란/NNG
 브루클린	브루클린/NNP
+브뤼셀	브뤼셀/NNP
 브륏셀	브륏셀/NNP
 브리건	브리건/NNG
 브리겔	브리겔/NNG
@@ -27092,7 +27203,6 @@ week초반	week/SL+초반/NNG
 비롯한	비롯하/VV+ㄴ/ETM
 비료작물	비료작물/NNG
 비룐	비룐/NNP
-비름과의 식물	비름과/NNG+의/JKG 식물/NNG
 비리 정치인	비리/NNG 정치인/NNG
 비만	비만/NNG
 비몽사몽간	비몽사몽간/NNG
@@ -27105,6 +27215,7 @@ week초반	week/SL+초반/NNG
 비밀의 문	비밀/NNG+의/JKG 문/NNG
 비밀의 화원	비밀/NNG+의/JKG 화원/NNG
 비번	비번/NNG
+비번인	비번인/NNG
 비본	비본/NNG
 비분	비분/NNG
 비브라 폰	비브라/NNP 폰/NNP
@@ -27114,11 +27225,11 @@ week초반	week/SL+초반/NNG
 비빔면	비빔/VA+면/EC
 비산	비산/NNP
 비상 근무 통신원	비상/NNP 근무/NNP 통신원/NNP
-비상 수단	비상/NNG 수단/NNG
 비상 점멸	비상/NNG 점멸/NNG
 비상계단	비상계단/NNG
 비상근	비상근/NNG
 비상벨	비상벨/NNG
+비상수단	비상수단/NNG
 비상장채권	비상장채권/NNG
 비상조치권	비상조치권/NNG
 비상지휘권	비상지휘권/NNG
@@ -27320,6 +27431,7 @@ week초반	week/SL+초반/NNG
 빨간불	빨갛/VA+ㄴ/ETM+불/NNG
 빨강 머리 앤	빨강/NNG 머리/NNG 애/NNG+ㄴ/JX
 빨래판	빨래판/NNG
+빨치산	빨치산/NNG
 빨판	빨판/NNG
 빼곡한	빼곡/MAG+하/XSA+ㄴ/ETM
 빽빽한	빽빽하/VA+ㄴ/ETM
@@ -27481,6 +27593,7 @@ week초반	week/SL+초반/NNG
 사본	사본/NNG
 사부자키온센	사부자키온센/NNP
 사분 오열	사/NR+분/NNB 오열/NNG
+사분면	사분면/NNG
 사분오열	사분오열/NNG
 사분율	사분율/NNG
 사뿐	사뿐/MAG
@@ -27490,7 +27603,7 @@ week초반	week/SL+초반/NNG
 사사키건설	사사키/NNP+건설/NNG
 사산	사산/NNG
 사살	사살/NNG
-사상 경찰	사상/NNG 경찰/NNG
+사상경찰	사상경찰/NNG
 사상균	사상균/NNG
 사상전	사상전/NNG
 사색적 소설	사색적/NNP 소설/NNP
@@ -27507,7 +27620,6 @@ week초반	week/SL+초반/NNG
 사소한 부분	사소하/VA+ㄴ/ETM 부분/NNG
 사소한 일	사소하/VA+ㄴ/ETM 일/NNG
 사순절	사순절/NNG
-사슴과의 동물	사슴/NNG+과/JKB+의/JKG 동물/NNG
 사슴뿔	사슴뿔/NNP
 사시는	사시는/NNG
 사시로산	사시/NNG+로/JKB+산/MAG
@@ -27515,6 +27627,7 @@ week초반	week/SL+초반/NNG
 사신	사신/NNG
 사실	사실/NNG
 사실 무근	사실/MAG 무근/XR
+사실무근	사실무근/NNG
 사실소설	사실소설/NNG
 사실은	사실/NNG+은/JX
 사실주의	사실주의/NNG
@@ -27813,10 +27926,10 @@ week초반	week/SL+초반/NNG
 산업별	산업별/NNG
 산업부 장관	산업부/NNG 장관/NNG
 산업시설	산업시설/NNG
+산업예비군	산업예비군/NNG
 산업의	산업의/NNG
 산업자본	산업자본/NNG
 산업주의	산업주의/NNG
-산에 들어가서 일할 때에만 쓰는	산/NNG+에/JKB 들어가/VV+아서/EC 일/NNG+하/XSV+ㄹ/ETM 때/NNG+에/JKB+만/JX 쓰/VV+는/ETM
 산에건설	산/NNG+에/JKB+건설/NNG
 산에스전기통신	산/NNG+에/NNG+스전기/NNG+통신/NNG
 산에이 인터네셔널	산/NNG+에/JKB+이/MMD 인터네셔널/NNG
@@ -27888,7 +28001,7 @@ week초반	week/SL+초반/NNG
 살바르산	살바르산/NNG
 살분	살분/NNG
 살살	살살/MAG
-살생 금단	살생/NNG 금단/NNG
+살생금단	살생금단/NNG
 살시변	살/NNG+시/MAG+변/NNG
 살신성인	살신성인/NNG
 살아 남는	살/VV+아/EC 남/VV+는/ETM
@@ -28334,6 +28447,7 @@ week초반	week/SL+초반/NNG
 생불	생/XPN+불/NNG
 생사 유전	생사/NNG 유전/NNG
 생사여탈권	생사여탈/NNG+권/XSN
+생사유전	생사유전/NNG
 생사의 갈림길	생사/NNG+의/JKG 갈림길/NNG
 생산	생산/NNG
 생산 자본	생산/NNG 자본/NNG
@@ -28363,6 +28477,7 @@ week초반	week/SL+초반/NNG
 생일	생일/NNG
 생일 선물	생일/NNG 선물/NNG
 생자 필멸	생자/NNG 필멸/NNG
+생자필멸	생자필멸/NNG
 생전	생전/NNG
 생전 처분	생전/NNG 처분/NNG
 생존	생존/NNG
@@ -28440,6 +28555,7 @@ week초반	week/SL+초반/NNG
 서든	서든/NNG
 서들	서들/NNG
 서레온 브린턴	서레온/NNP 브린턴/NNP
+서로 다른	서로/MAG 다르/VA+ㄴ/ETM
 서로 돕는	서로/MAG 돕/VV+는/ETM
 서로 등을 맞댄	서로/MAG 등/NNG+을/JKO 맞대/VV+ㄴ/ETM
 서로 장난치는	서로/MAG 장난치/VV+는/ETM
@@ -28587,7 +28703,6 @@ week초반	week/SL+초반/NNG
 석회 해선	석회/NNG 하/VV+아서/EC+ㄴ/JX
 선	선/NNG
 선 동의	선/NNG 동의/NNG
-선 발명주의	서/VV+ㄴ/ETM 발명주의/NNG
 선 오일	서/VV+ㄴ/ETM 오일/NNG
 선 자세로 방어하는 기술	서/VV+ㄴ/ETM 자세/NNG+로/JKB 방어/NNG+하/XSV+는/ETM 기술/NNG
 선거 위반	선거/NNG 위반/NNG
@@ -28626,6 +28741,7 @@ week초반	week/SL+초반/NNG
 선반	선반/NNG
 선반판	선반판/NNG
 선발	선발/NNG
+선발명주의	선발명주의/NNG
 선배님들	선배/NNG+님/XSN+들/XSN
 선배들	선배/NNG+들/XSN
 선번	선번/NNG
@@ -28648,7 +28764,7 @@ week초반	week/SL+초반/NNG
 선시도면	선시/VA+도/NNG+면/EC
 선실	선실/NNG
 선악 2원설	선악/NNG 2/SN+원/NNB+설/XSN
-선양 방벌	선양/NNP 방벌/NNG
+선양방벌	선양방벌/NNG
 선언	선언/NNG
 선언문	선언문/NNG
 선연	선연/NNG
@@ -28692,6 +28808,7 @@ week초반	week/SL+초반/NNG
 선탄	선탄/NNG
 선탈	선/VV+탈/MAG
 선태 식물	선태/NNG 식물/NNG
+선태식물	선태식물/NNG
 선택된	선택된/NNG
 선택한	선택한/NNG
 선탠	선탠/NNG
@@ -28709,6 +28826,7 @@ week초반	week/SL+초반/NNG
 선혈	선혈/NNG
 선형 공간	선/NNP+형/XSN 공간/NNG
 선형 동물	선/NNG+형/XSN 동물/NNG
+선형동물	선형동물/NNG
 섣달	섣달/NNG
 섣달 그믐날	섣달/NNG 그믐날/NNG
 섣부른 일	섣부르/VA+ㄴ/ETM 일/NNG
@@ -28750,7 +28868,6 @@ week초반	week/SL+초반/NNG
 섬 그늘로 피난	섬/NNG 그늘/NNG+로/JKB 피난/NNG
 섬 생활	섬/NNG 생활/NNG
 섬 출신	섬/NNG 출신/NNG
-섬네일	섬네일/NNG
 섬돌	섬돌/NNG
 섬들	섬/NNG+들/XSN
 섬멸	섬멸/NNG
@@ -28780,7 +28897,7 @@ week초반	week/SL+초반/NNG
 성격과 행실	성격과/NNP 행실/NNP
 성과물	성과물/NNG
 성과주의	성과주의/NNG
-성구 동물	성구/NNP 동물/NNG
+성구동물	성구동물/NNG
 성급한	성급하/VA+ㄴ/ETM
 성기 뒷부분	성기/NNG 뒷부분/NNG
 성깔	성깔/NNG
@@ -29423,7 +29540,6 @@ week초반	week/SL+초반/NNG
 손안	손안/NNG
 손엔	손엔/NNP
 손으로 그린	손/NNG+으로/JKB 그리/VV+ㄴ/ETM
-손으로 눈,귀,입을 가리고 있는	손/NNG+으로/JKB 눈/NNG+,/SP+귀/NNG+,/SP+입/NNG+을/JKO 가리/VV+고/EC 있/VX+는/ETM
 손으로 만든	손/NNG+으로/JKB 만들/VV+ㄴ/ETM
 손으로 면 뽑은	손/NNG+으로/JKB 면/EC 뽑/VV+은/ETM
 손으로 켠 실	손/NNG+으로/JKB 켜/VV+ㄴ/ETM 실/NNG
@@ -29659,6 +29775,7 @@ week초반	week/SL+초반/NNG
 수생식물	수생식물/NNG
 수서 동물	수서/NNP 동물/NNG
 수서 양단	수서/NNP 양단/NNG
+수서양단	수서양단/NNG
 수석전권	수석전권/NNG
 수선	수선/NNG
 수선물	수선물/NNG
@@ -29899,6 +30016,7 @@ week초반	week/SL+초반/NNG
 순접조건	순접조건/NNG
 순정조오르간	순정조/NNG+오르간/NNG
 순진	순진/NNG
+순진한	순진한/NNG
 순차 간행물	순차/NNG 간행물/NNG
 순차 파일	순차/NNG 파일/NNG
 순찰	순찰/NNG
@@ -29953,6 +30071,7 @@ week초반	week/SL+초반/NNG
 쉐라톤	쉐라톤/NNP
 쉘	쉘/NNG
 쉘 재팬	쉘/NNP 재팬/NNP
+쉬는	쉬/VV+는/ETM
 쉬는 날	쉬/VV+는/ETM 날/NNG
 쉬는 시간	쉬/VV+는/ETM 시간/NNG
 쉬운 일	쉽/VA+ㄴ/ETM 일/NNG
@@ -30026,7 +30145,6 @@ week초반	week/SL+초반/NNG
 스루홀군	스루홀군/NNG
 스리프티 패션	스리프티/NNP 패션/NNP
 스릴	스릴/NNG
-스릴 넘치는	스릴/NNG 넘치/VV+는/ETM
 스마이노가쿠분	스마이노/NNP+가/JKS+쿠분/NNP
 스마일	스마일/NNG
 스마트폰	스마트폰/NNG
@@ -30148,6 +30266,7 @@ week초반	week/SL+초반/NNG
 스택 머신	스택/NNG 머신/NNG
 스택레벨	스택레벨/NNG
 스탠드얼론	스탠드얼론/NNG
+스턴	스턴/NNG
 스턴트 맨	스턴트/NNG 맨/MMA
 스텀블	스텀블/NNG
 스텁 태클	스텁/XR 태클/NNG
@@ -30491,7 +30610,6 @@ week초반	week/SL+초반/NNG
 시시한 익살	시시하/VA+ㄴ/ETM 익살/NNG
 시시한 일	시시하/VA+ㄴ/ETM 일/NNG
 시신	시신/NNG
-시신을 매장 후 바닷물로 신체를	시신/NNG+을/JKO 매장/NNG 후/NNG 바닷물/NNG+로/JKB 신체/NNG+를/JKO
 시신전	시신전/NNG
 시아노겐	시아노겐/NNG
 시아닌	시아닌/NNG
@@ -30572,7 +30690,7 @@ week초반	week/SL+초반/NNG
 시즐 세일	시즐/NNG 세일/NNG
 시진	시진/NNG
 시집가는 사람에게 주는 재산	시집가/VV+는/ETM 사람/NNG+에게/JKB 주/VV+는/ETM 재산/NNG
-시차 출근	시차/NNG 출근/NNG
+시차출근	시차출근/NNG
 시착실	시착실/NNP
 시찰	시찰/NNG
 시찰원	시찰원/NNG
@@ -30953,6 +31071,7 @@ week초반	week/SL+초반/NNG
 실눈	실눈/NNG
 실라놀	실라놀/NNP
 실락원	실락원/NNG
+실력 있는	실력/NNG 있/VA+는/ETM
 실력주의	실력주의/NNP
 실례입니다만	실례/NNG+이/VCP+ㅂ니다/EF+만/JX
 실례지만	실례/NNG+이/VCP+지만/EC
@@ -30995,9 +31114,9 @@ week초반	week/SL+초반/NNG
 실없는 말	실없/VA+는/ETM 말/NNG
 실연	실연/NNG
 실온	실온/NNG
-실용 신안권	실용/NNG 신안/NNP+권/XSN
 실용론	실용론/NNG
 실용신안	실용신안/NNG
+실용신안권	실용신안권/NNG
 실용적인	실용적인/NNG
 실용주의	실용주의/NNG
 실원	실원/NNG
@@ -31156,7 +31275,6 @@ week초반	week/SL+초반/NNG
 쌀 수확량 삼만	쌀/NNG 수확량/NNG 삼만/NR
 쌀 입찰	쌀/NNG 입찰/NNG
 쌀 한톨	쌀/NNG 한/MMN+톨/NNB
-쌀, 누에고치등이 일찍 수확되는	쌀/NNG+,/SP 누에고치/NNG+등/NNB+이/JKS 일찍/MAG 수확/NNG+되/XSV+는/ETM
 쌀뜨물	쌀뜨물/NNG
 쌀미변	쌀/NNG+미변/NNG
 쌀밥의 한알	쌀밥/NNG+의/JKG 한/MMN+알/NNG
@@ -31191,6 +31309,7 @@ week초반	week/SL+초반/NNG
 썩어빠진	썩/VV+어/EC+빠지/VX+ㄴ/ETM
 썬오일	썬오일/NNG
 썰물	썰물/NNG
+썸네일	썸네일/NNG
 썸머 캠페인	썸머/NNG 캠페인/NNG
 썸머리 파일	썸머리/NNG 파일/NNG
 썸바이벌	썸바이벌/NNP
@@ -31291,6 +31410,7 @@ week초반	week/SL+초반/NNG
 아내 역할	아내/NNG 역할/NNG
 아냔	아냔/NNP
 아논	아놓/VV+ㄴ/ETM
+아는	알/VV+는/ETM
 아는 얼굴	알/VV+는/ETM 얼굴/NNG
 아는 체하는 얼굴	알/VV+는/ETM 체하/VX+는/ETM 얼굴/NNG
 아니 광산	아니/IC 광산/NNG
@@ -31335,6 +31455,7 @@ week초반	week/SL+초반/NNG
 아래부분	아래/NNG+부분/NNG
 아래아 한글	아래아/NNP 한글/NNG
 아래와 같은	아래/NNG+와/JKB 같/VA+은/ETM
+아래판	아래판/NNG
 아랫 입술	아랫/NNG 입술/NNG
 아랫길	아랫길/NNG
 아랫사람들	아랫사람/NNG+들/XSN
@@ -31346,6 +31467,7 @@ week초반	week/SL+초반/NNG
 아루신	아루신/NNG
 아르곤	아르/VV+고/EC+ㄴ/JX
 아르아인	아르아인/NNP
+아른아른	아른아른/MAG
 아를란	아를란/NNP
 아름다운	아름답/VA+ㄴ/ETM
 아름다운 물결	아름답/VA+ㄴ/ETM 물결/NNG
@@ -31787,6 +31909,7 @@ week초반	week/SL+초반/NNG
 안에서는	안/NNG+에서/JKB+는/JX
 안원	안원/NNG
 안의	안/NNG+의/JKG
+안이한	안이하/VA+ㄴ/ETM
 안저 출혈	안저/NNG 출혈/NNG
 안전	안전/NNG
 안전 룰	안전/NNG 룰/NNG
@@ -31949,6 +32072,7 @@ week초반	week/SL+초반/NNG
 앞 순번	앞/NNP 순번/NNP
 앞길	앞길/NNG
 앞끈	앞/VV+끈/NNG
+앞날	앞날/NNG
 앞당김 상환	앞당기/VV+ㅁ/ETN 상환/NNG
 앞뒤모두 5폭의 천으로 된 이불	앞뒤/NNG+모두/MAG 5/SN+폭/NNG+의/JKG 천/NNG+으로/JKB 되/VV+ㄴ/ETM 이불/NNG
 앞들	앞들/NNP
@@ -32182,7 +32306,8 @@ week초반	week/SL+초반/NNG
 약식 각의	약식/NNG 각의/NNG
 약실	약실/NNG
 약언	약언/NNG
-약왕 보살	약왕/NNP 보살/NNG
+약연	약연/NNG
+약왕보살	약왕보살/NNG
 약왕원	약왕원/NNG
 약용 식물	약용/NNG 식물/NNG
 약용탄	약용탄/NNG
@@ -32233,7 +32358,6 @@ week초반	week/SL+초반/NNG
 양날칼	양/NNG+날칼/NNG
 양념 국물	양념/NNG 국물/NNG
 양눈	양/VA+눈/NNG
-양눈이 모두 거의 보이지 않는	양/MMN+눈/NNG+이/JKS 모두/MAG 거의/MAG 보이/VV+지/EC 않/VX+는/ETM
 양단	양단/NNG
 양달	양달/NNG
 양도인	양도인/NNG
@@ -32373,6 +32497,7 @@ week초반	week/SL+초반/NNG
 어떻게 하면	어떻/VA+게/EC 하/VV+면/EC
 어떻게든	어떻/VA+게/EC+든/JX
 어떻게든 하지 않으면	어떻/VA+게/EC+든/JX 하/VV+지/EC 않/VX+으면/EC
+어떻든	어떻든/MAG
 어라이벌	어라이벌/NNP
 어란	어란/NNG
 어랄	어랄/NNG
@@ -32502,6 +32627,7 @@ week초반	week/SL+초반/NNG
 언설	언설/NNG
 언스풀	언스풀/NNG
 언어 도단	언어/NNG 도단/NNG
+언어도단	언어도단/NNG
 언어실습실	언어실습실/NNG
 언에이블드  파일	언에이블드/NNG 파일/NNG
 언인스톨	언인스톨/NNG
@@ -32621,7 +32747,6 @@ week초반	week/SL+초반/NNG
 에덴	에덴/NNP
 에덴동산	에덴동산/NNG
 에도막부 막부주조의 동전	에도/NNG+막부/NNG 막부/NNG+주조/NNG+의/JKG 동전/NNG
-에도막부때 회계관계를 담당했던	에도/NNG+막부/NNG+때/NNG 회계/NNG+관계/NNG+를/JKO 담당/NNG+하/XSV+았/EP+던/ETM
 에도시대 머리 스타일	에도/NNG+시대/NNG 머리/NNG 스타일/NNG
 에도시대 무역의 주인선	에도시대/NNP 무역의/NNP 주인선/NNP
 에도시대 범인을 잡는데 쓰던 갈	에도/NNG+시대/NNG 범인/NNG+을/JKO 잡/VV+는/ETM+데/NNB 쓰/VV+던/ETM 갈/NNB
@@ -32699,6 +32824,7 @@ week초반	week/SL+초반/NNG
 에원	에원/NNP
 에이단 지하철	에이단/NNP 지하철/NNG
 에이드리안	에이드리안/NNP
+에이드리언	에이드리언/NNP
 에이만	에이만/NNP
 에이벨	에이벨/NNP
 에이블	에이블/NNP
@@ -32858,7 +32984,6 @@ week초반	week/SL+초반/NNG
 여름용 이불	여름/NNG+용/XSN 이불/NNG
 여름철	여름철/NNG
 여름털	여름털/NNG
-여름토왕무렵 바람이 전혀 없는	여름/NNG+토왕/NNG+무렵/NNB 바람/NNG+이/JKS 전혀/MAG 없/VA+는/ETM
 여름풀	여름풀/NNG
 여문	여문/NNP
 여물	여물/NNP
@@ -32883,8 +33008,8 @@ week초반	week/SL+초반/NNG
 여송연	여송연/NNP
 여술	여술/NNP
 여승이 된 귀부인	여승/NNG+이/JKC 되/VV+ㄴ/ETM 귀부인/NNG
-여시 아문	여시/MAG 아물/VV+ㄴ/ETM
 여시간	여시간/NNG
+여시아문	여시아문/NNG
 여신	여신/NNG
 여실	여실/NNG
 여씨의 난	여/NNP+씨/NNB+의/JKG 난/NNG
@@ -32905,7 +33030,7 @@ week초반	week/SL+초반/NNG
 여의	여의/NNG
 여이도 호텔	여이/NNP+도/JX 호텔/NNG
 여인	여인/NNG
-여인 성불	여인/NNG 성불/NNG
+여인성불	여인성불/NNG
 여일	여일/NNG
 여자 경찰관	여자/NNG 경찰관/NNG
 여자 낚시꾼	여자/NNG 낚시/NNG+꾼/XSN
@@ -32993,7 +33118,6 @@ week초반	week/SL+초반/NNG
 연	연/NNG
 연 5푼	연/NNG 5/SN+푼/NNB
 연 엑스선	연/NNG 엑스선/NNG
-연 이율	연/NNG 이율/NNG
 연간	연간/NNG
 연간 총 노동시간	연간/NNG 총/MMA 노동/NNG+시간/NNG
 연개소문	연개소문/NNP
@@ -33035,7 +33159,7 @@ week초반	week/SL+초반/NNG
 연금재정 재계산	연금/NNG+재정/NNG 재/XPN+계산/NNG
 연기 대차권	연기/NNG 대/XPN+차/NNG+권/XSN
 연기적 항변	연기/NNG+적/XSN 항변/NNG
-연내 입춘	연내/NNG 입춘/NNG
+연내입춘	연내입춘/NNG
 연년	연년/NNG
 연단	연단/NNG
 연단배율	연단/NNG+배/NNG+율/XSN
@@ -33122,6 +33246,7 @@ week초반	week/SL+초반/NNG
 연율환산	연율/NNG+환산/NNG
 연의	연의/NNG
 연의 소설	연/NNG+의/JKG 소설/NNG
+연이율	연이율/NNG
 연인	연인/NNG
 연인들	연인/NNG+들/XSN
 연인원	연인원/NNG
@@ -33157,7 +33282,7 @@ week초반	week/SL+초반/NNG
 연합국 공동선언	연합국/NNG 공동/NNG+선언/NNG
 연합국 최고 사령관	연합국/NNG 최고/NNG 사령관/NNG
 연합군	연합군/NNG
-연형 동물	연형/NNG 동물/NNG
+연형동물	연형동물/NNG
 연화산	연화산/NNP
 연환산	연환산/NNG
 연회실	연회실/NNP
@@ -33169,11 +33294,10 @@ week초반	week/SL+초반/NNG
 열권	열권/NNG
 열기관	열기관/NNG
 열녀전	열녀전/NNG
-열대 과실	열대/NNG 과실/NNG
 열대 수련	열대/NNG 수련/NNG
 열대 식물	열대/NNG 식물/NNG
 열대 초원	열대/NNG 초원/NNG
-열대지방에서 해가 진뒤 내리는	열대/NNG+지방/NNG+에서/JKB 해/NNG+가/JKS 지/VV+ㄴ/ETM+뒤/NNG 내리/VV+는/ETM
+열대과실	열대과실/NNG
 열띤 토론	열띠/VA+ㄴ/ETM 토론/NNG
 열람권	열람권/NNG
 열람실	열람실/NNG
@@ -33272,10 +33396,10 @@ week초반	week/SL+초반/NNG
 영구 교환 파일	영구/NNG 교환/NNG 파일/NNG
 영구 대출	영구/NNP 대출/NNG
 영구 보존	영구/NNG 보존/NNG
-영구 불변	영구/NNG 불변/NNG
 영구 소작권	영구/NNG 소작/NNG+권/XSN
 영구 자산	영구/NNG 자산/NNG
 영구 차지인	영구/NNG 차지/NNG+이/VCP+ㄴ/ETM
+영구불변	영구불변/NNG
 영구세주의	영구세주의/NNG
 영구소작권	영구/NNG+소작/NNG+권/XSN
 영구차지권	영구차지권/NNG
@@ -33362,7 +33486,6 @@ week초반	week/SL+초반/NNG
 영장 주의	영장/NNG 주의/NNG
 영전	영전/NNG
 영조물	영조물/NNG
-영주 행차때 선두에서 메고 가는	영주/NNP 행차/NNG+때/NNG 선두/NNG+에서/JKB 메/VV+고/EC 가/VV+는/ETM
 영지운	영지운/NNG
 영진	영진/NNG
 영찰	영찰/NNG
@@ -33467,6 +33590,7 @@ week초반	week/SL+초반/NNG
 예진	예진/NNG
 예찬	예찬/NNG
 예찬선	예찬선/NNG
+예찰	예찰/NNG
 예천	예천/NNG
 예측난	예측/NNG+난/NNG
 예치자산	예치/NNG+자산/NNG
@@ -33808,7 +33932,7 @@ week초반	week/SL+초반/NNG
 오조산	오조산/NNG
 오존	오존/NNP
 오존홀	오존홀/NNG
-오지 오불	오지/NNG 오불/NNG
+오지오불	오지오불/NNG
 오지제철	오지제철/NNP
 오직사건	오직사건/NNG
 오진	오진/NNG
@@ -34092,7 +34216,7 @@ week초반	week/SL+초반/NNG
 완만한 길	완만하/VA+ㄴ/ETM 길/NNG
 완매 채권	완매/NNG 채권/NNG
 완물	완물/NNG
-완보 동물	완보/NNG 동물/NNG
+완보동물	완보동물/NNG
 완본	완본/NNG
 완불	완불/NNG
 완산	완산/NNP
@@ -34106,6 +34230,7 @@ week초반	week/SL+초반/NNG
 완전 이용 성장률	완전/NNG 이용/NNG 성장/NNG+률/XSN
 완전 탄성 충돌	완전/NNG 탄성/NNG 충돌/NNG
 완전경쟁입찰	완전경쟁입찰/NNG
+완전무결	완전무결/NNG
 완전주의	완전주의/NNG
 완전판	완전판/NNG
 완전한	완전한/NNG
@@ -34119,7 +34244,7 @@ week초반	week/SL+초반/NNG
 왕관	왕관/NNG
 왕궁길	왕궁길/NNP
 왕권	왕권/NNG
-왕권 신수설	왕/NNG+권/XSN 신수설/NNG
+왕권신수설	왕권신수설/NNG
 왕년	왕년/NNG
 왕립 도서관	왕립/NNG 도서관/NNG
 왕버들	왕버들/NNG
@@ -34200,6 +34325,7 @@ week초반	week/SL+초반/NNG
 외면	외면/NNG
 외모시풀	외모/NNG+시풀/NNG
 외무 대신	외무/NNG 대신/NNG
+외무대신	외무대신/NNG
 외무원	외무원/NNG
 외무차관	외무차관/NNG
 외물	외물/NNG
@@ -34464,6 +34590,7 @@ week초반	week/SL+초반/NNG
 우발사건	우발사건/NNG
 우변	우변/NNG
 우보 전술	우보/NNG 전술/NNG
+우분	우분/NNG
 우사카천	우사카천/NNG
 우산	우산/NNG
 우산나물	우산나물/NNG
@@ -34576,7 +34703,7 @@ week초반	week/SL+초반/NNG
 우편환	우편환/NNG
 우한	우한/NNP
 우현	우현/NNP
-우화 등선	우화/NNG 등선/NNG
+우화등선	우화등선/NNG
 우환	우환/NNG
 우활	우/VV+활/NNG
 우회 생산	우회/NNG 생산/NNG
@@ -34726,6 +34853,7 @@ week초반	week/SL+초반/NNG
 원뿔곡선	원뿔/NNG+곡선/NNG
 원뿔꼴	원뿔꼴/NNG
 원삭 동물	원삭/NNG 동물/NNG
+원삭동물	원삭동물/NNG
 원산	원산/NNG
 원색사진술	원색사진술/NNG
 원색판	원색판/NNG
@@ -34763,8 +34891,8 @@ week초반	week/SL+초반/NNG
 원자 폭탄과 수소폭탄	원자/NNG 폭탄/NNG+과/JC 수소/NNG+폭탄/NNG
 원자력 개발	원자력/NNG 개발/NNG
 원자력 발전	원자력/NNG 발전/NNG
-원자력 선	원자력/NNG 선/NNG
 원자력 정책 원탁 회의	원자력/NNG 정책/NNG 원탁/NNG 회의/NNG
+원자력선	원자력선/NNG
 원자력장관	원자력/NNG+장관/NNG
 원자론	원자론/NNG
 원자산	원자산/NNG
@@ -34788,7 +34916,7 @@ week초반	week/SL+초반/NNG
 원추 곡선	원추/NNG 곡선/NNG
 원칙론	원칙/NNG+론/XSN
 원칙적으로는	원칙/NNG+적/XSN+으로/JKB+는/JX
-원탁 회의	원탁/NNG 회의/NNG
+원탁회의	원탁회의/NNG
 원탈	원탈/NNG
 원탈평결	원탈평결/NNG
 원통한 눈물	원통/NNG+하/XSA+ㄴ/ETM 눈물/NNG
@@ -35211,7 +35339,7 @@ week초반	week/SL+초반/NNG
 유원	유원/NNG
 유월	유월/NNG
 유월절	유월절/NNG
-유위 전변	유위/NNG 전변/NNG
+유위전변	유위전변/NNG
 유유한	유유하/VA+ㄴ/ETM
 유윤	유윤/NNP
 유의	유의/NNG
@@ -35249,8 +35377,8 @@ week초반	week/SL+초반/NNG
 유전자 진단	유전자/NNG 진단/NNG
 유정관	유정관/NNG
 유제온센	유제/NNG+온센/NNG
-유조 동물	유조/NNG 동물/NNG
 유조구 사건	유조구/NNP 사건/NNG
+유조동물	유조동물/NNG
 유조선	유조선/NNG
 유조전	유조전/NNG
 유조호 사건	유조호/NNP 사건/NNG
@@ -35302,8 +35430,8 @@ week초반	week/SL+초반/NNG
 유한	유한/NNG
 유한 내용년수 자산	유한/NNG 내용/NNG+년수/NNG 자산/NNG
 유한 사원	유한/NNP 사원/NNP
-유한 수열	유한/NNG 수열/NNG
 유한 직선	유한/NNG 직선/NNG
+유한수열	유한수열/NNG
 유해 동물	유해/NNG 동물/NNG
 유해 첨가물	유해/NNG 첨가물/NNG
 유행성출혈열	유행/NNG+성출혈열/NNG
@@ -35517,12 +35645,13 @@ week초반	week/SL+초반/NNG
 음악원	음악원/NNG
 음악의 길	음악/NNG+의/JKG 길/NNG
 음악의 날	음악/NNG+의/JKG 날/NNG
-음양 오행설	음양/NNG 오행설/NNG
 음양술	음양술/NNG
+음양오행설	음양오행설/NNG
 음운	음운/NNG
 음울	음울/VA
 음원	음원/NNG
 음유시인	음유시인/NNG
+음의	음의/NNG
 음이온	음이온/NNG
 음절	음절/NNG
 음주 운전	음주/NNG 운전/NNG
@@ -35573,8 +35702,8 @@ week초반	week/SL+초반/NNG
 의결권	의결권/NNG
 의결기관	의결기관/NNG
 의결문	의결문/NNG
-의고 주의	의/VV+고/EC 주의/NNG
 의고문	의고문/NNG
+의고주의	의고주의/NNG
 의관	의관/NNG
 의군	의군/NNG
 의기양양한 얼굴	의기양양/NNG+하/XSA+ㄴ/ETM 얼굴/NNG
@@ -35734,6 +35863,7 @@ week초반	week/SL+초반/NNG
 이동 발생원	이동/NNG 발생원/NNG
 이동 인간	이동/NNG 인간/NNG
 이동 통신	이동/NNG 통신/NNG
+이동도서관	이동도서관/NNG
 이동면	이동면/NNP
 이동식 파티션	이동식/NNG 파티션/NNG
 이동율	이동/NNG+율/XSN
@@ -35756,13 +35886,13 @@ week초반	week/SL+초반/NNG
 이러쿵저러쿵하는	이러쿵저러쿵/MAG+하/XSV+는/ETM
 이러한	이러하/VA+ㄴ/ETM
 이런	이런/MMD
-이런 것들	이런/MMD 것/NNB+들/XSN
 이런 것을	이런/MMD 것/NNB+을/JKO
 이런 것이지만	이런/MMD 것/NNB+이/VCP+지만/EC
 이런 빌어먹을	이런/MMD 빌어먹을/MMA
 이런 이런	이런/MMD 이런/MMD
 이런 일	이런/MMD 일/NNG
 이런 종류의	이런/MMD 종류/NNG+의/JKG
+이런것들	이런/MMD+것/NNB+들/XSN
 이럴	이렇/VA+ㄹ/ETM
 이렇게 되면	이렇/VA+게/EC 되/VV+면/EC
 이렇게 된 바에는	이렇/VA+게/EC 되/VV+ㄴ/ETM 바/NNB+에/JKB+는/JX
@@ -35924,8 +36054,8 @@ week초반	week/SL+초반/NNG
 이슬	이슬/NNG
 이슬람 국가들	이슬람/NNG 국가/NNG+들/XSN
 이슬람 원리주의	이슬람/NNG 원리주의/NNG
-이승 작불	이승/NNG 작불/NNG
 이승만 리인	이승만/NNP 리이/VV+ㄴ/ETM
+이승작불	이승작불/NNG
 이시가키린	이시가키린/NNP
 이시가키산	이/NNP+시가/NNG+키산/NNG
 이시구로 도에몬	이시구로/NNP 도에몬/NNP
@@ -36104,6 +36234,7 @@ week초반	week/SL+초반/NNG
 이제 나머지는	이제/MAG 나머지/NNG+는/JX
 이제 슬슬	이제/MAG 슬슬/MAG
 이제 앞으로는	이제/MAG 앞/NNG+으로/JKB+는/JX
+이제 한 번	이제/MAG 한/MMN 번/NNB
 이제는	이제/NNG+는/JX
 이젝트 버튼	이젝트/NNG 버튼/NNG
 이젠	이제/NNG+ㄴ/JX
@@ -36218,6 +36349,7 @@ week초반	week/SL+초반/NNG
 익살	익살/NNG
 익살꾼	익살/NNG+꾼/XSN
 익살스러운	익살스러운/NNG
+익숙한	익숙하/VA+ㄴ/ETM
 익숙해진	익숙하/VA+아/EC+지/VX+ㄴ/ETM
 익숙해진 일	익숙하/VA+아/EC+지/VX+ㄴ/ETM 일/NNG
 익스커션	익스커션/NNG
@@ -36417,6 +36549,7 @@ week초반	week/SL+초반/NNG
 인텔리전트 터미널	인텔리전트/NNP 터미널/NNG
 인트러덕션	인트러덕션/NNG
 인트런스 홀	인트런스/NNP 홀/NNG
+인트로덕션	인트로덕션/NNG
 인편	인편/NNG
 인포머셜	인포머셜/NNG
 인포멀	인포멀/NNG
@@ -36483,7 +36616,7 @@ week초반	week/SL+초반/NNG
 일년생 초본	일년생/NNG 초본/NNG
 일년에 한번 있는	일/NR+년/NNB+에/JKB 한번/NNG 있/VA+는/ETM
 일년이내의	일/NR+년/NNB+이내/NNG+의/JKG
-일념 삼천	일념/NNG 삼천/NR
+일념삼천	일념삼천/NNG
 일단	일단/NNG
 일단의	일단/NNG+의/JKG
 일대사 인연	일대사/NNG 인연/NNG
@@ -36492,7 +36625,7 @@ week초반	week/SL+초반/NNG
 일도양단	일도양단/NNG
 일독 사전	일독/NNG 사전/NNG
 일독 삼탄	일독/NNG 삼탄/NNG
-일득 일실	일득/NNG 일실/NNG
+일득일실	일득일실/NNG
 일등공신	일등/NNG+공신/NNG
 일등원	일등원/NNP
 일란	일란/NNG
@@ -36518,7 +36651,7 @@ week초반	week/SL+초반/NNG
 일말	일말/NNG
 일망타진	일망타진/NNG
 일면	일면/NNG
-일모 다빈	일모/NNG 다빈/NNP
+일모다빈	일모다빈/NNG
 일목요연	일목요/VA+연/NNG
 일몰	일몰/NNG
 일문	일문/NNG
@@ -36609,7 +36742,6 @@ week초반	week/SL+초반/NNG
 일본 재래의 주산	일본/NNP 재래/NNG+의/JKG 주산/NNG
 일본 전통 연극을 관람하는 일	일본/NNP 전통/NNG 연극/NNG+을/JKO 관람/NNG+하/XSV+는/ETM 일/NNG
 일본 제일	일본/NNP 제일/MAG
-일본 중세기에 일어난 낭창하는	일본/NNP 중세기/NNG+에/JKB 일어나/VV+ㄴ/ETM 낭창하/VA+는/ETM
 일본 짚신	일본/NNP 짚신/NNG
 일본 철	일본/NNP 철/NNG
 일본 칼의 손잡이에 매는 끈	일본/NNP 칼/NNG+의/JKG 손잡이/NNG+에/JKB 매/VV+는/ETM 끈/NNG
@@ -36686,7 +36818,7 @@ week초반	week/SL+초반/NNG
 일세들	일세들/NNP
 일소 공동 선언	일소/NNG 공동/NNG 선언/NNG
 일손	일손/NNG
-일숙 일반	일숙/NNG 일반/NNG
+일숙일반	일숙일반/NNG
 일순	일순/NNG
 일순간	일순간/NNG
 일숫돈	일숫돈/NNG
@@ -36701,7 +36833,7 @@ week초반	week/SL+초반/NNG
 일신 기원	일신/NNG 기원/NNG
 일신 전속권	일신/NNG 전속/NNG+권/XSN
 일실	일실/NNG
-일심 불란	일심/NNG 불란/NNG
+일심불란	일심불란/NNG
 일연	일연/NNG
 일염기산	일염기산/NNG
 일영 곡선	일영/NNG 곡선/NNG
@@ -36718,7 +36850,7 @@ week초반	week/SL+초반/NNG
 일음일의설	일음일의설/NNG
 일의	일의/NNP
 일의 형편	일/NNG+의/JKG 형편/NNG
-일인 당천	일/NNG+이/VCP+ㄴ/ETM 당천/NNP
+일인당천	일인당천/NNG
 일인분	일인분/NNG
 일일	일일/NNG
 일일 일선	일일/NNG 일선/NNG
@@ -36923,7 +37055,7 @@ week초반	week/SL+초반/NNG
 입학난	입학난/NNG
 입항선	입항선/NNG
 입헌	입헌/NNG
-입헌 주의	입헌/NNG 주의/NNG
+입헌주의	입헌주의/NNG
 입환선	입환선/NNG
 입회권	입회권/NNG
 입회인	입회인/NNG
@@ -36984,9 +37116,7 @@ week초반	week/SL+초반/NNG
 자기 개선	자기/NP 개선/NNG
 자기 금융 비율	자기/NP 금융/NNG 비율/NNG
 자기 발견	자기/NNP 발견/NNP
-자기 비판	자기/NP 비판/NNG
 자기 선전	자기/NP 선전/NNG
-자기 실현	자기/NP 실현/NNG
 자기 원인	자기/NP 원인/NNG
 자기 자산	자기/NP 자산/NNG
 자기 자신	자기/NP 자신/NNG
@@ -37001,8 +37131,10 @@ week초반	week/SL+초반/NNG
 자기만	자기/NP+만/JX
 자기모순	자기모순/NNG
 자기보존	자기보존/NNG
+자기비판	자기비판/NNG
 자기선언	자기/NP+선언/NNG
 자기성분	자기/NNG+성분/NNG
+자기실현	자기실현/NNG
 자기연출	자기/NNG+연출/NNG
 자기자본	자기자본/NNG
 자기자본 규제비율	자기/NNG+자본/NNG 규제/NNG+비율/NNG
@@ -37287,7 +37419,6 @@ week초반	week/SL+초반/NNG
 작은 아씨들	작/VA+은/ETM 아씨/NNG+들/XSN
 작은 원	작/VA+은/ETM 원/NNG
 작은 일	작/VA+은/ETM 일/NNG
-작은 입자를 더욱 작게 분리하는	작/VA+은/ETM 입자/NNG+를/JKO 더욱/MAG 작/VA+게/EC 분리/NNG+하/XSV+는/ETM
 작은 재난	작은/NNP 재난/NNP
 작은 점무늬나 줄무늬가 있는 질	작은/NNP 점무늬나/NNP 줄무늬가/NNP 있는/NNP 질/NNP
 작은 주발	작/VA+은/ETM 주발/NNG
@@ -37340,7 +37471,6 @@ week초반	week/SL+초반/NNG
 잘 드는 칼	잘/MAG 들/VV+는/ETM 칼/NNG
 잘 때의 기분	자/VV+ㄹ/ETM 때/NNG+의/JKG 기분/NNG
 잘 맞물리는 비율	잘/MAG 맞물리/VV+는/ETM 비율/NNG
-잘 시간	잘/MAG 시간/NNG
 잘 쓰는 손	잘/MAG 쓰/VV+는/ETM 손/NNG
 잘 쓰는 팔	잘/MAG 쓰/VV+는/ETM 팔/NNG
 잘 어울리는	잘/MAG 어울리/VV+는/ETM
@@ -37994,7 +38124,7 @@ week초반	week/SL+초반/NNG
 전소된 들판	전소/NNG+되/XSV+ㄴ/ETM 들판/NNG
 전송 사진	전송/NNG 사진/NNG
 전송 프로토콜	전송/NNG 프로토콜/NNG
-전수 염불	전수/NNG 염불/NNG
+전수염불	전수염불/NNG
 전술	전술/NNG
 전술 공군	전술/NNG 공군/NNG
 전술안	전술안/NNG
@@ -38105,8 +38235,8 @@ week초반	week/SL+초반/NNG
 전초선	전초선/NNG
 전초전	전초전/NNG
 전출	전출/NNG
-전치 태반	전치/NNG 태반/NNG
 전치주의	전치주의/NNG
+전치태반	전치태반/NNG
 전통일원장관	전통일원장관/NNG
 전통주의	전통주의/NNG
 전투 훈련	전투/NNG 훈련/NNG
@@ -38183,7 +38313,6 @@ week초반	week/SL+초반/NNG
 절지 역전	절/VV+지/EC 역전/NNG
 절지동물	절지동물/NNG
 절찬	절찬/NNG
-절충 주의	절충/NNG 주의/NNG
 절충설	절충설/NNG
 절충주의	절충주의/NNG
 절취선	절취선/NNG
@@ -38281,7 +38410,6 @@ week초반	week/SL+초반/NNG
 정관면	정관면/NNP
 정교원	정교원/NNG
 정권	정권/NNG
-정권,지위등을 얻기위해 싸우는	정권/NNG+,/SP+지위/NNG+등/NNB+을/JKO 얻/VV+기/ETN+위하/VV+아/EC 싸우/VV+는/ETM
 정규 곡선	정규/NNG 곡선/NNG
 정규 분포 곡선	정규/NNG 분포/NNG 곡선/NNG
 정규 표현	정규/NNG 표현/NNG
@@ -38311,7 +38439,7 @@ week초반	week/SL+초반/NNG
 정득관	정득관/NNP
 정든	정든/NNP
 정략 결혼	정략/NNG 결혼/NNG
-정력 절륜	정력/NNG 절륜/NNG
+정력절륜	정력절륜/NNG
 정련	정련/NNG
 정렬	정렬/NNG
 정령술	정령술/NNG
@@ -38383,8 +38511,8 @@ week초반	week/SL+초반/NNG
 정설	정설/NNG
 정성 들여 손질	정성/NNG 들이/VV+어/EC 손/NNG+질/XSN
 정션	정션/NNG
-정수 식물	정수/NNG 식물/NNG
 정수론	정수론/NNG
+정수식물	정수식물/NNG
 정시 상환	정시/NNG 상환/NNG
 정식 인쇄물	정식/NNG 인쇄물/NNG
 정식 현관	정식/NNG 현관/NNG
@@ -38392,6 +38520,7 @@ week초반	week/SL+초반/NNG
 정신 나간	정신/NNG 나가/VV+ㄴ/ETM
 정신 생활	정신/NNG 생활/NNG
 정신병원	정신병원/NNG
+정신생활	정신생활/NNG
 정신적 자유권	정신/NNG+적/XSN 자유/NNG+권/XSN
 정신주의	정신주의/NNG
 정신착란	정신착란/NNG
@@ -38626,7 +38755,7 @@ week초반	week/SL+초반/NNG
 제퍼슨	제퍼슨/NNP
 제품 라이프 사이클	제품/NNG 라이프/NNG 사이클/NNG
 제품디자인	제품디자인/NNG
-제하 단전	제하/NNG 단전/NNG
+제하단전	제하단전/NNG
 제한	제한/NNG
 제한 시간	제한/NNG 시간/NNG
 제한세율	제한/NNG+세율/NNG
@@ -38658,7 +38787,6 @@ week초반	week/SL+초반/NNG
 조개패변	조개/NNG+패변/NNG
 조개풀	조개풀/NNP
 조건	조건/NNG
-조건대의 암석위에 부착되어있는	조건대/NNG+의/JKG 암석/NNG+위/NNG+에/JKB 부착/NNG+되/XSV+어/EC+있/VX+는/ETM
 조견	조견/NNG
 조광권	조광권/NNG
 조광윤	조광윤/NNP
@@ -38675,6 +38803,7 @@ week초반	week/SL+초반/NNG
 조금 지난 시간	조금/MAG 지나/VV+ㄴ/ETM 시간/NNG
 조금만	조금/NNG+만/JX
 조금만 더 있으면	조금/NNG+만/JX 더/MAG 있/VA+으면/EC
+조금만 더 하면	조금/NNG+만/JX 더/MAG 하/VV+면/EC
 조금은	조금/NNG+은/JX
 조금이면	조금/NNG+이/VCP+면/EC
 조금이지만	조금/NNG+이/VCP+지만/EC
@@ -38711,6 +38840,7 @@ week초반	week/SL+초반/NNG
 조망권	조망권/NNG
 조명탄	조명탄/NNG
 조목별로 나누어 쓴 글	조목/NNG+별/XSN+로/JKB 나누/VV+어/EC 쓰/VV+ㄴ/ETM 글/NNG
+조몬	조/VV+몬/EC
 조문	조문/NNG
 조문자가 상가에 보내는 물건	조문자/NNG+가/JKS 상가/NNG+에/JKB 보내/VV+는/ETM 물건/NNG
 조물조물	조물조물/NNG
@@ -38759,7 +38889,7 @@ week초반	week/SL+초반/NNG
 조스린	조스린/NNP
 조신	조신/NNG
 조신전철	조신/NNG+전철/NNG
-조심 누골	조심/NNG 누골/MAG
+조심누골	조심누골/MAG
 조심스러운	조심스러운/NNG
 조암광물	조암광물/NNG
 조약돌	조약돌/NNG
@@ -38837,8 +38967,8 @@ week초반	week/SL+초반/NNG
 조형 미술	조형/NNG 미술/NNG
 조형예술	조형예술/NNG
 조혼	조혼/NNG
-조화 수열	조화/NNG 수열/NNG
 조화 평균	조화/NNG 평균/NNG
+조화수열	조화수열/NNG
 조화의 방법론	조화의/NNP 방법론/NNP
 조화의 삼신	조화/NNG+의/JKG 삼신/NNG
 조환	조환/NNG
@@ -38951,13 +39081,13 @@ week초반	week/SL+초반/NNG
 종이분	종이분/NNG
 종이압축판	종이/NNG+압축판/NNG
 종이연	종이연/NNG
-종이오리를 달아 신에게 바치는	종이오리/NNG+를/JKO 달/VV+아/EC 신/NNG+에게/JKB 바치/VV+는/ETM
 종이이불	종이이불/NNP
 종이칼	종이칼/NNG
 종인	종인/NNP
 종일	종일/NNP
 종자 식물	종자/NNG 식물/NNG
 종자골	종자골/NNG
+종자식물	종자식물/NNG
 종전	종전/NNG
 종전기념일	종전기념일/NNG
 종주권	종주권/NNG
@@ -39001,7 +39131,7 @@ week초반	week/SL+초반/NNG
 좋지 않은	좋/VA+지/EC 않/VX+은/ETM
 좌고 우면	좌/VV+고/EC 우면/NNG
 좌고신	좌고신/NNP
-좌고우면	좌곱/VA+으면/EC
+좌고우면	좌고우면/NNG
 좌골	좌골/NNG
 좌단	좌단/NNG
 좌담식 공개 토론	좌담식/NNG 공개/NNG 토론/NNG
@@ -39119,6 +39249,7 @@ week초반	week/SL+초반/NNG
 주된 원인	주되/VV+ㄴ/ETM 원인/NNG
 주둔	주둔/NNG
 주둔군	주둔군/NNG
+주로 쓰는 발	주로/MAG 쓰/VV+는/ETM 발/NNG
 주로 쓰는 손	주로/MAG 쓰/VV+는/ETM 손/NNG
 주류군	주류군/NNG
 주름들	주름/NNG+들/XSN
@@ -39412,6 +39543,7 @@ week초반	week/SL+초반/NNG
 중신	중신/NNG
 중신회의	중신회의/NNG
 중심 인물	중심/NNG 인물/NNG
+중심인물	중심인물/NNG
 중앙 구조선	중앙/NNG 구조선/NNG
 중앙 시베리아고원	중앙/NNG 시베리아고원/NNP
 중앙건물	중앙건물/NNG
@@ -39520,6 +39652,7 @@ week초반	week/SL+초반/NNG
 즉심시불	즉심시불/NNG
 즉전	즉전/NNG
 즉흥 시인	즉흥/NNG 시인/NNG
+즉흥시인	즉흥시인/NNG
 즐겁지 않은	즐겁/VA+지/EC 않/VX+은/ETM
 증가분	증가분/NNG
 증가율	증가/NNG+율/XSN
@@ -39531,6 +39664,7 @@ week초반	week/SL+초반/NNG
 증국번	증국번/NNP
 증권	증권/NNG
 증권 장내 중매인	증권/NNG 장내/NNG 중매인/NNG
+증기 기관	증기/NNG 기관/NNG
 증기 터빈	증기/NNG 터빈/NNG
 증기기관	증기기관/NNG
 증기선	증기선/NNG
@@ -39645,6 +39779,7 @@ week초반	week/SL+초반/NNG
 지르콘	지르콘/NNG
 지름길	지름길/NNG
 지리멸렬	지리멸렬/NNG
+지리산	지리산/NNP
 지맨	지맨/NNP
 지면	지면/NNP
 지명 경쟁 입찰	지명/NNG 경쟁/NNG 입찰/NNG
@@ -39808,6 +39943,7 @@ week초반	week/SL+초반/NNG
 지피 식물	지피/NNG 식물/NNG
 지피식물	지피식물/NNG
 지피지기면	지피지기/VV+면/EC
+지필	지필/NNG
 지하 경제의 돈	지하/NNG 경제/NNG+의/JKG 돈/NNG
 지하 공간	지하/NNG 공간/NNG
 지하 출판	지하/NNG 출판/NNG
@@ -39854,7 +39990,6 @@ week초반	week/SL+초반/NNG
 직무태만	직무/NNG+태만/NNG
 직물	직물/NNG
 직물 제조원	직물/NNG 제조원/NNG
-직물로 규정의 촌법에 모자라는	직물/NNG+로/JKB 규정/NNG+의/JKG 촌법/NNG+에/JKB 모자라/VV+는/ETM
 직물의 제조원	직물/NNG+의/JKG 제조원/NNG
 직물의제조원	직물/NNG+의/JKG+제조원/NNG
 직복근	직복근/NNG
@@ -40391,12 +40526,13 @@ week초반	week/SL+초반/NNG
 처음이자 마지막의	처음/NNG+이/VCP+자/EC 마지막/NNG+의/JKG
 처자살인	처자살인/NNG
 처절	처절/NNG
+처진 눈	처지/VV+ㄴ/ETM 눈/NNG
 처참한	처참하/VA+ㄴ/ETM
 처치곤란	처치/NNG+곤란/NNG
 처칠	처칠/NNP
 척골	척골/NNG
 척량골	척량골/NNP
-척삭 동물	척삭/MAG 동물/NNG
+척삭동물	척삭동물/NNG
 척추동물	척추동물/NNG
 천	천/NNP
 천 길	천/NR 길/NNB
@@ -40421,6 +40557,7 @@ week초반	week/SL+초반/NNG
 천마파순	천마파순/NNG
 천만	천만/NNG
 천매봉길	천매봉길/NNP
+천목 찻잔	천목/NNG 찻잔/NNG
 천문	천문/NNG
 천민	천민/NNG
 천발지진	천발지진/NNG
@@ -40608,10 +40745,10 @@ week초반	week/SL+초반/NNG
 청죽발	청죽발/NNG
 청진	청진/NNP
 청천	청천/NNG
-청천 백일	청천/NNP 백일/NNG
 청천과 우천	청천/NNP+과/JC 우천/NNP
+청천백일	청천백일/NNG
 청초한	청초하/VA+ㄴ/ETM
-청춘	청춘/NNG
+청춘	청춘/NNP
 청탁 살인	청탁/NNG 살인/NNG
 청판	청판/NNG
 청평산당화본	청평산당화본/NNG
@@ -40671,7 +40808,6 @@ week초반	week/SL+초반/NNG
 초과 이윤	초과/NNG 이윤/NNG
 초과 지불	초과/NNG 지불/NNG
 초관	초관/NNG
-초국가 주의	초/XPN+국가/NNG 주의/NNG
 초국가주의	초국가주의/NNG
 초군	초군/NNG
 초기미동 계속 시간	초기/NNG+미동/NNG 계속/MAG 시간/NNG
@@ -40852,6 +40988,7 @@ week초반	week/SL+초반/NNG
 최고회의	최고/NNG+회의/NNG
 최근	최근/NNG
 최근 몇 년	최근/NNG 몇/NR 년/NNB
+최근 몇 년간	최근/NNG 몇/NR 년/NNB+간/XSN
 최근 일	최근/NNG 일/NNG
 최근 저작물	최근/NNG 저작물/NNG
 최근에 찍은 인물 사진	최근/NNG+에/JKB 찍/VV+은/ETM 인물/NNG 사진/NNG
@@ -41088,7 +41225,6 @@ week초반	week/SL+초반/NNG
 충혈된 눈	충혈/NNG+되/XSV+ㄴ/ETM 눈/NNG
 충혼	충혼/NNG
 췌관	췌관/NNG
-취객을 상대로 금품을 갈취하는	취객/NNG+을/JKO 상대/NNG+로/JKB 금품/NNG+을/JKO 갈취/NNG+하/XSV+는/ETM
 취관	취관/NNG
 취광관	취광관/NNG
 취급주의	취급/NNG+주의/NNG
@@ -41177,6 +41313,7 @@ week초반	week/SL+초반/NNG
 치료실	치료실/NNG
 치료원	치료원/NNG
 치매 전문 병원	치매/NNG 전문/NNG 병원/NNG
+치면	치/VV+면/EC
 치민	치민/NNP
 치밀	치밀/NNG
 치밀한	치밀하/VA+ㄴ/ETM
@@ -41493,6 +41630,7 @@ week초반	week/SL+초반/NNG
 컨센트레이션	컨센트레이션/NNG
 컨슈머즈 릴레이션	컨슈머즈/NNP 릴레이션/NNP
 컨스트럭션	컨스트럭션/NNG
+컨태미네이션	컨태미네이션/NNG
 컨테이너 안	컨테이너/NNG 안/MAG
 컨테이너선	컨테이너/NNG+서/JKB+ㄴ/JX
 컨테이션	컨테이션/NNG
@@ -41552,6 +41690,7 @@ week초반	week/SL+초반/NNG
 코디네이션	코디네이션/NNP
 코라손	코라손/NNG
 코란	코란/NNP
+코랄	코랄/NNG
 코롬바인	코롬바인/NNP
 코롱호텔	코롱호텔/NNP
 코르덴	코르덴/NNG
@@ -41671,7 +41810,6 @@ week초반	week/SL+초반/NNG
 콩과 덩굴성식물	콩/NNG+과/JC 덩굴성/NNG+식물/NNG
 콩과 식물	콩/NNG+과/JC 식물/NNG
 콩과식물의 과실	콩과/NNG+식물/NNG+의/JKG 과실/NNG
-콩과의 상록 덩굴성 식물	콩/NNG+과/JKB+의/JKG 상록/NNG 덩굴/NNG+성/XSN 식물/NNG
 콩나물	콩나물/NNG
 콩두변	콩두변/NNG
 콩알	콩알/NNG
@@ -41829,7 +41967,6 @@ week초반	week/SL+초반/NNG
 큰 번	크/VA+ㄴ/ETM 번/NNB
 큰 병원	크/VA+ㄴ/ETM 병원/NNG
 큰 성문	크/VA+ㄴ/ETM 성문/NNG
-큰 손	크/VA+ㄴ/ETM 손/NNG
 큰 술잔	크/VA+ㄴ/ETM 술잔/NNG
 큰 얼굴	크/VA+ㄴ/ETM 얼굴/NNG
 큰 오산	크/VA+ㄴ/ETM 오산/NNG
@@ -41956,7 +42093,7 @@ week초반	week/SL+초반/NNG
 타단 부근	타/NNG+단/MMA 부근/NNG
 타도하지 않으면	타도/NNG+하/XSV+지/EC 않/VX+으면/EC
 타락줄	타락줄/NNG
-타력 본원	타력/NNG 본원/NNG
+타력본원	타력본원/NNG
 타리후 에스칼레이션	타리후/NNP 에스칼레이션/NNG
 타림분지개발	타림분지/NNP+개발/NNG
 타버린 벌판	타/VV+아/EC+버리/VX+ㄴ/ETM 벌판/NNG
@@ -42015,8 +42152,8 @@ week초반	week/SL+초반/NNG
 탁발	탁발/NNG
 탁본	탁본/NNG
 탁상 공론	탁상/NNG 공론/NNG
-탁상 연설	탁상/NNG 연설/NNG
 탁상공론	탁상공론/NNG
+탁상연설	탁상연설/NNG
 탁설	탁설/NNG
 탁월	탁월/NNG
 탁재훈	탁재훈/NNG
@@ -42342,7 +42479,6 @@ week초반	week/SL+초반/NNG
 토쿄 지방법원	토쿄/NNP 지방/NNG+법원/NNG
 토쿄 콜렉션	토쿄/NNP 콜렉션/NNG
 토쿄알라이드커피론	토쿄알라이드커피론/NNP
-토쿠가와장군의 동원가능 장병을	토쿠가와/NNP+장군/NNG+의/JKG 동원/NNG+가능/NNG 장병/NNG+을/JKO
 토쿠가와집안	토쿠가와집안/NNP
 토쿠노신	토쿠노신/NNP
 토쿠야마만	토쿠야마만/NNP
@@ -42357,7 +42493,7 @@ week초반	week/SL+초반/NNG
 토필	토필/NNG
 토함산	토함산/NNG
 토혈	토혈/NNG
-토호 열신	토호/NNG 열신/NNG
+토호열신	토호열신/NNG
 톡센	톡센/NNP
 톤	톤/NNG
 톨루엔	톨루엔/NNG
@@ -42536,6 +42672,7 @@ week초반	week/SL+초반/NNG
 트랜시버 케이블	트랜시버/NNP 케이블/NNP
 트랜잭션	트랜잭션/NNG
 트랜잭션 파일	트랜잭션/NNG 파일/NNG
+트램펄린	트램펄린/NNG
 트램포린	트램포린/NNG
 트러블	트러블/NNG
 트러스트 콜	트러스트/NNG 콜/NNG
@@ -42670,7 +42807,7 @@ week초반	week/SL+초반/NNG
 파견	파견/NNG
 파견 기관	파견/NNG 기관/NNG
 파견점원	파견점원/NNG
-파괴 주의	파괴/NNG 주의/NNG
+파괴주의	파괴주의/NNG
 파나비젼	파나비젼/NNG
 파는 편	팔/VV+는/ETM 편/NNB
 파단	파단/NNG
@@ -42853,7 +42990,6 @@ week초반	week/SL+초반/NNG
 패관	패관/NNG
 패군	패군/NNG
 패권	패권/NNG
-패권 주의	패권/NNG 주의/NNG
 패권주의	패권주의/NNP
 패널	패널/NNG
 패널 토론	패널/NNG 토론/NNG
@@ -42872,7 +43008,7 @@ week초반	week/SL+초반/NNG
 패리티 계산	패리티/NNG 계산/NNG
 패멸	패멸/NNG
 패물	패물/NNG
-패배 주의	패배/NNG 주의/NNG
+패배주의	패배주의/NNG
 패셔너블	패셔너블/NNG
 패션	패션/NNP
 패션 모델	패션/NNG 모델/NNG
@@ -42928,6 +43064,7 @@ week초반	week/SL+초반/NNG
 퍼즐	퍼즐/NNG
 퍼지 이론	퍼지/NNG 이론/NNG
 퍼지이론	퍼지/NNG+이론/NNG
+퍼커션	퍼커션/NNG
 퍼크션	퍼크션/NNG
 퍼텐셜	퍼텐셜/NNG
 퍼펙트 헤븐	퍼펙트/NNP 헤븐/NNP
@@ -43129,7 +43266,6 @@ week초반	week/SL+초반/NNG
 포니 캐니온	포니/NNG 캐니온/NNP
 포니테일	포니테일/NNG
 포도과 낙엽덩굴성 식물	포도과/NNG 낙엽/NNG+덩굴/NNG+성/XSN 식물/NNG
-포도나무과의  낙엽 덩굴성 식물	포도나무/NNG+과/NNG+의/JKG 낙엽/NNG 덩굴/NNG+성/XSN 식물/NNG
 포도덩쿨	포도덩쿨/NNG
 포도상구균	포도상/NNG+구균/NNG
 포도원	포도원/NNG
@@ -43168,7 +43304,6 @@ week초반	week/SL+초반/NNG
 포시즌	포시즌/NNG
 포신	포신/NNG
 포쎈	포쎈/NNP
-포아폴과의 다년생 귀화식물	포아폴/NNG+과/JKB+의/JKG 다년/NNG+생/XSN 귀화/NNG+식물/NNG
 포안포안	포안포안/NNP
 포어맨	포어맨/NNP
 포연	포연/NNG
@@ -43332,6 +43467,7 @@ week초반	week/SL+초반/NNG
 풀의 덩굴	풀/NNG+의/JKG 덩굴/NNG
 풀칠	풀칠/NNG
 풀칠하기 위해 남겨둔 부분	풀칠/NNG+하/XSV+기/ETN 위하/VV+아/EC 남기/VV+어/EC+두/VX+ㄴ/ETM 부분/NNG
+풀풀	풀풀/MAG
 품과 시간	품/NNG+과/JC 시간/NNG
 품별	품/NNG+별/XSN
 품의	품의/NNP
@@ -43402,6 +43538,7 @@ week초반	week/SL+초반/NNG
 프레젠테이션	프레젠테이션/NNG
 프레지던트 호텔	프레지던트/NNP 호텔/NNG
 프레첼	프레첼/NNG
+프로 입단	프로/NNG 입단/NNG
 프로그래머블	프로그래머블/NNG
 프로그램 디자인	프로그램/NNG 디자인/NNG
 프로그램 디컴포지션	프로그램/NNG 디컴포지션/NNG
@@ -43527,6 +43664,7 @@ week초반	week/SL+초반/NNG
 피륙을 미지근한 물에 담그는 일	피륙/NNG+을/JKO 미지근하/VA+ㄴ/ETM 물/NNG+에/JKB 담그/VV+는/ETM 일/NNG
 피르빈산	피르빈산/NNP
 피리딘	피리딘/NNG
+피리미딘	피리미딘/NNG
 피막이풀	피막이풀/NNG
 피바린산	피/VV+바린/NNG+산/NNG
 피발린	피발린/NNG
@@ -43616,7 +43754,7 @@ week초반	week/SL+초반/NNG
 필순	필순/NNG
 필술	필술/NNG
 필연	필연/NNG
-필요 조건	필요/NNG 조건/NNG
+필요조건	필요조건/NNG
 필요하신 분	필요/NNG+하/XSA+시/EP+ㄴ/ETM 분/NNB
 필요한지에 관해서는	필요/NNG+하/XSA+ㄴ지/EF+에/JKB 관하/VV+아서/EC+는/JX
 핏불	핏불/NNG
@@ -43645,6 +43783,7 @@ week초반	week/SL+초반/NNG
 하나나 둘	하나/NR+나/JC 둘/NR
 하나다코무텐	하나다코무텐/NNP
 하나마키나마콘	하나마키나마콘/NNP
+하나뿐인 물건	하나/NR+뿐/JX+이/VCP+ㄴ/ETM 물건/NNG
 하나산	하나산/NNG
 하나시마전선	하나시마전선/NNP
 하나시키온센	하나/NR+시키/XSV+온/EP+센/NNB
@@ -43834,6 +43973,7 @@ week초반	week/SL+초반/NNG
 하필	하필/NNG
 하필이면	하필/MAG+이/VCP+면/EC
 하학 상달	하학/NNG 상달/NNG
+하학상달	하학상달/NNG
 하한	하한/NNG
 하행 보통 전철	하행/NNG 보통/NNG 전철/NNG
 하행 차선	하행/NNG 차선/NNG
@@ -43943,6 +44083,7 @@ week초반	week/SL+초반/NNG
 한 재난	한/MMN 재난/NNG
 한 집안	한/MMN 집안/NNG
 한 철	한/MMN 철/NNG
+한 칸	한/MMN 칸/NNG
 한 판	한/MMN 판/NNG
 한 팬	한/MMN 팬/NNG
 한 편	한/MMN 편/NNB
@@ -43955,6 +44096,9 @@ week초반	week/SL+초반/NNG
 한가닥의 실	한가닥/NNG+의/JKG 실/NNG
 한가로운	한가롭/VA+ㄴ/ETM
 한가을	한/XPN+가을/NNG
+한가하신	한가하신/NNG
+한가하실	한가하실/NNG
+한가한	한가하/VA+ㄴ/ETM
 한가한 날	한가하/VA+ㄴ/ETM 날/NNG
 한가한 달	한가하/VA+ㄴ/ETM 달/NNG
 한가한 동안	한가하/VA+ㄴ/ETM 동안/NNG
@@ -44242,7 +44386,7 @@ week초반	week/SL+초반/NNG
 해권	해권/NNG
 해난	해난/NNG
 해남군	해남군/NNP
-해녀가 잠수 할때 허리에 매다는	해녀/NNG+가/JKS 잠수/NNG 하/VV+ㄹ/ETM+때/NNG 허리/NNG+에/JKB 매달/VV+는/ETM
+해냈다는	해냈다는/NNG
 해단	해단/NNG
 해달	해달/NNG
 해답필	해답필/NNG
@@ -44630,6 +44774,7 @@ week초반	week/SL+초반/NNG
 현재 조선인	현재/MAG 조선인/NNG
 현재는	현재/NNG+는/JX
 현재로서는	현재/NNG+로서/JKB+는/JX
+현전	현전/NNG
 현존	현존/NNG
 현지 제일	현지/NNP 제일/MAG
 현지 조달	현지/NNG 조달/NNG
@@ -44690,7 +44835,6 @@ week초반	week/SL+초반/NNG
 협정 세율	협정/NNG 세율/NNG
 협정세율	협정/NNG+세율/NNG
 협조 국가주의	협조/NNG 국가주의/NNG
-협죽도과의 상록덩쿨성식물	협죽도과/NNG+의/JKG 상록/NNG+덩쿨/NNG+성/XSN+식물/NNG
 협찬	협찬/NNP
 형강판	형강판/NNG
 형광 물질	형광/NNG 물질/NNG
@@ -44827,6 +44971,7 @@ week초반	week/SL+초반/NNG
 호이로산	호이/NNG+로/JKB+산/NNG
 호인	호인/NNG
 호일	호일/NNG
+호장근	호장근/MAG
 호적 등본	호적/NNG 등본/NNG
 호적 초본	호적/NNG 초본/NNG
 호전	호전/NNG
@@ -44904,6 +45049,7 @@ week초반	week/SL+초반/NNG
 혼성 여단	혼성/NNG 여단/NNG
 혼성 합창단	혼성/NNG 합창단/NNG
 혼성문	혼성문/NNG
+혼술	혼술/NNG
 혼슈 시코쿠 연락교 공단	혼슈/NNP 시코쿠/NNP 연락교/NNP 공단/NNG
 혼신	혼신/NNG
 혼신의	혼신/NNG+의/JKG
@@ -44982,7 +45128,7 @@ week초반	week/SL+초반/NNG
 화간	화간/NNG
 화객선	화객선/NNG
 화관	화관/NNG
-화광 동진	화광/NNP 동진/NNP
+화광동진	화광동진/NNG
 화구원	화구원/NNP
 화근	화근/NNG
 화기애애한	화기애애하/VA+ㄴ/ETM
@@ -45156,7 +45302,7 @@ week초반	week/SL+초반/NNG
 환언	환언/NNG
 환영권	환영권/NNG
 환원	환원/NNG
-환원 주의	환원/NNG 주의/NNG
+환원주의	환원주의/NNG
 환율	환율/NNG
 환일	환일/NNG
 환일본해 경제권	환일본해/NNP 경제/NNG+권/XSN
@@ -45177,6 +45323,7 @@ week초반	week/SL+초반/NNG
 활동 계산	활동/NNG 계산/NNG
 활동 기준 원가 계산	활동/NNG 기준/NNG 원가/NNG 계산/NNG
 활동 사진	활동/NNG 사진/NNG
+활동사진	활동사진/NNG
 활동의 지연	활동/NNG+의/JKG 지연/NNG
 활력설	활력설/NNG
 활물	활물/NNG
@@ -45718,6 +45865,7 @@ week초반	week/SL+초반/NNG
 힘쓰는 일	힘쓰/VV+는/ETM 일/NNG
 힘을 시험하려고 들어보는 돌	힘을/NNP 시험하려고/NNP 들어보는/NNP 돌/NNP
 힘의 능률	힘/NNG+의/JKG 능률/NNG
+힘있는 발	힘/NNG+있/VA+는/ETM 발/NNG
 힙본	힙본/NNG
 힙업 거들	힙/NNG+업/NNG 거들/VV+ㄹ/ETM
 힛트 유니온	힛트/NNG 유니온/NNP
@@ -46164,6 +46312,7 @@ TV프로	TV/NNG+프로/NNG
 두 사람뿐으로	두/MMN 사람/NNG+뿐/JX+으로/JKB
 두 패로	두/MMN 패/NNG+로/JKB
 둥근 난로	둥글/VA+ㄴ/ETM 난로/NNG
+뒤로	뒤/NNG+로/JKB
 듀프로	듀프로/NNG
 드니로	드니로/NNP
 들성로	들성로/NNP
@@ -46227,6 +46376,7 @@ TV프로	TV/NNG+프로/NNG
 마싸로	마싸로/NNP
 마쓰모토 고시로	마쓰모토/NNP 고시로/NNP
 마에다코 히로이치로	마에다코/NNP 히로이치로/NNP
+마에스트로	마에스트로/NNP
 마에야마시로	마에야마시로/NNG
 마음 가는 대로	마음/NNG 가/VV+는/ETM 대로/NNB
 마음대로	마음대로/MAG
@@ -46570,6 +46720,7 @@ TV프로	TV/NNG+프로/NNG
 신형전환로	신형/NNG+전환로/NNG
 실로	실로/MAG
 실린더 오버플로	실/VV+린더/NNG 오버플/NNG+로/JKB
+실수로	시/VA+ㄹ/ETM+수/NNB+로/JKB
 실용 발전로	실용/NNG 발전/NNG+로/JKB
 실용적으로	실용/NNG+적/XSN+으로/JKB
 실제로	실제로/MAG
@@ -46982,6 +47133,7 @@ TV프로	TV/NNG+프로/NNG
 의욕적으로	의욕/NNG+적/XSN+으로/JKB
 의학적으로	의학/NNG+적/XSN+으로/JKB
 이 이상으로	이/MMD 이상/NNG+으로/JKB
+이걸로	이거/NP+ㄹ로/JKB
 이것이야말로	이것/NP+이야말로/JX
 이나가키 구니사부로	이나가키/NNP 구니사부로/NNP
 이나가키 다쓰로	이나가키/NNP 다쓰로/NNP
@@ -47287,6 +47439,7 @@ TV프로	TV/NNG+프로/NNG
 충무로	충무로/NNP
 충심으로	충심/NNG+으로/JKB
 취로	취로/NNG
+취미로	취미/NNG+로/JKB
 츠로	츠/VV+로/EC
 츠키시로	츠키시로/NNP
 츠키야시로	츠키야시로/NNG
@@ -47310,6 +47463,7 @@ TV프로	TV/NNG+프로/NNG
 칸키타쿠로	칸키타쿠로/NNP
 칸타로	칸타로/NNP
 캔듀형 원자로	캔듀/NNG+형/XSN 원자로/NNG
+커플로	커플/NNG+로/JKB
 케이지로	케이지로/NNP
 케이타로	케이타로/NNP
 켄쥬로	켄쥬로/NNP
@@ -47553,6 +47707,7 @@ TV프로	TV/NNG+프로/NNG
 7인미사키	7인미사키/NNG
 H2O	H2O/NNP
 XX	XX/NNG
+○표	○표/NNG
 ㄷ	ㄷ/NNG
 名:투성이	名:투성이/NNG
 가-득	가-득/NNG
@@ -47813,6 +47968,7 @@ XX	XX/NNG
 걸귀	걸귀/NNG
 걸레	걸레/NNG
 걸리적거림	걸리적거림/NNG
+걸맞게	걸맞게/NNG
 걸스카우트	걸스카우트/NNG
 걸작	걸작/NNG
 걸죽	걸죽/NNG
@@ -47830,6 +47986,7 @@ XX	XX/NNG
 겉치레	겉치레/NNG
 겉치례	겉치례/NNG
 게거품	게거품/NNG
+게걸스럽게	게걸스럽게/NNG
 게다가	게다가/MAG
 게슈탈트	게슈탈트/NNG
 게으름	게으름/NNG
@@ -47948,6 +48105,7 @@ XX	XX/NNG
 고봉	고봉/NNG
 고봉민김밥	고봉민김밥/NNP
 고분고분하게	고분고분하게/NNG
+고비	고비/NNG
 고사리떡	고사리떡/NNG
 고사제	고사제/NNG
 고성터	고성터/NNG
@@ -48163,7 +48321,6 @@ XX	XX/NNG
 권선기	권선기/NNG
 권속	권속/NNG
 귀갑	귀갑/NNG
-귀국하자마자	귀국하자마자/NNG
 귀두	귀두/NNP
 귀리	귀리/NNG
 귀무자	귀무자/NNG
@@ -48248,6 +48405,7 @@ XX	XX/NNG
 그만해요	그만해요/NNG
 그윽히	그윽히/NNG
 그저	그저/MAG
+그중	그중/NNG
 그쯤	그쯤/NNG
 그처럼	그처럼/NNG
 그토록	그토록/MAG
@@ -48305,6 +48463,7 @@ XX	XX/NNG
 급속히	급속히/MAG
 급식기	급식기/NNG
 급정거	급정거/NNG
+급하게	급하게/NNG
 급히	급히/MAG
 기가	기가/NNG
 기계치	기계치/NNG
@@ -48398,6 +48557,7 @@ XX	XX/NNG
 깔끔쟁이	깔끔쟁이/NNG
 깜깜하게	깜깜하게/NNG
 깜박깜박	깜박깜박/MAG
+깜빡깜빡	깜빡깜빡/MAG
 깜빡쟁이	깜빡쟁이/NNG
 깜빡쟁이씨	깜빡쟁이씨/NNG
 깜짝	깜짝/MAG
@@ -48424,6 +48584,7 @@ XX	XX/NNG
 꼬마님	꼬마님/NNG
 꼬마잠자리	꼬마잠자리/NNP
 꼬맹이	꼬맹이/NNG
+꼬박	꼬박/MAG
 꼬부기	꼬부기/NNP
 꼬옥꼬옥	꼬옥꼬옥/MAG
 꼬치고기	꼬치고기/NNG
@@ -48498,7 +48659,6 @@ XX	XX/NNG
 끙끙	끙끙/MAG
 끝	끝/NNG
 끝까지	끝까지/NNG
-끝나자마자	끝나자마자/NNG
 끝없이	끝없이/MAG
 끼니때	끼니때/NNG
 낑낑거리며	낑낑거리며/NNG
@@ -48704,6 +48864,7 @@ XX	XX/NNG
 내력	내력/NNG
 내무부	내무부/NNG
 내방자	내방자/NNG
+내뱉듯이	내뱉듯이/NNG
 내세	내세/NNG
 내숭	내숭/NNG
 내숭녀	내숭녀/NNG
@@ -48796,6 +48957,7 @@ XX	XX/NNG
 노도카	노도카/NNG
 노동자계급	노동자계급/NNG
 노랑통닭	노랑통닭/NNP
+노래하듯이	노래하듯이/NNG
 노랫소리	노랫소리/NNG
 노력파	노력파/NNG
 노루궁뎅이	노루궁뎅이/NNG
@@ -48888,6 +49050,7 @@ XX	XX/NNG
 누텔라	누텔라/NNP
 눈가리개	눈가리개/NNG
 눈곱	눈곱/NNG
+눈곱만큼도	눈곱만큼도/NNG
 눈꽃	눈꽃/NNP
 눈부시게	눈부시게/NNG
 눈속임	눈속임/NNG
@@ -49044,6 +49207,7 @@ XX	XX/NNG
 단지	단지/MAG
 단짝	단짝/NNG
 단칸방	단칸방/NNG
+단칼에	단칼에/NNG
 단팥버터빵	단팥버터빵/NNG
 단팥죽	단팥죽/NNG
 단호하게	단호하게/NNG
@@ -49105,6 +49269,7 @@ XX	XX/NNG
 대귀족	대귀족/NNG
 대그락대그락	대/VV+그락대그락/MAG
 대기소	대기소/NNG
+대기업	대기업/NNG
 대나무숲	대나무숲/NNG
 대난투	대난투/NNG
 대낮	대낮/NNG
@@ -49225,6 +49390,7 @@ XX	XX/NNG
 덥석덥석	덥석덥석/MAG
 덥썩	덥썩/MAG
 덧붙여서	덧붙여서/NNG
+덧붙이듯이	덧붙이듯이/NNG
 덧없이	덧없이/MAG
 덩굴장미	덩굴장미/NNG
 덩실거림	덩실거림/NNG
@@ -49301,7 +49467,6 @@ XX	XX/NNG
 도중에	도중에/NNG
 도착	도착/NNG
 도착증	도착증/NNG
-도착하자마자	도착하자마자/NNG
 도처에	도처에/NNG
 도체스터	도체스터/NNG
 도축장	도축장/NNG
@@ -49338,7 +49503,6 @@ XX	XX/NNG
 돌쇠	돌쇠/NNP
 돌쌓기	돌쌓기/NNG
 돌아가세요	돌아가세요/NNG
-돌아오자마자	돌아오자마자/NNG
 돌연변이	돌연변이/NNG
 돌잡이	돌잡이/NNP
 돌집	돌집/NNG
@@ -49405,6 +49569,7 @@ XX	XX/NNG
 둔부	둔부/NNG
 둔촌동역	둔촌동역/NNG
 둔화세	둔화세/NNG
+둘도	둘도/NNG
 둘이	둘이/NNG
 둘이서	둘이서/NNG
 둘째	둘째/NNG
@@ -49590,6 +49755,7 @@ XX	XX/NNG
 뜻밖에	뜻밖에/MAG
 띄어쓰기	띄어쓰기/NNG
 띄엄띄엄	띄엄띄엄/MAG
+띠동갑	띠동갑/NNG
 띵-동	띵/MAG+-/SP+동/MAG
 라고나	라고나/NNG
 라고우	라고우/NNP
@@ -50014,7 +50180,7 @@ XX	XX/NNG
 마침내	마침내/MAG
 마카오	마카오/NNP
 마코	마코/NNP
-마코토	마코토/NNP
+마코토	마코토/NNG
 마쿠나	마쿠나/NNP
 마쿠라노소시	마쿠라노소시/NNG
 마쿠라코	마쿠라코/NNG
@@ -50321,6 +50487,7 @@ XX	XX/NNG
 모에카	모에카/NNP
 모여라	모여라/NNG
 모유	모유/NNG
+모이셔서	모이셔서/NNG
 모이어티	모이어티/NNG
 모임	모임/NNG
 모자챙	모자챙/NNG
@@ -50466,6 +50633,7 @@ XX	XX/NNG
 무인양품	무인양품/NNG
 무자각	무자각/NNG
 무작위	무작위/NNG
+무장	무장/NNG
 무적	무적/NNG
 무중력	무중력/NNG
 무즈키	무즈키/NNG
@@ -51005,7 +51173,6 @@ XX	XX/NNG
 배아줄기세포	배아줄기세포/NNG
 배움터	배움터/NNG
 배웅	배웅/NNG
-배터리	배터리/NNG
 배트	배트/NNG
 배틀엑스	배틀엑스/NNG
 배후부	배후부/NNG
@@ -51084,7 +51251,7 @@ XX	XX/NNG
 범고래	범고래/NNP
 범상함	범상함/NNG
 범인체포	범인체포/NNG
-범죄	범죄/NNP
+범죄	범죄/NNG
 범죄자	범죄자/NNG
 법륜사	법륜사/NNG
 법왕	법왕/NNG
@@ -51151,7 +51318,6 @@ XX	XX/NNG
 병목	병목/NNG
 병상	병상/NNG
 병아리	병아리/NNG
-병장	병장/NNG
 병재	병재/NNP
 병점	병점/NNP
 병풍취	병풍취/NNP
@@ -51399,6 +51565,7 @@ XX	XX/NNG
 블리츠	블리츠/NNG
 블링크	블링크/NNG
 비교적	비교적/NNG
+비교해	비교해/NNG
 비구니	비구니/NNG
 비꼬듯이	비꼬듯이/NNG
 비나	비나/NNP
@@ -51490,7 +51657,6 @@ XX	XX/NNG
 빡빡	빡빡/MAG
 빡빡함	빡빡함/NNG
 빤히	빤히/MAG
-빨기	빨기/NNG
 빨대컵	빨대컵/NNG
 빨래	빨래/NNG
 빨래집게	빨래집게/NNG
@@ -52359,6 +52525,7 @@ XX	XX/NNG
 쉬야	쉬야/NNP
 쉬엄쉬엄	쉬엄쉬엄/MAG
 쉴세없이	쉬/VV+ㄹ/ETM+세/NNB+없이/MAG
+쉼터	쉼터/NNG
 쉼표	쉼표/NNG
 쉽게	쉽게/NNG
 쉽사리	쉽사리/MAG
@@ -52625,6 +52792,7 @@ XX	XX/NNG
 시모이마	시모이마/NNG
 시모츠케노쿠니	시모츠케노쿠니/NNP
 시무룩	시무룩/NNG
+시무룩하게	시무룩하게/NNG
 시무르그	시무르그/NNG
 시미코	시미코/NNG
 시민계급	시민계급/NNG
@@ -52665,7 +52833,6 @@ XX	XX/NNG
 시이나	시이나/NNG
 시이노	시이노/NNP
 시이타니	시이타니/NNP
-시작하자마자	시작하자마자/NNG
 시작해	시작해/NNG
 시저스	시저스/NNG
 시전자	시전자/NNG
@@ -52739,6 +52906,9 @@ XX	XX/NNG
 신발장	신발장/NNG
 신선조	신선조/NNG
 신선함	신선함/NNG
+신성교	신성교/NNP
+신성교도	신성교도/NNG
+신성교회	신성교회/NNG
 신속하게	신속하게/NNG
 신속히	신속히/MAG
 신야	신야/NNP
@@ -52793,6 +52963,7 @@ XX	XX/NNG
 실제작	실제작/NNG
 실체험	실체험/NNG
 실총	실총/NNG
+실컷	실컷/MAG
 실타래	실타래/NNG
 실패	실패/NNG
 실패작	실패작/NNG
@@ -52870,6 +53041,7 @@ XX	XX/NNG
 쓰레받이	쓰레받이/NNG
 쓰르라미	쓰르라미/NNG
 쓰리사이즈	쓰리사이즈/NNG
+쓰리섬	쓰리섬/NNG
 쓰윽	쓰윽/NNG
 쓱	쓱/MAG
 쓱싹쓱싹	쓱싹쓱싹/MAG
@@ -53291,6 +53463,7 @@ XX	XX/NNG
 암노예	암노예/NNG
 암담	암담/NNG
 암모나이트	암모나이트/NNG
+암묵리	암묵리/NNG
 암사슴	암사슴/NNG
 암살자	암살자/NNG
 암소	암소/NNG
@@ -53471,6 +53644,7 @@ XX	XX/NNG
 양식집	양식집/NNG
 양은냄비	양은냄비/NNG
 양초	양초/NNG
+양키	양키/NNG
 양키고홈	양키고홈/NNG
 양평	양평/NNP
 양푼이	양푼이/NNP
@@ -53539,6 +53713,7 @@ XX	XX/NNG
 어름사니	어름사니/NNG
 어리광	어리광/NNP
 어리버리	어리버리/NNG
+어린이용	어린이용/NNG
 어머	어머/NNG
 어머나	어머나/NNG
 어머니	어머니/NNG
@@ -53684,7 +53859,7 @@ XX	XX/NNG
 에밀리오	에밀리오/NNP
 에바	에바/NNP
 에브리바디	에브리바디/NNG
-에비스	에비스/NNP
+에비스	에비스/NNG
 에비하네	에비하네/NNG
 에비하라	에비하라/NNP
 에서	에서/NNG
@@ -54041,7 +54216,6 @@ XX	XX/NNG
 오이절임	오이절임/NNG
 오이카와	오이카와/NNP
 오이타케	오이타케/NNG
-오자마자	오자마자/NNG
 오장육부	오장육부/NNG
 오죽	오죽/MAG
 오줌	오줌/NNG
@@ -54118,6 +54292,7 @@ XX	XX/NNG
 옷스침	옷스침/NNG
 옹녀	옹녀/NNP
 와-이와-이	와-이와-이/NNG
+와구와구	와구와구/NNG
 와기리	와기리/NNG
 와디럼	와디럼/NNP
 와르르	와르르/NNG
@@ -54195,6 +54370,7 @@ XX	XX/NNG
 외화표시	외화표시/NNG
 외환보유고	외환보유고/NNG
 왼손바닥	왼손바닥/NNG
+요	요/NNG
 요강	요강/NNG
 요괴	요괴/NNG
 요구불예금	요구불예금/NNG
@@ -54432,6 +54608,7 @@ XX	XX/NNG
 원망	원망/NNG
 원방패	원방패/NNG
 원수	원수/NNG
+원숭이	원숭이/NNG
 원시림	원시림/NNG
 원우	원우/NNP
 원정지	원정지/NNG
@@ -54448,6 +54625,7 @@ XX	XX/NNG
 월회비	월회비/NNG
 웨어울프	웨어울프/NNG
 웨이버	웨이버/NNG
+웨이크업	웨이크업/NNG
 웨이트리스	웨이트리스/NNG
 웩웩	웩웩/MAG
 웰컴	웰컴/NNG
@@ -54721,7 +54899,6 @@ XX	XX/NNG
 의붓어머니	의붓어머니/NNP
 의붓자식	의붓자식/NNG
 의사결정	의사결정/NNG
-의사록	의사록/NNG
 의사소통	의사소통/NNG
 의심컨대	의심컨대/NNG
 의약외품	의약외품/NNG
@@ -54776,6 +54953,7 @@ XX	XX/NNG
 이렇게	이렇게/NNG
 이렇게까지	이렇게까지/NNG
 이렇게도	이렇게도/NNG
+이렇다고	이렇다고/NNG
 이레귤러	이레귤러/NNG
 이레이저	이레이저/NNP
 이로써	이로써/NNG
@@ -55102,6 +55280,7 @@ XX	XX/NNG
 잇케이	잇케이/NNG
 잇키	잇키/NNG
 잇퐁기	잇퐁기/NNG
+있게	있게/NNG
 있어야	있어야/NNG
 있었으니까	있었으니까/NNG
 있으니까요	있으니까요/NNG
@@ -55250,6 +55429,7 @@ XX	XX/NNG
 저더	저더/NNP
 저래도	저래도/NNG
 저렇게	저렇게/NNG
+저렇다고	저렇다고/NNG
 저벅저벅	저벅저벅/MAG
 저수지	저수지/NNG
 저스티스	저스티스/NNG
@@ -55500,6 +55680,7 @@ XX	XX/NNG
 종이조각	종이조각/NNG
 종이학	종이학/NNG
 종종	종종/MAG
+좋게	좋게/NNG
 좋네요	좋네요/NNG
 좋아도	좋아도/NNG
 좋아서	좋아서/NNG
@@ -55521,6 +55702,7 @@ XX	XX/NNG
 죠안사이	죠안사이/NNP
 주	주/NNG
 주-목	주-목/NNG
+주고받기	주고받기/NNG
 주기율표	주기율표/NNG
 주렁주렁	주렁주렁/MAG
 주력선수	주력선수/NNG
@@ -55546,6 +55728,7 @@ XX	XX/NNG
 주술사	주술사/NNG
 주십시오	주십시오/NNG
 주엽	주엽/NNP
+주오구	주오구/NNP
 주왁	주왁/NNG
 주우조	주우조/NNP
 주유	주유/NNG
@@ -55595,6 +55778,7 @@ XX	XX/NNG
 중앙구역	중앙구역/NNG
 중앙부처	중앙부처/NNG
 중앙지구	중앙지구/NNG
+중얼거리듯이	중얼거리듯이/NNG
 중요하고도	중요하고도/NNG
 중장갑	중장갑/NNG
 중장비	중장비/NNG
@@ -55704,7 +55888,6 @@ XX	XX/NNG
 진고개	진고개/NNP
 진교리	진교리/NNG
 진구지	진구지/NNP
-진급하자마자	진급하자마자/NNG
 진나이	진나이/NNP
 진노	진노/NNP
 진노스케	진노스케/NNG
@@ -55798,6 +55981,7 @@ XX	XX/NNG
 찌르르	찌르르/MAG
 찌릿	찌릿/NNG
 찌릿찌릿	찌릿찌릿/MAG
+찌질이	찌질이/NNG
 찍	찍/MAG
 찍찍	찍찍/MAG
 찐빵	찐빵/NNG
@@ -55807,6 +55991,7 @@ XX	XX/NNG
 차갑게	차갑게/NNG
 차곡차곡	차곡차곡/MAG
 차라리	차라리/MAG
+차량용	차량용/NNG
 차례차례	차례차례/MAG
 차멀미	차멀미/NNG
 차분히	차분히/MAG
@@ -55864,7 +56049,6 @@ XX	XX/NNG
 채석장	채석장/NNG
 채소류	채소류/NNG
 채안펀드	채안펀드/NNP
-채점	채점/NNG
 채취고	채취고/NNG
 채터링	채터링/NNG
 채텀	채텀/NNP
@@ -55888,6 +56072,7 @@ XX	XX/NNG
 처분하거나	처분하거나/NNG
 처음부터	처음부터/NNG
 처음에	처음에/NNG
+처음이야	처음이야/NNG
 처제	처제/NNG
 처키	처키/NNG
 척척	척척/MAG
@@ -56039,6 +56224,7 @@ XX	XX/NNG
 축제	축제/NNG
 축축하게	축축하게/NNG
 축축히	축축히/MAG
+축하한다고	축하한다고/NNG
 축하해요	축하해요/NNG
 춘장	춘장/NNG
 출가	출가/NNG
@@ -56062,7 +56248,6 @@ XX	XX/NNG
 취득	취득/NNG
 취소	취소/NNG
 취임사	취임사/NNG
-취임하자마자	취임하자마자/NNG
 츄	츄/NNG
 츄라우미	츄라우미/NNG
 츄룹츄룹	츄룹츄룹/NNG
@@ -56088,7 +56273,6 @@ XX	XX/NNG
 츠무기	츠무기/NNP
 츠미	츠미/NNG
 츠미하	츠미하/NNG
-츠바메	츠바메/NNG
 츠바키	츠바키/NNP
 츠바키야	츠바키야/NNG
 츠바키야마	츠바키야마/NNP
@@ -56356,7 +56540,7 @@ XX	XX/NNG
 카요코	카요코/NNP
 카유	카유/NNG
 카이네	카이네/NNP
-카이도우	카이도우/NNP
+카이도	카이도/NNP
 카이라기	카이라기/NNG
 카이로프래티커	카이로프래티커/NNP
 카이로프래틱	카이로프래틱/NNG
@@ -57586,6 +57770,7 @@ XX	XX/NNG
 평평범범	평평범범/NNG
 평평함	평평함/NNG
 평화거리	평화거리/NNG
+평화리	평화리/NNG
 폐색전증	폐색전증/NNG
 폐섬유증	폐섬유증/NNG
 폐정맥	폐정맥/NNG
@@ -57612,6 +57797,7 @@ XX	XX/NNG
 포테코	포테코/NNG
 포토리소그래피	포토리소그래피/NNG
 포토리소그래피법	포토리소그래피법/NNG
+포함해	포함해/NNG
 포효	포효/NNG
 폭넓게	폭넓게/NNG
 폭삭	폭삭/MAG
@@ -57768,7 +57954,7 @@ XX	XX/NNG
 하기노스케	하기노스케/NNG
 하기리	하기리/NNG
 하기와라	하기와라/NNP
-하나	하나/NNP
+하나	하나/NNG
 하나구스쿠	하나구스쿠/NNP
 하나노미야	하나노미야/NNG
 하나도	하나도/NNG
@@ -57969,6 +58155,7 @@ XX	XX/NNG
 한아름	한아름/NNP
 한앤컴퍼니	한앤컴퍼니/NNP
 한약	한약/NNG
+한없이	한없이/MAG
 한여름	한여름/NNG
 한의학	한의학/NNG
 한익스프레스	한익스프레스/NNP
@@ -58314,6 +58501,7 @@ XX	XX/NNG
 회원사	회원사/NNG
 회유책	회유책/NNG
 회의감	회의감/NNG
+회의록	회의록/NNG
 회정	회정/NNP
 회청색	회청색/NNG
 회피	회피/NNG
@@ -58469,6 +58657,7 @@ XX	XX/NNG
 흥부	흥부/NNG
 흥타령	흥타령/NNP
 흥흥	흥흥/NNG
+흩날리듯	흩날리듯/NNG
 희랍어	희랍어/NNG
 희미하게	희미하게/NNG
 희미하게나마	희미하게나마/NNG

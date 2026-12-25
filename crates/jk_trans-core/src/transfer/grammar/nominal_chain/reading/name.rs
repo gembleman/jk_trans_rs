@@ -6,9 +6,12 @@ use super::*;
 use std::borrow::Cow;
 use crate::document_names::{NameSighting, SightingKind};
 use crate::kanji_names::{listed_form, name_without_title, reads_otherwise_before, reference_name};
+use crate::kanji_names::{reading_by_units, NAME_JOINING_KANA};
 use crate::katakana_spellings::name_only_form;
+use crate::noun_class::{noun_classes, NounClass};
 use crate::token::PosClass;
 use crate::table_schema::HANJA_VARIANTS;
+use crate::transfer::context::punct::is_comma_surface;
 
 pub fn is_wago_name_candidate(token: &Token) -> bool {
     token.is(pos::NOUN_COMMON)
@@ -220,7 +223,9 @@ fn sino_gloss_tail_chunk_at(
     if !gloss_is_sino {
         return None;
     }
-    let tail = match sino_suffix_text(tail_token, &stem_korean) {
+    let suffix = spaced_bound_suffix(tail_token, &stem_token.surface)
+        .or_else(|| sino_suffix_text(tail_token, &stem_korean));
+    let tail = match suffix {
         Some(text) => text.to_owned(),
         None => syllables,
     };
@@ -228,7 +233,7 @@ fn sino_gloss_tail_chunk_at(
 }
 
 const HOMOPHONE_CANDIDATE_LIMIT: usize = 4000;
-const HOMOPHONE_PROBE_POS: &str = "名詞-普通名詞-一般";
+const COMMON_NOUN_POS: &str = "名詞-普通名詞-一般";
 
 type HanjaByReading = crate::fast_hash::HashMap<String, Vec<char>>;
 
@@ -282,7 +287,7 @@ fn any_homophone_in_dictionary(
         return candidate.as_str() != surface
             && dictionary.may_hold_word(candidate)
             && dictionary
-                .lookup(candidate, HOMOPHONE_PROBE_POS)
+                .lookup(candidate, COMMON_NOUN_POS)
                 .is_some_and(|entry| entry.korean == korean);
     };
     let Some(hanjas) = hanjas_of_syllable(position == 0, syllable) else {
@@ -320,11 +325,76 @@ fn is_homophone_of_dictionary_word(dictionary: &Dictionary, surface: &str, korea
         )
 }
 
+const COINED_HEAD_MAX_CHARS: usize = 2;
+
+fn surface_has_noun_class(token: &Token, wanted: &[NounClass]) -> bool {
+    let classes = noun_classes(&token.surface, COMMON_NOUN_POS);
+    classes.iter().any(|class| wanted.contains(class))
+}
+
+fn is_coined_term_head(token: &Token) -> bool {
+    let count = token.surface.chars().count();
+    token.is(pos::NOUN_PROPER_PERSON)
+        && count <= COINED_HEAD_MAX_CHARS
+        && (count == 1 || !token.is(pos::NOUN_PROPER_PERSON_SURNAME))
+        && token.surface.chars().all(is_unified_kanji)
+}
+
+fn is_coined_term_suffix(token: &Token) -> bool {
+    token.is(pos::SUFFIX_NOMINAL_GENERAL)
+        || token.is(pos::SUFFIX_NOMINAL_COUNTER)
+        || (surface_has_noun_class(token, &[NounClass::Material])
+            && !surface_has_noun_class(token, &[NounClass::Place]))
+}
+
+fn is_coined_term_piece(token: &Token) -> bool {
+    (is_coined_term_suffix(token)
+        || token.is(pos::NOUN_COMMON)
+        || token.is(pos::NOUN_PROPER_GENERAL))
+        && !token.is(pos::NOUN_NUMERAL)
+        && !is_kin_suffix(token)
+        && !is_name_honorific(token)
+        && token.surface.chars().count() == 1
+        && token.surface.chars().all(is_unified_kanji)
+}
+
+fn ends_coined_term(head: &Token, tail: &Token) -> bool {
+    let names_a_person = surface_has_noun_class(tail, &[NounClass::Person, NounClass::Group])
+        || (head.surface.chars().count() == 1
+            && semantic_class::has_sym(tail.surface.sym(), SemClass::PersonSuffix));
+    !names_a_person
+        && (surface_has_noun_class(tail, &[NounClass::Material, NounClass::Place])
+            || sino_suffix_text(tail, "").is_some())
+}
+
+fn coined_term_chunk_at(tokens: &[Token], offset: usize) -> Option<(String, usize)> {
+    let head = tokens.get(offset).filter(|token| is_coined_term_head(token))?;
+    if offset > 0 && tokens[offset - 1].is(pos::NOUN_PROPER_PERSON) {
+        return None;
+    }
+    let run = tokens[offset + 1..].iter().take_while(|token| is_coined_term_piece(token)).count();
+    let end = offset + 1 + run;
+    if run == 0
+        || !is_coined_term_suffix(&tokens[offset + 1])
+        || !ends_coined_term(head, &tokens[end - 1])
+        || tokens.get(end).is_some_and(|next| {
+            is_name_honorific(next) || is_kin_suffix(next) || next.is(pos::NOUN_PROPER_PERSON)
+        })
+    {
+        return None;
+    }
+    let korean = sino_word_reading(&joined_surface(&tokens[offset..end]))?;
+    Some((korean, end - offset))
+}
+
 pub fn sino_compound_chunk_at(
     dictionary: &Dictionary,
     tokens: &[Token],
     offset: usize,
 ) -> Option<(String, usize)> {
+    if let Some(chunk) = coined_term_chunk_at(tokens, offset) {
+        return Some(chunk);
+    }
     let (korean, consumed) = sino_compound_chunk_raw(dictionary, tokens, offset)?;
     let surface = joined_surface(&tokens[offset..offset + consumed]);
     if is_homophone_of_dictionary_word(dictionary, &surface, &korean) {
@@ -365,7 +435,9 @@ fn sino_compound_chunk_raw(
     let (stem_tokens, last) = span.split_at(run - 1);
     let stem = joined_surface(stem_tokens);
     let stem_reading = sino_word_reading(&stem)?;
-    let tail = match sino_suffix_text(&last[0], &stem_reading) {
+    let suffix = spaced_bound_suffix(&last[0], &stem)
+        .or_else(|| sino_suffix_text(&last[0], &stem_reading));
+    let tail = match suffix {
         Some(text) => text.to_owned(),
         None => sino_word_syllables(&last[0].surface)?,
     };
@@ -556,12 +628,14 @@ fn unlisted_name_reading(tokens: &[Token], previous: Option<&Token>) -> Option<S
 const FUSED_SAMA: &str = "さま";
 const CLAN_HOUSE: &str = "家門";
 pub const NAME_RUN_MAX_TOKENS: usize = 4;
+const UNIT_NAME_MIN_TOKENS: usize = 2;
 
 pub struct CalledName<'t> {
     pub spelling: Cow<'t, str>,
-    pub korean: &'static str,
+    pub korean: Cow<'static, str>,
     pub consumed: usize,
     pub has_fused_title: bool,
+    pub is_unit_reading: bool,
 }
 
 fn follows_honorific_prefix(tokens: &[Token], offset: usize) -> bool {
@@ -573,11 +647,21 @@ fn follows_honorific_prefix(tokens: &[Token], offset: usize) -> bool {
 fn fused_title_name(token: &Token) -> Option<CalledName<'_>> {
     let spelling = token.surface.strip_suffix(FUSED_SAMA)?;
     let korean = reference_name(spelling, FUSED_SAMA)?;
-    Some(CalledName { spelling: spelling.into(), korean, consumed: 1, has_fused_title: true })
+    Some(CalledName {
+        spelling: spelling.into(),
+        korean: korean.into(),
+        consumed: 1,
+        has_fused_title: true,
+        is_unit_reading: false,
+    })
 }
 
 fn names_the_bearer(next: &Token) -> bool {
     is_name_honorific(next) || next.surface.as_ref() == CLAN_HOUSE
+}
+
+fn is_prefixed_person_word(tokens: &[Token]) -> bool {
+    matches!(tokens, [prefix, person, ..] if prefix.is(pos::PREFIX) && is_non_name_word(person.lemma_base()))
 }
 
 pub fn suffix_name_at<'t>(
@@ -585,7 +669,10 @@ pub fn suffix_name_at<'t>(
     tokens: &'t [Token],
     offset: usize,
 ) -> Option<CalledName<'t>> {
-    if follows_non_name_noun(tokens, offset) || follows_honorific_prefix(tokens, offset) {
+    if follows_non_name_noun(tokens, offset)
+        || follows_honorific_prefix(tokens, offset)
+        || is_prefixed_person_word(&tokens[offset..])
+    {
         return None;
     }
     fused_title_name(tokens.get(offset)?).or_else(|| {
@@ -594,9 +681,131 @@ pub fn suffix_name_at<'t>(
             let spelling = joined_surface(&tokens[offset..offset + consumed]);
             let korean = reference_name(&spelling, &honorific.surface)?;
             let is_one_word = dictionary.has_compound_key(&format!("{spelling}{}", honorific.surface));
-            (!is_one_word).then_some(CalledName { spelling, korean, consumed, has_fused_title: false })
+            (!is_one_word).then_some(CalledName {
+                spelling,
+                korean: korean.into(),
+                consumed,
+                has_fused_title: false,
+                is_unit_reading: false,
+            })
         })
+        .or_else(|| unit_read_name_at(dictionary, tokens, offset))
     })
+}
+
+fn is_unit_name_char(character: char) -> bool {
+    is_unified_kanji_or_repeat_mark(character) || character == NAME_JOINING_KANA
+}
+
+fn is_unit_name_piece(token: &Token) -> bool {
+    let mut characters = token.surface.chars();
+    characters.next().is_some_and(is_unit_name_char)
+        && characters.next().is_none()
+        && !token.is(pos::NOUN_PROPER_PERSON)
+}
+
+fn counts_something(pieces: &[Token]) -> bool {
+    pieces.windows(2).any(|pair| {
+        pair[0].is(pos::NOUN_NUMERAL) && (pair[1].is(pos::SUFFIX) || is_counter_word(&pair[1]))
+    })
+}
+
+fn is_unit_name_honorific(token: &Token) -> bool {
+    (token.is(pos::SUFFIX) || token.is(pos::NOUN))
+        && semantic_class::has_sym(token.surface.sym(), SemClass::UnitNameHonorific)
+}
+
+fn closes_kin_or_title_word(pieces: &[Token]) -> bool {
+    let is_title = |token: &Token| {
+        semantic_class::has_sym(token.surface.sym(), SemClass::NameHonorificSuffix)
+    };
+    pieces.iter().skip(1).any(is_title)
+        || pieces.last().is_some_and(|token| {
+            semantic_class::has_any_sym(
+                token.surface.sym(),
+                &[SemClass::SiblingNoun, SemClass::KinEndingNoun],
+            )
+        })
+}
+
+fn unit_read_name_at<'t>(
+    dictionary: &Dictionary,
+    tokens: &'t [Token],
+    offset: usize,
+) -> Option<CalledName<'t>> {
+    let previous = offset.checked_sub(1).map(|index| &tokens[index]);
+    let continues_run = previous
+        .and_then(|token| token.surface.chars().next_back())
+        .is_some_and(is_unit_name_char);
+    if continues_run {
+        return None;
+    }
+    let consumed = (UNIT_NAME_MIN_TOKENS..=NAME_RUN_MAX_TOKENS)
+        .find(|&count| tokens.get(offset + count).is_some_and(is_unit_name_honorific))?;
+    let pieces = &tokens[offset..offset + consumed];
+    let could_be_name = pieces.iter().all(is_unit_name_piece)
+        && !counts_something(pieces)
+        && !closes_kin_or_title_word(pieces);
+    if !could_be_name {
+        return None;
+    }
+    let spelling = joined_surface(pieces);
+    let honorific = &tokens[offset + consumed].surface;
+    let is_word = is_non_name_word(&spelling)
+        || dictionary.has_compound_key(&spelling)
+        || dictionary.has_compound_key(&format!("{spelling}{honorific}"));
+    if is_word {
+        return None;
+    }
+    if let Some(known) = dictionary.lookup_gap(&spelling, &pieces[pieces.len() - 1].pos) {
+        let korean = known.korean.to_owned().into();
+        return Some(CalledName { spelling, korean, consumed, has_fused_title: false, is_unit_reading: false });
+    }
+    let korean = reading_by_units(&spelling)?.into();
+    Some(CalledName { spelling, korean, consumed, has_fused_title: false, is_unit_reading: true })
+}
+
+const LETTER_NAME_MIN_CHARS: usize = 2;
+
+pub fn is_letter_name_piece(token: &Token) -> bool {
+    let is_listed_person = token.is(pos::NOUN_PROPER_PERSON) && token.surface.chars().count() > 1;
+    (token.is(pos::NOUN) || token.is(pos::PREFIX) || token.is(pos::SUFFIX))
+        && !token.is(pos::NOUN_PROPER_PLACE)
+        && !is_listed_person
+        && token.surface.chars().all(is_unified_kanji_or_repeat_mark)
+}
+
+fn is_unlisted_letter(dictionary: &Dictionary, token: &Token) -> bool {
+    match token.surface.chars().count() {
+        1 => token.is(pos::NOUN),
+        _ => !dictionary.has_word(&token.surface),
+    }
+}
+
+fn spells_no_word(dictionary: &Dictionary, pieces: &[Token]) -> bool {
+    let is_number = pieces.iter().all(|token| token.is(pos::NOUN_NUMERAL));
+    if is_number || counts_something(pieces) || !pieces.iter().all(is_letter_name_piece) {
+        return false;
+    }
+    let spelling = joined_surface(pieces);
+    let Some(last) = pieces.last() else { return false };
+    spelling.chars().count() >= LETTER_NAME_MIN_CHARS
+        && !is_non_name_word(&spelling)
+        && !dictionary.has_compound_key(&spelling)
+        && dictionary.lookup_gap(&spelling, &last.pos).is_none()
+        && pieces.iter().any(|token| is_unlisted_letter(dictionary, token))
+}
+
+pub fn names_a_body(dictionary: &Dictionary, pieces: &[Token]) -> bool {
+    let holds_word = pieces
+        .iter()
+        .any(|token| token.surface.chars().count() > 1 && dictionary.has_word(&token.surface));
+    let holds_name_letter = || {
+        pieces
+            .iter()
+            .any(|token| token.is(pos::NOUN_PROPER) && is_unlisted_letter(dictionary, token))
+    };
+    spells_no_word(dictionary, pieces) && (!holds_word || holds_name_letter())
 }
 
 fn is_dictionary_common_noun(dictionary: &Dictionary, token: &Token) -> bool {
@@ -682,6 +891,24 @@ pub fn listed_split_name_at(tokens: &[Token], offset: usize) -> Option<(&'static
         .find_map(|consumed| {
             name_without_title(&joined_surface(&tokens[offset..offset + consumed])).map(|korean| (korean, consumed))
         })
+}
+
+pub fn listed_name_ends_before(tokens: &[Token], end: usize, chosen: &str) -> bool {
+    (1..=NAME_RUN_MAX_TOKENS.min(end)).any(|consumed| {
+        let offset = end - consumed;
+        let pieces = &tokens[offset..end];
+        !follows_non_name_noun(tokens, offset) && is_listed_as_name(pieces, chosen)
+    })
+}
+
+fn is_listed_as_name(pieces: &[Token], chosen: &str) -> bool {
+    if pieces.iter().any(|token| token.is(pos::NOUN_PROPER_PLACE))
+        || (pieces.len() > 1 && !pieces.iter().all(is_split_name_piece))
+    {
+        return false;
+    }
+    let spelling = joined_surface(pieces);
+    name_without_title(&spelling).is_some() || listed_form(&spelling) == Some(chosen)
 }
 
 fn follows_non_name_noun(tokens: &[Token], offset: usize) -> bool {
@@ -786,7 +1013,7 @@ fn name_spelling_sighting(tokens: &[Token], offset: usize) -> Option<NameSightin
 fn reference_sighting(name: &CalledName<'_>) -> NameSighting {
     NameSighting {
         surface: name.spelling.to_string(),
-        reading: name.korean.to_owned(),
+        reading: name.korean.to_string(),
         kind: SightingKind::ReferenceName,
     }
 }
@@ -796,18 +1023,66 @@ fn bare_reference_sighting(token: &Token) -> Option<NameSighting> {
     Some(NameSighting { surface: token.surface.to_string(), reading, kind: SightingKind::BareReferenceName })
 }
 
+const REPEATED_RUN_MAX_TOKENS: usize = 3;
+const REPEATED_NAME_MIN_STRAY_LETTERS: usize = 2;
+
+fn stands_at_name_place(tokens: &[Token], start: usize, next: &Token) -> bool {
+    if is_comma_surface(&next.surface) {
+        return start.checked_sub(1).is_none_or(|before| tokens[before].is(pos::SUPPLEMENTARY_SYMBOL));
+    }
+    next.is_to_case_particle()
+        || next.is(pos::PARTICLE) && semantic_class::has_sym(next.surface.sym(), SemClass::HaGaWoMoSurface)
+}
+
+fn is_repeatable_name(dictionary: &Dictionary, pieces: &[Token]) -> bool {
+    let stray_letters = pieces
+        .iter()
+        .filter(|token| token.surface.chars().count() == 1 && is_unlisted_letter(dictionary, token))
+        .count();
+    names_a_body(dictionary, pieces)
+        || stray_letters >= REPEATED_NAME_MIN_STRAY_LETTERS && spells_no_word(dictionary, pieces)
+}
+
+fn repeated_run_sighting(dictionary: &Dictionary, tokens: &[Token], end: usize) -> Option<NameSighting> {
+    let next = &tokens[end];
+    let before = tokens[..end].iter().rev().take(REPEATED_RUN_MAX_TOKENS);
+    let start = end - before.take_while(|token| is_letter_name_piece(token)).count();
+    let continues_run = start
+        .checked_sub(1)
+        .and_then(|previous| tokens[previous].surface.chars().next_back())
+        .is_some_and(|last| is_unit_name_char(last) || is_katakana_spelling(last.encode_utf8(&mut [0; 4])));
+    let is_placed = start < end && !continues_run && stands_at_name_place(tokens, start, next);
+    if !is_placed || !is_repeatable_name(dictionary, &tokens[start..end]) {
+        return None;
+    }
+    let surface = joined_surface(&tokens[start..end]).into_owned();
+    let reading = listed_form(&surface)
+        .map(str::to_owned)
+        .or_else(|| reading_by_units(&surface))
+        .or_else(|| sino_name_reading(&surface))?;
+    Some(NameSighting { surface, reading, kind: SightingKind::RepeatedRun })
+}
+
 pub fn name_sightings(dictionary: &Dictionary, tokens: &[Token]) -> Vec<NameSighting> {
     let mut sightings: Vec<NameSighting> =
         tokens.iter().filter_map(|token| person_token_sighting(dictionary, token)).collect();
     sightings.extend(honorific_table_name_sightings(dictionary, tokens));
     sightings.extend((0..tokens.len()).filter_map(|offset| name_spelling_sighting(tokens, offset)));
+    sightings.extend((1..tokens.len()).filter_map(|end| repeated_run_sighting(dictionary, tokens, end)));
     for offset in 0..tokens.len() {
         let called = suffix_name_at(dictionary, tokens, offset);
         if let Some(name) = called.as_ref().filter(|name| name.has_fused_title) {
             sightings.push(reference_sighting(name));
             continue;
         }
-        let listed = called.map(|name| ((name.korean.to_owned(), name.consumed), SightingKind::ReferenceName));
+        let listed = called.map(|name| {
+            let kind = if name.is_unit_reading {
+                SightingKind::Honorific
+            } else {
+                SightingKind::ReferenceName
+            };
+            ((name.korean.into_owned(), name.consumed), kind)
+        });
         let unlisted = || {
             unlisted_suffix_name_at(dictionary, tokens, offset).map(|name| (name, SightingKind::Honorific))
         };

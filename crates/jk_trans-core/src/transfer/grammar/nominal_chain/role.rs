@@ -21,6 +21,7 @@ use crate::transfer::pattern_trace;
 use crate::token::{
     GenitiveMark, HouComparison, HouCopulaSettle, HouPersonEvidence, HouSense, HouSettled, pos,
 };
+use crate::transfer::bunsetsu::sahen_host_transitivity;
 use crate::transfer::construction::{ConstructionOp, Demonstrative};
 use crate::transfer::kakari::{KakariTree, Level, Link};
 use crate::transfer::line_facts::LineFacts;
@@ -440,6 +441,54 @@ pub fn is_past_copula_tame_head(tokens: &[Token], bunsetsu: &Bunsetsu) -> bool {
     ) && !bunsetsu.content(tokens).is_empty()
 }
 
+const SIDE_LEMMA: &str = "方";
+
+fn is_time_noun(token: &Token) -> bool {
+    token.is(pos::NOUN)
+        && crate::noun_class::token_noun_classes(token).contains(&NounClass::Time)
+}
+
+fn names_a_state(token: &Token) -> bool {
+    is_time_noun(token) || semantic_class::has(&token.surface, SemClass::KochiraPronounSurface)
+}
+
+fn argument_is_a_state(argument: &[Token]) -> bool {
+    let Some((last, before)) = argument.split_last() else {
+        return false;
+    };
+    if last.lemma_base() != SIDE_LEMMA {
+        return names_a_state(last);
+    }
+    match before.split_last() {
+        Some((no, owner)) if no.is_surface(pos::CASE_PARTICLE, "の") => {
+            owner.last().is_some_and(names_a_state)
+        }
+        Some((link, _)) => {
+            link.is(pos::VERB)
+                || link.is(pos::VERB_NON_INDEPENDENT)
+                || link.is(pos::ADJECTIVE)
+                || link.is(pos::AUX_VERB)
+        }
+        None => false,
+    }
+}
+
+pub(super) fn likes_a_state(tokens: &[Token], predicate_at: usize) -> bool {
+    let Some(liked) = tokens.get(predicate_at) else {
+        return false;
+    };
+    if !semantic_class::has_base(&liked.lemma, SemClass::GaObjectShaped) {
+        return false;
+    }
+    let before = &tokens[..predicate_at];
+    let marker = before
+        .iter()
+        .rposition(|token| !token.is(pos::ADVERB) && !token.is(pos::SUPPLEMENTARY_SYMBOL));
+    marker.is_some_and(|at| {
+        before[at].is_surface(pos::CASE_PARTICLE, "が") && argument_is_a_state(&before[..at])
+    })
+}
+
 pub fn is_dearu_pair(de: &Token, aru: &Token) -> bool {
     de.is_da_aux() && de.surface.as_ref() == "で" && aru.is_lemma(pos::VERB_NON_INDEPENDENT, "有る")
 }
@@ -829,6 +878,14 @@ fn opens_with_mind_noun(tokens: &[Token], bunsetsu: &Bunsetsu) -> bool {
     tokens.get(bunsetsu.function.end).is_some_and(|head| head.is_lemma(pos::NOUN, "気"))
 }
 
+fn opens_with_state(tokens: &[Token], bunsetsu: &Bunsetsu) -> bool {
+    let Some([state, after @ ..]) = tokens.get(bunsetsu.function.end..) else {
+        return false;
+    };
+    let modifies_noun = matches!(after, [na, noun, ..] if na.surface.as_ref() == "な" && noun.is(pos::NOUN));
+    state.is(pos::ADJECTIVAL_NOUN) && !modifies_noun
+}
+
 pub fn apply_toka(
     tokens: &[Token],
     bunsetsu: &Bunsetsu,
@@ -861,7 +918,9 @@ pub fn apply_toka(
             } else {
                 match next.kind() {
                     Some(BunsetsuKind::Predicate) => P::LikeText(" 같은 거"),
-                    Some(BunsetsuKind::Nominal) if opens_with_mind_noun(tokens, bunsetsu) => {
+                    Some(BunsetsuKind::Nominal)
+                        if opens_with_mind_noun(tokens, bunsetsu) || opens_with_state(tokens, bunsetsu) =>
+                    {
                         P::LikeText(" 같은 거")
                     }
                     Some(BunsetsuKind::Nominal) if lists_next_noun(tokens, bunsetsu) => P::OrSome,
@@ -1515,7 +1574,16 @@ fn hou_predicate_evidence_holds(tokens: &[Token], hou: usize) -> bool {
 }
 
 fn hou_compound_names_person(tokens: &[Token], hou: usize) -> bool {
-    crate::noun_class::spanning_noun_classes(&tokens[..=hou]).contains(&NounClass::Person)
+    is_honorific_headcount(&tokens[..hou])
+        || crate::noun_class::spanning_noun_classes(&tokens[..=hou]).contains(&NounClass::Person)
+}
+
+fn is_honorific_headcount(before: &[Token]) -> bool {
+    matches!(
+        before,
+        [.., prefix, numeral]
+            if prefix.is_lemma(pos::PREFIX, "御") && numeral.is(pos::NOUN_NUMERAL)
+    )
 }
 
 fn person_evidence_unless(
@@ -2979,6 +3047,14 @@ impl<'a> ObjectGaSite<'a> {
         self.next_index > self.index + 1
     }
 
+    fn head_noun_can_do(&self) -> bool {
+        self.head_content().last().is_some_and(|who| {
+            !semantic_class::has_base(&who.lemma, SemClass::AbilityObjectPerson)
+                && !semantic_class::has_sym(who.surface.sym(), SemClass::HouNoun)
+                && (is_personal(who) || is_ability_agent(who))
+        })
+    }
+
     fn transitive_understand(&self) -> bool {
         let lemma = self.lemma();
         self.last.is(pos::VERB)
@@ -3003,9 +3079,25 @@ impl<'a> ObjectGaSite<'a> {
     fn is_shaped_object_noun(&self) -> bool {
         let lemma = self.lemma();
         (self.last.is(pos::ADJECTIVAL_NOUN) || self.last.is(pos::NOUN_COMMON_ADJECTIVAL_CAPABLE))
+            && !likes_a_state(self.tokens, self.next().span.start)
             && (semantic_class::has(lemma, SemClass::GaObjectShaped)
                 || (semantic_class::has(lemma, SemClass::GaSkillShaped)
                     && !skill_subject_is_person(self.head_content())))
+    }
+
+    fn compounded_main_verb(&self) -> Option<&'a Token> {
+        let (main, prefixes) = self.rest.split_last()?;
+        (self.last.is_godan_potential_verb()
+            && main.is(pos::VERB)
+            && main.form.is(JaForm::Continuative)
+            && prefixes.iter().all(|token| token.is(pos::PREFIX)))
+        .then_some(main)
+    }
+
+    fn compounds_intransitive(&self) -> bool {
+        self.compounded_main_verb().is_some_and(|main| {
+            crate::verb_transitivity::is_intransitive_without_path_object(main.lemma_base())
+        })
     }
 
     fn is_path_object(&self) -> bool {
@@ -3029,6 +3121,7 @@ impl<'a> ObjectGaSite<'a> {
                         self.is_path_object(),
                     )
                     && !semantic_class::has(lemma, SemClass::GaPotentialIntransitive)
+                    && !self.compounds_intransitive()
             }
             GaPredicateKind::RareruPotential => {
                 is_rareru_potential(tokens, self.segments, self.next_index, last)
@@ -3154,7 +3247,8 @@ impl<'a> ObjectGaSite<'a> {
             && self.rest.is_empty()
             && self.head_content().last().is_some_and(|noun| {
                 (noun.is(pos::SURU_CAPABLE)
-                    || semantic_class::has_exact_lemma(noun, SemClass::DeicticThingPronoun))
+                    || semantic_class::has_exact_lemma(noun, SemClass::DeicticThingPronoun)
+                    || noun.is_lemma(pos::PRONOUN, "何"))
                     && !semantic_class::has_base(&noun.lemma, SemClass::CompleteSubject)
             })
     }
@@ -3179,7 +3273,10 @@ impl<'a> ObjectGaSite<'a> {
             return false;
         }
         let rest_is_prefix_only = self.rest.iter().all(|token| token.is(pos::PREFIX));
-        if !self.transitive_sahen_potential() && !rest_is_prefix_only {
+        if !self.transitive_sahen_potential()
+            && !rest_is_prefix_only
+            && self.compounded_main_verb().is_none()
+        {
             return false;
         }
         if !self.is_object_predicate() {
@@ -3187,7 +3284,8 @@ impl<'a> ObjectGaSite<'a> {
         }
         if self.is_dekiru()
             && self.rest.is_empty()
-            && is_dekiru_resultative(self.tokens, self.head(), self.next())
+            && (self.head_noun_can_do()
+                || is_dekiru_resultative(self.tokens, self.head(), self.next()))
         {
             return false;
         }
@@ -3199,7 +3297,26 @@ impl<'a> ObjectGaSite<'a> {
 }
 
 pub fn object_ga_role(tokens: &[Token], segments: &[Bunsetsu], index: usize) -> bool {
-    ObjectGaSite::locate(tokens, segments, index).is_some_and(|site| site.accepts())
+    marks_travelled_route(tokens, segments, index)
+        || ObjectGaSite::locate(tokens, segments, index).is_some_and(|site| site.accepts())
+}
+
+fn marks_travelled_route(tokens: &[Token], segments: &[Bunsetsu], index: usize) -> bool {
+    let (Some(route), Some(next)) = (segments.get(index), segments.get(index + 1)) else {
+        return false;
+    };
+    let [verb] = next.content(tokens) else {
+        return false;
+    };
+    is_no_phrase_touching(tokens, route, next)
+        && route
+            .content(tokens)
+            .last()
+            .is_some_and(|noun| is_in_class_by_any_spelling(noun, SemClass::DeRouteNoun))
+        && semantic_class::has_base(&verb.lemma, SemClass::TravelledRouteVerb)
+        && span_tokens(tokens, &next.span)
+            .last()
+            .is_some_and(|last| last.form.is(JaForm::Adnominal))
 }
 
 pub fn reported_koto_role(tokens: &[Token], segments: &[Bunsetsu], index: usize) -> bool {
@@ -3215,6 +3332,24 @@ fn is_adnominal_modifier_segment(tokens: &[Token], segment: &Bunsetsu) -> bool {
         && !segment.content(tokens).is_empty()
         && segment.function(tokens).is_empty()
         && segment.content(tokens).iter().all(|token| token.is(pos::ADNOMINAL))
+}
+
+fn is_attributive_predicate(tokens: &[Token], segment: &Bunsetsu) -> bool {
+    let attributive = |token: &Token| token.is(pos::ADJECTIVE) || token.is(pos::ADJECTIVAL_NOUN);
+    !segment.content(tokens).is_empty()
+        && segment.content(tokens).iter().all(attributive)
+        && span_tokens(tokens, &segment.span)
+            .last()
+            .is_some_and(|last| last.form.is(JaForm::Adnominal))
+}
+
+fn attributive_run_end(tokens: &[Token], segments: &[Bunsetsu], from: usize) -> usize {
+    (from..segments.len())
+        .find(|&at| {
+            !is_adnominal_modifier_segment(tokens, &segments[at])
+                && !is_attributive_predicate(tokens, &segments[at])
+        })
+        .unwrap_or(segments.len())
 }
 
 fn is_attributed_manner_clause(tokens: &[Token], clause: &Bunsetsu) -> bool {
@@ -3276,12 +3411,12 @@ impl<'a> GaNoLayout<'a> {
         let head = &segments[index];
         let next = segments.get(index + 1)?;
         let frame_head = frame_head_index(next);
-        let has_modifier = frame_head.is_none()
-            && segments
-                .get(index + 2)
-                .is_some_and(|segment| is_adnominal_modifier_segment(tokens, segment));
         let quoted_at = crate::transfer::context::bracketed_adnominal_head(tokens, segments, index + 1);
-        let after_at = quoted_at.unwrap_or(index + 2 + usize::from(has_modifier));
+        let head_at = match frame_head {
+            Some(_) => index + 2,
+            None => attributive_run_end(tokens, segments, index + 2),
+        };
+        let after_at = quoted_at.unwrap_or(head_at);
         let after = segments.get(after_at);
         let manner_clause = is_attributed_manner_clause(tokens, next);
         let existence_clause = is_existence_you_ni_clause(tokens, next);
@@ -3344,7 +3479,9 @@ fn pred_reads_subject(content: &[Token], noun: &Token) -> bool {
     if pred.is(pos::VERB) && names_organisation(noun) && !is_animate_noun(noun) {
         return !semantic_class::has(lemma, SemClass::AttendedPlaceVerb);
     }
-    if pred.is(pos::VERB) && (noun.is(pos::NOUN_NUMERAL) || is_animate_noun(noun)) {
+    let acting_name =
+        is_unlisted_name(noun) && transitivity_of_verb(pred.lemma_base()) == Some(Transitivity::Transitive);
+    if pred.is(pos::VERB) && (noun.is(pos::NOUN_NUMERAL) || is_animate_noun(noun) || acting_name) {
         return true;
     }
     if pred.is(pos::VERB) {
@@ -3406,6 +3543,9 @@ pub fn ga_no_subject_role(tokens: &[Token], segments: &[Bunsetsu], index: usize)
         return false;
     }
     let content = layout.next.content(tokens);
+    if owns_the_act(noun, content, layout.next.function(tokens)) {
+        return true;
+    }
     if let Some(action) = light_verb_action(content) {
         let passive = layout.next.function(tokens).iter().any(Token::has_passive_lemma);
         let subject_before = index
@@ -3422,6 +3562,12 @@ pub fn ga_no_subject_role(tokens: &[Token], segments: &[Bunsetsu], index: usize)
                 || ((!passive || undergoes) && light_verb_reads_subject(noun, action, modified)));
     }
     pred_reads_subject(content, noun) || is_held_inside(content, layout.next.function(tokens))
+}
+
+fn owns_the_act(noun: &Token, content: &[Token], function: &[Token]) -> bool {
+    is_in_class_by_any_spelling(noun, SemClass::ReflexivePronoun)
+        && content.iter().any(|token| token.is(pos::VERB))
+        && !function.iter().any(Token::has_passive_lemma)
 }
 
 fn is_held_inside(content: &[Token], function: &[Token]) -> bool {
@@ -3469,9 +3615,17 @@ fn light_verb_reads_subject(noun: &Token, action: &Token, modified: Option<&Toke
             quality || (modified_is_animate && transitivity == Some(Transitivity::Intransitive));
         return modified_is_formal || !belongs_to_noun;
     }
-    is_inanimate_clause_subject(noun, false)
-        && transitivity != Some(Transitivity::Transitive)
-        && (modified_is_formal || modified_is_animate)
+    if transitivity == Some(Transitivity::Transitive) {
+        return acts_as_agent(noun)
+            && !semantic_class::has(action.lemma_untagged(), SemClass::MindfulAct);
+    }
+    is_inanimate_clause_subject(noun, false) && (modified_is_formal || modified_is_animate)
+}
+
+fn acts_as_agent(noun: &Token) -> bool {
+    crate::noun_class::token_noun_classes(noun)
+        .iter()
+        .any(|class| matches!(class, NounClass::Place | NounClass::Device | NounClass::Vehicle))
 }
 
 fn is_inanimate_clause_subject(noun: &Token, perceived: bool) -> bool {
@@ -3519,9 +3673,8 @@ fn is_verbal_kata_compound(content: &[Token]) -> bool {
     matches!(
         content,
         [.., verb, kata] if verb.is(pos::VERB)
-            && kata.is(pos::SUFFIX_NOMINAL)
-            && kata.lemma.as_ref() == "方"
-            && kata.kana.as_ref() == "カタ"
+            && kata.is_lemma_untagged(pos::SUFFIX_NOMINAL, "方")
+            && matches!(kata.surface.as_ref(), "方" | "かた")
     )
 }
 
@@ -3529,6 +3682,26 @@ const GENITIVE_PAIR_COND_COUNT: usize = EnumKind::GenitivePairCond.variant_count
 const GENITIVE_DROP_COND_COUNT: usize = EnumKind::GenitiveDropCond.variant_count();
 const KOTO_HEAD_COND_COUNT: usize = EnumKind::KotoHeadCond.variant_count();
 const KOTO_ROLE_COND_COUNT: usize = EnumKind::KotoRoleCond.variant_count();
+
+const LIVING_KIND_DIVISIONS: [&str; 2] = ["1.54", "1.55"];
+
+pub fn head_restates_kind(
+    modifier: &Token,
+    modifier_korean: &str,
+    head: &Token,
+    head_korean: &str,
+) -> bool {
+    let restates = modifier_korean
+        .strip_suffix(head_korean)
+        .is_some_and(|rest| !rest.trim_end().is_empty());
+    let shares_division = |division: &&str| {
+        let listed = |token| {
+            crate::noun_facet::token_wlsp_codes(token, 0).any(|code| code.starts_with(*division))
+        };
+        listed(head) && listed(modifier)
+    };
+    restates && LIVING_KIND_DIVISIONS.iter().any(shares_division)
+}
 
 #[derive(Clone, Copy)]
 struct GenitiveSpan<'a> {
@@ -3544,6 +3717,11 @@ impl<'a> GenitiveSpan<'a> {
 
     fn next(&self) -> Option<&'a Bunsetsu> {
         self.segments.get(self.index + 1)
+    }
+
+    fn token_before_modifier(&self) -> Option<&'a Token> {
+        let modifier_start = self.head()?.content.start;
+        modifier_start.checked_sub(1).map(|at| &self.tokens[at])
     }
 
     fn head_content(&self) -> &'a [Token] {
@@ -3775,11 +3953,18 @@ impl MemoSite for GenitiveDropSite<'_> {
             GenitiveDropCond::NextFunctionDe => span.next().is_some_and(|next| {
                 matches!(next.function(tokens), [de, ..] if de.is_surface(pos::CASE_PARTICLE, "で"))
             }),
+            GenitiveDropCond::NextSameNoun => matches!(
+                (span.head_content(), span.next_content()),
+                ([modifier], [next]) if modifier.is(pos::NOUN) && modifier.lemma == next.lemma
+            ),
             GenitiveDropCond::NextNoun => first.is_some_and(|token| token.is(pos::NOUN)),
             GenitiveDropCond::NextAdverbial => first.is_some_and(|token| token.is(pos::NOUN_COMMON_ADVERBIAL_CAPABLE)),
             GenitiveDropCond::NextVerbalKata => is_verbal_kata_compound(span.next_content()),
             GenitiveDropCond::ModifierPersonal => modifier.is_some_and(is_personal_modifier),
             GenitiveDropCond::ModifierNoun => modifier.is_some_and(|token| token.is(pos::NOUN)),
+            GenitiveDropCond::ModifierDemonstrative => span.token_before_modifier().is_some_and(|token| {
+                semantic_class::has_sym(token.surface.sym(), SemClass::SonnaFamilyAdnominal)
+            }),
             GenitiveDropCond::ModifierFirstTimeOrBody => modifier.is_some_and(|token| {
                 matches!(first_class(token), Some(NounClass::Time | NounClass::Body))
             }),
@@ -3866,6 +4051,22 @@ impl GenitiveDrops {
             GenitiveDrop::NaniMusun => Some("무슨"),
             GenitiveDrop::Drop | GenitiveDrop::Keep | GenitiveDrop::ModelKeep | GenitiveDrop::SpokenDrop => None,
         }
+    }
+
+    pub fn modifies_thing_noun(
+        &self,
+        tokens: &[Token],
+        segments: &[Bunsetsu],
+        index: usize,
+    ) -> bool {
+        let span = GenitiveSpan { tokens, segments, index };
+        is_nominal_pair(span)
+            && self.at(tokens, segments, index) != GenitiveDrop::SpokenDrop
+            && span.next_first().is_some_and(|head| {
+                !head.is_formal_noun()
+                    && !head.is_nominalizer_noun()
+                    && !head.is(pos::NOUN_NUMERAL)
+            })
     }
 
     pub fn quality_adnominal(
@@ -4007,6 +4208,24 @@ impl<'a> KotoHeadSite<'a> {
         Self { tokens, segments, index, head: &segments[index], known: cond_slots() }
     }
 
+    fn koto_asked(&self) -> bool {
+        let Some(koto) = self.segments.get(self.index + 1) else {
+            return false;
+        };
+        let asks = match koto.function(self.tokens) {
+            [only] => matches!(only.surface.as_ref(), "か" | "かしら"),
+            [ka, tail] => {
+                ka.surface.as_ref() == "か" && matches!(tail.surface.as_ref(), "な" | "かしら")
+            }
+            _ => false,
+        };
+        asks && self
+            .segments
+            .get(self.index + 2)
+            .and_then(|next| next.content(self.tokens).first())
+            .is_some_and(Token::is_question_mark)
+    }
+
     fn koto_marked(&self, particles: &[&str]) -> bool {
         self.segments.get(self.index + 1).is_some_and(|koto| {
             matches!(koto.function(self.tokens), [marker]
@@ -4068,6 +4287,12 @@ impl<'a> KotoHeadSite<'a> {
     }
 }
 
+fn names_a_referent(token: &Token) -> bool {
+    !token.is(pos::NOUN_COMMON_ADJECTIVAL_CAPABLE)
+        && !semantic_class::has_sym(token.lemma.sym(), SemClass::RemotePastTime)
+        && !semantic_class::has_sym(token.lemma.sym(), SemClass::YoriTimeReferenceNoun)
+}
+
 impl MemoSite for KotoHeadSite<'_> {
     type Cond = KotoHeadCond;
 
@@ -4099,6 +4324,9 @@ impl MemoSite for KotoHeadSite<'_> {
             KotoHeadCond::LastNounOrPlace => {
                 content.last().is_some_and(|last| last.is(pos::NOUN_COMMON) || last.is(pos::NOUN_PROPER_PLACE))
             }
+            KotoHeadCond::MeaningAsked => {
+                self.koto_asked() && content.last().is_some_and(names_a_referent)
+            }
         }
     }
 }
@@ -4114,6 +4342,33 @@ pub fn koto_emotion_follows(tokens: &[Token], after: Option<&Bunsetsu>) -> bool 
         .is_some_and(|first| {
             semantic_class::has_sym(first.lemma.sym(), SemClass::EmotionCognitionLemma)
         })
+}
+
+fn koto_is_governed(tokens: &[Token], segments: &[Bunsetsu], from: usize) -> bool {
+    let ahead = segments.get(from..).unwrap_or_default();
+    let Some(at) = ahead.iter().position(|segment| segment.kind == BunsetsuKind::Predicate) else {
+        return false;
+    };
+    let reaches_predicate = ahead[..at].iter().all(|segment| match segment.kind {
+        BunsetsuKind::Symbol => {
+            tokens[segment.span.start..segment.span.end].iter().all(|token| token.is(pos::COMMA))
+        }
+        BunsetsuKind::Adverbial => true,
+        _ => false,
+    });
+    let content = ahead[at].content(tokens);
+    let talks = content
+        .first()
+        .is_some_and(|verb| semantic_class::has_base(&verb.lemma, SemClass::KotoTalkVerb));
+    let passive = ahead[at].function(tokens).iter().any(Token::is_passive_aux);
+    let transitivity = sahen_host_transitivity(content)
+        .or_else(|| content.last().and_then(|verb| transitivity_of_verb(verb.lemma_base())));
+    let recalls_none = super::predicate_chain::te_aux::denies_recall(content, ahead[at].function(tokens));
+    reaches_predicate
+        && !talks
+        && !passive
+        && !recalls_none
+        && transitivity == Some(Transitivity::Transitive)
 }
 
 pub fn koto_pause_symbol(tokens: &[Token], segment: &Bunsetsu) -> bool {
@@ -4238,6 +4493,7 @@ impl MemoSite for KotoRoleSite<'_> {
             KotoRoleCond::GaEmotion => {
                 koto_emotion_follows(tokens, skip_koto_pauses(tokens, self.segments, self.index + 2))
             }
+            KotoRoleCond::Governed => koto_is_governed(tokens, self.segments, self.index + 2),
             KotoRoleCond::NoFunction => function.is_empty(),
             KotoRoleCond::FunctionWo => matches!(function, [wo] if wo.is_surface(pos::CASE_PARTICLE, "を")),
             KotoRoleCond::FunctionGa => matches!(function, [ga] if ga.is_surface(pos::CASE_PARTICLE, "が")),

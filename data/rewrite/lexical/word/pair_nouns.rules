@@ -1,6 +1,6 @@
 phase lexical
 
-use common::people::{%RIDDEN}
+use common::people::{%PERSON_WLSP, %RIDDEN}
 
 rule pair_nouns.only_two_topic =
     futari:[p=名詞 l=二人]{retag(名詞-普通名詞-副詞可能, 二人_단둘이서)}
@@ -31,3 +31,54 @@ rule pair_nouns.seats_two = [p=名詞 l=二人乗り]{retag(名詞-普通名詞-
 rule pair_nouns.seats_two_joined = [p=名詞 l=二人乗り]{retag(名詞-普通名詞-一般, 二人乗り_2인승)} (> [%RIDDEN adj])
 
 rule pair_nouns.alone_trip = [p=名詞 l=一人]{retag(名詞-普通名詞-副詞可能, 一人_혼자)} (> [p=名詞 s=旅|旅行 adj])
+
+rule pair_nouns.count_after_listed_number =
+    (< [p=名詞-数詞] [p=補助記号-読点] [p=名詞-数詞 s=2|二])
+    [p=接尾辞 s=人 adj]{token(p=名詞-普通名詞-助数詞可能)}
+    (> [p=助詞-格助詞 s=で])
+
+rule pair_nouns.headcount_stays =
+    (< [p=名詞-数詞 !s=一|1] [p=接尾辞 s=人] [p=助詞-副助詞 l=だけ])
+    de:[p=助動詞 s=で]{token(p=助詞-格助詞 l=で t= f=)}
+    (> [p=動詞 l=居る])
+
+rule pair_nouns.mono_doushi = [p=名詞 l=者]{retag(名詞-普通名詞-一般, 者_사람)} (> [p=接尾辞 l=同士])
+
+rule pair_nouns.alike_mono_doushi =
+    (< [p=動詞 l=似る] [p=助動詞 l=た])
+    [p=名詞 l=物 s=もの|モノ]{retag(名詞-普通名詞-一般, 者_사람)}
+    (> [p=接尾辞 l=同士])
+
+rule pair_nouns.group_only_among =
+    (< [sc=person_group_noun | p=名詞 !l=彼氏 wc=1.2040|1.2050|1.2100|1.2140|1.2150|1.2200|1.2210 | p=代名詞 l=我ら_우리|我々|我ら])
+    dake:[p=助詞-副助詞 l=だけ]{token(s=同士 p=接尾辞-名詞的-一般 l=同士 t= f=)}
+    de:[p=助詞-格助詞|助動詞 s=で]{token(s=だけ p=助詞-副助詞 l=だけ t= f=)}
+    (> [p=名詞 !l=構成|編成|結成|存在]? [p=助詞-格助詞 s=を|に|へ]? [p=動詞 !l=有る|成る|出来る|済む|足りる !ex=godan_potential_form | p=動詞 l=済む f=未然形])
+    (!> [p=名詞]? [p=助詞-格助詞 s=を|に|へ]? [p=動詞] [l=れる|られる|切れる])
+    (!> [p=名詞]? [p=助詞-格助詞 s=を|に|へ]? [p=動詞 l=済む] [l=ない|ぬ|ず])
+
+rule pair_nouns.plural_only_among =
+    (< [p=代名詞 !l=此れ|其れ|彼れ|何れ|何 | p=名詞 %PERSON_WLSP] [p=接尾辞 l=達|等])
+    dake:[p=助詞-副助詞 l=だけ]{token(s=同士 p=接尾辞-名詞的-一般 l=同士 t= f=)}
+    de:[p=助詞-格助詞|助動詞 s=で]{token(s=だけ p=助詞-副助詞 l=だけ t= f=)}
+    (> [p=名詞 !l=構成|編成|結成|存在]? [p=助詞-格助詞 s=を|に|へ]? [p=動詞 !l=有る|成る|出来る|済む|足りる !ex=godan_potential_form | p=動詞 l=済む f=未然形])
+    (!> [p=名詞]? [p=助詞-格助詞 s=を|に|へ]? [p=動詞] [l=れる|られる|切れる])
+    (!> [p=名詞]? [p=助詞-格助詞 s=を|に|へ]? [p=動詞 l=済む] [l=ない|ぬ|ず])
+
+rule pair_nouns.doushi_only_among =
+    (< [p=接尾辞 l=同士])
+    dake:[p=助詞-副助詞 l=だけ]
+    de:[p=助詞-格助詞|助動詞 s=で]{blank}
+    (> [p=名詞 !l=構成|編成|結成|存在]? [p=助詞-格助詞 s=を|に|へ]? [p=動詞 !l=有る|成る|出来る|済む|足りる | p=動詞 l=済む f=未然形])
+    (!> [p=名詞]? [p=助詞-格助詞 s=を|に|へ]? [p=動詞] [l=れる|られる])
+    (!> [p=名詞]? [p=助詞-格助詞 s=を|に|へ]? [p=動詞 l=済む] [l=ない|ぬ|ず])
+
+rule pair_nouns.same_noun_among =
+    (< [p=名詞 !p=名詞-固有名詞 !l=自分 !nc=place|container|medium|setting !wc=1.17|1.26|1.52] [p=助詞-格助詞 s=の])
+    naka:[p=名詞-普通名詞-副詞可能 l=中 s=中|なか ex=framed_by_same_noun]{retag(名詞-普通名詞-一般, 内_중)}
+    (> [p=助詞-格助詞 s=の])
+
+rule pair_nouns.doers_among_pair =
+    (< [p=名詞|接尾辞])
+    [p=接尾辞 l=同士 s=同士]{token(s=どうし)}
+    (> [p=助詞-格助詞|助動詞 s=で adj] [!p=助詞 !p=補助記号 !l=有る|無い|居る|成る|為る])

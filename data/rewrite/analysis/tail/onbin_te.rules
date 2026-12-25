@@ -12,6 +12,11 @@ rule onbin_te.doi_ta =
     (> [p=助動詞 l=た])
     => do, i => merge(s=$s p=助動詞 l=とく t=五段-カ行 f=連用形-イ音便)
 
+rule onbin_te.toki_after_stem =
+    (< [p=動詞 t=上一段|下一段 f=連用形-一般])
+    [p=名詞 l=時 s=とき adj]{token(p=助動詞 l=とく t=五段-カ行 f=連用形-一般)}
+    (> [EOS | p=補助記号 | s=な|や])
+
 rule onbin_te.toka_negation =
     (< [p=動詞 f=連用形-一般|連用形-促音便|連用形-イ音便|連用形-撥音便])
     to:[p=助詞-格助詞 s=と]{token(p=助詞-接続助詞 l=て t= f= k=テ)}
@@ -37,3 +42,25 @@ rule onbin_te.stem_compound_split =
     (> [p=助詞-格助詞 s=と] [p=動詞-非自立可能 l=居る s=い] [p=助詞-接続助詞 s=て])
     anchor stem: s=*
     => stem => split(token(s=$stem.s[:-2] p=名詞-普通名詞-一般 l=$stem.s[:-2] t= f= k=$stem.k[:-2] fresh=和) + token(s=$stem.s[-2:] p=動詞-一般 l=$stem.s[-2:]る t=下一段-カ行 f=連用形-一般 k=$stem.k[-2:] fresh=和))
+
+rule onbin_te.deta_ka_read_as_noun_at_end =
+    (< [p=動詞 f=連用形-撥音便|連用形-イ音便])
+    de:[p=助詞-接続助詞 s=で]{token(p=助動詞 l=てる t=下一段-ダ行 f=連用形-一般)}
+    [p=名詞 l=高 s=たか adj]{split(token(s=た p=助動詞 l=た t=助動詞-タ f=終止形-一般 k=タ fresh=和) + token(s=か p=助詞-終助詞 l=か t= f= k=カ fresh=和))}
+    (> [EOS | p=補助記号|助詞-終助詞])
+
+rule onbin_te.deta_ka_read_as_noun =
+    (< [p=動詞 f=連用形-撥音便|連用形-イ音便])
+    de:[p=助詞-接続助詞 s=で]{token(p=助動詞 l=てる t=下一段-ダ行 f=連用形-一般)}
+    [p=名詞 l=高 s=たか adj]{split(token(s=た p=助動詞 l=た t=助動詞-タ f=終止形-一般 k=タ fresh=和) + token(s=か p=助詞-副助詞 l=か t= f= k=カ fresh=和))}
+    (> [!s=を !p=助詞-終助詞])
+
+rule onbin_te.deta_kuse_read_as_verb =
+    (< [p=動詞 f=連用形-撥音便|連用形-イ音便])
+    de:[p=助詞-接続助詞 s=で]{token(p=助動詞 l=てる t=下一段-ダ行 f=連用形-一般)}
+    [p=動詞 s=たくせ adj]{split(token(s=た p=助動詞 l=た t=助動詞-タ f=連体形-一般 k=タ fresh=和) + token(s=くせ p=名詞-普通名詞-一般 l=癖 t= f= k=クセ fresh=和))}
+
+rule onbin_te.detari_after_te_particle =
+    (< [p=動詞 f=連用形-撥音便|連用形-イ音便])
+    de:[p=助詞-接続助詞 s=で]{token(p=助動詞 l=てる t=下一段-ダ行 f=連用形-一般)}
+    (> [p=助詞-副助詞 s=たり])

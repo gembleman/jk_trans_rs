@@ -51,6 +51,10 @@ rule phrase.nani_ka_aru =
     [p=助詞-格助詞 s=が adj]?
     (> [p=動詞 l=有る f=連用形|仮定形])
 
+rule phrase.what_happens =
+    [p=代名詞 l=何]{retag(名詞-普通名詞-一般, "何か_무슨 일")}
+    (> [p=助詞-格助詞 s=が] [p=動詞 l=起きる|起こる])
+
 rule phrase.nani_ga_atta =
     [p=代名詞 l=何]{retag(名詞-普通名詞-一般, "何か_무슨 일")}
     (> [p=助詞-格助詞 s=が] [p=動詞 l=有る f=連用形|未然形])
@@ -68,12 +72,6 @@ rule phrase.mou_ii =
     [p=副詞 l=もう|もう_이미]
     [p=形容詞 l=良い f=終止形]{lemma(もう良い_됐다)}
     (> [EOS | p=補助記号 | p=助動詞 l=です | p=助詞-終助詞 s=よ|わ|って])
-
-rule phrase.kao_wo_suru =
-    (< [p=助動詞|形容詞|動詞 f=連体形|終止形 !l=為る | p=連体詞])
-    [p=名詞 l=顔]{lemma(顔_표정)}
-    [p=助詞-格助詞 s=を adj]?
-    [p=動詞 l=為る]{lemma(為る_짓다)}
 
 rule phrase.otonashiku_suru =
     [p=形容詞 l=大人しい f=連用形]
@@ -195,6 +193,7 @@ rule phrase.sono_uchi =
     [p=連体詞 l=其の]{retag(副詞, そのうち_조만간)}
     [p=名詞 l=内 adj]{blank}
     (!> [p=助詞|名詞-数詞|助動詞])
+    (!< [p=名詞-数詞] [s=人|名|件|個|社|校|台|軒|組|団体|世帯|匹|頭|冊|枚|本] [!(p=補助記号 | s=人|名|件|個|社|校|台|軒|組|団体|世帯|匹|頭|冊|枚|本)]*6 [p=補助記号-読点])
 
 rule phrase.to_shita_koto_ga =
     [p=連体詞 l=此の]?{blank}
@@ -236,7 +235,7 @@ rule phrase.sorya_sou_da =
 
 rule phrase.iu_no_mo_nan_da_ga =
     (< [p=助詞-準体助詞 s=の] [s=も])
-    [p=代名詞 l=何]{retag(形状詞-一般, 何だ_뭐하다)}
+    [p=代名詞 l=何|彼れ]{retag(形状詞-一般, 何だ_뭐하다)}
     (> [l=だ|です] [p=助詞-接続助詞 s=が|けど|けれど])
 
 rule phrase.sono_tame_no =
@@ -267,6 +266,10 @@ rule phrase.nanraka =
     [p=助詞-副助詞 s=か adj]{blank}
     [s=の adj]?{blank}
 
+rule phrase.nanra_not_at_all = [p=代名詞 l=何 s=なん]{token(s=なんら p=副詞 l=全く_전혀 t= f=)} [p=接尾辞 l=等 s=ら adj]{blank}
+    [p=助詞-格助詞 s=の adj]?{blank}
+    (> [p=名詞|動詞|形容詞|形状詞|副詞])
+
 rule phrase.kono_saki =
     [p=連体詞 l=此の]{retag(名詞-普通名詞-一般, この先_앞으로)}
     [p=名詞 l=先 adj]{blank}
@@ -286,6 +289,10 @@ rule phrase.chikai_uchi =
     [p=形容詞 l=近い]{retag(副詞, 近いうちに_조만간)}
     [p=名詞 l=内 adj]{blank}
     [s=に adj]?{blank}
+
+rule phrase.kanojo_san =
+    [p=代名詞 l=彼女]{retag(名詞-普通名詞-一般, ガールフレンド)}
+    [p=接尾辞 l=さん adj]{blank}
 
 rule phrase.dou_shiyou_mo =
     [p=副詞 l=どう s=どー|どお|どぉ|どうー]{blank}
@@ -359,6 +366,8 @@ rule phrase.onegai_itasu =
     [p=動詞 l=願う f=連用形 adj]{blank}
     [p=動詞 l=致す f=連用形 adj]{blank}
 
+rule phrase.na_uchi_ni = [p=形状詞-一般] [p=名詞 s=裏 adj]{blank} (> [p=助詞-格助詞 s=に adj])
+
 rule phrase.majiri_ni_after_stem =
     [p=動詞 f=連用形]{token(p=名詞-普通名詞-一般 t= f=)}
     [p=接尾辞|名詞 l=交じり|混じり adj]{token(s=交じりに p=副詞 l="交じりに_섞어")}
@@ -377,10 +386,6 @@ rule phrase.no_tame_wo_omou = (< [p=名詞|代名詞|接尾辞]) [p=助詞-格�
     [p=名詞 l=為 adj]{blank} (> [s=を p=助詞-格助詞 adj] [p=動詞 l=思う|考える])
 rule phrase.masaka_to_wa_omou = [p=副詞 l=まさか|よもや] [s=と adj]{blank} [s=は adj]{blank}
     [p=動詞 l=思う adj]{retag(形容詞-一般, 思う_싶다)} (!> [l=たい|られる|れる])
-
-rule everyday.kidoru_noticed =
-    [p=動詞 l=気取る]{lemma(気取る_눈치채다)}
-    (> [p=助動詞 l=れる|られる])
 
 rule everyday.kidoru_role =
     [p=助詞-格助詞 s=を]{blank}

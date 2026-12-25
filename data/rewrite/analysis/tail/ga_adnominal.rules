@@ -1,5 +1,11 @@
 phase analysis
 
+rule ga_adnominal.mama_de =
+    (< [p=助動詞 l=れる|られる])
+    gama:[p=名詞 s=がま]
+    made:[p=助詞 s=まで adj]
+    => gama, made => split(token(s=が p=助詞-格助詞 l=が t= f= k=ガ fresh) + token(s=まま p=名詞-普通名詞-副詞可能 l=侭 t= f= k=ママ fresh) + token(s=で p=助詞-格助詞 l=に t= f= k=ニ fresh))
+
 rule ga_adnominal.before_mama_gotoshi =
     pred:[p=動詞|形容詞|助動詞 f=終止形|連体形 !fk=fused]
     ga:[p=助詞-格助詞|助詞-接続助詞 s=が adj]

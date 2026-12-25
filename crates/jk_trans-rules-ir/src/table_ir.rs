@@ -27,7 +27,7 @@ named_enum! {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum CellShape {
     PrefixTokens,
     SurfaceRun,
@@ -44,7 +44,7 @@ pub enum CellShape {
     TextKey(KeyMode),
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct ColumnIR<'a> {
     pub name: &'a str,
     pub role: ColumnRole,
@@ -73,7 +73,7 @@ impl ResultType {
 
 const CHAIN_TAIL_SECTIONS: [&str; 2] = ["Finish", "Continue"];
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum SelectPolicy<'a> {
     LongestTokens { column: u8 },
     Sections { order: &'a [u8] },
@@ -83,13 +83,13 @@ pub enum SelectPolicy<'a> {
     Unique,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct AtomIR<'a> {
     pub negated: bool,
     pub test: TestIR<'a>,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub enum TestIR<'a> {
     Field { key: Key, patterns: &'a [Pat<'a>] },
     Contains { key: TextKey, texts: &'a [&'a str] },
@@ -99,7 +99,7 @@ pub enum TestIR<'a> {
     Fact(EnumValue),
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct CondIR<'a> {
     pub terms: &'a [&'a [AtomIR<'a>]],
 }
@@ -112,7 +112,7 @@ named_enum! {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum JoinMode {
     Run,
     Until,
@@ -120,13 +120,13 @@ pub enum JoinMode {
     Ends,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct JoinIR<'a> {
     pub mode: JoinMode,
     pub texts: &'a [&'a str],
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum BoundaryMark {
     ContentEnd,
     InsideFunction,
@@ -150,7 +150,7 @@ impl BoundaryMark {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, crate::wire::Wire)]
 pub struct TableCaps {
     pub gaps: bool,
     pub marks: bool,
@@ -193,7 +193,7 @@ impl CapUse {
     }
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct StepIR<'a> {
     pub cond: CondIR<'a>,
     pub min: u8,
@@ -210,13 +210,13 @@ impl StepIR<'_> {
     }
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct PositionIR<'a> {
     pub cond: CondIR<'a>,
     pub adjacent: bool,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub enum CellIR<'a> {
     Free,
     Surface(&'a [&'a str]),
@@ -286,7 +286,7 @@ named_enum! {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum TailEnding {
     NoNi(Particle),
     Than(Particle, ThanMode),
@@ -294,7 +294,7 @@ pub enum TailEnding {
     Relation(RelationName),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct OpId(pub u8);
 
 impl OpId {
@@ -307,32 +307,32 @@ impl OpId {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum ScopeJoin {
     Join(OpId),
     AbsorbNeg(OpId),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum Realization<'a> {
     Attached { with_coda: &'a str, without_coda: &'a str },
     Word(&'a str),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum CoverForm<'a> {
     Sound,
     Absorbed,
     Realized(Realization<'a>),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum OrphanOutcome<'a> {
     Defer,
     Realized(Realization<'a>),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct TailForms<'a> {
     pub with_coda: &'a str,
     pub without_coda: &'a str,
@@ -340,7 +340,7 @@ pub struct TailForms<'a> {
     pub plain: &'a str,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum DetachedTail<'a> {
     Forms(TailForms<'a>),
     Formal { spoken: TailForms<'a>, formal: TailForms<'a> },
@@ -348,13 +348,13 @@ pub enum DetachedTail<'a> {
     Relation(RelationName),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum TailRealization<'a> {
     Attach { with_coda: &'a str, without_coda: &'a str },
     Replace(&'a str),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum FallbackEnding {
     Declarative,
     Propositive,
@@ -395,7 +395,7 @@ named_enum! {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct FallbackTail {
     pub ending: FallbackEnding,
     pub tense: Tense,
@@ -421,7 +421,7 @@ named_enum! {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct ChainFinish<'a> {
     pub frames: &'a [FrameElem<'a>],
     pub source: Option<TypedFlag>,
@@ -430,7 +430,7 @@ pub struct ChainFinish<'a> {
     pub layers: &'a [LayerName],
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum ChainTail<'a> {
     Finish(ChainFinish<'a>),
     Continue { layers: &'a [LayerName], peek: u8 },
@@ -445,32 +445,32 @@ impl ChainTail<'_> {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum FrameLayer<'a> {
     Phrase { join: TailJoin, text: &'a str, kind: PredKind },
     NegateCopula { join: TailJoin, text: &'a str, kind: PredKind },
     Progressive,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum CloseEnding<'a> {
     Frames(&'a [FrameElem<'a>]),
     Relation(ClauseRel),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum FrameOutcome<'a> {
-    Layer { layer: FrameLayer<'a>, regular: bool, past_folded: bool },
+    Layer { layer: FrameLayer<'a>, regular: bool, past_folded: bool, dates_past: bool },
     Close { ending: CloseEnding<'a>, tense: Option<Tense>, fold_tense: bool },
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct ConstructionFrame<'a> {
     pub outcome: FrameOutcome<'a>,
     pub trace: &'a str,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum ConstructionRecord {
     Fixed(MergeRecord),
     CompoundTail(FrameName),
@@ -486,13 +486,13 @@ impl ConstructionRecord {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct Absorption {
     pub consumed: OpId,
     pub replacement: OpId,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct ConstructionMerge {
     pub segments: u8,
     pub record: Option<ConstructionRecord>,
@@ -507,7 +507,7 @@ impl ConstructionMerge {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum CaseResult {
     Role { role: CaseRole, realize: Option<VerbRealize> },
     NoChange,
@@ -519,14 +519,14 @@ named_enum! {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct FunctionJosa<'a> {
     pub with_coda: &'a str,
     pub without_coda: &'a str,
     pub chain: JosaChain,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct QuoteJosa<'a> {
     pub with_coda: &'a str,
     pub without_coda: &'a str,
@@ -534,7 +534,7 @@ pub struct QuoteJosa<'a> {
     pub open_without_coda: &'a str,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum QuoteForm<'a> {
     Josa(&'a QuoteJosa<'a>),
     Attached { with_coda: &'a str, without_coda: &'a str },
@@ -542,39 +542,39 @@ pub enum QuoteForm<'a> {
     Marker,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct FixedTail<'a> {
     pub join: TailJoin,
     pub text: &'a str,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct FixedPhrase<'a> {
     pub emit: PhraseEmit,
     pub text: &'a str,
     pub rule: &'a str,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct NominalWord<'a> {
     pub emit: NominalEmit,
     pub text: &'a str,
     pub rule: &'a str,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct KotoWord<'a> {
     pub text: &'a str,
     pub rule: &'a str,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct PoliteTail<'a> {
     pub text: &'a str,
     pub flags: PoliteFlags,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum ParticleSense<'a> {
     Kind(ParticleSenseKind),
     Text(&'a str),
@@ -582,26 +582,26 @@ pub enum ParticleSense<'a> {
     DativeOfBase,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum DeSense<'a> {
     Found(ParticleSense<'a>),
     Reject,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum CauseSense {
     Found(CauseKind, CausePoliteness),
     Reject,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct NoChainForms<'a> {
     pub korean: &'a str,
     pub copula: &'a str,
     pub ask: NoChainAsk,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct CompoundSuffixIR<'a> {
     pub shapes: &'a [CparticleShape],
     pub lead: CparticleLead,
@@ -610,7 +610,7 @@ pub struct CompoundSuffixIR<'a> {
     pub focus: bool,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct CompoundParticleIR<'a> {
     pub kind: Option<CparticleKind>,
     pub forms: &'a [CparticleForm],
@@ -632,7 +632,7 @@ impl<'a> CompoundParticleIR<'a> {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum ResultIR<'a> {
     BaseRole(BaseRole),
     FromSense(FromSense),
@@ -793,7 +793,7 @@ pub mod result_kind {
     }
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct RowIR<'a> {
     pub id: &'a str,
     pub origin: Origin<'a>,
@@ -802,7 +802,7 @@ pub struct RowIR<'a> {
     pub result: ResultIR<'a>,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct TableIR<'a> {
     pub id: &'a str,
     pub origin: Origin<'a>,

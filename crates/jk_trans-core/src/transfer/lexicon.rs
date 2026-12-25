@@ -14,7 +14,8 @@ use crate::kana::{is_kana_char, kana_to_hiragana};
 use crate::kana_names::is_possible_name;
 use crate::ko_gloss::KoGloss;
 use crate::semantic_class::{self, SemClass};
-use crate::token::{LexicalChoice, RetagMark, Token, e_row_end_to_u_row, joined_surface};
+use crate::token::{LexicalChoice, RetagMark, Token, e_row_end_to_u_row, joined_surface, verb_bases_of_renyou};
+use crate::verb_transitivity::is_intransitive_verb;
 use super::rewrite_table::CommonList;
 use super::pattern_trace::{self, Outcome, Phase, Record};
 use super::rule_log::{self, RuleEvent, SpanSite, SpanVeto};
@@ -22,10 +23,14 @@ use super::token_origins::Origins;
 use super::bunsetsu::Bunsetsu;
 use crate::feature_dump::SpanProvenance;
 use jk_trans_lexicon::lex_record::LexRow;
+use jk_trans_text::kana_char::is_katakana_spelling;
 use jk_trans_text::kanji_char::is_unified_kanji;
 use super::stretched_kana::{INTERJECTION_POS, stretched_entry};
 use crate::transfer::grammar::nominal_chain::is_counter_pos;
-use crate::transfer::grammar::nominal_chain::reading::is_person_name_span_misread;
+use crate::transfer::grammar::nominal_chain::reading::{
+    is_counting_unit, is_person_name_span_misread, kanji_numeral_value,
+};
+use crate::transfer::grammar::nominal_chain::sino_suffix::is_ordinal_prefix;
 
 mod selection;
 
@@ -778,7 +783,8 @@ pub fn lookup_gap_compound_entry<'dict>(
         return None;
     };
     let rejection =
-        first_failing_gap_row_guard(&context, &entry).or_else(|| unusable_gloss(&entry, surface));
+        first_failing_gap_row_guard(&context, &entry)
+        .or_else(|| unusable_gloss(&entry, surface, span));
     match rejection {
         Some(reason) => {
             reject(reason);
@@ -1040,6 +1046,22 @@ impl<'t> CollocationVerbKeys<'t> {
     }
 }
 
+pub fn plain_compound_aux(content: &[Token]) -> Option<&Token> {
+    match content {
+        [verb, aux]
+            if verb.is(pos::VERB)
+                && verb.form.is_stem_continuative()
+                && aux.is(pos::VERB_NON_INDEPENDENT)
+                && !aux.is_sugi_aux_verb()
+                && !aux.is_lemma(pos::VERB_NON_INDEPENDENT, "出す")
+                && is_plain_compound_aux_lemma(aux.lemma_base()) =>
+        {
+            Some(aux)
+        }
+        _ => None,
+    }
+}
+
 pub fn collocation_verb_index(tokens: &[Token], segment: &Bunsetsu) -> Option<usize> {
     let offset = match segment.content(tokens) {
         [_verb] => 0,
@@ -1060,6 +1082,7 @@ pub fn collocation_verb_index(tokens: &[Token], segment: &Bunsetsu) -> Option<us
         }
         [verb, sugi] if sugi.is_sugi_aux_verb() && verb.form.is_stem_continuative() => 0,
         [verb, nasaru] if crate::transfer::bunsetsu::is_nasaru_after_renyou(verb, nasaru) => 0,
+        content if plain_compound_aux(content).is_some() => 0,
         _ => return None,
     };
     Some(segment.content.start + offset)
@@ -1302,15 +1325,55 @@ fn adnominal_precedes(tokens: &[Token], index: usize) -> bool {
 
 const KATA_SUFFIX_LEMMA: &str = "方";
 const DEFAULT_KATA_NOUN: &str = "법";
+const PLACE_SUFFIX_LEMMA: &str = "所";
+const PLACE_NOUN: &str = "곳";
+const INTRANSITIVE_KATA_NOUN: &str = "방식";
 
-pub fn kata_noun_of(suffix: &Token) -> Option<&str> {
-    let noun = suffix.lemma.sense_tail().strip_prefix(TAG_SEPARATOR);
-    (suffix.is(pos::SUFFIX_NOMINAL_GENERAL) && suffix.lemma_base_untagged() == KATA_SUFFIX_LEMMA)
-        .then(|| noun.unwrap_or(DEFAULT_KATA_NOUN))
+#[derive(Clone, Copy)]
+pub enum HostedAdnominal {
+    Present,
+    Prospective,
 }
 
-pub fn is_renyou_kata(token: &Token, next: Option<&Token>) -> bool {
-    is_renyou_verb_head(token) && next.and_then(kata_noun_of).is_some()
+#[derive(Clone, Copy)]
+pub struct HostedNoun<'a> {
+    pub noun: &'a str,
+    pub adnominal: HostedAdnominal,
+}
+
+pub fn hosted_noun_of(suffix: &Token) -> Option<HostedNoun<'_>> {
+    let base = suffix.lemma_base_untagged();
+    if suffix.is(pos::SUFFIX_NOMINAL_GENERAL) && base == KATA_SUFFIX_LEMMA {
+        let noun = suffix.lemma.sense_tail().strip_prefix(TAG_SEPARATOR);
+        return Some(HostedNoun {
+            noun: noun.unwrap_or(DEFAULT_KATA_NOUN),
+            adnominal: HostedAdnominal::Present,
+        });
+    }
+    let names_place = suffix.is(pos::SUFFIX_NOMINAL_GENERAL)
+        || suffix.is(pos::NOUN_COMMON_ADVERBIAL_CAPABLE);
+    (names_place && base == PLACE_SUFFIX_LEMMA)
+        .then_some(HostedNoun { noun: PLACE_NOUN, adnominal: HostedAdnominal::Prospective })
+}
+
+pub fn hosted_noun_after<'t>(host: &Token, suffix: &'t Token) -> Option<HostedNoun<'t>> {
+    let hosted = hosted_noun_of(suffix)?;
+    let is_manner_unmarked = matches!(hosted.adnominal, HostedAdnominal::Present)
+        && suffix.lemma.sense_tail().is_empty();
+    let is_intransitive = if is_renyou_verb_head(host) {
+        is_intransitive_verb(host.lemma_base())
+    } else {
+        verb_bases_of_renyou(host.surface.as_ref()).iter().any(|base| is_intransitive_verb(base))
+    };
+    Some(if is_manner_unmarked && is_intransitive {
+        HostedNoun { noun: INTRANSITIVE_KATA_NOUN, ..hosted }
+    } else {
+        hosted
+    })
+}
+
+pub fn is_renyou_host_of_noun(token: &Token, next: Option<&Token>) -> bool {
+    is_renyou_verb_head(token) && next.and_then(hosted_noun_of).is_some()
 }
 
 const DERIVED_NOUN_POS: &str = "名詞-普通名詞-一般";
@@ -1498,7 +1561,7 @@ pub fn lookup_compound_entry_at<'dict>(
         lookup_compound_entry_with_surface(dictionary, span, &surface, word_role, site)
             .map(|entry| (CompoundPath::Surface, entry))
             .or_else(|| {
-                lookup_lemma_phrase_entry(dictionary, span, site)
+                lookup_lemma_phrase_entry(dictionary, span, word_role, site)
                     .map(|entry| (CompoundPath::LemmaPhrase, entry))
             })
             .or_else(|| {
@@ -1558,6 +1621,21 @@ pub(crate) fn compound_phrase_key(token: &Token) -> Cow<'_, str> {
     }
 }
 
+pub(crate) fn row_reachable_len<'token>(
+    dictionary: &Dictionary,
+    tokens: impl Iterator<Item = &'token Token>,
+) -> usize {
+    let longest_key_chars = dictionary.longest_key_chars();
+    tokens
+        .scan(0, |shortest_key_chars, token| {
+            let surface_chars = token.surface.chars().count();
+            *shortest_key_chars += surface_chars.min(compound_phrase_key(token).chars().count());
+            Some(*shortest_key_chars)
+        })
+        .take_while(|&shortest_key_chars| shortest_key_chars <= longest_key_chars)
+        .count()
+}
+
 fn lemma_phrase_keys_differ(span: &[Token]) -> bool {
     span.iter().all(is_lemma_phrase_token)
         && span.iter().any(|token| compound_phrase_key(token) != token.surface.as_ref())
@@ -1580,9 +1658,22 @@ where
     }
 }
 
+fn respells_in_okurigana(token: &Token) -> bool {
+    let surface = token.surface.as_ref();
+    let key = compound_phrase_key(token);
+    let kanji = |character: &char| is_kanji_char(*character);
+    let sense_assigned = token.lemma_base() != token.lemma_base_untagged();
+    surface == key
+        || !sense_assigned
+            && surface.chars().any(is_kanji_char)
+            && surface.chars().chain(key.chars()).all(|c| is_kanji_char(c) || is_kana_char(c))
+            && surface.chars().filter(kanji).eq(key.chars().filter(kanji))
+}
+
 pub fn lookup_lemma_phrase_entry<'dict>(
     dictionary: &'dict Dictionary,
     span: &[Token],
+    word_role: WordRole,
     site: SpanSite<'_>,
 ) -> Option<EntryRef<'dict>> {
     if !lemma_phrase_keys_differ(span) {
@@ -1590,7 +1681,9 @@ pub fn lookup_lemma_phrase_entry<'dict>(
     }
     let key: String = span.iter().map(compound_phrase_key).collect();
     let at = LookupAt { site, path: LookupPath::LemmaPhrase };
-    lookup_on_path(dictionary, span, (&key, WordRole::Barred), at)
+    let same_words = span.iter().all(respells_in_okurigana);
+    let role = if same_words { word_role } else { WordRole::Barred };
+    lookup_on_path(dictionary, span, (&key, role), at)
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, strum::IntoStaticStr)]
@@ -1605,6 +1698,7 @@ pub enum LookupGuard {
     LastVerbNotAllowed,
     ListedNameWithHonorific,
     PrefixTail,
+    VerbAppearance,
     PlacePhrase,
     PhraseNotPreferred,
     NoRowForHeadwordPos,
@@ -1632,6 +1726,7 @@ impl LookupGuard {
             | Self::LastVerbNotAllowed
             | Self::ListedNameWithHonorific
             | Self::PrefixTail
+            | Self::VerbAppearance
             | Self::PlacePhrase
             | Self::ContentEmptyGloss
             | Self::ContentPunctGloss
@@ -1666,7 +1761,11 @@ impl RowScope {
 }
 
 fn contains_particle_or_aux(span: &[Token]) -> bool {
-    span.iter().any(|token| token.is(pos::PARTICLE) || token.is(pos::AUX_VERB))
+    is_verb_with_aux_stem(span) || span.iter().any(|token| token.is(pos::PARTICLE) || token.is(pos::AUX_VERB))
+}
+
+fn is_verb_with_aux_stem(span: &[Token]) -> bool {
+    matches!(span, [verb, stem] if verb.is(pos::VERB) && stem.is(pos::AUX_STEM))
 }
 
 fn word_path_excluded(first: &Token, span: &[Token]) -> bool {
@@ -1785,6 +1884,20 @@ type GapRowCheck = (LookupGuard, fn(&GuardContext<'_>, &EntryRef<'_>) -> bool);
 const PREFIX_TAIL_CHECK: GuardCheck =
     (LookupGuard::PrefixTail, |context| context.last.is(pos::PREFIX));
 
+fn is_kana_verb_appearance(span: &[Token]) -> bool {
+    matches!(span, [verb, sou, ..] if is_light_verb(verb) && sou.is_appearance_sou())
+        && span.iter().all(|token| token.surface.chars().all(is_kana_char))
+}
+
+fn is_light_verb(token: &Token) -> bool {
+    token.is(pos::VERB_NON_INDEPENDENT) || token.is(pos::VERB) && token.lemma_base_untagged() == "為る"
+}
+
+const VERB_APPEARANCE_CHECK: GuardCheck =
+    (LookupGuard::VerbAppearance, |context| is_kana_verb_appearance(context.span));
+
+const SPAN_CHECKS: [GuardCheck; 2] = [PREFIX_TAIL_CHECK, VERB_APPEARANCE_CHECK];
+
 const PHRASE_BRANCH_CHECKS: [GuardCheck; 2] = [
     (LookupGuard::EuphonicRenyou, |context| !no_euphonic_renyou(context.span)),
     (LookupGuard::AuxNotTrailing, |context| !aux_trailing_only(context.span, context.last)),
@@ -1816,9 +1929,10 @@ const WORD_BRANCH_CHECKS: [GuardCheck; 6] = [
     }),
 ];
 
-const GAP_BRANCH_CHECKS: [GuardCheck; 6] = [
+const GAP_BRANCH_CHECKS: [GuardCheck; 7] = [
     (LookupGuard::WordEntryNotAllowed, |context| context.word_role == WordRole::Barred),
     PREFIX_TAIL_CHECK,
+    VERB_APPEARANCE_CHECK,
     (LookupGuard::NonNominalHead, |context| is_non_nominal_head(context.first)),
     (LookupGuard::ParticleOrAuxSpan, |context| {
         !context.is_verbal_noun() && contains_particle_or_aux(context.span)
@@ -1997,7 +2111,7 @@ fn lookup_on_path<'dict>(
         span_known: OnceCell::new(),
         knows_word: Dictionary::has_word,
     };
-    if let Some(guard) = first_failing_guard(&[PREFIX_TAIL_CHECK], &context) {
+    if let Some(guard) = first_failing_guard(&SPAN_CHECKS, &context) {
         log_lookup_reject(dictionary, span, surface, guard, (RowScope::Any, at));
         return None;
     }
@@ -2013,11 +2127,22 @@ fn lookup_on_path<'dict>(
         }
     }
 
-    if let Some(reason) = first_failing_guard(&WORD_BRANCH_CHECKS, &context) {
+    let listed_mimetic = is_katakana_adverb_with_to(span)
+        && dictionary.has_exact_pos_entry(surface, ADVERB_ROW_POS);
+    if !listed_mimetic
+        && let Some(reason) = first_failing_guard(&WORD_BRANCH_CHECKS, &context)
+    {
         log_lookup_reject(dictionary, span, surface, reason, (RowScope::Any, at));
         return None;
     }
     word_branch_entry(dictionary, span, surface, at)
+}
+
+fn is_katakana_adverb_with_to(span: &[Token]) -> bool {
+    matches!(span, [adverb, to]
+        if adverb.is(pos::ADVERB)
+            && is_katakana_spelling(&adverb.surface)
+            && to.is_lemma(pos::PARTICLE, "と"))
 }
 
 fn phrase_branch_entry<'dict>(
@@ -2040,7 +2165,7 @@ fn phrase_branch_entry<'dict>(
         return None;
     }
     let entry = dictionary.phrase(surface)?;
-    match unusable_gloss(&entry, surface) {
+    match unusable_gloss(&entry, surface, span) {
         Some(reason) => {
             reject(reason);
             None
@@ -2061,7 +2186,7 @@ fn word_branch_entry<'dict>(
         reject(LookupGuard::NoRowForHeadwordPos);
         return None;
     };
-    match unusable_gloss(&entry, surface) {
+    match unusable_gloss(&entry, surface, span) {
         Some(reason) => {
             reject(reason);
             None
@@ -2070,11 +2195,32 @@ fn word_branch_entry<'dict>(
     }
 }
 
-fn unusable_gloss(entry: &EntryRef<'_>, surface: &str) -> Option<LookupGuard> {
-    content_rejection(entry, surface).or_else(|| {
-        let (guard, fails) = NO_HANGUL_JAMO_CHECK;
-        fails(entry, surface).then_some(guard)
+fn unusable_gloss(entry: &EntryRef<'_>, surface: &str, span: &[Token]) -> Option<LookupGuard> {
+    unusable_gloss_guards(entry, surface).find(|&guard| {
+        guard != LookupGuard::ContentDigitNotInSource
+            || !writes_numbers_inside_word(span, surface, entry.korean)
     })
+}
+
+fn writes_numbers_inside_word(span: &[Token], surface: &str, korean: &str) -> bool {
+    let numeral_edge = |edge: Option<char>| edge.is_some_and(is_kanji_numeral_char);
+    let counts = numeral_edge(surface.chars().next())
+        || numeral_edge(surface.chars().next_back())
+        || span.first().is_some_and(is_ordinal_prefix)
+        || span
+            .windows(2)
+            .any(|pair| pair[0].is(pos::NOUN_NUMERAL) && is_counting_unit(&pair[1]));
+    if counts {
+        return false;
+    }
+    let written: Vec<u64> = surface
+        .split(|c| !is_kanji_numeral_char(c))
+        .filter_map(kanji_numeral_value)
+        .collect();
+    korean
+        .split(|c: char| !c.is_numeric())
+        .filter(|run| !run.is_empty())
+        .all(|run| run.parse().is_ok_and(|value| written.contains(&value)))
 }
 
 fn unusable_gloss_guards<'a>(

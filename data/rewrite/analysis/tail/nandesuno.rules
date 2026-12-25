@@ -19,6 +19,14 @@ rule nandesuno.daka_adverb =
     anchor ん
     => な, ん => merge(s=なん p=代名詞 l=何 t= f= k=ナン fresh)
 
+rule nandesuno.nandatte_adverb =
+    (< [s=一体|いったい])
+    な:[p=助動詞 l=だ s=な]
+    ん:[p=助詞-準体助詞 l=の s=ん adj]
+    (> [p=助動詞 l=だ s=だ] [p=助詞 s=って])
+    anchor ん
+    => な, ん => merge(s=なん p=代名詞 l=何 t= f= k=ナン fresh)
+
 rule nandesuno.nominal_nandattara =
     (< [p=名詞|代名詞|形状詞|接尾辞|記号-文字 !l=何])
     なん:[p=代名詞 l=何 s=なん]

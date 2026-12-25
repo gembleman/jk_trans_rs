@@ -3,18 +3,21 @@ use crate::transfer::context::facts::FactEnv;
 use crate::transfer::grammar::nominal_chain::role::argument_is_person;
 use crate::transfer::grammar::nominal_chain::head::{has_person_tail_evidence, is_dative_personal};
 use crate::transfer::idiom_value::{Idiom, IdiomRow, KeyKind, idiom_value};
-use crate::transfer::lexical_passive::lexical_passive_of;
+use crate::transfer::lexical_passive::{is_compound_passive, lexical_passive_of, reads_as_passive};
 use crate::hada_verb;
+use crate::passive_use::undergoing_for_unused;
 use crate::conjugate::Negator;
 use crate::sahen_passive::{SahenPassive, SahenPassiveForm};
 use crate::noun_class::NounClass;
-use crate::transfer::bunsetsu::sahen_host_passive_form;
+use crate::transfer::bunsetsu::{sahen_host_causes, sahen_host_passive_form, sahen_host_transitivity};
+use crate::verb_transitivity::Transitivity;
 use crate::token::{HouSense, ctype, joined_surface, pos};
 use super::*;
 use crate::dictionary::CollocationVoice;
 use crate::transfer::grammar::{NeighborContext, ResultComplement};
 use crate::sahen_active::SubjectMark;
 use super::te_aux::starts_with_negation;
+use super::stem::aux_verb::compound_layer::{is_v2_after_voice, v2_prefix_of};
 use crate::transfer::table_eval::columns::EnumIn;
 use crate::transfer::table_eval::handle::{Chosen, ShapeLookup, require_tail_pair};
 use crate::transfer::table_eval;
@@ -99,12 +102,33 @@ pub enum PassiveFormation {
 }
 
 pub fn formed_voice_passive_stem(base: &Stem, input: &ChainInput<'_>) -> (Stem, PassiveFormation) {
-    formed_passive_stem(
+    let unlisted = input.passive_lexical_stem.is_none() && input.sino_verbal_passive_stem.is_none();
+    if unlisted && let Some(formed) = passive_under_v2_prefix(base, input) {
+        return formed;
+    }
+    let formed = formed_passive_stem(
         base,
         input.is_suru_bunsetsu,
         input.passive_lexical_stem.as_ref(),
         input.sino_verbal_passive_stem.as_ref(),
-    )
+    );
+    let verb = input.content.last().map_or("", |token| token.lemma_base());
+    undergoing_for_unused(base, &formed.0, verb).map_or(formed, |undergone| (undergone, PassiveFormation::Lexical))
+}
+
+fn passive_under_v2_prefix(base: &Stem, input: &ChainInput<'_>) -> Option<(Stem, PassiveFormation)> {
+    let prefix = format!("{} ", v2_prefix_of(input.content)?);
+    let main_text = base.text.strip_prefix(&prefix)?;
+    let main = Stem::new(main_text, base.kind).derived_from(base);
+    let suru = matches!(input.content, [.., suru, _] if suru.lemma.as_ref() == "為る");
+    let (passive, formation) = formed_passive_stem(&main, suru, None, None);
+    let marker = passive.outer_op();
+    let prefixed = passive.with_prefix(&prefix);
+    let marked = match marker {
+        Some(op) => prefixed.marked(op),
+        None => prefixed,
+    };
+    Some((marked, formation))
 }
 
 pub fn voice_passive_stem(base: &Stem, input: &ChainInput<'_>) -> Stem {
@@ -151,6 +175,16 @@ pub fn governed_object_head<'a>(input: &ChainInput<'a>) -> Option<&'a Token> {
     env.segments[object].content(env.tokens).last()
 }
 
+pub fn object_is_another_persons(input: &ChainInput<'_>) -> bool {
+    let Some((env, _, object)) = governed_object(input.ctx) else {
+        return false;
+    };
+    let before = &env.tokens[..env.segments[object].content.start];
+    matches!(before, [.., owner, no] if no.is_no_case_particle()
+        && !semantic_class::has_sym(owner.lemma.sym(), SemClass::ReflexivePronoun)
+        && argument_is_person(std::slice::from_ref(owner)))
+}
+
 pub(super) fn governed_object<'a>(
     ctx: &NeighborContext<'a>,
 ) -> Option<(FactEnv<'a>, usize, usize)> {
@@ -163,6 +197,7 @@ pub(super) fn governed_object<'a>(
     let object = env
         .kakari
         .dependents(index)
+        .chain(index.checked_sub(1))
         .filter(|&dependent| is_object_argument(&env, dependent, index, agent_particle, complement))
         .max()?;
     Some((env, index, object))
@@ -719,9 +754,60 @@ pub fn result_do_passive_stem(
 pub fn voice_causative_stem(base: &Stem, input: &ChainInput<'_>) -> Stem {
     result_suru_voice_stem(base, input, ResultSuruVoice::Causative)
         .unwrap_or_else(|| {
-            let caused = causative_stem(base, input.is_suru_bunsetsu);
+            let caused = if asks_leave_to_act(input) {
+                Stem::layered_regular(base, Layer::causative())
+            } else {
+                causative_stem(base, input.is_suru_bunsetsu)
+            };
             if spares_the_causing(input.tokens) { spared_causative(base, caused) } else { caused }
         })
+}
+
+fn asks_leave_to_act(input: &ChainInput<'_>) -> bool {
+    input.is_suru_bunsetsu
+        && requests_the_causing(input)
+        && asks_to_act_himself(input.content)
+        && !makes_an_object_change(input)
+        && !makes_another_act(input)
+}
+
+fn requests_the_causing(input: &ChainInput<'_>) -> bool {
+    let [_, te, after @ ..] = input.tokens else {
+        return false;
+    };
+    te.is_te_de()
+        && match after {
+            [] => input.closes_or_terminal_punct(),
+            [next, ..] => {
+                next.is(pos::FINAL_PARTICLE)
+                    || next.is_lemma(pos::VERB_NON_INDEPENDENT, "下さる")
+                    || next.is_lemma(pos::VERB_NON_INDEPENDENT, "呉れる")
+                    || next.is_lemma(pos::ADJECTIVE_NON_INDEPENDENT, "欲しい")
+            }
+        }
+}
+
+fn asks_to_act_himself(content: &[Token]) -> bool {
+    content.split_last().is_some_and(|(_, host)| {
+        host.last().is_some_and(|noun| noun.is(pos::NOUN)) && !sahen_host_causes(host)
+    })
+}
+
+fn makes_an_object_change(input: &ChainInput<'_>) -> bool {
+    let [host @ .., _] = input.content else {
+        return false;
+    };
+    governed_arguments(input).wo != ArgumentClass::Absent
+        && sahen_host_transitivity(host) == Some(Transitivity::Intransitive)
+}
+
+fn makes_another_act(input: &ChainInput<'_>) -> bool {
+    let scope = &input.ctx.scope;
+    let person_agent = scope.agent_active_node.is_some()
+        && scope.agent_active_dative
+        && !scope.agent_active_first_person;
+    let governed = governed_arguments(input);
+    person_agent || (governed.ni == ArgumentClass::Person && !governed.ni_is_speaker)
 }
 
 fn spares_the_causing(function: &[Token]) -> bool {
@@ -1035,7 +1121,7 @@ pub fn agent_active_stem(input: &ChainInput<'_>, state: &ChainState, passive: &S
     if agentless && !keeps_object && !semantic_class::has(lemma, SemClass::AgentlessAdversityVerb) {
         return None;
     }
-    if agent_active_form_blocked(input, state, op) {
+    if is_compound_passive(&state.stem.text) || agent_active_form_blocked(input, state, op) {
         return None;
     }
     let object_free = !governs_object_argument(input);
@@ -1124,6 +1210,7 @@ fn passive_can_turn_active(
         && (input.sino_verbal_passive_stem.is_some()
             || input.is_suru_bunsetsu
             || passive.text == format!("{}지", state.stem.a_form())
+            || (passive.text == state.stem.text && !reads_as_passive(&state.stem.text))
             || is_affix_passive(&state.stem, passive));
     let lexical_exception = lexical.is_some() && semantic_class::has(lemma, SemClass::ActiveLexicalPassiveVerb);
     let unmerged_sahen_active = sahen_active && !input.is_suru_bunsetsu;
@@ -1229,6 +1316,21 @@ fn compelled_tail_shape(after_passive: &[Token]) -> Option<(CompelledTense, Comp
     Some((CompelledTense::Past, ending))
 }
 
+fn closes_with_final_denied_past(
+    after_passive: &[Token],
+    ctx: &crate::transfer::grammar::NeighborContext<'_>,
+) -> bool {
+    let Some(last) = after_passive.iter().rposition(|token| !token.is(pos::FINAL_PARTICLE)) else {
+        return false;
+    };
+    let past = &after_passive[last];
+    starts_with_negation(after_passive)
+        && past.is_ta_aux()
+        && past.form.is(JaForm::Terminal)
+        && after_passive[..last].iter().all(|token| token.is(pos::AUX_VERB))
+        && ctx.next.is_final()
+}
+
 fn compelled_obligation_applies(
     ctx: &crate::transfer::grammar::NeighborContext<'_>,
     form: CompelledForm,
@@ -1266,16 +1368,55 @@ pub fn causative_passive_agent_stem(input: &ChainInput<'_>, state: &ChainState) 
         &state.stem,
         input.ctx,
         verb.lemma.as_ref(),
+        verb.lemma_base(),
         bare_sahen,
         input.is_suru_bunsetsu,
         after_passive,
     )
 }
 
+pub fn causative_passive_able(input: &ChainInput<'_>, state: &ChainState) -> bool {
+    let (Some(verb), Some(after_passive)) =
+        (input.content.last(), input.tokens.get(state.cursor + 2..))
+    else {
+        return false;
+    };
+    let takes_causee = crate::verb_transitivity::transitivity_of_verb(verb.lemma_base())
+        != Some(Transitivity::Transitive);
+    let does_own_task = input.content.len() == 1 && verb.is_suru_verb();
+    takes_causee
+        && !does_own_task
+        && !input.ctx.scope.passive_agent_before()
+        && input.ctx.scope.agent_active_node.is_none()
+        && reads_as_able(after_passive)
+        && governed_or_adjacent_object(input).is_some_and(argument_is_person)
+}
+
+fn governed_or_adjacent_object<'a>(input: &ChainInput<'a>) -> Option<&'a [Token]> {
+    governed_object_content(input).or_else(|| {
+        let (env, index) = input.ctx.prev.lazy.env_and_index()?;
+        let before = index.checked_sub(1)?;
+        is_marked_nominal(&env, before, "を").then(|| env.segments[before].content(env.tokens))
+    })
+}
+
+fn reads_as_able(after_passive: &[Token]) -> bool {
+    if starts_with_negation(after_passive) {
+        return true;
+    }
+    let Some(ta) = after_passive.iter().position(Token::is_ta_aux) else {
+        return true;
+    };
+    after_passive.get(ta + 1).is_some_and(|next| {
+        next.is_ka_particle() || (next.is_da_aux() && next.form.is(JaForm::Conditional))
+    })
+}
+
 pub fn person_agent_causative_stem(
     stem: &Stem,
     ctx: &crate::transfer::grammar::NeighborContext<'_>,
     verb_lemma: &str,
+    base_lemma: &str,
     bare_sahen: bool,
     is_suru_bunsetsu: bool,
     after_passive: &[Token],
@@ -1284,7 +1425,12 @@ pub fn person_agent_causative_stem(
     let person_dative_agent = ctx.scope.agent_active_node.is_some()
         && ctx.scope.agent_active_dative
         && !ctx.scope.agent_active_first_person;
-    if !person_dative_agent || !closes_with_final_past(after_passive, ctx) {
+    if !person_dative_agent {
+        return None;
+    }
+    let denied = crate::verb_transitivity::is_intransitive_verb(base_lemma)
+        && closes_with_final_denied_past(after_passive, ctx);
+    if !denied && !closes_with_final_past(after_passive, ctx) {
         return None;
     }
     let uncompelled = has(verb_lemma, SemClass::CompulsionNeutralVerb)
@@ -1295,7 +1441,11 @@ pub fn person_agent_causative_stem(
         return None;
     }
     let mut caused = causative_stem(stem, is_suru_bunsetsu);
-    if !ctx.prev.forced_manner_before() && !has(verb_lemma, SemClass::CompulsionAdverblessVerb) {
+    if denied {
+        caused = spared_causative(stem, caused);
+    }
+    let adverbless = denied || has(verb_lemma, SemClass::CompulsionAdverblessVerb);
+    if !ctx.prev.forced_manner_before() && !adverbless {
         caused.text.insert_str(0, COMPELLED_ADVERB);
     }
     Some(caused)
@@ -1533,6 +1683,10 @@ pub fn rareru_is_passive_by_clause(input: &ChainInput<'_>, state: &ChainState) -
     if prohibits_with_yo(after, input.tokens.get(state.cursor + 2)) {
         return true;
     }
+    let voice = &input.tokens[state.cursor];
+    if input.content.last().is_some_and(|main| is_v2_after_voice(main, voice, after)) {
+        return !cues.object() || !rareru_object_within_ability(input);
+    }
     let negated = is_negative_aux(after);
     let blamed = cues.blame_object() && input.content.last().is_some_and(|verb| verb.lemma.as_ref() == "責める");
     if negated || cues.achievement() {
@@ -1591,10 +1745,7 @@ fn object_noun_in(input: &ChainInput<'_>, class: SemClass) -> bool {
         .is_some_and(|noun| semantic_class::has_exact_lemma(noun, class))
 }
 
-pub fn rareru_object_within_ability(input: &ChainInput<'_>) -> bool {
-    if !input.ctx.before.object() {
-        return false;
-    }
+fn verb_gains_object(input: &ChainInput<'_>) -> bool {
     let Some(verb) = input.content.last() else {
         return false;
     };
@@ -1602,17 +1753,78 @@ pub fn rareru_object_within_ability(input: &ChainInput<'_>) -> bool {
     let gains = (rareru_pins_potential(lemma) && !semantic_class::has(lemma, SemClass::RareruHarmedObjectVerb))
         || semantic_class::has_sym(verb.lemma.sym(), SemClass::RareruObjectPotentialVerb)
         || semantic_class::has(lemma, SemClass::RareruObjectGainVerb);
-    if input.next_first().is_some_and(|next| semantic_class::has_exact_lemma(next, SemClass::RareruTroubleEvaluation)) {
-        return false;
-    }
     gains
-        || input.ctx.before.achievement()
-        || next_is_good_wish(input)
-        || next_is_glad(input)
         || (verb.lemma_base() == "見る" && object_noun_in(input, SemClass::RareruSceneryNoun))
         || (verb.lemma_base() == "付ける" && object_noun_in(input, SemClass::RareruSettledMatterNoun))
         || (semantic_class::has(lemma, SemClass::RareruPersonTargetVerb)
             && governed_object_content(input).is_some_and(crate::transfer::context::is_person_object))
+}
+
+fn next_is_trouble(input: &ChainInput<'_>) -> bool {
+    input.next_first().is_some_and(|next| semantic_class::has_exact_lemma(next, SemClass::RareruTroubleEvaluation))
+}
+
+pub fn rareru_object_within_ability(input: &ChainInput<'_>) -> bool {
+    if !input.ctx.before.object() || input.content.is_empty() || next_is_trouble(input) {
+        return false;
+    }
+    verb_gains_object(input)
+        || input.ctx.before.achievement()
+        || next_is_good_wish(input)
+        || next_is_glad(input)
+}
+
+fn told_as_done(rest: &[Token]) -> bool {
+    match rest {
+        [te, after @ ..] if te.is_te_de() => {
+            !after.first().is_some_and(|token| token.is(pos::VERB_NON_INDEPENDENT))
+        }
+        [ta, ..] => ta.is_ta_aux() && !ta.form.is(JaForm::Conditional),
+        [] => false,
+    }
+}
+
+fn head_keeps_ability(head: &Token) -> bool {
+    let surface = head.surface.sym();
+    !head.is(pos::NOUN)
+        || semantic_class::has_sym(surface, SemClass::RareruPotentialHeadNoun)
+        || semantic_class::has_sym(surface, SemClass::RareruAbilityHeadNoun)
+        || crate::transfer::context::is_person_object(std::slice::from_ref(head))
+}
+
+fn past_modifies_thing(input: &ChainInput<'_>, rest: &[Token]) -> bool {
+    matches!(rest, [ta] if ta.is_ta_aux())
+        && input.adnominal_head_first().is_some_and(|head| !head_keeps_ability(head))
+}
+
+pub fn quitting_open_to_anyone(state: &ChainState, input: &ChainInput<'_>) -> bool {
+    let quits = input.content.last().is_some_and(is_quit_verb);
+    let unfinished = matches!(
+        input.tokens.get(state.cursor..),
+        Some([rareru] | [rareru, _, _]) if rareru.is_lemma(pos::AUX_VERB, "られる")
+    ) && (state.cursor + 1 == input.tokens.len() || rareru_tail_is_resemblance(input, state));
+    quits
+        && unfinished
+        && input.adnominal_head_first().is_some()
+        && input.ctx.scope.agent_active_node.is_none()
+        && !input.ctx.scope.passive_agent_before()
+}
+
+pub fn object_gain_reads_as_ability(state: &ChainState, input: &ChainInput<'_>) -> bool {
+    let rareru = input.tokens.get(state.cursor).is_some_and(|voice| voice.is_lemma(pos::AUX_VERB, "られる"));
+    let handed_over = input.content.last().is_some_and(|verb| {
+        semantic_class::has_sym(verb.lemma.sym(), SemClass::RareruObjectPotentialVerb)
+    });
+    let rest = input.tokens.get(state.cursor + 1..).unwrap_or_default();
+    rareru
+        && input.ctx.before.object()
+        && !input.ctx.scope.passive_agent_before()
+        && told_as_done(rest)
+        && !past_modifies_thing(input, rest)
+        && !handed_over
+        && !next_is_trouble(input)
+        && verb_gains_object(input)
+        && receive_converse(&state.stem).is_none()
 }
 
 fn object_undergoes_deed(input: &ChainInput<'_>, state: &ChainState) -> bool {
@@ -1620,7 +1832,35 @@ fn object_undergoes_deed(input: &ChainInput<'_>, state: &ChainState) -> bool {
     let after_masu = tail.iter().find(|token| !token.is_lemma(pos::AUX_VERB, "ます"));
     let links_clause = tail.is_empty() && input.tokens[state.cursor].form.is(JaForm::Continuative);
     let settled = links_clause || after_masu.is_some_and(|token| token.is_ta_aux() || token.is_te_de());
-    settled && !rareru_object_within_ability(input)
+    fears_deed(tail) || ((settled || supposes_deed(input, tail)) && !rareru_object_within_ability(input))
+}
+
+fn fears_deed(tail: &[Token]) -> bool {
+    let after_demo = match tail {
+        [demo, rest @ ..] if demo.is_surface(pos::ADVERBIAL_PARTICLE, "でも") => rest,
+        [de, mo, rest @ ..]
+            if de.surface.as_ref() == "で" && mo.is_surface(pos::BINDING_PARTICLE, "も") => rest,
+        _ => return false,
+    };
+    matches!(after_demo, [suru, tara, ..] if suru.is_suru_verb() && is_ta_or_tara_lemma(tara))
+}
+
+fn supposes_deed(input: &ChainInput<'_>, tail: &[Token]) -> bool {
+    let after_masu = tail.iter().position(|token| !token.is_masu()).map(|at| &tail[at..]);
+    let Some([tara, wish @ ..]) = after_masu else {
+        return false;
+    };
+    tara.is_lemma(pos::AUX_VERB, "たら")
+        && wish.iter().all(|token| token.pos.starts_with("補助記号"))
+        && !next_is_wondering_degree(input)
+        && !input.content.last().is_some_and(|verb| {
+            semantic_class::has(verb.lemma.as_ref(), SemClass::RareruSupposedFeatVerb)
+        })
+        && input.next_first().is_some()
+}
+
+fn next_is_wondering_degree(input: &ChainInput<'_>) -> bool {
+    input.next_first().is_some_and(|next| semantic_class::has_exact_lemma(next, SemClass::RareruWonderingDegree))
 }
 
 fn next_is_glad(input: &ChainInput<'_>) -> bool {
@@ -1959,10 +2199,27 @@ fn formed_passive_stem(
         );
         return (formed, PassiveFormation::Productive);
     }
-    affix_passive_stem(stem).map(lexical_form).unwrap_or_else(|| {
+    affix_passive_stem(stem).map(lexical_form).or_else(|| kept_as_passive(stem)).unwrap_or_else(|| {
         let formed = Stem::layered_regular(stem, Layer::passive(PassiveForm::Eojida, Join::A, "지"));
         (formed, PassiveFormation::Productive)
     })
+}
+
+fn kept_as_passive(stem: &Stem) -> Option<(Stem, PassiveFormation)> {
+    if stem.outer_is_causative() {
+        return None;
+    }
+    let formation = if is_compound_passive(&stem.text) {
+        PassiveFormation::Lexical
+    } else if crate::verb_government::korean_stem_has_no_object_slot(&stem.text)
+        && (reads_as_passive(&stem.text) || stem.korean_kind() == PredKind::Action)
+    {
+        PassiveFormation::Productive
+    } else {
+        return None;
+    };
+    let op = PredOp::Passive { form: PassiveForm::Eojida, lexical: true };
+    Some((stem.clone().marked(op), formation))
 }
 
 fn affix_passive_stem(stem: &Stem) -> Option<Stem> {
@@ -1971,7 +2228,7 @@ fn affix_passive_stem(stem: &Stem) -> Option<Stem> {
     }
     let passive = lexical_passive_of(&stem.text)?;
     let op = PredOp::Passive { form: PassiveForm::Eojida, lexical: true };
-    Some(Stem::regular(passive.to_string(), PredKind::Action).derived_from(stem).marked(op))
+    Some(Stem::new(passive, PredKind::Action).derived_from(stem).marked(op))
 }
 
 fn is_affix_passive(active: &Stem, passive: &Stem) -> bool {
@@ -2147,6 +2404,8 @@ pub struct KotoCues {
     pub sometimes: bool,
     pub host_negated: bool,
     pub involuntary: bool,
+    pub thing_gap: bool,
+    pub matter: bool,
 }
 
 struct KotoSpan<'a> {
@@ -2168,7 +2427,12 @@ impl<'a> KotoSpan<'a> {
         }
         let (particle, existence, len) = match tokens.get(offset + 1)? {
             p if p.is(pos::PARTICLE) => (p.surface.as_ref(), tokens.get(offset + 2)?, offset + 3),
-            e if past || e.is_lemma_untagged(pos::ADJECTIVE, "無い") => ("", e, offset + 2),
+            e if past
+                || e.is_lemma_untagged(pos::ADJECTIVE, "無い")
+                || e.is_lemma(pos::VERB, "有る") =>
+            {
+                ("", e, offset + 2)
+            }
             _ => return None,
         };
         let is_aru = existence.lemma.as_ref() == "有る";
@@ -2260,6 +2524,9 @@ fn announcement_possibility(
     span.particle == "が"
         && !facts.frequent
         && !cues.host_negated
+        && !cues.thing_gap
+        && !cues.question
+        && !rest.iter().any(|t| t.is_surface(pos::FINAL_PARTICLE, "か"))
         && !stem.outer_is_potential()
         && (rest.iter().any(|t| {
             t.is(pos::PARTICLE)
@@ -2278,8 +2545,23 @@ fn announcement_possibility(
                     .is_some_and(|t| t.form.is(JaForm::Continuative))))
 }
 
+fn koto_matter(span: &KotoSpan, stem: &Stem) -> Option<AuxMatch> {
+    let phrase = match span.particle {
+        "が" => " 게 있",
+        "は" => " 건 있",
+        "も" => " 것도 있",
+        "" => " 거 있",
+        _ => return None,
+    };
+    let layer = Layer::phrase(Join::Adnominal { past: false }, phrase, PredKind::Existence);
+    Some(AuxMatch::new(Stem::layered_regular(stem, layer), span.len, "Matter"))
+}
+
 fn koto_occasion(span: &KotoSpan, stem: &Stem, cues: &KotoCues) -> Option<AuxMatch> {
     let facts = KotoOccasionFacts::of(span, cues);
+    if cues.matter && !facts.frequent && !cues.host_negated {
+        return koto_matter(span, stem);
+    }
     if announcement_possibility(span, stem, cues, &facts) {
         return Some(AuxMatch::new(potential_stem(stem), span.len, "Possibility"));
     }
@@ -2297,7 +2579,10 @@ fn koto_occasion(span: &KotoSpan, stem: &Stem, cues: &KotoCues) -> Option<AuxMat
         ("は", false) if facts.negated && koto_need_reading(span, cues) => ("필요", "는"),
         ("は", false) => ("일", "은"),
         ("も", true) => ("때", "도"),
+        ("も", false) if cues.thing_gap => ("일", "도"),
         ("も", false) => ("수", "도"),
+        ("", true) => ("때", ""),
+        ("", false) => ("일", ""),
         _ => return None,
     };
     let (join, text) = if possible_stem && noun == "일" {
@@ -2345,6 +2630,7 @@ fn koto_no_occasion(span: &KotoSpan, stem: &Stem, cues: &KotoCues) -> Option<Aux
     let noun = match span.particle {
         "は" if seeming => "일은",
         "も" if seeming => "일도",
+        "" if cues.thing_gap => "일",
         "" if cues.involuntary && !cues.advice => "일이",
         "" => "필요",
         "が" => "일이",

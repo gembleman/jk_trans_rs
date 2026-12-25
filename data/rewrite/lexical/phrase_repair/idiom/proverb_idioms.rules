@@ -117,3 +117,12 @@ rule proverb.ni_me_ga_arimasen =
     ari:[p=動詞 l=有る adj]{token(s=ない p=形容詞-非自立可能 l="目がない_사족을 못 쓰" t=形容詞 f=終止形-一般)}
     masu:[p=助動詞 l=ます adj]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)}
     n:[p=助動詞 l=ず adj]{blank}
+
+rule proverb.no_ue_wo_iku_person =
+    (< [p=代名詞|名詞-固有名詞-人名 | sc=person | p=接尾辞 s=さん|くん|君|ちゃん|様])
+    (!< [l=此れ|其れ|彼れ|此処|其処|彼処|何処])
+    no:[p=助詞-格助詞 s=の]{token(s=より p=助詞-格助詞 l=より t= f=)}
+    ue:[p=名詞 s=上 adj]{token(s=一枚上手 p=名詞-普通名詞-一般 l="一枚上手_한 수 위" t= f=)}
+    wo:[p=助詞-格助詞 s=を adj]{blank}
+    iku:[p=動詞 l=行く f=連体形 adj]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)}
+    (> [p=名詞|代名詞 nc=person])

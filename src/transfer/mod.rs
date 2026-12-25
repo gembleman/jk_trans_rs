@@ -110,6 +110,7 @@ fn plan_document(
     options: &Options,
 ) -> PlannedDocument {
     stage_counts::count(LineCount::PlanDocument, 1);
+    tame_sites::start_recording(options.tame_sites);
     let register = LineRegister::of_spoken(is_spoken_register_line(&grammar.tokens));
     let line = Line::new(document, grammar, register);
     let tokens = line.tokens();
@@ -128,7 +129,7 @@ fn plan_document(
         state: planner::PlannerState {
             claims,
             event_claims,
-            nodes: Vec::with_capacity(tokens.len()),
+            nodes: Vec::with_capacity(tokens.len()).into(),
             chain_trace_lines: Vec::new(),
             census: Census::default(),
             fallback_count: 0,
@@ -184,6 +185,7 @@ fn plan_document(
     planner::settle_dead_ends(&mut planner.state.chain_trace_lines, &planner.state.nodes);
     let facts = line_facts.flags.env(tokens, line.origins(), &line_facts.segments);
     benefactive_frame::mark_givers(&mut planner.state.nodes, &facts, facts.morau_bindings());
+    kana_name_agent::mark_name_agents(&mut planner.state.nodes, &facts);
     let mut omission_rows = Vec::new();
     if register.is_spoken() {
         if options.omission_sites {
@@ -205,7 +207,7 @@ fn plan_document(
     }
     sentence_seal::seal_sentence_end(&mut planner.state.nodes, &line_facts);
     let cover_seed = (!resolve::failing(&planner.state.nodes).is_empty()).then(|| CoverSeed {
-        nodes: planner.state.nodes.clone(),
+        nodes: planner.state.nodes.to_vec(),
         reading: if options.ledger { reading.clone() } else { ReadingLedger::default() },
         punct_planned: if options.ledger { planner.state.punct_planned.clone() } else { Vec::new() },
     });
@@ -232,6 +234,11 @@ fn plan_document(
     } else {
         Vec::new()
     };
+    let tame_sites = if options.tame_sites {
+        tame_sites::TameSite::collect(line)
+    } else {
+        Vec::new()
+    };
     let benefactive_frames = if options.benefactive_frames {
         let kakari = line_facts.flags.kakari();
         benefactive_frame::BenefactiveFrame::collect(tokens, &line_facts.segments, kakari)
@@ -240,7 +247,7 @@ fn plan_document(
     };
     let mut translation = render_plan(
         TransferPlan {
-            nodes: planner.state.nodes,
+            nodes: planner.state.nodes.into_vec(),
             unknown: planner::unresolved_surfaces(planner.state.unknown),
             reading,
             fallbacks: planner.state.fallbacks,
@@ -263,6 +270,7 @@ fn plan_document(
     translation.hou_sites = sites;
     translation.teiru_sites = teiru_sites;
     translation.kara_sites = kara_sites;
+    translation.tame_sites = tame_sites;
     translation.benefactive_frames = benefactive_frames;
     translation.omission_sites = omission_rows;
     translation.rule_events = rule_log::take();

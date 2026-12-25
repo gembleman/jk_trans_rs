@@ -251,6 +251,9 @@ fn path_dekiru(probe: &PathProbe, unknown_words: &mut Vec<String>) -> PathStep {
         ));
     }
     if is_dekiru_content(probe.tokens) {
+        if let Some(stem) = aux_verb::verb_noun_potential_stem(probe.dictionary, probe.tokens) {
+            return PathStep::Done(Some(stem));
+        }
         return PathStep::Done(sahen_verb_stem(
             probe.dictionary,
             probe.tokens,
@@ -388,7 +391,12 @@ fn head_dictionary_stem(probe: &PathProbe) -> Option<Stem> {
     let korean_adjective =
         !head_is_potential && dictionary_reads_as_korean_adjective(role, voice, kind, entry);
     let stem = Stem::from_entry_korean(entry, kind, korean_adjective)?;
-    let is_potential =
-        head_is_potential && !NON_VOLITIONAL_NARU_STEMS.contains(&stem.text.as_str());
+    let is_potential = head_is_potential
+        && !tag_names_a_quality(head, kind)
+        && !NON_VOLITIONAL_NARU_STEMS.contains(&stem.text.as_str());
     Some(if is_potential { potential_stem(&stem) } else { stem })
+}
+
+fn tag_names_a_quality(head: &Token, kind: PredKind) -> bool {
+    !head.lemma.sense_tail().is_empty() && kind == PredKind::Descriptive
 }

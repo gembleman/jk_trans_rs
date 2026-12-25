@@ -103,6 +103,39 @@ rule tsuu.quote_nda =
     (!> [p=助動詞 f=意志推量形])
     => tte => split(token(s=っ p=助詞-格助詞 l=と t= f= k=ト fresh) + token(s=て p=動詞-一般 l=言う t=五段-ワア行 f=連体形-一般 k= fresh))
 
+rule tsuu.contracted_suru_prohibition =
+    [s=すん p=感動詞]{token(p=動詞-非自立可能 l=為る t=サ行変格 f=終止形-撥音便 k=スン)}
+    (> [s=な|なっつ adj])
+
+rule tsuu.contracted_suru_prohibition_tte =
+    [s=すん p=感動詞]{token(p=動詞-非自立可能 l=為る t=サ行変格 f=終止形-撥音便 k=スン)}
+    なっ:[p=動詞 l=成る s=なっ adj]
+    て:[p=助詞-接続助詞 s=て adj]
+    => なっ, て => split(token(s=な p=助詞-終助詞 l=な t= f= k=ナ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
+
+rule tsuu.prohibition_nuts =
+    (< [p=動詞 f=終止形|連体形|終止形-撥音便|連体形-撥音便])
+    [s=なっつ p=名詞]{split(token(s=な p=助詞-終助詞 l=な t= f= k=ナ fresh) + token(s=っつ p=助動詞 l=つう t=五段-ワア行 f=終止形-一般 k=ツ fresh))}
+    (> [s=の p=助詞])
+    (!> [s=の] [s=に])
+
+rule tsuu.prohibition_nuts_concessive =
+    (< [p=動詞|感動詞])
+    [s=なっつ p=名詞]{split(token(s=な p=助詞-終助詞 l=な t= f= k=ナ fresh) + token(s=っ p=助詞-格助詞 l=と t= f= k=ト fresh) + token(s=つ p=動詞-一般 l=言う t=五段-ワア行 f=連体形-一般 k=ツ fresh))}
+    (> [p=助詞-準体助詞 s=の]? [p=助詞-格助詞 s=に])
+
+rule tsuu.quote_ttsu_concessive =
+    [p=助動詞 l=つう s=っつ]{split(token(s=っ p=助詞-格助詞 l=と t= f= k=ト fresh) + token(s=つ p=動詞-一般 l=言う t=五段-ワア行 f=連体形-一般 k=ツ fresh))}
+    (> [p=助詞-準体助詞 s=の]? [p=助詞-格助詞 s=に])
+
+rule tsuu.quote_ttsuu_concessive =
+    [p=助動詞 l=つう s=っつう]{split(token(s=っ p=助詞-格助詞 l=と t= f= k=ト fresh) + token(s=つう p=動詞-一般 l=言う t=五段-ワア行 f=連体形-一般 k=ツー fresh))}
+    (> [p=助詞-準体助詞 s=の]? [p=助詞-格助詞 s=に])
+
+rule tsuu.quote_ttsuu_long_concessive =
+    [p=助動詞 l=つう s=っつー]{split(token(s=っ p=助詞-格助詞 l=と t= f= k=ト fresh) + token(s=つー p=動詞-一般 l=言う t=五段-ワア行 f=連体形-一般 k=ツー fresh))}
+    (> [p=助詞-準体助詞 s=の]? [p=助詞-格助詞 s=に])
+
 rule tsuu.quote_ttsu_te =
     tte:[p=助動詞 l=つう s=っつっ]
     (> [p=助詞-接続助詞 s=て adj])

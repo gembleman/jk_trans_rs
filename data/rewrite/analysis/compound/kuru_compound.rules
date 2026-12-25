@@ -33,3 +33,10 @@ rule kuru_compound.kanji_ki =
 rule kuru_compound.causative_read_as_kitasu =
     [p=動詞-一般 l=来す s=来さ f=未然形-一般]{token(p=動詞-非自立可能 l=来る t=カ行変格 f=未然形-一般)}
     [p=助動詞 l=せる]{token(l=させる)}
+
+rule kuru_compound.meguru_arrival =
+    (!< [p=助詞-格助詞 s=を] [!p=補助記号]*?)
+    v:[p=動詞 l=巡る]
+    te:[p=助詞-接続助詞 s=て adj]
+    k:[p=動詞 l=来る adj]
+    => v, te, k => merge(s=$s p=動詞-一般 l=訪れる t=$k.t f=$k.f fresh=和)

@@ -11,8 +11,9 @@ use crate::sahen_passive::{
     DANG_PASSIVE_STEM,
 };
 use crate::transfer::bunsetsu::{
-    ends_in_suru_noun, sahen_host_transitivity, sahen_host_passive_form,
+    ends_in_suru_verb_noun, sahen_host_transitivity, sahen_host_passive_form,
 };
+use crate::transfer::grammar::nominal_chain::role::argument_is_person;
 use super::tail_prep::is_kudasai_request_form;
 use crate::transfer::rewrite_table::CommonList;
 use crate::transfer::decision::{self, DecisionPoint};
@@ -32,10 +33,10 @@ pub use aux_verb::compound_layer::check as check_compound_layers;
 pub use compound_prefix::check as check_compound_prefixes;
 pub use humble_offer::check as check_humble_offer;
 pub use suru_passive_value::check as check_suru_passive;
-use compound_prefix::compound_prefix_stem;
+pub use compound_prefix::compound_prefix_stem;
 use humble_offer::humble_offer_stem;
 use nominalized_verb::{
-    clause_gloss_stem, is_hada_adjective_gloss, lacks_hada_verb, nominalized_verb_stem,
+    clause_gloss_stem, is_hada_adjective_gloss, is_native_noun, lacks_hada_verb, nominalized_verb_stem,
     with_hada_suffix,
 };
 use paths::predicate_stem_paths;
@@ -173,7 +174,7 @@ fn is_sahen_host(token: &Token) -> bool {
 }
 
 fn ends_in_sahen_host(before_verb: &[Token]) -> bool {
-    before_verb.last().is_some_and(is_sahen_host) || ends_in_suru_noun(before_verb)
+    before_verb.last().is_some_and(is_sahen_host) || ends_in_suru_verb_noun(before_verb)
 }
 
 fn is_sahen_light_verb(content_tokens: &[Token], light_verb: &str) -> bool {
@@ -262,7 +263,7 @@ pub fn suru_passive_role(
             Some(SuruPassive {
                 attach: true,
                 host_form,
-                sahen_host: ends_in_suru_noun(content)
+                sahen_host: ends_in_suru_verb_noun(content)
                     .then(|| host_subject_reading(host_form, sahen_host_transitivity(content))),
                 ..SuruPassive::new(host_passive_form(last).suffix_stem()?)
             })
@@ -271,7 +272,7 @@ pub fn suru_passive_role(
             if !particles.is_empty()
                 && particles.iter().all(is_subject_or_focus_particle)
                 && is_passive_host_noun(content)
-                && (ends_in_suru_noun(content)
+                && (ends_in_suru_verb_noun(content)
                     || semantic_class::has_sym(last.surface.sym(), SemClass::ActionNounWithoutVs)) =>
         {
             focus_particle_passive(content, last, particles)
@@ -325,6 +326,7 @@ fn object_act_is_suffered(
     let mut speaker_or_agent = agent_particle
         .and_then(|particle| particle.checked_sub(1))
         .is_some_and(|agent| !is_first_person_pronoun(&tokens[agent]));
+    let mut thing_subject = false;
     let object_segment = index.saturating_sub(1);
     let earlier = segments[..object_segment].iter().rev().take(SUBJECT_LOOKBACK_SEGMENTS);
     for segment in earlier.take_while(|segment| segment.kind == BunsetsuKind::Nominal) {
@@ -337,12 +339,58 @@ fn object_act_is_suffered(
                 return false;
             }
             speaker_or_agent |= content.first().is_some_and(is_first_person_pronoun);
+            thing_subject |= function.iter().any(Token::is_ga_case_particle)
+                && !argument_is_person(content);
         }
         speaker_or_agent |= function.iter().any(|particle| particle.surface.as_ref() == "から")
             && crate::transfer::context::is_agent_noun(content);
     }
     let wished = segments[index].function(tokens).iter().any(|aux| aux.is_lemma(pos::AUX_VERB, "たい"));
-    speaker_or_agent || wished
+    speaker_or_agent
+        || wished
+        || (!thing_subject
+            && is_act_upon_a_person(object)
+            && !asks_politely(&tokens[segments[index].span.start..])
+            && !remarks_on_someone(&segments[index], tokens)
+            && !has_honorific_person_head(tokens, segments, index))
+}
+
+fn remarks_on_someone(predicate: &Bunsetsu, tokens: &[Token]) -> bool {
+    matches!(
+        predicate.function(tokens),
+        [voice, particle, ..]
+            if voice.form.function.ends_clause() && particle.is(pos::FINAL_PARTICLE)
+    )
+}
+
+const HARMFUL_TREATMENT_CODES: [&str; 2] = ["1.3680.07", "1.3683"];
+
+fn is_act_upon_a_person(object: &[Token]) -> bool {
+    let Some(host) = object.last() else {
+        return false;
+    };
+    suru_passive_value::lookup(PassiveFrame::Wo, host).is_some()
+        || sahen_host_passive_form(object).is_some_and(SahenPassive::is_received)
+        || semantic_class::has_sym(host.surface.sym(), SemClass::VictimPassive)
+        || crate::noun_facet::token_wlsp_codes(object, object.len() - 1)
+            .any(|code| HARMFUL_TREATMENT_CODES.iter().any(|group| code.starts_with(group)))
+}
+
+pub(super) fn asks_politely(rest: &[Token]) -> bool {
+    let sentence = rest.split_inclusive(|token| token.is(pos::PERIOD)).next().unwrap_or_default();
+    let polite =
+        sentence.iter().any(|token| token.is_lemma(pos::AUX_VERB, "ます") || token.is_desu_aux());
+    polite
+        && sentence
+            .iter()
+            .any(|token| token.is_question_mark() || token.is_lemma(pos::FINAL_PARTICLE, "か"))
+}
+
+fn has_honorific_person_head(tokens: &[Token], segments: &[Bunsetsu], index: usize) -> bool {
+    segments
+        .get(index + 1)
+        .and_then(|head| head.content(tokens).first())
+        .is_some_and(|noun| noun.surface.starts_with('方'))
 }
 
 fn is_first_person_pronoun(token: &Token) -> bool {
@@ -350,12 +398,12 @@ fn is_first_person_pronoun(token: &Token) -> bool {
         && semantic_class::has_sym(token.surface.sym(), SemClass::PlanFirstPersonSurface)
 }
 
-fn is_respectfully_addressed(token: &Token) -> bool {
+pub(super) fn is_respectfully_addressed(token: &Token) -> bool {
     semantic_class::is_honored_title(token)
         || semantic_class::has_sym(token.surface.sym(), SemClass::RespectfulListener)
 }
 
-fn names_own_body_or_state(object: &[Token]) -> bool {
+pub(super) fn names_own_body_or_state(object: &[Token]) -> bool {
     object.last().is_some_and(|noun| {
         semantic_class::has_sym(noun.surface.sym(), SemClass::OwnStateNoun)
             || crate::noun_class::token_noun_classes(noun)
@@ -572,7 +620,8 @@ pub fn omoidasu_transitive(content: &[Token], function: &[Token], object_before:
     let [only] = content else {
         return false;
     };
-    if !only.is_lemma(pos::VERB, "思い出す") || !only.conjugation_type.is(ctype::GODAN) {
+    let governs_object = only.conjugation_type.is(ctype::GODAN) || only.mark.object_potential;
+    if !only.is_lemma(pos::VERB, "思い出す") || !governs_object {
         return false;
     }
     let first = function.first();
@@ -625,6 +674,14 @@ pub fn is_passive_result_state_content(content_tokens: &[Token]) -> bool {
     })
 }
 
+pub fn is_passive_result_compound_content(content_tokens: &[Token]) -> bool {
+    content_tokens.last().is_some_and(|token| {
+        let key = teiru_aspect::lexical_key(token);
+        token.is(pos::VERB)
+            && semantic_class::ends_with_class(key, SemClass::PassiveResultCompoundTail)
+    })
+}
+
 pub fn is_progressive_present_content(content_tokens: &[Token]) -> bool {
     content_tokens.last().is_some_and(|token| {
         token.is(pos::VERB)
@@ -666,7 +723,8 @@ pub fn is_dekiru_content(content_tokens: &[Token]) -> bool {
 pub const ACTIVE_SURU_SUFFIX: &str = "하";
 pub const BECOMING_SURU_SUFFIX: &str = "되";
 const SAHEN_VERB_POS: &str = "動詞-サ変";
-const NATIVE_NOUN_VERB_POS: &str = "動詞";
+const PLAIN_VERB_POS: &str = "動詞";
+const HADA_ENDING: &str = "하다";
 
 fn sahen_dictionary_verb_pos(
     dictionary: &Dictionary,
@@ -677,9 +735,14 @@ fn sahen_dictionary_verb_pos(
     if dictionary.has_exact_pos_entry(surface, SAHEN_VERB_POS) {
         return Some(SAHEN_VERB_POS);
     }
-    let replaces_hada_gloss = dictionary.has_exact_pos_entry(surface, NATIVE_NOUN_VERB_POS)
-        && lacks_hada_verb(last, noun_text);
-    replaces_hada_gloss.then_some(NATIVE_NOUN_VERB_POS)
+    let replaces_hada_gloss = dictionary.has_exact_pos_entry(surface, PLAIN_VERB_POS)
+        && lacks_hada_verb(last, noun_text)
+        && (is_native_noun(last) || recovered_gloss_stem(last, noun_text).is_none());
+    replaces_hada_gloss.then_some(PLAIN_VERB_POS)
+}
+
+fn is_hada_form_of(verb_gloss: &str, noun_text: &str) -> bool {
+    verb_gloss.strip_suffix(HADA_ENDING) == Some(noun_text)
 }
 
 fn sahen_dictionary_verb_stem(
@@ -694,7 +757,8 @@ fn sahen_dictionary_verb_stem(
         let entry = dictionary
             .lookup(&surface, pos)
             .and_then(|entry| accept_content_entry(entry, &surface))
-            .filter(|entry| !is_unusable_predicate_entry(*entry, PredKind::Action))?;
+            .filter(|entry| !is_unusable_predicate_entry(*entry, PredKind::Action))
+            .filter(|entry| pos == SAHEN_VERB_POS || !is_hada_form_of(entry.korean, noun_text))?;
         let stem = Stem::from_entry(entry, PredKind::Action)?;
         Some(stem.with_source(surface, LexVia::Dictionary))
     })
@@ -756,6 +820,16 @@ fn sahen_lexical_verb_stem(
         nominalized_verb_stem(dictionary, noun, noun_text)
             .or_else(|| recovered_gloss_stem(noun, noun_text))
     })
+}
+
+pub fn noun_does_as_own_verb(dictionary: &Dictionary, noun: &Token) -> bool {
+    let noun = std::slice::from_ref(noun);
+    let Some(noun_text) = join_nominal_words(&translate_content_words(dictionary, noun)) else {
+        return false;
+    };
+    let host = SahenHostTokens::unsplit(noun);
+    sahen_lexical_verb_stem(dictionary, &host, &noun_text, VoiceTail::Absent)
+        .is_some_and(|stem| !stem.text.ends_with(ACTIVE_SURU_SUFFIX))
 }
 
 fn recovered_gloss_stem(noun: &Token, noun_text: &str) -> Option<Stem> {
@@ -844,7 +918,8 @@ pub fn sahen_verb_stem(
     if !ends_in_sahen_host(noun_tokens) {
         return None;
     }
-    let words = translate_content_words(dictionary, noun_tokens);
+    let named_tokens = host.listed_phrase(dictionary).unwrap_or(noun_tokens);
+    let words = translate_content_words(dictionary, named_tokens);
     let (last, leading) = words.split_last()?;
     if last.unknown {
         return None;
@@ -950,6 +1025,8 @@ pub fn is_ra_dropped_potential(token: &Token) -> bool {
         && crate::transfer::lexicon::is_e_row_ichidan_lemma(lemma)
 }
 
+pub const ABILITY_KOREAN: &str = "수 있";
+
 fn shared_bytes(left: impl Iterator<Item = char>, right: impl Iterator<Item = char>) -> usize {
     left.zip(right).take_while(|(l, r)| l == r).map(|(l, _)| l.len_utf8()).sum()
 }
@@ -963,13 +1040,19 @@ fn differs_in_kana_only(surface: &str, lemma: &str) -> bool {
     })
 }
 
+fn sense_tells_ability(token: &Token) -> bool {
+    token.lemma.tail_kind() == crate::lemma::TailKind::Sense
+        && token.chosen_sense().is_none()
+        && token.lemma.sense_tail().contains(ABILITY_KOREAN)
+}
+
 pub fn godan_potential_core(token: &Token) -> Option<&str> {
     if (!token.is(pos::VERB) && !token.is_lemma(pos::SUFFIX_VERBAL, "がる"))
-        || (token.lemma_untagged() == "行く" && token.surface.starts_with('い'))
+        || (token.lemma_untagged() == "行く"
+            && token.surface.starts_with('い')
+            && !token.mark.repeated_potential)
         || !token.conjugation_type.is(ctype::SHIMO_ICHIDAN)
-        || (token.lemma.tail_kind() == crate::lemma::TailKind::Sense
-            && token.chosen_sense().is_none()
-            && !is_ra_dropped_potential(token))
+        || sense_tells_ability(token)
         || token.form.is(JaForm::Imperative)
     {
         return None;
@@ -1065,6 +1148,8 @@ pub fn godan_potential_dictionary_override<'d>(
     token: &Token,
 ) -> Option<crate::dictionary::EntryRef<'d>> {
     if token.lemma.gloss().is_some()
+        || token.mark.repeated_potential
+        || token.mark.object_potential
         || semantic_class::has_sym(token.lemma.sym(), SemClass::PlainPotentialVerb)
     {
         return None;

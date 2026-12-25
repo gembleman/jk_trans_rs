@@ -4,6 +4,7 @@ use crate::token::pos;
 use std::borrow::Cow;
 
 use crate::dictionary::Dictionary;
+use crate::ja_form::JaForm;
 use crate::mecab::{BoundaryKind, CostedDocument, LatticeConstraint, MecabAnalyzer, MecabError};
 use crate::nfkc::analysis_key_view;
 use crate::rewrite::{RewriteLog, Splice};
@@ -19,6 +20,7 @@ const CONTRACTION_VOWEL_ROWS: [&str; 3] = [
     "そとどほぼぽも",
 ];
 const ADJECTIVE_END: &str = "い";
+const MIN_SPELLED_ADJECTIVE_CHARS: usize = 3;
 
 struct VowelRestoration {
     start: usize,
@@ -129,6 +131,60 @@ fn site_replacements(text: &str, site: &LongVowelSite) -> Vec<VowelRestoration> 
         replacements.push(VowelRestoration::lengthened(position, ""));
     }
     replacements
+}
+
+fn spelled_vowel(text: &str, position: usize, cursor: usize) -> Option<&'static str> {
+    let previous = text[..position].chars().next_back()?;
+    let next = text[cursor..].chars().next()?;
+    if !is_plain_hiragana(previous) || !is_plain_hiragana(next) {
+        return None;
+    }
+    match hiragana_vowel(previous) {
+        Some('え') => Some("え"),
+        Some('い') => Some("い"),
+        _ => None,
+    }
+}
+
+fn read_without_spelling(original: &NormalizedDocument, position: usize, cursor: usize) -> bool {
+    original.tokens.iter().any(|normalized| {
+        let range = &normalized.source_range;
+        let token = &normalized.token;
+        let adjective = token.is(pos::ADJECTIVE) && range.start < position && cursor <= range.end;
+        let drawn_command = token.is(pos::VERB)
+            && token.form.is(JaForm::Imperative)
+            && range.end == position;
+        adjective || drawn_command
+    })
+}
+
+fn adjective_before_function_word(
+    document: &NormalizedDocument,
+    candidate: &str,
+    position: usize,
+    end: usize,
+) -> bool {
+    document.tokens.windows(2).any(|pair| {
+        let [word, next] = pair else { return false };
+        let range = word.source_range.clone();
+        range.start < position
+            && range.end == end
+            && word.token.is(pos::ADJECTIVE)
+            && candidate[range.clone()].chars().count() >= MIN_SPELLED_ADJECTIVE_CHARS
+            && !candidate[range].starts_with('っ')
+            && (next.token.is(pos::PARTICLE) || next.token.is(pos::AUX_VERB))
+    })
+}
+
+fn original_analysis<'a>(
+    analyzer: &MecabAnalyzer,
+    text: &str,
+    cached: &'a mut Option<CostedDocument>,
+) -> Result<&'a NormalizedDocument, MecabError> {
+    if cached.is_none() {
+        *cached = Some(analyzer.analyze_costed_with_constraints(text, &youon_constraints(text))?);
+    }
+    Ok(&cached.as_ref().expect("cached analysis exists").document)
 }
 
 fn word_adopted(
@@ -258,16 +314,29 @@ pub fn restore_long_vowel_words<'a>(
             cached = Some(costed);
             continue;
         }
+        if let Some(vowel) = spelled_vowel(&text, position, cursor)
+            && !read_without_spelling(
+                original_analysis(analyzer, &text, &mut cached)?,
+                position,
+                cursor,
+            )
+        {
+            let splice = Splice { start: position, end: cursor, with: vowel };
+            let Trial { text: candidate, costed } =
+                LineAnalyzer::new(analyzer).candidate(&text, &[splice])?;
+            let end = position + vowel.len();
+            if adjective_before_function_word(&costed.document, &candidate, position, end) {
+                log.record("long-vowel", position, cursor, vowel.len());
+                cursor = end;
+                text = Cow::Owned(candidate);
+                cached = Some(costed);
+                continue;
+            }
+        }
         let Some(site) = long_vowel_site(&text, position, cursor) else {
             continue;
         };
-        if cached.is_none() {
-            cached = Some(analyzer.analyze_costed_with_constraints(
-                &text,
-                &youon_constraints(&text),
-            )?);
-        }
-        let original = &cached.as_ref().expect("cached analysis exists").document;
+        let original = original_analysis(analyzer, &text, &mut cached)?;
         if site_blocked_by_analysis(original, &site) {
             continue;
         }

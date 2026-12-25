@@ -1,7 +1,7 @@
 pub use crate::key_mode::KeyMode;
 pub use crate::rewrite_syntax::token_cond::TextKey;
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum KeySourceIR {
     SurfaceRun,
     Token(TextKey),
@@ -10,21 +10,21 @@ pub enum KeySourceIR {
     Text(KeyMode),
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct KeyBucketIR<'a> {
     pub key: &'a str,
     pub start: u32,
     pub len: u32,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct SecondIndexIR<'a> {
     pub key: TextKey,
     pub buckets: &'a [KeyBucketIR<'a>],
     pub rows: &'a [u16],
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct RowIndexIR<'a> {
     pub column: u8,
     pub source: KeySourceIR,
@@ -34,7 +34,7 @@ pub struct RowIndexIR<'a> {
     pub second: Option<SecondIndexIR<'a>>,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct TableIndexIR<'a> {
     pub rows: Option<RowIndexIR<'a>>,
     pub unique: &'a [(&'a str, u16)],

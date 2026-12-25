@@ -29,6 +29,7 @@ class conj_head_ga sense = が
 class conj_head_and = し
 
 class copula_who_lemma sense = 誰
+class identity_who_lemma = 誰 何者 何奴 何方
 
 class wh_before_particle sense = 何 なに なん ナニ いつ 何時 誰 だれ どなた どこ 何処 どれ どちら どっち どの いくつ いくら どう どれほど
 

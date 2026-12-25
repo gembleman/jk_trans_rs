@@ -496,17 +496,25 @@ fn rareru_is_settled(input: &ChainInput<'_>, state: &ChainState) -> bool {
 fn rareru_reports_own_deed(input: &ChainInput<'_>, state: &ChainState) -> bool {
     rareru_is_settled(input, state)
         && !input.ctx.before.achievement()
-        && voice::governed_object_head(input).is_none_or(|noun| !is_own_noun(noun))
         && input.content.last().is_some_and(is_self_initiated_verb)
 }
 
 fn is_self_initiated_verb(verb: &Token) -> bool {
-    let key = headword_government_key_of(verb, false);
     verb.lemma_base() != "見る"
-        && verb_government::any_frame_has(key, SlotSet::DAT) != Some(true)
-        && !semantic_class::has(verb.lemma.as_ref(), SemClass::RareruPassiveAnyTailVerb)
-        && !semantic_class::has(verb.lemma.as_ref(), SemClass::RareruPassiveLeaningVerb)
+        && RECEIVED_BY_SUBJECT_CLASSES
+            .iter()
+            .all(|&class| !semantic_class::has(verb.lemma.as_ref(), class))
 }
+
+const RECEIVED_BY_SUBJECT_CLASSES: [SemClass; 7] = [
+    SemClass::ActiveRecipientVerb,
+    SemClass::RareruNegatedRecipientVerb,
+    SemClass::RareruAgentObjectExcludedVerb,
+    SemClass::RareruSubjectRecipientVerb,
+    SemClass::RareruPassiveAnyTailVerb,
+    SemClass::RareruPassiveAnyTailCompoundVerb,
+    SemClass::RareruPassiveLeaningVerb,
+];
 
 const OWN_NOUN_CLASSES: [NounClass; 7] = [
     NounClass::Body,
@@ -519,11 +527,19 @@ const OWN_NOUN_CLASSES: [NounClass; 7] = [
 ];
 
 fn loses_own_object(input: &ChainInput<'_>) -> bool {
-    let loses = input
-        .content
-        .last()
-        .is_some_and(|verb| semantic_class::has_sym(verb.lemma.sym(), SemClass::SubjectLossVerb));
-    loses && voice::governed_object_head(input).is_none_or(is_own_noun)
+    let verb_is = |class| {
+        input.content.last().is_some_and(|verb| semantic_class::has_sym(verb.lemma.sym(), class))
+    };
+    let object = voice::governed_object_head(input);
+    (verb_is(SemClass::SubjectLossVerb) && object.is_none_or(is_own_noun))
+        || (verb_is(SemClass::SubjectContactVerb)
+            && object.is_some_and(is_touched_noun)
+            && !voice::object_is_another_persons(input))
+}
+
+fn is_touched_noun(noun: &Token) -> bool {
+    semantic_class::has_sym(noun.lemma.sym(), SemClass::SubjectOwnNoun)
+        || crate::noun_class::token_noun_classes(noun).contains(&NounClass::Body)
 }
 
 fn is_own_noun(noun: &Token) -> bool {
@@ -580,6 +596,32 @@ fn intransitive_honored_subject(
         && !agent_of_adversity_before(input)
 }
 
+pub fn is_quit_verb(verb: &Token) -> bool {
+    verb.lemma.as_ref() == "辞める"
+}
+
+fn rareru_is_negated(input: &ChainInput<'_>, state: &ChainState) -> bool {
+    input.tokens[state.cursor + 1..]
+        .iter()
+        .take(2)
+        .any(|token| token.is_lemma(pos::AUX_VERB, "ない") || token.is_lemma(pos::AUX_VERB, "ず"))
+}
+
+fn honored_arrival_or_quitting(input: &ChainInput<'_>, state: &ChainState) -> bool {
+    let scope = &input.ctx.scope;
+    input.content.last().filter(|verb| verb.is(pos::VERB)).is_some_and(|verb| {
+        let arrives = semantic_class::has_sym(verb.lemma.sym(), SemClass::PcHonorificReruReading);
+        (arrives && rareru_is_settled(input, state))
+            || (is_quit_verb(verb) && !scope.object_before && !rareru_is_negated(input, state))
+    })
+        && input.tokens.get(state.cursor).is_some_and(|voice| voice.lemma.as_ref() == "られる")
+        && honored_topic(input)
+        && !scope.compound_agent_before
+        && !scope.third_person_ni_person_before
+        && !scope.second_person_ni_before
+        && !voice::governs_person_ni_argument(input)
+}
+
 fn has_other_explicit_subject(input: &ChainInput<'_>) -> bool {
     input
         .ctx
@@ -629,14 +671,26 @@ fn sahen_host_reads_respectful(input: &ChainInput<'_>) -> bool {
     }
 }
 
-fn honored_sahen_own_act(input: &ChainInput<'_>, state: &ChainState) -> bool {
+fn honored_own_act(input: &ChainInput<'_>, state: &ChainState) -> bool {
     state.cursor == 0
         && voice_head(input.content).is_some_and(|voice| {
-            voice.sahen_noun
-                && semantic_class::has_sym(voice.token.lemma.sym(), SemClass::SahenReruOwnAct)
+            semantic_class::has_sym(voice.token.lemma.sym(), SemClass::ReruOwnAct)
         })
         && honored_topic(input)
         && !actor_before(input)
+}
+
+fn honored_head_did_to_object(input: &ChainInput<'_>, state: &ChainState) -> bool {
+    let honored_head = input.ctx.next.head_is_nominal
+        && (input.adnominal_head_first().is_some_and(semantic_class::is_honored_or_familiar_title)
+            || kata_head(input, KataReading::OnlyKata));
+    state.cursor == 0
+        && honored_head
+        && input.tokens.get(state.cursor).is_some_and(|voice| voice.lemma.as_ref() == "れる")
+        && voice_head(input.content).is_some_and(|voice| voice.sahen_noun)
+        && input.ctx.scope.object_before
+        && !actor_before(input)
+        && !loses_own_object(input)
 }
 
 fn person_only_sahen_act(input: &ChainInput<'_>, state: &ChainState) -> bool {
@@ -665,8 +719,10 @@ pub fn honorific_reru_reading(input: &ChainInput<'_>, state: &ChainState) -> boo
     if honored_subject_with_object(input, state)
         || honored_subject_receives_object(input, state)
         || honored_sahen_host_subject(input, state)
-        || honored_sahen_own_act(input, state)
+        || honored_own_act(input, state)
         || person_only_sahen_act(input, state)
+        || honored_head_did_to_object(input, state)
+        || honored_arrival_or_quitting(input, state)
     {
         return true;
     }

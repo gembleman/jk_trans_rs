@@ -76,6 +76,8 @@ fn carry_long_mark_to_edited(
 }
 
 pub fn grammar_normalize_tokens(tokens: &[NormalizedToken], dictionary: &Dictionary) -> SlottedTokens {
+    let narrated = read_narrated_verbs(tokens, dictionary);
+    let tokens = narrated.as_deref().unwrap_or(tokens);
     let restored = restore_particle::restore_dropped_particles(tokens, dictionary);
     let tokens = restored.as_deref().unwrap_or(tokens);
     let line = rewrite_table::LexicalLine::new(tokens, dictionary);
@@ -86,7 +88,7 @@ pub fn grammar_normalize_tokens(tokens: &[NormalizedToken], dictionary: &Diction
         (0..tokens.len()).map(|index| source_writes_long_mark(tokens, index)).collect();
     let normalized: Vec<Token> = (0..tokens.len())
         .map(|index| {
-            let item = normalize_token(tokens, index, dictionary, &line, &lexical_hits)
+            let item = normalize_token(tokens, index, &line, &lexical_hits)
                 .without_stretch_of(&tokens[index].token)
                 .with_long_mark_of(tokens, index);
             match item.claim {
@@ -115,7 +117,6 @@ pub fn grammar_normalize_tokens(tokens: &[NormalizedToken], dictionary: &Diction
 fn normalize_token(
     tokens: &[NormalizedToken],
     index: usize,
-    dictionary: &Dictionary,
     line: &rewrite_table::LexicalLine,
     lexical_hits: &[rewrite_table::Hit],
 ) -> Normalized {
@@ -123,7 +124,6 @@ fn normalize_token(
         LexicalRust::NanteKotoNai => nante_koto_nai_retag(tokens, index),
         LexicalRust::FormalNounRetag => formal_noun_retag(tokens, index),
         LexicalRust::RepeatedNounConcur => repeated_noun_concur_retag(tokens, index),
-        LexicalRust::StageDirectionRenyou => stage_direction_renyou_retag(tokens, index, dictionary),
     };
     let hit = if rewrite_table::has_hit_at(lexical_hits, index) {
         lexical_plan().iter().find_map(|step| match *step {

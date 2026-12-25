@@ -2,6 +2,7 @@ use crate::token::{chai_nai_iru_at, pos};
 use crate::transfer::conjecture::{self, conjecture_layer};
 use crate::transfer::inflection::Polarity;
 use super::super::site::SiteCtx;
+use crate::transfer::bunsetsu::construction::is_bare_light_verb;
 use super::*;
 
 const RULE_CONJECTURE_AFTER: &str = "chain.conjecture_after";
@@ -92,14 +93,43 @@ fn try_yamu_wo_eru(p: &ConstructionProbe) -> Option<AuxMatch> {
     None
 }
 
+fn is_ki_ni_naru(p: &ConstructionProbe) -> bool {
+    let Some((env, index)) = p.input.ctx.prev.lazy.env_and_index() else {
+        return false;
+    };
+    let verb_end = env.segments[index].span.start + p.input.content.len();
+    matches!(&env.tokens[..verb_end], [.., ki, ni, naru]
+        if naru.lemma.as_ref() == "成る"
+            && ni.is_surface(pos::CASE_PARTICLE, "に")
+            && ki.surface.as_ref() == "気")
+}
+
+fn follows_indefinite_thing(p: &ConstructionProbe) -> bool {
+    let Some((env, index)) = p.input.ctx.prev.lazy.env_and_index() else {
+        return false;
+    };
+    let previous = index.checked_sub(1).and_then(|previous| env.segments.get(previous));
+    previous.is_some_and(|segment| {
+        matches!(&env.tokens[segment.span.start..segment.span.end], [nani, ka]
+            if nani.lemma.as_ref() == "何" && ka.surface.as_ref() == "か")
+    })
+}
+
 fn try_koto_existence(p: &ConstructionProbe) -> Option<AuxMatch> {
+    let object = p.input.ctx.prev.koto_object_before();
+    let thing_gap = !object
+        && !p.input.ctx.prev.koto_filled_before()
+        && is_bare_light_verb(p.input.content);
     let cues = KotoCues {
         frequent: p.input.ctx.prev.koto_frequency_before(),
         habitual: p.input.ctx.prev.koto_habitual_before(),
         advice: koto_advice_verb(p.input.content, p.stem),
         neg_adverb: p.input.ctx.prev.koto_neg_adverb_before(),
         question: p.input.ctx.next.is_question_punct() || p.input.ctx.next.punct.punct_run_has_question,
-        object: p.input.ctx.prev.koto_object_before(),
+        object,
+        thing_gap,
+        matter: is_ki_ni_naru(p)
+            || (follows_indefinite_thing(p) && koto_involuntary(p.input.content, p.stem)),
         sometimes: false,
         host_negated: false,
         involuntary: koto_involuntary(p.input.content, p.stem),

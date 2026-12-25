@@ -1,6 +1,5 @@
 use crate::diag::{Diagnostic, IdColumns};
 use crate::generate_parse::{TableInput, build_table};
-use crate::rust_text::RustSplit;
 use crate::sources::{SourceGraph, SourceTree, load_graph};
 use crate::syntax::{SyntaxError, SyntaxErrors};
 use crate::unified::lower_generate_source;
@@ -506,7 +505,7 @@ impl<'a> Program<'a> {
         generate_lint::lint(&self.tables(), &self.id_columns)
     }
 
-    pub fn rust_source(&self) -> RustSplit {
+    pub fn rust_source(&self) -> String {
         generate_emit::rust_source(&self.tables())
     }
 }

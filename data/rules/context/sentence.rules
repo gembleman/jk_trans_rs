@@ -37,6 +37,36 @@ fact te_request_before_tail : bool @seg =
         && self.function.last: [p=助詞-接続助詞 s=て|で] && !self.function any [s=なく | l=たい|れる|られる|過ぎる]
         && next.span.first: [p=補助記号-読点] && te_request_tail
 
+scan te_clause_has_complement : bool @next = back over tok from self limit 16 tok
+    stop guard(sentence_end)
+    find latest [p=助詞-格助詞 s=を|に|で|から] | [p=助動詞 l=だ s=に] | [p=連体詞] | [p=形状詞]
+
+scan te_clause_urged : bool @next = back over tok from self limit 16 tok
+    stop guard(sentence_end)
+    find latest [ss=te_request_tail_adverb] | [ss=kochira_pronoun_surface]
+
+scan pause_then_explanation_ask : bool @next = ahead over seg from self
+    find first self.kind == Symbol && symbol_has_question(self)
+        && (prev.span.last: [p=助詞-終助詞|助詞-準体助詞 s=の|ん] || prev.span ends [s=の|ん] [p=助詞-終助詞 s=か|かい]
+        || prev.span ends [s=の|ん] [s=か] [p=助詞-終助詞]
+        || prev.span ends [s=の|ん] [p=助動詞 l=だ|です] || prev.span ends [s=の|ん] [p=助動詞 l=だ|です] [p=助詞-終助詞])
+    stop self.kind == Symbol && !self.span.empty && !symbol_only_soft_break(self)
+        && !symbol_only_skippable(self)
+
+scan pause_then_wh_word : bool @next = ahead over seg from self
+    find first self.span any [ss=clause_interrogative_word]
+    stop self.kind == Symbol && !self.span.empty && !symbol_only_soft_break(self)
+        && !symbol_only_skippable(self)
+
+scan pause_then_ask : bool @next = ahead over seg from self
+    find first self.kind == Symbol && symbol_has_question(self)
+    stop self.kind == Symbol && !self.span.empty && !symbol_only_soft_break(self)
+        && !symbol_only_skippable(self)
+
+fact te_clause_observes_listener : bool @next =
+    self.kind == Symbol && symbol_only_ellipsis(self) && te_clause_has_complement && !te_clause_urged
+        && (pause_then_explanation_ask || pause_then_wh_word && pause_then_ask)
+
 fact contextual_sentence_final : bool @seg =
     next.exists && (
         repeated_predicate_follows(self)

@@ -1,6 +1,9 @@
 use std::collections::BTreeMap;
 
-use jk_trans_rules_ir::table_index_ir::{KeySourceIR, TextKey};
+use jk_trans_rules_ir::store::Store;
+use jk_trans_rules_ir::table_index_ir::{
+    KeyBucketIR, KeySourceIR, RowIndexIR, SecondIndexIR, TableIndexIR, TextKey,
+};
 use jk_trans_rules_ir::table_ir::{
     AtomIR, CellIR, CellShape, ColumnRole, JoinMode, Key, KeyMode, Pat, PatMode, RowIR, SelectPolicy,
     StepIR, TableIR, TestIR,
@@ -277,6 +280,45 @@ fn unique_keys<'a>(table: &TableIR<'a>) -> Vec<(&'a str, usize)> {
 pub fn table_index_plan<'a>(table: &TableIR<'a>) -> TableIndexPlan<'a> {
     assert!(table.rows.len() <= usize::from(u16::MAX), "{}: too many rows to fit a u16 index", table.id);
     TableIndexPlan { rows: row_index_plan(table), unique: unique_keys(table) }
+}
+
+fn row_numbers<'a>(store: Store<'a>, rows: &[usize]) -> &'a [u16] {
+    store.slice_from_iter(rows.iter().map(|&row| row as u16))
+}
+
+fn bucket_irs<'a>(buckets: &[(&'a str, Vec<usize>)]) -> (Vec<KeyBucketIR<'a>>, Vec<usize>) {
+    let mut flat: Vec<usize> = Vec::new();
+    let mut listed = Vec::with_capacity(buckets.len());
+    for (key, rows) in buckets {
+        listed.push(KeyBucketIR { key, start: flat.len() as u32, len: rows.len() as u32 });
+        flat.extend_from_slice(rows);
+    }
+    (listed, flat)
+}
+
+fn second_index_of<'a>(store: Store<'a>, plan: &SecondIndexPlan<'a>) -> SecondIndexIR<'a> {
+    let (buckets, flat) = bucket_irs(&plan.buckets);
+    SecondIndexIR { key: plan.key, buckets: store.slice(&buckets), rows: row_numbers(store, &flat) }
+}
+
+fn row_index_of<'a>(store: Store<'a>, plan: &RowIndexPlan<'a>) -> RowIndexIR<'a> {
+    let (buckets, flat) = bucket_irs(&plan.buckets);
+    RowIndexIR {
+        column: plan.column as u8,
+        source: plan.source,
+        buckets: store.slice(&buckets),
+        rows: row_numbers(store, &flat),
+        always: row_numbers(store, &plan.always),
+        second: plan.second.as_ref().map(|second| second_index_of(store, second)),
+    }
+}
+
+pub fn table_index_of<'a>(store: Store<'a>, plan: &TableIndexPlan<'a>) -> TableIndexIR<'a> {
+    let unique = plan.unique.iter().map(|&(key, row)| (key, row as u16));
+    TableIndexIR {
+        rows: plan.rows.as_ref().map(|rows| row_index_of(store, rows)),
+        unique: store.slice_from_iter(unique),
+    }
 }
 
 fn surface_texts<'a, 'r>(row: &'r RowIR<'a>) -> impl Iterator<Item = &'a str> + 'r {

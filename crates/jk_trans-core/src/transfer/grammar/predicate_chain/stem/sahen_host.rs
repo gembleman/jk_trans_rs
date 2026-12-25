@@ -24,6 +24,17 @@ impl<'t> SahenHostTokens<'t> {
         self.bare
     }
 
+    pub fn listed_phrase(&self, dictionary: &Dictionary) -> Option<&'t [Token]> {
+        if !self.strips_prefix() {
+            return None;
+        }
+        let phrase = joined_surface(self.prefixed);
+        let listed = !crate::suru_noun::is_suru_verb_noun(&joined_surface(self.bare))
+            && crate::suru_noun::is_suru_verb_noun(&phrase)
+            && dictionary.phrase(&phrase).is_some();
+        listed.then_some(self.prefixed)
+    }
+
     pub fn row_keys(&self, voice: VoiceTail) -> impl Iterator<Item = String> {
         let prefixed = (voice == VoiceTail::Absent && self.strips_prefix())
             .then(|| [row_key(self.prefixed), self.kana_prefixed_key()])

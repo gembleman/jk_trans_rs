@@ -8,6 +8,12 @@ rule final_imperative.potential =
     (> [p=助詞-終助詞 s=よ]? [none | %IMPERATIVE_TTEBA] [p=補助記号-括弧閉]* [%IMPERATIVE_END])
     anchor v: s=*
 
+rule final_imperative.potential_vocative =
+    v:[p=動詞 t=下一段- f=連用形 !fk=fused s[-1:]:"えけげせてねべめれ" (!l=る$ | $s.len==$l.len) $s[-1:]|edan==$l[-1:] !l=れる$ !(l=行く s=^い)]{token(t=$v.t|godan f=命令形)}
+    (> [p=名詞|代名詞|接頭辞|連体詞] [p=名詞|代名詞|接尾辞|接頭辞 | p=助詞-格助詞 s=の]*? [p=助詞-終助詞 s=よ | p=助動詞 l=だ|です f=意志推量形 | p=補助記号-括弧閉]* [%IMPERATIVE_END | p=補助記号-括弧開 | p=補助記号-一般 !s=・])
+    (!>[p=名詞-普通名詞-副詞可能] [%IMPERATIVE_END | p=補助記号])
+    anchor v: s=*
+
 rule final_imperative.potential_comma =
     (!< [p=助詞-係助詞 s=も | p=助詞-格助詞 s=が])
     v:[p=動詞 t=下一段- f=連用形 !fk=fused s[-1:]:"えけげせてねべめれ" $s.len==$l.len $s[-1:]|edan==$l[-1:] !l=れる$]{token(t=$v.t|godan f=命令形)}
@@ -16,12 +22,12 @@ rule final_imperative.potential_comma =
     anchor v: s=*
 
 rule potential.godan_mizen_edan_masu =
-    v:[p=動詞 t=五段- f=未然形 !fk=fused s[-1:]:"えけげせてねべめれ" $s.len==$l.len $s[-1:]|edan==$l[-1:]]{token(t=$v.s|row f=連用形-一般)}
+    v:[p=動詞 t=五段- f=未然形 !fk=fused s[-1:]:"えけげせてねべめれ" $s.len==$l.len $s[-1:]|edan==$l[-1:] !l=匂わす]{token(t=$v.s|row f=連用形-一般)}
     (> [p=助動詞 l=ます])
     anchor v: s=*
 
 rule potential.godan_mizen_edan =
-    v:[p=動詞 t=五段- f=未然形 !fk=fused s[-1:]:"えけげせてねべめれ" $s.len==$l.len $s[-1:]|edan==$l[-1:]]{token(t=$v.s|row f=未然形-一般)}
+    v:[p=動詞 t=五段- f=未然形 !fk=fused s[-1:]:"えけげせてねべめれ" $s.len==$l.len $s[-1:]|edan==$l[-1:] !l=匂わす]{token(t=$v.s|row f=未然形-一般)}
     (> [p=助動詞 l=ない|ず|ぬ])
     anchor v: s=*
 

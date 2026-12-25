@@ -35,12 +35,12 @@ class teaux_descend_lemma sense = 下りる 降りる
 class teaux_wo_mo_surface = を も
 
 class reading_hazu_connective_surface = のに が けど けれど けれども から けども し
-class reading_native_ordinal_lemma sense = 回 度 人 個 枚 匹 本 通り
-class reading_native_counter_group_lemma sense = 杯 冊 台 曲
+class reading_native_ordinal_lemma sense = 回 度 人 個 枚 匹 本 冊 曲 発 軒 通り 問 件 作 点 体 行-行数 箇所 文字 打席 店舗 組 着 校 社 句 頭 列
+class reading_native_counter_group_lemma sense = 杯 台 周-바퀴
 class reading_counter_head_lemma sense = 発 軒
 class reading_lex_counter_lemma sense = 年 ページ 頁 円 件 点
-class reading_digit_counter_lemma sense = 番隊 位 秒 分 号 日 年生 年-学年 人前 人乗り 人席 人部屋 人組 人_인 人分_명분 人乗り-명이서
-class reading_label_counter_lemma sense = 番隊 位 号 年生 年-学年 番 番地 丁目 章 条
+class reading_digit_counter_lemma sense = 番隊 位 大 周-회차 丁目 倍速 畳 秒 分 限 時限 号 日 年生 年-学年 人前 人乗り 人席 人部屋 人組 回戦 人_인 人分_명분 人乗り-명이서
+class reading_label_counter_lemma sense = 番隊 位 回戦 号 年生 年-学年 番 番地 丁目 章 条
 
 class ntail_hanashi_lemma sense = 話 はなし
 class ntail_na_surface = な

@@ -55,6 +55,7 @@ pub struct SentenceSeal {
     pub closes_with_bare_da: bool,
     pub plain_da_tail: bool,
     pub clause_closed_within_sentence: bool,
+    pub ends_line: bool,
 }
 
 impl SentenceSeal {

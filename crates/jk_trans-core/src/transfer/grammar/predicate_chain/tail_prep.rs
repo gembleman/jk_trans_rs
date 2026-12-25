@@ -1,5 +1,7 @@
 use std::borrow::Cow;
 use super::*;
+use super::stem::aux_verb::compound_layer::v2_after_voice_stem;
+use crate::dictionary::Dictionary;
 use crate::transfer::grammar::{thought_aspect_len, unforeseen_aspect_len};
 use crate::conjugate::Negator;
 use crate::teiru_aspect::SAHEN_LIGHT_VERB;
@@ -106,8 +108,14 @@ pub fn prepare_tail<'t>(
     let stem = lift_te_focus(&mut function, stem);
     let sugi = rewrite_sugi_tail(head, &mut function);
     let unadjusted_stem = stem.clone();
-    let absorbed_content =
-        absorb_passive_reru(head.content_tokens, &mut function, short_causative_passive);
+    let mut stem = stem;
+    let absorbed_content = absorb_passive_reru(
+        head.dictionary,
+        head.content_tokens,
+        &mut function,
+        short_causative_passive,
+        &mut stem,
+    );
     let stem = rewrite_fixed_tail(fixed_record, &mut function, stem);
     let (stem, facts) = adjust_function_tail(head, ki_idiom, &mut function, stem);
     let stem = lift_contrast_focus(head, stem);
@@ -228,9 +236,11 @@ pub fn rewrite_sugi_tail<'t>(
 }
 
 pub fn absorb_passive_reru(
+    dictionary: &Dictionary,
     content_tokens: &[Token],
     function: &mut FunctionView<'_>,
     short_causative_passive: Option<&ShortCausativePassive>,
+    stem: &mut Stem,
 ) -> Option<Vec<Token>> {
     if short_causative_passive.is_some_and(|short| {
         short.agent_active
@@ -239,13 +249,19 @@ pub fn absorb_passive_reru(
     })
         && function.tokens().first().is_some_and(|aux| aux.is_lemma(pos::AUX_VERB, "れる"))
     {
+        let second_verb =
+            v2_after_voice_stem(dictionary, content_tokens, function.tokens(), 1, stem);
+        let absorbed = 1 + usize::from(second_verb.is_some());
         let mut absorbed_content = None;
-        if function.tokens().len() == 1 {
+        if function.tokens().len() == absorbed {
             absorbed_content = content_tokens.last().map(|head| {
-                vec![Token { form: function.tokens()[0].form, ..head.clone() }]
+                vec![Token { form: function.tokens()[absorbed - 1].form, ..head.clone() }]
             });
         }
-        function.drop_front(1);
+        function.drop_front(absorbed);
+        if let Some(wrapped) = second_verb {
+            *stem = wrapped;
+        }
         return absorbed_content;
     }
     None
@@ -342,7 +358,8 @@ fn denies_ability_with_mot(tokens: &[Token], bunsetsu: &Bunsetsu) -> bool {
         .iter()
         .rposition(|token| !token.is_masu() && !is_ability_auxiliary(token))
         .map(|at| at + bunsetsu.content.start)
-        .filter(|&at| tokens[at].is(pos::VERB))
+        .filter(|&at| tokens[at].is(pos::VERB) && !tokens[at].mark.repeated_potential)
+        .filter(|&at| !semantic_class::has_exact_lemma(&tokens[at], SemClass::UnableToSayVerb))
     else {
         return false;
     };

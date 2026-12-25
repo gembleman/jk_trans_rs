@@ -3,6 +3,11 @@ phase lexical
 use common::forms::{%STEM_CONTINUATIVE}
 use common::verb_senses::{@BENEFACTIVE_VERBS}
 
+rule clause.wondered_quote_before_noun =
+    (< [p=助動詞 l=だ|です s=だろう|でしょう|だろ|でしょ] [p=助詞 s=と])
+    [p=動詞 l=言う s=言う]{token(s=いう)}
+    (> [p=名詞 l=物|事|話|訳])
+
 rule frame.nan_no_noun_mo_neg =
     nan:[p=代名詞 s=なん|なに|何]{retag(連体詞, 何の_아무)}
     no:[p=助詞-格助詞 s=の adj]{blank}
@@ -10,7 +15,30 @@ rule frame.nan_no_noun_mo_neg =
     [p=助詞-係助詞 s=も adj]
     [p=形容詞 l=無い adj]
 
+rule frame.nanra_negation =
+    [p=代名詞 s=なん|何]{retag(連体詞, 何の_아무)}
+    [p=接尾辞 l=等 s=ら adj]{blank}
+    (> [p=名詞] [!p=補助記号]*7? [p=助動詞|形容詞 l=ない|ず|まい|無い])
+
+rule frame.nanra_verb_negation =
+    [p=代名詞 s=なん|何]{token(s=全然 p=副詞 l=全然)}
+    [p=接尾辞 l=等 s=ら adj]{blank}
+    (> [p=動詞|形容詞|形状詞|副詞] [!p=補助記号]*7? [p=助動詞|形容詞 l=ない|ず|まい|無い])
+
+rule frame.nan_no_noun_mo_verb_neg =
+    nan:[p=代名詞 s=なん|なに|何]{retag(連体詞, 何の_아무)}
+    no:[p=助詞-格助詞 s=の adj]{blank}
+    (> [p=名詞 adj !s=こと|事|ため|為] [p=接尾辞]? [p=助詞-格助詞]? [p=助詞-係助詞 s=も adj] [!p=補助記号]*6? [p=助動詞|形容詞 l=ない|ず|まい|無い])
+
 rule frame.nan_no_noun = nan:[p=代名詞 s=なん|なに]{retag(連体詞, 何の_무슨)} no:[p=助詞-格助詞 s=の adj]{blank} [p=名詞 adj !s=こと|事|ため|為]
+
+rule frame.nan_no_koto_nai =
+    (< [BOS | p=補助記号|副詞|感動詞|助詞|接続詞])
+    [p=代名詞 l=何 s=なん|何]{blank}
+    [p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 l=事 adj]{blank}
+    [p=助詞-係助詞 s=は|も adj]{blank}
+    [p=形容詞 l=無い adj]{token(p=形容詞-一般 l="たいしたことじゃない_별거 아니다" t=形容詞)}
 
 rule frame.nan_no_koto =
     nan:[p=代名詞 s=なん|なに|何]{retag(連体詞, 何の_무슨)}
@@ -24,6 +52,14 @@ rule frame.kosoa_no_koto_wo =
     wo:[p=助詞-格助詞 s=を adj]{token(s=て p=助詞-接続助詞 l=て)}
 
 rule frame.kosoa_no_koto = [p=代名詞 s=これ|それ|あれ|アレ] [p=助詞-格助詞 s=の adj]{blank} [p=名詞 s=こと|事 adj]{retag(名詞-普通名詞-一般, 何のこと_말)}
+
+rule frame.dou_shiyou_mo_kou_shiyou_mo =
+    [p=副詞 s=どう]{blank}
+    [p=名詞 s=しよう|仕様 adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    [p=副詞 s=こう adj]{blank}
+    [p=名詞 s=しよう|仕様 adj]{retag(名詞-普通名詞-一般, "どうしようも_어쩔 수")}
+    [p=助詞-係助詞 s=も adj]{blank}
 
 rule frame.dou_shiyou_mo_naku_adverb =
     [p=副詞 s=どう adj]{blank}
@@ -40,6 +76,18 @@ rule frame.dou_shiyou_mo_nai =
     [p=形容詞 l=無い adj]{retag(形容詞-一般, "どうしようもない_어쩔 수 없다")}
     (!< [p=動詞|助動詞 f=連体形])
 
+rule frame.dou_shiyou_mo_dekinai =
+    [p=副詞 s=どう]
+    [p=名詞 s=しよう|仕様 adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (> [p=補助記号]* [p=動詞 l=出来る|成る])
+
+rule frame.dou_shiyou_mo_negated =
+    [p=副詞 s=どう]{blank}
+    [p=名詞 s=しよう|仕様 adj]{retag(名詞-普通名詞-一般, "どうしようも_어쩔 수")}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (!> [p=補助記号]* [p=動詞 l=出来る|成る])
+
 rule frame.dou_ni_mo_naranai =
     [p=副詞 s=どう adj]{blank}
     [p=助詞-格助詞 s=に adj]{blank}
@@ -53,6 +101,24 @@ rule frame.ta_koto_ni_naru =
     [p=名詞 s=こと|事]{retag(名詞-普通名詞-一般, 事_일)}
     [p=助詞-格助詞 s=に adj]
     [p=動詞 l=成る adj]
+
+rule frame.past_koto_experience =
+    (< [p=形容詞 | p=助動詞 l=だ|です|ない] [p=助動詞 l=た f=連体形])
+    [p=名詞 s=こと|事]{retag(名詞-普通名詞-一般, 事_적)}
+    (> [p=助詞 s=は|が|も]? [l=有る|無い])
+    (!> [s=も] [l=有る f=連用形] [s=て|、])
+
+rule frame.past_said_koto_experience =
+    (< [p=動詞 l=言う] [p=助動詞 l=れる|せる]? [p=助動詞 l=た f=連体形])
+    [p=名詞 s=こと|事]{retag(名詞-普通名詞-一般, 事_적)}
+    (> [p=助詞 s=は|が|も]? [l=有る|無い])
+    (!> [s=も] [l=有る f=連用形] [s=て|、])
+    (!< [p=副詞 s=そう|こう|ああ|どう] [p=動詞 s=いっ] [p=助動詞 l=た])
+
+rule frame.kosoa_koto_aru =
+    (< [p=連体詞 l=こんな|そんな|あんな])
+    [p=名詞 s=こと|事]{retag(名詞-普通名詞-一般, 事_일)}
+    (> [p=助詞 s=は|が|も|って]? [l=有る|有り得る])
 
 rule frame.koto_ni_naru_adnominal_aux =
     (< [p=助詞-接続助詞 s=て|で] [p=動詞-非自立可能 l=@BENEFACTIVE_VERBS f=連体形])

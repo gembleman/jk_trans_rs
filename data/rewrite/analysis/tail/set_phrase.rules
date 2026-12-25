@@ -4,6 +4,11 @@ rule set_phrase.noun_drawl =
     (< [p=名詞|代名詞|形状詞])
     [p=感動詞 s=ぇ|ぇぇ]{token(p=補助記号-一般)}
 
+rule set_phrase.takku_exasperated =
+    (< [BOS | p=補助記号])
+    [p=動詞 l=たくる s=たくっ f=連用形-促音便]{retag(感動詞-一般, 全くもう_정말이지)}
+    (> [EOS | p=補助記号])
+
 rule set_phrase.nani_kore =
     (< [BOS | p=補助記号])
     な:[p=代名詞 s=なに|何]
@@ -119,3 +124,37 @@ rule set_phrase.mou_alone =
     (< [BOS | p=補助記号 | s=もぉ|ああ|いや | p=副詞 l=全く | p=助詞-終助詞 | p=助動詞 l=だ f=終止形])
     [p=感動詞 s=もぉ]{retag(感動詞-一般, もぉ_아진짜)}
     (> [EOS | p=補助記号 | s=もぉ])
+
+rule set_phrase.dou_are =
+    (< [BOS | p=補助記号 | p=助詞 s=が|は|も | p=名詞|代名詞])
+    どう:[p=副詞 s=どう]
+    あれ:[s=あれ p=代名詞|動詞 adj]
+    (!> [p=助詞|助動詞])
+    => どう, あれ => merge(s=$s p=副詞 l=どうあれ_어떻든 t= f= k=ドウアレ fresh=和)
+
+rule set_phrase.dou_de_are =
+    (< [BOS | p=補助記号 | p=助詞 s=が|は|も | p=名詞|代名詞])
+    どう:[p=副詞 s=どう]
+    で:[p=助動詞 l=だ s=で | p=助詞-格助詞 s=で]
+    あれ:[s=あれ p=代名詞|動詞 adj]
+    (!> [p=助詞|助動詞])
+    => どう, で, あれ => merge(s=$s p=副詞 l=どうあれ_어떻든 t= f= k=ドウアレ fresh=和)
+
+rule set_phrase.okagesama_alone =
+    お:[p=接頭辞 l=御]?
+    か:[p=名詞 l=御陰|陰]
+    さ:[p=接尾辞 l=様 adj]
+    で:[s=で adj]
+    (> [EOS | p=補助記号 | p=助詞-終助詞])
+    => お, か, さ, で => merge(s=$s p=副詞 l=お陰様で_덕분에 t= f= k=オカゲサマデ fresh=和)
+
+rule set_phrase.shite_yattari_adnominal =
+    し:[p=感動詞 l=してやったり_해냈다]
+    な:[s=な|の adj]
+    (> [p=名詞])
+    => し, な => merge(s=$s p=連体詞 l=してやったりな_해냈다는 t= f= k= fresh)
+
+rule set_phrase.kara_yaro =
+    (< [p=動詞|形容詞|助動詞 f=終止形|連体形] [p=助詞-接続助詞 s=から])
+    [p=動詞 l=遣る s=やろ]{token(p=助動詞 l=だ t=助動詞-ダ f=意志推量形 k=ヤロ)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞])

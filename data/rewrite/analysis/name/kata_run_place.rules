@@ -1,0 +1,9 @@
+phase analysis
+
+rule kata_run_place.stray_kana =
+    head:[p=名詞 s:kata]
+    more:[p=名詞 s:kata]*?
+    stray:[p=名詞 s:kata[1:2]]
+    place:[s=島|山|川|村|市]
+    anchor head: s=*
+    => head, more, stray => merge(s=$s p=名詞-固有名詞-地名-一般 l=$s t= f= k=$s fresh=固)

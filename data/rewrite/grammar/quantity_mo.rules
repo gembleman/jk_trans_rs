@@ -1,9 +1,10 @@
 phase grammar
 
-use common::people::{%COLLECTIVE_WLSP, %PLURAL_SUFFIX}
-use common::phrase_frames::{%NEGATION_PREDICATE_END, %TOTALITY_PREDICATE_FOLLOW}
+use common::people::{%PAIR_NOUN, %PLURAL_SUFFIX, %TOTALITY_HOST}
+use common::phrase_frames::{%NEGATION_PREDICATE_END, %NOT_TOTALITY_PREDICATE, %PARTNER_PREDICATE, %TOTALITY_PREDICATE_FOLLOW}
 
 rule quantity_mo.amount =
+    (!< [p=名詞-数詞] [p=名詞 l=月 k=ガツ])
     (< [p=名詞-数詞] [ex=counting_unit])
     (!< [BOS | !p=名詞-数詞] [p=名詞-数詞 l=一] [_ !sc=duration_unit_lemma])
     (!< [p=形容詞|形状詞|連体詞|助動詞 | p=動詞 f=連体形 | p=助詞-格助詞 s=の] [p=名詞-数詞 l=一] [_])
@@ -11,6 +12,20 @@ rule quantity_mo.amount =
     mo:[p=助詞-係助詞 s=も adj]{token(p=助詞-副助詞)}
     (> [!p=補助記号|助詞|助動詞 !l=持たない] [!p=補助記号 !l=ない|無い|ぬ|ず|ん|れる|られる|える|得る|出来る]*? [EOS | p=補助記号])
     (!> [l=良い f=終止形])
+
+rule quantity_mo.elapsed_state =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_벌써)}
+    number:[p=名詞-数詞 !l=一]
+    counter:[p=名詞|接尾辞 l=日|日-期間|日間|時間]
+    mo:[p=助詞-係助詞 s=も adj]{token(p=助詞-副助詞)}
+    (> [!p=補助記号]*? [!(l=経つ|立つ|過ぎる|掛かる) p=動詞] [p=助詞-接続助詞 s=て|で]? [l=居る|てる|でる|とる] [l=ない|ず|ぬ|ん|ます])
+
+rule quantity_mo.elapsed_span =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_벌써)}
+    number:[p=名詞-数詞]
+    counter:[p=名詞|接尾辞 l=週|週間|箇月|年|年間]
+    mo:[p=助詞-係助詞 s=も adj]{token(p=助詞-副助詞)}
+    (> [!p=補助記号]*? [!(l=経つ|立つ|過ぎる|掛かる) p=動詞] [p=助詞-接続助詞 s=て|で]? [l=居る|てる|でる|とる] [l=ない|ず|ぬ|ん|ます])
 
 rule quantity_mo.duration =
     (< [p=名詞-数詞] [ex=counting_unit]?)
@@ -25,15 +40,33 @@ rule quantity_mo.attributive =
     (> [p=助詞-格助詞 s=の adj] [!p=補助記号|助詞|助動詞])
 
 rule quantity_mo.tomo_totality =
-    (< [p=名詞-数詞 | %COLLECTIVE_WLSP !sc=both_word !p=接尾辞 | l=^両 !sc=both_word] [ex=counting_unit]?)
+    (< [p=名詞-数詞 | %TOTALITY_HOST !sc=both_word !p=接尾辞 | l=^両 !sc=both_word] [ex=counting_unit]?)
     tomo:[p=名詞-普通名詞-一般|接尾辞-名詞的 l=共 s=とも|共 adj]{token(p=名詞-普通名詞-副詞可能 l=共_모두)}
     (> [p=助詞-格助詞|助詞-係助詞|助詞-副助詞 !s=に adj | p=名詞-普通名詞-副詞可能 l=全部 | %TOTALITY_PREDICATE_FOLLOW])
 
+rule quantity_mo.tomo_totality_suffix =
+    (< [%TOTALITY_HOST !sc=both_word !p=接尾辞 | l=^両 !sc=both_word])
+    tomo:[p=接尾辞-名詞的 l=共 s=とも adj]{token(p=名詞-普通名詞-副詞可能 l=共_모두)}
+    (!> [s=に | %NOT_TOTALITY_PREDICATE])
+
 rule quantity_mo.to_mo_totality =
-    (< [p=名詞-数詞 | %COLLECTIVE_WLSP !sc=both_word !p=接尾辞 | l=^両 !sc=both_word] [ex=counting_unit]?)
+    (< [p=名詞-数詞] [ex=counting_unit]?)
     to:[p=助詞-格助詞 s=と]{blank}
     mo:[p=助詞-係助詞 s=も adj]{token(p=名詞-普通名詞-副詞可能 l=共_모두)}
     (> [p=助詞-格助詞|助詞-係助詞|助詞-副助詞 !s=に adj | p=名詞-普通名詞-副詞可能 l=全部 | %TOTALITY_PREDICATE_FOLLOW])
+
+rule quantity_mo.group_to_mo_totality =
+    (< [%TOTALITY_HOST !sc=both_word !p=接尾辞 | l=^両 !sc=both_word])
+    to:[p=助詞-格助詞 s=と]{blank}
+    mo:[p=助詞-係助詞 s=も adj]{token(p=名詞-普通名詞-副詞可能 l=共_모두)}
+    (> [p=助詞-格助詞|助詞-係助詞|助詞-副助詞 !s=に adj | p=名詞-普通名詞-副詞可能 l=全部 | %TOTALITY_PREDICATE_FOLLOW])
+    (!> [%PARTNER_PREDICATE])
+
+rule quantity_mo.pair_to_mo_totality =
+    (< [%PAIR_NOUN !sc=both_word | l=^両 !sc=both_word])
+    to:[p=助詞-格助詞 s=と]{blank}
+    mo:[p=助詞-係助詞 s=も adj]{token(p=名詞-普通名詞-副詞可能 l=共_모두)}
+    (!> [s=に | %NOT_TOTALITY_PREDICATE])
 
 rule quantity_mo.ryo_tomo_totality =
     (< [p=接頭辞 l=両] [p=名詞 !p=名詞-数詞])
@@ -45,6 +78,16 @@ rule quantity_mo.ryo_to_mo_totality =
     to:[p=助詞-格助詞 s=と]{blank}
     mo:[p=助詞-係助詞 s=も adj]{token(p=名詞-普通名詞-副詞可能 l=共_모두)}
     (> [p=助詞-格助詞|助詞-係助詞|助詞-副助詞 !s=に adj | p=名詞-普通名詞-副詞可能 l=全部 | %TOTALITY_PREDICATE_FOLLOW])
+
+rule quantity_mo.name_and_fact_alike =
+    [p=名詞 l=名実]{token(p=副詞 l=名実共に)}
+    [p=名詞-普通名詞-一般|接尾辞-名詞的|副詞 l=共 s=とも|共 adj]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+
+rule quantity_mo.tomo_both_ni =
+    (< [p=名詞|代名詞|接尾辞-名詞的])
+    tomo:[p=名詞-普通名詞-一般|接尾辞-名詞的 l=共 s=とも|共 adj]{token(p=名詞-普通名詞-副詞可能 l=共_모두)}
+    ni:[p=助詞-格助詞 s=に adj]{blank}
 
 rule quantity_mo.tomo_time =
     (!< [p=名詞-数詞] [ex=counting_unit])
@@ -110,3 +153,47 @@ rule quantity_mo.to_shite_after_dare_hitori =
     te:[s=て adj]{blank}
     (!> [p=助詞-係助詞|助詞-副助詞 | p=助動詞 l=ない])
     (> [!p=補助記号-句点 !f=仮定形]*8? [%NEGATION_PREDICATE_END])
+
+rule quantity_mo.elapsed_mark =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_벌써)}
+    (> [p=名詞-数詞] [p=名詞-数詞]? [p=名詞-数詞]? [p=名詞|接尾辞 l=週|週間|箇月|年|年間|日|日-期間|日間|時間] [s=半]? [p=助詞 s=に|も]? [l=成る|経つ !f=仮定形|意志推量形])
+    (!> [p=名詞-数詞]* [_] [s=半]? [p=助詞 s=に|も]? [l=成る|経つ] [s=て|で] [s=も])
+
+rule quantity_mo.elapsed_absence =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_벌써)}
+    number:[p=名詞-数詞]
+    counter:[p=名詞|接尾辞 l=週|週間|箇月|年|年間|日|日-期間|日間|時間]
+    mo:[p=助詞-係助詞 s=も adj]{token(p=助詞-副助詞)}
+    (> [p=名詞-普通名詞] [p=名詞-普通名詞]? [p=助詞 s=が|は]? [l=無い])
+
+rule quantity_mo.elapsed_absence_polite =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_벌써)}
+    number:[p=名詞-数詞]
+    counter:[p=名詞|接尾辞 l=週|週間|箇月|年|年間|日|日-期間|日間|時間]
+    mo:[p=助詞-係助詞 s=も adj]{token(p=助詞-副助詞)}
+    (> [p=名詞-普通名詞-サ変可能] [p=助詞 s=が|は]? [l=有る] [l=ます] [l=ず|ぬ|ん])
+
+rule quantity_mo.lapse_awhile =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_벌써)}
+    awhile:[p=副詞 l=暫く]{lemma(長らく)}
+    (> [!p=補助記号]*? [l=居る|てる|とる] [p=助動詞 l=ます]? [p=助動詞 l=ない|ず|ぬ|ん])
+
+rule quantity_mo.lapse_long =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_벌써)}
+    (> [l=長い f=連体形-一般] [l=事|間] [!p=補助記号]*? [l=居る|てる|とる])
+
+rule quantity_mo.lapse_far =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_벌써)}
+    (> [l=前_오래전] [!s=に])
+
+rule quantity_mo.lapse_far_degree =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_벌써)}
+    (> [s=随分|ずいぶん] [s=前|昔] [!s=に|で|へ|を])
+
+rule quantity_mo.lapse_zutto_absence =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_벌써)}
+    (> [l=ずっと] [!p=補助記号]*? [l=居る|てる|でる|とる] [p=助動詞 l=ます]? [p=助動詞 l=ない|ず|ぬ|ん])
+
+rule quantity_mo.lapse_passed =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_벌써)}
+    (> [p=副詞 s=随分|ずいぶん|大分|だいぶ|かなり] [l=経つ !f=仮定形|意志推量形])

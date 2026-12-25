@@ -9,6 +9,12 @@ rule dashi_split.after_rest_day =
     [p=動詞-非自立可能 l=出す s=だし adj]{split(token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ダ fresh) + token(s=し p=助詞-接続助詞 l=し t= f= k=シ fresh))}
     anchor 休み: s=*
 
+rule dashi_split.after_adverb =
+    (< [p=副詞])
+    [p=名詞 l=出し s=だし]{split(token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ダ fresh) + token(s=し p=助詞-接続助詞 l=し t= f= k=シ fresh))}
+    (!> [p=助詞])
+    (!> [p=動詞 l=取る|引く|効く|飲む])
+
 rule dashi_split.after_limit_kiri =
     (< [p=代名詞|接尾辞|名詞-数詞|名詞-普通名詞-副詞可能|名詞-普通名詞-助数詞可能|名詞-固有名詞-人名|助動詞])
     kiri:[p=名詞|動詞 s=きりだし l=切り出し|切り出す]

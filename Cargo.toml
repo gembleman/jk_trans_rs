@@ -1,19 +1,23 @@
 [package]
 name = "jk_trans_rs"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 
 [workspace]
 resolver = "1"
 members = [
     "crates/jk_trans-build-support",
+    "crates/jk_trans-collocation-rows",
     "crates/jk_trans-core",
     "crates/jk_trans-dict-build",
     "crates/jk_trans-lexicon",
+    "crates/jk_trans-proper-nouns",
     "crates/jk_trans-rules-data",
     "crates/jk_trans-rules-ir",
+    "crates/jk_trans-rules-wire-derive",
     "crates/jk_trans-rules-lang",
     "crates/jk_trans-text",
+    "crates/jk_trans-text-base",
 ]
 
 [features]

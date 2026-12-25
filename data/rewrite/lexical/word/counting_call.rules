@@ -1,0 +1,101 @@
+phase lexical
+
+rule counting_call.words =
+    (!< [p=名詞 adj])
+    [s=いち|イチ|一 p=名詞-数詞]{token(s=$s p=感動詞-一般 l=一_하나 t= f=)}
+    [p=補助記号]*6
+    [s=に|にー|ニ|ニー|二]{token(s=$s p=感動詞-一般 l=二_둘 t= f=)}
+    [s=ー]?{blank}
+    [s=の|ノ]{blank}
+    [p=補助記号]*6
+    [s=さん|サン|三|さ]{token(s=$s p=感動詞-一般 l=三_셋 t= f=)}
+    [s=んっ]?{blank}
+    [p=補助記号]*6
+    [s=で]?{token(s=$s p=動詞-一般 l=で_하면 t= f=)}
+    (!> [p=名詞|接尾辞 adj])
+
+rule counting_call.words_nino =
+    (!< [p=名詞 adj])
+    [s=いち|イチ|一 p=名詞-数詞]{token(s=$s p=感動詞-一般 l=一_하나 t= f=)}
+    [p=補助記号]*6
+    [s=にの|ニノ]{token(s=$s p=感動詞-一般 l=二_둘 t= f=)}
+    [p=補助記号]*6
+    [s=さん|サン|三|さ]{token(s=$s p=感動詞-一般 l=三_셋 t= f=)}
+    [s=んっ]?{blank}
+    [p=補助記号]*6
+    [s=で]?{token(s=$s p=動詞-一般 l=で_하면 t= f=)}
+    (!> [p=名詞|接尾辞 adj])
+
+rule counting_call.words_name =
+    [s=いちにの]{token(s=$s p=感動詞-一般 l="一二_하나 둘" t= f=)}
+    [p=補助記号]*6
+    [s=さん|サン|三|さ]{token(s=$s p=感動詞-一般 l=三_셋 t= f=)}
+    [s=んっ]?{blank}
+    [p=補助記号]*6
+    [s=で]?{token(s=$s p=動詞-一般 l=で_하면 t= f=)}
+    (!> [p=名詞|接尾辞 adj])
+
+rule counting_call.kanji_pair =
+    [s="一、二"]{token(s=$s p=感動詞-一般 l="一二_하나 둘" t= f=)}
+    [s=の]{blank}
+    [p=補助記号]*6
+    [s=三]{token(s=$s p=感動詞-一般 l=三_셋 t= f=)}
+    (!> [p=名詞|接尾辞 adj])
+
+rule counting_call.plain_kana_joined =
+    (!< [p=名詞 adj])
+    [s=いち|イチ p=名詞-数詞]{token(s=$s p=感動詞-一般 l="一二_하나 둘" t= f=)}
+    [s=に|にー|ニ|ニー adj]{blank}
+    [p=補助記号]*6
+    [s=さん|サン]{token(s=$s p=感動詞-一般 l=三_셋 t= f=)}
+    (!> [p=名詞|接尾辞 adj])
+
+rule counting_call.plain_kana =
+    (!< [p=名詞 adj])
+    [s=いち|イチ p=名詞-数詞]{token(s=$s p=感動詞-一般 l=一_하나 t= f=)}
+    [p=補助記号]*6
+    [s=に|にー|ニ|ニー]{token(s=$s p=感動詞-一般 l=二_둘 t= f=)}
+    [p=補助記号]*6
+    [s=さん|サン]{token(s=$s p=感動詞-一般 l=三_셋 t= f=)}
+    (!> [p=名詞|接尾辞 adj])
+
+rule counting_call.old_kana =
+    [s=ひい|ひー]{token(s=$s p=感動詞-一般 l=一_하나 t= f=)}
+    [p=補助記号]*6
+    [s=ふう|ふー]{token(s=$s p=感動詞-一般 l=二_둘 t= f=)}
+    [p=補助記号]*6
+    [s=みい|みー]{token(s=$s p=感動詞-一般 l=三_셋 t= f=)}
+
+rule counting_call.digits =
+    (< [s=1 p=名詞-数詞] [p=補助記号] [s=2 p=名詞-数詞])
+    [s=の]{token(s=、 p=補助記号-読点 l=、 t= f= k=)}
+    [s=ー]?{blank}
+    (> [p=補助記号]*6 [s=3 p=名詞-数詞] [!p=名詞|接尾辞])
+
+rule counting_call.digits_after_comma =
+    (< [s=1 p=名詞-数詞] [p=補助記号] [s=2 p=名詞-数詞] [p=補助記号-読点])
+    [s=の]{blank}
+    (> [p=補助記号]*6 [s=3 p=名詞-数詞] [!p=名詞|接尾辞])
+
+rule counting_call.digits_de =
+    (< [s=1 p=名詞-数詞] [p=補助記号] [s=2 p=名詞-数詞] [p=補助記号]*6 [s=の]? [p=補助記号]*6 [s=3 p=名詞-数詞])
+    [s=で]{token(s=$s p=動詞-一般 l=で_하면 t= f=)}
+
+rule counting_call.isse =
+    [p=感動詞 l=いっせえの|いっせえのせ]{lemma("いっせえの_하나 둘 셋")}
+    [s=う|うで]?{blank}
+    [s=せ|せー|せい|せえ]?{blank}
+    [p=補助記号-読点]*2
+    [s=で]?{token(s=$s p=動詞-一般 l=で_하면 t= f=)}
+
+rule counting_call.isse_ude =
+    (< [p=感動詞 l=いっせえの])
+    [s=うで]{token(s=で p=動詞-一般 l=で_하면 t= f= k=)}
+
+rule counting_call.isse_tail =
+    (< [p=感動詞 l=いっせえの] [p=補助記号]*6)
+    [s=せっ p=感動詞]{lemma(せ_얍)}
+
+rule counting_call.seno_de =
+    [p=感動詞 l=せえの]{lemma("せえの_하나 둘 셋")}
+    [s=で]{token(s=$s p=動詞-一般 l=で_하면 t= f=)}

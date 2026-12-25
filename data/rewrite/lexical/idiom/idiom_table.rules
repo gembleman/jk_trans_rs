@@ -163,7 +163,7 @@ rule idiom_table.c48f24ae =
 rule idiom_table.7b393594 =
     [p=形容詞 l=旨い]{blank}
     [p=名詞 l=汁]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=吸う]{token(p=動詞-一般 l="うまい汁を吸う_단물을 빨아먹다" t=五段-ワア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -188,7 +188,7 @@ rule idiom_table.34b32e87 =
 
 rule idiom_table.4f184b2a =
     [p=名詞 l=御数]{lemma(御数_반찬)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=取る]{lemma(取る_집다)}
 
 rule idiom_table.cb452cee =
@@ -196,7 +196,7 @@ rule idiom_table.cb452cee =
 
 rule idiom_table.aee86a65 =
     [p=名詞 l=おっぱい]{lemma(おっぱい_젖)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=飲む]{lemma(飲む_먹다)}
 
 rule idiom_table.b0b25fca =
@@ -209,7 +209,7 @@ rule idiom_table.027eeec8 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=御腹]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=壊す]{token(p=動詞-一般 l="おなかを壊す_배탈이 나다" t=五段-サ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -233,7 +233,7 @@ rule idiom_table.2582aca5 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体])
     [p=接頭辞 l=御]{blank}
     [p=動詞 l=引き立つ]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=頂く]{token(p=動詞-一般 l="お引立てをいただく_보살펴 주시다" t=五段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -245,7 +245,7 @@ rule idiom_table.8230004c =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体])
     [p=接頭辞 l=御]{blank}
     [p=名詞 l=節介]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=焼く]{token(p=動詞-一般 l="お節介を焼く_오지랖을 부리다" t=五段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -300,7 +300,7 @@ rule idiom_table.93e092e5 =
 
 rule idiom_table.5a43af7f =
     [p=名詞 l=癇癪]{lemma(癇癪_짜증)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=起こす]{lemma(起こす_내다)}
 
 rule idiom_table.4f4a8c80 =
@@ -342,7 +342,7 @@ rule idiom_table.a9c56f7c =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=木]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=付ける]{token(p=動詞-一般 l=きをつける_조심하다 t=下一段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -541,7 +541,7 @@ rule idiom_table.9f755a19 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体])
     [p=接頭辞 l=御]{blank}
     [p=名詞 l=理解]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=頂く]{token(p=動詞-一般 l="ご理解をいただく_이해해 주시다" t=五段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -632,7 +632,7 @@ rule idiom_table.23581a9a =
     [p=名詞 l=脛]{blank}
     [p=助詞-格助詞 s=に]{blank}
     [p=名詞 l=傷]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=持つ]{token(p=動詞-一般 l="すねに傷を持つ_켕기는 데가 있다" t=五段-タ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -667,7 +667,7 @@ rule idiom_table.fixed.aeebc3c1 =
 rule idiom_table.07b4c797 =
     [p=連体詞 l=其の]{blank}
     [p=名詞 l=場]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=盛り上げる]{token(p=動詞-一般 l="その場を盛り上げる_분위기를 고조시키다" t=下一段-ガ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -675,7 +675,7 @@ rule idiom_table.07b4c797 =
 rule idiom_table.e63c6bbd =
     [p=連体詞 l=其の]{blank}
     [p=名詞 l=場]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=繕う]{token(p=動詞-一般 l="その場を繕う_그 자리를 얼버무려 넘기다" t=五段-ワア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -770,7 +770,7 @@ rule idiom_table.02c48d6a =
 
 rule idiom_table.1ec1a695 =
     [p=副詞 l=ちゃちゃ]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=入れる]{token(p=動詞-一般 l=ちゃちゃを入れる_방해하다 t=下一段-ラ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -807,7 +807,7 @@ rule idiom_table.65de830b =
 rule idiom_table.d400b583 =
     [p=形容詞 l=でかい]{blank}
     [p=名詞 l=口]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=聞く]{token(p=動詞-一般 l=でかい口をきく_큰소리치다 t=五段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -917,7 +917,7 @@ rule idiom_table.d82bd4f5 =
 rule idiom_table.73988faa =
     [p=動詞 l=成す]{blank}
     [p=名詞 l=術]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=失う]{token(p=動詞-一般 l="なす術を失う_어찌할 바를 모르다" t=五段-ワア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -1018,7 +1018,7 @@ rule idiom_table.8cdf8d6c =
     [p=名詞 l=臍]{blank}
     [p=助詞-格助詞 s=で]{blank}
     [p=名詞 l=茶]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=沸かす]{token(p=動詞-一般 l="へそで茶を沸かす_배꼽이 빠지게 웃다" t=五段-サ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -1665,12 +1665,12 @@ rule idiom_table.b13f05da =
 
 rule idiom_table.47f5757f =
     [p=名詞 l=ハンドル-handle]{lemma(ハンドル-handle_핸들)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=切る]{lemma(切る_꺾다)}
 
 rule idiom_table.8d1169ea =
     [p=名詞 l=ハードル-hurdle]{lemma(ハードル-hurdle_허들)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=下げる]{lemma(下げる_낮추다)}
 
 rule idiom_table.3dd61f38 =
@@ -1921,7 +1921,7 @@ rule idiom_table.cd5f2561 =
 
 rule idiom_table.07cdcf30 =
     [p=名詞 l=モップ-mop]{lemma(モップ-mop_걸레질)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=掛ける]{lemma(掛ける_하다)}
 
 rule idiom_table.2c429fd4 =
@@ -1974,7 +1974,7 @@ rule idiom_table.24d4b8b5 =
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=一]{blank}
     [p=名詞 l=宙]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=輸する]{token(p=動詞-一般 l="一ちゅうを輸する_한 수 아래이다" t=サ行変格)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -1987,7 +1987,7 @@ rule idiom_table.fbb6b5d0 =
     [p=動詞 l=聞く]{blank}
     [p=助詞-接続助詞 s=て]{blank}
     [p=名詞 l=十]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=知る]{token(p=動詞-一般 l="一を聞いて十を知る_하나를 듣고 열을 알다" t=五段-ラ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -2040,7 +2040,7 @@ rule idiom_table.8b7cd2ef =
     [p=名詞 l=半解]{blank}
     [p=助動詞 l=だ]{blank}
     [p=名詞 l=事]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=言う]{token(p=動詞-一般 l="一知半解なことを言う_어설픈 말을 하다" t=五段-ワア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -2050,7 +2050,7 @@ rule idiom_table.47f7ab18 =
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=一]{blank}
     [p=名詞 l=票]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=投ずる]{token(p=動詞-一般 l="一票を投じる_한 표를 던지다" t=上一段-ザ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -2061,7 +2061,7 @@ rule idiom_table.84cbd41a =
     [p=名詞 l=一端]{blank}
     [p=助詞-格助詞 s=の]{blank}
     [p=名詞 l=事]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=言う]{token(p=動詞-一般 l="一端のことを言う_그럴듯한 소리를 하다" t=五段-ワア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -2095,7 +2095,7 @@ rule idiom_table.e48ac126 =
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=一]{blank}
     [p=名詞 l=転機]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=画する]{token(p=動詞-一般 l="一転機を画する_하나의 전환점을 이루다" t=サ行変格)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -2120,7 +2120,7 @@ rule idiom_table.42696a5b =
 
 rule idiom_table.432bef43 =
     [p=名詞 l=上半身]{lemma(上半身_상체)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=起こす]{lemma(起こす_일으키다)}
 
 rule idiom_table.878495cf =
@@ -2142,7 +2142,7 @@ rule idiom_table.29f78541 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=下手]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=為る]{token(p=動詞-一般 l=下手をする_잘못하다 t=サ行変格)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -2189,7 +2189,7 @@ rule idiom_table.204fa714 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=両手]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=合わせる]{token(p=動詞-一般 l="両手を合わせる_두 손을 모으다" t=下一段-サ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -2209,7 +2209,7 @@ rule idiom_table.8f230408 =
 
 rule idiom_table.2c3b311a =
     [p=名詞 l=主眼]{lemma(主眼_주안)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=置く]{lemma(置く_두다)}
 
 rule idiom_table.cb49e3f1 =
@@ -2228,7 +2228,7 @@ rule idiom_table.41528b0f =
 
 rule idiom_table.43b8ddcd =
     [p=名詞 l=予約]{lemma(予約_예약)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=取る]{lemma(取る_잡다)}
 
 rule idiom_table.0a737312 =
@@ -2236,7 +2236,7 @@ rule idiom_table.0a737312 =
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=事]{blank}
     [p=形容詞 l=無い]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=得る]{token(p=動詞-一般 l="事なきを得る_무사히 넘기다" t=下一段-ア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -2286,7 +2286,7 @@ rule idiom_table.be85421e =
     [p=名詞 l=今昔]{blank}
     [p=助詞-格助詞 s=の]{blank}
     [p=名詞 l=感]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=漏らす]{token(p=動詞-一般 l="今昔の感を洩らす_금석지감을 토로하다" t=五段-サ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -2379,7 +2379,7 @@ rule idiom_table.680e143a =
     [p=名詞 l=仲介]{blank}
     [p=助詞-格助詞 s=の]{blank}
     [p=名詞 l=労]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=取る]{token(p=動詞-一般 l="仲介の労をとる_중개 역할을 하다" t=五段-ラ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -2388,14 +2388,14 @@ rule idiom_table.c9a3f327 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=体調]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=崩す]{token(p=動詞-一般 l="体調を崩す_몸이 안 좋아지다" t=五段-サ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.cc7b6969 =
     [p=名詞 l=体重]{lemma(体重_체중)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=掛ける]{lemma(掛ける_싣다)}
 
 rule idiom_table.7550f24a =
@@ -2602,7 +2602,7 @@ rule idiom_table.8cf1d7e4 =
 
 rule idiom_table.76b56b86 =
     [p=名詞 l=優劣]{lemma(優劣_우열)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=付ける]{lemma(付ける_가리다)}
 
 rule idiom_table.539ec99f =
@@ -2640,7 +2640,7 @@ rule idiom_table.874e9254 =
     [p=動詞 l=ずる]{blank}
     [p=助詞-接続助詞 s=ば]{blank}
     [p=名詞 l=人]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=制する]{token(p=動詞-一般 l="先ずれば人を制す_선수를 치면 남을 제압하다" t=五段-サ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -2857,7 +2857,7 @@ rule idiom_table.7830068f.nu_final =
 
 rule idiom_table.89be87be =
     [p=名詞 l=冷や水]{lemma(冷や水_찬물)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=浴びせる]{lemma(浴びせる_끼얹다)}
 
 rule idiom_table.ac1649fe =
@@ -2895,19 +2895,19 @@ rule idiom_table.2b611009 =
     [p=名詞 l=出師]{blank}
     [p=助詞-格助詞 s=の]{blank}
     [p=名詞 l=表]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=投げる]{token(p=動詞-一般 l="出師の表を投げる_출사표를 던지다" t=下一段-ガ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.c87b0a22 =
     [p=名詞 l=刀]{lemma(刀_칼)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=帯びる]{lemma(帯びる_차다)}
 
 rule idiom_table.89315ef1 =
     [p=名詞 l=刃]{lemma(刃_칼)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=交える]{lemma(交える_맞대다)}
 
 rule idiom_table.a6217b23 =
@@ -3007,7 +3007,7 @@ rule idiom_table.a6217b23.nu_final =
 
 rule idiom_table.f6bade9a =
     [p=名詞 l=列]{lemma(列_줄)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=作る]{lemma(作る_서다)}
 
 rule idiom_table.f8c3d340 =
@@ -3049,7 +3049,7 @@ rule idiom_table.412b50a2 =
     [p=名詞 l=前車]{blank}
     [p=助詞-格助詞 s=の]{blank}
     [p=名詞 l=轍]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=踏む]{token(p=動詞-一般 l="前車の轍を踏む_전철을 밟다" t=五段-マ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -3068,14 +3068,14 @@ rule idiom_table.daa88e2e =
 
 rule idiom_table.66841be5 =
     [p=名詞 l=助け]{lemma(助け_도움)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=呼ぶ]{lemma(呼ぶ_청하다)}
 
 rule idiom_table.ba3bc336 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=助け船]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=出す]{token(p=動詞-一般 l="助け船を出す_도움의 손길을 내밀다" t=五段-サ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -3099,7 +3099,7 @@ rule idiom_table.380dd8ad =
     [p=名詞 l=十全]{lemma(十全_만전)}
     [p=助詞-格助詞 s=の]
     [p=名詞 l=策]{lemma(策_대책)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=施す]{lemma(施す_세우다)}
 
 rule idiom_table.59b97b83 =
@@ -3108,19 +3108,19 @@ rule idiom_table.59b97b83 =
     [p=名詞 l=卑怯]{blank}
     [p=助動詞 l=だ]{blank}
     [p=名詞 l=手]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=使う]{token(p=動詞-一般 l="卑怯な手を使う_비겁한 수를 쓰다" t=五段-ワア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.4c6c1cbc =
     [p=名詞 l=単位]{lemma(単位_학점)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=取る]{lemma(取る_따다)}
 
 rule idiom_table.da346017 =
     [p=名詞 l=印]{lemma(印_인)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=結ぶ]{lemma(結ぶ_맺다)}
 
 rule idiom_table.93ea68c2 =
@@ -3154,12 +3154,12 @@ rule idiom_table.e33a3713 =
 
 rule idiom_table.3b79e944 =
     [p=名詞 l=厄除け]{lemma(厄除け_고사)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=行う]{lemma(行う_지내다)}
 
 rule idiom_table.28dcb883 =
     [p=名詞 l=反旗]{lemma(反旗_반기)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=翻す]{lemma(翻す_들다)}
 
 rule idiom_table.e43906a6 =
@@ -3330,7 +3330,7 @@ rule idiom_table.ae91e824 =
 
 rule idiom_table.01db4e8c =
     [p=名詞 l=口]{lemma(口_말문)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=切る]{lemma(切る_열다)}
 
 rule idiom_table.e5cb69c2 =
@@ -3372,7 +3372,7 @@ rule idiom_table.e747f620 =
     [p=名詞 l=釜]{blank}
     [p=助詞-格助詞 s=の]{blank}
     [p=名詞 l=飯]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=食う]{token(p=動詞-一般 l="同じ釜の飯を食う_한솥밥을 먹다" t=五段-ワア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -3391,7 +3391,7 @@ rule idiom_table.1defa24e =
     [p=名詞 l=名]{lemma(名_이름)}
     [p=助詞-係助詞 s=は]
     [p=名詞 l=体]{lemma(体_실체)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=表わす]{lemma(表わす_나타내다)}
 
 rule idiom_table.59319ebc =
@@ -3401,14 +3401,14 @@ rule idiom_table.59319ebc =
     [p=助詞-格助詞 s=を]{blank}
     [p=動詞 l=捨てる]{blank}
     [p=名詞 l=実]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=取る]{token(p=動詞-一般 l="名を捨て実を取る_명성보다 실리를 취하다" t=五段-ラ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.026a4603 =
     [p=名詞 l=名前]{lemma(名前_이름)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=上げる]{lemma(上げる_거론하다)}
 
 rule idiom_table.14458661 =
@@ -3420,14 +3420,14 @@ rule idiom_table.987d8271 =
     [p=名詞 l=味]{blank}
     [p=助動詞 l=だ]{blank}
     [p=名詞 l=真似]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=為る]{token(p=動詞-一般 l="味なまねをする_제법 신통한 짓을 하다" t=サ行変格)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.236044a5 =
     [p=名詞 l=味]{lemma(味_간)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=整える]{lemma(整える_맞추다)}
 
 rule idiom_table.0d071db4 =
@@ -3435,7 +3435,7 @@ rule idiom_table.0d071db4 =
 
 rule idiom_table.1f9161ac =
     [p=名詞 l=命]{lemma(命_목숨)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=拾う]{lemma(拾う_건지다)}
 
 rule idiom_table.3f2bad71 =
@@ -3457,7 +3457,7 @@ rule idiom_table.d0f086f6 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=啖呵]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=切る]{token(p=動詞-一般 l=啖呵を切る_큰소리치다 t=五段-ラ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -3485,7 +3485,7 @@ rule idiom_table.22dc8e70 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=噂]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=立てる]{token(p=動詞-一般 l=噂を立てる_소문내다 t=下一段-タ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -3494,7 +3494,7 @@ rule idiom_table.5bdfa8e5 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=回り道]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=為る]{token(p=動詞-一般 l=回り道をする_돌아가다 t=サ行変格)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -3531,7 +3531,7 @@ rule idiom_table.321ed345 =
 
 rule idiom_table.10e81ea4 =
     [p=名詞 l=国旗]{lemma(国旗_국기)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=掲げる]{lemma(掲げる_게양하다)}
 
 rule idiom_table.a7760ae9 =
@@ -3555,14 +3555,14 @@ rule idiom_table.895e5ffe =
 
 rule idiom_table.b060742c =
     [p=名詞 l=域]{lemma(域_수준)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=出る]{lemma(出る_벗어나다)}
 
 rule idiom_table.7a0a8ef0 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=場所]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=空ける]{token(p=動詞-一般 l="場所を空ける_자리를 비켜 주다" t=下一段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -3620,7 +3620,7 @@ rule idiom_table.d69e20a7 =
 rule idiom_table.c001118b =
     [p=連体詞 l=大きな]{blank}
     [p=名詞 l=顔]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=為る]{token(p=動詞-一般 l="大きな顔をする_잘난 체하다" t=サ行変格)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -3641,7 +3641,7 @@ rule idiom_table.37f4e66c =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=大口]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=開ける]{token(p=動詞-一般 l="大口を開ける_입을 크게 벌리다" t=下一段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -3669,7 +3669,7 @@ rule idiom_table.117af552 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=大笑い]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=為る]{token(p=動詞-一般 l="大笑いをする_크게 웃다" t=サ行変格)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -3683,7 +3683,7 @@ rule idiom_table.bfb2b1ae =
 
 rule idiom_table.cbdcaf31 =
     [p=名詞 l=天]{lemma(天_하늘)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=仰ぐ]{lemma(仰ぐ_우러러보다)}
 
 rule idiom_table.e33bb34f =
@@ -3694,7 +3694,7 @@ rule idiom_table.61f53e88 =
 
 rule idiom_table.f5219bd3 =
     [p=名詞 l=契約]{lemma(契約_계약)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=交わす]{lemma(交わす_맺다)}
 
 rule idiom_table.80ff2020 =
@@ -3708,7 +3708,7 @@ rule idiom_table.f8b5d1ca =
     [p=名詞 l=加減]{blank}
     [p=助動詞 l=だ]{blank}
     [p=名詞 l=事]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=言う]{token(p=動詞-一般 l="好い加減なことを言う_무책임한 말을 하다" t=五段-ワア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -3750,7 +3750,7 @@ rule idiom_table.ee912dc1 =
 
 rule idiom_table.c4c15742 =
     [p=名詞 l=子]{lemma(子_아이)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=成す]{lemma(成す_낳다)}
 
 rule idiom_table.745e9cb3 =
@@ -3760,7 +3760,7 @@ rule idiom_table.745e9cb3 =
 
 rule idiom_table.d5b61cdf =
     [p=名詞 l=家]{lemma(家_집)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=開ける]{lemma(開ける_비우다)}
 
 rule idiom_table.948566cb =
@@ -3807,7 +3807,7 @@ rule idiom_table.2cbfffe5 =
     [p=動詞 l=寝る]{blank}
     [p=助動詞 l=た]{blank}
     [p=名詞 l=子]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=起こす]{token(p=動詞-一般 l="寝た子を起こす_긁어 부스럼을 만들다" t=五段-サ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -3841,7 +3841,7 @@ rule idiom_table.2c6bb274 =
     [p=名詞 l=小]{blank}
     [p=助詞-格助詞 s=が]{blank}
     [p=名詞 l=大]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=飲む]{token(p=動詞-一般 l="小が大を飲む_작은 것이 큰 것을 삼키다" t=五段-マ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -3852,7 +3852,7 @@ rule idiom_table.dd0e7218 =
     [p=名詞 l=小]{blank}
     [p=助詞-格助詞 s=の]{blank}
     [p=名詞 l=虫]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=殺す]{token(p=動詞-一般 l="小の虫を殺す_작은 것을 희생하다" t=五段-サ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -3925,7 +3925,7 @@ rule idiom_table.9534ef8d =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=巻き添え]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=食らう]{token(p=動詞-一般 l=巻き添えを食らう_휘말리다 t=五段-ワア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -3945,7 +3945,7 @@ rule idiom_table.5f4794b8 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=席]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=蹴る]{token(p=動詞-一般 l="席を蹴る_자리를 박차고 나가다" t=五段-ラ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -3963,7 +3963,7 @@ rule idiom_table.5cff7277 =
 
 rule idiom_table.9d254571 =
     [p=名詞 l=帽子]{lemma(帽子_모자)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=取る]{lemma(取る_벗다)}
 
 rule idiom_table.095d8696 =
@@ -3991,7 +3991,7 @@ rule idiom_table.616286d3 =
 
 rule idiom_table.9033b48d =
     [p=名詞 l=平静]{lemma(平静_평정)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=装う]{lemma(装う_가장하다)}
 
 rule idiom_table.fc510bc3 =
@@ -4029,7 +4029,7 @@ rule idiom_table.478efaba =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=度]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=過ぎる]{token(p=動詞-一般 l="度を過ぎる_도가 지나치다" t=上一段-ガ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -4040,7 +4040,7 @@ rule idiom_table.b03cbc29 =
     [p=名詞 l=座]{blank}
     [p=助詞-格助詞 s=に]{blank}
     [p=名詞 l=色気]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=添える]{token(p=動詞-一般 l="座に色気を添える_좌흥을 돋우다" t=下一段-ア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -4090,7 +4090,7 @@ rule idiom_table.6e1b7c19 =
 rule idiom_table.780390c2 =
     [p=形容詞 l=強い]{blank}
     [p=接尾辞 l=がり]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=言う]{token(p=動詞-一般 l="強がりを言う_허세를 부리다" t=五段-ワア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -4237,7 +4237,7 @@ rule idiom_table.09aa8673 =
     [p=名詞 l=後ろ]{blank}
     [p=助詞-格助詞 s=で]{blank}
     [p=名詞 l=糸]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=引く-他動詞]{token(p=動詞-一般 l="後ろで糸を引く_뒤에서 조종하다" t=五段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -4255,7 +4255,7 @@ rule idiom_table.de85555a =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=後]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=断つ]{token(p=動詞-一般 l=後を絶つ_끊이다 t=五段-タ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -4380,14 +4380,14 @@ rule idiom_table.cc63c0cb =
     [p=名詞 l=得手]{blank}
     [p=助詞-格助詞 s=に]{blank}
     [p=名詞 l=帆]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=上げる]{token(p=動詞-一般 l="得手に帆を揚げる_신바람이 나다" t=下一段-ガ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.a422a1e4 =
     [p=形状詞 l=得手勝手]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=言う]{token(p=動詞-一般 l="得手勝手を言う_제멋대로 말하다" t=五段-ワア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -4686,7 +4686,7 @@ rule idiom_table.65e28d28 =
     [p=名詞 l=念]{lemma(念_신중)}
     [p=助詞-格助詞 s=に]
     [p=名詞 l=念]{lemma(念_신중)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=入れる]{lemma(入れる_기하다)}
 
 rule idiom_table.520aa039 =
@@ -4707,14 +4707,14 @@ rule idiom_table.f25eba24 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=急場]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=凌ぐ]{token(p=動詞-一般 l="急場をしのぐ_급한 불을 끄다" t=五段-ガ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.e7d9605c =
     [p=名詞 l=恥]{lemma(恥_부끄러움)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=知る]{lemma(知る_알다)}
 
 rule idiom_table.56e0edf6 =
@@ -4730,17 +4730,17 @@ rule idiom_table.9e3cbb5a =
 
 rule idiom_table.e92da3a4 =
     [p=名詞 l=息]{lemma(息_숨)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=整える]{lemma(整える_고르다)}
 
 rule idiom_table.4ce2c600 =
     [p=名詞 l=息]{lemma(息_숨)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=止める]{lemma(止める_멈추다)}
 
 rule idiom_table.1d511bf7 =
     [p=名詞 l=悟り]{lemma(悟り_깨달음)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=開く]{lemma(開く_얻다)}
 
 rule idiom_table.42c41f79 =
@@ -4775,7 +4775,7 @@ rule idiom_table.57217030 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=意地悪]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=為る]{token(p=動詞-一般 l=意地悪をする_심술부리다 t=サ行変格)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -4790,22 +4790,22 @@ rule idiom_table.fixed.ff4f929e =
 
 rule idiom_table.870c8484 =
     [p=名詞 l=成果]{lemma(成果_성과)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=収める]{lemma(収める_거두다)}
 
 rule idiom_table.027b1288 =
     [p=代名詞 l=我]{lemma(我_고집)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=張る]{lemma(張る_부리다)}
 
 rule idiom_table.bd84d02b =
     [p=代名詞 l=我]{lemma(我_넋)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=忘れる]{lemma(忘れる_잃다)}
 
 rule idiom_table.f3627149 =
     [p=代名詞 l=我]{lemma(我_고집)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=折る]{lemma(折る_꺾다)}
 
 rule idiom_table.3935aeb9 =
@@ -4852,7 +4852,7 @@ rule idiom_table.b0eb6867 =
     [p=名詞 l=手]{lemma(手_손)}
     [p=助詞-格助詞 s=に]
     [p=名詞 l=汗]{lemma(汗_땀)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=握る]{lemma(握る_쥐다)}
 
 rule idiom_table.b722078e =
@@ -4863,19 +4863,19 @@ rule idiom_table.54380aa6 =
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=手数]{blank}
     [p=接尾辞 l=料]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=取る]{token(p=動詞-一般 l="手数料を取る_수수료를 받다" t=五段-ラ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.a1474d89 =
     [p=名詞 l=手紙]{lemma(手紙_편지)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=出す]{lemma(出す_보내다)}
 
 rule idiom_table.2d44f880 =
     [p=名詞 l=才能]{lemma(才能_재능)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=伸ばす]{lemma(伸ばす_키우다)}
 
 rule idiom_table.fe20402f =
@@ -4914,7 +4914,7 @@ rule idiom_table.f4bbb24a =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=指]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=差す-他動詞]{token(p=動詞-一般 l=指をさす_손가락질하다 t=五段-サ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -4924,7 +4924,7 @@ rule idiom_table.9f924ca5 =
 
 rule idiom_table.36cd551f =
     [p=名詞 l=挨拶]{lemma(挨拶_인사)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=交わす]{lemma(交わす_나누다)}
 
 rule idiom_table.75445587 =
@@ -4932,14 +4932,14 @@ rule idiom_table.75445587 =
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=掃除]{blank}
     [p=名詞 l=機]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=掛ける]{token(p=動詞-一般 l="掃除機をかける_청소기를 돌리다" t=下一段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.7ec50638 =
     [p=名詞 l=握手]{lemma(握手_악수)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=交わす]{lemma(交わす_나누다)}
 
 rule idiom_table.6a6d2c8a =
@@ -4951,7 +4951,7 @@ rule idiom_table.4a2c254e =
     [p=名詞 l=故郷]{blank}
     [p=助詞-格助詞 s=へ]{blank}
     [p=名詞 l=錦]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=飾る]{token(p=動詞-一般 l=故郷へ錦を飾る_금의환향하다 t=五段-ラ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -4973,7 +4973,7 @@ rule idiom_table.55057511 =
 
 rule idiom_table.4a8a583b =
     [p=名詞 l=教鞭]{lemma(教鞭_교편)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=取る]{lemma(取る_잡다)}
 
 rule idiom_table.71b2b281 =
@@ -4987,7 +4987,7 @@ rule idiom_table.71b2b281 =
 
 rule idiom_table.16f43404 =
     [p=名詞 l=敷居]{lemma(敷居_문턱)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=下げる]{lemma(下げる_낮추다)}
 
 rule idiom_table.8117be77 =
@@ -5022,7 +5022,7 @@ rule idiom_table.edd5d7f2 =
 
 rule idiom_table.241edae4 =
     [p=名詞 l=旗]{lemma(旗_깃발)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=上げる]{lemma(上げる_올리다)}
 
 rule idiom_table.c1a8cd56 =
@@ -5054,7 +5054,7 @@ rule idiom_table.65dfa276 =
 
 rule idiom_table.c682a9b5 =
     [p=名詞 l=時]{lemma(時_시간)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=刻む]{lemma(刻む_새기다)}
 
 rule idiom_table.43ed6de9 =
@@ -5071,7 +5071,7 @@ rule idiom_table.1e2f29cd =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=時宜]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=得る]{token(p=動詞-一般 l=時宜を得る_시의적절하다 t=下一段-ア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -5100,7 +5100,7 @@ rule idiom_table.d26486e0 =
 
 rule idiom_table.d8c249f0 =
     [p=名詞 l=書き物]{lemma(書き物_글)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=為る]{lemma(為る_쓰다)}
 
 rule idiom_table.b8bb58d1 =
@@ -5130,14 +5130,14 @@ rule idiom_table.b1767e89 =
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=朝]{blank}
     [p=名詞 l=寝坊]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=為る]{token(p=動詞-一般 l="朝寝坊をする_늦잠을 자다" t=サ行変格)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.50909651 =
     [p=名詞 l=本]{lemma(本_책)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=広げる]{lemma(広げる_펼치다)}
 
 rule idiom_table.242c2b22 =
@@ -5172,7 +5172,7 @@ rule idiom_table.8cea2f3a =
 
 rule idiom_table.626c803a =
     [p=名詞 l=杯]{lemma(杯_잔)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=傾ける]{lemma(傾ける_기울이다)}
 
 rule idiom_table.9b9339bd =
@@ -5209,7 +5209,7 @@ rule idiom_table.052a93e1 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=枕]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     [p=形容詞 l=高い]{blank}
     idiom_verb:[p=動詞 l=為る]{token(p=動詞-一般 l=枕を高くする_안심하다 t=サ行変格)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
@@ -5238,14 +5238,14 @@ rule idiom_table.a5a6b694 =
     [p=名詞 l=所]{blank}
     [p=助詞-格助詞 s=に]{blank}
     [p=名詞 l=柄]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=すげる]{token(p=動詞-一般 l="柄の無い所に柄をすげる_생트집을 잡다" t=下一段-ガ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.07a0228e =
     [p=名詞 l=校門]{lemma(校門_교문)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=出る]{lemma(出る_나서다)}
 
 rule idiom_table.b6a93181 =
@@ -5281,7 +5281,7 @@ rule idiom_table.cde86af9 =
 
 rule idiom_table.d269071d =
     [p=名詞 l=楔]{lemma(楔_쐐기)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=打ち込む]{lemma(打ち込む_박다)}
 
 rule idiom_table.78906de2 =
@@ -5308,19 +5308,19 @@ rule idiom_table.9091f29e =
 
 rule idiom_table.306a8ca1 =
     [p=名詞 l=機]{lemma(機_기회)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=窺う]{lemma(窺う_엿보다)}
 
 rule idiom_table.8cd7d915 =
     [p=名詞 l=機]{lemma(機_베)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=織る]{lemma(織る_짜다)}
 
 rule idiom_table.0208597d =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=機嫌]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=損ねる]{token(p=動詞-一般 l="機嫌を損ねる_기분을 상하게 하다" t=下一段-ナ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -5468,7 +5468,7 @@ rule idiom_table.97eb9826 =
 
 rule idiom_table.eb0c360b =
     [p=名詞 l=欲]{lemma(欲_욕심)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=掻く]{lemma(掻く_부리다)}
 
 rule idiom_table.3afcba11 =
@@ -5631,7 +5631,7 @@ rule idiom_table.9cc429f6 =
 
 rule idiom_table.19ddbc91 =
     [p=名詞 l=殻]{lemma(殻_껍질)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=破る]{lemma(破る_깨다)}
 
 rule idiom_table.59944296 =
@@ -5642,7 +5642,7 @@ rule idiom_table.59944296 =
     [p=動詞 l=持つ]{blank}
     [p=助詞-接続助詞 s=て]{blank}
     [p=名詞 l=毒]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=制する]{token(p=動詞-一般 l="毒をもって毒を制す_독으로 독을 제압하다" t=五段-サ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -6158,27 +6158,27 @@ rule idiom_table.76b29f3a =
 
 rule idiom_table.17cdbae0 =
     [p=名詞 l=決着]{lemma(決着_결판)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=付ける]{lemma(付ける_내다)}
 
 rule idiom_table.cdf18ee2 =
     [p=名詞 l=沈黙]{lemma(沈黙_침묵)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=破る]{lemma(破る_깨다)}
 
 rule idiom_table.4b99c09e =
     [p=名詞 l=法]{lemma(法_법)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=犯す]{lemma(犯す_어기다)}
 
 rule idiom_table.f606ea0b =
     [p=名詞 l=波紋]{lemma(波紋_파문)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=呼ぶ]{lemma(呼ぶ_일으키다)}
 
 rule idiom_table.1aced006 =
     [p=名詞 l=波紋]{lemma(波紋_파문)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=広げる]{lemma(広げる_일으키다)}
 
 rule idiom_table.af4706a3 =
@@ -6195,7 +6195,7 @@ rule idiom_table.8a0012b1 =
 
 rule idiom_table.c718fd9d =
     [p=名詞 l=泣き顔]{lemma(泣き顔_울상)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=為る]{lemma(為る_짓다)}
 
 rule idiom_table.8302e3a9 =
@@ -6226,7 +6226,7 @@ rule idiom_table.9a4c7ddc =
     [p=形状詞 l=浩然]{blank}
     [p=助詞-格助詞 s=の]{blank}
     [p=名詞 l=気]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=養う]{token(p=動詞-一般 l="浩然の気を養う_호연지기를 기르다" t=五段-ワア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -6254,7 +6254,7 @@ rule idiom_table.a4a01410 =
 rule idiom_table.1299695a =
     [p=形容詞 l=涼しい]{blank}
     [p=名詞 l=顔]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=為る]{token(p=動詞-一般 l="涼しい顔をする_시치미를 떼다" t=サ行変格)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -6278,7 +6278,7 @@ rule idiom_table.05845c47 =
     [p=動詞 l=減る]{blank}
     [p=助動詞 l=ず]{blank}
     [p=名詞 l=口]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=叩く]{token(p=動詞-一般 l="減らず口をたたく_억지소리를 하다" t=五段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -6304,19 +6304,19 @@ rule idiom_table.d3fdc984 =
     [p=名詞 l=火]{blank}
     [p=助詞-格助詞 s=に]{blank}
     [p=名詞 l=油]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=注ぐ]{token(p=動詞-一般 l="火に油を注ぐ_불난 집에 부채질하다" t=五段-ガ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.32fb1957 =
     [p=名詞 l=火]{lemma(火_불)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=起こす]{lemma(起こす_피우다)}
 
 rule idiom_table.f02082ce =
     [p=名詞 l=無念]{lemma(無念_원통함)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=晴らす]{lemma(晴らす_풀다)}
 
 rule idiom_table.c5f22865 =
@@ -6332,7 +6332,7 @@ rule idiom_table.88113792 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=熱]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=出す]{token(p=動詞-一般 l="熱を出す_열이 나다" t=五段-サ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -6518,7 +6518,7 @@ rule idiom_table.a278a08c =
     [p=名詞 l=糞]{blank}
     [p=助詞-格助詞 s=で]{blank}
     [p=名詞 l=敵]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=打つ]{token(p=動詞-一般 l="犬の糞で敵を討つ_비열한 수단으로 보복을 하다" t=五段-タ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -6528,7 +6528,7 @@ rule idiom_table.2b5f8df6 =
 
 rule idiom_table.5b64f7f6 =
     [p=名詞 l=猛威]{lemma(猛威_맹위)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=振るう]{lemma(振るう_떨치다)}
 
 rule idiom_table.7a557410 =
@@ -6546,7 +6546,7 @@ rule idiom_table.8d9ac430 =
 rule idiom_table.7ae7996a =
     [p=形容詞 l=甘い]{blank}
     [p=名詞 l=汁]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=吸う]{token(p=動詞-一般 l="甘い汁を吸う_단물을 빨아먹다" t=五段-ワア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -6571,19 +6571,19 @@ rule idiom_table.e7fe827c =
 
 rule idiom_table.c68dc14c =
     [p=形状詞 l=生意気]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=言う]{token(p=動詞-一般 l="生意気を言う_건방진 소리를 하다" t=五段-ワア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.196dbad0 =
     [p=名詞 l=生涯]{lemma(生涯_생)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=閉じる]{lemma(閉じる_마감하다)}
 
 rule idiom_table.54f55f54 =
     [p=名詞 l=留守]{lemma(留守_집)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=預かる]{lemma(預かる_지키다)}
 
 rule idiom_table.d53b4ea8 =
@@ -6628,7 +6628,7 @@ rule idiom_table.a3bc4639 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=異彩]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=放つ]{token(p=動詞-一般 l=異彩を放つ_이채롭다 t=五段-タ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -6647,7 +6647,7 @@ rule idiom_table.b1f18216 =
 rule idiom_table.0dab506a =
     [p=形容詞 l=痛い]{blank}
     [p=名詞 l=目]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=見せる]{token(p=動詞-一般 l="痛い目を見せる_따끔한 맛을 보여 주다" t=下一段-サ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -6682,7 +6682,7 @@ rule idiom_table.1dd3bafb =
 
 rule idiom_table.ec910e7f =
     [p=名詞 l=白目]{lemma(白目_흰자위)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=剥く]{lemma(剥く_드러내다)}
 
 rule idiom_table.76cf752a =
@@ -6704,7 +6704,7 @@ rule idiom_table.231d787e =
 
 rule idiom_table.aaae09a5 =
     [p=名詞 l=的]{lemma(的_정곡)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=射る]{lemma(射る_찌르다)}
 
 rule idiom_table.02f1f528 =
@@ -6889,7 +6889,7 @@ rule idiom_table.ec9d8730 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=目]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     [p=形容詞 l=丸い]{blank}
     idiom_verb:[p=動詞 l=為る]{token(p=動詞-一般 l="目を丸くする_눈이 휘둥그레지다" t=サ行変格)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
@@ -6907,19 +6907,19 @@ rule idiom_table.431034d4 =
     [p=名詞 l=眉]{blank}
     [p=助詞-格助詞 s=に]{blank}
     [p=名詞 l=唾]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=付ける]{token(p=動詞-一般 l="眉につばをつける_속지 않도록 조심하다" t=下一段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.762418b3 =
     [p=名詞 l=眉]{lemma(眉_눈살)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=顰める]{lemma(顰める_찌푸리다)}
 
 rule idiom_table.6a8276f3 =
     [p=名詞 l=眉根]{lemma(眉根_미간)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=寄せる]{lemma(寄せる_찌푸리다)}
 
 rule idiom_table.aeec6d94 =
@@ -6944,7 +6944,7 @@ rule idiom_table.768bed57 =
 
 rule idiom_table.6cbc8cd0 =
     [p=名詞 l=眠り]{lemma(眠り_잠)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=覚ます]{lemma(覚ます_깨우다)}
 
 rule idiom_table.5393f7db =
@@ -7108,7 +7108,7 @@ rule idiom_table.f9a4c102 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=礼]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=言う]{token(p=動詞-一般 l="礼を言う_감사 인사를 하다" t=五段-ワア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     (!> [EOS | p=補助記号-句点 | p=助詞-終助詞 | s=…|……|」|』|!|?|、])
@@ -7170,7 +7170,7 @@ rule idiom_table.61b0c729 =
 
 rule idiom_table.4d4826a6 =
     [p=名詞 l=筆]{lemma(筆_붓)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=置く]{lemma(置く_놓다)}
 
 rule idiom_table.6c6c966f =
@@ -7203,7 +7203,7 @@ rule idiom_table.9872404c =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=精]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=放つ]{token(p=動詞-一般 l="精を放つ_정액을 쏟아 내다" t=五段-タ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -7436,7 +7436,7 @@ rule idiom_table.404a181a =
 
 rule idiom_table.f7cd90a5 =
     [p=名詞 l=肌]{lemma(肌_살)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=合わせる]{lemma(合わせる_맞대다)}
 
 rule idiom_table.90f28316 =
@@ -7453,7 +7453,7 @@ rule idiom_table.b11a1dff =
 
 rule idiom_table.94966c12 =
     [p=名詞 l=股]{lemma(股_다리)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=開く]{lemma(開く_벌리다)}
 
 rule idiom_table.608a9360 =
@@ -7465,7 +7465,7 @@ rule idiom_table.d335b2f8 =
     [p=名詞 l=肩]{blank}
     [p=助詞-格助詞 s=で]{blank}
     [p=名詞 l=風]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=切る]{token(p=動詞-一般 l="肩で風を切る_으스대며 걷다" t=五段-ラ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -7474,7 +7474,7 @@ rule idiom_table.1d35d7e4 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=肩]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=抱く]{token(p=動詞-一般 l="肩を抱く_어깨를 감싸 안다" t=五段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -7483,21 +7483,21 @@ rule idiom_table.424094e0 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=肩]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=組む]{token(p=動詞-一般 l=肩を組む_어깨동무하다 t=五段-マ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.3160264a =
     [p=名詞 l=背中]{lemma(背中_등)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=丸める]{lemma(丸める_구부리다)}
 
 rule idiom_table.eb4e5ab9 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=背中]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=流す]{token(p=動詞-一般 l="背中を流す_등을 밀어 주다" t=五段-サ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -7570,7 +7570,7 @@ rule idiom_table.f66c2bef =
 
 rule idiom_table.169a46df =
     [p=名詞 l=脈]{lemma(脈_맥)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=取る]{lemma(取る_짚다)}
 
 rule idiom_table.e179bb32 =
@@ -7594,7 +7594,7 @@ rule idiom_table.ae075bd1 =
     [p=名詞 l=腕]{blank}
     [p=助詞-格助詞 s=に]{blank}
     [p=名詞 l=縒り]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=掛ける]{token(p=動詞-一般 l="腕によりをかける_실력을 십분 발휘하다" t=下一段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -7608,7 +7608,7 @@ rule idiom_table.fdc01686 =
 
 rule idiom_table.1ec6ef36 =
     [p=名詞 l=腕組み]{lemma(腕組み_팔짱)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=為る]{lemma(為る_끼다)}
 
 rule idiom_table.5b9fb13a =
@@ -7624,7 +7624,7 @@ rule idiom_table.5b9fb13a =
 
 rule idiom_table.828ecb98 =
     [p=名詞 l=腰]{lemma(腰_허리)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=屈める]{lemma(屈める_굽히다)}
 
 rule idiom_table.b5217e9c =
@@ -7643,7 +7643,7 @@ rule idiom_table.371c4dd3 =
 
 rule idiom_table.95662a16 =
     [p=名詞 l=自殺]{lemma(自殺_자살)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=図る]{lemma(図る_시도하다)}
 
 rule idiom_table.c1096d28 =
@@ -7657,7 +7657,7 @@ rule idiom_table.97dd3c02 =
     [p=名詞 l=物]{blank}
     [p=助詞-格助詞 s=に]{blank}
     [p=名詞 l=蓋]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=為る]{token(p=動詞-一般 l="臭いものにふたをする_구린 것에 뚜껑을 덮다" t=サ行変格)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -7667,7 +7667,7 @@ rule idiom_table.1bf4fe07 =
 
 rule idiom_table.ec1eb266 =
     [p=名詞 l=梶]{lemma(梶_방향)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=切る]{lemma(切る_틀다)}
 
 rule idiom_table.7423a3e6 =
@@ -7697,7 +7697,7 @@ rule idiom_table.22145b06 =
     [p=助詞-格助詞 s=を]{blank}
     [p=動詞 l=変える]{blank}
     [p=接尾辞 l=品]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=変える]{token(p=動詞-一般 l="色を替え品を替える_온갖 수단을 다 쓰다" t=下一段-ア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -7735,17 +7735,17 @@ rule idiom_table.92a948cd =
 
 rule idiom_table.4c771e34 =
     [p=名詞 l=苦労]{lemma(苦労_고생)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=掛ける]{lemma(掛ける_시키다)}
 
 rule idiom_table.bd46e288 =
     [p=名詞 l=苦杯]{lemma(苦杯_고배)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=嘗める]{lemma(嘗める_마시다)}
 
 rule idiom_table.4b9cad35 =
     [p=名詞 l=苦汁]{lemma(苦汁_쓴맛)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=嘗める]{lemma(嘗める_보다)}
 
 rule idiom_table.fa0b725e =
@@ -7756,6 +7756,7 @@ rule idiom_table.0606cb1e =
 
 rule idiom_table.f6e690b5 =
     [p=名詞 l=茶碗 s=茶碗]{lemma(茶碗_밥그릇)}
+    (!> [p=名詞-数詞])
 
 rule idiom_table.d03ce049 =
     [p=名詞 l=荷受け s=荷受]{lemma(荷受け_수하)}
@@ -7772,7 +7773,7 @@ rule idiom_table.0e733131 =
 
 rule idiom_table.4890892e =
     [p=名詞 l=虚]{lemma(虚_허)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=突く]{lemma(突く_찌르다)}
 
 rule idiom_table.5c03bf45 =
@@ -7821,7 +7822,7 @@ rule idiom_table.2bec54e5 =
     [p=名詞 l=蝦]{lemma(蝦_새우)}
     [p=助詞-格助詞 s=で]
     [p=名詞 l=鯛]{lemma(鯛_잉어)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=吊る]{lemma(吊る_낚다)}
 
 rule idiom_table.7ad21f16 =
@@ -7946,7 +7947,7 @@ rule idiom_table.eb3c2d28 =
     [p=名詞 l=血]{blank}
     [p=助詞-格助詞 s=の]{blank}
     [p=名詞 l=雨]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=降らす]{token(p=動詞-一般 l="血の雨を降らす_유혈사태를 일으키다" t=五段-サ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -8005,7 +8006,7 @@ rule idiom_table.46bed31f =
     [p=動詞 l=足りる]{blank}
     [p=助詞-接続助詞 s=て]{blank}
     [p=名詞 l=礼節]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=知る]{token(p=動詞-一般 l="衣食足りて礼節を知る_의식이 족하면 예절을 알다" t=五段-ラ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -8022,7 +8023,7 @@ rule idiom_table.01e80816 =
     [p=名詞 l=裏]{blank}
     [p=助詞-格助詞 s=で]{blank}
     [p=名詞 l=糸]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=引く-他動詞]{token(p=動詞-一般 l="裏で糸を引く_뒤에서 조종하다" t=五段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -8146,7 +8147,7 @@ rule idiom_table.2bfbac26.nu_final =
 
 rule idiom_table.a8724192 =
     [p=名詞 l=見識]{lemma(見識_견문)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=広める]{lemma(広める_넓히다)}
 
 rule idiom_table.3efce3e7 =
@@ -8273,7 +8274,7 @@ rule idiom_table.81b360a3 =
 rule idiom_table.b1edc242 =
     [p=動詞 l=言う]{blank}
     [p=名詞 l=事]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=聞く]{token(p=動詞-一般 l="言うことをきく_말을 듣다" t=五段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -8407,12 +8408,12 @@ rule idiom_table.cf01e34a.nu_final =
 
 rule idiom_table.ebd30739 =
     [p=名詞 l=言葉]{lemma(言葉_말)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=交わす]{lemma(交わす_나누다)}
 
 rule idiom_table.09bcfeef =
     [p=名詞 l=記録]{lemma(記録_기록)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=破る]{lemma(破る_깨다)}
 
 rule idiom_table.7b75b0eb =
@@ -8423,7 +8424,7 @@ rule idiom_table.8efbcc31 =
 
 rule idiom_table.e58ebc50 =
     [p=名詞 l=詩]{lemma(詩_시)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=作る]{lemma(作る_짓다)}
 
 rule idiom_table.c4025359 =
@@ -8438,14 +8439,14 @@ rule idiom_table.ba2077e5 =
     [p=名詞 l=話]{blank}
     [p=助詞-格助詞 s=の]{blank}
     [p=名詞 l=腰]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=折る]{token(p=動詞-一般 l="話しの腰を折る_말허리를 자르다" t=五段-ラ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.cbac11f5 =
     [p=名詞 l=話題]{lemma(話題_화제)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=振る]{lemma(振る_꺼내다)}
 
 rule idiom_table.fc509ff9 =
@@ -8487,7 +8488,7 @@ rule idiom_table.9325432b =
 
 rule idiom_table.b97829fd =
     [p=名詞 l=調子]{lemma(調子_컨디션)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=取り戻す]{lemma(取り戻す_되찾다)}
 
 rule idiom_table.f8b48266 =
@@ -8515,7 +8516,7 @@ rule idiom_table.42cd0276 =
     [p=名詞 l=財布]{blank}
     [p=助詞-格助詞 s=の]{blank}
     [p=名詞 l=底]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=叩く]{token(p=動詞-一般 l="財布の底をはたく_지갑을 탈탈 털다" t=五段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -8525,7 +8526,7 @@ rule idiom_table.eed1375f =
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=貧乏]{blank}
     [p=名詞 l=籤]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=引く-他動詞]{token(p=動詞-一般 l="貧乏くじを引く_손해를 보다" t=五段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -8540,7 +8541,7 @@ rule idiom_table.3298479d =
 
 rule idiom_table.17c6e216 =
     [p=名詞 l=責任]{lemma(責任_책임)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=担う]{lemma(担う_짊어지다)}
 
 rule idiom_table.9cc57916 =
@@ -8705,14 +8706,14 @@ rule idiom_table.1de7ff85 =
 
 rule idiom_table.2c52fad0 =
     [p=名詞 l=足]{lemma(足_걸음)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=早める]{lemma(早める_재촉하다)}
 
 rule idiom_table.775a65f6 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=足留め]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=食う]{token(p=動詞-一般 l="足止めを食う_발이 묶이다" t=五段-ワア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -8748,7 +8749,7 @@ rule idiom_table.b1efa5f7 =
 
 rule idiom_table.095cefea =
     [p=名詞 l=身]{lemma(身_몸)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=潜める]{lemma(潜める_숨기다)}
 
 rule idiom_table.6eb6c7dd =
@@ -8891,7 +8892,7 @@ rule idiom_table.5cc818af =
 
 rule idiom_table.1908be5b =
     [p=名詞 l=軍配]{lemma(軍配_손)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=上げる]{lemma(上げる_들다)}
 
 rule idiom_table.ec31d1bf =
@@ -8953,7 +8954,7 @@ rule idiom_table.80b070b2 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=道]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=空ける]{token(p=動詞-一般 l="道を空ける_길을 비키다" t=下一段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -8962,7 +8963,7 @@ rule idiom_table.708ecffb =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=道]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=開ける]{token(p=動詞-一般 l="道を開ける_길을 비키다" t=下一段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -9001,7 +9002,7 @@ rule idiom_table.d7aa200e =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=酔い醒まし]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=為る]{token(p=動詞-一般 l=酔い覚ましをする_해장하다 t=サ行変格)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -9015,7 +9016,7 @@ rule idiom_table.56f4044c =
     [p=名詞 l=重箱]{blank}
     [p=助詞-格助詞 s=の]{blank}
     [p=名詞 l=墨]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=突く]{token(p=動詞-一般 l="重箱のすみを突っつく_사소한 것까지 따지다" t=五段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -9069,7 +9070,7 @@ rule idiom_table.80d8ba46 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=錦]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=飾る]{token(p=動詞-一般 l=錦を飾る_금의환향하다 t=五段-ラ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -9089,7 +9090,7 @@ rule idiom_table.871d8576 =
     [p=名詞 l=長蛇]{blank}
     [p=助詞-格助詞 s=の]{blank}
     [p=名詞 l=列]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=作る]{token(p=動詞-一般 l="長蛇の列をつくる_장사진을 이루다" t=五段-ラ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -9099,14 +9100,14 @@ rule idiom_table.7f1a31ca =
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=モンゼン]{blank}
     [p=名詞 l=市]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=成す]{token(p=動詞-一般 l="門前市をなす_문전성시를 이루다" t=五段-サ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.c2107358 =
     [p=名詞 l=陣]{lemma(陣_진)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=敷く]{lemma(敷く_치다)}
 
 rule idiom_table.45622747 =
@@ -9130,7 +9131,7 @@ rule idiom_table.9381ba2d =
     [p=名詞 l=陰]{blank}
     [p=助詞-格助詞 s=で]{blank}
     [p=名詞 l=糸]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=引く-他動詞]{token(p=動詞-一般 l="陰で糸を引く_배후에서 조종하다" t=五段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -9150,7 +9151,7 @@ rule idiom_table.7afdb262 =
     [p=名詞 l=隠忍]{blank}
     [p=助詞-格助詞 s=に]{blank}
     [p=名詞 l=隠忍]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=重ねる]{token(p=動詞-一般 l="隠忍に隠忍を重ねる_참고 또 참다" t=下一段-ナ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -9207,7 +9208,7 @@ rule idiom_table.d71685e7 =
     [p=動詞 l=出る]{blank}
     [p=助詞-接続助詞 s=て]{blank}
     [p=名詞 l=傘]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=忘れる]{token(p=動詞-一般 l="雨晴れて笠を忘れる_날이 개면 우산을 잊어버리다" t=下一段-ラ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -9224,7 +9225,7 @@ rule idiom_table.92ba358f =
 
 rule idiom_table.c83bac74 =
     [p=名詞 l=電源]{lemma(電源_전원)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=入れる]{lemma(入れる_켜다)}
 
 rule idiom_table.0617afce =
@@ -9262,7 +9263,7 @@ rule idiom_table.3756d3fd =
     [p=名詞 l=面]{blank}
     [p=助詞-格助詞 s=の]{blank}
     [p=名詞 l=皮]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=ひん剥く]{token(p=動詞-一般 l="面の皮をひん剥く_창피를 톡톡히 주다" t=五段-カ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -9271,7 +9272,7 @@ rule idiom_table.9aa89c13 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=鞭]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=打つ]{token(p=動詞-一般 l=鞭を打つ_채찍질하다 t=五段-タ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -9286,7 +9287,7 @@ rule idiom_table.2f9b2732 =
     [p=名詞 l=順風]{lemma(順風_순풍)}
     [p=助詞-格助詞 s=に]
     [p=名詞 l=帆]{lemma(帆_돛)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=上げる]{lemma(上げる_달다)}
 
 rule idiom_table.56317ac1 =
@@ -9306,7 +9307,7 @@ rule idiom_table.39a35a1a =
     [p=名詞 l=頭]{blank}
     [p=助詞-格助詞 s=から]{blank}
     [p=名詞 l=湯気]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=立てる]{token(p=動詞-一般 l="頭から湯気を立てる_몹시 화를 내다" t=下一段-タ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -9339,33 +9340,33 @@ rule idiom_table.22ca7b25 =
     [p=名詞 l=上]{blank}
     [p=助詞-格助詞 s=の]{blank}
     [p=名詞 l=蠅]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=追う]{token(p=動詞-一般 l="頭の上のハエを追う_제 앞가림부터 하다" t=五段-ワア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.e1eb3db9 =
     [p=名詞 l=顔]{lemma(顔_얼굴)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=歪める]{lemma(歪める_찡그리다)}
 
 rule idiom_table.e1ba1c83 =
     [p=名詞 l=顔]{lemma(顔_얼굴)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=直す]{lemma(直す_고치다)}
 
 rule idiom_table.2aadf8dc =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=顔色]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=窺う]{token(p=動詞-一般 l="顔色をうかがう_눈치 보다" t=五段-ワア行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
 
 rule idiom_table.5fdc06c9 =
     [p=名詞 l=顔色]{lemma(顔色_눈치)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=伺う]{lemma(伺う_보다)}
 
 rule idiom_table.9ea319d9 =
@@ -9526,12 +9527,12 @@ rule idiom_table.0786478d =
 
 rule idiom_table.09f36ccf =
     [p=名詞 l=首]{lemma(首_고개)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=擡げる]{lemma(擡げる_들다)}
 
 rule idiom_table.be6c9db3 =
     [p=名詞 l=首]{lemma(首_고개)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=傾ける]{lemma(傾ける_갸웃하다)}
 
 rule idiom_table.e7a66c29 =
@@ -9547,7 +9548,7 @@ rule idiom_table.e7a66c29 =
 
 rule idiom_table.3b9f57e4 =
     [p=名詞 l=首]{lemma(首_목)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=締める]{lemma(締める_조르다)}
 
 rule idiom_table.aaf103cd =
@@ -9605,7 +9606,7 @@ rule idiom_table.0a23ea82 =
 
 rule idiom_table.a0dbc9fa =
     [p=名詞 l=髪]{lemma(髪_머리)}
-    [p=助詞-格助詞 s=を]
+    [p=助詞-格助詞 s=を]?
     [p=動詞 l=洗う]{lemma(洗う_감다)}
 
 rule idiom_table.7ff8f278 =
@@ -9614,7 +9615,7 @@ rule idiom_table.7ff8f278 =
     [p=名詞 l=鼻]{blank}
     [p=助詞-格助詞 s=の]{blank}
     [p=名詞 l=下]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     idiom_verb:[p=動詞 l=伸ばす]{token(p=動詞-一般 l=鼻の下を伸ばす_헤벌쭉하다 t=五段-サ行)}
     (!> [p=助動詞 l=れる|られる|せる|させる])
     => mark idiom_verb collocation
@@ -9686,7 +9687,7 @@ rule idiom_table.cbe7dd51 =
     (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体 | p=動詞 f=連体 | p=助動詞 f=連体 | p=接頭辞 l=御])
     [p=接頭辞 l=御]?{blank}
     [p=名詞 l=鼻]{blank}
-    [p=助詞-格助詞 s=を]{blank}
+    [p=助詞-格助詞 s=を]?{blank}
     [p=形容詞 l=高い]{blank}
     idiom_verb:[p=動詞 l=為る]{token(p=動詞-一般 l="鼻を高くする_콧대를 높이다" t=サ行変格)}
     (!> [p=助動詞 l=れる|られる|せる|させる])

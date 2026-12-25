@@ -1,0 +1,5 @@
+phase analysis
+
+rule joined_sound.to_particle =
+    音:[p=副詞 l=っと_joined]
+    => 音 => split(token(s=$音.s[:-1] p=副詞 l=$音.s[:-1] t= f= k=$音.k[:-1] fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))

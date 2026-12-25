@@ -10,11 +10,12 @@ use crate::mecab::{
     BoundaryKind, CostedDocument, LatticeConstraint, MecabAnalyzer, MecabError, RankCursor,
 };
 use crate::control::{ControlSpan, MaskedLine, restore_controls, VALUE_POS};
+use crate::transfer::grammar::nominal_chain::reading::{is_ordinal_me, is_unit_after_value};
 use crate::quote_mark::QuoteSites;
 use crate::verb_sense::Sentence;
 use crate::{
-    comma_modifier, de_role, genitive_particle, rareru_ability, tatte_reading, te_link, teiru_aspect,
-    to_role,
+    comma_modifier, de_role, bracket_clause, genitive_particle, rareru_ability, space_clause_end, tatte_reading, te_link,
+    teiru_aspect, to_role,
 };
 use crate::rewrite::{Rewrite, RewriteLog, SpanPin};
 use std::ops::Range;
@@ -24,13 +25,20 @@ mod benefactive_causative;
 pub mod censor;
 pub mod bracket_mimetic;
 mod char_view;
+mod closing_command;
+mod fused_tail;
 pub mod compound_split;
 pub mod dialect;
+mod doubled_mimetic;
 pub mod elongation;
 mod honorific_split;
 mod hyphen_length;
+mod inserted_mark;
+pub mod kana_renyou_noun;
+pub mod katakana_headword;
 mod line_analyzer;
 pub mod noun_excess;
+pub mod renyou_repeat;
 pub mod verb_excess;
 pub mod korean_name;
 pub mod korean_place;
@@ -38,13 +46,17 @@ pub mod kyukana;
 pub mod proper_noun;
 pub mod lisp_retry;
 mod listed_name;
+mod object_potential;
+mod repeated_potential;
 pub mod long_vowel;
 pub mod punct;
 mod quote_pair;
 pub mod reading_paren;
+mod separated_loanword;
 mod small_kana;
 mod stutter_split;
 pub mod spelled;
+pub mod split_sahen_noun;
 pub mod stretched_numeral;
 pub mod text_rules;
 pub mod tilde;
@@ -57,6 +69,7 @@ use std::cmp::Reverse;
 use spelled::join_spelled;
 
 use benefactive_causative::benefactive_causative_boundaries;
+use closing_command::closing_command_readings;
 use censor::restore_censored_words;
 use char_view::CharView;
 use dialect::{dialect_spans, restore_te_hen, rewrite_dialect, DialectReach};
@@ -65,6 +78,7 @@ use elongation::{
     restore_drawn_words, restore_stretched_adjectives, ElongationMode,
 };
 use honorific_split::honorific_split_boundaries;
+use fused_tail::fused_tail_boundaries;
 use hyphen_length::{join_hyphened_words, read_hyphen_as_length};
 use stutter_split::stutter_split_boundaries;
 use lisp_retry::{has_lisp_syllable, map_lisp_edits, LispMode};
@@ -1272,6 +1286,8 @@ impl LatestAnalysis {
     }
 }
 
+const ORDINAL_UNITS_READ_AS_WORDS: [char; 2] = ['本', '人'];
+
 fn boundary_constraints(
     text: &str,
     log: &RewriteLog,
@@ -1280,6 +1296,7 @@ fn boundary_constraints(
 ) -> Vec<LatticeConstraint> {
     let pinned_edges = log.pinned_ranges().flat_map(|range| [range.start, range.end]);
     let control_edges = controls.iter().flat_map(|(range, _)| [range.start, range.end]);
+    let ordinal_edges = controls.iter().filter_map(|(range, _)| ordinal_mark_edge(text, range.end));
     let censored_nouns = log.ranges_pinned_as(SpanPin::Noun).map(|range| LatticeConstraint::Feature {
         start: range.start,
         end: range.end,
@@ -1294,6 +1311,7 @@ fn boundary_constraints(
     });
     pinned_edges
         .chain(control_edges)
+        .chain(ordinal_edges)
         .chain(quote_pair::quote_edges(text))
         .chain(split)
         .filter(|&position| position > 0 && position < text.len())
@@ -1302,6 +1320,12 @@ fn boundary_constraints(
         .chain(interjections)
         .chain(placeholder_zero_constraints(text))
         .collect()
+}
+
+fn ordinal_mark_edge(text: &str, value_end: usize) -> Option<usize> {
+    let after = text.get(value_end..)?.trim_start_matches(' ');
+    let unit = after.strip_prefix(ORDINAL_UNITS_READ_AS_WORDS)?;
+    unit.starts_with('目').then_some(text.len() - unit.len())
 }
 
 fn placeholder_zero_constraints(text: &str) -> Vec<LatticeConstraint> {
@@ -1378,7 +1402,8 @@ fn is_opaque_placeholder(
         before.and_then(|item| item.token.surface.chars().next_back()).is_some_and(is_numeral_char);
     let after_is_numeral =
         after.first().and_then(|item| item.token.surface.chars().next()).is_some_and(is_numeral_char);
-    marks >= 2 && !before_is_numeral && !after_is_numeral && !counts_something(after)
+    let counted = counts_something(after, is_counter_tagged);
+    marks >= 2 && !before_is_numeral && !after_is_numeral && !counted
 }
 
 fn settle_runtime_values(tokens: &mut [NormalizedToken], controls: &[ControlSpan]) {
@@ -1389,9 +1414,17 @@ fn settle_runtime_values(tokens: &mut [NormalizedToken], controls: &[ControlSpan
         if let Some(name) = tokens[at].token.surface.strip_suffix(' ') {
             tokens[at].token = Token::new(name, VALUE_POS, name);
         }
-        let counted = tokens.get(at + 1).is_some_and(|next| next.source_range.start == range.end)
-            && counts_something(&tokens[at + 1..]);
-        if counted {
+        let after = &tokens[at + 1..];
+        let adjacent = after.first().is_some_and(|next| next.source_range.start == range.end);
+        let ordinal = adjacent && counts_ordinally(after);
+        if ordinal || adjacent && counts_something(after, is_unit_after_value) {
+            if ordinal {
+                tokens[at + 2].token.pos = pos!("接尾辞-名詞的-一般");
+            }
+            let unit = &mut tokens[at + 1].token;
+            if unit.is(pos::NOUN_COMMON) && !is_counter_tagged(unit) {
+                unit.pos = pos!("接尾辞-名詞的-助数詞");
+            }
             let surface = tokens[at].token.surface.clone();
             tokens[at].token = Token::new(surface.as_ref(), NUMERAL_NOUN_POS, surface.as_ref());
             tokens[at].token.mark.placeholder = true;
@@ -1399,14 +1432,17 @@ fn settle_runtime_values(tokens: &mut [NormalizedToken], controls: &[ControlSpan
     }
 }
 
-fn counts_something(after: &[NormalizedToken]) -> bool {
-    let Some(counter) = after.first() else {
-        return false;
-    };
-    let is_counter = counter.token.is(pos::SUFFIX_NOMINAL_COUNTER)
-        || counter.token.is(pos::NOUN_COMMON_COUNTER_CAPABLE);
+fn counts_ordinally(after: &[NormalizedToken]) -> bool {
+    matches!(after, [unit, me, ..] if is_unit_after_value(&unit.token) && is_ordinal_me(&me.token))
+}
+
+fn is_counter_tagged(token: &Token) -> bool {
+    token.is(pos::SUFFIX_NOMINAL_COUNTER) || token.is(pos::NOUN_COMMON_COUNTER_CAPABLE)
+}
+
+fn counts_something(after: &[NormalizedToken], is_unit: fn(&Token) -> bool) -> bool {
     let forms_compound_noun = after.get(1).is_some_and(|item| item.token.is(pos::SUFFIX_NOMINAL_GENERAL));
-    is_counter && !forms_compound_noun
+    after.first().is_some_and(|counter| is_unit(&counter.token)) && !forms_compound_noun
 }
 
 fn placeholder_token(run: &[NormalizedToken]) -> NormalizedToken {
@@ -1510,10 +1546,16 @@ fn rewrite_before_long_vowel<'a>(
         restore_drawn_words(analyzer, text, known, &mut log)
     })?;
     let text = latest.with_analysis(text, |text, known| {
+        doubled_mimetic::join_sokuon_doubles(analyzer, text, known, &mut log)
+    })?;
+    let text = latest.with_analysis(text, |text, known| {
         small_kana::restore_small_vowels(analyzer, text, known, &mut log)
     })?;
     let text = latest.with_analysis(text, |text, known| {
         restore_stretched_adjectives(analyzer, text, known, &mut log)
+    })?;
+    let text = latest.with_analysis(text, |text, known| {
+        inserted_mark::restore_inserted_marks(analyzer, text, known, &mut log)
     })?;
     let text = latest.with_analysis(text, |text, known| {
         drop_vowel_tails(analyzer, text, known, &mut log)
@@ -1660,10 +1702,17 @@ fn finish_document(
         document.collapse_controls(controls).map_err(MecabError::new)?;
         settle_runtime_values(&mut document.tokens, controls);
     }
+    document.tokens = separated_loanword::join_separated_loanwords(
+        std::mem::take(&mut document.tokens),
+        dictionary,
+    );
     document.tokens = korean_place::merge_korean_places(std::mem::take(&mut document.tokens), dictionary);
     document.tokens =
         proper_noun::merge_proper_nouns(std::mem::take(&mut document.tokens), dictionary, controls);
     document.tokens = korean_name::merge_korean_names(std::mem::take(&mut document.tokens));
+    document.tokens = split_sahen_noun::rejoin(std::mem::take(&mut document.tokens), dictionary);
+    katakana_headword::restore_own_headwords(&mut document.tokens);
+    kana_renyou_noun::mark(&mut document.tokens);
     document.mark_control_hosts(controls);
     if !records.is_empty() {
         debug_assert!(
@@ -1677,9 +1726,13 @@ fn finish_document(
     document.tokens = merge_placeholder_runs(std::mem::take(&mut document.tokens));
     tatte_reading::settle(&mut document.tokens, &document.source);
     crate::hou_person::mark_person_hou(&mut document.tokens);
+    object_potential::settle(&mut document.tokens, dictionary);
+    repeated_potential::mark(&mut document.tokens);
+    bracket_clause::mark(&mut document.tokens, &document.source);
     document.sense_predictions = crate::sense_choice::predict_document(&document.tokens);
     crate::gloss_choice::mark_choices(&mut document, dictionary);
     settle_linear_marks(&mut document.tokens);
+    space_clause_end::mark(&mut document.tokens, &document.source);
     Ok(document)
 }
 
@@ -1724,8 +1777,13 @@ fn plan_rewritten(
     let (stutter, known) = stutter_split_boundaries(analyzer, text, &youon, known)?;
     youon.extend(stutter);
     let (causative, known) = benefactive_causative_boundaries(analyzer, text, &youon, known)?;
-    let mut known = if causative.is_empty() { known } else { None };
+    let known = if causative.is_empty() { known } else { None };
     youon.extend(causative);
+    let (commands, known) = closing_command_readings(analyzer, text, &youon, known)?;
+    let known = if commands.is_empty() { known } else { None };
+    youon.extend(commands);
+    let (fused, mut known) = fused_tail_boundaries(analyzer, text, &youon, known)?;
+    youon.extend(fused);
     let surfaces = dictionary.pinned_phrases();
     if surfaces.is_empty() {
         return Ok(RewrittenInput::Plain { constraints: youon, known });

@@ -1,16 +1,16 @@
-runtime_files! {
+with_base_files!(runtime_files! {
     embedded_runtime LEDGER_EXCLUDE = "data/ledger_exclude.tsv";
     embedded_runtime VERB_GOVERNMENT = "data/korean/verb_government.tsv";
     embedded_runtime VERB_GOVERNMENT_JA = "data/korean/verb_government_ja.tsv";
     embedded_runtime NOUN_CLASS = "data/korean/noun_class.tsv";
-    embedded_runtime NOUN_FACET_RANGES = "data/korean/noun_facet_ranges.tsv";
-    embedded_runtime WLSP_NOUN = "data/korean/wlsp_noun.tsv";
-    embedded_runtime WLSP_CATEGORY = "data/korean/wlsp_category.tsv";
+    embedded_runtime NI_ARGUMENT_VERBS = "data/korean/ni_argument_verbs.tsv";
     embedded_runtime KATAKANA_FRAGMENTS = "data/analysis/katakana_fragments.tsv";
     embedded_runtime KANA_NAMES = "data/analysis/kana_names.tsv";
     embedded_runtime KANJI_NAMES = "data/analysis/kanji_names.tsv";
+    embedded_runtime KANJI_NAME_UNITS = "data/analysis/kanji_name_units.tsv";
     embedded_runtime KATAKANA_SPELLINGS = "data/analysis/katakana_spellings.tsv";
     embedded_runtime KATAKANA_WORDS = "data/analysis/katakana_words.tsv";
+    embedded_runtime KATAKANA_OWN_HEADWORD = "data/analysis/katakana_own_headword.tsv";
     embedded_runtime KOREAN_NAMES = "data/analysis/korean_names.tsv";
     embedded_runtime KANA_READING = "data/analysis/kana_reading.tsv";
     embedded_runtime KANA_MORA_CLASS = "data/analysis/kana_mora_class.tsv";
@@ -30,7 +30,9 @@ runtime_files! {
     embedded_runtime VERB_TRANSITIVITY = "data/japanese/verb_transitivity.tsv";
     embedded_runtime SURU_NOUNS = "data/japanese/suru_nouns.tsv";
     embedded_runtime SAHEN_PASSIVE_FORMS = "data/korean/sahen_passive_forms.tsv";
+    embedded_runtime NATIVE_PASSIVE_FORMS = "data/korean/native_passive_forms.tsv";
     embedded_runtime ADNOMINAL_NOUNS = "data/korean/adnominal_nouns.tsv";
+    embedded_runtime SAHEN_CAUSING_NOUNS = "data/korean/sahen_causing_nouns.tsv";
     embedded_runtime HEAD_NOUN_TENSE = "data/korean/head_noun_tense.tsv";
     embedded_runtime LASTING_STATE_STEMS = "data/korean/lasting_state_stems.tsv";
     embedded_runtime PLAIN_YOU_NA_NOUNS = "data/korean/plain_you_na_nouns.tsv";
@@ -60,11 +62,15 @@ runtime_files! {
     embedded_runtime IDIOM_VALUE = "data/korean/idiom_value.tsv";
     embedded_runtime ACTIVE_PASSIVE_VERBS = "data/korean/active_passive_verbs.tsv";
     embedded_runtime LEXICAL_PASSIVE = "data/korean/lexical_passive.tsv";
+    embedded_runtime PASSIVE_USE = "data/korean/passive_use.tsv";
+    embedded_runtime PASSIVE_UNDERGO = "data/korean/passive_undergo.tsv";
     embedded_runtime COMPOUND_MOTION = "data/korean/compound_motion.tsv";
     embedded_runtime TE_AUX_SIMPLE = "data/korean/te_aux_simple.tsv";
     embedded_runtime NEGATIVE_ABILITY = "data/korean/negative_ability.tsv";
     embedded_runtime NA_ADNOMINAL = "data/korean/na_adnominal.tsv";
     embedded_runtime TE_MOTION_LINK = "data/korean/te_motion_link.tsv";
+    embedded_runtime DE_TOPIC_NOUNS = "data/korean/de_topic_nouns.tsv";
+    embedded_runtime YOU_NI_VERBS = "data/korean/you_ni_verbs.tsv";
     embedded_runtime TE_IKU_DEPARTING = "data/korean/te_iku_departing.tsv";
     embedded_runtime SURU_PASSIVE = "data/korean/suru_passive.tsv";
     embedded_runtime SPOKEN_GLOSS = "data/korean/spoken_gloss.tsv";
@@ -75,6 +81,7 @@ runtime_files! {
     embedded_runtime SINO_VERBAL_NOUNS = "data/korean/sino_verbal_nouns.tsv";
     embedded_runtime TEKI_BASES = "data/korean/teki_bases.tsv";
     embedded_runtime TEKI_HANGUL = "data/korean/teki_hangul.tsv";
+    embedded_runtime DEFINITION_GLOSSES = "data/korean/definition_glosses.tsv";
     embedded_runtime DICTIONARY_SOURCES = "data/dictionary_sources.tsv";
     embedded_runtime READING_VALUE = "data/korean/reading_value.tsv";
     embedded_runtime NUMERAL_VALUE = "data/korean/numeral_value.tsv";
@@ -83,7 +90,6 @@ runtime_files! {
     embedded_runtime HANJA = "data/hanja.tsv";
     embedded_runtime HANJA_VARIANTS = "data/korean/hanja_variants.tsv";
     embedded_runtime APPROXIMATE_PAIR = "data/korean/approximate_pair.tsv";
-    embedded_runtime ANCHOR_FREQ = "data/rules/anchor_freq.tsv";
     embedded_runtime PUNCT_SHIFT_TAIL = "data/analysis/punct_shift_tail.tsv";
     embedded_runtime INNER_TILDE_WORD = "data/analysis/inner_tilde_word.tsv";
     embedded_runtime TSU_TILDE_WORD = "data/analysis/tsu_tilde_word.tsv";
@@ -93,11 +99,9 @@ runtime_files! {
     embedded_runtime QUOTE_HEAD = "data/korean/quote_head.tsv";
     embedded_runtime HUMBLE_OFFER_STEM = "data/korean/humble_offer_stem.tsv";
     embedded_runtime LEXICAL_NEGATION = "data/korean/lexical_negations.tsv";
-    embedded_runtime KYUJITAI = "data/analysis/kyujitai.tsv";
-    embedded_runtime KYUJITAI_FOLD = "data/analysis/kyujitai_fold.tsv";
-    embedded_runtime KYUJITAI_KEEP = "data/analysis/kyujitai_keep.tsv";
     embedded_runtime HOU_PERSON_MARK = "data/korean/hou_person_mark.tsv";
     packed_runtime KARA_INTENT_WEIGHTS = "data/korean/kara_intent_weights.tsv";
+    packed_runtime TAME_INTENT_WEIGHTS = "data/korean/tame_intent_weights.tsv";
     model_runtime HOU_PERSON_WEIGHTS = "data/korean/hou_person_weights.tsv";
     model_runtime TEIRU_ASPECT_WEIGHTS = "data/korean/teiru_aspect_weights.tsv";
     model_runtime TE_LINK_WEIGHTS = "data/korean/te_link_weights.tsv";
@@ -118,4 +122,4 @@ runtime_files! {
     embedded KANA_ROW = "data/rules/maps/kana_row.rules";
     path_only SINO_HEADWORD = "data/korean/sino_headwords.tsv";
     path_only TE_AUX_STEM = "data/korean/te_aux_stem.tsv";
-}
+});

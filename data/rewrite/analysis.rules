@@ -19,12 +19,15 @@ mod idiom::tatta_adverb
 mod idiom::nasareru_honorific
 mod idiom::dou_volitional select longest
 mod ordinal_counter_me
+mod school_year
 mod nan_counter
 mod core select longest
 mod idiom::nanto select longest
 mod idiom::nanto_reading
 mod name::name_intro select longest
 mod idiom::nan_ga_tame
+mod idiom::nanda_to_iu select longest
+mod idiom::itadakenai
 mod idiom::tonja select longest
 mod tail::hatsuon_neg, tail::nai_ha_mo_nai
 mod tail::zu select longest
@@ -37,6 +40,9 @@ mod imperative::te_mitai select longest
 mod idiom::shikkei, idiom::heta_kurai, idiom::heta_ja, idiom::shaped_ni, idiom::girigiri, idiom::kagatagata
 mod idiom::au_kana
 mod suffix::sa_final
+mod degree_me
+mod mochiron_no_koto
+mod hateshi_nai
 mod tte::da_ttatte, tte::tai_contraction
 mod imperative::imperative_tate select longest
 mod imperative::imperative_potential select longest
@@ -45,14 +51,17 @@ mod split_merge::sho_kun_kun select longest
 mod idiom::utsurou select longest
 mod tail::no_de_reason
 mod name::su_verb_neg
-mod name::su_verb_join, name::ren_name, name::name_tachi, name::place_surname, suffix::noun_rashii, name::kana_name_na, name::kana_name_split, name::nanoka_name, name::speaker_tag
+mod name::su_verb_join, name::ren_name, name::name_tachi, name::place_surname, suffix::noun_rashii, name::kana_name_na, name::kana_name_ta, name::kana_name_split, name::nanoka_name, name::speaker_tag
 mod suffix::rashii_stem select longest
 mod name::ga_place select longest
+mod name::kata_run_split, name::kata_run_head
+mod name::kata_run_place select longest
+mod split_merge::yaritori
 mod tte::totte_mo, idiom::bigkana, tail::yo_sugi, tail::masu_you, tail::you_janai, idiom::easy_hard
 stable idiom::nsho
 mod imperative::bare_re_command
 mod suffix::sugi_nominal_suffix, suffix::iri_content, suffix::shaped_dewa
-mod suffix::nasa_sugi_state
+mod suffix::nasa_sugi_state, suffix::ki_and_ge, suffix::drawled_spelling
 mod suffix::nasa_sugi, split_merge::mendou_mireru
 mod suffix::ppanashi_stem, imperative::te_oide, tte::de_tte, tte::de_tte_say, tte::na_tte
 mod tail::koto_ni_yoru
@@ -68,7 +77,10 @@ stable token_merge::stretch_absorb
 mod token_merge::nanka_noun
 mod token_merge::nanka_negation
 mod token_merge::otoranai
+mod token_merge::nishite_apposition
+mod token_merge::mamonai
 mod token_merge
+mod token_merge::joined_sound
 stable token_merge::nasai_pause
 mod tail::mitai_tail, dialect::hakata_wo, tail::ri_stray, dialect::hen_stem
 mod dialect::regional_split, dialect::dialect_aux, tail::ga_adnominal, classical::classical_aux
@@ -84,6 +96,7 @@ mod idiom::honorific_ni_naru, idiom::garagara_voice, idiom::sou_wa_ikan, idiom::
 mod idiom::excess_host, idiom::pass_or_excess, idiom::mood_nouns, idiom::old_conditional, dialect::yaccha
 mod suffix::excess_object
 rust ReadNounExcess
+rust ReadRenyouRepeat
 mod classical::classical_forms, compound::kuru_compound, split_merge::colloquial_fusion
 mod compound::merge_compound_verbs, compound::verb_noun_suru, compound::kaku_noun_split
 mod compound::causative_verb, compound::kaku_causative, compound::kiru_causative, tail::te_mo_inai_voice, classical::classical_verb
@@ -97,9 +110,10 @@ mod tail::adnominal_noun
 mod tail::elided_head_no
 mod suffix::kusai
 mod suffix::shop_host
+mod split_merge::chanto_after_thing
 mod suffix::person_host
-mod split_merge::mi_dokoro_split, split_merge::clipped_adjective, split_merge::written_sense, split_merge::chanto_after_counter, split_merge::called_with, split_merge::said_noun
-mod split_merge::said_noun_split, split_merge::weekday_tail
+mod split_merge::mi_dokoro_split, split_merge::public_eye, split_merge::chat_forms, split_merge::clipped_adjective, split_merge::written_sense, split_merge::chanto_after_counter, split_merge::called_with, split_merge::yato_split, split_merge::said_noun
+mod split_merge::said_noun_split, split_merge::said_noun_halves, split_merge::weekday_tail
 mod tail::volitional_ga
 mod tail::rough_speech
 mod tail::volitional_iko

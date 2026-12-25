@@ -82,14 +82,14 @@ rule ieba.nominal =
     => tail => blank
 
 rule ieba.plain.wa =
-    head:[p=動詞|助動詞|形容詞|名詞|代名詞|接尾辞|形状詞]
+    head:[!p=補助記号-句点 !p=補助記号-読点]
     [p=助詞-格助詞 s=と]
     [p=助詞-係助詞 l=は]
     いえ:[p=動詞 l=言う s=^いえ|^言え f=已然形]{retag(副詞, 言う_해도)}
     (> [!p=助動詞 !s=ん])
 
 rule ieba.plain.wa.tail =
-    head:[p=動詞|助動詞|形容詞|名詞|代名詞|接尾辞|形状詞]
+    head:[!p=補助記号-句点 !p=補助記号-読点 !p=副詞]
     [p=助詞-格助詞 s=と]
     [p=助詞-係助詞 l=は]
     いえ:[p=動詞 l=言う s=^いえ|^言え f=已然形]
@@ -110,7 +110,7 @@ rule kurau.receive = (< run:[_]*3) [p=助詞-格助詞 s=を] v:[p=動詞 l=食�
 
 rule koremade.imamade = これ:[p=代名詞 l=此れ|これ k=コレ]{retag(名詞-普通名詞-副詞可能, 今)} [p=助詞-副助詞 s=まで] (!> [s=の]? [l=みたい|様|らしい] [EOS | p=補助記号 | p=助動詞 !s=な|に | p=助詞-接続助詞 | p=助詞-終助詞])
 
-rule otaku.katakana = オタク:[p=代名詞 s=オタク]{retag(名詞-普通名詞-一般, オタク)}
+rule otaku.katakana = オタク:[p=代名詞 s=オタク|ヲタク]{retag(名詞-普通名詞-一般, オタク)}
 
 rule kurau.te = [s=同じ] 手:[p=名詞 s=手]{retag(名詞-普通名詞-一般, 手_수)} [p=助詞-係助詞 l=は] [p=動詞 l=食らう|喰らう] anchor 手
 

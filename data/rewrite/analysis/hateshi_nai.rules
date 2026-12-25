@@ -1,0 +1,39 @@
+phase analysis
+
+rule hateshi_nai =
+    head:[s=果てし|はてし p=名詞]
+    ない:[p=形容詞 l=無い adj]
+    => head, ない => merge(s=$s p=形容詞-一般 l=果てしない t=形容詞 f=$ない.f k=ハテシナイ fresh)
+
+rule hateshi_nai.kana_split =
+    head:[s=はて p=名詞]
+    shi:[p=動詞-非自立可能 l=為る s=し adj]
+    ない:[p=助動詞 l=ない adj]
+    => head, shi, ない => merge(s=$s p=形容詞-一般 l=果てしない t=形容詞 f=$ない.f k=ハテシナイ fresh)
+
+rule chotto_stretched =
+    cho:[s=ちょ|超 p=副詞|接頭辞]
+    otto:[p=感動詞 s=おっと adj]
+    => cho, otto => merge(s=$s p=副詞 l=一寸 t= f= k=チョット fresh)
+
+rule shinde_not_shireru =
+    [p=動詞 l=知れる s=しん f=未然形-撥音便]{token(l=死ぬ t=五段-ナ行 f=連用形-撥音便 k=シン)}
+    (> [p=助動詞 l=てる s=で])
+
+rule adjective_stem_me =
+    a:[p=形容詞 f=語幹-一般]
+    me:[p=接尾辞-名詞的 s=め adj]
+    (> [EOS | p=補助記号 | l=です|だ])
+    => a, me => merge(s=$s p=形容詞-一般 l=$a.l t=形容詞 f=終止形-一般 k=$a.k fresh)
+
+rule manben_naku =
+    head:[s=満遍|まんべん p=名詞]
+    naku:[p=形容詞 l=無い s=なく|無く adj]
+    => head, naku => merge(s=$s p=副詞 l=まんべんなく t= f= k=マンベンナク fresh)
+
+rule shikashi_kanji =
+    (< [BOS | p=補助記号])
+    sou:[p=副詞 l=そう s=然]
+    shi:[p=動詞-非自立可能 l=為る s=し adj]
+    (> [p=補助記号 s=、|,])
+    => sou, shi => merge(s=$s p=接続詞 l=しかし t= f= k=シカシ fresh)

@@ -1,5 +1,7 @@
 phase lexical
 
+use common::phrase_frames::{@MIMETIC_QUOTE_VERB}
+
 rule action_sound.nod_before_nodding =
     [p=副詞|感動詞|動詞|名詞|形容詞 s=こく|こくん|こくり|コク|コクン]{retag(副詞, こく_끄덕)}
     (> [!p=補助記号-句点]*? [p=動詞 l=頷く|首肯く])
@@ -68,14 +70,16 @@ rule action_sound.comment_noun =
 rule action_sound.role_uke_before_seme =
     (!< [p=助詞-格助詞 s=を|に|から])
     [p=動詞|名詞 s=受け]{retag(名詞-普通名詞-一般, 受け_수)}
-    [s=と|や|か|・|/|&]?
+    [p=助詞|代名詞|副詞|接続詞|補助記号-読点|補助記号-一般 !p=助詞-接続助詞 !s=を|に|から | p=助動詞 l=だ|です]*5
     [p=動詞|名詞 s=攻め]{retag(名詞-普通名詞-一般, 攻め_공)}
+    (!> [p=助詞-接続助詞 s=て|で|ながら|つつ | p=助動詞 l=た|ます|ない|られる|れる|たい | p=動詞 | p=助詞-格助詞 s=に])
 
 rule action_sound.role_seme_before_uke =
     (!< [p=助詞-格助詞 s=を|に|から])
     [p=動詞|名詞 s=攻め]{retag(名詞-普通名詞-一般, 攻め_공)}
-    [s=と|や|か|・|/|&]?
+    [p=助詞|代名詞|副詞|接続詞|補助記号-読点|補助記号-一般 !p=助詞-接続助詞 !s=を|に|から | p=助動詞 l=だ|です]*5
     [p=動詞|名詞 s=受け]{retag(名詞-普通名詞-一般, 受け_수)}
+    (!> [p=助詞-接続助詞 s=て|で|ながら|つつ | p=助動詞 l=た|ます|ない|られる|れる|たい | p=動詞 | p=助詞-格助詞 s=に])
 
 rule action_sound.role_uke_named =
     [p=動詞|名詞 s=受け]{retag(名詞-普通名詞-一般, 受け_수)}
@@ -84,3 +88,46 @@ rule action_sound.role_uke_named =
 rule action_sound.role_seme_named =
     [p=動詞|名詞 s=攻め]{retag(名詞-普通名詞-一般, 攻め_공)}
     (> [s=様|さん|希望|専|固定|しか])
+
+rule action_sound.mimetic_adverb_to =
+    adv:[p=副詞 s:hira|kata|long (s=っ$|ッ$|ん$|ン$|り$|リ$ | $s[0:2]==$s[2:4])]{lemma($adv.sと)}
+    [p=補助記号-読点 s=、]{blank}
+    [p=助詞-格助詞 s=と]{blank}
+    (!> [EOS | p=補助記号|助詞|助動詞])
+    (!> [!p=動詞|補助記号]*6? [p=動詞 sc=speech_verb_lemma | p=動詞 l=@MIMETIC_QUOTE_VERB])
+
+rule action_sound.voiced_sound_to_action =
+    (< [p=感動詞|副詞|名詞|形状詞 s:hira|kata|long] [p=補助記号-読点|補助記号-一般 s=、|…])
+    [p=助詞-格助詞 s=と]{retag(接続詞, "と_하고")}
+    (!> [EOS | p=補助記号|助詞|助動詞|動詞|形容詞])
+    (!> [!p=動詞|補助記号]*6? [p=動詞 sc=speech_verb_lemma | p=動詞 l=@MIMETIC_QUOTE_VERB])
+    (> [!p=補助記号]*8? [p=動詞])
+
+rule action_sound.verb_like_sound_to_action =
+    (< [BOS | p=補助記号-括弧開|補助記号-句点|補助記号-読点])
+    snd:[p=動詞 s:hira f=連用形-一般|連用形-撥音便|連用形-促音便]{token(s=$snd.s$snd.s p=副詞 l=$snd.s$snd.s t= f=)}
+    [p=補助記号-読点 s=、]
+    [p=助詞-格助詞 s=と]{retag(接続詞, "と_하고")}
+    (!> [EOS | p=補助記号|助詞|助動詞])
+
+rule action_sound.doubled_noun_to =
+    (< [p=名詞-普通名詞-サ変可能 s:hira|kata ($s[0:2]==$s[2:4]) | p=名詞-普通名詞-一般 !l:hira|kata s:hira|kata ($s[0:2]==$s[2:4])])
+    [p=助詞-格助詞 s=と]{blank}
+    (!> [EOS | p=補助記号|助詞|助動詞|接続詞])
+    (!> [!p=動詞|補助記号]*6? [p=動詞 sc=speech_verb_lemma | p=動詞 l=@MIMETIC_QUOTE_VERB])
+    (> [!p=補助記号]*8? [p=動詞])
+
+rule action_sound.noun_like_sound_to =
+    (!< [p=名詞|接頭辞|副詞|感動詞])
+    snd:[p=名詞|形状詞 s:hira|kata ($s[0:2]==$s[0:4]) !s=う$|い$|ー$|ウ$|イ$|びく|ビク !nc=person]{token(s=$snd.s$snd.s p=副詞 l=$snd.s$snd.s t= f=)}
+    [p=助詞-格助詞 s=っと|ッと]{blank}
+    (!> [!p=動詞|補助記号]*6? [p=動詞 sc=speech_verb_lemma | p=動詞 l=@MIMETIC_QUOTE_VERB])
+    (> [!p=補助記号]*8? [p=動詞 | p=名詞-普通名詞-一般 l=笑い])
+
+rule action_sound.noun_like_sound_cut_to =
+    (!< [p=名詞|接頭辞|副詞|感動詞])
+    snd:[p=名詞|形状詞 s:hira|kata ($s[0:2]==$s[0:4]) !s=う$|い$|ー$|ウ$|イ$|びく|ビク !nc=person]{token(s=$snd.s$snd.s p=副詞 l=$snd.s$snd.s t= f=)}
+    [p=補助記号-一般 s=っ|ッ]{blank}
+    [p=助詞-格助詞 s=と]{blank}
+    (!> [!p=動詞|補助記号]*6? [p=動詞 sc=speech_verb_lemma | p=動詞 l=@MIMETIC_QUOTE_VERB])
+    (> [!p=補助記号]*8? [p=動詞 | p=名詞-普通名詞-一般 l=笑い])

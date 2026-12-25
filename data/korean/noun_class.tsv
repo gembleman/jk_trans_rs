@@ -4,7 +4,7 @@ lemma	pos	classes	note
 此処	代名詞	place	
 本当	名詞-普通名詞-一般	adverbial	
 為	名詞-普通名詞-副詞可能	formal	
-中	名詞-普通名詞-副詞可能	setting,place	마음속은 장소 아님(G5a)
+中	名詞-普通名詞-副詞可能	setting,place	마음속은 장소 아님
 私	代名詞	person	
 一緒	名詞-普通名詞-サ変可能	adverbial,group	
 前	名詞-普通名詞-副詞可能	place,time	
@@ -2630,6 +2630,7 @@ W	名詞-普通名詞-一般	other	기호/약어
 好意	名詞-普通名詞-一般	emotion,abstract	
 容器	名詞-普通名詞-一般	container	
 山奥	名詞-普通名詞-一般	place	
+山中	名詞-普通名詞-一般	place	
 店内	名詞-普通名詞-一般	place	
 役所	名詞-普通名詞-一般	org,place	
 御数	名詞-普通名詞-一般	material,tool,food	
@@ -2999,6 +3000,8 @@ W	名詞-普通名詞-一般	other	기호/약어
 名誉	名詞-普通名詞-形状詞可能	abstract	
 幸せ	名詞-普通名詞-形状詞可能	emotion,abstract	
 健康	名詞-普通名詞-形状詞可能	abstract	
+安全	名詞-普通名詞-形状詞可能	manner,abstract	
+困難	名詞-普通名詞-形状詞可能	abstract	
 不安	名詞-普通名詞-形状詞可能	emotion	
 ボウル-bowl	名詞-普通名詞-一般	container	
 飛行+機	名詞-普通名詞-サ変可能+名詞-普通名詞-助数詞可能	vehicle	
@@ -3246,3 +3249,41 @@ W	名詞-普通名詞-一般	other	기호/약어
 そなた+等	代名詞+接尾辞-名詞的-一般	group,person	
 年下	名詞-普通名詞-一般	person	
 年上	名詞-普通名詞-一般	person	
+葱	名詞-普通名詞-一般	food	식재료
+長葱	名詞-普通名詞-一般	food	식재료
+玉葱	名詞-普通名詞-一般	food	식재료
+セロリ-celery	名詞-普通名詞-一般	food	식재료
+パセリ-parsley	名詞-普通名詞-一般	food	식재료
+生姜	名詞-普通名詞-一般	food	식재료
+ハム-ham	名詞-普通名詞-一般	food	식재료
+キャベツ-cabbage	名詞-普通名詞-一般	food	식재료
+大根	名詞-普通名詞-一般	food	식재료
+ピーマン-piment	名詞-普通名詞-一般	food	식재료
+胡瓜	名詞-普通名詞-一般	food	식재료
+人参	名詞-普通名詞-一般	food	식재료
+韮	名詞-普通名詞-一般	food	식재료
+白菜	名詞-普通名詞-一般	food	식재료
+牛蒡	名詞-普通名詞-一般	food	식재료
+メダル-medal	名詞-普通名詞-一般	medal	대회상
+トロフィー-trophy	名詞-普通名詞-一般	medal	대회상
+賞	名詞-普通名詞-一般	award	상
+位	接尾辞-名詞的-一般	rank	순위
+首位	名詞-普通名詞-一般	rank	순위
+王座	名詞-普通名詞-一般	rank	순위
+優勝	名詞-普通名詞-サ変可能	rank	순위
+金賞	名詞-普通名詞-一般	award	상
+銀賞	名詞-普通名詞-一般	award	상
+銅賞	名詞-普通名詞-一般	award	상
+大賞	名詞-普通名詞-一般	award	상
+ヤクザ	名詞-普通名詞-一般	person	
+アリ	名詞-普通名詞-一般	animal	
+ツバメ	名詞-普通名詞-一般	animal	
+冬休み	名詞-普通名詞-一般	time,event	
+春休み	名詞-普通名詞-一般	time,event	
+連休	名詞-普通名詞-一般	time,event	
+酔っ払い	名詞-普通名詞-一般	person	
+ちんぴら	名詞-普通名詞-一般	person	
+有力者	名詞-普通名詞-一般	person	
+地中	名詞-普通名詞-一般	place	
+土中	名詞-普通名詞-一般	place	
+大聖	名詞-普通名詞-一般	person	

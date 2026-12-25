@@ -72,6 +72,13 @@ rule shouchi.reply.mashita =
     (!< [%ACCEPT_OBJECT_WO])
     (!> [p=助動詞|助詞-接続助詞|動詞-非自立可能]*2? [p=助動詞 l=@NEGATIVE_AUX | p=助動詞 s=ん])
 
+rule shouchi.reply.mashita_address =
+    承知:[p=名詞 l=承知 k=ショウチ]{retag(感動詞-一般, 承知_알겠습니다)}
+    する:[%SURU_LIKE f=連用形]{blank}
+    まし:[p=助動詞 l=ます s=まし]{blank}
+    た:[p=助動詞 l=た f=終止形]{blank}
+    (> [p=名詞|代名詞|接頭辞])
+
 rule shouchi.reply.mashita.particle =
     承知:[p=名詞 l=承知 k=ショウチ]{retag(感動詞-一般, 承知_알겠어요)}
     する:[%SURU_LIKE f=連用形]{blank}
@@ -262,6 +269,13 @@ rule acknowledge.wakaru_mashita =
     まし:[p=助動詞 l=ます s=まし]{blank}
     た:[p=助動詞 l=た]{blank}
     (> [EOS | p=補助記号 !s=?])
+
+rule acknowledge.wakaru_mashita_address =
+    (< [%HOSTLESS_BOUNDARY])
+    分かり:[p=動詞 l=分かる f=連用 k=ワカリ]{retag(感動詞-一般, 了解_알겠습니다)}
+    まし:[p=助動詞 l=ます s=まし]{blank}
+    た:[p=助動詞 l=た f=終止形]{blank}
+    (> [p=名詞|代名詞|接頭辞])
 
 rule acknowledge.ryoukai_mashita =
     (< [%HOSTLESS_BOUNDARY])

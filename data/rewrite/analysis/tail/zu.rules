@@ -8,6 +8,7 @@ use common::analysis_tails::{
     %ZU_MAKEZU_KIRAI,
     %ZU_MIZUIRAZU,
     %ZU_TETSUKAZU,
+    %ZU_YAKUDATAZU,
 }
 
 rule zu.mizuirazu.de =
@@ -52,6 +53,16 @@ rule zu.compound.shaped_always =
     head:[%ZU_TETSUKAZU | %ZU_KOTOBATARAZU]
     => head => merge(s=$s p=形状詞-一般 l=$s t= f= k=$k fresh)
 
+rule zu.yakudatazu.shaped =
+    head:[%ZU_YAKUDATAZU]
+    (> [p=助動詞 l=だ s=な] [p=名詞])
+    => head => merge(s=$s p=形状詞-一般 l=役立たず t= f= k=$k fresh)
+
+rule zu.yakudatazu.noun =
+    head:[%ZU_YAKUDATAZU]
+    (> [!s=に|の|ど])
+    => head => merge(s=$s p=名詞-普通名詞-一般 l=役立たず t= f= k=$k fresh)
+
 rule zu.shirazu.na_noun =
     (< [!s=恥])
     知ら:[p=動詞 l=知る s=知ら adj]
@@ -91,7 +102,7 @@ rule zu.da_drop =
 
 rule zu.shirazu_host.noun =
     head:[%ZU_HOST_SHIRAZU | %ZU_KOWAIMONO_SHIRAZU]
-    (> [EOS | p=補助記号 | p=助詞-終助詞 !s=な|の | p=助詞-係助詞 | p=助詞-格助詞 s=が|を | p=助動詞 l=だ|です !s=な])
+    (> [EOS | p=補助記号 | p=接尾辞 | p=助詞-終助詞 !s=な|の | p=助詞-係助詞 | p=助詞-副助詞 | p=助詞-接続助詞 s=が | p=助詞-格助詞 s=が|を | p=助動詞 l=だ|です !s=な])
     => head => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k=$k fresh)
 
 rule zu.shirazu_host.shaped =

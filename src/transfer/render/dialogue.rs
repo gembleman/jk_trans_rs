@@ -2,6 +2,7 @@ use crate::ja_form::JaForm;
 use crate::semantic_class::{self, SemClass};
 use crate::token::pos;
 use crate::transfer::planner::is_spoken_marker;
+use crate::transfer::context::punct::has_clause_feeling_mark;
 use crate::transfer::context::punct::{
     CLOSING_QUOTE_MARKS, OPENING_QUOTE_MARKS, is_closing_quote_surface, is_opening_quote_surface,
 };
@@ -440,7 +441,9 @@ fn is_speech_without_marker(tokens: &[Token]) -> bool {
 }
 
 fn is_written_outside_quotes(tokens: &[Token]) -> bool {
-    !outside_quotes(tokens).into_iter().any(is_spoken_marker)
+    let outside = outside_quotes(tokens);
+    !outside.iter().copied().any(is_spoken_marker)
+        && !has_clause_feeling_mark(outside.iter().copied())
 }
 
 pub(in crate::transfer) fn is_spoken_register_line(tokens: &[Token]) -> bool {

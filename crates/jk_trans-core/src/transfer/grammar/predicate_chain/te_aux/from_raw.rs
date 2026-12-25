@@ -264,8 +264,15 @@ fn mawaru_around(probe: &TeProbe) -> Option<AuxMatch> {
     None
 }
 
+const SHOW_GLOSS: &str = "보이";
+
 fn miseru_show_off(probe: &TeProbe) -> Option<AuxMatch> {
     if probe.second.is_lemma(pos::VERB_NON_INDEPENDENT, "見せる") {
+        let shows_already = probe.stem.text.ends_with(SHOW_GLOSS)
+            && probe.input.content.last().is_some_and(|head| head.lemma.as_ref() != "見せる");
+        if shows_already {
+            return Some(AuxMatch::new(probe.stem.clone(), 2, "ShowOff"));
+        }
         let kara_follows = probe
             .token_after(2)
             .is_some_and(|t| t.is_surface(pos::CONJUNCTIVE_PARTICLE, "から"));

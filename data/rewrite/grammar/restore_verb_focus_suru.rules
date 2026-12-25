@@ -1,5 +1,6 @@
 phase grammar
 
+use common::pos::{@HONORIFIC_PREFIXES}
 use common::verb_senses::{
     %FOCUS_SURU_CAUSATIVE_NEGATED,
     %FOCUS_SURU_CAUSATIVE_PASSIVE_NEGATED,
@@ -53,3 +54,176 @@ rule restore_verb_focus_suru.even_about_to =
     [p=動詞-非自立可能 l=為る f=意志推量形]{token(p=動詞-一般 l=$noun.l"する")}
     (> [s=もの] [p=助動詞 l=だ f=仮定形])
     anchor focus
+
+rule restore_verb_focus_suru.object_noun =
+    (!< [p=連体詞|接頭辞|名詞|接尾辞])
+    (!< [p=助詞-格助詞 s=の])
+    (!< [f=連体形])
+    [p=接頭辞 s=@HONORIFIC_PREFIXES]?{blank}
+    noun:[p=名詞-普通名詞 !l=怪我 ex=own_sahen_verb_listed !ex=suru_collocation_listed]{blank}
+    wo:[p=助詞-格助詞 s=を adj]{blank}
+    [p=動詞-非自立可能 l=為る adj]{token(p=動詞-一般 l=$noun.l"する")}
+    (!> [p=助動詞 l=れる|られる|せる|させる])
+    anchor wo
+
+rule restore_verb_focus_suru.object_noun_as_verb =
+    (!< [p=連体詞|接頭辞|名詞|接尾辞])
+    (!< [p=助詞-格助詞 s=の])
+    (!< [f=連体形])
+    [p=接頭辞 s=@HONORIFIC_PREFIXES]?{blank}
+    noun:[p=名詞-普通名詞-サ変可能 !l=怪我 ex=noun_does_as_own_verb !ex=light_verb_event_noun]{blank}
+    wo:[p=助詞-格助詞 s=を adj]{copy(noun)}
+    [p=動詞-非自立可能 l=為る adj]
+    (!> [p=助動詞 l=れる|られる|せる|させる])
+    anchor wo
+
+rule restore_verb_focus_suru.reciprocal =
+    (< [!(p=連体詞)])
+    (< [!(p=接頭辞)])
+    (< [!(p=名詞)])
+    (< [!(p=助詞-格助詞 s=の)])
+    (< [!(f=連体形)])
+    (< [!(f=語幹)])
+    noun:[p=名詞-普通名詞 l=合い$ ex=renyou_lemma_verb_listed !ex=dictionary_suru_noun !ex=light_verb_event_noun]{blank}
+    suru:[p=動詞-非自立可能 l=為る]
+    anchor suru
+    => suru => token(p=動詞-一般 l=$noun.lb|dict t=$noun.lb|row)
+
+rule restore_verb_focus_suru.reciprocal_object =
+    (< [!(p=連体詞)])
+    (< [!(p=接頭辞)])
+    (< [!(p=名詞)])
+    (< [!(p=助詞-格助詞 s=の)])
+    (< [!(f=連体形)])
+    (< [!(f=語幹)])
+    noun:[p=名詞-普通名詞 l=合い$ ex=renyou_lemma_verb_listed !ex=dictionary_suru_noun !ex=light_verb_event_noun]{blank}
+    wo:[p=助詞-格助詞 s=を]{blank}
+    suru:[p=動詞-非自立可能 l=為る]
+    anchor suru
+    => suru => token(p=動詞-一般 l=$noun.lb|dict t=$noun.lb|row)
+
+rule restore_verb_focus_suru.reciprocal_verb_object =
+    verb:[p=動詞-一般 l=合う$ f=連用形-一般]{blank}
+    wo:[p=助詞-格助詞 s=を]{blank}
+    suru:[p=動詞-非自立可能 l=為る]
+    anchor suru
+    => suru => token(p=動詞-一般 l=$verb.l t=$verb.t)
+
+rule restore_verb_focus_suru.object_renyou_godan =
+    (!< [p=連体詞|接頭辞|名詞|接尾辞]) (!< [p=助詞-格助詞 s=の]) (!< [f=連体形])
+    [p=接頭辞 s=@HONORIFIC_PREFIXES]?{blank}
+    noun:[p=名詞-普通名詞 ex=renyou_noun_verb_listed ex=renyou_noun_gloss_of_verb !ex=own_sahen_verb_listed !ex=light_verb_event_noun]{blank}
+    wo:[p=助詞-格助詞 s=を adj]{blank}
+    [p=動詞-非自立可能 l=為る adj]{token(p=動詞-一般 l=$noun.s|dict t=$noun.s|row)}
+    (!> [p=助動詞 l=れる|られる|せる|させる])
+    anchor wo
+
+rule restore_verb_focus_suru.object_renyou_ichidan =
+    (!< [p=連体詞|接頭辞|名詞|接尾辞]) (!< [p=助詞-格助詞 s=の]) (!< [f=連体形])
+    [p=接頭辞 s=@HONORIFIC_PREFIXES]?{blank}
+    noun:[p=名詞-普通名詞 ex=renyou_noun_ichidan_listed ex=renyou_noun_gloss_of_verb !ex=own_sahen_verb_listed !ex=light_verb_event_noun]{blank}
+    wo:[p=助詞-格助詞 s=を adj]{blank}
+    [p=動詞-非自立可能 l=為る adj]{token(p=動詞-一般 l=$noun.sる t=下一段-ア行)}
+    (!> [p=助動詞 l=れる|られる|せる|させる])
+    anchor wo
+
+rule restore_verb_focus_suru.bitten_by_creature =
+    (< [p=名詞 wc=1.5503|1.5504|1.5505|1.5506 | p=名詞 nc=animal] [p=接尾辞]? [p=助詞-格助詞 s=に] [!p=動詞|補助記号]*4?)
+    [p=動詞 l=刺す|差す-他動詞 s=刺さ|ささ]{blank}
+    reru:[p=助動詞 l=れる adj]{token(p=動詞-一般 l=噛まれる t=下一段-ラ行)}
+    anchor reru
+
+rule restore_verb_focus_suru.event_held =
+    (< [p=名詞|接尾辞 wc=1.3510|1.3374.02|1.3133.01.02|1.3360] [p=助詞 s=が|は|も] [!p=動詞|補助記号 !s=が|は]*5?)
+    [p=動詞 l=行う s=行わ|行なわ|おこなわ]{blank}
+    reru:[p=助動詞 l=れる adj]{token(p=動詞-一般 l=開かれる t=下一段-ラ行)}
+    (!> [p=助詞 s=て] [l=居る])
+    (!> [p=助動詞 l=てる])
+    anchor reru
+
+rule restore_verb_focus_suru.event_held_modifier =
+    [p=動詞 l=行う s=行わ|行なわ|おこなわ]{blank}
+    reru:[p=助動詞 l=れる adj]{token(p=動詞-一般 l=開かれる t=下一段-ラ行)}
+    (> [p=助動詞 l=た]? [p=名詞 wc=1.3510|1.3374.02|1.3133.01.02|1.3360 adj])
+    anchor reru
+
+rule restore_verb_focus_suru.carried_out =
+    (!< [p=名詞|接尾辞|代名詞 nc=person] [p=助詞 s=が|は|も] [!p=動詞|補助記号]*8?)
+    (!< [p=助詞-格助詞 s=を] [!p=動詞|補助記号]*3?)
+    [p=動詞 l=行う s=行わ|行なわ|おこなわ]{blank}
+    reru:[p=助動詞 l=れる adj]{token(p=動詞-一般 l=為される t=下一段-ラ行)}
+    (!> [p=助詞 s=て] [l=居る])
+    (!> [p=助動詞 l=てる])
+    anchor reru
+
+rule restore_verb_focus_suru.rises_itself =
+    (!< [p=名詞])
+    (!< [s=を] [!p=動詞|補助記号-読点|補助記号-句点]*6?)
+    (< [!sc=person !sc=person_pronoun !l=さん|君|ちゃん|様|達|ら] [p=助詞-格助詞 s=が] [!p=動詞|補助記号|助詞-格助詞]*4?)
+    [p=名詞 l=アップ|アップ-up]{blank}
+    [p=動詞-非自立可能 l=為る adj]{token(p=動詞-一般 l=上がる t=五段-ラ行)}
+    (!> [p=助動詞 l=れる|られる|せる|させる])
+
+rule restore_verb_focus_suru.rises_by_amount =
+    (!< [s=を] [!p=動詞|補助記号-読点|補助記号-句点]*6?)
+    (< [p=名詞-数詞|接尾辞-名詞的-助数詞 | s=%])
+    [p=名詞 l=アップ|アップ-up]{blank}
+    [p=動詞-非自立可能 l=為る adj]{token(p=動詞-一般 l=上がる t=五段-ラ行)}
+    (!> [p=助動詞 l=れる|られる|せる|させる])
+
+rule restore_verb_focus_suru.raises_it =
+    (!< [p=名詞])
+    (< [p=助詞-格助詞 s=を] [!p=動詞|補助記号|助詞-格助詞]*4?)
+    [p=名詞 l=アップ|アップ-up]{blank}
+    [p=動詞-非自立可能 l=為る adj]{token(p=動詞-一般 l=上げる t=下一段-ガ行)}
+    (!> [p=助動詞 l=れる|られる|せる|させる])
+
+rule restore_verb_focus_suru.raised_by_person =
+    (!< [p=名詞])
+    (< [sc=person | sc=person_pronoun | p=接尾辞 l=さん|君|ちゃん|様|達|ら] [p=助詞-格助詞 s=が] [!p=動詞|補助記号|助詞-格助詞]*4?)
+    [p=名詞 l=アップ|アップ-up]{blank}
+    [p=動詞-非自立可能 l=為る adj]{token(p=動詞-一般 l=上げる t=下一段-ガ行)}
+    (!> [p=助動詞 l=れる|られる|せる|させる])
+
+rule restore_verb_focus_suru.amount_rises =
+    (!< [s=を] [!p=動詞|補助記号-読点|補助記号-句点]*6?)
+    (< [p=名詞|接尾辞 l=力$|度$|率$|性$|額$|量$|値$|料$|気$|益$|給$|欲$|運$|熱$|効果|売り上げ|売上|成績|実績|評価|株|価格|視聴率|テンション|スピード|パワー|ダメージ|ステータス !l=今度|毎度|一度|再度|都度] [p=助詞 s=が|は|も]? [p=副詞|名詞]*2?)
+    [p=名詞 l=アップ|アップ-up]{blank}
+    [p=動詞-非自立可能 l=為る adj]{token(p=動詞-一般 l=上がる t=五段-ラ行)}
+    (!> [p=助動詞 l=れる|られる|せる|させる])
+
+rule restore_verb_focus_suru.amount_is_raised =
+    (!< [s=を] [!p=動詞|補助記号-読点|補助記号-句点]*6?)
+    (< [p=名詞|接尾辞 l=力$|度$|率$|性$|額$|量$|値$|料$|気$|益$|給$|欲$|運$|熱$|効果|売り上げ|売上|成績|実績|評価|株|価格|視聴率|テンション|スピード|パワー|ダメージ|ステータス !l=今度|毎度|一度|再度|都度] [p=助詞 s=が|は|も]? [p=副詞|名詞]*2?)
+    [p=名詞 l=アップ|アップ-up]{blank}
+    [p=動詞-非自立可能 l=為る adj]{blank}
+    [p=助動詞 l=れる]{token(p=動詞-一般 l=上がる t=五段-ラ行)}
+
+rule restore_verb_focus_suru.posted =
+    (!< [p=名詞 !p=名詞-普通名詞-副詞可能|名詞-数詞 | p=接頭辞])
+    (!< [s=を] [!p=動詞|補助記号-読点|補助記号-句点]*6?)
+    [p=名詞 l=アップ|アップ-up]{blank}
+    [p=動詞-非自立可能 l=為る adj]{blank}
+    [p=助動詞 l=れる]{token(p=動詞-一般 l=上がる_올라가 t=五段-ラ行)}
+
+rule restore_verb_focus_suru.can_post =
+    (!< [p=名詞 !p=名詞-普通名詞-副詞可能|名詞-数詞 | p=接頭辞])
+    [p=名詞 l=アップ|アップ-up]{lemma(アップロード)}
+    (> [p=動詞 l=出来る adj])
+
+rule restore_verb_focus_suru.posts =
+    (!< [p=名詞 !p=名詞-普通名詞-副詞可能|名詞-数詞 | p=接頭辞])
+    (!< [p=助詞-格助詞 s=が] [!p=動詞|補助記号|助詞-格助詞]*4?)
+    [p=名詞 l=アップ|アップ-up]{blank}
+    [p=動詞-非自立可能 l=為る adj]{token(l=アップする_올리다)}
+    (!> [p=助動詞 l=れる|られる|せる|させる])
+
+rule restore_verb_focus_suru.posted_without_leave =
+    (< [p=助詞-格助詞 s=を] [!p=動詞|補助記号|助詞-格助詞]*4?)
+    [p=名詞 l=アップ|アップ-up]{lemma(アップロード)}
+    (> [p=動詞-非自立可能 l=為る adj] [p=助動詞 l=れる])
+
+rule restore_verb_focus_suru.takes_person_aboard =
+    (!< [p=名詞 wc=1.5601|1.5602|1.5603|1.4470|1.4450|1.4640 | p=名詞|接尾辞 s=上|台|調子|口車] [p=助詞 s=に|へ] [!p=動詞|補助記号]*8?)
+    (< [p=名詞 sc=person !nc=animal | p=接尾辞 sc=person_suffix] [p=接尾辞 l=達|ら|さん]? [p=助詞-格助詞 s=を] [p=副詞]?)
+    [p=動詞-一般 l=乗せる]{token(p=動詞-一般 l=のせる t=下一段-サ行)}

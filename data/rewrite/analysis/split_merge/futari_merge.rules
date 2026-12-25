@@ -19,3 +19,11 @@ rule futari_merge.to_mo =
     (!> [s=と] [l=も] [l=成る] [s=と|ば])
     (!> [s=と] [l=も] [l=言う] [l=れる])
     => num, hito => merge(s=$s p=名詞-普通名詞-副詞可能 l=二人 t= f= k=フタリ fresh=和)
+
+rule futari_merge.limited =
+    (!< [p=名詞-数詞])
+    (!< [p=名詞-数詞] [p=補助記号 s=、|・|〜|~|-|―|ー])
+    num:[p=名詞-数詞 l=二]
+    hito:[p=接尾辞 s=人 adj]
+    (> [p=助詞-副助詞 l=きり|だけ])
+    => num, hito => merge(s=$s p=名詞-普通名詞-副詞可能 l=二人 t= f= k=フタリ fresh=和)

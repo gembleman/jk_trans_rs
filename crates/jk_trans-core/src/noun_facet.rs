@@ -5,6 +5,7 @@ use crate::fast_hash::HashMap;
 use crate::table_schema::{line_bound, NOUN_FACET_RANGES, WLSP_NOUN};
 use crate::token::{Token, pos};
 use jk_trans_text::kana_char::{KanaScript, is_kana_spelling};
+use jk_trans_text::kanji_char::is_unified_kanji;
 
 const RANGE_FACET_COLUMN: usize = 0;
 const RANGE_PREFIX_COLUMN: usize = 1;
@@ -17,6 +18,9 @@ pub type FacetId = u16;
 
 const SUFFIX_HEADING_PREFIX: &str = "-";
 const HEADING_CHAIN_LIMIT: usize = 4;
+const SINO_GOSHU: &str = "漢";
+const TAIL_SECTION_BYTES: usize = 4;
+const MIN_TAIL_COMPOUNDS: usize = 5;
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct FacetSet(u64);
@@ -174,6 +178,7 @@ pub struct WordFacets {
     readings: Vec<ReadingFacets>,
     readings_of_lemma: HashMap<&'static str, Range<u32>>,
     kana_spelled: HashMap<&'static str, SpelledFacets>,
+    codes_of_compound_tail: HashMap<char, Vec<&'static str>>,
 }
 
 impl WordFacets {
@@ -191,6 +196,7 @@ fn load_words() -> Result<WordFacets, String> {
     let mut readings_of_lemma: HashMap<&'static str, Range<u32>> =
         HashMap::with_capacity_and_hasher(row_bound, Default::default());
     let mut kana_spelled: HashMap<&'static str, SpelledFacets> = HashMap::default();
+    let mut codes_of_compound_tail: HashMap<char, Vec<&'static str>> = HashMap::default();
     for row in WLSP_NOUN.read_rows(text)? {
         let row = row?;
         let codes = row.cell(WORD_CODES_COLUMN);
@@ -207,6 +213,9 @@ fn load_words() -> Result<WordFacets, String> {
             spelled.facets.union_with(facets);
             spelled.codes.push(codes);
         }
+        if let Some(tail) = two_kanji_tail(lemma) {
+            codes_of_compound_tail.entry(tail).or_default().push(codes);
+        }
         let at = u32::try_from(readings.len())
             .map_err(|_| row.cell_error(WORD_LEMMA_COLUMN, "too many word sense rows"))?;
         let lemma_readings = readings_of_lemma.entry(lemma).or_insert(at..at);
@@ -217,10 +226,64 @@ fn load_words() -> Result<WordFacets, String> {
         readings.push(ReadingFacets { reading, facets, codes });
     }
     readings.shrink_to_fit();
-    Ok(WordFacets { readings, readings_of_lemma, kana_spelled })
+    Ok(WordFacets { readings, readings_of_lemma, kana_spelled, codes_of_compound_tail })
 }
 
 pub static TABLE: DataTable<WordFacets> = DataTable::new(load_words);
+
+fn two_kanji_tail(word: &str) -> Option<char> {
+    let mut characters = word.chars();
+    match (characters.next(), characters.next(), characters.next()) {
+        (Some(first), Some(last), None) => {
+            (is_unified_kanji(first) && is_unified_kanji(last)).then_some(last)
+        }
+        _ => None,
+    }
+}
+
+fn single_sino_kanji(token: &Token) -> Option<char> {
+    let mut characters = token.surface.chars();
+    match (characters.next(), characters.next()) {
+        (Some(only), None) => {
+            (token.goshu == SINO_GOSHU && is_unified_kanji(only)).then_some(only)
+        }
+        _ => None,
+    }
+}
+
+fn code_sections(cells: &[&'static str]) -> impl Iterator<Item = &'static str> {
+    cells
+        .iter()
+        .flat_map(|cell| (*cell).split_whitespace())
+        .map(|code| code.get(..TAIL_SECTION_BYTES).unwrap_or(code))
+}
+
+pub fn drops_tail_class_in_compound(run: &(impl TokenRun + ?Sized), index: usize) -> bool {
+    let Some(previous_at) = index.checked_sub(1) else { return false };
+    let head = run.token_at(index);
+    let previous = run.token_at(previous_at);
+    let Some(tail) = single_sino_kanji(head) else { return false };
+    if !head.is(pos::NOUN_COMMON)
+        || !joins_heading_chain(previous)
+        || single_sino_kanji(previous).is_none()
+    {
+        return false;
+    }
+    let own = head_word_sense(head, Some(previous)).codes;
+    if own.is_empty() {
+        return false;
+    }
+    let keeps_section = |cells: &[&'static str]| {
+        code_sections(cells).any(|section| code_sections(own).any(|mine| mine == section))
+    };
+    let whole = heading_chain_sense(run, index).codes;
+    if !whole.is_empty() {
+        return !keeps_section(whole);
+    }
+    let listed = TABLE.get().codes_of_compound_tail.get(&tail).map_or(&[][..], Vec::as_slice);
+    let keeping = listed.iter().filter(|cell| keeps_section(std::slice::from_ref(*cell))).count();
+    listed.len() >= MIN_TAIL_COMPOUNDS && keeping * 2 <= listed.len()
+}
 
 #[derive(Clone, Copy)]
 enum ReadingMatch {
@@ -427,6 +490,24 @@ pub fn token_sole_noun_facets(
         return Vec::new();
     }
     among.iter().copied().filter(|&facet| code_facets.iter().all(|set| set.contains(facet))).collect()
+}
+
+pub fn heading_chain_sole_facet(
+    run: &(impl TokenRun + ?Sized),
+    index: usize,
+    among: &[FacetId],
+) -> Option<usize> {
+    let ranges = RANGES_TABLE.get();
+    let code_facets: Vec<FacetSet> = heading_chain_sense(run, index)
+        .codes
+        .iter()
+        .flat_map(|cells| (*cells).split_whitespace())
+        .map(|code| ranges.facets_of_code(code))
+        .collect();
+    if code_facets.is_empty() {
+        return None;
+    }
+    among.iter().position(|&facet| code_facets.iter().all(|set| set.contains(facet)))
 }
 
 pub fn token_wlsp_codes(

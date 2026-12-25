@@ -166,10 +166,10 @@ fn clusters(male: &Rendering, female: &Rendering) -> Vec<Cluster> {
 
 fn level_empty_spans(male: &mut Rendering, female: &mut Rendering) {
     for (m, f) in male.spans.iter_mut().zip(female.spans.iter_mut()) {
-        if m.is_empty() && !f.is_empty() {
-            *m = touching_words(&male.text, m.clone());
-        } else if f.is_empty() && !m.is_empty() {
-            *f = touching_words(&female.text, f.clone());
+        match (Range::is_empty(m), Range::is_empty(f)) {
+            (true, false) => *m = touching_words(&male.text, m.clone()),
+            (false, true) => *f = touching_words(&female.text, f.clone()),
+            _ => {}
         }
     }
 }

@@ -1,0 +1,5 @@
+phase lexical
+
+rule long_vowel.dou = ど:[p=副詞 l=どう s=どー]{token(s=どう)} (> [!s=も])
+
+rule long_vowel.saate = [s=さーて]{token(s=さて p=接続詞 l=さて)}

@@ -1,7 +1,7 @@
 use super::*;
 use std::borrow::Cow;
 use std::sync::Arc;
-use grammar::nominal_chain::{ChainEffect, NominalWord, ParticleKind};
+use grammar::nominal_chain::{ChainEffect, KoJosaSlot, NominalWord, ParticleKind};
 use crate::transfer::rule_log::{self, RuleEvent};
 use crate::hada_verb;
 use crate::kana::is_reduplicated_kana;
@@ -471,15 +471,28 @@ impl PlanRenderer<'_> {
         let hints = copula_hints(chain, has_word, self.node_span.0);
         let numeral = self.numeral_heard_in(&phrase);
         let host = format!("{numeral}{}", phrase.as_str());
-        let Some(realized) = inflection::realize_copula(&host, inflection, register, hints) else {
+        let last = chain.particles.last();
+        let slot = last.map(|particle| particle.josa_slot());
+        let after_case = matches!(slot, Some(KoJosaSlot::Semantic | KoJosaSlot::FinalCase));
+        let after_focus = matches!(last, Some(ParticleKind::Additive | ParticleKind::Emphasis));
+        let copula_on = |host: &str| {
+            let realized = inflection::realize_copula(host, inflection, register, hints)?;
+            Some(self.asked_in_hapsyo(realized, inflection, register))
+        };
+        let asked = match copula_on(&host) {
+            Some(asked)
+                if slot == Some(KoJosaSlot::FinalCase) && polite_host(&asked, true).is_none() =>
+            {
+                copula_on(&format!("{host}{SAID_AFTER_CASE}")).map(seeking_agreement)
+            }
+            asked => asked,
+        };
+        let Some(mut asked) = asked else {
             self.append_generator_miss(inflection, suppress_space);
             return None;
         };
-        let mut asked = self.asked_in_hapsyo(realized, inflection, register);
-        let after_focus =
-            matches!(chain.particles.last(), Some(ParticleKind::Additive | ParticleKind::Emphasis));
-        if let Some(host) = asked.strip_suffix("예요")
-            && (after_focus || host.ends_with("야말로"))
+        if let Some(host) = polite_host(&asked, after_case)
+            && (after_case || after_focus || host.ends_with("야말로"))
         {
             asked = format!("{host}요");
         }
@@ -524,6 +537,26 @@ fn symbol_stand_in(effect: ChainEffect, before: &str) -> Option<&'static str> {
         ChainEffect::BracketNegCopula | ChainEffect::SymbolCopula => Some("값"),
         _ => None,
     }
+}
+
+const SAID_AFTER_CASE: &str = " 말";
+const NOTICED_TO_AGREED: [(&str, &str); 2] = [("네요", "죠"), ("네", "지")];
+
+fn seeking_agreement(said: String) -> String {
+    NOTICED_TO_AGREED
+        .into_iter()
+        .find_map(|(noticed, agreed)| Some(format!("{}{agreed}", said.strip_suffix(noticed)?)))
+        .unwrap_or(said)
+}
+
+fn polite_host(asked: &str, after_case: bool) -> Option<&str> {
+    let after_vowel = asked.strip_suffix("예요");
+    if !after_case {
+        return after_vowel;
+    }
+    ["이에요", "인가요", "일까요"]
+        .iter()
+        .fold(after_vowel, |found, ending| found.or_else(|| asked.strip_suffix(ending)))
 }
 
 fn copula_hints(

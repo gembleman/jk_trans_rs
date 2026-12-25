@@ -13,6 +13,7 @@ table koto_head : KotoHeadRow select first {
     row koto_head_reflexive: ReflexiveObject => Person
     row koto_head_done: PersonContent DoneObject LastNounOrPlace => Thing
     row koto_head_person: PersonContent => Person
+    row koto_head_meant: MeaningAsked LastNounOrPlace => Person
     row koto_head_thing: LastNounOrPlace => Thing
     row koto_head_default: _ => NotHead
 }
@@ -26,6 +27,7 @@ table koto_role : KotoRoleRow select first {
     row koto_role_person_word: Person ; NoFunction FinalPosition | FunctionPredicative => Word
     row koto_role_person_object: Person ; NoFunction !FinalPosition | FunctionWo | FunctionGa GaEmotion => AbsorbObject
     row koto_role_person_subject: Person ; FunctionGa !GaEmotion => AbsorbSubject
+    row koto_role_person_governed_topic: Person ; FunctionHa Governed => AbsorbObject
     row koto_role_person_topic: Person ; FunctionHa => AbsorbTopic
     row koto_role_person_additive: Person ; FunctionMo => AbsorbAdditive
     row koto_role_plain_word: Itsumo|Nani|Thing|Talked ; NoFunction | FunctionWo | FunctionGa | FunctionHa | FunctionMo | FunctionPredicative => Word

@@ -45,6 +45,42 @@ rule verb_stem_suffix.gachi_becoming =
     (> [p=動詞 l=成る f=連用形])
     => gachi, ni => merge(s=$s p=接尾辞-形容詞的 l=易い t=形容詞 f=連用形-一般 k=ヤスク fresh=和)
 
+rule verb_stem_suffix.gachi_topic_nai =
+    (< [p=動詞|助動詞 f=連用形 !fk=fused | p=名詞-普通名詞-一般 s=り$])
+    gachi:[p=接尾辞-形状詞的 l=勝ち s=がち]
+    de:[p=助動詞|助詞-格助詞 s=で]
+    wa:[p=助詞-係助詞 l=は]
+    (> [p=形容詞-非自立可能 l=無い])
+    => gachi, de, wa => merge(s=$s p=接尾辞-形容詞的 l=易い t=形容詞 f=連用形-一般 k=ヤスク fresh=和)
+
+rule verb_stem_suffix.gachi_topic_aru =
+    (< [p=動詞|助動詞 f=連用形 !fk=fused | p=名詞-普通名詞-一般 s=り$])
+    gachi:[p=接尾辞-形状詞的 l=勝ち s=がち]
+    de:[p=助動詞|助詞-格助詞 s=で]
+    wa:[p=助詞-係助詞 l=は]
+    aru:[p=動詞-非自立可能 l=有る f=終止形|連体形]
+    => gachi, de, wa, aru => merge(s=$s p=接尾辞-形容詞的 l=易い t=形容詞 f=終止形-一般 k=ヤスイ fresh=和)
+
+rule verb_stem_suffix.gachi_topic_ja =
+    (< [p=動詞|助動詞 f=連用形 !fk=fused | p=名詞-普通名詞-一般 s=り$])
+    gachi:[p=接尾辞-形状詞的 l=勝ち s=がち]
+    ja:[p=助動詞 s=じゃ]
+    (> [p=形容詞-非自立可能 l=無い])
+    => gachi, ja => merge(s=$s p=接尾辞-形容詞的 l=易い t=形容詞 f=連用形-一般 k=ヤスク fresh=和)
+
+rule verb_stem_suffix.gachi_da_mono =
+    (< [p=動詞|助動詞 f=連用形 !fk=fused | p=名詞-普通名詞-一般 s=り$])
+    gachi:[p=接尾辞-形状詞的 l=勝ち s=がち]
+    da:[p=助動詞 l=だ s=だ]
+    (> [p=助詞-終助詞 s=もの|もん])
+    => gachi, da => merge(s=$s p=接尾辞-形容詞的 l=易い t=形容詞 f=終止形-一般 k=ヤスイ fresh=和)
+
+rule verb_stem_suffix.gachi_jan =
+    (< [p=動詞|助動詞 f=連用形 !fk=fused | p=名詞-普通名詞-一般 s=り$])
+    gachi:[p=接尾辞-形状詞的 l=勝ち s=がち]{token(p=接尾辞-形容詞的 l=易い t=形容詞 f=終止形-一般)}
+    (> [s=じゃん])
+    anchor gachi: l=勝ち
+
 rule verb_stem_suffix.teki_de_good =
     (< [p=接尾辞-形状詞的 l=的])
     [p=助動詞 l=だ s=で]
@@ -81,3 +117,74 @@ rule verb_stem_suffix.kimi_degree_adnominal =
     no:[s=の|な]
     anchor kimi: s=*
     => kimi, no => merge(s=$s p=助動詞 l=た t=助動詞-タ f=連体形-一般 k=タ fresh)
+
+rule verb_stem_suffix.object_godan_stem_at_end =
+    (< [p=助詞-格助詞 s=を])
+    noun:[p=名詞-普通名詞-一般 s=い$|き$|ぎ$|し$|ち$|り$|び$|み$]{token(p=動詞-一般 l=$noun.s|udan t= f=連用形-一般)}
+    (> [EOS | p=補助記号-句点|補助記号-括弧閉])
+    anchor noun: s=*
+
+rule verb_stem_suffix.object_ichidan_stem_at_end =
+    (< [p=助詞-格助詞 s=を])
+    noun:[p=名詞-普通名詞-一般 s=え$|け$|げ$|せ$|て$|め$|れ$]{token(p=動詞-一般 l=$noun.sる t= f=連用形-一般)}
+    (> [EOS | p=補助記号-句点|補助記号-括弧閉])
+    anchor noun: s=*
+
+rule verb_stem_suffix.manner_stem_at_end =
+    (< [p=副詞 s=思わず | p=形容詞 f=連用形 !fk=fused])
+    noun:[p=名詞-普通名詞-一般 s=い$|き$|ぎ$|し$|ち$|り$|び$|み$ !s=楽しみ]{token(p=動詞-一般 l=$noun.s|udan t= f=連用形-一般)}
+    (> [EOS | p=補助記号-句点|補助記号-括弧閉])
+    anchor noun: s=*
+
+rule verb_stem_suffix.to_adverb_stem_at_end =
+    (< [p=副詞] [p=助詞 s=と])
+    noun:[p=名詞-普通名詞-一般 s=い$|き$|ぎ$|し$|ち$|り$|び$|み$ !s=楽しみ]{token(p=動詞-一般 l=$noun.s|udan t= f=連用形-一般)}
+    (> [EOS | p=補助記号-句点|補助記号-括弧閉])
+    anchor noun: s=*
+
+rule verb_stem_suffix.drifting_stem_at_end =
+    noun:[p=名詞-普通名詞-一般 s=漂い]{token(p=動詞-一般 l=漂う t=五段-ワア行 f=連用形-一般)}
+    (> [EOS | p=補助記号-句点|補助記号-括弧閉])
+    anchor noun: s=*
+
+rule verb_stem_suffix.directed_look_muke =
+    (< [l=視線|眼差し|目線|笑顔|微笑み|背|背中|顔|声 | s=笑み|微笑み])
+    muke:[p=接尾辞 s=向け]{token(p=動詞-一般 l=向ける t=下一段-カ行 f=連用形-一般)}
+    (> [EOS | p=補助記号])
+    anchor muke: s=*
+
+rule verb_stem_suffix.smile_noun_before_muke =
+    host:[p=動詞 l=笑む s=笑み]{token(p=名詞-普通名詞-一般 l=笑み t= f=)}
+    (> [p=接尾辞 s=向け] [EOS | p=補助記号])
+    anchor host: s=*
+
+rule verb_stem_suffix.point_finger_before_noun =
+    yubi:[p=名詞 l=指]
+    sashi:[p=動詞 s=差し f=連用形]
+    (> [p=名詞])
+    anchor yubi: l=指
+    => yubi, sashi => merge(s=$s p=動詞-一般 l=指差す t=五段-サ行 f=連用形-一般 k=ユビサシ fresh=和)
+
+rule verb_stem_suffix.drink_dry =
+    nomi:[p=動詞 l=飲む f=連用形 !fk=fused]
+    hoshi:[p=接尾辞 s=干し]
+    anchor nomi: l=飲む
+    => nomi, hoshi => merge(s=$s p=動詞-一般 l=飲み干す t=五段-サ行 f=連用形-一般 k=ノミホシ fresh=和)
+
+rule verb_stem_suffix.as_proposal =
+    (!< [l=若し|仮に|例えば] [!p=補助記号]*8?)
+    (!< [!l=私|俺|僕|儂|達|我|我が|我輩|余|余-代名詞|朕|吾] [p=助詞-格助詞 s=が] [!p=動詞|形容詞|助動詞|補助記号|助詞-接続助詞]*6?)
+    verb:[p=動詞 f=終止形|連体形 !l=為る|仕舞う|有る|居る|成る|出来る]
+    to:[p=助詞-格助詞 s=と]
+    suru:[p=動詞 l=為る s=しよう f=意志推量形]
+    (> [EOS | p=補助記号 | p=助詞-終助詞])
+    => verb, to, suru => merge(s=$s p=$verb.p l=$verb.l t=$verb.t f=意志推量形 k=$verb.k)
+
+rule verb_stem_suffix.as_polite_proposal =
+    (!< [l=若し|仮に|例えば] [!p=補助記号]*8?)
+    (!< [!l=私|俺|僕|儂|達|我|我が|我輩|余|余-代名詞|朕|吾] [p=助詞-格助詞 s=が] [!p=動詞|形容詞|助動詞|補助記号|助詞-接続助詞]*6?)
+    verb:[p=動詞 f=終止形|連体形 !l=為る|仕舞う|有る|居る|成る|出来る]
+    to:[p=助詞-格助詞 s=と]
+    suru:[p=動詞 l=為る s=し f=連用形]
+    (> [s=ましょう])
+    => verb, to, suru => merge(s=$s p=$verb.p l=$verb.l t=$verb.t f=連用形-一般 k=$verb.k)

@@ -27,4 +27,4 @@ rule suffix_form.amari_counted =
     amari:[p=名詞-普通名詞-一般|副詞 l=余り s=余り]{token(p=名詞-普通名詞-一般 l=余り_남짓)}
     (> [!(p=名詞-数詞)])
 
-rule suffix_form.amari_people = (< [p=接尾辞-名詞的-一般 s=人]) amari:[p=名詞-普通名詞-一般|副詞 l=余り s=余り]{token(p=名詞-普通名詞-一般 l=余り_남짓)}
+rule suffix_form.amari_people = (< [p=接尾辞-名詞的-一般 s=人]) amari:[p=名詞-普通名詞-一般|副詞 l=余り s=余り|あまり]{token(p=名詞-普通名詞-一般 l=余り_남짓)}

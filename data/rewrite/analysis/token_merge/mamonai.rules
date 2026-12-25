@@ -1,0 +1,36 @@
+phase analysis
+
+rule mamonai.terminal =
+    (!< [p=動詞|形容詞|助動詞 f=終止形|連体形 | p=助詞-格助詞 s=の | p=連体詞])
+    ma:[p=名詞 s=間|ま]
+    mo:[p=助詞-係助詞 s=も]
+    nai:[p=形容詞 l=無い f=終止形]
+    => ma, mo, nai => merge(s=$s p=形容詞-一般 l=間もない t=形容詞 f=終止形-一般 k=マモナイ fresh)
+
+rule mamonai.adnominal =
+    (!< [p=動詞|形容詞|助動詞 f=終止形|連体形 | p=助詞-格助詞 s=の | p=連体詞])
+    ma:[p=名詞 s=間|ま]
+    mo:[p=助詞-係助詞 s=も]
+    nai:[p=形容詞 l=無い f=連体形]
+    => ma, mo, nai => merge(s=$s p=形容詞-一般 l=間もない t=形容詞 f=連体形-一般 k=マモナイ fresh)
+
+rule mamonai.past =
+    (!< [p=動詞|形容詞|助動詞 f=終止形|連体形 | s=の | p=連体詞])
+    ma:[p=名詞 s=間|ま]
+    mo:[p=助詞-係助詞 s=も]
+    nai:[p=形容詞 l=無い f=連用形-促音便]
+    => ma, mo, nai => merge(s=$s p=形容詞-一般 l=間もない t=形容詞 f=連用形-促音便 k=マモナイ fresh)
+
+rule mamonai.ga_terminal =
+    (< [p=助詞-接続助詞 s=て|で])
+    ma:[p=名詞 s=間|ま]
+    ga:[p=助詞-格助詞 s=が]
+    nai:[p=形容詞 l=無い f=終止形]
+    => ma, ga, nai => merge(s=$s p=形容詞-一般 l=間もない t=形容詞 f=終止形-一般 k=マガナイ fresh)
+
+rule mamonai.ga_adnominal =
+    (< [p=助詞-接続助詞 s=て|で])
+    ma:[p=名詞 s=間|ま]
+    ga:[p=助詞-格助詞 s=が]
+    nai:[p=形容詞 l=無い f=連体形]
+    => ma, ga, nai => merge(s=$s p=形容詞-一般 l=間もない t=形容詞 f=連体形-一般 k=マガナイ fresh)

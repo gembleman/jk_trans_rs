@@ -8,17 +8,21 @@ use crate::diag;
 use jk_trans_rules_ir::reader::{Reader, rewrite_readers};
 use jk_trans_rules_ir::skeleton_files::{SkeletonFile, hash_line, skeleton_signature, split_hash_line};
 use jk_trans_rules_ir::store::{Bump, Store};
+use jk_trans_rules_ir::chain_ir::ChainGroup;
 use jk_trans_rules_ir::class_ir::{ClassProgram, MapProgram};
 use jk_trans_rules_ir::fact_ir::{FactDef, FactTable};
+use jk_trans_rules_ir::table_index_ir::TableIndexIR;
 use jk_trans_rules_ir::table_ir::TableIR;
-use jk_trans_rules_ir::{rewrite_ir, rewrite_syntax};
+use jk_trans_rules_ir::wire::{self, Positions, Wire, WireWriter};
+use jk_trans_rules_ir::{generate_ir, rewrite_ir, rewrite_syntax};
 use jk_trans_text::data_source::embedded_text;
 use jk_trans_text::symbol_table;
 use jk_trans_text::table_schema;
 
-use crate::lexicon_rules;
+use crate::lexicon_rules::{self, LexiconSources};
 use crate::rust_text::RustSplit;
 use crate::session::CompileSession;
+use crate::table_index::{table_index_of, table_index_plan};
 use crate::source_store::PathKind;
 use crate::text_emit;
 use crate::unified::names::camel_case;
@@ -122,7 +126,7 @@ fn load_table_program<'b>(
 
 const JA_HEAD_RULES: &str = "data/rules/maps/ja_head.rules";
 
-fn lexicon_text(root: &Path, classes: &ClassProgram) -> Result<String, String> {
+fn lexicon_sources(root: &Path, classes: &ClassProgram) -> Result<LexiconSources, String> {
     let found = lexicon_rules::checked_source(&SourceTree::at(root), classes);
     found.map_err(|errors| diag::report(root, errors))
 }
@@ -345,9 +349,14 @@ pub fn with_table_irs<R>(root: &Path, visit: impl FnOnce(&[TableIR<'_>]) -> R) -
     })
 }
 
+pub const LOOKUP_FILE: &str = "lookup_tables.bin";
 pub const TEXT_IR_FILE: &str = "text_ir.rs";
 
-pub const CHAIN_IR_FILE: &str = "chain_ir.rs";
+pub const CHAIN_IR_FILE: &str = "chain_ir.bin";
+
+pub const GENERATE_FILE: &str = "generate_ir.bin";
+
+pub const CONTEXT_FILE: &str = "context_facts.bin";
 
 pub const CHAIN_OPS_FILE: &str = "chain_ops.rs";
 
@@ -371,8 +380,10 @@ pub const LOOKUP_TABLES: &[&table_schema::TableSchema] = &[
     &table_schema::KATAKANA_FRAGMENTS,
     &table_schema::KANA_NAMES,
     &table_schema::KANJI_NAMES,
+    &table_schema::KANJI_NAME_UNITS,
     &table_schema::KATAKANA_SPELLINGS,
     &table_schema::KATAKANA_WORDS,
+    &table_schema::KATAKANA_OWN_HEADWORD,
     &table_schema::KOREAN_NAMES,
     &table_schema::TIME_E_RATE,
     &table_schema::TIME_E_RATE_JA,
@@ -547,18 +558,22 @@ pub struct Findings {
 struct DataChecks {
     errors: Vec<String>,
     symbols: BTreeSet<String>,
-    lexicon_source: String,
+    lexicon: LexiconSources,
 }
 
 struct Emission {
     symbols: SymbolSources,
-    table_ir: RustSplit,
+    table_skeleton: String,
+    lookup_body: Vec<u8>,
+    chain_body: Vec<u8>,
+    generate_body: Vec<u8>,
+    context_body: Vec<u8>,
     rule_bindings_source: String,
     bindings_source: String,
     rewrite: RewriteOutputs,
     chain_matchers: String,
     text_handles: String,
-    lexicon_source: String,
+    lexicon: LexiconSources,
 }
 
 fn data_build_checks(
@@ -570,17 +585,17 @@ fn data_build_checks(
     let inventory = match HeadInventory::load() {
         Ok(inventory) => inventory,
         Err(error) => {
-            let (symbols, lexicon_source) = Default::default();
-            return DataChecks { errors: vec![error], symbols, lexicon_source };
+            let (symbols, lexicon) = Default::default();
+            return DataChecks { errors: vec![error], symbols, lexicon };
         }
     };
     let mut errors = lookup_table_errors();
     errors.extend(ja_head_errors(root, &inventory, &declarations.maps));
-    let lexicon_source = lexicon_text(root, &declarations.classes)
+    let lexicon = lexicon_sources(root, &declarations.classes)
         .map_err(|report| errors.push(report))
         .unwrap_or_default();
     errors.extend(required_checks(rules));
-    DataChecks { errors, symbols: lowered_symbols(rules, common), lexicon_source }
+    DataChecks { errors, symbols: lowered_symbols(rules, common), lexicon }
 }
 
 pub const RULES_BUILD_SOURCES: &[&str] = &[
@@ -589,8 +604,12 @@ pub const RULES_BUILD_SOURCES: &[&str] = &[
     "crates/jk_trans-rules-ir/src",
     "crates/jk_trans-rules-lang/Cargo.toml",
     "crates/jk_trans-rules-lang/src",
+    "crates/jk_trans-rules-wire-derive/Cargo.toml",
+    "crates/jk_trans-rules-wire-derive/src",
     "crates/jk_trans-text/Cargo.toml",
     "crates/jk_trans-text/src",
+    "crates/jk_trans-text-base/Cargo.toml",
+    "crates/jk_trans-text-base/src",
 ];
 
 pub fn rerun_paths() -> Vec<&'static str> {
@@ -622,6 +641,7 @@ pub type SkeletonFiles = Vec<(&'static str, String)>;
 struct Emitted {
     skeleton: SkeletonFiles,
     data: Vec<(&'static str, String)>,
+    wire_files: [(&'static str, Vec<u8>); 4],
 }
 
 pub struct Compiled<'a> {
@@ -644,6 +664,37 @@ pub struct Compiled<'a> {
 pub struct Checked<'c> {
     compiled: &'c Compiled<'c>,
     emission: &'c Emission,
+}
+
+fn lookup_body(tables: &[TableIR<'_>], positions: Positions) -> Vec<u8> {
+    let bump = Bump::new();
+    let store = Store::new(&bump);
+    let indexes: Vec<TableIndexIR<'_>> =
+        tables.iter().map(|table| table_index_of(store, &table_index_plan(table))).collect();
+    let mut out = WireWriter::new(&table_emit::emitted_symbol_of, positions);
+    tables.put(&mut out);
+    indexes.as_slice().put(&mut out);
+    out.finish()
+}
+
+fn chain_body(groups: &[ChainGroup<'_>]) -> Vec<u8> {
+    let mut out = WireWriter::new(&table_emit::emitted_symbol_of, Positions::Kept);
+    groups.put(&mut out);
+    out.finish()
+}
+
+fn generate_body(tables: &[generate_ir::Table<'_>], positions: Positions) -> Vec<u8> {
+    let names: Vec<&str> = tables.iter().map(|table| table.name).collect();
+    let mut out = WireWriter::new(&table_emit::emitted_symbol_of, positions).with_table_names(&names);
+    tables.put(&mut out);
+    out.finish()
+}
+
+fn context_body(table: &FactTable<'_>) -> Vec<u8> {
+    let mut out = WireWriter::new(&table_emit::emitted_symbol_of, Positions::Kept);
+    table.facts.as_slice().put(&mut out);
+    table.scans.as_slice().put(&mut out);
+    out.finish()
 }
 
 fn unsigned(text: &str) -> &[u8] {
@@ -727,6 +778,10 @@ impl Checked<'_> {
             bytes.extend(format!("{:?} {:?} {:?}\n", decl.kind, decl.name, decl.body).into_bytes());
         }
         outputs.push(("common", bytes));
+        outputs.push((LOOKUP_FILE, lookup_body(&self.compiled.tables.tables, Positions::Blank)));
+        outputs.push((CHAIN_IR_FILE, self.emission.chain_body.clone()));
+        outputs.push((GENERATE_FILE, generate_body(&self.compiled.generate.tables(), Positions::Blank)));
+        outputs.push((CONTEXT_FILE, self.emission.context_body.clone()));
         outputs.push((bindings_file, self.emission.rule_bindings_source.clone().into_bytes()));
         outputs
     }
@@ -737,7 +792,11 @@ impl Checked<'_> {
             std::fs::write(out_dir.join(&file.name), &file.bytes).expect("rewrite ir bytes can be written");
         }
         write_output(out_dir, "rewrite_ir.stats", &rewrite.summary);
-        for (name, contents) in &self.compiled.emitted(self.emission).data {
+        let emitted = self.compiled.emitted(self.emission);
+        for (name, contents) in &emitted.data {
+            write_output(out_dir, name, contents);
+        }
+        for (name, contents) in &emitted.wire_files {
             write_output(out_dir, name, contents);
         }
     }
@@ -768,9 +827,9 @@ impl Compiled<'_> {
 
     pub fn findings(&self) -> &Findings {
         self.findings.get_or_init(|| {
-            let DataChecks { mut errors, symbols, lexicon_source } =
+            let DataChecks { mut errors, symbols, lexicon } =
                 data_build_checks(self.root, self.declarations, &self.lowered(), &self.common.ir.ir.view());
-            let emission = errors.is_empty().then(|| self.prepare(symbols, lexicon_source));
+            let emission = errors.is_empty().then(|| self.prepare(symbols, lexicon));
             let emission = emission.and_then(|prepared| prepared.map_err(|error| errors.push(error)).ok());
             Findings { errors, emission }
         })
@@ -787,11 +846,15 @@ impl Compiled<'_> {
     fn prepare(
         &self,
         symbols: BTreeSet<String>,
-        lexicon_source: String,
+        lexicon: LexiconSources,
     ) -> Result<Emission, String> {
         let sense_keys = verb_sense_keys(self.root)?;
         let symbols = generate_symbols(self.common, self.declarations, self.tables, symbols, sense_keys);
-        let table_ir = self.tables.rust_source()?;
+        let table_skeleton = self.tables.rust_source()?;
+        let lookup_body = lookup_body(&self.tables.tables, Positions::Kept);
+        let chain_body = chain_body(&self.chain.program.groups);
+        let generate_body = generate_body(&self.generate.tables(), Positions::Kept);
+        let context_body = context_body(self.context);
         let rules = rules_bindings(
             &self.declarations.classes,
             self.tables,
@@ -807,13 +870,17 @@ impl Compiled<'_> {
         let text_handles = text_emit::handle_source(&self.text.tables)?;
         Ok(Emission {
             symbols,
-            table_ir,
+            table_skeleton,
+            lookup_body,
+            chain_body,
+            generate_body,
+            context_body,
             rule_bindings_source,
             bindings_source,
             rewrite,
             chain_matchers,
             text_handles,
-            lexicon_source,
+            lexicon,
         })
     }
 
@@ -823,56 +890,62 @@ impl Compiled<'_> {
 
     fn emit_outputs(&self, emission: &Emission) -> Emitted {
         let (guards, band_plan_source) = plan_sources(self.planned, &self.tables.guards);
-        let generate_ir = self.generate.rust_source();
+        let generate_skeleton = self.generate.rust_source();
         let symbol_sources = &emission.symbols;
-        let table_ir = &emission.table_ir;
+        let table_skeleton = &emission.table_skeleton;
         let context_facts = emit_context_facts(self.context);
         let nominal_guards = self.nominal_guards.to_owned();
         let bindings_source = emission.bindings_source.clone();
         let skeleton_text = |file: SkeletonFile| match file {
             SkeletonFile::Classes => &symbol_sources.classes.skeleton,
             SkeletonFile::Maps => &symbol_sources.maps.skeleton,
-            SkeletonFile::GenerateIr => &generate_ir.skeleton,
-            SkeletonFile::TableIr => &table_ir.skeleton,
+            SkeletonFile::GenerateIr => &generate_skeleton,
+            SkeletonFile::TableIr => table_skeleton,
             SkeletonFile::TextTables => &emission.text_handles,
             SkeletonFile::ContextFacts => &context_facts.skeleton,
             SkeletonFile::NominalGuards => &nominal_guards,
             SkeletonFile::RewriteGuards => &guards,
             SkeletonFile::Bindings => &bindings_source,
-            SkeletonFile::Lexicon => &emission.lexicon_source,
+            SkeletonFile::Lexicon => &emission.lexicon.lexicon,
+            SkeletonFile::Collocations => &emission.lexicon.collocations,
         };
         let Ok(signature) = skeleton_signature(|file| Ok::<_, Infallible>(skeleton_text(file)));
         let signature_line = hash_line(signature);
         let skeleton = vec![
-            (SkeletonFile::GenerateIr.file_name(), generate_ir.skeleton),
-            (SkeletonFile::TableIr.file_name(), table_ir.skeleton.clone()),
+            (SkeletonFile::GenerateIr.file_name(), generate_skeleton),
+            (SkeletonFile::TableIr.file_name(), table_skeleton.clone()),
             (SkeletonFile::TextTables.file_name(), emission.text_handles.clone()),
             (SkeletonFile::RewriteGuards.file_name(), guards),
             (SkeletonFile::NominalGuards.file_name(), nominal_guards),
             (SkeletonFile::ContextFacts.file_name(), context_facts.skeleton),
             (SkeletonFile::Maps.file_name(), symbol_sources.maps.skeleton.clone()),
             (SkeletonFile::Bindings.file_name(), bindings_source),
-            (SkeletonFile::Lexicon.file_name(), emission.lexicon_source.clone()),
+            (SkeletonFile::Lexicon.file_name(), emission.lexicon.lexicon.clone()),
+            (SkeletonFile::Collocations.file_name(), emission.lexicon.collocations.clone()),
             (
                 SkeletonFile::Classes.file_name(),
                 format!("{}{signature_line}", symbol_sources.classes.skeleton),
             ),
         ];
         let data = vec![
-            ("generate_ir_data.rs", generate_ir.data),
-            ("table_ir_data.rs", table_ir.data.clone()),
             ("symbols.rs", symbol_sources.symbols.clone()),
             ("classes_data.rs", format!("{}{signature_line}", symbol_sources.classes.data)),
             ("maps_data.rs", symbol_sources.maps.data.clone()),
             ("forks.rs", class_emit::forks_rust_source(&self.declarations.forks)),
             ("context_facts_data.rs", context_facts.data),
             ("band_plan.rs", band_plan_source),
-            (CHAIN_IR_FILE, self.chain.program.rust_source()),
             (CHAIN_OPS_FILE, self.chain.ops.clone()),
             (CHAIN_MATCHERS_FILE, emission.chain_matchers.clone()),
             (CHAIN_GROUPS_FILE, chain_groups_source(self.chain_order)),
             (TEXT_IR_FILE, self.text.rust_source()),
         ];
-        Emitted { skeleton, data }
+        let sealed = |name, body: &[u8]| (name, wire::seal(signature, body));
+        let wire_files = [
+            sealed(LOOKUP_FILE, &emission.lookup_body),
+            sealed(CHAIN_IR_FILE, &emission.chain_body),
+            sealed(GENERATE_FILE, &emission.generate_body),
+            sealed(CONTEXT_FILE, &emission.context_body),
+        ];
+        Emitted { skeleton, data, wire_files }
     }
 }

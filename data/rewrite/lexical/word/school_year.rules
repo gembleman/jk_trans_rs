@@ -1,0 +1,38 @@
+phase lexical
+
+use common::analysis_tails::{%SCHOOL_YEAR_END}
+
+rule school_year.digit_1 =
+    (< [p=接頭辞 s=中|高|小 k=チュウ|コウ|ショウ])
+    [p=名詞-数詞 s=一 adj]{token(s=1)}
+    (> %SCHOOL_YEAR_END)
+
+rule school_year.digit_2 =
+    (< [p=接頭辞 s=中|高|小 k=チュウ|コウ|ショウ])
+    [p=名詞-数詞 s=二 adj]{token(s=2)}
+    (> %SCHOOL_YEAR_END)
+
+rule school_year.digit_3 =
+    (< [p=接頭辞 s=中|高|小 k=チュウ|コウ|ショウ])
+    [p=名詞-数詞 s=三 adj]{token(s=3)}
+    (> %SCHOOL_YEAR_END)
+
+rule school_year.digit_4 =
+    (< [p=接頭辞 s=中|高|小 k=チュウ|コウ|ショウ])
+    [p=名詞-数詞 s=四 adj]{token(s=4)}
+    (> %SCHOOL_YEAR_END)
+
+rule school_year.digit_5 =
+    (< [p=接頭辞 s=中|高|小 k=チュウ|コウ|ショウ])
+    [p=名詞-数詞 s=五 adj]{token(s=5)}
+    (> %SCHOOL_YEAR_END)
+
+rule school_year.digit_6 =
+    (< [p=接頭辞 s=中|高|小 k=チュウ|コウ|ショウ])
+    [p=名詞-数詞 s=六 adj]{token(s=6)}
+    (> %SCHOOL_YEAR_END)
+
+rule school_year.primary =
+    (!< [p=名詞|接頭辞|接尾辞|動詞])
+    [p=接頭辞 l=小 s=小]{retag(接頭辞, 小_초)}
+    (> [p=名詞-数詞 s=1|2|3|4|5|6|一|二|三|四|五|六 adj] %SCHOOL_YEAR_END)

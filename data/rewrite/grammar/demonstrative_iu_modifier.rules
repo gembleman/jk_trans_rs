@@ -1,0 +1,50 @@
+phase grammar
+
+rule demonstrative_iu.before_modified_noun =
+    demonstrative:[p=副詞 s=そう|こう|ああ]
+    [p=動詞 l=言う s=いう|ゆう f=連体形]{blank}
+    (> [p=副詞]?
+       [p=形容詞 f=連体形 | p=形状詞-一般 | p=動詞]
+       [p=助動詞 l=だ|ない|た f=連体形]?
+       [p=名詞|代名詞])
+    => demonstrative if s=そう => retag(連体詞, そんな)
+       demonstrative if s=こう => retag(連体詞, こんな)
+       demonstrative if s=ああ => retag(連体詞, あんな)
+
+rule demonstrative_iu.resemblance =
+    demonstrative:[p=副詞 l=そう|こう|ああ|どう]
+    [p=動詞 l=言う s=いう|ゆう f=連体形]{blank}
+    [p=形状詞-助動詞語幹 l=様]{blank}
+    [p=助動詞 l=だ s=な]{blank}
+    (> [p=名詞|代名詞|接頭辞|形状詞|連体詞|形容詞|副詞|動詞|感動詞|助詞-準体助詞|補助記号-読点])
+    => demonstrative if l=そう => retag(連体詞, そんな)
+       demonstrative if l=こう => retag(連体詞, こんな)
+       demonstrative if l=ああ => retag(連体詞, あんな)
+       demonstrative if l=どう => retag(連体詞, どんな)
+
+rule demonstrative_iu.past_resemblance =
+    demonstrative:[p=副詞 l=そう|こう|ああ|どう]
+    [p=動詞 l=言う s=いっ]{blank}
+    [p=助動詞 l=た s=た f=連体形]{blank}
+    [p=形状詞-助動詞語幹 l=様]{blank}
+    [p=助動詞 l=だ s=な]{blank}
+    (> [p=名詞|代名詞|接頭辞|形状詞|連体詞|形容詞|副詞|動詞|感動詞|助詞-準体助詞|補助記号-読点])
+    => demonstrative if l=そう => retag(連体詞, そんな)
+       demonstrative if l=こう => retag(連体詞, こんな)
+       demonstrative if l=ああ => retag(連体詞, あんな)
+       demonstrative if l=どう => retag(連体詞, どんな)
+
+rule demonstrative_adnominal.resemblance =
+    [p=連体詞 s=そんな|こんな|あんな|どんな]
+    [p=形状詞-助動詞語幹 l=様]{blank}
+    [p=助動詞 l=だ s=な]{blank}
+    (> [p=名詞|代名詞|接頭辞|形状詞|連体詞|形容詞|副詞|動詞|感動詞|助詞-準体助詞|補助記号-読点])
+
+rule demonstrative_iu.addressed_you =
+    demonstrative:[p=形状詞|連体詞 s=そんな|こんな|あんな|どんな]
+    kimi:[p=接尾辞 s=君]
+    => demonstrative if s=そんな => retag(連体詞, そんな)
+       demonstrative if s=こんな => retag(連体詞, こんな)
+       demonstrative if s=あんな => retag(連体詞, あんな)
+       demonstrative if s=どんな => retag(連体詞, どんな)
+       kimi => retag(代名詞, 君)

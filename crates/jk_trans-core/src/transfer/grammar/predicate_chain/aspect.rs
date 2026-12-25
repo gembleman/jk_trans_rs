@@ -70,7 +70,11 @@ fn resultative_passive_join(state: &ChainState, input: &ChainInput<'_>) -> Optio
     let listed = match teiru_aspect::passive_verdict(input.content) {
         Some(PassiveVerdict::Resultative) => ends_as_intransitive(&state.stem),
         Some(PassiveVerdict::Progressive) => false,
-        None => is_passive_result_state_content(input.content),
+        None => {
+            is_passive_result_state_content(input.content)
+                || (is_passive_result_compound_content(input.content)
+                    && ends_as_intransitive(&state.stem))
+        }
     };
     if !listed
         || state.stem.outer_passive_form().is_none()

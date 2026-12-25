@@ -22,3 +22,25 @@ rule adnominal_noun.renyou_before_rashii =
     v:[p=動詞-一般 f=連用形-一般]{token(p=名詞-普通名詞-一般 l=$v.s t= f=)}
     (> [p=助動詞 l=らしい])
     anchor v: s=*
+
+rule adnominal_noun.renyou_after_genitive =
+    (< [p=名詞|代名詞|接尾辞-名詞的] [p=助詞-格助詞 s=の])
+    v:[p=動詞 f=連用形 !fk=fused !f=連用形-促音便]{token(p=名詞-普通名詞-一般 l=$v.s t= f=)}
+    (> [EOS | p=補助記号-読点|補助記号-句点])
+    anchor v: s=*
+
+rule adnominal_noun.renyou_thanked =
+    v:[p=動詞-一般 f=連用形 !fk=fused]{token(p=名詞-普通名詞-一般 l=$v.s t= f=)}
+    (> [p=接頭辞 l=御]? [p=感動詞 l=有り難う | p=名詞 s=苦労])
+    anchor v: s=*
+
+rule adnominal_noun.honored_renyou_appreciated =
+    (< [p=接頭辞 l=御])
+    v:[p=動詞-一般 f=連用形 !fk=fused]{token(p=名詞-普通名詞-一般 l=$v.s t= f=)}
+    (> [p=補助記号-読点] [p=名詞 s=感謝])
+    anchor v: s=*
+
+rule clause_repeat.noun_nai =
+    (< [BOS | p=補助記号] [p=連体詞]? [p=名詞] [p=動詞]?)
+    nai:[p=形容詞|助動詞 l=無い|ない s=ない|ねえ|ねぇ f=連体形-一般]{token(f=終止形-一般)}
+    (> [p=連体詞]? [p=名詞] [p=動詞]? [p=形容詞|助動詞 l=無い|ない] [EOS | p=補助記号])

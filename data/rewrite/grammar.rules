@@ -7,8 +7,12 @@ extern guard renyou_lemma_ichidan_listed(tok: Tok) -> bool pure
 extern guard light_verb_event_noun(tok: Tok) -> bool pure
 extern guard renyou_noun_verb_verbal(tok: Tok) -> bool pure
 extern guard renyou_noun_ichidan_verbal(tok: Tok) -> bool pure
+extern guard renyou_noun_gloss_of_verb(tok: Tok) -> bool pure
+extern guard intransitive_godan_partner(tok: Tok) -> bool pure
 extern guard suru_collocation_listed(tok: Tok) -> bool pure
 extern guard own_sahen_verb_listed(tok: Tok) -> bool pure
+extern guard noun_does_as_own_verb(tok: Tok) -> bool pure
+extern guard dictionary_suru_noun(tok: Tok) -> bool pure
 extern guard naru_compound_listed(tok: Tok) -> bool pure
 extern guard sugi_compound_noun_listed(tok: Tok) -> bool pure
 extern guard classical_ri_phrase_absent(tok: Tok) -> bool pure
@@ -23,15 +27,16 @@ rust SpellExcessTail, FrontExcess
 rust MergeKatakanaFragments, RejoinWordFinalLongMark, MergeStretchedKana, MarkStutterFragments
 mod fused_remainder, stretch::stretched_tto, stretch::filler_tto
 rust RetagTto
+mod kanji_kana_twins, copula_tails
 mod narrow_kou
 mod particle::meiwaku_wo, itai_exclaim, slang_mitai, volition_reason, particle::he_no_taisuru, volition_think, wish_think, occasional_tari, quantity_mo, ippou_de
-mod compound_kanji_noun, chame, cha_clipped, stretch::stutter_dame, comma_split_words, particle::ttara_request, pause_before_ender
+mod toka_bare_pair, ichido_suru, compound_kanji_noun, chame, cha_clipped, stretch::stutter_dame, comma_split_words, particle::ttara_request, pause_before_ender
 mod renyou_noun_ni, name::kana_given_name
 mod noun_no_ue_dewa
 rust RetagKanaNameRuns
 mod name::kana_name_to_no, name::nickname_tail, name::kanji_no_ga, name::kanji_name_final_no
 mod isolated_fragment
-mod nominalizer_pause, merge_noun_kusai
+mod nominalizer_pause, merge_noun_kusai, degree_me_stem
 mod noun_kirai_predicate
 mod yue_reason
 rust MergeBellyIppai
@@ -41,13 +46,15 @@ mod elder_ja_quote, katakana_iku, mu_to_suru, katakana_symbols
 rust RetagKatakanaSymbols
 mod particle::nari, stretch::stretched_desu, honorific_te, particle::de_sae
 mod kimochi, particle::headless_de_aru, particle::conjunctive_demo, particle::da_tte
-mod name::name_tteba, name::self_introduction, particle::no_before_ni, particle::ni_shiro
+mod name::name_tteba, name::self_introduction, name::name_alias, particle::no_before_ni, particle::ni_shiro
 mod particle::sou_focus
 mod mimetic_shaped
 mod mou_amount
 mod particle::shaped_copula
 mod particle::te_hajimete
-mod restore_verb_sugi, restore_verb_sou_mo, restore_verb_tsukusu, restore_verb_naru, restore_verb_focus_suru, restore_verb_purpose, te_wa_alternation
+mod restore_verb_sugi, restore_verb_sou_mo, restore_verb_tsukusu, restore_verb_naosu, restore_verb_naru, restore_verb_focus_suru, restore_verb_purpose, te_wa_alternation
+mod act_after_no, own_thing_after_no, intransitive_command
+mod kumu_sense
 mod honorific_renyou_no, honorific_noun_after_no
 mod particle::sugi_de, particle::mono_de, particle::tone_quote, particle::clause_tail
 mod particle::no_de_nai
@@ -56,7 +63,8 @@ mod particle::to_demo, particle::listed_to_case, renyou_oru, classical::classica
 mod stretch::filler_o, douka, particle::hazu_no
 mod retag_classical_ri
 mod dialect::dialect_polite, dialect::regional_surface, dialect::west_surface, adverb_sense
-mod adnominal_pick, hedge_polite
+mod adnominal_pick, demonstrative_iu_modifier, hedge_polite
+mod greeting_you
 mod stretch::elongation_tilde
 mod closing_formal_noun
 mod closing_dewa_negation

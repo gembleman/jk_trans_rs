@@ -122,7 +122,7 @@ pub fn empty_index() -> usize {
     catalog_rows().len() - 1
 }
 
-#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq, crate::wire::Wire)]
 pub struct FormSet(u64);
 
 impl FormSet {

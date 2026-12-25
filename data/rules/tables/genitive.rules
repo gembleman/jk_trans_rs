@@ -15,6 +15,7 @@ table genitive_pair : GenitivePairRow select first {
     row gen_pair_etc: l=等 ; _ ; _ => NotCandidate
     row gen_pair_suffix_counter: _ ; _ ; ModifierSuffixCounter => NotCandidate
     row gen_pair_unit_digits: _ ; _ ; UnitAfterDigits => NotCandidate
+    row gen_pair_one_of: _ ; l=一人 ; _ => Candidate
     row gen_pair_person_time_head: _ ; !sc=time_head_noun ; ModifierPerson NextNoun => NotCandidate
     row gen_pair_person_not_noun: _ ; _ ; ModifierPerson !NextNoun => NotCandidate
     row gen_pair_verbal_kata: _ ; _ ; NextVerbalKata => Candidate
@@ -44,6 +45,7 @@ table genitive_drop : GenitiveDropRow select first {
     row gen_drop_nara: l=など_등 ; _ ; ModifierNoun => Keep
     row gen_drop_limit_clause: l=限り_한 ; _ ; _ => Keep
     row gen_drop_tabi_ni: _ ; _ ; NextTabiNi => Drop
+    row gen_keep_repeated_noun: _ ; _ ; NextSameNoun => Keep
     row gen_drop_mama: _ ; l=侭|儘 ; _ => Drop
     row gen_keep_mama_state: l=侭_채 ; _ ; _ => Keep
     row gen_drop_uchi_span: _ ; l=内_안 ; _ => Drop
@@ -57,6 +59,7 @@ table genitive_drop : GenitiveDropRow select first {
     row gen_drop_clock_modifier: _ ; _ ; ModifierClockTime => Drop
     row gen_drop_impression: l=感じ ; _ ; _ => Keep
     row gen_drop_model_keep: _ ; _ ; MarkKeep => ModelKeep
+    row gen_keep_demonstrative_modifier: _ ; _ ; ModifierDemonstrative !NextSpatialHead !NextAdverbial => Keep
     row gen_drop_model_drop: _ ; _ ; MarkDrop => Drop
     row gen_drop_relational_head: _ ; sc=spatial_adverbial_noun ; _ => Drop
     row gen_drop_adverbial_head: _ ; _ ; NextAdverbial => Drop
@@ -65,5 +68,6 @@ table genitive_drop : GenitiveDropRow select first {
     row gen_drop_time_or_body: _ ; _ ; ModifierFirstTimeOrBody => Drop
     row gen_drop_event_head: _ ; _ ; HeadLastFirstEvent => Drop
     row gen_drop_place_pair: _ ; _ ; ModifierFirstPlace HeadLastFirstPlace => Drop
+    row gen_drop_one_of: _ ; l=一人 ; !ModifierPronoun => Drop
     row gen_drop_default: _ ; _ ; _ => Keep
 }

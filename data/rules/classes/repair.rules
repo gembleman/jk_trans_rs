@@ -73,6 +73,7 @@ class repair_ippai_surface = いっぱい イッパイ 一杯
 class repair_demonstrative_surface = これ それ あれ
 class repair_tokoro_before_surface = いくら どんなに どれだけ どれほど 今更 今さら 何を いかに たとえ 例え どう
 class repair_adverse_lemma sense = ない 無い 無駄 意味 変わる 仕方 だけ せいぜい どうせ 同じ
+class repair_verdict_lemma sense = 邪魔 迷惑 足手まとい 遅い 手遅れ 無理 駄目 徒労
 class repair_kana_common_noun_exact = みな だんな ちそう ころ こと ふたり ところ ばか さっき いま すべて せい ゆえ まえ しゅじん あるじ よめ よそ ねこ うさぎ くま ぶた わん うさ つかれ あん とう ちんぽ ちんちん まんこ おち かみ はら ひま すな いも むね ふたなり いもうと こいびと まいご めがね きもち きも ゆび へん よゆう なう よこう にしん とど たぬき いぬ からす ねずみ ひつじ うみ たこ いわし きのこ ぺんぎん ひよこ にわとり うなぎ すずめ かもめ やぎ うずら とこ とけい こねこ みかん かみなり だるま こっくり はにわ ずきん たんぽぽ やきもち なじみ はばかり ぼう りんかい がわ とと じん だゆう いおう ぼっ じっ
 class repair_kin_kana_suffix = にい にー にぃ ねえ ねー ねぇ ばあ ばー じい じー かあ かー かぁ とー とう
 class repair_vocative_surface = ねえ ねぇ ねー ねぇー ほら あの うん ええ はい いや よし さあ また その どの そんな こんな あんな

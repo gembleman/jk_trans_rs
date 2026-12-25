@@ -6,7 +6,7 @@ use crate::data_table::{self, DataTable, Row};
 use crate::layer::{Join, Layer};
 use crate::semantic_class::{self, SemClass};
 use crate::table_schema::COMPOUND_V2_FORM;
-use crate::token::{ctype, Token};
+use crate::token::{ctype, pos, Token};
 use crate::transfer::benefactive::{self, benefactive_layer};
 use crate::transfer::grammar::predicate_chain::stem::compound_prefix::{already_ends_in, TokenPath};
 use crate::transfer::grammar::predicate_chain::stem::{
@@ -14,6 +14,7 @@ use crate::transfer::grammar::predicate_chain::stem::{
 };
 use crate::transfer::grammar::predicate_chain::tail_prep::is_kudasai_request_form;
 use crate::transfer::layers::StemLayers;
+use crate::dictionary::Dictionary;
 
 const ANY_BASE: &str = "*";
 const NEGATED_BASE: &str = "!";
@@ -112,6 +113,12 @@ impl Op {
                 Layer::phrase(Join::A, tail, PredKind::Action),
             ),
         }
+    }
+}
+
+impl Op {
+    fn wraps_voiced_verb(self) -> bool {
+        matches!(self, Self::Prefix(_) | Self::Phrase(Join::Go | Join::Eu | Join::Gi { .. }, ..))
     }
 }
 
@@ -262,6 +269,57 @@ pub(super) fn compound_layer_stem(p: &AuxProbe, base_stem: &Stem) -> Option<Stem
             .filter(|rule| rule.layer == *layer)
             .find(|rule| rule.base.matches(p.base) && rule.guard.holds(p, base_stem))
             .map(|rule| rule.op.apply(p, base_stem))
+    })
+}
+
+fn unguarded_rules(v2: &Token, main: &Token) -> impl Iterator<Item = &'static CompoundRule> {
+    let rules = COMPOUND_AUX.get().get(v2.lemma_before_choice()).map_or(&[][..], Vec::as_slice);
+    rules.iter().filter(|rule| matches!(rule.guard, Guard::Any) && rule.base.matches(main))
+}
+
+pub fn is_v2_after_voice(main: &Token, voice: &Token, v2: &Token) -> bool {
+    (voice.is_passive_aux() || voice.is_causative_aux())
+        && voice.form.is_stem_continuative()
+        && v2.is(pos::VERB_NON_INDEPENDENT)
+        && unguarded_rules(v2, main).any(|rule| rule.op.wraps_voiced_verb())
+}
+
+pub fn v2_after_voice_stem(
+    dictionary: &Dictionary,
+    content: &[Token],
+    function: &[Token],
+    at: usize,
+    voiced: &Stem,
+) -> Option<Stem> {
+    let base = content.last()?;
+    let voice = function.get(at.checked_sub(1)?)?;
+    let aux = function.get(at)?;
+    if !is_v2_after_voice(base, voice, aux) {
+        return None;
+    }
+    let aux_lemma = aux.lemma_before_choice();
+    let function = &function[at + 1..];
+    let probe = AuxProbe { dictionary, aux, aux_lemma, base_tokens: content, base, function };
+    let rules = COMPOUND_AUX.get().get(aux_lemma)?;
+    LAYER_ORDER.iter().find_map(|layer| {
+        rules
+            .iter()
+            .filter(|rule| rule.layer == *layer && rule.op.wraps_voiced_verb())
+            .find(|rule| rule.base.matches(base) && rule.guard.holds(&probe, voiced))
+            .map(|rule| rule.op.apply(&probe, voiced))
+    })
+}
+
+pub fn v2_prefix_of(content: &[Token]) -> Option<&'static str> {
+    let [.., main, v2] = content else {
+        return None;
+    };
+    if !v2.is(pos::VERB_NON_INDEPENDENT) {
+        return None;
+    }
+    unguarded_rules(v2, main).find_map(|rule| match rule.op {
+        Op::Prefix(text) => Some(text),
+        _ => None,
     })
 }
 

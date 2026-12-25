@@ -11,6 +11,7 @@ pub enum SpellingUse {
     Always,
     Name,
     Called,
+    Joined,
 }
 
 type FormsBySpelling = HashMap<&'static str, (SpellingUse, &'static str)>;
@@ -19,6 +20,7 @@ type FormsBySpelling = HashMap<&'static str, (SpellingUse, &'static str)>;
 pub struct ReferenceForms {
     anywhere: FormsBySpelling,
     called: HashMap<&'static str, &'static str>,
+    joined: HashMap<&'static str, &'static str>,
 }
 
 fn spelling_use(cell: &str) -> Result<SpellingUse, String> {
@@ -26,6 +28,7 @@ fn spelling_use(cell: &str) -> Result<SpellingUse, String> {
         "always" => Ok(SpellingUse::Always),
         "name" => Ok(SpellingUse::Name),
         "called" => Ok(SpellingUse::Called),
+        "joined" => Ok(SpellingUse::Joined),
         other => Err(format!("katakana_spellings: unknown use {other}")),
     }
 }
@@ -37,6 +40,9 @@ fn load_table() -> Result<ReferenceForms, String> {
         match spelling_use(row.cell(USE_COLUMN))? {
             SpellingUse::Called => {
                 forms.called.insert(spelling, korean);
+            }
+            SpellingUse::Joined => {
+                forms.joined.insert(spelling, korean);
             }
             everywhere => {
                 forms.anywhere.insert(spelling, (everywhere, korean));
@@ -62,6 +68,10 @@ pub fn foreign_form(spelling: &str) -> Option<&'static str> {
 
 pub fn is_known_spelling(spelling: &str) -> bool {
     TABLE.get().anywhere.contains_key(spelling)
+}
+
+pub fn one_word_form(spelling: &str) -> Option<&'static str> {
+    TABLE.get().joined.get(spelling).copied().or_else(|| foreign_form(spelling))
 }
 
 pub fn called_form(spelling: &str) -> Option<&'static str> {

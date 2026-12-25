@@ -6,6 +6,7 @@ pub use crate::generate_schema::FrameSlot;
 use crate::fact_ir::FactId;
 use crate::form_set::FormSet;
 use crate::table_ir::CondIR;
+use crate::wire::{Wire, WireReader, WireWriter};
 use std::marker::PhantomData;
 
 named_enum!(Polarity { Affirmative = "Affirmative", Negative = "Negative" });
@@ -100,6 +101,8 @@ named_enum!(FrameName {
     MeansNoun = "MEANS_NOUN",
     MeansNounAdnominal = "MEANS_NOUN_ADNOMINAL",
     ReasonMon = "REASON_MON",
+    ReasonToka = "REASON_TOKA",
+    ReasonTokaMeans = "REASON_TOKA_MEANS",
     NegGuessBut = "NEG_GUESS_BUT",
     NegativeEither = "NEGATIVE_EITHER",
     ParentheticalGundae = "PARENTHETICAL_GUNDAE",
@@ -159,6 +162,7 @@ named_enum!(FrameName {
     EvenVolitional = "EVEN_VOLITIONAL",
     TokaPropositive = "TOKA_PROPOSITIVE",
     IntentionUntilTopic = "INTENTION_UNTIL_TOPIC",
+    IntentionOnlyIf = "INTENTION_ONLY_IF",
     AlternativeTensed = "ALTERNATIVE_TENSED",
 });
 named_enum!(ModalKind {
@@ -594,6 +598,8 @@ named_enum!(Flag {
     ClosesCommaOrTerminalPunct = "closes_comma_or_terminal_punct",
     NiNaruRisk = "ni_naru_risk",
     NextRepeatsContentLast = "next.repeats_content_last",
+    NextDeniesRepeatedPotential = "next.denies_repeated_potential",
+    ContentRepeatedPotential = "content.repeated_potential",
     HeadConjugates = "head.conjugates",
     HeadFormEndsClause = "head.form_ends_clause",
     AtNominalHeadSite = "at_nominal_head_site",
@@ -672,6 +678,7 @@ named_enum!(Flag {
     ProgressiveNaruPlainStem = "progressive.naru_plain_stem",
     StemOuterIsBecome = "stem.outer_is_become",
     StemOuterIsPassive = "stem.outer_is_passive",
+    ArgumentObjectToSubject = "argument.object_to_subject",
     StemKoreanDescriptive = "stem.korean_descriptive",
     StemBenefactiveLexicalOnly = "stem.benefactive_lexical_only",
     IndirectKamoEmbedded = "indirect.kamo_embedded",
@@ -788,6 +795,7 @@ named_enum!(Flag {
     HonorificReruReading = "honorific_reru_reading",
     SayPassive = "say_passive",
     CausativePassiveAgent = "causative_passive_agent",
+    CausativePassiveAble = "causative_passive_able",
     RareruObjectPotential = "rareru_object_potential",
     RareruObjectWithinAbility = "rareru_object_within_ability",
     RareruNegatedPotential = "rareru_negated_potential",
@@ -816,41 +824,41 @@ named_enum!(Cmp {
 
 pub const JOIN_NAMES: [&str; 5] = ["A", "Go", "Eu", "Text", "AdnominalNonPast"];
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct ChainGroup<'a> {
     pub id: &'a str,
     pub function: &'a str,
     pub body: Body<'a>,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct Body<'a> {
     pub pre: &'a [Stmt<'a>],
     pub rest: Rest<'a>,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub enum Rest<'a> {
     Direct(Outcome<'a>),
     Cases(&'a [Arm<'a>]),
     Stages(&'a [Stage<'a>]),
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub enum Stmt<'a> {
     Bind(Pattern),
     When(Bool<'a>),
     Let(Let<'a>),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct Pattern {
     pub from: usize,
     pub items: usize,
     pub rest: bool,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct Arm<'a> {
     pub pattern: Pattern,
     pub guards: &'a [Bool<'a>],
@@ -858,7 +866,7 @@ pub struct Arm<'a> {
     pub result: Outcome<'a>,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct Stage<'a> {
     pub name: &'a str,
     pub pattern: Pattern,
@@ -866,7 +874,7 @@ pub struct Stage<'a> {
     pub result: Outcome<'a>,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub enum Outcome<'a> {
     Done(Done<'a>),
     Apply(Apply<'a>),
@@ -879,20 +887,20 @@ pub enum Outcome<'a> {
     If(&'a Branch<'a>),
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct Branch<'a> {
     pub cond: Bool<'a>,
     pub then: Region<'a>,
     pub otherwise: Region<'a>,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct Region<'a> {
     pub lets: &'a [Let<'a>],
     pub result: Outcome<'a>,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum FactSide {
     Prev,
     Next,
@@ -907,7 +915,7 @@ impl FactSide {
     }
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub enum Bool<'a> {
     Or(&'a [Bool<'a>]),
     And(&'a [Bool<'a>]),
@@ -940,13 +948,13 @@ pub enum Bool<'a> {
     AuxOp(&'a [&'a str]),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct ModalQuery {
     pub kind: ModalKind,
     pub slice: usize,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum Hook {
     DemandBase { window: usize },
     ModalSpan(ModalQuery),
@@ -957,14 +965,14 @@ pub enum Hook {
     IndirectHead,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct Compare<'a> {
     pub left: &'a [Term],
     pub cmp: Cmp,
     pub right: &'a [Term],
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum Term {
     Cursor,
     FunctionStart,
@@ -974,26 +982,26 @@ pub enum Term {
     SpanLen(usize),
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct Length {
     pub of: Measured,
     pub cmp: Cmp,
     pub n: usize,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum Measured {
     Content,
     Slice(usize),
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct TokenTest<'a> {
     pub on: Subject,
     pub cond: CondIR<'a>,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum Subject {
     ContentLast,
     ContentSecondLast,
@@ -1015,7 +1023,7 @@ pub enum Subject {
     NextNextContentFirst,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub enum Let<'a> {
     Stem(StemOp<'a>),
     Bool(Bool<'a>),
@@ -1023,17 +1031,17 @@ pub enum Let<'a> {
     Hook(Hook),
 }
 
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, crate::wire::Wire)]
 pub enum StemRef {
     #[default]
     Current,
     Local(usize),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct BoolSlot(pub usize);
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct SpanSlot(pub usize);
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -1115,7 +1123,7 @@ pub trait SlotFn: Copy {
     fn fields(self) -> Vec<(&'static str, FieldSlot)>;
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub enum StemOp<'a> {
     Negate(StemRef),
     Baked,
@@ -1137,7 +1145,7 @@ pub enum StemOp<'a> {
     },
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum Join {
     A,
     Go,
@@ -1182,6 +1190,16 @@ pub struct FamilyRow<F: Family> {
     family: PhantomData<fn() -> F>,
 }
 
+impl<'a, F: Family> Wire<'a> for FamilyRow<F> {
+    fn put(&self, out: &mut WireWriter<'_>) {
+        self.row.put(out);
+    }
+
+    fn take(input: &mut WireReader<'a>) -> Self {
+        FamilyRow::new(usize::take(input))
+    }
+}
+
 impl<F: Family> FamilyRow<F> {
     pub const fn new(row: usize) -> FamilyRow<F> {
         FamilyRow { row, family: PhantomData }
@@ -1192,7 +1210,7 @@ impl<F: Family> FamilyRow<F> {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum LayerSpec<'a> {
     Permission,
     Appearance { join: Join },
@@ -1214,20 +1232,20 @@ pub enum LayerSpec<'a> {
     TeAux { kind: TeAuxName },
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct Done<'a> {
     pub stem: StemRef,
     pub ending: DoneEnding<'a>,
     pub notes: &'a [NoteSpec<'a>],
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub enum DoneEnding<'a> {
     Fresh { ending: Ending<'a>, rule: &'a str, plain: bool, withs: &'a [With] },
     Ready(usize),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum Ending<'a> {
     Frame(FrameName),
     Relation(Rel),
@@ -1242,6 +1260,7 @@ pub enum Ending<'a> {
     PurposeRa(&'a str),
     NounClause(Focus),
     FixedWord(&'a str),
+    Attach(&'a str),
     FinalizedIfNextFinal(&'a Ending<'a>),
     AuxMood(AuxMoodName, &'a Ending<'a>),
     FinalShade(FinalShadeName, &'a Ending<'a>),
@@ -1249,7 +1268,7 @@ pub enum Ending<'a> {
     ReasonQuote(bool),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum With {
     Polite,
     NotPolite,
@@ -1264,14 +1283,14 @@ pub enum With {
     PastFolded,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct NoteSpec<'a> {
     pub start: Place,
     pub end: Place,
     pub label: &'a str,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum Place {
     At(usize),
     Cursor,
@@ -1280,26 +1299,26 @@ pub enum Place {
     CursorPlusSpan(usize),
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct Apply<'a> {
     pub consumed: Count,
     pub edits: &'a [EditOp<'a>],
     pub label: &'a str,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum Count {
     Fixed(usize),
     SpanLen(usize),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum RuleId<'a> {
     Text(&'a str),
     Const(RuleConst),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum EditOp<'a> {
     Stem(StemRef),
     Polarity(Polarity),

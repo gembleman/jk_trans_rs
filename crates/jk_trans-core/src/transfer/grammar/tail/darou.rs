@@ -94,6 +94,7 @@ pub struct DarouQuoteSite {
     pub clause_follows: bool,
     pub concessive_next: bool,
     pub say_next: bool,
+    pub suppose_next: bool,
     pub formal_next: bool,
     pub quote_after_break: bool,
 }
@@ -307,6 +308,13 @@ pub struct TailCtx<'a> {
     pub darou_guess: bool,
 }
 
+impl TailCtx<'_> {
+    fn asks_degree(&self, darou: &Token) -> bool {
+        self.sentence.degree_scope_before
+            && semantic_class::has_sym(darou.surface.sym(), SemClass::DarouDeshouSurface)
+    }
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum DarouPlace {
     Head,
@@ -510,6 +518,9 @@ impl HeadDarou<'_> {
             return None;
         }
         let ctx = self.ctx;
+        if ctx.darou.suppose_next && !ctx.sentence.wh_before && !ctx.quote.darou_pair_follows() {
+            return Some(DarouTail::new(1, ir::GUESS_QUOTE, false));
+        }
         darou_to_connective(
             ctx.site.ends_bare(),
             ctx.sentence.concessive_cue || ctx.darou.concessive_next || self.concedes_unquoted(),
@@ -626,10 +637,7 @@ impl HeadDarou<'_> {
                 ));
         let ending = if guess {
             FrameEnding::GUESS_WILL_FINAL
-        } else if self.tail.is_empty()
-            && self.ctx.sentence.degree_scope_before
-            && semantic_class::has_sym(self.darou.surface.sym(), SemClass::DarouDeshouSurface)
-        {
+        } else if self.tail.is_empty() && self.ctx.asks_degree(self.darou) {
             FrameEnding::WONDER
         } else {
             FrameEnding::CONFIRM
@@ -671,7 +679,9 @@ fn explanation_tail(
     let quote_widened = || darou_quote_widened(tail, site).map(|ending| (ending, false));
     let guesses = !wondering && guess_confirm_final(darou, host, ctx);
     let found = match tail {
-        [] if asking && (sentence_final || ctx.site.is_comma() || ctx.site.is_closing_bracket_only()) => {
+        [] if (asking || ctx.asks_degree(darou))
+            && (sentence_final || ctx.site.is_comma() || ctx.site.is_closing_bracket_only()) =>
+        {
             (FrameEnding::WONDER, polite)
         }
         [] if guesses => (FrameEnding::COPULA_GUESS, polite),
@@ -708,6 +718,7 @@ fn past_tail(darou: &Token, tail: &[Token], host: &DarouHost, ctx: &TailCtx<'_>)
     let is_full = darou.surface.as_ref() == "でしょう";
     let take = |consumed: usize, ending: FrameEnding, polite: bool| Some(DarouTail { consumed, ending, polite });
     match tail {
+        [] if ctx.asks_degree(darou) => take(0, FrameEnding::WONDER, is_full || host.polite_base),
         [] if !is_de => {
             let short = darou.surface.as_ref() == "だろ" && !ctx.sentence.wh_before;
             let ending = if short {

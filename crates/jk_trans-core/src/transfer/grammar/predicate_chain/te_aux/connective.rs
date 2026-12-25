@@ -595,7 +595,8 @@ fn kara_tte(probe: &ConnProbe) -> ConnectiveStep {
                         }))
             })
     {
-        return ConnectiveStep::Match(ir::CAUSAL_QUOTE, 2);
+        let quoted = probe.input.ctx.next.reason_quoted();
+        return ConnectiveStep::Match(quoted.unwrap_or(ir::CAUSAL_QUOTE), 2);
     }
     ConnectiveStep::Pass
 }

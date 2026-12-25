@@ -22,7 +22,7 @@ pub fn is_sokuon_only(surface: &str) -> bool {
     characters.next().is_some_and(is_sokuon) && characters.next().is_none()
 }
 
-fn without_sokuon(surface: &str) -> (&str, bool) {
+pub fn without_sokuon(surface: &str) -> (&str, bool) {
     match surface.strip_suffix(is_sokuon) {
         Some(body) if !body.is_empty() => (body, true),
         _ => (surface, false),
@@ -60,7 +60,8 @@ pub fn stretched_entry<'d>(dictionary: &'d Dictionary, surface: &str, pos: &str)
     if dictionary.has_exact_pos_entry(surface, pos) {
         return None;
     }
-    (MIN_FOLDED_RUN..run.length).rev().find_map(|kept| {
+    let longest_kept = dictionary.longest_key_chars().saturating_sub(run.stem.chars().count());
+    (MIN_FOLDED_RUN..run.length.min(longest_kept + 1)).rev().find_map(|kept| {
         let folded = format!("{}{}", run.stem, run.kana.to_string().repeat(kept));
         let entry = dictionary
             .has_exact_pos_entry(&folded, pos)

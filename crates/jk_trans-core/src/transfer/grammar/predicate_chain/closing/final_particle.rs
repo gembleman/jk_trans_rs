@@ -184,7 +184,7 @@ fn try_shitsurei_ne(p: &FinalParticleProbe) -> Option<Proposal> {
 
 fn is_sahen_nasaru_content(content: &[Token]) -> bool {
     matches!(content, [.., noun, nasaru]
-        if nasaru.is_lemma(pos::VERB_NON_INDEPENDENT, "為さる") && is_suru_capable_noun(noun))
+        if nasaru.is_lemma(pos::VERB_NON_INDEPENDENT, "為さる") && noun.is(pos::NOUN))
 }
 
 fn try_honorific_wonder(p: &FinalParticleProbe) -> Option<Proposal> {

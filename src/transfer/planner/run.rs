@@ -1,7 +1,9 @@
 use crate::token::pos;
 use crate::transfer::inflection::{Inflection, InflectionRole};
 use jk_trans_rules_ir::generate_schema::TameReading;
-use super::voice::{names_second_person, names_third_person};
+use super::voice::{
+    agent_belongs_to_outer_verb, names_second_person, names_third_person, told_as_experience,
+};
 use super::*;
 
 pub(crate) use jk_trans_core::transfer::line_facts::LineFacts;
@@ -74,12 +76,7 @@ impl<'a> TransferPlanner<'a> {
                 continue;
             }
             if index > segment.span.start {
-                let overshoot_rule = self.state.nodes.last().map_or("-", |node| node.rule_id());
-                let remainder_from = index;
-                let consumed_from = self.state.nodes.len();
-                self.consume_through(tokens, &segment.span, &mut index);
-                self.settle_quote(tokens, consumed_from, index, &mut carry.pending_say);
-                self.record_remainder(tokens, segment, overshoot_rule, remainder_from, index);
+                self.consume_remainder(tokens, segment, &mut index, &mut carry);
                 continue;
             }
             let site = SegmentSite {
@@ -91,8 +88,10 @@ impl<'a> TransferPlanner<'a> {
             let ctx = self.segment_context(&site, &mut carry);
             let nodes_before = self.state.nodes.len();
             let segment_carry = self.dispatch_bunsetsu(tokens, segment, &ctx, &mut index);
-            debug_assert!(index >= segment.span.end, "a phrase dispatch ends after the end of the phrase");
             self.settle_segment(&site, &mut carry, nodes_before, index, segment_carry);
+            if index < segment.span.end {
+                self.consume_remainder(tokens, segment, &mut index, &mut carry);
+            }
         }
         let tail_from = self.state.nodes.len();
         while index < tokens.len() {
@@ -122,6 +121,21 @@ impl<'a> TransferPlanner<'a> {
         let span = NormalizedSpan::new(*index, end);
         self.emit_span(index, span, PlanNodeKind::word(korean), (RULE_SOUND_PHRASE, NodeTag::Other));
         true
+    }
+
+    fn consume_remainder(
+        &mut self,
+        tokens: &[Token],
+        segment: &Bunsetsu,
+        index: &mut usize,
+        carry: &mut LineCarry,
+    ) {
+        let overshoot_rule = self.state.nodes.last().map_or("-", |node| node.rule_id());
+        let remainder_from = *index;
+        let consumed_from = self.state.nodes.len();
+        self.consume_through(tokens, &segment.span, index);
+        self.settle_quote(tokens, consumed_from, *index, &mut carry.pending_say);
+        self.record_remainder(tokens, segment, overshoot_rule, remainder_from, *index);
     }
 
     fn record_remainder(
@@ -217,7 +231,9 @@ impl<'a> TransferPlanner<'a> {
         ctx.scope.object_before = self.object_precedes(tokens, segment);
         ctx.scope.agentive_adverbial_before = self.agentive_adverbial_precedes(tokens);
         let compound = self.compound_agent_scan(tokens);
-        let agent = self.agent_ni_precedes(tokens, segment);
+        let agent = self
+            .agent_ni_precedes(tokens, segment)
+            .filter(|found| !agent_belongs_to_outer_verb(tokens, segment, found));
         let chain_agent = agent.filter(|found| !found.source_argument && !compound.agent_precedes);
         ctx.suru_passive = grammar::predicate_chain::suru_passive_role(
             tokens,
@@ -238,6 +254,7 @@ impl<'a> TransferPlanner<'a> {
                 let opinion_asked = self.opinion_is_asked_after(tokens, found.index, segment);
                 !found.person_object
                     && !found.organization
+                    && !told_as_experience(tokens, segment)
                     && (opinion_asked || !self.is_interrogative_agent(tokens, found.index))
                     && !self.is_reflexive_agent(tokens, found.index)
                     && !self.subject_precedes_agent(tokens, found.index, opinion_asked)
@@ -349,11 +366,10 @@ impl<'a> TransferPlanner<'a> {
             segment_carry
         };
         carry.previous_carry = Some((site.segment_index, segment_carry));
-        let framed_at = self
-            .state
-            .nodes
-            .get_mut(nodes_before..)
-            .and_then(|added| added.last_mut())
+        let added_any = nodes_before < self.state.nodes.len();
+        let framed_at = added_any
+            .then(|| self.state.nodes.last_mut())
+            .flatten()
             .and_then(|node| {
                 soften_thought_quote(tokens, &site.facts.segments, site.segment_index, node.kind_mut())
             });

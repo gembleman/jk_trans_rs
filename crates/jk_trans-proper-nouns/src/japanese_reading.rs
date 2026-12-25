@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use jk_trans_rules_ir::char_class::{is_kana, is_kanji};
-use jk_trans_text::kana_char::hiragana_to_katakana;
+use jk_trans_text_base::kana_char::hiragana_to_katakana;
 
 use crate::proper_noun::table_reading;
 

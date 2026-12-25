@@ -13,8 +13,35 @@ rule honorific_ni_naru.ki_ni_nasarazu_final =
     に:[p=助詞-格助詞 s=に adj]
     なさら:[p=動詞-非自立可能 l=為さる adj]
     ず:[p=助動詞 l=ず adj]
-    (> [EOS | p=補助記号-句点])
+    (> [EOS | p=補助記号 !s=、])
     => お, 気, に, なさら, ず => merge(s=$s p=名詞-普通名詞-一般 l="お気になさらず_신경 쓰지 마세요" t= f= k=$k fresh)
+
+rule honorific_ni_naru.ki_ni_nasarazu_ni_final =
+    お:[p=接頭辞 s=お|御]
+    気:[p=名詞-普通名詞-一般 l=気 adj]
+    に:[p=助詞-格助詞 s=に adj]
+    なさら:[p=動詞-非自立可能 l=為さる adj]
+    ず:[p=助動詞 l=ず s=ず adj]
+    て:[p=助詞-格助詞 s=に adj]
+    (> [EOS | p=補助記号 !s=、])
+    => お, 気, に, なさら, ず, て => merge(s=$s p=名詞-普通名詞-一般 l="お気になさらず_신경 쓰지 마세요" t= f= k=$k fresh)
+
+rule honorific_ni_naru.ki_ni_nasarazu_ni_bare =
+    気:[p=名詞-普通名詞-一般 l=気]
+    に:[p=助詞-格助詞 s=に adj]
+    なさら:[p=動詞-非自立可能 l=為さる adj]
+    ず:[p=助動詞 l=ず s=ず adj]
+    て:[p=助詞-格助詞 s=に adj]
+    (> [EOS | p=補助記号 !s=、])
+    => 気, に, なさら, ず, て => merge(s=$s p=名詞-普通名詞-一般 l="お気になさらず_신경 쓰지 마세요" t= f= k=$k fresh)
+
+rule honorific_ni_naru.ki_ni_nasarazu_bare =
+    気:[p=名詞-普通名詞-一般 l=気]
+    に:[p=助詞-格助詞 s=に adj]
+    なさら:[p=動詞-非自立可能 l=為さる adj]
+    ず:[p=助動詞 l=ず s=ず adj]
+    (> [EOS | p=補助記号 !s=、])
+    => 気, に, なさら, ず => merge(s=$s p=名詞-普通名詞-一般 l="お気になさらず_신경 쓰지 마세요" t= f= k=$k fresh)
 
 rule honorific_ni_naru.ki_ni_nasaru_bare =
     気:[p=名詞-普通名詞-一般 l=気]
@@ -42,3 +69,22 @@ rule honorific_ni_naru.goran_focus =
     は:[p=助詞-係助詞 s=は|も adj]
     なる:[p=動詞-非自立可能 l=成る t=五段-ラ行 adj]
     => ご覧, に, は, なる => merge(なる s=$s p=動詞-一般 l=ご覧になる)
+
+rule honorific_ni_naru.nasarazu_ni_request =
+    (< [p=動詞-非自立可能 l=為さる f=未然形])
+    [p=助動詞 l=ず s=ず]{token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+    [p=助詞-格助詞 s=に adj]{token(p=助詞-接続助詞 l=て)}
+    (> [EOS | p=補助記号 !s=、])
+
+rule honorific_ni_naru.nasarazu_request =
+    (< [p=名詞|接頭辞] [p=助詞 s=は|を]?)
+    [p=動詞-非自立可能 l=為さる s=なさら f=未然形]{split(token(s=なさ l=為さる t=五段-ラ行 f=未然形-一般) + token(s=ら p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般))}
+    [p=助動詞 l=ず s=ず adj]{token(p=助詞-接続助詞 l=て t= f=)}
+    (> [EOS | p=補助記号 !s=、])
+
+rule honorific_ni_naru.ikezu_person =
+    (< [BOS | p=助詞-格助詞 s=の | p=補助記号])
+    いけ:[p=動詞-非自立可能 l=行く s=いけ f=未然形]
+    ず:[p=助動詞 l=ず s=ず adj]
+    (> [EOS | p=補助記号 !s=、])
+    => いけ, ず => merge(s=$s p=名詞-普通名詞-一般 l=いけず t= f= k=$k)

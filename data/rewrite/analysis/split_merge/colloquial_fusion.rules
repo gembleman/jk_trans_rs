@@ -25,6 +25,31 @@ rule colloquial_fusion.uonbin_naru =
     tte:[p=助詞-副助詞 s=って adj]
     => na, tte => split(token(s=なっ p=動詞-非自立可能 l=成る t=五段-ラ行 f=連用形-促音便 k=ナッ fresh=和) + token(s=て p=助詞-接続助詞 l=て t= f= k=テ fresh=和))
 
+rule colloquial_fusion.na_adj_naru_tte =
+    (< [p=形状詞-一般 | p=名詞-普通名詞-形状詞可能])
+    na:[p=助動詞 l=だ s=な f=連体形]
+    tte:[p=助詞-副助詞 s=って]
+    (> [EOS | p=補助記号-句点 | p=助詞-終助詞 s=ね|よ])
+    => na, tte => split(token(s=な p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ k=ニ fresh=和) + token(s=っ p=動詞-非自立可能 l=成る t=五段-ラ行 f=連用形-促音便 k=ナッ fresh=和) + token(s=て p=助詞-接続助詞 l=て t= f= k=テ fresh=和))
+
+rule colloquial_fusion.na_adj_naru =
+    (< [p=形状詞-一般 | p=名詞-普通名詞-形状詞可能])
+    v:[p=動詞-非自立可能 l=成る f=連用形|終止形|連体形|意志推量形|命令形]
+    (> [!s=に])
+    => v => split(token(s=$v.s[:1] p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ k=ニ fresh=和) + token(s=$v.s[1:] p=動詞-非自立可能 l=成る t=$v.t f=$v.f k=$v.k fresh=和))
+
+rule colloquial_fusion.na_adj_naru_copula_reading =
+    (< [p=形状詞-一般])
+    v:[p=助動詞 l=なり-断定 s=なる]
+    (> [EOS | p=補助記号-句点 | p=助詞-終助詞 s=ね|よ])
+    => v => split(token(s=な p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ k=ニ fresh=和) + token(s=る p=動詞-非自立可能 l=成る t=五段-ラ行 f=終止形-一般 k=ナル fresh=和))
+
+rule colloquial_fusion.na_adj_nari_masu =
+    (< [p=形状詞-一般 | p=名詞-普通名詞-形状詞可能])
+    v:[p=助動詞 l=なり-断定 s=なり]
+    (> [p=助動詞 l=ます])
+    => v => split(token(s=な p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ k=ニ fresh=和) + token(s=り p=動詞-非自立可能 l=成る t=五段-ラ行 f=連用形-一般 k=ナリ fresh=和))
+
 rule colloquial_fusion.kuru_nna =
     (< [BOS | p=補助記号 | p=感動詞 | p=助動詞 s=だ])
     kun:[p=副詞|動詞 s=くん]

@@ -1,0 +1,36 @@
+phase lexical
+
+use common::food::{%PRODUCED_NOUN}
+
+rule verb_sense_ga.toreru_produced =
+    (!< [s=分] [s=の] [p=名詞] [p=助詞])
+    (< [%PRODUCED_NOUN] [p=助詞 s=が|は|も] [p=補助記号 s=、]? [p=副詞]?)
+    [p=動詞 l=取れる]{lemma(取れる_나다)}
+
+rule verb_sense_ga.toreru_produced_modifier =
+    (< [p=助詞 s=で|から | p=名詞 wc=1.16])
+    [p=動詞 l=取れる f=連体形 !fk=fused]{lemma(取れる_나다)}
+    (> [%PRODUCED_NOUN])
+
+rule verb_sense_ga.tore_ta_produced_modifier =
+    (< [p=助詞 s=で|から | p=名詞 wc=1.16])
+    [p=動詞 l=取れる]{lemma(取れる_나다)}
+    (> [p=助動詞 l=た f=連体形 !fk=fused] [%PRODUCED_NOUN])
+
+rule verb_sense_ga.soon_place =
+    [p=形容詞 l=早い s=早い|はやい]{blank}
+    [p=名詞 l=所 s=ところ|とこ]{retag(副詞, 早いところ_얼른)}
+    (> [p=動詞|名詞|副詞])
+
+rule verb_sense_ga.pitiful =
+    [p=名詞 l=不甲斐]{blank}
+    [p=形容詞 l=無い]{lemma(無い_한심하다)}
+
+rule verb_sense_ga.surprised_are =
+    (< [BOS])
+    [p=代名詞 s=あれ]{token(p=感動詞-一般 l=あれ_어라)}
+    (> [p=補助記号-一般])
+
+rule verb_sense_ga.house_of_san =
+    (< [p=接尾辞 s=さん])
+    [p=名詞 l=家 s=ち]{token(s=家 l=家_집)}

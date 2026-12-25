@@ -22,6 +22,11 @@ rule datte_split.after_finite =
     [p=助詞-接続助詞 l=たって s=だって]{split(token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ダ fresh=和) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh=和))}
     (> [p=補助記号-句点|補助記号-一般|補助記号-括弧閉 | EOS])
 
+rule datte_split.misread_stand =
+    (< [p=助詞-格助詞|助詞-副助詞|助詞-係助詞])
+    da:[p=動詞 l=立つ s=だっ] te:[p=助詞-接続助詞 s=て]
+    => da, te => split(token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般 k=ダ fresh=和) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh=和))
+
 rule te_takai_split.past_copula =
     (< [p=動詞 f=連用 | p=助動詞 l=@VOICE_AUX f=連用])
     te:[p=助詞-接続助詞 l=て s=て|で adj]

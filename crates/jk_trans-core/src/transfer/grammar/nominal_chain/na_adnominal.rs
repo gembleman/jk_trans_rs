@@ -19,6 +19,8 @@ const SCOPE_CELL: usize = 1;
 const OVER_CELL: usize = 2;
 const FORM_CELL: usize = 3;
 const PREDICATE_END: char = '다';
+const LIGHT_PREDICATE_END: &str = "하다";
+const MIN_HEAD_CHARS: usize = 2;
 const RULE_NA_REFERENCE: &str = "chain.na_reference";
 
 #[derive(Clone, Copy, Eq, PartialEq, strum::EnumString)]
@@ -85,6 +87,56 @@ fn word_key(content: &[Token]) -> Option<Cow<'_, str>> {
     Some(Cow::Owned(content.iter().map(|token| token.lemma.headword()).collect()))
 }
 
+fn head_row(key: &str) -> Option<NaForm> {
+    let table = TABLE.get();
+    key.char_indices()
+        .skip(1)
+        .map(|(start, _)| &key[start..])
+        .take_while(|head| head.chars().nth(MIN_HEAD_CHARS - 1).is_some())
+        .find_map(|head| table.get(head).copied())
+}
+
+fn take_head_ending(chain: &mut NominalChainMatch, key: &str, inflection: Inflection) {
+    let Some(found) = head_row(key) else { return };
+    let Some(root) = found.form.strip_suffix(LIGHT_PREDICATE_END) else { return };
+    let Some(last) = chain.words.last_mut() else { return };
+    let Some(before) = last.korean.strip_suffix(root) else { return };
+    if !(before.is_empty() || before.ends_with(' ')) {
+        return;
+    }
+    let Some(stem) = stem_of(found.form) else { return };
+    let kept = before.trim_end().len();
+    if kept == 0 {
+        chain.words.pop();
+    } else {
+        last.korean.truncate(kept);
+    }
+    let stem = stem.with_source(key.to_owned(), LexVia::Dictionary);
+    chain.tail = NominalTail::Predicate(stem, inflection);
+    chain.rule_id = RULE_NA_REFERENCE;
+}
+
+fn states_as_adjective(korean: &str, key: &str) -> bool {
+    if crate::hada_verb::is_hada_adjective_only(korean) {
+        return true;
+    }
+    let root = head_row(key).and_then(|head| head.form.strip_suffix(LIGHT_PREDICATE_END));
+    root.and_then(|root| korean.strip_suffix(root))
+        .is_some_and(crate::hada_verb::is_hada_adjective_only)
+}
+
+fn compound_adjective(chain: &NominalChainMatch, content: &[Token]) -> Option<String> {
+    let [word] = chain.words.as_slice() else { return None };
+    let na_headed = content.len() > 1 && content.last()?.is(pos::ADJECTIVAL_NOUN);
+    let key = word_key(content).filter(|_| na_headed)?;
+    states_as_adjective(&word.korean, &key)
+        .then(|| crate::hangul::concat(&word.korean, LIGHT_PREDICATE_END))
+}
+
+fn is_plain_quotative_to(function: &[Token]) -> bool {
+    matches!(function, [to] if to.is_surface(pos::CASE_PARTICLE, "と"))
+}
+
 fn offers_example(content: &[Token], function: &[Token]) -> bool {
     content.last().is_some_and(|head| head.is(pos::NOUN))
         && function.get(1).is_some_and(|mo| mo.is_surface(pos::BINDING_PARTICLE, "も"))
@@ -102,6 +154,13 @@ fn is_plain_na(inflection: &Inflection, function: &[Token]) -> bool {
 
 pub fn settle_na_reference(chain: &mut NominalChainMatch, tokens: &[Token], bunsetsu: &Bunsetsu) {
     let function = bunsetsu.function(tokens);
+    if is_plain_quotative_to(function) {
+        if let Some(adjective) = compound_adjective(chain, bunsetsu.content(tokens)) {
+            chain.words[0].korean = adjective;
+            chain.rule_id = RULE_NA_REFERENCE;
+        }
+        return;
+    }
     if !chain.particles.is_empty() || !function.first().is_some_and(Token::is_da_or_desu_aux) {
         return;
     }
@@ -120,7 +179,24 @@ pub fn settle_na_reference(chain: &mut NominalChainMatch, tokens: &[Token], buns
     }
     let content = bunsetsu.content(tokens);
     let Some(key) = word_key(content) else { return };
-    let Some(found) = TABLE.get().get(key.as_ref()).copied() else { return };
+    let Some(found) = TABLE.get().get(key.as_ref()).copied() else {
+        let is_adverbial = function.first().is_some_and(|token| token.surface.as_ref() == "に");
+        if let Some(adjective) = compound_adjective(chain, content).filter(|_| !is_adverbial) {
+            if let Some(stem) = stem_of(&adjective).filter(|_| over == Over::Copula) {
+                let inflection = inflection.clone();
+                let stem = stem.with_source(key.into_owned(), LexVia::Dictionary);
+                chain.tail = NominalTail::Predicate(stem, inflection);
+                chain.words.clear();
+                chain.rule_id = RULE_NA_REFERENCE;
+                return;
+            }
+        }
+        if adnominal && over == Over::Copula {
+            let inflection = inflection.clone();
+            take_head_ending(chain, &key, inflection);
+        }
+        return;
+    };
     if over == Over::Any && found.over == Over::Copula {
         return;
     }

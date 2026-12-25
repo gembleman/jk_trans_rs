@@ -1,0 +1,9 @@
+phase analysis
+
+rule chanto_after_thing.properly =
+    (< [BOS | p=補助記号|助詞|接続詞|感動詞|副詞|助動詞|連体詞|接頭辞] [p=名詞-普通名詞|接尾辞-名詞的 (nc=body|food|garment|activity|abstract|event|medium|manner|cause|tool) !nc=person|animal|place|weather|time !sc=person | p=名詞-普通名詞 l=宿題|鍵|水])
+    chan:[p=接尾辞 s=ちゃん l=ちゃん adj]
+    to:[p=助詞-格助詞 s=と adj]
+    (> [p=副詞]*1? [p=動詞|名詞-普通名詞-サ変可能|補助記号-句点|助詞-終助詞 | EOS])
+    (!> [p=副詞|接頭辞|代名詞|助詞-副助詞]*3? [l=遊ぶ|行く|来る|話す|会う|会話|デート|結婚|付き合う|一緒|居る|別れる|喧嘩|仲良し])
+    => chan, to => merge(s=$s p=副詞 l=ちゃんと t= f= k=チャント fresh)

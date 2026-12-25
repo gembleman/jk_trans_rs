@@ -9,13 +9,13 @@ use std::sync::Arc;
 
 use fst::{Map, MapBuilder};
 use jk_trans_rules_ir::char_class::{is_hiragana, is_kanji};
-use jk_trans_text::char_set::CharSet;
-use jk_trans_text::kyujitai;
-use jk_trans_text::symbol_table::hash_text;
+use jk_trans_text_base::char_set::CharSet;
+use jk_trans_text_base::kyujitai;
+use jk_trans_text_base::nfkc::normalize_input_key;
+use jk_trans_text_base::symbol_table::hash_text;
+use jk_trans_text_base::table_schema::{KYUJITAI, KYUJITAI_FOLD, KYUJITAI_KEEP, TableSchema};
 use memmap2::Mmap;
 
-use crate::nfkc::normalize_input_key;
-use crate::table_schema::{KYUJITAI, KYUJITAI_FOLD, KYUJITAI_KEEP, TableSchema};
 
 const MAGIC: &[u8; 8] = b"JKTPNDB8";
 const MAGIC_FAMILY: &[u8] = b"JKTPNDB";

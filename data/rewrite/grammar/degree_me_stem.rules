@@ -1,0 +1,16 @@
+phase grammar
+
+rule degree_me.adjective_stem_attributive =
+    [p=形容詞 f=語幹]{token(f=連体形-一般)}
+    [s=め l=奴|目 adj]{blank(moved)}
+    [s=の p=助詞 adj]{blank(moved)}
+
+rule degree_me.adjective_stem_linked =
+    [p=形容詞 f=語幹]{token(f=連体形-一般)}
+    [s=め l=奴|目 adj]{blank(moved)}
+    (> [s=な|ん])
+
+rule degree_me.adjective_stem =
+    [p=形容詞 f=語幹]{token(f=終止形-一般)}
+    [s=め l=奴|目 adj]{blank(moved)}
+    (> [EOS | p=補助記号|助詞-終助詞 | s=だ])

@@ -1,7 +1,22 @@
 phase analysis
 
+use common::forms::{%STEM_CONTINUATIVE}
+use common::pos::{@VOICE_AUX}
+
 rule kari_shi.past_adnominal =
     a:[p=形容詞-一般 t=文語形容詞-ク|文語形容詞-シク f=連用形-補助]
     し:[p=助動詞 l=き t=文語助動詞-キ s=し f=連体形 !fk=fused adj]
     => a => token(t=形容詞 f=連用形-促音便)
        し => token(p=助動詞 l=た t=助動詞-タ f=連体形-一般)
+
+rule kari_shi.past_after_continuative =
+    (< [p=動詞 %STEM_CONTINUATIVE | p=助動詞 l=@VOICE_AUX %STEM_CONTINUATIVE])
+    し:[p=助詞-接続助詞 s=し]
+    (> [p=名詞|代名詞|接尾辞|接頭辞])
+    => し => token(p=助動詞 l=た t=助動詞-タ f=連体形-一般)
+
+rule kari_shi.past_after_deverbal_noun =
+    (!< [p=接頭辞])
+    n:[p=名詞-普通名詞-一般 s[-1:]:"いきぎしじちにびみりえけげせぜてでねべめれ"]{token(p=動詞-一般 l=$n.s|dict t=$n.s|row f=連用形-一般)}
+    し:[p=動詞-非自立可能 l=為る f=連用形 !fk=fused]{token(p=助動詞 l=た t=助動詞-タ f=連体形-一般)}
+    (> [p=名詞|代名詞|接頭辞 | p=接尾辞-名詞的 !l=さ])

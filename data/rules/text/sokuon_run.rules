@@ -6,4 +6,6 @@ table sokuon_run select first log sokuon_run gate "っ" "ッ" {
     row final_wa_sokuon: peek back(alnum [るいただす]) "わっ" !peek(alnum) => "わ"
     row final_wa_sokuon_u: peek back(kanji "う") "わっ" !peek(alnum) => "わ"
     row sokuon_run_kata: peek back((kana - [っッ])) "ッ" [っッ]+ peek((kana - [っッてでテデ])) => "ッ"
+    row kata_sokuon_after_hira: peek back(hiragana) "ッ" peek(hiragana) => "っ"
+    row kata_sokuon_after_kanji: peek back(kanji) "ッ" peek(hiragana) => "っ"
 }

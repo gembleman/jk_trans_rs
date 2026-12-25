@@ -283,3 +283,7 @@ rule janai.cut_stretch =
     [p=補助記号 s=~|〜|―|ー]*
     い:[p=助詞-終助詞 s=い]?{blank}
     (> [EOS | p=補助記号])
+
+rule final_particle.shouted_prohibition_tail =
+    (< [p=動詞 f=終止形] [p=助詞-終助詞 l=な s=な])
+    [p=助詞-終助詞 s=あ]{blank}

@@ -1,6 +1,6 @@
 [package]
 name = "jk_trans-lexicon"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 
 [features]
@@ -12,6 +12,7 @@ path = "src/lib.rs"
 [dependencies]
 foldhash = "0.2"
 fst = "0.4.7"
+jk_trans-proper-nouns = { path = "../jk_trans-proper-nouns" }
 jk_trans-rules-ir = { path = "../jk_trans-rules-ir" }
 jk_trans-text = { path = "../jk_trans-text" }
 memmap2 = "0.9"

@@ -1,0 +1,13 @@
+phase analysis
+
+rule degree_me.shaped =
+    stem:[p=形状詞 !l=馬鹿|阿呆]
+    me:[s=め p=接尾辞|名詞 l=奴|目 adj]
+    (> [s=な|の|に|で])
+    => stem, me => merge(s=$s p=形状詞-一般 l=$stem.l)
+
+rule degree_me.adverbial =
+    stem:[p=副詞]
+    me:[s=め p=接尾辞|名詞 l=奴|目 adj]
+    (> [s=な|の|に|で])
+    => stem, me => merge(s=$s p=副詞 l=$stem.l)

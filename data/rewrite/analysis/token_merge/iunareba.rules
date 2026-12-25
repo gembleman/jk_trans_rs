@@ -1,0 +1,8 @@
+phase analysis
+
+rule iunareba.so_to_speak =
+    (< [BOS | p=補助記号])
+    iu:[p=動詞 l=言う s=いう|言う]
+    nare:[p=助動詞 l=なり-断定 s=なれ adj]
+    ba:[p=助詞-接続助詞 s=ば adj]
+    => iu, nare, ba => merge(s=$s p=副詞 l=言わば t= f= k=イワバ fresh=和)

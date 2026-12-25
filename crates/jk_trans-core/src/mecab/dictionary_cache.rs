@@ -23,7 +23,10 @@ struct SourceIdentity {
 }
 
 pub fn openable_path(dictionary: &Path) -> Result<PathBuf, MecabError> {
-    if !is_transport(dictionary) || folder_is_writable(dictionary) {
+    if !is_transport(dictionary)
+        || is_already_expanded(dictionary)
+        || folder_is_writable(dictionary)
+    {
         return Ok(dictionary.to_path_buf());
     }
     let Some(directory) = user_cache_directory() else {
@@ -34,6 +37,10 @@ pub fn openable_path(dictionary: &Path) -> Result<PathBuf, MecabError> {
 
 fn is_transport(path: &Path) -> bool {
     path.extension() == Some(OsStr::new(TRANSPORT_EXTENSION))
+}
+
+fn is_already_expanded(dictionary: &Path) -> bool {
+    mecab_rs::__private::files::expanded_cache_path(dictionary).is_ok_and(|expanded| expanded.is_file())
 }
 
 pub fn folder_is_writable(file: &Path) -> bool {

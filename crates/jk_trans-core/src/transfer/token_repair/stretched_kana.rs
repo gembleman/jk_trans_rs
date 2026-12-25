@@ -1,6 +1,8 @@
 use super::*;
 use crate::token::joined_surface;
-use crate::transfer::stretched_kana::{INTERJECTION_POS, is_sokuon_only, single_kana_run, stretched_entry};
+use crate::transfer::stretched_kana::{
+    INTERJECTION_POS, is_sokuon_only, single_kana_run, stretched_entry, without_sokuon,
+};
 
 fn stretched_tail_end(
     tokens: &SlottedTokens,
@@ -9,21 +11,28 @@ fn stretched_tail_end(
     head: usize,
 ) -> Option<usize> {
     let tail_kana = single_kana_run(&tokens.get(head + 1)?.surface)?;
-    let mut surface = String::new();
-    let mut merged_end = None;
-    let continues_stretch = |token: &Token| {
-        single_kana_run(&token.surface) == Some(tail_kana) || is_sokuon_only(&token.surface)
+    let longest_key_chars = dictionary.longest_key_chars();
+    let continues_stretch = |end: &usize| {
+        let part = &tokens[*end].surface;
+        (single_kana_run(part) == Some(tail_kana) || is_sokuon_only(part))
+            && !tokens.gap_before(document, *end)
     };
-    let run_end = tokens.joined_run_end(document, head, tokens.len(), continues_stretch);
-    for end in head + 1..run_end {
-        if surface.is_empty() {
-            surface.push_str(&tokens[head].surface);
-        }
-        surface.push_str(&tokens[end].surface);
-        if stretched_entry(dictionary, &surface, INTERJECTION_POS).is_some() {
+    let mut surface = tokens[head].surface.to_string();
+    let mut surface_chars = surface.chars().count();
+    let mut past_every_key = false;
+    let mut merged_end = None;
+    for end in (head + 1..tokens.len()).take_while(continues_stretch) {
+        let part: &str = &tokens[end].surface;
+        surface.push_str(part);
+        surface_chars += part.chars().count();
+        let readable = past_every_key
+            || stretched_entry(dictionary, &surface, INTERJECTION_POS).is_some();
+        if readable {
             merged_end = Some(end);
         }
-        if is_sokuon_only(&tokens[end].surface) {
+        let sokuon = without_sokuon(&surface).1;
+        past_every_key |= surface_chars - usize::from(sokuon) > longest_key_chars;
+        if is_sokuon_only(part) || past_every_key && (sokuon || !readable) {
             break;
         }
     }

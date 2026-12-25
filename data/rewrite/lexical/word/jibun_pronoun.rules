@@ -60,3 +60,19 @@ rule jibun_pronoun.self_address_say =
     [p=助詞-格助詞 s=に]
     (> [p=動詞 l=言う])
     (!> [l=言う] [l=れる])
+
+rule jibun_pronoun.honorific_by_oneself =
+    [p=接頭辞 l=御]{blank}
+    [p=名詞 l=自身]{blank}
+    [p=助詞-格助詞 s=で]{token(s=直接 p=副詞 l=直接)}
+    (!> [p=助詞-係助詞 s=も])
+    (!> [p=助詞-係助詞 s=は]? [l=無い|有る|ござる|御座る|いらっしゃる])
+
+rule jibun_pronoun.honorific_own =
+    [p=接頭辞 l=御]{blank}
+    [p=名詞 l=自身]{token(s=자신 p=名詞-普通名詞-一般 l=自身_자신 t= f=)}
+    (> [p=助詞-格助詞 s=の])
+
+rule jibun_pronoun.honorific_person =
+    [p=接頭辞 l=御]{blank}
+    [p=名詞 l=自身]{token(s=本人 p=名詞-普通名詞-一般 l=本人)}

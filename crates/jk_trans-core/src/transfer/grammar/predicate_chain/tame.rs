@@ -10,9 +10,13 @@ use crate::data_table::DataTable;
 use crate::fast_hash::HashSet;
 use crate::noun_class::{self, NounClass};
 use crate::noun_facet;
+use crate::semantic_class::{self, SemClass};
 use crate::table_schema::TAME_CAUSE_VERB;
+use crate::tame_intent;
 use crate::teiru_aspect::lexical_key;
+use crate::token::ctype;
 use crate::transfer::grammar::nominal_chain::{HeadSem, head_sem, is_dearu_pair};
+use crate::transfer::tame_sites;
 pub use jk_trans_rules_ir::generate_schema::TameReading;
 
 const PERSON_FACET: &str = "person";
@@ -130,7 +134,76 @@ fn verb_gives_a_cause(state: &ChainState, input: &ChainInput<'_>) -> bool {
         && !becomes_an_agent(state, input)
 }
 
+fn tokens_before_segment<'a>(input: &ChainInput<'a>) -> &'a [Token] {
+    let Some((env, index)) = input.ctx.next.lazy.env_and_index() else { return &[] };
+    env.segments.get(index).map_or(&[], |segment| &env.tokens[..segment.span.start])
+}
+
+fn host_names_a_state(state: &ChainState, input: &ChainInput<'_>) -> bool {
+    if state.stem.outer_op().is_some() {
+        return false;
+    }
+    let mut before = input.tokens[..state.cursor].iter().rev().chain(input.content.iter().rev());
+    let Some(verb) = before.next() else { return false };
+    let named = if verb.lemma_untagged() == "為る" {
+        before
+            .chain(tokens_before_segment(input).iter().rev())
+            .find(|token| !token.is_surface(pos::CASE_PARTICLE, "と"))
+    } else {
+        Some(verb)
+    };
+    named.is_some_and(|word| {
+        semantic_class::has_sym(word.lemma.untagged_sym(), SemClass::TameStateVerb)
+    })
+}
+
+fn plain_verb_host<'a>(state: &ChainState, input: &ChainInput<'a>) -> Option<&'a Token> {
+    last_token_before(input, state.cursor).filter(|host| {
+        state.tense.reading() != Tense::Past
+            && (host.is(pos::VERB) || host.is(pos::AUX_VERB))
+            && host.conjugation_type.is(ctype::VERB_LIKE)
+            && host.form.is_dictionary_form()
+    })
+}
+
+fn tame_follows(state: &ChainState, input: &ChainInput<'_>) -> bool {
+    let head = input.tokens.get(state.cursor).or(input.ctx.next.content_first_token);
+    head.is_some_and(Token::is_tame_noun)
+}
+
+fn acts_without_ability(state: &ChainState, input: &ChainInput<'_>) -> bool {
+    agentive_host(state, input) && !state.stem.outer_is_existence_aux()
+}
+
+fn is_purpose_rule_particle(token: &Token) -> bool {
+    token.is_surface(pos::CASE_PARTICLE, "の")
+        || (token.is_da_aux() && token.surface.as_ref() == "なら")
+        || is_dake(token)
+}
+
+fn model_reading(host: &Token, input: &ChainInput<'_>, rule: TameReading) -> TameReading {
+    let model = *tame_intent::MODEL.get();
+    let recording = tame_sites::is_recording();
+    if model.is_none() && !recording {
+        return rule;
+    }
+    let Some((env, segment)) = input.ctx.next.lazy.env_and_index() else { return rule };
+    let Some(tame) = tame_intent::site_token(&env, segment, host) else { return rule };
+    let features = tame_intent::features(&env, tame);
+    if recording {
+        tame_sites::record(tame, rule, &features);
+    }
+    model.map_or(rule, |model| tame_intent::score(model, &features))
+}
+
 pub fn tame_reading(state: &ChainState, input: &ChainInput<'_>, tail: &[Token]) -> TameReading {
+    let host = plain_verb_host(state, input).filter(|_| tame_follows(state, input));
+    if host.is_some() && tail.first().is_some_and(is_purpose_rule_particle) {
+        return TameReading::Purpose;
+    }
+    if tail.is_empty() && host_names_a_state(state, input) {
+        return TameReading::Cause;
+    }
     let reads_purpose = if let [ni, ha, ..] = tail
         && ni.is_ni_case_particle()
         && ha.is_ha_particle()
@@ -143,7 +216,17 @@ pub fn tame_reading(state: &ChainState, input: &ChainInput<'_>, tail: &[Token]) 
             && !(tail.is_empty()
                 && (closing_host_reads_cause(state, input) || verb_gives_a_cause(state, input)))
     };
-    if reads_purpose { TameReading::Purpose } else { TameReading::Cause }
+    let rule = if reads_purpose { TameReading::Purpose } else { TameReading::Cause };
+    match host {
+        Some(host)
+            if tail.is_empty()
+                && !host_is_negated(state, input)
+                && acts_without_ability(state, input) =>
+        {
+            model_reading(host, input, rule)
+        }
+        _ => rule,
+    }
 }
 
 fn is_only_particle(token: &Token) -> bool {

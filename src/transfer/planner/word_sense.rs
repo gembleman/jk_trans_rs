@@ -1,4 +1,5 @@
 use super::*;
+use jk_trans_core::sense_keys::OBJECT_FREE_TAG;
 
 fn ukagau_past_or_progressive(function: &[Token]) -> bool {
     let tense_or_progressive = match function {
@@ -235,7 +236,38 @@ impl UkagauSource<'_> {
     }
 }
 
+const COMPOUND_VERB_POS: &str = "動詞-一般";
+
+fn holds_own_object(korean: &str) -> bool {
+    korean.split_once(' ').is_some_and(|(lead, _)| lead.ends_with(['을', '를']))
+}
+
 impl TransferPlanner<'_> {
+    pub(super) fn object_free_stem(
+        &self,
+        tokens: &[Token],
+        segment: &Bunsetsu,
+        ctx: &NeighborContext<'_>,
+    ) -> Option<crate::conjugate::Stem> {
+        let (verb, lemma) = match segment.content(tokens) {
+            [verb] => (verb, verb.lemma_base().to_owned()),
+            [lead, verb] => (verb, format!("{}{}", lead.surface, verb.lemma_base())),
+            _ => return None,
+        };
+        if !verb.is(pos::VERB)
+            || segment.function(tokens).iter().any(|token| token.has_voice_lemma())
+            || !self.object_among_dependents(ctx)
+        {
+            return None;
+        }
+        if !holds_own_object(self.dictionary.lookup(&lemma, COMPOUND_VERB_POS)?.korean) {
+            return None;
+        }
+        let key = format!("{lemma}{OBJECT_FREE_TAG}");
+        let sense = self.dictionary.lookup(&key, COMPOUND_VERB_POS)?;
+        crate::conjugate::Stem::from_dictionary_form(sense.korean, crate::conjugate::PredKind::Action)
+    }
+
     pub(super) fn gaman_follow(tokens: &[Token], segments: &[Bunsetsu], index: usize) -> Option<grammar::GamanFollow> {
         let segment = &segments[index];
         let particle = gaman_particle(tokens, segment)?;

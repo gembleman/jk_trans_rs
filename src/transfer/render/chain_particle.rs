@@ -2,6 +2,7 @@ use super::*;
 use grammar::nominal_chain::{FromSense, KoJosaSlot, ParticleKind};
 use crate::semantic_class::{self, SemClass};
 use crate::transfer::speech::SpeechStyle;
+use jk_trans_lexicon::ko_gloss::is_predicate_gloss;
 use std::borrow::Cow;
 
 type Realized = (usize, Cow<'static, str>);
@@ -35,13 +36,17 @@ impl NounEnd {
 pub(super) enum ChainHead {
     Ordinary,
     Interrogative,
+    AdjectivalNoun,
 }
 
 impl ChainHead {
     pub(super) fn of_node(tokens: &[Token]) -> Self {
-        let mut content = tokens.iter().take_while(|token| !token.is(pos::PARTICLE));
-        if content.any(grammar::is_interrogative_word) {
+        let end = tokens.iter().position(|token| token.is(pos::PARTICLE)).unwrap_or(tokens.len());
+        let content = &tokens[..end];
+        if content.iter().any(grammar::is_interrogative_word) {
             Self::Interrogative
+        } else if content.last().is_some_and(|token| token.is(pos::ADJECTIVAL_NOUN)) {
+            Self::AdjectivalNoun
         } else {
             Self::Ordinary
         }
@@ -80,7 +85,7 @@ fn is_absorbed_by_delimiter(
     head: ChainHead,
 ) -> bool {
     kind.josa_slot() == KoJosaSlot::FinalCase
-        && ((head == ChainHead::Ordinary && is_final_delimiter(previous))
+        && ((head != ChainHead::Interrogative && is_final_delimiter(previous))
             || is_final_delimiter(following)
             || following.copied().is_some_and(absorbs_preceding_case))
 }
@@ -140,6 +145,26 @@ fn carried_by_gloss(noun: &str, particle: &str) -> usize {
         .map_or(0, str::len)
 }
 
+const JUDGMENT_AFTER_PREDICATE: &str = "고는";
+const JUDGMENT_AFTER_COPULA: &str = "라고는";
+const COPULA_GLOSS_END: &str = "이다";
+const PREDICATE_GLOSS_END: &str = "다";
+
+fn judgment_quote(gloss: &str) -> Realized {
+    if gloss.ends_with(COPULA_GLOSS_END) {
+        (PREDICATE_GLOSS_END.len(), Cow::Borrowed(JUDGMENT_AFTER_COPULA))
+    } else {
+        (0, Cow::Borrowed(JUDGMENT_AFTER_PREDICATE))
+    }
+}
+
+fn quotes_a_judgment(particle: ParticleKind) -> bool {
+    matches!(
+        particle,
+        ParticleKind::TopicQuote | ParticleKind::Enumerate { with_coda: "이라고는", .. }
+    )
+}
+
 pub(super) fn fold_chain_particles(
     joined: &mut TrackedText,
     protected: usize,
@@ -156,7 +181,14 @@ pub(super) fn fold_chain_particles(
         let tail = ChainTail::split(joined.as_str(), protected);
         let genitive_follows = particles[index + 1..].contains(&ParticleKind::Genitive);
         let style = if genitive_follows { SpeechStyle::Other } else { speech };
-        let realized = render_chain_particle(*particle, tail, noun_end, style);
+        let realized = if head == ChainHead::AdjectivalNoun
+            && quotes_a_judgment(*particle)
+            && is_predicate_gloss(tail.sound)
+        {
+            judgment_quote(tail.sound)
+        } else {
+            render_chain_particle(*particle, tail, noun_end, style)
+        };
         noun_end = noun_end.after_particle(*particle, tail.noun, &realized);
         let (strip, suffix) = realized;
         let carried = if index == 0 && strip == 0 {

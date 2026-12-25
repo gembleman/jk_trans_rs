@@ -193,7 +193,9 @@ pub fn short_causative_passive_stem(
         }
         let after_passive = function.get(1..);
         let promoted = after_passive
-            .and_then(|tail| person_agent_causative_stem(&stem, ctx, lemma, false, false, tail));
+            .and_then(|tail| {
+                person_agent_causative_stem(&stem, ctx, lemma, &base_lemma, false, false, tail)
+            });
         match promoted {
             Some(caused) => ShortCausativePassive::agent_promoted(caused),
             None => ShortCausativePassive::compelled(compelled_become_stem(

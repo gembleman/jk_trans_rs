@@ -1,0 +1,23 @@
+phase analysis
+
+use common::people::{%AGENT_NOUN}
+
+rule nishite.apposition =
+    (!< [p=助詞-格助詞 s=を] [!p=補助記号]*3?)
+    [p=名詞|接尾辞 %AGENT_NOUN !l=相手|手]
+    ni:[p=助詞-格助詞 s=に]
+    shi:[p=動詞 l=為る s=し adj]
+    te:[p=助詞-接続助詞 s=て adj]
+    (> [p=名詞|形状詞|接頭辞|連体詞|形容詞|接尾辞 | s=の|な|、]*6? [p=名詞|接尾辞 %AGENT_NOUN | p=名詞-固有名詞 | p=接尾辞 l=家|者|人|師|士|官|員] [p=補助記号|助動詞 | EOS | s=の|と|なり])
+    (!> [_]*5? [p=名詞-数詞])
+    => ni, shi, te => merge(s=$s p=助詞-副助詞 l=にして_이자 t= f= k=ニシテ fresh=和)
+
+rule nishite.apposition_de =
+    (!< [p=助詞-格助詞 s=を] [!p=補助記号]*3?)
+    [p=名詞|接尾辞 %AGENT_NOUN !l=相手|手]
+    ni:[p=助詞-格助詞 s=に]
+    shi:[p=動詞 l=為る s=し adj]
+    te:[p=助詞-接続助詞 s=て adj]
+    (> [p=名詞|形状詞|接頭辞|連体詞|形容詞|接尾辞 | s=の|な|、]*6? [p=名詞|接尾辞 %AGENT_NOUN | p=名詞-固有名詞 | p=接尾辞 l=家|者|人|師|士|官|員] [s=で] [s=も|有る|ある|、|は])
+    (!> [_]*5? [p=名詞-数詞])
+    => ni, shi, te => merge(s=$s p=助詞-副助詞 l=にして_이자 t= f= k=ニシテ fresh=和)

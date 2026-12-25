@@ -1,8 +1,56 @@
 use super::ClauseSite;
+use crate::data_table::{self, DataTable};
+use crate::fast_hash::HashSet;
 use crate::ja_form::JaForm;
+use crate::table_schema::YOU_NI_VERBS;
 use crate::token::{CopulaForm, Token, pos};
 use crate::transfer::bunsetsu::Bunsetsu;
 use crate::transfer::ir::{self, FrameEnding, Particle, QuoteMood};
+
+const VERB_COLUMN: usize = 0;
+const ROLE_COLUMN: usize = 1;
+
+#[derive(Clone, Copy, Eq, Hash, PartialEq, strum::EnumString)]
+#[strum(serialize_all = "snake_case")]
+pub enum YouNiRole {
+    Orders,
+    Likens,
+    LikensComma,
+    LikensSaying,
+    LikensPassive,
+    AimsSaying,
+    Aims,
+}
+
+static YOU_NI_VERB_ROLES: DataTable<HashSet<(&'static str, YouNiRole)>> =
+    DataTable::new(load_you_ni_verb_roles);
+
+fn load_you_ni_verb_roles() -> Result<HashSet<(&'static str, YouNiRole)>, String> {
+    data_table::load_rows(&YOU_NI_VERBS)?
+        .iter()
+        .map(|row| {
+            let role = row.cell(ROLE_COLUMN);
+            let unknown = |_| format!("you_ni_verbs: unknown role `{role}`");
+            Ok((row.cell(VERB_COLUMN), role.parse().map_err(unknown)?))
+        })
+        .collect()
+}
+
+#[derive(Clone, Copy)]
+pub struct YouNiVerb<'a> {
+    spellings: [&'a str; 2],
+}
+
+impl<'a> YouNiVerb<'a> {
+    pub fn of(token: &'a Token) -> Self {
+        Self { spellings: [token.surface.as_ref(), token.lemma_base()] }
+    }
+
+    pub fn takes(self, role: YouNiRole) -> bool {
+        let roles: &HashSet<(&str, YouNiRole)> = YOU_NI_VERB_ROLES.get();
+        self.spellings.into_iter().any(|verb| roles.contains(&(verb, role)))
+    }
+}
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum AdverbialFrame {
@@ -10,6 +58,7 @@ pub enum AdverbialFrame {
     Make,
     Become,
     Comparison,
+    Likeness,
     Purpose,
     Wish,
     QuotedWish,
@@ -60,6 +109,7 @@ impl AdverbialFrame {
             | Self::Make
             | Self::Become
             | Self::Comparison
+            | Self::Likeness
             | Self::Purpose
             | Self::Wish => None,
         }
@@ -71,6 +121,7 @@ impl AdverbialFrame {
             Self::Manner
             | Self::Make
             | Self::Become
+            | Self::Likeness
             | Self::Purpose
             | Self::Wish
             | Self::QuotedWish
@@ -87,6 +138,7 @@ pub enum YouNiEnding {
     QuotedWish,
     Directive,
     Purpose,
+    Likeness,
     RowManner,
     RowMannerDirective,
 }
@@ -102,6 +154,7 @@ impl YouNiEnding {
             | AdverbialFrame::Make
             | AdverbialFrame::Become
             | AdverbialFrame::Purpose => Self::Purpose,
+            AdverbialFrame::Likeness => Self::Likeness,
         }
     }
 
@@ -119,6 +172,7 @@ impl YouNiEnding {
             | Self::Impression
             | Self::Wish
             | Self::QuotedWish
+            | Self::Likeness
             | Self::RowManner
             | Self::RowMannerDirective => ending,
         }
@@ -255,6 +309,7 @@ pub struct YouHost {
     pub knowledge_state: bool,
     pub key_verb_acts: bool,
     pub simile_marked: bool,
+    pub likens: bool,
 }
 
 impl YouHost {
@@ -289,6 +344,7 @@ impl YouHost {
             knowledge_state: false,
             key_verb_acts: false,
             simile_marked: false,
+            likens: false,
         })
     }
 }
@@ -356,6 +412,9 @@ pub fn separate_you_ni_frame(host: YouHost, governor: Governor) -> AdverbialFram
 }
 
 fn purposive_at_clause_end(host: YouHost, governor: Governor) -> Option<AdverbialFrame> {
+    if governor == Governor::Comma && likens_host(host) {
+        return Some(AdverbialFrame::Likeness);
+    }
     is_purpose_like(host, governor).then(|| {
         if wishes_at_clause_end(host, governor) {
             AdverbialFrame::Wish
@@ -404,8 +463,14 @@ fn frame_before_predicate(host: YouHost, governor: Governor, head: YouHead) -> A
     match governor {
         Governor::QuoteCarried { .. } => frame_under_carried_quote(host),
         Governor::Quote { before_predicate, .. } => frame_under_closed_quote(host, before_predicate),
+        Governor::Make | Governor::Cause => AdverbialFrame::Purpose,
+        _ if likens_host(host) => AdverbialFrame::Likeness,
         _ => AdverbialFrame::Purpose,
     }
+}
+
+fn likens_host(host: YouHost) -> bool {
+    host.likens && !host.negative && !host.past && !host.progressive && !host.potential
 }
 
 fn frame_under_carried_quote(host: YouHost) -> AdverbialFrame {

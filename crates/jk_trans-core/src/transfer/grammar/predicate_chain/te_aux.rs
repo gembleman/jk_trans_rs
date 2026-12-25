@@ -3,9 +3,12 @@ use crate::transfer::inflection::existence_denied_with_focus;
 use super::*;
 use super::stage_hooks::{KureEnding, benefactive_body};
 use crate::transfer::layers::{AWAY_MOTION, turned_motion};
-use crate::transfer::context::facts_native_u8::{MorauReading, is_noun_verb, morau_reading};
+use crate::transfer::context::facts_native_u8::{
+    MorauReading, is_noun_verb, morau_carries_on, morau_reading,
+};
 use crate::ja_form::{CForm, FormVariant, JaForm};
 use crate::token::CopulaForm;
+use super::promise::names_volitional_act;
 use std::ops::Range;
 
 pub mod compound_motion;
@@ -67,7 +70,8 @@ pub enum UnknownStem {
 }
 
 const KNOW_STEM: &str = "알";
-const UNKNOWN_STEM: &str = "모르";
+const RECALL_LEMMA: &str = "覚える";
+pub(super) const UNKNOWN_STEM: &str = "모르";
 const CANNOT_STEM: &str = "못하";
 const NOT_EXIST_STEM: &str = "없";
 
@@ -314,8 +318,8 @@ pub fn progressive_negation_class(
     };
     Some(match lemma {
         _ if semantic_class::has(last.lemma_before_choice(), SemClass::TeauxProgressiveNoneLemma) => return None,
-        "覚える" if respect_apart(stem).is_some() => ProgressiveNegation::Know,
-        "覚える" => ProgressiveNegation::Recall,
+        RECALL_LEMMA if respect_apart(stem).is_some() => ProgressiveNegation::Know,
+        RECALL_LEMMA => ProgressiveNegation::Recall,
         "気付く" => ProgressiveNegation::Action,
         _ if semantic_class::has(lemma, SemClass::TeauxKnowLemma) => ProgressiveNegation::Know,
         _ if semantic_class::has(lemma, SemClass::ProgressiveNegationResultative)
@@ -329,6 +333,12 @@ pub fn progressive_negation_class(
         }
         _ => ProgressiveNegation::Action,
     })
+}
+
+pub fn denies_recall(content: &[Token], function: &[Token]) -> bool {
+    content.last().is_some_and(|verb| verb.lemma.as_ref() == RECALL_LEMMA)
+        && progressive_prefix_len(function, 0)
+            .is_some_and(|len| starts_with_negation(&function[len..]))
 }
 
 pub fn adjacent_teiru_negation_class(
@@ -579,6 +589,10 @@ fn te_auxiliary_over(
 
 fn te_aru_match(input: &ChainInput<'_>, state: &ChainState, raw: AuxMatch) -> AuxMatch {
     let stem = &state.stem;
+    if state.cursor == 0 && is_left_behind_state(input.content) {
+        let state_stem = Stem::layered_regular(stem, Layer::resultative(Join::A));
+        return AuxMatch::new(state_stem, raw.consumed, "ResultState");
+    }
     let reads_as_state = state.cursor == 0 && stem.text != "하" && te_aru_reads_as_state(input);
     if !reads_as_state {
         return if is_agentive_verb_stem(input, state) {
@@ -592,6 +606,13 @@ fn te_aru_match(input: &ChainInput<'_>, state: &ChainState, raw: AuxMatch) -> Au
     let passive = passive_stem(stem, sahen, lexical, None);
     let resultative = Stem::layered_regular(&passive, Layer::resultative(Join::A));
     AuxMatch::new(resultative, raw.consumed, "ResultState")
+}
+
+fn is_left_behind_state(content: &[Token]) -> bool {
+    content.last().is_some_and(|head| {
+        crate::verb_transitivity::is_intransitive_verb(head.lemma_base())
+            && is_progressive_result_state_content(content)
+    })
 }
 
 fn is_agentive_verb_stem(input: &ChainInput<'_>, state: &ChainState) -> bool {
@@ -997,7 +1018,7 @@ fn receive_morau_stem(input: &ChainInput<'_>, state: &ChainState, morau: &Token)
     let verb = input.content.last()?;
     let noun_verb = is_noun_verb(input.content);
     let reading = after_morau
-        .filter(|_| !suggests)
+        .filter(|after| !suggests || morau_carries_on(after))
         .and_then(|after| morau_reading(verb, noun_verb, morau, after));
     let converse = match reading {
         Some(MorauReading::Learned) => Some("배우다"),
@@ -1009,7 +1030,9 @@ fn receive_morau_stem(input: &ChainInput<'_>, state: &ChainState, morau: &Token)
     }
     let tabled = semantic_class::has_sym(verb.lemma.sym(), SemClass::MorauReceive);
     let topic_asks = input.ctx.next.topic_receives_at(morau) && !is_lent_or_returned(stem);
+    let carried = reading == Some(MorauReading::Carried) && !is_lent_or_returned(stem);
     let receives = topic_asks
+        || carried
         || matches!(
             reading,
             Some(MorauReading::Received | MorauReading::Asked | MorauReading::Unable)
@@ -1028,7 +1051,7 @@ fn receive_morau_stem(input: &ChainInput<'_>, state: &ChainState, morau: &Token)
         let received = Stem::from_dictionary_form(&format!("{noun}받다"), PredKind::Action)?;
         return Some(morau_ability(reading, received));
     }
-    let row = if tabled {
+    let row = if tabled || carried {
         benefactive::named::RECEIVE_TE_MORAU
     } else {
         benefactive::named::REQUEST_TE_MORAU_DEMAND_PLAIN
@@ -1243,6 +1266,9 @@ fn come_override(stem: &Stem, input: &ChainInput<'_>) -> Option<(Stem, &'static 
     if is_become_stem(stem) {
         return Some((stem.clone(), "BecomeContinuing"));
     }
+    if arises_by_itself(stem, input) {
+        return Some((stem.clone(), "ComeAbsorbed"));
+    }
     if is_come_stem(stem) {
         return Some((stem.clone(), "ComeAbsorbed"));
     }
@@ -1251,6 +1277,55 @@ fn come_override(stem: &Stem, input: &ChainInput<'_>) -> Option<(Stem, &'static 
     }
     weather_onset_stem(stem, input).map(|onset| (onset, "WeatherOnset"))
 }
+
+const BECOME_ENDINGS: [char; 2] = ['되', '지'];
+
+fn arises_by_itself(stem: &Stem, input: &ChainInput<'_>) -> bool {
+    stem.text.ends_with(BECOME_ENDINGS)
+        && input.content.last().is_some_and(|head| {
+            semantic_class::has(head.lemma.as_ref(), SemClass::SpontaneousPerceptionVerb)
+        })
+}
+
+const ONWARD_TAIL: &str = " 나가";
+
+fn looks_onward(input: &ChainInput<'_>) -> bool {
+    let Some((env, index)) = input.ctx.next.lazy.env_and_index() else {
+        return false;
+    };
+    let Some(end) = env.segments.get(index).map(|segment| segment.function.end) else {
+        return false;
+    };
+    let before = &env.tokens[..end.min(env.tokens.len())];
+    let start = before.iter().rposition(Token::is_sentence_end_mark).map_or(0, |at| at + 1);
+    let clause = &before[start..];
+    clause.iter().enumerate().any(|(at, token)| {
+        let lemma = token.lemma.as_ref();
+        semantic_class::has(lemma, SemClass::OnwardAdverb)
+            || (semantic_class::has(lemma, SemClass::OnwardStartNoun)
+                && clause.get(at + 1).is_some_and(|next| next.is_surface(pos::CASE_PARTICLE, "から")))
+    })
+}
+
+fn carries_on(site: &TeAuxVerbSite, kind: TeAuxKind) -> Option<Stem> {
+    let carries = kind == TeAuxKind::Go
+        && site.lemma == "行く"
+        && site.stem.kind == PredKind::Action
+        && names_volitional_act(site.input.content, &ONWARD_EXEMPT_CLASSES)
+        && looks_onward(site.input);
+    carries.then(|| {
+        let layer = Layer::new(LayerOp::TeAux(kind), Join::A, ONWARD_TAIL, PredKind::Action);
+        Stem::layered(site.stem, layer)
+    })
+}
+
+const ONWARD_EXEMPT_CLASSES: [SemClass; 4] =
+    [
+    SemClass::Nonvolitional,
+    SemClass::MotionVerb,
+    SemClass::PathMotionVerb,
+    SemClass::GoalMotionVerb,
+];
 
 fn urges_departure(site: &TeAuxVerbSite) -> bool {
     let urges = |token: &Token| token.form.is(JaForm::Volitional) || token.form.is(JaForm::Imperative);
@@ -1266,9 +1341,19 @@ fn closes_sentence(token: &Token) -> bool {
     token.is(pos::FINAL_PARTICLE) || token.lemma.as_ref() == "下さる" || token.is_sentence_end_mark()
 }
 
+fn requests_by_te(site: &TeAuxVerbSite) -> bool {
+    matches!(
+        site.after,
+        [te, rest @ ..] if te.lemma.as_ref() == "て" && rest.iter().all(closes_sentence)
+    )
+}
+
+fn orders_departure(site: &TeAuxVerbSite) -> bool {
+    site.token.form.is(JaForm::Imperative) || requests_by_te(site)
+}
+
 fn requests_departure(site: &TeAuxVerbSite) -> bool {
-    match site.after {
-        [te, rest @ ..] if te.lemma.as_ref() == "て" => rest.iter().all(closes_sentence),
+    requests_by_te(site) || match site.after {
         [ba, rest @ ..] if ba.lemma.as_ref() == "ば" => rest.iter().all(closes_sentence),
         [tara, rest @ ..] if tara.lemma.as_ref() == "た" && tara.form.is(JaForm::Conditional) => {
             rest.iter().all(closes_sentence)
@@ -1295,6 +1380,15 @@ fn goes_on_over_time(site: &TeAuxVerbSite) -> bool {
     site.input.ctx.prev.duration_before() || site.input.tokens.iter().any(|token| token.lemma.as_ref() == "ずつ")
 }
 
+fn announces_return(site: &TeAuxVerbSite) -> bool {
+    site.input.ctx.next.is_final()
+        && site
+            .after
+            .iter()
+            .all(|token| token.is(pos::FINAL_PARTICLE) || (token.is_masu() && token.form.function.ends_clause()))
+        && (site.token.form.function.ends_clause() || site.polite_follows)
+}
+
 fn act_then_motion_stem(site: &TeAuxVerbSite, kind: TeAuxKind) -> Option<Stem> {
     let tail = match kind {
         TeAuxKind::Go => "고 가",
@@ -1306,10 +1400,28 @@ fn act_then_motion_stem(site: &TeAuxVerbSite, kind: TeAuxKind) -> Option<Stem> {
         .iter()
         .find(|token| token.lemma.as_ref() != "ます")
         .is_some_and(|token| token.is_lemma(pos::AUX_VERB, "た"));
-    let host = site.host?.lemma_before_choice();
-    let separate = simple::acts_then_moves(host, &site.stem.text, site.lemma, past);
-    (separate && !goes_on_over_time(site)).then(|| {
-        Stem::layered(site.stem, Layer::new(LayerOp::TeAux(kind), Join::Go, tail, PredKind::Action))
+    let host = site.host?;
+    let sense_retagged =
+        host.lemma.tail_kind() == crate::lemma::TailKind::Sense && host.chosen_sense().is_none();
+    let retagged_base = sense_retagged.then(|| host.lemma.untagged());
+    let link = simple::motion_link(
+        host.lemma_before_choice(),
+        retagged_base,
+        &site.stem.text,
+        site.lemma,
+        past,
+    )?;
+    if goes_on_over_time(site) {
+        return None;
+    }
+    Some(match link {
+        simple::MotionLink::Dropped if !announces_return(site) && !orders_departure(site) => {
+            site.stem.clone()
+        }
+        _ => Stem::layered(
+            site.stem,
+            Layer::new(LayerOp::TeAux(kind), Join::Go, tail, PredKind::Action),
+        ),
     })
 }
 
@@ -1377,6 +1489,8 @@ fn simple_table_arm(site: &TeAuxVerbSite) -> Option<(Stem, &'static str)> {
         separate
     } else if let Some(turned) = turned_by_going(site, row.kind) {
         turned
+    } else if let Some(carried) = carries_on(site, row.kind) {
+        carried
     } else {
         Stem::layered(site.stem, row.layer(site.stem))
     };

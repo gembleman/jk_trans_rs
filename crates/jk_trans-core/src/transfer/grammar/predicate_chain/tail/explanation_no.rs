@@ -117,8 +117,7 @@ fn no_kamo_conjecture(state: &ChainState, input: &ChainInput<'_>) -> Option<Prop
         .filter(|shape| shape.prefix == KamoPrefix::No && shape.ka_lemma)
         && (input.ctx.next.is_final()
             || input.ctx.next.is_comma()
-            || (matches!(shape.tail, [to] if to.is_surface(pos::CASE_PARTICLE, "と"))
-                && wonder_to_context(input, false)))
+            || matches!(shape.tail, [quote] if quote.is_quote_particle()))
     {
         let was_past = state.tense.effective() == Tense::Past;
         let base = conjecture_base(state);

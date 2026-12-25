@@ -166,7 +166,7 @@ fn frame_proposal(
     rest: &[Token],
 ) -> Proposal {
     match frame.outcome {
-        FrameOutcome::Layer { layer, regular, past_folded } => {
+        FrameOutcome::Layer { layer, regular, past_folded, dates_past } => {
             let folds_tense = state.tense.effective() == Tense::Past && is_clause_join(&layer);
             let stem = framed_stem(&state.baked_stem(), layer, regular, state.tense.effective());
             let mut edits = vec![Edit::Stem(stem), Edit::Polarity(Polarity::Affirmative)];
@@ -175,6 +175,9 @@ fn frame_proposal(
                 if past_folded {
                     edits.push(Edit::PastFolded);
                 }
+            }
+            if dates_past && state.tense.effective() == Tense::NonPast {
+                edits.push(Edit::Tense(Tense::Past));
             }
             if run.iter().any(Token::is_masu) {
                 edits.push(Edit::Polite(true));

@@ -1,0 +1,43 @@
+phase grammar
+
+rule ichido_suru.prefixed_noun_wo =
+    pre:[p=接頭辞]
+    vn:[p=名詞-普通名詞-サ変可能 !nc=abstract|medium|event|activity]
+    wo:[p=助詞-格助詞 s=を]{blank}
+    one:[p=名詞-数詞 l=一]
+    tsu:[p=接尾辞-名詞的-助数詞 l=つ]{token(p=名詞-普通名詞-助数詞可能 l=度 t= f=)}
+    (> [p=動詞 l=為る s=する|すれ|し] [EOS | p=補助記号|助詞|助動詞 !l=ます|ない])
+    (!> [p=動詞 l=為る] [p=助詞 s=て] [l=居る] [l=ない])
+    anchor one: l=一
+    => pre, vn, wo, one, tsu => order(one, tsu, wo, pre, vn)
+
+rule ichido_suru.prefixed_noun =
+    pre:[p=接頭辞]
+    vn:[p=名詞-普通名詞-サ変可能 !nc=abstract|medium|event|activity]
+    one:[p=名詞-数詞 l=一]
+    tsu:[p=接尾辞-名詞的-助数詞 l=つ]{token(p=名詞-普通名詞-助数詞可能 l=度 t= f=)}
+    (> [p=動詞 l=為る s=する|すれ|し] [EOS | p=補助記号|助詞|助動詞 !l=ます|ない])
+    (!> [p=動詞 l=為る] [p=助詞 s=て] [l=居る] [l=ない])
+    anchor one: l=一
+    => pre, vn, one, tsu => order(one, tsu, pre, vn)
+
+rule ichido_suru.verbal_noun_wo =
+    (!< [p=接頭辞])
+    vn:[p=名詞-普通名詞-サ変可能 !nc=abstract|medium|event|activity]
+    wo:[p=助詞-格助詞 s=を]{blank}
+    one:[p=名詞-数詞 l=一]
+    tsu:[p=接尾辞-名詞的-助数詞 l=つ]{token(p=名詞-普通名詞-助数詞可能 l=度 t= f=)}
+    (> [p=動詞 l=為る s=する|すれ|し] [EOS | p=補助記号|助詞|助動詞 !l=ます|ない])
+    (!> [p=動詞 l=為る] [p=助詞 s=て] [l=居る] [l=ない])
+    anchor one: l=一
+    => vn, wo, one, tsu => order(one, tsu, wo, vn)
+
+rule ichido_suru.verbal_noun =
+    (!< [p=接頭辞])
+    vn:[p=名詞-普通名詞-サ変可能 !nc=abstract|medium|event|activity]
+    one:[p=名詞-数詞 l=一]
+    tsu:[p=接尾辞-名詞的-助数詞 l=つ]{token(p=名詞-普通名詞-助数詞可能 l=度 t= f=)}
+    (> [p=動詞 l=為る s=する|すれ|し] [EOS | p=補助記号|助詞|助動詞 !l=ます|ない])
+    (!> [p=動詞 l=為る] [p=助詞 s=て] [l=居る] [l=ない])
+    anchor one: l=一
+    => vn, one, tsu => order(one, tsu, vn)

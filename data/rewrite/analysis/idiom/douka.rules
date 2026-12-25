@@ -14,6 +14,27 @@ rule douka.request_after_comma =
     (> [!(p=動詞 l=為る|為さる|成す|致す|知る) !(p=助詞-終助詞) !(p=助詞-係助詞) !(p=助詞-副助詞) !(p=助詞 s=と|って) !(EOS | p=補助記号-句点)])
     => どう, ka => merge(s=$s p=副詞 l=どうか_부디 t= f= k=ドウカ fresh)
 
+rule douka.request_repeated =
+    (< [BOS | p=補助記号|感動詞] [p=副詞 s=どうか] [p=補助記号-読点])
+    どう:[p=副詞 s=どう]
+    ka:[p=助詞 s=か adj]
+    (> [!(p=動詞 l=為る|為さる|成す|致す|知る) !(p=助詞-終助詞) !(p=助詞-係助詞) !(p=助詞-副助詞) !(p=助詞 s=と|って) !(EOS | p=補助記号-句点)])
+    => どう, ka => merge(s=$s p=副詞 l=どうか_부디 t= f= k=ドウカ fresh)
+
+rule douka.request_repeated_apart =
+    (< [BOS | p=補助記号|感動詞] [p=副詞 s=どう] [p=助詞 s=か] [p=補助記号-読点])
+    どう:[p=副詞 s=どう]
+    ka:[p=助詞 s=か adj]
+    (> [!(p=動詞 l=為る|為さる|成す|致す|知る) !(p=助詞-終助詞) !(p=助詞-係助詞) !(p=助詞-副助詞) !(p=助詞 s=と|って) !(EOS | p=補助記号-句点)])
+    => どう, ka => merge(s=$s p=副詞 l=どうか_부디 t= f= k=ドウカ fresh)
+
+rule douka.state_asked =
+    (< [p=助詞-係助詞 s=は])
+    どう:[p=副詞 s=どう]
+    ka:[p=助詞 s=か adj]
+    (> [p=補助記号-読点]? [p=副詞|名詞]*1? [p=動詞 l=教える|聞く|尋ねる|訊く|確かめる|見る|調べる])
+    => どう, ka => merge(s=$s p=名詞-普通名詞-一般 l=どうか_어떤지 t= f= k=ドウカ fresh)
+
 rule douka.nasai_polite = どう:[p=副詞 s=どう] ka:[p=助詞 s=か adj] [p=動詞 l=為さる adj]{lemma(為る)} [p=助動詞 l=ます adj]
 
 rule douka.unknown =

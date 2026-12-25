@@ -454,6 +454,7 @@ pub fn interpret_symbol_copula(
     if quote_next.is_comma()
         && inflection.tense == Tense::NonPast
         && inflection.ending.same_shape(FrameEnding::DECLARATIVE)
+        && parallel_statement_follows(&tokens[segment.span.end..])
     {
         inflection.replace_ending(ir::AND_FORMAL);
     }
@@ -469,6 +470,23 @@ pub fn interpret_symbol_copula(
 }
 
 pub const RULE_SYMBOL_COPULA: &str = "chain.symbol_copula";
+
+fn parallel_statement_follows(comma_and_rest: &[Token]) -> bool {
+    let rest = comma_and_rest.get(1..).unwrap_or_default();
+    let end = rest.iter().position(Token::is_sentence_break_mark);
+    if end.is_some_and(|at| rest[at].is_question_mark()) {
+        return false;
+    }
+    let clause = &rest[..end.unwrap_or(rest.len())];
+    let predicate = clause.iter().rev().find(|token| {
+        !token.is(pos::SUPPLEMENTARY_SYMBOL) && !token.is(pos::FINAL_PARTICLE) && !token.is_ta_aux()
+    });
+    predicate.is_some_and(|last| {
+        last.is_da_or_desu_aux()
+            || last.is_lemma(pos::VERB_NON_INDEPENDENT, "有る")
+            || last.is_nai() && clause.iter().any(Token::opens_negated_copula)
+    })
+}
 
 pub const RULE_DE_YOKATTA: &str = "chain.de_yokatta";
 
@@ -1759,7 +1777,7 @@ pub fn has_separate_subject(before: &[Token]) -> bool {
     separate_subject_content(before).is_some()
 }
 
-fn separate_subject_is_person(before: &[Token]) -> bool {
+pub(super) fn separate_subject_is_person(before: &[Token]) -> bool {
     separate_subject_content(before).and_then(|content| Some((content.last()?, content))).is_some_and(
         |(host, content)| is_person_or_pronoun_token(host) || is_person_like_suffix(host, content),
     )

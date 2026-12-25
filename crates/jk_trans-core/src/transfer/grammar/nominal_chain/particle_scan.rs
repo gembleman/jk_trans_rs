@@ -1,4 +1,5 @@
 use jk_trans_text::letters;
+use crate::noun_class::{self, NounClass};
 use super::*;
 use crate::transfer::context::punct::{ELLIPSIS_MARKS, is_opening_quote_surface};
 use super::super::guard::function_scan;
@@ -127,7 +128,38 @@ impl FunctionScan<'_> {
             || self.is_datte_trailing_off_person())
             && !adnominal_quote
             && (!self.quote_next.quote.licenses_tte_quote()
-                || (person_like && !self.quote_next.quote.nante_quote()))
+                || (person_like && !self.quote_next.quote.nante_quote())
+                || self.is_datte_time_concession()
+                || self.is_datte_talk_partner())
+    }
+
+    fn is_datte_talk_partner(&self) -> bool {
+        matches!(self.particles.last(), Some(ParticleKind::Comitative))
+            && names_a_person(self.head)
+            && self.tokens.get(self.index + 2).is_some_and(|verb| {
+                semantic_class::has_exact_lemma(verb, SemClass::TalkWithVerb)
+            })
+    }
+
+    fn is_datte_time_concession(&self) -> bool {
+        names_a_time(self.bunsetsu.content(self.tokens)) && !self.tells_the_time_after_datte()
+    }
+
+    fn tells_the_time_after_datte(&self) -> bool {
+        let Some(verb) = self.tokens[self.index + 2..]
+            .iter()
+            .take_while(|token| !token.is(pos::SUPPLEMENTARY_SYMBOL))
+            .find(|token| token.is(pos::VERB))
+        else {
+            return false;
+        };
+        let lemma = verb.lemma.untagged_sym();
+        let is_in = |class| semantic_class::has_sym(lemma, class);
+        let told = is_in(SemClass::QuoteVerbFactive)
+            || ((is_in(SemClass::QuoteVerbCore) || is_in(SemClass::QuoteVerbRemoteTo))
+                && !is_in(SemClass::QuoteVerbDarou));
+        told || (is_in(SemClass::QuoteVerbTteOnly)
+            && topic_precedes_in_clause(self.tokens, self.bunsetsu.content.start))
     }
 
     fn is_datte_known_fact_holder(&self) -> bool {
@@ -576,6 +608,7 @@ impl FunctionScan<'_> {
         if !(self.behind(1).surface.as_ref() == "で"
                 && self.index >= self.function_start + 2
                 && self.behind(2).surface.as_ref() == "と")
+            && !matches!(self.particles.last(), Some(ParticleKind::Enumerate { .. }))
             && (self.cur().is(pos::FINAL_PARTICLE) || self.is_ka_before_note())
             && (self.index + 1 == self.function_end
                 || (self.index + 2 == self.function_end
@@ -928,13 +961,16 @@ impl FunctionScan<'_> {
                     && semantic_class::has(self.ahead(1).lemma.as_ref(), SemClass::FinalNeSa)
                     && !self.ahead(1).has_wave_dash()))
             && self.cur().is(pos::ADVERBIAL_PARTICLE)
-            && self.nante_head_ok()
+            && (self.nante_head_ok()
+                || (self.head.is(pos::ADJECTIVAL_NOUN) && self.quote_next.next_is_koto_noun()))
         {
             let kind = if self.cur().surface.as_ref() == "なんて" {
                 if self.quote_next.quote.nante_quote() {
                     ParticleKind::NanteQuote
                 } else if self.head.is_koto_noun() {
                     ParticleKind::Topic
+                } else if self.quote_next.next_is_koto_noun() {
+                    ParticleKind::Enumerate { with_coda: "이라는", without_coda: "라는" }
                 } else {
                     ParticleKind::Nante
                 }
@@ -1042,13 +1078,36 @@ impl FunctionScan<'_> {
     fn only_ni_is_ungoverned(&self) -> bool {
         match self.frame_for_head(&self.particles) {
             None => true,
-            Some(role) => role == CaseRole::Choice && is_ni_personal(self.head),
+            Some(role) => role == CaseRole::Choice && self.takes_person_dative(),
         }
     }
 
     fn is_only_ni_head(&self) -> bool {
         (self.head.is(pos::NOUN) || self.head.is(pos::PRONOUN) || self.head.is(pos::SUFFIX_NOMINAL))
-            && !self.head.is(pos::NOUN_COMMON_ADVERBIAL_CAPABLE)
+            && (!self.head.is(pos::NOUN_COMMON_ADVERBIAL_CAPABLE) || self.is_adverbial_people_head())
+    }
+
+    fn is_adverbial_people_head(&self) -> bool {
+        self.head.is(pos::NOUN_COMMON_ADVERBIAL_CAPABLE)
+            && noun_class::token_noun_classes(self.head)
+                .iter()
+                .any(|class| matches!(class, NounClass::Person | NounClass::Group))
+            && self.only_ni_marks_a_recipient()
+    }
+
+    fn only_ni_marks_a_recipient(&self) -> bool {
+        self.tokens[self.function_end.min(self.tokens.len())..]
+            .iter()
+            .find(|next| !next.is(pos::SUPPLEMENTARY_SYMBOL))
+            .is_none_or(|next| {
+                !next.has_naru_suru_lemma()
+                    && !semantic_class::has_sym(next.lemma.sym(), SemClass::NiExperiencerVerb)
+                    && !semantic_class::has_sym(next.lemma.sym(), SemClass::StemHostVerb)
+            })
+    }
+
+    fn takes_person_dative(&self) -> bool {
+        is_ni_personal(self.head) || self.is_adverbial_people_head()
     }
 
     fn only_ni_site(&self) -> bool {
@@ -1076,7 +1135,7 @@ impl FunctionScan<'_> {
         else {
             return Step::NoMatch;
         };
-        let text = only_ni_text(is_ni_personal(self.head), mark);
+        let text = only_ni_text(self.takes_person_dative(), mark);
         self.particles.push(ParticleKind::LikeText(text));
         self.index = self.function_end;
         Step::Next

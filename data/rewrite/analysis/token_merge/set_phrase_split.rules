@@ -1,0 +1,93 @@
+phase analysis
+
+rule set_phrase_split.ato_wo_tatanai =
+    [p=名詞 l=後|跡]
+    [p=助詞-格助詞 s=を]
+    たた:[p=動詞 l=経つ s=たた|たち]{token(p=動詞-一般 l=断つ t=五段-タ行)}
+
+rule set_phrase_split.nitsukimasen =
+    (< [p=動詞 l=似る] [p=助詞-接続助詞 s=て] [p=助詞-係助詞 s=も])
+    d:[p=動詞 l=似付く]
+    (> [p=助動詞 l=ます])
+    => d => split(token(s=$d.s[:1] p=動詞-一般 l=似る t=上一段-ナ行 f=連用形-一般 k=ニ) + token(s=$d.s[1:2] p=助詞-接続助詞 l=て t= f= k=テ) + token(s=$d.s[2:] p=動詞-非自立可能 l=居る t=上一段-ア行 f=連用形-一般 k=イ))
+
+rule set_phrase_split.nitsukanai =
+    (< [p=動詞 l=似る] [p=助詞-接続助詞 s=て] [p=助詞-係助詞 s=も])
+    d:[p=動詞 l=似付く]
+    => d => split(token(s=$d.s[:1] p=動詞-一般 l=似る t=上一段-ナ行 f=連用形-一般 k=ニ) + token(s=$d.s[1:2] p=助詞-接続助詞 l=て t= f= k=テ) + token(s=$d.s[2:] p=動詞-非自立可能 l=居る t=上一段-ア行 f=未然形-一般 k=イ))
+
+rule set_phrase_split.nitemo_adverb =
+    a:[p=動詞 l=似る]
+    b:[p=助詞-接続助詞 s=て]
+    c:[p=助詞-係助詞 s=も]
+    (> [p=動詞 l=似る|似付く])
+    => a, b, c => merge(s=$s p=副詞 l=全く t= f= k=マッタク fresh=漢)
+
+rule set_phrase_split.awaseru_kao =
+    (!< [p=助詞-格助詞 s=を])
+    a:[p=動詞 l=合わせる|合わす f=連体形]
+    b:[p=名詞 l=顔 adj]
+    (> [p=助詞 s=が|も|は|の|なんて|など]? [l=無い|ない|無くなる|有る | p=助詞 l=ね])
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=面目 t= f= k=メンボク fresh=漢)
+
+rule set_phrase_split.awaseru_kao_nee =
+    (< [l=顔] [p=助詞 s=が|も|は])
+    nee:[p=助詞 l=ね]
+    => nee => token(s=$nee.s p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ナイ)
+
+rule set_phrase_split.hirui_nai =
+    a:[p=名詞 l=比類]
+    b:[p=助詞-格助詞 s=の]?
+    nai:[p=形容詞 l=無い]
+    => a, b, nai => merge(s=$s p=形容詞-一般 l=比類ない t=形容詞 f=$nai.f fresh=漢)
+
+rule set_phrase_split.kidorareru =
+    kidoru:[p=動詞 l=気取る]
+    rare:[p=助動詞 l=れる|られる]
+    => kidoru, rare => merge(s=$s p=動詞-一般 l=気付かれる t=下一段-ラ行 f=$rare.f fresh=混)
+
+rule set_phrase_split.mishitta_person =
+    v:[p=動詞 l=見知る f=連用形]
+    ta:[p=助動詞 l=た s=た]
+    (> [p=名詞 l=顔|仲|間柄|者|相手|奴|やつ|声|姿 | sc=person | nc=person])
+    => v, ta => merge(s=$s p=連体詞 l=見知った_아는 t= f= k=ミシッタ fresh=和)
+
+rule set_phrase_split.mishitta_thing =
+    v:[p=動詞 l=見知る f=連用形]
+    ta:[p=助動詞 l=た s=た]
+    (> [p=名詞|接頭辞])
+    => v, ta => merge(s=$s p=連体詞 l=見知った_익숙한 t= f= k=ミシッタ fresh=和)
+
+rule set_phrase_split.te_yattekuru =
+    (< [p=動詞|助動詞 f=連用形] [p=助詞-接続助詞 l=て])
+    ya:[p=動詞 l=遣る s=やっ|遣っ]
+    te:[p=助詞-接続助詞 l=て]
+    kuru:[p=動詞 l=来る]
+    => ya, te, kuru => merge(s=$s p=動詞-非自立可能 l=来る t=$kuru.t f=$kuru.f k=$kuru.k fresh=和)
+
+rule set_phrase_split.te_yatteiku =
+    (< [p=動詞|助動詞 f=連用形] [p=助詞-接続助詞 l=て])
+    [p=動詞 l=遣る s=やっ|遣っ]{token(p=動詞-一般)}
+    (> [p=助詞-接続助詞 l=て] [p=動詞 l=行く])
+
+rule set_phrase_split.form_of_address =
+    (< [p=名詞|接尾辞])
+    [p=動詞 l=呼ぶ s=呼び]{token(p=名詞-普通名詞-一般 l=呼び_호칭 t= f=)}
+    (> [p=助詞 s=は|が|も|を])
+    (!> [_] [p=動詞 l=為る | p=形容詞 l=無い])
+
+rule set_phrase_split.by_form_of_address =
+    (< [p=名詞|接尾辞])
+    [p=動詞 l=呼ぶ s=呼び]{token(p=名詞-普通名詞-一般 l=呼び_호칭 t= f=)}
+    [p=助詞-接続助詞 s=で]{token(p=助詞-格助詞 l=で)}
+
+rule set_phrase_split.swept_by_wind =
+    (< [p=名詞 l=風|強風|突風|海風|爆風|暴風|向かい風])
+    [p=助詞-格助詞|助動詞 s=に]{token(p=助詞-格助詞 l=に t= f=)}
+    ao:[p=動詞 l=煽る f=未然形]
+    reru:[p=助動詞 l=れる]
+    => ao, reru => merge(s=$s p=動詞-一般 l=煽られる_휩쓸리다 t=下一段-ラ行 f=$reru.f k=$ao.k$reru.k fresh=和)
+
+rule set_phrase_split.search_astray =
+    [p=動詞 l=探す f=連用形]
+    [p=動詞 l=迷う]{token(l=迷う_헤매다)}

@@ -41,6 +41,20 @@ rule particle_split.mogaku =
     (> [s=た|て])
     => mo, ga, i => merge(s=$s p=動詞-一般 l=藻掻く t=五段-カ行 f=連用形-イ音便 k=モガイ fresh)
 
+rule particle_split.mogaku_plain =
+    (< [p=名詞|代名詞|接尾辞] [p=助詞-格助詞 s=で])
+    mo:[p=助詞-係助詞 s=も]
+    gaku:[p=名詞-普通名詞-一般 s=がく]
+    (> [EOS | p=補助記号 | p=名詞|代名詞])
+    => mo, gaku => merge(s=$s p=動詞-一般 l=もがく t=五段-カ行 f=連体形-一般 k=モガク fresh)
+
+rule particle_split.mogaki_stem =
+    (< [p=名詞|代名詞|接尾辞] [p=助詞-格助詞 s=で])
+    mo:[p=助詞-係助詞 s=も]
+    gaki:[p=副詞|名詞-普通名詞-一般 s=がき]
+    (> [EOS | p=補助記号])
+    => mo, gaki => merge(s=$s p=動詞-一般 l=もがく t=五段-カ行 f=連用形-一般 k=モガキ fresh)
+
 rule particle_split.reru_ga_mama_da =
     re:[p=助動詞 l=れる|られる]
     ga:[p=助詞 s=が]

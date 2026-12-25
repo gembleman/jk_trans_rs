@@ -3,6 +3,19 @@ use jk_trans_text::kanji_char::is_unified_kanji;
 use super::*;
 use crate::katakana_spellings;
 
+fn predicate_gloss(token: &Token, entry: &EntryRef<'_>) -> Option<PredKind> {
+    if !entry.shape.has(GlossShape::PREDICATE) {
+        return None;
+    }
+    if token.is(pos::ADJECTIVAL_NOUN_LIKE) || token.is(pos::ADJECTIVE) {
+        Some(PredKind::Descriptive)
+    } else if token.is(pos::VERB) {
+        Some(PredKind::Action)
+    } else {
+        entry.kind
+    }
+}
+
 fn dictionary_word(
     token: &Token,
     entry: EntryRef<'_>,
@@ -20,6 +33,7 @@ fn dictionary_word(
         adnominal_gloss: entry.ko.adnominal,
         adverbial_gloss: entry.ko.adverbial_noun,
         adverb_gloss: entry.ko.adverb,
+        predicate_gloss: predicate_gloss(token, &entry),
         ..Default::default()
     }
     .with_source(token.lemma.clone(), via)
@@ -228,7 +242,11 @@ pub fn renyou_derived_verb(
         return None;
     }
     let retagged_renyou_verb = token.mark.retag == Some(crate::token::RetagMark::RenyouNoun);
-    for form in [token.lemma_base(), token.surface.as_ref()] {
+    let mut spellings = [token.lemma_base(), token.surface.as_ref()];
+    if retagged_renyou_verb {
+        spellings.reverse();
+    }
+    for form in spellings {
         if form.chars().any(|c| !(is_unified_kanji(c) || ('\u{3041}'..='\u{3096}').contains(&c)))
             || (!retagged_renyou_verb
                 && (form.chars().count() < 2 || !form.chars().any(is_unified_kanji)))

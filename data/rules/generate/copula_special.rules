@@ -63,6 +63,11 @@ table copula_special : predicate(noun: Text, plain: Bool, rest: Frames) -> Lead 
         where plain && !past() && (noun: "뭐" || ends(noun, " 뭐"))
         => replace_end(noun, "뭐", "뭘까 하고")
 
+    rule generate.copula_special.wonder_quote_adnominal
+        = rest[Modal(Wonder) Quote(_) Adnominal(Tensed)]
+        where plain && !past() && (noun: "뭐" || ends(noun, " 뭐"))
+        => replace_end(noun, "뭐", "뭘까 하는")
+
     rule generate.copula_special.wonder_quote_topic
         = rest[Modal(Wonder) Quote(_) Focus(Topic)]
         where plain && !past() && (noun: "뭐" || ends(noun, " 뭐"))

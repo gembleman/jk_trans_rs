@@ -1,6 +1,7 @@
 use crate::semantic_class::{self, SemClass};
 use crate::transfer::grammar::nominal_chain::head::is_futari_token;
 use crate::transfer::grammar::nominal_chain::joined_shaped_tail_start;
+use crate::transfer::grammar::predicate_chain::stem::aux_verb::compound_layer::is_v2_after_voice;
 use crate::transfer::grammar::nominal_chain::reading::{
     ends_quantity_tomo, starts_approximate_numeral,
 };
@@ -115,6 +116,16 @@ const HEAD_STAGES: [HeadStage; 6] = [
     |scan, site, head| scan.dashi_tail_head(site, head),
 ];
 
+fn purpose_verb_after_continuative(tokens: &[Token], index: usize) -> bool {
+    let Some(host) = index.checked_sub(1).map(|previous| &tokens[previous]) else {
+        return false;
+    };
+    tokens[index].is_lemma(pos::VERB_NON_INDEPENDENT, "行く")
+        && host.is(pos::VERB)
+        && host.form.is(JaForm::Continuative)
+        && semantic_class::has_base(&host.lemma, SemClass::CompoundV1IkuPurpose)
+}
+
 fn starts_looks_good_after_te(tokens: &[Token], at: usize) -> bool {
     at > 0
         && tokens[at - 1].surface.ends_with(['て', 'で'])
@@ -133,6 +144,13 @@ fn phrase_bunsetsu(start: usize, content_end: usize, end: usize) -> Bunsetsu {
 
 fn ends_with_polite_negative(tokens: &[Token], end: usize) -> bool {
     tokens[end - 1].surface.as_ref() == "ん" && tokens[end - 2].is_masu()
+}
+
+fn closes_on_sahen_timing(tokens: &[Token], content: &Content) -> bool {
+    let [.., host, closing] = &tokens[content.start..content.end] else { return false };
+    is_suru_capable_noun(host)
+        && closing.is(pos::NOUN)
+        && semantic_class::has_exact_lemma(closing, SemClass::SahenClosingNoun)
 }
 
 fn closes_on_modified_mama(tokens: &[Token], content: &Content) -> bool {
@@ -317,6 +335,8 @@ impl Scan<'_> {
             Some(SpanVeto::TariLightVerb)
         } else if self.compound_cuts_adjective_stem_sou(index, k) {
             Some(SpanVeto::CompoundCutsAdjectiveStemSou)
+        } else if purpose_verb_after_continuative(tokens, index) {
+            Some(SpanVeto::PurposeVerbAfterContinuative)
         } else if self.naru_after_continuative(index, k) {
             Some(SpanVeto::NaruAfterContinuative)
         } else if tokens.get(index + 1).is_some_and(|noun| {
@@ -416,7 +436,7 @@ impl Scan<'_> {
         let tokens = self.tokens;
         let token = &tokens[index];
         let next = tokens.get(index + 1);
-        if is_renyou_kata(token, next) {
+        if is_renyou_host_of_noun(token, next) {
             return true;
         }
         let Some(suffix) = renyou_suffix(token, next) else {
@@ -466,7 +486,7 @@ impl Scan<'_> {
             && let Some(next_token) = tokens.get(index + 2)
             && origins.run_is_joined(index..index + 3)
             && is_renyou_noun_next_token(next_token)
-            && (is_renyou_kata(verb, Some(next_token))
+            && (is_renyou_host_of_noun(verb, Some(next_token))
                 || renyou_suffix(verb, Some(next_token)).is_some_and(|suffix| {
                     !matches!(suffix, RenyouSuffix::Sama | RenyouSuffix::Shidai)
                 })
@@ -633,6 +653,7 @@ impl Scan<'_> {
             || (content.rule_id == Some(SegRule::RenyouNoun)
                 && previous.is(pos::VERB)
                 && (renyou_suffix(previous, Some(next)).is_some()
+                    || is_renyou_host_of_noun(previous, Some(next))
                     || (tokens[content.start].is_go_prefix()
                         && is_renyou_noun_next_token(next))))
     }
@@ -650,7 +671,7 @@ impl Scan<'_> {
         let dekiru_next = is_dekiru_verb(next);
         let suru_host = (suru_verb_next || dekiru_next)
             && (is_suru_host(previous)
-                || ends_in_suru_noun(&tokens[content.start..content.end]));
+                || ends_in_suru_verb_noun(&tokens[content.start..content.end]));
         PairMerges {
             compound_noun: self.pair_compound_noun(content, previous, next),
             prefix: previous.is(pos::PREFIX) && starts_content(next),
@@ -716,6 +737,7 @@ impl Scan<'_> {
             && !quantity_tomo_closes_noun
             && !previous.is_tame_noun()
             && !closes_on_modified_mama(tokens, content)
+            && !(next.is(pos::NOUN) && closes_on_sahen_timing(tokens, content))
             && !is_kana_ippai_noun(next)
             && !adverbial_before_na_adjective
             && !apology_begins
@@ -743,7 +765,11 @@ impl Scan<'_> {
                 && tokens[content.start - 1].is_surface(pos::ADVERBIAL_PARTICLE, "って"),
             after_tsuki_quantity: tsuki_after_quantity(tokens, content.end - 1, self.origins),
         };
-        next.is(pos::VERB_NON_INDEPENDENT)
+        let closes_ni_yori = previous.lemma_untagged() == "因る"
+            && content.start > 0
+            && tokens[content.start - 1].is_ni_case_or_copula();
+        !closes_ni_yori
+            && next.is(pos::VERB_NON_INDEPENDENT)
             && (merges_compound_verb(self.dictionary, previous, next, &position)
                 || self.joined_shaped_sugiru(content, next))
     }
@@ -825,6 +851,11 @@ impl Scan<'_> {
             return Some(FunctionStep::Advance(1));
         }
         if joins_focused_auxiliary(tokens, function_end) {
+            return Some(FunctionStep::Advance(1));
+        }
+        if function_end > content.end
+            && is_v2_after_voice(&tokens[content.end - 1], previous, candidate)
+        {
             return Some(FunctionStep::Advance(1));
         }
         if is_auxiliary_verb_like(candidate)

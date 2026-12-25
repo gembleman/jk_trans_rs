@@ -502,6 +502,7 @@ pub struct TokenMark {
     pub drop_mark: char,
     pub drop_len: u8,
     pub kana_name: bool,
+    pub body_name: bool,
     pub in_longer_word: bool,
     pub humble_pronoun: bool,
     pub retag: Option<RetagMark>,
@@ -518,6 +519,7 @@ pub struct TokenMark {
     pub teiru_past_completed: bool,
     pub te_link: Option<TeLink>,
     pub modifies_past_comma: bool,
+    pub ends_before_space: bool,
     pub de_role: Option<DeRole>,
     pub rareru: Option<RareruReading>,
     pub to_role: Option<ToRole>,
@@ -527,6 +529,8 @@ pub struct TokenMark {
     hou_reading: HouReading,
     lexical_choice: Option<LexicalChoice>,
     pub gloss: Option<crate::gloss_choice::GlossDecision>,
+    pub repeated_potential: bool,
+    pub object_potential: bool,
     pub own_error: Option<crate::own_error::OwnErrorDecision>,
     pub table_name: TableName,
 }
@@ -1217,6 +1221,29 @@ impl Token {
         let root = &lemma[..lemma.len() - dictionary_kana.len_utf8()];
         (!root.is_empty() && self.surface.ends_with(row.irrealis))
             .then(|| format!("{root}{}す", row.irrealis))
+    }
+
+    pub fn is_potential_of_godan(&self, base: &Token) -> bool {
+        if !self.is(pos::VERB)
+            || !self.conjugation_type.is(ctype::SHIMO_ICHIDAN)
+            || !base.conjugation_type.is(ctype::GODAN)
+        {
+            return false;
+        }
+        if self.lemma == base.lemma {
+            return self.is_godan_potential_verb();
+        }
+        let base_lemma = base.lemma_base_untagged();
+        let Some((u_row, e_row)) = base_lemma
+            .chars()
+            .next_back()
+            .and_then(|u_row| Some((u_row, u_row_to_e_row(u_row)?)))
+        else {
+            return false;
+        };
+        let own_root = self.lemma_base_untagged().strip_suffix('る');
+        own_root.and_then(|root| root.strip_suffix(e_row))
+            == Some(&base_lemma[..base_lemma.len() - u_row.len_utf8()])
     }
 
     pub fn is_godan_potential_verb(&self) -> bool {

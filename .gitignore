@@ -28,8 +28,10 @@
 !/README.*.md
 /generated/
 !/data/analysis/chinese_only_han.txt
+!/data/analysis/kanji_name_units.tsv
 !/data/analysis/kanji_names.tsv
 !/data/analysis/katakana_fragments.tsv
+!/data/analysis/katakana_own_headword.tsv
 !/data/analysis/katakana_spellings.tsv
 !/data/analysis/katakana_words.tsv
 !/data/analysis/kyujitai.tsv

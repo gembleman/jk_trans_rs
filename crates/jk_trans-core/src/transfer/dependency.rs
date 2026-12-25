@@ -2,6 +2,7 @@ use crate::token::pos;
 use crate::ja_form::JaForm;
 use super::boundary::BoundaryPurpose;
 use super::bunsetsu::{Bunsetsu, BunsetsuKind, SegRule};
+use super::phrase::is_punctuation;
 use super::token_origins::Origins;
 use crate::token::Token;
 
@@ -12,7 +13,7 @@ pub fn adnominal_heads(
 ) -> Vec<Option<usize>> {
     let mut heads = vec![None; segments.len()];
     for (index, segment) in segments.iter().enumerate() {
-        if !is_adnominal_type(tokens, segment) {
+        if !is_adnominal_type(tokens, segment) || is_said_again(tokens, segment) {
             continue;
         }
         heads[index] = find_adnominal_head(tokens, origins, segments, index + 1);
@@ -23,6 +24,25 @@ pub fn adnominal_heads(
         }
     }
     heads
+}
+
+const MIN_REPEATED_TOKENS: usize = 2;
+
+pub fn is_said_again(tokens: &[Token], segment: &Bunsetsu) -> bool {
+    let end = segment.span.end;
+    if segment.kind != BunsetsuKind::Predicate || end >= tokens.len() {
+        return false;
+    }
+    let start = tokens[..end].iter().rposition(is_punctuation).map_or(0, |at| at + 1);
+    let stop = tokens[end..].iter().position(is_punctuation).map_or(tokens.len(), |at| end + at);
+    let run = &tokens[start..stop];
+    let said = end - start;
+    stop > end
+        && (MIN_REPEATED_TOKENS..=said).any(|unit| {
+            said % unit == 0
+                && run.len() % unit == 0
+                && run.iter().zip(&run[unit..]).all(|(first, again)| first.surface == again.surface)
+        })
 }
 
 fn find_adnominal_head(
@@ -89,7 +109,7 @@ fn find_adnominal_head(
 }
 
 pub fn is_noun_suru_verb(tokens: &[Token], segment: &Bunsetsu) -> bool {
-    segment.rule_id == SegRule::SuruVerb
+    matches!(segment.rule_id, SegRule::SuruVerb | SegRule::SuruDekiru)
         && segment.kind == BunsetsuKind::Predicate
         && !segment.content.is_empty()
         && tokens[segment.content.start].is(pos::NOUN)

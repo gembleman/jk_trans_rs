@@ -6,6 +6,7 @@ use crate::transfer::RewriteTokGuard;
 use crate::transfer::grammar::nominal_chain::reading;
 
 pub mod arise_noun;
+pub mod same_noun_frame;
 pub mod time_span_noun;
 pub mod classical_ri;
 pub mod hada_adjective;
@@ -27,10 +28,13 @@ pub fn name_of(id: u16) -> &'static str {
     RewriteTokGuard::NAMES[id as usize]
 }
 
+pub type Neighbor<'f, 't> = &'f dyn Fn(isize) -> Option<&'t Token>;
+
 #[derive(Clone, Copy)]
 enum GuardFn {
     Token(fn(&Token) -> bool),
     Dictionary(fn(&Token, &Dictionary) -> bool),
+    Neighbors(for<'f, 't> fn(Neighbor<'f, 't>) -> bool),
 }
 
 fn resolved() -> &'static [GuardFn] {
@@ -41,28 +45,34 @@ fn resolved() -> &'static [GuardFn] {
     })
 }
 
-pub fn token_guard_by_id(id: u16, token: &Token, dictionary: &Dictionary) -> bool {
+pub fn token_guard_by_id(
+    id: u16,
+    token: &Token,
+    near: Neighbor,
+    dictionary: &Dictionary,
+) -> bool {
     match resolved()[id as usize] {
         GuardFn::Token(guard) => guard(token),
         GuardFn::Dictionary(guard) => guard(token, dictionary),
+        GuardFn::Neighbors(guard) => guard(near),
     }
 }
 
 pub fn table_guard_by_name(name: &str, token: &Token) -> bool {
     match resolved()[id_of(name) as usize] {
         GuardFn::Token(guard) => guard(token),
-        GuardFn::Dictionary(_) => panic!("{}", dictionary_guard_in_table(name)),
+        GuardFn::Dictionary(_) | GuardFn::Neighbors(_) => panic!("{}", line_guard_in_table(name)),
     }
 }
 
-fn dictionary_guard_in_table(name: &str) -> String {
-    format!("ex= guard {name} cannot be used in a table: the check needs a dictionary (table evaluation has none)")
+fn line_guard_in_table(name: &str) -> String {
+    format!("ex= guard {name} cannot be used in a table: the check needs a dictionary or the line (table evaluation has neither)")
 }
 
 pub fn check_table_guards(names: &[impl AsRef<str>]) -> Result<(), String> {
-    let needs_dictionary = |name: &&str| matches!(resolved()[id_of(name) as usize], GuardFn::Dictionary(_));
-    match names.iter().map(|name| name.as_ref()).find(needs_dictionary) {
-        Some(name) => Err(dictionary_guard_in_table(name)),
+    let needs_line = |name: &&str| !matches!(resolved()[id_of(name) as usize], GuardFn::Token(_));
+    match names.iter().map(|name| name.as_ref()).find(needs_line) {
+        Some(name) => Err(line_guard_in_table(name)),
         None => Ok(()),
     }
 }
@@ -79,8 +89,11 @@ fn guard_fn(guard: RewriteTokGuard) -> GuardFn {
         RewriteTokGuard::RenyouLemmaIchidanListed => GuardFn::Dictionary(restore_verb::renyou_lemma_ichidan_listed),
         RewriteTokGuard::LightVerbEventNoun => GuardFn::Token(restore_verb::light_verb_event_noun),
         RewriteTokGuard::RenyouNounVerbVerbal => GuardFn::Dictionary(restore_verb::renyou_noun_verb_verbal),
+        RewriteTokGuard::RenyouNounGlossOfVerb => GuardFn::Dictionary(restore_verb::renyou_noun_gloss_of_verb),
         RewriteTokGuard::RenyouNounIchidanVerbal => GuardFn::Dictionary(restore_verb::renyou_noun_ichidan_verbal),
         RewriteTokGuard::SuruCollocationListed => GuardFn::Dictionary(restore_verb::suru_collocation_listed),
+        RewriteTokGuard::DictionarySuruNoun => GuardFn::Token(restore_verb::dictionary_suru_noun),
+        RewriteTokGuard::NounDoesAsOwnVerb => GuardFn::Dictionary(restore_verb::noun_does_as_own_verb),
         RewriteTokGuard::OwnSahenVerbListed => GuardFn::Dictionary(restore_verb::own_sahen_verb_listed),
         RewriteTokGuard::NaruCompoundListed => GuardFn::Dictionary(restore_verb::naru_compound_listed),
         RewriteTokGuard::SugiCompoundNounListed => GuardFn::Dictionary(sugi_dewa::sugi_compound_noun_listed),
@@ -96,6 +109,10 @@ fn guard_fn(guard: RewriteTokGuard) -> GuardFn {
         RewriteTokGuard::NaiIdiomNounListed => GuardFn::Dictionary(nai_idiom::nai_idiom_noun_listed),
         RewriteTokGuard::ShapedPredicateHead => GuardFn::Dictionary(shaped_head::shaped_predicate_head),
         RewriteTokGuard::CountingUnit => GuardFn::Token(reading::is_counting_unit),
+        RewriteTokGuard::IntransitiveGodanPartner => {
+            GuardFn::Token(crate::verb_transitivity::has_intransitive_godan_partner)
+        }
         RewriteTokGuard::GodanPotentialForm => GuardFn::Token(Token::is_godan_potential_verb),
+        RewriteTokGuard::FramedBySameNoun => GuardFn::Neighbors(same_noun_frame::framed_by_same_noun),
     }
 }

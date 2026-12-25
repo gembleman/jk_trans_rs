@@ -1,3 +1,4 @@
+use jk_trans_rules_ir::char_class::{is_feeling_mark, is_heart_or_note, is_pictograph};
 use jk_trans_text::letters;
 use super::*;
 
@@ -86,10 +87,58 @@ pub fn is_literal_newline_span(tokens: &[Token], span: &NormalizedSpan) -> bool 
             .is_some_and(|token| token.surface.as_ref() == "n")
 }
 
-pub const EXTENDED_TERMINAL_SYMBOLS: &str = "っッぅぁぃぇぉゃゅょー〜~♪☆★♡♥―—";
+pub const EXTENDED_TERMINAL_SYMBOLS: &str = "っッぅぁぃぇぉゃゅょー〜~☆★―—";
 
 pub fn is_extended_terminal_symbol(character: char) -> bool {
-    EXTENDED_TERMINAL_SYMBOLS.contains(character)
+    EXTENDED_TERMINAL_SYMBOLS.contains(character) || is_heart_or_note(character)
+}
+
+fn ends_clause(token: &Token) -> bool {
+    token.is(pos::VERB)
+        || token.is(pos::ADJECTIVE)
+        || token.is(pos::AUX_VERB)
+        || token.is(pos::ADJECTIVAL_NOUN)
+        || token.is(pos::FINAL_PARTICLE)
+        || token.is(pos::INTERJECTION)
+        || (!token.surface.is_empty()
+            && token.surface.chars().all(|c| STRICT_TERMINAL_PUNCT.contains(c)))
+}
+
+fn is_feeling_token(token: &Token) -> bool {
+    !token.surface.is_empty() && token.surface.chars().all(is_feeling_mark)
+}
+
+fn has_heart_or_note(token: &Token) -> bool {
+    token.surface.chars().any(is_heart_or_note)
+}
+
+pub fn feeling_mark_ends_at(tokens: &[Token], end: usize) -> bool {
+    let run = &tokens[..end];
+    let Some(last) = run.last().filter(|last| is_feeling_token(last)) else {
+        return false;
+    };
+    has_heart_or_note(last)
+        || run.iter().rev().find(|token| !is_feeling_token(token)).is_some_and(ends_clause)
+}
+
+pub fn has_clause_feeling_mark<'a>(tokens: impl Iterator<Item = &'a Token>) -> bool {
+    let mut after_clause = false;
+    let mut pending = false;
+    for token in tokens {
+        if is_feeling_token(token) {
+            if has_heart_or_note(token) {
+                return true;
+            }
+            pending |= after_clause && token.surface.chars().any(is_pictograph);
+            continue;
+        }
+        if pending && !token.is_particle_or_aux() {
+            return true;
+        }
+        pending = false;
+        after_clause = ends_clause(token);
+    }
+    pending
 }
 
 pub fn is_comma_span(tokens: &[Token], span: &NormalizedSpan) -> bool {
@@ -108,26 +157,56 @@ pub fn symbol_surfaces<'a>(
     event_surface.into_iter().chain(span_tokens.iter().map(|view| view.surface.as_ref()))
 }
 
+fn is_spoken_kana(letter: char) -> bool {
+    ('ぁ'..='ゖ').contains(&letter)
+        || matches!(letter, 'ー' | 'ッ' | 'ァ' | 'ィ' | 'ゥ' | 'ェ' | 'ォ' | 'ャ' | 'ュ' | 'ョ')
+}
+
+fn modifies_past_blank<'a>(
+    tokens: &'a [Token],
+    origins: Origins<'a>,
+    current: &Bunsetsu,
+    following: &[Bunsetsu],
+) -> bool {
+    let shown = |span: &NormalizedSpan| {
+        tokens[span.start..span.end].iter().filter(|token| !token.surface.is_empty())
+    };
+    let ends_adnominal = shown(&current.span).next_back().is_some_and(|last| {
+        (last.is(pos::VERB) || last.is(pos::ADJECTIVE) || last.is(pos::AUX_VERB))
+            && (last.form.is(JaForm::Terminal) || last.form.is(JaForm::Adnominal))
+    });
+    ends_adnominal
+        && following
+            .iter()
+            .find(|segment| {
+                symbol_surfaces(tokens, origins, segment)
+                    .any(|surface| !surface.is_empty() && !is_comma_surface(surface))
+            })
+            .and_then(|segment| shown(&segment.span).next())
+            .is_some_and(|first| {
+                first.is_nominal_word()
+                    || first.is(pos::ADJECTIVAL_NOUN)
+                    || first.is(pos::ADNOMINAL)
+                    || first.is(pos::PREFIX)
+                    || first.form.is(JaForm::Adnominal)
+            })
+}
+
 pub fn next_is_name_symbol<'a>(
     tokens: &'a [Token],
     origins: Origins<'a>,
     current: &Bunsetsu,
-    next: Option<&Bunsetsu>,
-    after_next: Option<&Bunsetsu>,
+    following: &[Bunsetsu],
 ) -> bool {
-    next.filter(|next| next.kind == BunsetsuKind::Symbol).is_some_and(|next| {
-        let surfaces = symbol_surfaces(tokens, origins, next);
-        surfaces.clone().next().is_some()
-            && surfaces.clone().all(|surface| surface.chars().all(letters::is_alphanumeric))
-            && (!{
-                let mut letters = surfaces.flat_map(|surface| surface.chars()).peekable();
-                letters.peek().is_some()
-                    && letters.all(|c| {
-                        ('ぁ'..='ゖ').contains(&c)
-                            || matches!(c, 'ー' | 'ッ' | 'ァ' | 'ィ' | 'ゥ' | 'ェ' | 'ォ' | 'ャ' | 'ュ' | 'ョ')
-                    })
-            } || (!current.span.is_empty() && tokens[current.span.end - 1].surface.as_ref() == "の")
-                || after_next.is_some_and(|after| after.kind != BunsetsuKind::Symbol))
+    following.first().filter(|next| next.kind == BunsetsuKind::Symbol).is_some_and(|next| {
+        let mut letters = symbol_surfaces(tokens, origins, next).flat_map(str::chars);
+        if letters.clone().next().is_none() {
+            return modifies_past_blank(tokens, origins, current, following);
+        }
+        letters.clone().all(letters::is_alphanumeric)
+            && (!letters.all(is_spoken_kana)
+                || (!current.span.is_empty() && tokens[current.span.end - 1].surface.as_ref() == "の")
+                || following.get(1).is_some_and(|after| after.kind != BunsetsuKind::Symbol))
     })
 }
 
@@ -166,10 +245,11 @@ pub const CLOSING_BRACKET_ONLY_PUNCT: &str = ")]」』】〉》>”’〕";
 
 const STAGE_DIRECTION_OPEN: &str = "(";
 const STAGE_DIRECTION_CLOSE: &str = ")";
-const STAGE_DIRECTION_PAUSE_MARKS: &str = "♪♫〜~/";
+pub const STAGE_DIRECTION_PAUSE_MARKS: &str = "〜~/、";
+pub const STAGE_DIRECTION_END_MARKS: &str = "〜~/、。";
 
-fn is_stage_direction_pause(token: &Token) -> bool {
-    token.surface.chars().all(|character| STAGE_DIRECTION_PAUSE_MARKS.contains(character))
+fn is_stage_direction_pause(token: &Token, marks: &str) -> bool {
+    token.surface.chars().all(|character| marks.contains(character) || is_heart_or_note(character))
 }
 
 fn opener_follows_nominal<'a>(mut before: impl DoubleEndedIterator<Item = &'a Token>) -> Option<bool> {
@@ -187,11 +267,16 @@ fn opener_follows_nominal<'a>(mut before: impl DoubleEndedIterator<Item = &'a To
     None
 }
 
+pub fn is_within_stage_direction<'a>(before: impl DoubleEndedIterator<Item = &'a Token>) -> bool {
+    opener_follows_nominal(before).is_some()
+}
+
 pub fn ends_stage_direction<'a>(
     before: impl DoubleEndedIterator<Item = &'a Token>,
     mut after: impl Iterator<Item = &'a Token>,
+    marks: &str,
 ) -> bool {
-    let close = after.find(|token| !is_stage_direction_pause(token));
+    let close = after.find(|token| !is_stage_direction_pause(token, marks));
     if close.is_some_and(|mark| mark.surface.as_ref() != STAGE_DIRECTION_CLOSE) {
         return false;
     }

@@ -1,0 +1,9 @@
+phase grammar
+
+use common::people::{%ANIMATE}
+
+rule own_thing_after_no.command = (< [p=代名詞 sc=first_person_pronoun_lemma|second_person_pronoun|person_pronoun | p=代名詞 l=誰|彼|彼女 | l=自分 | %ANIMATE]) [p=助詞-格助詞 s=の]{retag(助詞-準体助詞, "=")} (> [p=動詞 !l=다$ !l=為る|成る|有る|居る|言う|知る|分かる|出来る f=命令形] [p=助詞-終助詞]* [EOS | p=補助記号-句点])
+rule own_thing_after_no.te_form = (< [p=代名詞 sc=first_person_pronoun_lemma|second_person_pronoun|person_pronoun | p=代名詞 l=誰|彼|彼女 | l=自分 | %ANIMATE]) [p=助詞-格助詞 s=の]{retag(助詞-準体助詞, "=")}
+    (> [p=動詞 !l=다$ !l=為る|成る|有る|居る|言う|知る|分かる|出来る f=連用形] [p=助詞-接続助詞 s=て|で] [s=も]? [l=良い|欲しい|下さる|呉れる|見る|貰う|上げる]? [p=助詞-終助詞]* [EOS | p=補助記号-句点])
+rule own_thing_after_no.ending = (< [p=代名詞 sc=first_person_pronoun_lemma|second_person_pronoun|person_pronoun | p=代名詞 l=誰|彼|彼女 | l=自分 | %ANIMATE]) [p=助詞-格助詞 s=の]{retag(助詞-準体助詞, "=")}
+    (> [p=動詞 !l=다$ !l=為る|成る|有る|居る|言う|知る|分かる|出来る] [p=助動詞 l=ます|ない|たい]*2 [p=助詞-接続助詞 s=で]? [l=下さる]? [p=助詞-終助詞]* [EOS | p=補助記号-句点])

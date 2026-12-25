@@ -2,7 +2,6 @@ phase common
 
 class phrase_person_set_lemma sense = 皆 皆さん 皆様 みんな みなさん 全員 御前等 お前ら 本当 一体 ほんと いったい
 class phrase_person_set_surface = 皆 皆さん 皆様 みんな みなさん 全員 お前ら ほんと 本当 一体
-class phrase_dou_surface = どう ど
 class phrase_no_particle_surface = の のぉ のォ ん
 class kakari_linking_ni_lemma sense = よう ため
 class kakari_conjunction_a_surface = ながら つつ

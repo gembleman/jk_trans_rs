@@ -1,5 +1,5 @@
 use std::marker::PhantomData;
-use std::ops::Deref;
+use std::ops::{Deref, RangeInclusive};
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU8, AtomicU32, Ordering};
 
@@ -32,6 +32,10 @@ const SEG_UNKNOWN: u32 = 0;
 const SEG_NONE: u32 = 1;
 const SEG_BASE: u32 = 2;
 const LINE_INDEX: usize = 0;
+const WALK_UNKNOWN: u32 = 0;
+const WALK_STOPPED: u32 = 1;
+const WALK_EXHAUSTED: u32 = 2;
+const WALK_FOUND_BASE: u32 = 3;
 
 pub trait FactEnum: Copy {
     fn from_ordinal(ordinal: u8) -> Self;
@@ -132,16 +136,46 @@ fn line_aware_index(scope: fact::Scope, index: usize) -> usize {
     if scope == fact::Scope::Line { LINE_INDEX } else { index }
 }
 
+#[derive(Clone, Copy)]
 enum Walk {
     Found(usize),
     Stopped,
     Exhausted,
 }
 
+impl Walk {
+    fn encode(self) -> u32 {
+        match self {
+            Walk::Found(target) => target as u32 + WALK_FOUND_BASE,
+            Walk::Stopped => WALK_STOPPED,
+            Walk::Exhausted => WALK_EXHAUSTED,
+        }
+    }
+
+    fn decode(code: u32) -> Option<Self> {
+        match code {
+            WALK_UNKNOWN => None,
+            WALK_STOPPED => Some(Walk::Stopped),
+            WALK_EXHAUSTED => Some(Walk::Exhausted),
+            found => Some(Walk::Found((found - WALK_FOUND_BASE) as usize)),
+        }
+    }
+}
+
+fn outcome_depends_on_candidate_only(
+    def: &fact::ScanDef<'static>,
+    rules: &[fact::WalkRule<'static>],
+) -> bool {
+    def.limit.is_none()
+        && matches!(def.dir, Dir::Ahead | Dir::Back)
+        && !rules.iter().any(|rule| matches!(rule, fact::WalkRule::Skip { once: true, .. }))
+}
+
 #[derive(Default)]
 pub struct FactMemo {
     cells: OnceLock<Vec<AtomicU8>>,
     seg_cells: OnceLock<Vec<AtomicU32>>,
+    walk_cells: OnceLock<Vec<OnceLock<Vec<AtomicU32>>>>,
     active_native: AtomicU32,
     bypass_depth: AtomicU32,
     morau_bindings: OnceLock<Box<[MorauBinding]>>,
@@ -327,7 +361,7 @@ impl<'a> FactEnv<'a> {
     fn evaluate_seg_scan(&self, scan: SegScan, base: usize) -> Option<usize> {
         let id = scan.0 as usize;
         self.memoized_seg(Owner::Scan(scan.0), baked_rules_data().context_seg_scan_slots[id], base, || {
-            self.walk_target(scan_def(scan.0), base)
+            self.walk_target(scan.0, base)
         })
     }
 
@@ -339,7 +373,7 @@ impl<'a> FactEnv<'a> {
     fn evaluate_scan(&self, scan: BoolScan, base: usize) -> bool {
         let id = scan.0 as usize;
         self.memoized(Owner::Scan(scan.0), baked_rules_data().context_facts.len() + id, base, || {
-            self.run_scan(scan_def(scan.0), base)
+            self.run_scan(scan.0, base)
         })
     }
 
@@ -541,53 +575,100 @@ impl<'a> FactEnv<'a> {
         }
     }
 
-    fn run_scan(&self, def: &fact::ScanDef<'static>, base: usize) -> bool {
+    fn run_scan(&self, scan: ContextScan, base: usize) -> bool {
+        let def = scan_def(scan);
         match def.result {
-            ScanResult::First { rules, end } => self.walk(def, rules, end, base),
-            ScanResult::Latest { .. } => self.latest(def, base).is_some(),
+            ScanResult::First { rules, end } => self.walk(scan, rules, end, base),
+            ScanResult::Latest { .. } => self.latest(scan, base).is_some(),
             ScanResult::Target { .. } => unreachable!("seg scan read as bool"),
         }
     }
 
-    fn walk(&self, def: &fact::ScanDef<'static>, rules: &[fact::WalkRule<'static>], end: bool, base: usize) -> bool {
-        match self.walk_rules(def, rules, false, base) {
+    fn walk(
+        &self,
+        scan: ContextScan,
+        rules: &[fact::WalkRule<'static>],
+        end: bool,
+        base: usize,
+    ) -> bool {
+        match self.walk_rules(scan, rules, false, base) {
             Walk::Found(_) => true,
             Walk::Stopped => false,
             Walk::Exhausted => end,
         }
     }
 
-    fn walk_target(&self, def: &fact::ScanDef<'static>, base: usize) -> Option<usize> {
-        let ScanResult::Target { rules } = def.result else { return None };
-        match self.walk_rules(def, rules, true, base) {
+    fn walk_target(&self, scan: ContextScan, base: usize) -> Option<usize> {
+        let ScanResult::Target { rules } = scan_def(scan).result else { return None };
+        match self.walk_rules(scan, rules, true, base) {
             Walk::Found(target) => Some(target),
             Walk::Stopped | Walk::Exhausted => None,
         }
     }
 
-    fn walk_rules(&self, def: &fact::ScanDef<'static>, rules: &[fact::WalkRule<'static>], target: bool, base: usize) -> Walk {
+    fn walk_cells(&self, scan: ContextScan) -> &OnceLock<Vec<AtomicU32>> {
+        let scans = self.memo.walk_cells.get_or_init(|| {
+            (0..baked_rules_data().context_scans.len()).map(|_| OnceLock::new()).collect()
+        });
+        &scans[scan as usize]
+    }
+
+    fn known_walk(&self, scan: ContextScan, position: usize) -> Option<Walk> {
+        let cells = self.memo.walk_cells.get()?[scan as usize].get()?;
+        Walk::decode(cells.get(position)?.load(Ordering::Relaxed))
+    }
+
+    fn remember_walk(&self, scan: ContextScan, positions: RangeInclusive<usize>, walk: Walk) {
+        let stride = self.segments.len().max(self.tokens.len()) + 1;
+        let cells = self
+            .walk_cells(scan)
+            .get_or_init(|| (0..stride).map(|_| AtomicU32::new(WALK_UNKNOWN)).collect());
+        for position in positions {
+            if let Some(cell) = cells.get(position) {
+                cell.store(walk.encode(), Ordering::Relaxed);
+            }
+        }
+    }
+
+    fn walk_rules(
+        &self,
+        scan: ContextScan,
+        rules: &[fact::WalkRule<'static>],
+        target: bool,
+        base: usize,
+    ) -> Walk {
+        let def = scan_def(scan);
         let Some(start) = self.segment_index(def.from, base) else { return Walk::Exhausted };
+        let shared = outcome_depends_on_candidate_only(def, rules);
         let mut next = self.first_candidate(def.dir, start);
+        let mut last = start;
         let mut examined = 0u16;
         let mut spent = 0u64;
-        loop {
+        let walk = 'walk: loop {
             if def.limit.is_some_and(|limit| examined >= limit) {
-                return Walk::Exhausted;
+                break Walk::Exhausted;
             }
             let Some(candidate) = next.filter(|candidate| *candidate < self.segments.len()) else {
-                return Walk::Exhausted;
+                break Walk::Exhausted;
             };
+            last = candidate;
+            if shared
+                && candidate != start
+                && let Some(known) = self.known_walk(scan, candidate)
+            {
+                break known;
+            }
             let mut skipped = false;
             for (position, rule) in rules.iter().enumerate() {
                 match *rule {
                     fact::WalkRule::Stop(expr) => {
                         if self.eval(&expr, candidate) {
-                            return Walk::Stopped;
+                            break 'walk Walk::Stopped;
                         }
                     }
                     fact::WalkRule::Find(expr) => {
                         if self.eval(&expr, candidate) {
-                            return Walk::Found(candidate);
+                            break 'walk Walk::Found(candidate);
                         }
                     }
                     fact::WalkRule::Skip { when, once } => {
@@ -603,11 +684,15 @@ impl<'a> FactEnv<'a> {
                 }
             }
             if target && !skipped {
-                return Walk::Found(candidate);
+                break Walk::Found(candidate);
             }
             examined += 1;
             next = self.next_candidate(def.dir, start, candidate);
+        };
+        if shared && last != start {
+            self.remember_walk(scan, start.min(last)..=start.max(last), walk);
         }
+        walk
     }
 
     fn first_candidate(&self, dir: Dir, start: usize) -> Option<usize> {
@@ -649,19 +734,61 @@ impl<'a> FactEnv<'a> {
         end <= start && self.sequence_passes(hit.elems, &self.tokens[first..end])
     }
 
-    fn latest(&self, def: &fact::ScanDef<'static>, base: usize) -> Option<usize> {
+    fn latest(&self, scan: ContextScan, base: usize) -> Option<usize> {
+        let def = scan_def(scan);
         let ScanResult::Latest { hits, stop } = def.result else { return None };
         let start = self.anchor_start(def, base)?;
         let floor = def.limit.map_or(0, |limit| start.saturating_sub(usize::from(limit)));
-        for position in (floor..start).rev() {
-            if stop.iter().any(|hit| self.sequence_at(hit, position, start)) {
-                return None;
-            }
-            if hits.iter().any(|hit| self.sequence_at(hit, position, start)) {
-                return Some(position + 1);
+        let reach_past_anchor = hits
+            .iter()
+            .chain(stop)
+            .map(|hit| hit.elems.len().saturating_sub(usize::from(hit.anchor)))
+            .max()
+            .unwrap_or(0);
+        let settled_below = match def.limit {
+            Some(_) => floor,
+            None => (start + 1).saturating_sub(reach_past_anchor.max(1)),
+        };
+        for position in (settled_below..start).rev() {
+            if let Some(walk) = self.latest_at(hits, stop, position, start) {
+                return found_position(walk);
             }
         }
-        None
+        if settled_below <= floor {
+            return None;
+        }
+        let mut lowest = settled_below;
+        let walk = loop {
+            let Some(position) = lowest.checked_sub(1) else { break Walk::Exhausted };
+            lowest = position;
+            let known = self.known_walk(scan, position);
+            if let Some(walk) = known.or_else(|| self.latest_at(hits, stop, position, start)) {
+                break walk;
+            }
+        };
+        self.remember_walk(scan, lowest..=settled_below - 1, walk);
+        found_position(walk)
+    }
+
+    fn latest_at(
+        &self,
+        hits: &[fact::HitSeq<'static>],
+        stop: &[fact::HitSeq<'static>],
+        position: usize,
+        start: usize,
+    ) -> Option<Walk> {
+        if stop.iter().any(|hit| self.sequence_at(hit, position, start)) {
+            return Some(Walk::Stopped);
+        }
+        let hit = hits.iter().any(|hit| self.sequence_at(hit, position, start));
+        hit.then_some(Walk::Found(position + 1))
+    }
+}
+
+fn found_position(walk: Walk) -> Option<usize> {
+    match walk {
+        Walk::Found(position) => Some(position),
+        Walk::Stopped | Walk::Exhausted => None,
     }
 }
 
@@ -907,6 +1034,7 @@ lazy_readers! {
         }
         fact {
             main_predicate_unmet => MAIN_PREDICATE_UNMET,
+            time_word_stays_bare => TIME_WORD_STAYS_BARE,
             te_wa_repeats => TE_WA_REPEATS,
             main_predicate_directs => MAIN_PREDICATE_DIRECTS,
             main_predicate_passive => MAIN_PREDICATE_PASSIVE,
@@ -950,6 +1078,7 @@ lazy_readers! {
             koto_frequency_before => KOTO_FREQUENCY_BEFORE,
             koto_habitual_before => KOTO_HABITUAL_BEFORE,
             koto_object_before => KOTO_OBJECT_BEFORE,
+            koto_filled_before => KOTO_FILLED_BEFORE,
             koto_sometimes_before => KOTO_SOMETIMES_BEFORE,
             koto_neg_adverb_before => KOTO_NEG_ADVERB_BEFORE,
             forced_manner_before => FORCED_MANNER_BEFORE,

@@ -5,8 +5,10 @@ use crate::ja_form::{CForm, JaForm};
 use super::*;
 use crate::kana_names::is_possible_name;
 use crate::semantic_class::{self, SemClass};
+use crate::noun_class::{NounClass, token_noun_classes};
 use crate::transfer::grammar::nominal_chain::{
-    NAME_RUN_MAX_TOKENS, is_name_honorific, is_suffix_name_before_honorific,
+    NAME_RUN_MAX_TOKENS, is_letter_name_piece, is_name_honorific, is_suffix_name_before_honorific,
+    names_a_body, sino_name_reading,
 };
 use crate::transfer::rewrite_table::CommonList;
 use jk_trans_text::kana_char::{hiragana_to_katakana, is_katakana_spelling};
@@ -274,6 +276,77 @@ fn retag_suffix_name_before_honorific(tokens: &mut SlottedTokens, document: &Nor
     }
 }
 
+fn is_body_tail(token: &Token) -> bool {
+    token_noun_classes(token).contains(&NounClass::Org)
+        || semantic_class::has_any_sym(
+            token.surface.sym(),
+            &[SemClass::DeOrgSuffix, SemClass::DeEventSuffix],
+        )
+}
+
+fn continues_spelling(token: &Token) -> bool {
+    token.is(pos::PREFIX)
+        || token.surface.chars().next_back().is_some_and(|last| {
+            is_unified_kanji(last) || last == '々' || is_katakana_spelling(last.encode_utf8(&mut [0; 4]))
+        })
+}
+
+fn is_name_split_in_letters(pieces: &[Token]) -> bool {
+    let is_one_letter = |token: &Token| token.surface.chars().count() == 1;
+    matches!(
+        pieces,
+        [given, suffix]
+            if given.is(pos::NOUN_PROPER_PERSON) && is_one_letter(given)
+                && suffix.is(pos::SUFFIX) && is_one_letter(suffix)
+    )
+}
+
+fn body_name_start(
+    tokens: &SlottedTokens,
+    document: &NormalizedDocument,
+    dictionary: &Dictionary,
+    tail: usize,
+) -> Option<usize> {
+    let pieces = tokens[..tail].iter().rev().take(NAME_RUN_MAX_TOKENS);
+    let start = tail - pieces.take_while(|token| is_letter_name_piece(token)).count();
+    let is_whole = !start.checked_sub(1).is_some_and(|before| continues_spelling(&tokens[before]));
+    if tail - start < 2 || !is_whole || !tokens.view(document).run_is_joined(start..tail + 1) {
+        return None;
+    }
+    let with_tail = joined_surface(&tokens[start..tail + 1]);
+    let is_whole_word = dictionary.lookup_gap(&with_tail, &tokens[tail].pos).is_some();
+    let is_bare_letter = tokens[tail].is(pos::NOUN) && tokens[tail].surface.chars().count() == 1;
+    let is_stray_letter = is_bare_letter && !is_name_split_in_letters(&tokens[start..tail]);
+    if is_whole_word || is_stray_letter || tokens[start].is(pos::PREFIX) {
+        return None;
+    }
+    let longer_tail = joined_surface(&tokens[tail - 1..tail + 1]);
+    let tail_takes_piece = dictionary.has_word(&longer_tail) || dictionary.has_compound_key(&longer_tail);
+    (!tail_takes_piece && !dictionary.has_compound_key(&with_tail) && names_a_body(dictionary, &tokens[start..tail]))
+        .then_some(start)
+}
+
+fn retag_body_name(
+    tokens: &mut SlottedTokens,
+    document: &NormalizedDocument,
+    dictionary: &Dictionary,
+) {
+    for tail in 2..tokens.len() {
+        if !is_body_tail(&tokens[tail]) {
+            continue;
+        }
+        let Some(start) = body_name_start(tokens, document, dictionary, tail) else { continue };
+        let joined: String = joined_surface(&tokens[start..tail]).into_owned();
+        if sino_name_reading(&joined).is_none() {
+            continue;
+        }
+        merge_suffix_name_run(tokens, start, tail);
+        let name = &mut tokens[tail - 1];
+        name.pos = pos!("名詞-固有名詞-一般");
+        name.mark.body_name = true;
+    }
+}
+
 fn retag_verbal_noun_read_as_name(tokens: &mut SlottedTokens, document: &NormalizedDocument) {
     for honorific in 1..tokens.len().saturating_sub(1) {
         let (name, tail) = (&tokens[honorific - 1], &tokens[honorific]);
@@ -388,4 +461,5 @@ pub fn retag_kana_name_runs(
     retag_kana_name_before_honorific(tokens, document);
     retag_suffix_name_before_honorific(tokens, document);
     retag_kanji_kun_n(tokens, document);
+    retag_body_name(tokens, document, dictionary);
 }

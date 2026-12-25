@@ -2,6 +2,7 @@ phase lexical
 
 extern guard arise_subject_noun(tok: Tok) -> bool pure
 extern guard time_span_noun(tok: Tok) -> bool pure
+extern guard framed_by_same_noun(tok: Tok) -> bool pure
 extern guard hada_adjective_listed(tok: Tok) -> bool pure
 extern guard ku_adverb_adjective_listed(tok: Tok) -> bool pure
 extern guard nai_idiom_noun_listed(tok: Tok) -> bool pure
@@ -11,13 +12,17 @@ mod predicate::comma_quote
 mod predicate::line_end_de, predicate::lone_particle
 mod predicate::pause_aux
 mod word::nan_to_iu select longest
+mod word::spoken_phrases
 mod word::everyday_phrase
+mod word::koko_span, word::suki_volition
+mod word::counting_call
 mod word::tamaru
 mod word::tamaru_tail
 mod word::tsutte
 mod word::kata_manner
 mod word::ari_acceptable
 mod word::honorific_advice
+mod idiom::tokoro_apology
 mod idiom::waste
 mod idiom::idiom_table select longest
 mod idiom::shomen_kiru select longest
@@ -25,6 +30,7 @@ mod idiom::ai_compound select longest
 mod idiom::grammar_table select longest
 mod idiom::ni_suginai select longest
 mod idiom::comment_phrase select longest
+mod word::face_make
 mod phrase_repair select longest
 mod particle::toka_listing, predicate::zu_nimo, predicate::tail_variants, predicate::particle_guess
 mod predicate::spoken_tails, predicate::fixed_openers
@@ -50,10 +56,10 @@ mod particle::stated_noun
 mod particle::which_ka select longest
 rust FormalNounRetag
 rust RepeatedNounConcur
-rust StageDirectionRenyou
 mod word::double_negation
-mod word::yokatta_dake, word::hidden_sense
+mod word::yokatta_dake, word::hidden_sense, word::yoku_adverb
 mod phrase_repair::spoken_frames
+mod phrase_repair::chat_forms
 mod phrase_repair::spoken_stacks
 mod phrase_repair::spoken_turns
 mod te_form::de_shite, word::iyaiya, word::iya_drawn, word::plain_tail, word::answer_level, word::pair_nouns, word::aruiwa
@@ -79,9 +85,9 @@ mod particle::kata_tail_particle select longest
 mod word::counter_words
 mod particle::kata_particle, particle::postposition, idiom::tokoro_scene, predicate::mitai_tail
 mod word::butsu, idiom::iza_tte, word::kudasare, contraction::nanzaa, contraction::sonja, word::muku
-mod te_form::tcha_pair, predicate::tagari_noun, predicate::tte_koto_end, particle::ne_quote, predicate::morai_tagaru
+mod te_form::tcha_pair, predicate::tagari_noun, predicate::tte_koto_end, predicate::rumor_hearsay, particle::ne_quote, predicate::morai_tagaru
 mod word::praise, predicate::pause_nai, contraction::ru_contracted, nashi, word::among
-mod idiom::ka_nai_ka_uchi, word::tari_adverb, word::paired_action, word::uchi_pronoun, word::jibun_pronoun, word::kana_one, word::mama_orth, word::michi_route, word::noun_sense, word::yukkuri_rest, word::weather_predicate, word::sugu, predicate::suffix_form
+mod idiom::ka_nai_ka_uchi, word::tari_adverb, word::paired_action, word::uchi_pronoun, word::jibun_pronoun, word::kana_one, word::mama_orth, word::michi_route, word::noun_sense, word::span_and_skill, word::yukkuri_rest, word::weather_predicate, word::sugu, predicate::suffix_form
 mod word::yatara, word::biku, word::goku_gulp, word::dekiru_sense, word::koto_talk, word::verb_sense, word::goro_counter, word::gozonji, idiom::ikaga_adverb, idiom::noun_set_phrases, te_form::te_kuru
 mod te_form::te_permission, te_form::te_reaction
 mod word::everyday_sense, word::kigae_noun, word::kara_ga, word::kusai_tail, word::set_saying, word::ukagau_visit, word::action_sounds
@@ -92,7 +98,7 @@ mod idiom::made_mo_nai, idiom::moushi_de, idiom::uso_tsukeru, idiom::nani_yori, 
 mod idiom::baka_na, idiom::oyasui_goyou, idiom::namaiki_iu
 mod word::modifier_sense, word::sou_response, predicate::entrust_declaration
 mod word::distal_sense
-mod word::judged_words, predicate::rhetorical_janai
+mod word::judged_words, word::school_year, word::family_by_law, predicate::rhetorical_janai
 mod word::rough_speech
 mod word::yori_source
 mod word::naka_amid

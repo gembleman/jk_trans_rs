@@ -1,9 +1,11 @@
 use crate::token::{ctype, pos};
 use crate::ja_form::JaForm;
-use crate::transfer::context::punct::is_closing_quote_surface;
+use crate::transfer::context::punct::{has_clause_feeling_mark, is_closing_quote_surface};
 use crate::semantic_class::{self, SemClass};
 use std::borrow::Cow;
-use std::cell::OnceCell;
+use std::cell::{OnceCell, RefCell};
+use std::ops::{ControlFlow, Deref, DerefMut, Index, IndexMut, Range, RangeFrom, RangeFull, RangeTo};
+use std::slice::SliceIndex;
 use super::token_origins::SlottedOwned;
 use super::*;
 use crate::dictionary::{CollocationParts, CollocationTable, CollocationVoice, LeadParticle};
@@ -178,8 +180,165 @@ pub(super) struct TransferPlanner<'a> {
 }
 
 #[derive(Clone)]
+struct Lookback<V>(RefCell<Vec<(usize, V)>>);
+
+impl<V: Copy + Default> Lookback<V> {
+    fn over(
+        &self,
+        nodes: &[PlanNode],
+        step: impl Fn(&PlanNode) -> ControlFlow<V, V>,
+        join: fn(V, V) -> V,
+    ) -> V {
+        let mut marks = self.0.borrow_mut();
+        let (known, known_value) = marks.last().copied().unwrap_or_default();
+        let mut found = V::default();
+        let mut at = nodes.len();
+        while at > known {
+            at -= 1;
+            match step(&nodes[at]) {
+                ControlFlow::Continue(value) => found = join(found, value),
+                ControlFlow::Break(value) => {
+                    found = join(found, value);
+                    break;
+                }
+            }
+            if at == known {
+                found = join(found, known_value);
+            }
+        }
+        if nodes.len() == known {
+            return known_value;
+        }
+        marks.push((nodes.len(), found));
+        found
+    }
+
+    fn forget_beyond(&mut self, len: usize) {
+        let marks = self.0.get_mut();
+        while marks.last().is_some_and(|&(marked, _)| marked > len) {
+            marks.pop();
+        }
+    }
+}
+
+#[derive(Clone)]
+pub(super) struct PlanNodes {
+    nodes: Vec<PlanNode>,
+    compound_agent: Lookback<voice::CompoundAgentScan>,
+    clause: Lookback<Option<predicate::ClauseLookback>>,
+}
+
+impl PlanNodes {
+    fn changed_from(&mut self, at: usize) {
+        self.compound_agent.forget_beyond(at);
+        self.clause.forget_beyond(at);
+    }
+
+    pub(super) fn push(&mut self, node: PlanNode) {
+        self.nodes.push(node);
+    }
+
+    pub(super) fn pop(&mut self) -> Option<PlanNode> {
+        let popped = self.nodes.pop();
+        self.changed_from(self.nodes.len());
+        popped
+    }
+
+    pub(super) fn truncate(&mut self, len: usize) {
+        self.changed_from(len);
+        self.nodes.truncate(len);
+    }
+
+    pub(super) fn get_mut(&mut self, at: usize) -> Option<&mut PlanNode> {
+        self.changed_from(at);
+        self.nodes.get_mut(at)
+    }
+
+    pub(super) fn last_mut(&mut self) -> Option<&mut PlanNode> {
+        self.changed_from(self.nodes.len().saturating_sub(1));
+        self.nodes.last_mut()
+    }
+
+    pub(super) fn into_vec(self) -> Vec<PlanNode> {
+        self.nodes
+    }
+}
+
+impl From<Vec<PlanNode>> for PlanNodes {
+    fn from(nodes: Vec<PlanNode>) -> Self {
+        let compound_agent = Lookback(RefCell::default());
+        let clause = Lookback(RefCell::default());
+        Self { nodes, compound_agent, clause }
+    }
+}
+
+impl Deref for PlanNodes {
+    type Target = Vec<PlanNode>;
+
+    fn deref(&self) -> &Vec<PlanNode> {
+        &self.nodes
+    }
+}
+
+impl DerefMut for PlanNodes {
+    fn deref_mut(&mut self) -> &mut Vec<PlanNode> {
+        self.changed_from(0);
+        &mut self.nodes
+    }
+}
+
+pub(super) trait NodeIndex: SliceIndex<[PlanNode]> {
+    fn first_reached(&self) -> usize;
+}
+
+impl NodeIndex for usize {
+    fn first_reached(&self) -> usize {
+        *self
+    }
+}
+
+impl NodeIndex for Range<usize> {
+    fn first_reached(&self) -> usize {
+        self.start
+    }
+}
+
+impl NodeIndex for RangeFrom<usize> {
+    fn first_reached(&self) -> usize {
+        self.start
+    }
+}
+
+impl NodeIndex for RangeTo<usize> {
+    fn first_reached(&self) -> usize {
+        0
+    }
+}
+
+impl NodeIndex for RangeFull {
+    fn first_reached(&self) -> usize {
+        0
+    }
+}
+
+impl<I: NodeIndex> Index<I> for PlanNodes {
+    type Output = I::Output;
+
+    fn index(&self, at: I) -> &I::Output {
+        &self.nodes[at]
+    }
+}
+
+impl<I: NodeIndex> IndexMut<I> for PlanNodes {
+    fn index_mut(&mut self, at: I) -> &mut I::Output {
+        self.changed_from(at.first_reached());
+        &mut self.nodes[at]
+    }
+}
+
+#[derive(Clone)]
 pub(super) struct PlannerState {
-    pub(super) nodes: Vec<PlanNode>,
+    pub(super) nodes: PlanNodes,
     pub(super) chain_trace_lines: Vec<String>,
     pub(super) census: Census,
     pub(super) fallback_count: usize,
@@ -363,7 +522,7 @@ fn census_kind_of(kind: BunsetsuKind) -> usize {
 }
 
 pub(super) fn is_written_line(tokens: &[Token]) -> bool {
-    !tokens.iter().any(is_spoken_marker)
+    !tokens.iter().any(is_spoken_marker) && !has_clause_feeling_mark(tokens.iter())
 }
 
 pub(super) fn is_polite_line(tokens: &[Token]) -> bool {
@@ -380,7 +539,7 @@ pub(super) fn is_spoken_marker(token: &Token) -> bool {
     let exclaiming_mark = || {
         token.is(pos::SUPPLEMENTARY_SYMBOL)
             && (token.is_elongation_tilde()
-                || matches!(token.surface.as_ref(), "!" | "?" | "…" | "♪" | "♥"))
+                || matches!(token.surface.as_ref(), "!" | "?" | "…"))
     };
     let explanatory_n = || token.is(pos::NOMINALIZING_PARTICLE) && token.surface.as_ref() == "ん";
     let spoken_contraction = || {

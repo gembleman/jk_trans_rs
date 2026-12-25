@@ -22,6 +22,11 @@ table nominal_pattern : NominalPatternRow select first {
     row np_shidai_dewa: "joined" ; [p=名詞 l=次第 ; p=助詞-格助詞 s=で ; p=助詞-係助詞 s=は] ; p=名詞|接尾辞-名詞的|代名詞 ; _ => Word("에 따라서")
     row np_shidai_de: "joined" ; [p=名詞 l=次第 ; p=助詞-格助詞 s=で] ; p=名詞|接尾辞-名詞的|代名詞 ; _ => Word("에 따라")
     row np_shidai_as_soon_as: "joined" ; [p=名詞 l=次第] ; p=名詞-普通名詞-サ変可能 ; _ => Word(" 대로")
+    row np_ate_no: "joined" ; [p=接尾辞 l=宛て ; p=助詞-格助詞 s=の] ; p=代名詞 nc=person ; _ => Word("에게 온")
+    row np_sousou_ni: "joined" ; [p=名詞 l=早々 ; p=助詞-格助詞 s=に] ; p=名詞-普通名詞-サ変可能 ; _ => Word("하자마자")
+    row np_sousou_no: "joined" ; [p=名詞 l=早々 ; p=助詞-格助詞 s=の] ; p=名詞-普通名詞-サ変可能 ; _ => Word(" 직후의")
+    row np_sousou_de: "joined" ; [p=名詞 l=早々 ; p=助詞-格助詞|助動詞 s=で] ; p=名詞-普通名詞-サ変可能 ; _ => Word("한 지 얼마 안 돼서")
+    row np_sousou_bare: "joined" ; [p=名詞 l=早々] ; p=名詞-普通名詞-サ変可能 ; _ => Word("하자마자")
 }
 
 table nominal_structure : NominalStructureRow select first {
@@ -30,4 +35,8 @@ table nominal_structure : NominalStructureRow select first {
     row ns_shidai_da: "joined" ; [p=名詞 l=次第 ; p=助動詞 l=だ s=だ] ; p=名詞|接尾辞-名詞的|代名詞 => Holds
     row ns_shidai_desu: "joined" ; [p=名詞 l=次第 ; p=助動詞 l=です s=です] ; p=名詞|接尾辞-名詞的|代名詞 => Holds
     row ns_shidai_bare: "joined" ; [p=名詞 l=次第] ; p=名詞-普通名詞-サ変可能 => Holds
+    row ns_sousou_ni: "joined" ; [p=名詞 l=早々 ; p=助詞-格助詞 s=に] ; p=名詞-普通名詞-サ変可能 => Holds
+    row ns_sousou_no: "joined" ; [p=名詞 l=早々 ; p=助詞-格助詞 s=の] ; p=名詞-普通名詞-サ変可能 => Holds
+    row ns_sousou_de: "joined" ; [p=名詞 l=早々 ; p=助詞-格助詞|助動詞 s=で] ; p=名詞-普通名詞-サ変可能 => Holds
+    row ns_sousou_bare: "joined" ; [p=名詞 l=早々] ; p=名詞-普通名詞-サ変可能 => Holds
 }

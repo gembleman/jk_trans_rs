@@ -13,7 +13,7 @@ class quote_verb_say = 言う
 
 class quote_verb_name = 仰る 呼ぶ 名乗る 称する 名付ける 呼称
 
-class quote_verb_think = 思う 考える 信ずる 感ずる 判断 見なす 見做す 認める
+class quote_verb_think = 思う 考える 信ずる 感ずる 判断 見なす 見做す 認める 限る_断定
 
 class only_called_verb = 言う 思う 言える 思える 呼ぶ 呼べる 考える 考えられる 表現 形容 言い様
 class called_extent_particle = まで だけ さえ すら
@@ -23,7 +23,7 @@ class only_appearance_verb = 見える 聞こえる 思える 感じる
 class quote_host_judgment = 伺う 頷く 決まる 勘付く 感付く 察する 誤解 嘘 踏む
 class quote_report_across = 明らかにする 明かす 述べる 伝える 告げる 発表 主張 説明 約束 指摘 強調
 
-class quote_speak_across = 言う 話す 語る 申す 仰る
+class quote_speak_across = 言う 話す 語る 申す 仰る 言い触らす 言い張る 言い放つ 言い切る 言い立てる 言い回る 触れ回る 吹聴 喧伝 力説 断言 宣言 打ち明ける 愚痴る ほざく 宣う
 
 class quote_expect_across = 信ずる 予想 期待 宣言 報告
 
@@ -104,6 +104,8 @@ class mu_to_intent_verb = 為る 願う 祈る 望む
 class concessive_volitional_stem = 居る 有る れる られる
 
 class quote_verb_nante_wh = 言う 呼ぶ 書く 話す 伝える 答える
+
+class talk_with_verb = 話す 喋る 語る
 
 class quote_verb_counterfactual = 思う 言う 聞く 考える 話す 答える 尋ねる 感ずる 信ずる 疑う 願う 教える 伝える 頼む 命じる 命ずる 告げる
 

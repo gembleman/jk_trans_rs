@@ -1,0 +1,7 @@
+phase analysis
+
+rule yaritori.noun =
+    a:[p=動詞 l=遣る s=やり]
+    b:[p=名詞 l=取り s=とり]
+    (> [l=為る])
+    => a, b => merge(s=$s p=名詞-普通名詞-サ変可能 l=遣り取り t= f= k=ヤリトリ fresh=和)

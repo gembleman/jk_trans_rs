@@ -14,5 +14,5 @@ rule quoted_state_predicate =
     (!< [p=助動詞 l=ない])
     [p=名詞-普通名詞-形状詞可能]{token(p=形状詞-一般)}
     da:[p=助動詞 l=だ s=だ adj]
-    (> [p=助詞 s=と|って] [p=動詞 l=言う])
+    (> [p=助詞-接続助詞 s=から]? [p=助詞 s=と|って] [p=動詞 l=言う])
     anchor da: l=だ

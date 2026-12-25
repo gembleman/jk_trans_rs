@@ -1,5 +1,7 @@
 phase analysis
 
+use common::people::{%COUNTED_HEAD, %COUNT_DIGIT, %COUNT_MODIFIER}
+
 rule clause_end.naishi =
     (< [p=名詞|代名詞|接尾辞-名詞的 | p=助詞-係助詞|助詞-副助詞])
     [p=接続詞 l=乃至 s=ないし]{split(token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ナイ fresh=和) + token(s=し p=助詞-接続助詞 l=し t= f= k=シ fresh))}
@@ -89,8 +91,16 @@ rule clause_end.kurabu_beku =
     (> [p=助動詞 l=べし s=べく|べき])
     => hi, bu => merge(s=$s p=動詞-一般 l=比べる t=下一段-バ行 f=終止形-一般 k=クラブ fresh=和)
 
+rule clause_end.people_together_pronoun =
+    (< [p=代名詞|名詞-固有名詞-人名] [p=接尾辞 s=たち|達|ら|等]? [p=助詞 s=は|が|も] [%COUNT_MODIFIER]*3 [%COUNT_DIGIT]*12)
+    [p=接尾辞|名詞 s=人]
+    de:[p=助動詞 s=で]{token(p=助詞-格助詞 l=で t= f=)}
+    (> [p=補助記号-読点])
+    anchor de: s=で
+
 rule clause_end.people_together =
     (< [BOS | !(p=助詞 s=は|が|も|の|で | p=副詞)] [p=名詞-数詞])
+    (!< [%COUNTED_HEAD] [p=助詞 s=は|が|も] [%COUNT_MODIFIER]*3 [%COUNT_DIGIT]*12)
     [p=接尾辞|名詞 s=人]
     de:[p=助動詞|助詞-格助詞 s=で]{token(p=助詞-格助詞 l=で t= f=)}
     (> [p=補助記号-読点])
@@ -109,3 +119,21 @@ rule clause_end_split.awaken_to_matter =
     me:[p=名詞 s=目]
     wake:[p=動詞 l=覚める adj]
     => me, wake => merge(s=$s p=動詞-一般 l=目覚める t=$wake.t f=$wake.f k=メザメ fresh=和)
+
+rule clause_end.polite_before_title =
+    [p=助動詞 l=ます|です f=連体形]{token(f=終止形-一般)}
+    (> [p=接頭辞 l=御]? [p=名詞 sc=vocative_address_word|datte_person] [p=接尾辞-名詞的-一般]? [EOS | p=補助記号])
+
+rule clause_end.polite_before_honorific =
+    [p=助動詞 l=ます|です f=連体形]{token(f=終止形-一般)}
+    (> [p=接頭辞 l=御]? [p=名詞] [p=接尾辞 s=さん|様|さま|君|くん|ちゃん] [EOS | p=補助記号])
+
+rule clause_end.polite_past_before_title =
+    (< [p=助動詞 l=ます|です])
+    [p=助動詞 l=た f=連体形]{token(f=終止形-一般)}
+    (> [p=接頭辞 l=御]? [p=名詞 sc=vocative_address_word|datte_person] [p=接尾辞-名詞的-一般]? [EOS | p=補助記号])
+
+rule clause_end.polite_past_before_honorific =
+    (< [p=助動詞 l=ます|です])
+    [p=助動詞 l=た f=連体形]{token(f=終止形-一般)}
+    (> [p=接頭辞 l=御]? [p=名詞] [p=接尾辞 s=さん|様|さま|君|くん|ちゃん] [EOS | p=補助記号])

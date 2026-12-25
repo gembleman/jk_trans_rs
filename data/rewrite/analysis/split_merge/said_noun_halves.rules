@@ -1,0 +1,6 @@
+phase analysis
+
+rule said_noun_halves.join =
+    g:[p=接頭辞 s=該] x:[p=名詞 s:han[1:2]] y:[p=名詞-普通名詞|接尾辞-名詞的 s:han[1:2]]
+    anchor g: s=*
+    => x, y => merge(s=$s p=名詞-普通名詞-一般 l=$x.s$y.s t= f= k=$x.k$y.k fresh=漢)

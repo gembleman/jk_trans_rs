@@ -10,4 +10,99 @@ rule kiri.last =
     kiri:[p=助詞-副助詞 l=きり s=きり|っきり]{token(p=名詞-普通名詞-一般 l=きり_마지막 f=)}
     (> [p=助動詞 s=だ|です|だっ|でし])
 
+rule kiri.since =
+    (< [p=助動詞 l=た f=連体形])
+    (!< [p=動詞 l=座る|座り込む|立つ|籠もる|閉じ籠もる|引き籠もる|寝る|眠る|倒れる|着る|黙る] [p=助動詞 l=た])
+    kiri:[p=助詞-副助詞 l=きり s=きり|っきり]{token(p=名詞-普通名詞-副詞可能 l=きり_뒤로 f=)}
+    (> [p=補助記号-読点]? [p=動詞|名詞|副詞|形容詞|代名詞|連体詞 !s=なん])
+
 rule kiri.as_is = (< [p=助動詞 l=た f=連体形]) kiri:[p=助詞-副助詞 l=きり s=きり|っきり]{token(p=名詞-普通名詞-副詞可能 l=きり_채 f=)} (> [!s=で])
+
+rule kiri.alone =
+    [p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_혼자)}
+    kiri:[p=助詞-副助詞 l=きり s=きり|っきり]{blank}
+    (> [!s=で|の])
+
+rule kiri.left_alone =
+    [p=名詞 l=一人|独り]{retag(名詞-普通名詞-副詞可能, 一人_혼자)}
+    [p=助詞-副助詞 l=きり s=きり|っきり]{blank}
+    [p=助詞-格助詞 s=に]{blank}
+    [p=助詞 s=は|なんて]?{blank}
+    [p=動詞 l=為る]{lemma(置く)}
+    (!> [p=助詞 s=て]? [p=動詞 l=置く])
+
+rule kiri.attending =
+    [s=付き|つき]{blank}
+    kiri:[p=助詞-副助詞 l=きり s=きり|っきり]{token(s=つきっきり p=名詞-普通名詞-一般 l=付きっ切り t= f=)}
+
+rule kiri.attending_becomes =
+    [s=付き|つき]{blank}
+    [p=助詞-副助詞 l=きり s=きり|っきり]{blank}
+    [p=助詞-格助詞 s=に]{blank}
+    [p=動詞 l=成る !ex=godan_potential_form]{token(p=動詞-一般 l=かかりきりになる_매달리다 t=五段-ラ行)}
+
+rule kiri.attended_becomes =
+    [l=付きっ切り]{blank}
+    [p=助詞-格助詞 s=に]{blank}
+    [p=動詞 l=成る !ex=godan_potential_form]{token(p=動詞-一般 l=かかりきりになる_매달리다 t=五段-ラ行)}
+
+rule kiri.stop_at_this =
+    [p=代名詞 l=此れ]{token(p=副詞 l=これきり_이걸로 f=)}
+    [p=助詞-副助詞 l=きり]{blank}
+    [p=助詞-格助詞 s=に]{blank}
+    [p=動詞 l=為る]{lemma(終える)}
+
+rule kiri.stop_at_that =
+    [p=代名詞 l=其れ|彼れ]{token(p=副詞 l=それきり_그걸로 f=)}
+    [p=助詞-副助詞 l=きり]{blank}
+    [p=助詞-格助詞 s=に]{blank}
+    [p=動詞 l=為る]{lemma(終える)}
+
+rule kiri.never_again =
+    [p=代名詞 l=此れ]{token(p=副詞 l=これきり_이걸로 f=)}
+    [p=助詞-副助詞 l=きり]{blank}
+    (> [p=補助記号-読点]? [p=動詞|名詞|副詞|形容詞|代名詞|連体詞 !s=なん !l=無い])
+
+rule kiri.ever_since =
+    [p=代名詞 l=其れ|彼れ]{token(p=副詞 l=それきり_그뒤로 f=)}
+    [p=助詞-副助詞 l=きり]{blank}
+    (> [p=補助記号-読点]? [p=動詞|名詞|副詞|形容詞|代名詞|連体詞 !s=なん])
+
+rule kiri.attending_is =
+    [s=付き|つき]{blank}
+    [p=助詞-副助詞 l=きり s=きり|っきり]{token(s=付い p=動詞-一般 l=付く t=五段-カ行 f=連用形-イ音便)}
+    [p=助動詞 l=だ|です]{token(s=てる p=助動詞 l=てる t=下一段-タ行)}
+    (!> [l=有る|無い|ない|居る])
+
+rule kiri.attended_is =
+    [l=付きっ切り]{token(s=付い p=動詞-一般 l=付く t=五段-カ行 f=連用形-イ音便)}
+    [p=助動詞 l=だ|です]{token(s=てる p=助動詞 l=てる t=下一段-タ行)}
+    (!> [l=有る|無い|ない|居る])
+
+rule kiri.last_time =
+    [p=代名詞 l=此れ]{token(p=副詞 l=これきり_이걸로 f=)}
+    [p=助詞-副助詞 l=きり]{token(s=最後 p=名詞-普通名詞-副詞可能 l=最後 t= f=)}
+    [p=代名詞 l=何 s=なん]?{blank}
+    (> [p=助動詞 s=だ|です|な|だっ|でし])
+
+rule kiri.the_end =
+    [p=代名詞 l=其れ|彼れ]{token(p=副詞 l=それきり_그걸로 f=)}
+    [p=助詞-副助詞 l=きり]{token(s=終わり p=名詞-普通名詞-副詞可能 l=終わり t= f=)}
+    [p=代名詞 l=何 s=なん]?{blank}
+    (> [p=助動詞 s=だ|です|な|だっ|でし])
+
+rule kiri.only_child =
+    [p=名詞 l=一人|独り]{token(s=唯一 p=形状詞-一般 l=唯一_하나뿐 t= f=)}
+    [p=助詞-副助詞 l=きり]{blank}
+    [p=助詞-格助詞 s=の]{token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般)}
+    (> [s=娘|息子|子|子供|兄|姉|弟|妹|孫|家族|肉親|身内|跡取り|跡継ぎ])
+
+rule kiri.only_left =
+    (< [p=名詞 l=一人|二人] [p=助詞-副助詞 s=だけ])
+    [p=助詞-格助詞 s=に]{blank}
+    [p=動詞 l=成る !ex=godan_potential_form]{lemma(残る)}
+
+rule kiri.together =
+    (< [p=名詞 l=二人])
+    de:[p=助詞-格助詞|助動詞 s=で]{token(s=が p=助詞-格助詞 l=が t= f=)}
+    (> [p=動詞 l=居る])

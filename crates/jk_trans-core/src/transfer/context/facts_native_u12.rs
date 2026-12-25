@@ -1,5 +1,6 @@
 use crate::semantic_class::{self, SemClass};
 use super::facts::FactData;
+use super::punct::has_clause_feeling_mark;
 use super::*;
 
 pub fn invocation_windows(env: &FactData) -> bool {
@@ -19,4 +20,8 @@ pub fn invocation_windows(env: &FactData) -> bool {
                 && triple[1].is_surface(pos::FINAL_PARTICLE, "よ")
                 && triple[2].is(pos::SUPPLEMENTARY_SYMBOL)
         })
+}
+
+pub fn feeling_mark_line(env: &FactData) -> bool {
+    has_clause_feeling_mark(env.tokens.iter())
 }

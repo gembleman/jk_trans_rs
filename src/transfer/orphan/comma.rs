@@ -1420,6 +1420,13 @@ pub(in crate::transfer) fn closing_bracket_josa_translation(
             Some(attached(("이", "가")))
         }
         [okeru] if okeru.is_surface(pos::CASE_PARTICLE, "における") => Some(attached(("에서의", "에서의"))),
+        [to, no]
+            if to.is_surface(pos::CASE_PARTICLE, "と")
+                && no.is_surface(pos::CASE_PARTICLE, "の")
+                && tokens.get(segment.span.end).is_some_and(names_symmetric_relation) =>
+        {
+            Some(attached(("과의", "와의")))
+        }
         [to] if to.is_surface(pos::CASE_PARTICLE, "と") && next_is_naru(tokens, segment) => {
             Some(attached(("이", "가")))
         }

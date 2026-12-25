@@ -1,5 +1,43 @@
 phase grammar
 
+rule mou_amount.one_more_push =
+    mou:[p=副詞 s=もう k=モウ]{retag(副詞, "あと少し_조금만 더")}
+    one:[p=名詞-数詞 s=ひと|一]{blank}
+    push:[p=名詞 l=頑張り|踏ん張り]{token(s=頑張ろう p=動詞-一般 l=頑張る t=五段-ラ行 f=意志推量形)}
+    da:[p=助動詞 l=だ s=だ]{blank}
+    (> [EOS | p=補助記号|助詞-終助詞])
+
+rule mou_amount.several =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_더)}
+    number:[p=名詞-数詞 s=何]
+    counter:[p=名詞|接尾辞 ex=counting_unit !s=目|時|月|歳|才]
+    ka:[p=助詞-副助詞 s=か]
+    (!> [!(p=補助記号 !s=、|,)]*? [p=助動詞 l=た !s=たら|だら])
+    (!> [!(p=補助記号 !s=、|,)]*? [p=動詞 l=居る|てる | p=助動詞 l=てる|とる|ない|ず|ぬ|ん])
+    => mou, number, counter, ka => order(number, counter, ka, mou)
+
+rule mou_amount.several_word =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_더)}
+    some:[s=いくつか|幾つか]
+    (!> [!(p=補助記号 !s=、|,)]*? [p=助動詞 l=た !s=たら|だら])
+    (!> [!(p=補助記号 !s=、|,)]*? [p=動詞 l=てる | p=助動詞 l=てる|とる|ない|ず|ぬ|ん])
+    => mou, some => order(some, mou)
+
+rule mou_amount.effort_verb =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_더)}
+    one:[p=名詞-数詞 s=一|ひと]{blank}
+    noun:[p=名詞-普通名詞-一般|名詞-普通名詞-サ変可能 s:any[2:] ex=renyou_noun_verb_listed]{token(p=動詞-一般 l=$noun.s|dict t=$noun.s|row f=$suru.f)}
+    suru:[p=動詞 l=為る]{blank}
+
+rule mou_amount.effort =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_더)}
+    one:[p=名詞-数詞 s=一|ひと|1]{blank}
+    (> [l=頑張り|頑張る])
+
+rule mou_amount.other_one_word =
+    one:[p=名詞 s=もう一つ]{retag(副詞, "もう一つ_또 하나")}
+    (> [s=と]? [p=助詞-係助詞 s=は])
+
 rule mou_amount.adverb =
     mou:[p=副詞 s=もう k=モウ]{lemma(もう_더)}
     amount:[p=副詞 sc=comparative_intensifier_follower | p=副詞 l=ちょい|^ちょい_]{lemma(少し)}
@@ -14,9 +52,35 @@ rule mou_amount.bare_adverb =
     (!> [p=助詞-格助詞|助詞-準体助詞 | s=で | p=助詞-副助詞 l=だけ | p=動詞 l=為る])
     => mou, amount => order(amount, mou)
 
+rule mou_amount.while =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_더)}
+    amount:[p=副詞 l=暫く]{lemma(少し)}
+    (!> [!p=補助記号]*? [p=助動詞 l=た !s=たら|だら])
+    (!> [!p=補助記号]*? [l=居る|てる|とる] [p=助動詞 l=ない|ず|ぬ|ん])
+    (!> [!p=補助記号]*? [p=動詞 l=経つ|立つ|成る])
+    (!> [p=助詞-格助詞])
+    => mou, amount => order(amount, mou)
+
+rule mou_amount.more_count =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_더)}
+    number:[p=名詞-数詞 !s=何|一|ひと]{lemma(固有数)}
+    counter:[p=名詞|接尾辞 ex=counting_unit !l=^年|^月|^日|^時|^分|^秒|^週|^歳|^才|^か月|^ヶ月|^カ月|^箇月|^目 !s=目$|前$|分$|人前]
+    tail:[p=助詞-副助詞 l=だけ|ずつ]*
+    (> [p=補助記号|助詞-終助詞 | EOS | p=動詞|形容詞 !l=居る|てる | p=助動詞 l=だ|です])
+    (!> [!(p=補助記号)]*? [p=助動詞 l=た !s=たら|だら])
+    (!> [!(p=補助記号)]*? [l=居る|てる])
+    => mou, number, counter, tail => order(number, counter, tail, mou)
+
+rule mou_amount.one_more_digit =
+    mou:[p=副詞 s=もう k=モウ]{lemma(もう_더)}
+    number:[p=名詞-数詞 l=一 !s=一|ひと]{lemma(固有数)}
+    counter:[p=名詞|接尾辞 ex=counting_unit !l=^年|^月|^日|^時|^分|^秒|^週|^歳|^才|^か月|^ヶ月|^カ月|^箇月|^目 !s=目$|前$|分$|人前]
+    (> [p=動詞])
+    => mou, number, counter => order(number, counter, mou)
+
 rule mou_amount.counted =
     mou:[p=副詞 s=もう k=モウ]{lemma(もう_더)}
-    number:[p=名詞-数詞]
+    number:[p=名詞-数詞]{lemma(固有数)}
     counter:[p=名詞|接尾辞 ex=counting_unit]
     dake:[p=助詞-副助詞 l=だけ]
     tail:[p=助詞-副助詞|助詞-係助詞]*
@@ -26,15 +90,15 @@ rule mou_amount.counted =
 rule mou_amount.one_word =
     mou:[p=副詞 s=もう k=モウ]{lemma(もう_더)}
     amount:[p=名詞 l=一人|独り]
-    dake:[p=助詞-副助詞 l=だけ]
+    dake:[p=助詞-副助詞 l=だけ|ずつ]
     tail:[p=助詞-副助詞|助詞-係助詞]*
     (!> [s=で])
     => mou, amount, dake, tail => order(amount, dake, tail, mou)
 
 rule mou_amount.coming =
     mou:[p=副詞 s=もう k=モウ]{lemma(もう_더)}
-    number:[p=名詞-数詞]
-    digits:[p=名詞-数詞]*
+    number:[p=名詞-数詞]{lemma(固有数)}
+    digits:[p=名詞-数詞 | p=補助記号 s=,|、]*
     counter:[p=名詞|接尾辞 ex=counting_unit !s=目|時|月|歳|才]
     tail:[p=助詞-副助詞 l=だけ|ほど|くらい|ぐらい|位|程 | p=助詞-格助詞 s=を]*
     (> [p=名詞|副詞|形状詞|代名詞 !s=前|後|あと|目|過ぎ|以上 | p=補助記号 s=、|, | s=に|へ|を]*? [p=動詞 !l=経つ|立つ|過ぎる|成る|居る|有る|残る|超える|越える])
@@ -45,7 +109,7 @@ rule mou_amount.coming =
 
 rule mou_amount.coming_word =
     mou:[p=副詞 s=もう k=モウ]{lemma(もう_더)}
-    amount:[p=名詞 l=一人|独り|二人]
+    amount:[p=名詞 l=一人|独り|二人|数日|半年|半月]
     tail:[p=助詞-副助詞 l=だけ|ほど|くらい|ぐらい|位|程 | p=助詞-格助詞 s=を]*
     (> [p=名詞|副詞|形状詞|代名詞 !s=前|後|あと|目|過ぎ|以上 | p=補助記号 s=、|, | s=に|へ|を]*? [p=動詞 !l=経つ|立つ|過ぎる|成る|居る|有る|残る|超える|越える])
     (!> [!(p=補助記号 !s=、|,)]*? [p=助動詞 l=た !s=たら|だら])
@@ -87,3 +151,26 @@ rule mou_amount.portion_match =
 rule mou_amount.portion_strain =
     mou:[p=副詞 s=もう k=モウ]{blank}
     (> [p=名詞-数詞 s=一|ひと|1] [l=踏ん張り])
+
+rule mou_amount.one_bout_verb =
+    one:[p=名詞-数詞 s=ひと|一]{retag(副詞, 一_한번)}
+    stem:[p=動詞-一般 f=連用形]{token(f=$suru.f)}
+    suru:[p=動詞 l=為る]{blank}
+
+rule mou_amount.one_bout_godan_noun =
+    one:[p=名詞-数詞 s=ひと|一]{retag(副詞, 一_한번)}
+    noun:[p=名詞-普通名詞-一般|名詞-普通名詞-サ変可能 s:any[2:] ex=renyou_noun_verb_listed]{token(p=動詞-一般 l=$noun.s|dict t=$noun.s|row f=$suru.f)}
+    suru:[p=動詞 l=為る]{blank}
+
+rule mou_amount.one_bout_ichidan_noun =
+    one:[p=名詞-数詞 s=ひと|一]{retag(副詞, 一_한번)}
+    noun:[p=名詞-普通名詞-一般|名詞-普通名詞-サ変可能 s:any[2:] ex=renyou_noun_ichidan_listed]{token(p=動詞-一般 l=$noun.sる t=下一段-ア行 f=$suru.f)}
+    suru:[p=動詞 l=為る]{blank}
+
+rule mou_amount.one_bout_merged_verb =
+    one:[p=名詞-数詞 s=ひと|一]{retag(副詞, 一_한번)}
+    (> [p=動詞-一般 f=連用形] [p=助動詞 l=ます|たい])
+
+rule mou_amount.one_bout_action_noun =
+    one:[p=名詞-数詞 s=ひと|一]{retag(副詞, 一_한번)}
+    (> [p=名詞-普通名詞-サ変可能 s:any[2:]] [p=動詞 l=為る])

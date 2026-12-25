@@ -27,12 +27,14 @@ const READER_AND_FACT: usize = 2;
 const READER_TABLE_MACROS: [&str; 2] = ["lazy_readers", "next_fact_readers"];
 const TEXT_TABLE_HANDLE: &str = "TopTextTable";
 const TAIL_FAMILY_MODULE: &str = "tail_family";
-const TABLE_REF_SUFFIX: &str = "_REF";
+pub const TABLE_REF_SUFFIX: &str = "_REF";
 const USE_KEYWORD: &str = "use";
 const ALIAS_KEYWORD: &str = "as";
 const TEXT_PHASE_LINE: &str = "phase text";
 const RUST_ENTRY_WORD: &str = "entry";
 const NAMED_ENTRY_KEYWORDS: [&str; 3] = ["row", "group", "rule"];
+const NAMED_BLOCK_KEYWORDS: [&str; 4] = ["fork", "guards", "rust", "extern"];
+const EXTERN_GUARD_WORD: &str = "guard";
 const JOINED_PUNCTUATION: [&str; 3] = ["::", "=>", "->"];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, strum::IntoStaticStr, strum::EnumString)]
@@ -66,7 +68,7 @@ fn identifiers(text: &str) -> impl Iterator<Item = &str> {
     text.split(|c: char| !is_identifier_char(c)).filter(|part| !part.is_empty())
 }
 
-fn is_comment(line: &str) -> bool {
+pub fn is_comment(line: &str) -> bool {
     match line.trim_start().strip_prefix('#') {
         Some(rest) => rest.is_empty() || rest.starts_with(|c: char| c.is_whitespace() || c == '#'),
         None => false,
@@ -85,6 +87,24 @@ fn declaration_of<'a>(file: &'a str, number: usize, line: &'a str) -> Option<Dec
         return None;
     }
     Some(Declaration { kind, name: &trimmed[..length], file, line: number, column: line.len() - trimmed.len() + 1 })
+}
+
+pub fn site_name(line: &str) -> Option<&str> {
+    if is_comment(line) {
+        return None;
+    }
+    if let Some(declaration) = declaration_of("", 0, line) {
+        return Some(declaration.name);
+    }
+    let entry = entry_name_range(line);
+    if !entry.is_empty() {
+        return Some(&line[entry]);
+    }
+    let (keyword, rest) = line.split_once(char::is_whitespace)?;
+    if !NAMED_BLOCK_KEYWORDS.contains(&keyword) {
+        return None;
+    }
+    identifiers(rest).find(|word| *word != EXTERN_GUARD_WORD)
 }
 
 pub struct DeclaredName {

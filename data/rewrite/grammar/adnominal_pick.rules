@@ -85,3 +85,27 @@ rule adnominal_pick.adverb_before_adverb =
     => demonstrative if l=そんな => retag(副詞, そう)
        demonstrative if l=こんな => retag(副詞, こう)
        demonstrative if l=あんな => retag(副詞, ああ)
+
+rule adnominal_pick.no_subject_before_comma =
+    (< [p=名詞|代名詞|接尾辞-名詞的])
+    [p=助詞-格助詞 s=の]{token(s=が l=が)}
+    [p=動詞]
+    neg:[p=助動詞 l=ない s=ない]{token(f=連体形-一般)}
+    [p=補助記号-読点]{blank}
+    (> [p=連体詞|名詞|形容詞|形状詞|接頭辞|代名詞])
+
+rule adnominal_pick.no_subject_absent_before_comma =
+    (< [p=名詞|代名詞|接尾辞-名詞的])
+    [p=助詞-格助詞 s=の]{token(s=が l=が)}
+    absent:[p=形容詞|動詞 !f=連用形]{token(f=連体形-一般)}
+    pause:[p=補助記号-読点 s=、|,]{blank}
+    (> [p=連体詞|名詞|形容詞|形状詞|接頭辞|代名詞])
+    anchor pause: s=、|,
+
+rule adnominal_pick.no_subject_past_before_comma =
+    (< [p=名詞|代名詞|接尾辞-名詞的])
+    [p=助詞-格助詞 s=の]{token(s=が l=が)}
+    [p=動詞]
+    ta:[p=助動詞 l=た s=た|だ]{token(f=連体形-一般)}
+    [p=補助記号-読点]{blank}
+    (> [p=連体詞|名詞|形容詞|形状詞|接頭辞|代名詞])

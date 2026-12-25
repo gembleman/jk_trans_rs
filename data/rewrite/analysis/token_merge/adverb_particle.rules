@@ -98,3 +98,15 @@ rule adverb_particle.sassoku_copula =
     da:[p=助動詞 l=だ|です f=終止形]
     ga:[p=助詞-接続助詞 s=が|けど|けれど|けれども]
     => saso, da, ga => merge(s=$s p=副詞 l=早速ですが t= f= k=サッソクデスガ)
+
+rule genki.lively.act =
+    genki:[p=名詞|形状詞 l=元気]
+    ni:[p=助動詞 l=だ s=に]
+    (> [p=名詞 l=挨拶|返事|返答|登場|声 | p=動詞 l=言う|答える|歌う|叫ぶ|鳴く|呼ぶ|遊ぶ|走る|走り回る|駆ける|駆け回る|跳ねる|跳ね回る|飛び跳ねる|飛び回る|燥ぐ|踊る|泳ぐ|動く|動き回る|振る])
+    => genki, ni => merge(s=$s p=副詞 l=元気よく t= f= k=ゲンキヨク fresh)
+
+rule genki.lively.hand =
+    genki:[p=名詞|形状詞 l=元気]
+    ni:[p=助動詞 l=だ s=に]
+    (> [p=名詞 l=手] [p=助詞-格助詞 s=を] [p=動詞 l=振る])
+    => genki, ni => merge(s=$s p=副詞 l=元気よく t= f= k=ゲンキヨク fresh)

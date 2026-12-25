@@ -53,6 +53,11 @@ rule dou_kanari =
 
 rule godan_katei_tte = v:[p=動詞 f=仮定形 !fk=fused t=五段]{token(f=命令形)} [p=助詞-副助詞 s=って | p=助動詞 l=つう s=って]
 
+rule you_ni_tte_effort =
+    (< [!s=の|同じ] [s=よう] [s=に])
+    [p=助詞-副助詞 s=って]{blank}
+    (> [p=副詞|補助記号-読点]? [l=頑張る|用意|準備|努力|工夫|練習|一生懸命])
+
 rule you_ni_tte = [!s=の|同じ] [s=よう] [s=に] tte:[p=助詞-副助詞 s=って]{token(s=と p=助詞-格助詞 l=と)} anchor tte
 
 rule truncated_nai.final_na =
@@ -86,6 +91,18 @@ rule viewed_as.to_shite =
     (> [!(p=助動詞 l=たい)])
 
 rule viewed_as.passive = [p=動詞 l=為る|遣る] [p=助詞-接続助詞 s=て] mi:[p=動詞-非自立可能 l=見る]{token(p=動詞-一般)} (> [p=助動詞 l=られる])
+
+rule held_posture.watch_object =
+    [p=名詞 nc=body | p=名詞 l=腕組み|頬杖]
+    [p=助詞-格助詞 s=を]
+    [p=動詞]
+    [p=助詞-接続助詞 l=て]
+    mi:[p=動詞-非自立可能 l=見る s=^見]{token(p=動詞-一般)}
+
+rule held_posture.watch_seated =
+    [p=動詞 l=座る|坐る|立つ|寝る|寝転ぶ]
+    [p=助詞-接続助詞 l=て]
+    mi:[p=動詞-非自立可能 l=見る s=^見]{token(p=動詞-一般)}
 
 rule nasal_te_nai =
     [p=動詞 f=連用形-撥音便$]

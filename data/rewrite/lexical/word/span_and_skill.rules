@@ -1,0 +1,39 @@
+phase lexical
+
+rule span_and_skill.said_to_be_skilled =
+    [p=名詞-普通名詞-形状詞可能 l=上手|下手]{retag(形状詞-一般, $s)}
+    (> [p=助詞-格助詞 s=と] [p=助詞-係助詞 s=は|も]? [p=動詞 l=言う|思う])
+
+rule span_and_skill.thousand_needles =
+    [p=名詞 s=針|はり]{token(s=針千本 p=名詞-普通名詞-一般 l="針千本_바늘 천 개" t= f=)}
+    [p=名詞-数詞 s=千]{blank}
+    [p=接尾辞|名詞 s=本|ぼん]{blank}
+    (> [p=助詞-格助詞 s=を]? [p=動詞 l=飲む|飲ます|飲ませる])
+
+rule span_and_skill.favored_thing =
+    (< [p=名詞 l=気] [p=助詞-格助詞 s=に])
+    [p=動詞 l=入る s=入り f=連用形]{token(s=入る p=動詞-一般 l=入る t=五段-ラ行 f=連体形-一般)}
+    [p=助詞-格助詞 s=の adj]{blank}
+    (> [p=名詞|代名詞|接尾辞|接頭辞])
+
+rule span_and_skill.favored_statement =
+    (< [p=名詞 l=気] [p=助詞-格助詞 s=に])
+    [p=動詞 l=入る s=入り f=連用形]{token(s=入る p=動詞-一般 l=入る t=五段-ラ行 f=終止形-一般)}
+    [p=助動詞 l=だ f=終止形]{blank}
+
+rule span_and_skill.number_of_guests =
+    (< [p=名詞 l=客|観客])
+    [p=助詞-格助詞 s=の]{blank}
+    [p=名詞 l=入り]{lemma(数)}
+
+rule span_and_skill.joining_group =
+    (< [p=名詞-普通名詞 wc=1.22|1.24|1.25|1.26|1.27 !l=部屋])
+    [p=接尾辞-名詞的|名詞-普通名詞 s=入り]{retag(名詞-普通名詞-サ変可能, 入り_합류)}
+
+rule span_and_skill.setting_up =
+    (< [p=名詞-普通名詞-一般|名詞-普通名詞-サ変可能])
+    [p=名詞-普通名詞-助数詞可能 s=立て]{retag(名詞-普通名詞-一般, 立て_세우기)}
+
+rule span_and_skill.entering_rank =
+    (< [p=名詞-数詞])
+    [p=接尾辞-名詞的|名詞-普通名詞 s=入り]{retag(名詞-普通名詞-サ変可能, 入り_진입)}

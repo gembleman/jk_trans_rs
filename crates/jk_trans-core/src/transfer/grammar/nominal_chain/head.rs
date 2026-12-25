@@ -11,7 +11,7 @@ use crate::transfer::humble_pronoun::sentence_is_polite;
 use crate::transfer::idiom_value::{Idiom, KeyKind, idiom_value};
 use crate::transfer::lexicon::{kanji_digit_value, kanji_place_value};
 use crate::verb_government::GovernmentKey;
-use crate::transfer::bunsetsu::construction::is_tokoro_copula_aspect_site;
+use crate::transfer::bunsetsu::construction::{is_tokoro_copula_aspect_site, is_toiu_say_verb};
 use jk_trans_rules_ir::generate_schema::EnumKind;
 
 const ACTIVITY_FACET: &str = "activity";
@@ -39,6 +39,12 @@ pub fn base_cond_holds(cond: BaseCond, tokens: &[Token], index: usize, head: &To
         BaseCond::NondativeNoun => semantic_class::has_sym(head.surface.sym(), SemClass::NiNondativeNoun),
         BaseCond::PersonalPronounHead => is_personal_pronoun(head),
         BaseCond::CountedPerson => is_counted_person(tokens, index, head),
+        BaseCond::ObjectPlacedOn => object_verb_ahead(tokens, index, SemClass::ObjectPlacingVerb),
+        BaseCond::ObjectGivenTo => object_verb_ahead(tokens, index, SemClass::ObjectGivingVerb),
+        BaseCond::TailClassDroppedInCompound => tokens[..index]
+            .iter()
+            .rposition(|token| std::ptr::eq(token, head))
+            .is_some_and(|at| crate::noun_facet::drops_tail_class_in_compound(tokens, at)),
         BaseCond::SubjectBefore => {
             has_separate_subject(crate::transfer::context::clause_tokens_before(tokens, index))
         }
@@ -165,6 +171,7 @@ impl MemoSite for FromSite<'_> {
         match cond {
             FromCond::GenitivePerson => is_genitive_from_person(tokens, index, head),
             FromCond::AdjacentNaru => is_adjacent_naru(tokens, function_end),
+            FromCond::AdjacentLightVerb => is_adjacent_light_verb(tokens, function_end),
             FromCond::CountedPersonChange => is_counted_person_change(tokens, index, function_end, head),
             FromCond::FromPerson => is_from_person(tokens, index, head),
             FromCond::PersonRangeOrFirst => is_person_range_or_first(tokens, index, function_end),
@@ -186,6 +193,9 @@ impl MemoSite for FromSite<'_> {
             FromCond::NoFollows => tokens.get(index + 1).is_some_and(Token::is_no_case_particle),
             FromCond::HouPerson => head.mark.hou_reading().person_settled() == Some(true),
             FromCond::CopulaFollows => copula_follows(tokens, index + 1),
+            FromCond::PersonDoerBefore => {
+                separate_subject_is_person(crate::transfer::context::clause_tokens_before(tokens, index))
+            }
         }
     }
 }
@@ -367,6 +377,19 @@ fn is_counted_tally(tokens: &[Token], index: usize, head: &Token) -> bool {
         && !semantic_class::has(lemma, SemClass::DePlaceUnit)
 }
 
+fn object_verb_ahead(tokens: &[Token], index: usize, class: SemClass) -> bool {
+    let mut ahead = tokens
+        .get(index..)
+        .unwrap_or_default()
+        .iter()
+        .skip_while(|t| t.is(pos::PARTICLE))
+        .skip_while(|t| t.is(pos::PREFIX) || t.is(pos::NOUN) || t.is(pos::SUFFIX));
+    ahead.next().is_some_and(|t| t.is_surface(pos::CASE_PARTICLE, "を"))
+        && ahead
+            .next()
+            .is_some_and(|t| t.is(pos::VERB) && semantic_class::has_base(&t.lemma, class))
+}
+
 fn is_counted_person(tokens: &[Token], index: usize, head: &Token) -> bool {
     head.surface.as_ref() == "人"
         && index
@@ -397,6 +420,12 @@ fn is_counted_person_change(
             })
 }
 
+fn is_adjacent_light_verb(tokens: &[Token], function_end: usize) -> bool {
+    tokens
+        .get(function_end)
+        .is_some_and(|t| t.is(pos::VERB) && matches!(t.lemma.as_ref(), "為る" | "遣る"))
+}
+
 fn is_adjacent_naru(tokens: &[Token], function_end: usize) -> bool {
     tokens.get(function_end).is_some_and(|t| t.is(pos::VERB) && t.lemma.as_ref() == "成る")
 }
@@ -423,7 +452,15 @@ struct ClauseVerb<'a> {
 fn clause_verb(tokens: &[Token], from: usize) -> Option<ClauseVerb<'_>> {
     let window = tokens.get(from..)?.iter().take(CLAUSE_VERB_SCAN_TOKENS);
     let mut tokens_in_clause = window.take_while(|t| !t.is(pos::PERIOD) && !t.is(pos::COMMA)).peekable();
+    let mut after_quote = false;
     while let Some(token) = tokens_in_clause.next() {
+        let names_the_next_noun = after_quote
+            && is_toiu_say_verb(token)
+            && tokens_in_clause.peek().is_some_and(|t| t.is(pos::NOUN));
+        after_quote = token.is_quote_particle();
+        if names_the_next_noun {
+            continue;
+        }
         let sahen_noun = token.is(pos::NOUN_COMMON_SURU_CAPABLE)
             && tokens_in_clause.peek().is_some_and(|t| t.is(pos::VERB) && t.lemma.as_ref() == "為る");
         if token.is(pos::VERB) || sahen_noun {
@@ -622,6 +659,8 @@ fn time_or_number_head(head: &Token) -> bool {
     if head.is(pos::NOUN_NUMERAL)
         || head.is(pos::SUFFIX_NOMINAL_COUNTER)
         || head.is(pos::NOUN_COMMON_COUNTER_CAPABLE)
+        || head.is(pos::SUFFIX_NOMINAL_GENERAL)
+            && semantic_class::has_sym(head.lemma.sym(), SemClass::TimeUnitLemma)
     {
         return true;
     }
@@ -1181,15 +1220,11 @@ fn kiri_de_alone_or_pair(content: &[Token], function: &[Token]) -> Option<Nomina
     if number_person(2) {
         return Some(NominalChainMatch::fixed("단둘이서", "lex.futari_kiri_de"));
     }
-    if let [number, person] = content
-        && number.is(pos::NOUN_NUMERAL)
-        && person.surface.as_ref() == "人"
-        && is_digit_number(number.surface.as_ref())
-    {
-        let korean = format!("{}명이서만", number.surface);
-        return Some(NominalChainMatch::fixed(korean, "lex.digit_kiri_de"));
+    if content.len() < 2 {
+        return None;
     }
-    None
+    let korean = headcount_de(content)?.only()?;
+    Some(NominalChainMatch::fixed(korean, "lex.counted_kiri_de"))
 }
 
 fn sore_kkiri_match(content: &[Token], function: &[Token]) -> Option<NominalChainMatch> {
@@ -1535,10 +1570,13 @@ pub fn noun_de_idiom(tokens: &[Token], bunsetsu: &Bunsetsu) -> Option<String> {
     if is_aux_de && !one_of_group && matches!(content, [noun] if noun.is(pos::NOUN) && noun.lemma.as_ref() == "一人") {
         return Some("혼자".to_string());
     }
+    let rest = tokens.get(bunsetsu.function.end..).unwrap_or_default();
+    if is_aux_de && rest.first().is_some_and(|verb| verb.is_lemma(pos::VERB_NON_INDEPENDENT, "居る")) {
+        return headcount_de(content).map(|count| count.korean());
+    }
     if !is_case_de {
         return None;
     }
-    let rest = tokens.get(bunsetsu.function.end..).unwrap_or_default();
     case_de_idiom(content, rest).map(str::to_string).or_else(|| headcount_de(content).map(|count| count.korean()))
 }
 
@@ -1547,14 +1585,16 @@ pub fn compound_headcount_de(
     bunsetsu: &Bunsetsu,
     dictionary: &Dictionary,
 ) -> Option<NominalChainMatch> {
-    let [de] = bunsetsu.function(tokens) else {
-        return None;
+    let (de, only) = match bunsetsu.function(tokens) {
+        [de] => (de, false),
+        [kiri, de] if kiri.is_lemma(pos::ADVERBIAL_PARTICLE, "きり") => (de, true),
+        _ => return None,
     };
     if !de.is_surface(pos::CASE_PARTICLE, "で") {
         return None;
     }
     let content = bunsetsu.content(tokens);
-    if let Some(korean) = approximate_headcount_de(dictionary, content) {
+    if !only && let Some(korean) = approximate_headcount_de(dictionary, content) {
         return Some(NominalChainMatch {
             words: vec![NominalWord::plain(korean, "lex.compound_headcount_de")],
             rule_id: "lex.compound_headcount_de",
@@ -1562,17 +1602,29 @@ pub fn compound_headcount_de(
         });
     }
     let (split, korean) = (1..=HEADCOUNT_TOKEN_SPAN).find_map(|span| {
-        let split = content.len().checked_sub(span).filter(|&split| split > 0)?;
-        let korean = if span == 1 && is_totality_noun(&content[split], SemClass::DeTogetherNoun) {
+        let cut = content.len().checked_sub(span)?;
+        let split = if content.get(cut)?.is(pos::NOUN_NUMERAL) {
+            numeral_run_start(content, cut + 1)
+        } else {
+            cut
+        };
+        if split == 0 {
+            return None;
+        }
+        let korean = if only {
+            headcount_de(&content[split..])?.only()?
+        } else if span == 1 && is_totality_noun(&content[split], SemClass::DeTogetherNoun) {
             "다 같이".to_string()
         } else if span == 1 && is_totality_noun(&content[split], SemClass::DeAllSubjectNoun) {
             all_subject_de_idiom(tokens.get(bunsetsu.function.end..).unwrap_or_default()).to_string()
         } else {
-            headcount_de(&content[split..])?.korean()
+            headcount_de(&content[split..])
+                .map(|count| count.korean())
+                .or_else(|| approximate_headcount_de(dictionary, &content[split..]))?
         };
         Some((split, korean))
     })?;
-    let honorific_only = matches!(&content[..split], [prefix] if prefix.is(pos::PREFIX));
+    let honorific_only = matches!(&content[..split], [prefix] if prefix.is_go_prefix());
     let mut words =
         if honorific_only { Vec::new() } else { translate_content_words(dictionary, &content[..split]) };
     words.push(NominalWord::plain(korean, "lex.compound_headcount_de"));
@@ -1796,10 +1848,14 @@ pub fn default_particle(default: DeDefault) -> ParticleKind {
 
 fn spanning_head_classes(tokens: &[Token], index: usize, head: &Token) -> &'static [NounClass] {
     let before = tokens.get(..index).unwrap_or_default();
-    match before.last() {
-        Some(last) if last.surface == head.surface => noun_class::spanning_noun_classes(before),
-        _ => &[],
+    let Some((last, _)) = before.split_last().filter(|(last, _)| last.surface == head.surface) else {
+        return &[];
+    };
+    let spelled = noun_class::spanning_noun_classes(before);
+    if !spelled.is_empty() || !last.is(pos::NOUN) {
+        return spelled;
     }
+    noun_class::heading_noun_classes(before, before.len() - 1)
 }
 
 fn head_noun_classes(tokens: &[Token], index: usize, head: &Token) -> &'static [NounClass] {
@@ -2003,7 +2059,7 @@ fn is_pure_time_source(
 }
 
 fn is_lexical_time_reading(head: &Token, reading: &NounClassReading, also_excluded: &[NounClass]) -> bool {
-    head.is(pos::NOUN_COMMON)
+    head.is(pos::NOUN_COMMON | pos::SUFFIX_NOMINAL_GENERAL)
         && reading.holds(NounClass::Time)
         && !reading.contains_any(&NON_TIME_COMPANION_CLASSES)
         && !reading.contains_any(also_excluded)

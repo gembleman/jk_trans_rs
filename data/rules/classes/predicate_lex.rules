@@ -2,6 +2,7 @@ phase common
 
 use common::verb_senses::{@DATTA_REGRET_VERBS}
 
+class unable_to_say_verb sense = 限る_断定
 class pc_next_is_chigai = 決まる 程 過ぎる 違い 違う に過ぎない
 class pc_parenthetical_gundae = 思う 考える 見る
 class pc_dake_no_use = まし ましだ マシ
@@ -16,6 +17,7 @@ class pc_is_adnominal_before_common_noun = こと ところ はず もの やつ
 class pc_retarget_not_that_tail = 思う 思える 考える 感ずる
 class pc_is_uncertain_verb = 分かる 知る 迷う 悩む 考える 困る
 class pc_is_stative_negation_host = いらっしゃる 会える 使える 信じられる 出来る 分かる 動ける 勝てる 取れる 守れる 居る 御座る 持てる 書ける 有る 望める 来られる 来れる 構う 眠れる 知れる 聞ける 聞こえる 行ける 要る 見える 言える 話せる 読める 譲れる 足りる 食べられる 飲める
+class tame_state_verb = 好む 嫌う 憎む 恐れる 欲する 要する 必要 有する 帯びる 伴う 欠く 富む 属する 適する 似る
 class pc_admiring_adverb = よく よくも 良く
 class pc_na_question_confirms = 居る 有る 分かる 呉れる 見える 聞こえる
 class pc_degree_before = かなり けっこう すごく すっごく ずいぶん だいぶ とても ほんとに よく わりと ホントに 凄く 割と 本当に 良く とっても ものすごく めっちゃ めちゃくちゃ めちゃめちゃ
@@ -37,7 +39,7 @@ class pc_new = する 引き連れる 持つ 為る 連れる
 class pc_no_dewa_nai_idiom = ではありませぬか ではありませんか ではないか ではないのか
 class pc_try_kana_name_topic = 居る 有る 為る もがく
 class pc_honorific_reru_reading = 入る 出る 帰る 戻る 来る 着く 返る
-class pc_is_errand_verb = 入る 帰る 戻る 返る
+class pc_is_errand_verb = 帰る 戻る 返る 入る 上がる 上る 登る 下りる 降りる 飛ぶ
 class pc_token_pred_hit = 事 意味 感じ 方 物 約束 訳 話
 class pc_token_pred_hit_2 = 同じ 問題 変わる 構う 関係
 class pc_token_pred_hit_4 = 呉れる 貰う
@@ -59,7 +61,7 @@ class pc_is_bakari_thinking_verb = 信じ込む 信ずる 思い込む 思う �
 class pc_is_aux_core = 来る 置く 行く
 class pc_after_token_plain_nominal = 予定 事実 必要 気 積り 筈
 class pc_topic_no_before_predicate = 分かる 判る 解る 違う
-class pc_topic_no_before_predicate_2 = だめ ダメ 気持ち 駄目
+class pc_topic_no_before_predicate_2 = だめ ダメ 気持ち 駄目 初めて はじめて
 class pc_suru_passive_role = ばか バカ 馬鹿
 class pc_suru_passive_role_2 = ぼこぼこ ボコ ボコボコ
 class pc_suru_passive_role_3 = ないがしろ 疎か 蔑ろ
@@ -86,6 +88,7 @@ class pc_until_time_verb = 成る 来る 帰る 返る 戻る 着く 届く 終�
 class pc_honorific_verb = 来る 帰る 返る 戻る 出る 入る 言う 話す 見る 読む 書く 食べる 飲む 思う 考える 座る 着く
 class pc_request_control_verb = 待つ 黙る 寝る 見る 覚える 座る 休む 任せる 忘れる 止める 辞める 諦める 来る 帰る 戻る 行く 出る 入る 離れる 下がる 立つ 起きる 逃げる 落ち着く 聞く 動く 従う 信ずる 返る
 class pc_request_motion_verb = 連れる 持つ 飛ぶ 歩く 走る 運ぶ 送る 渡る 通る 進む 乗る 泳ぐ
+class renyou_remark_noun = 楽しみ 好み 終わり 匂い 香り
 class pc_noun_try_aux_lemma = 為る 致す 下さる 出来る
 class pc_new_compound_lookup_lemma = 出す 忘れる 抜く 間違う 間違える
 

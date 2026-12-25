@@ -1,0 +1,8 @@
+phase lexical
+
+rule face_make.kao_wo_suru =
+    (< [p=助動詞|形容詞|動詞 f=連体形|終止形 !l=為る | p=連体詞])
+    [p=名詞 l=顔]{lemma(顔_표정)}
+    [p=助詞-格助詞 s=を adj]?
+    [p=動詞 l=為る]{lemma(為る_짓다)}
+    (!> [p=助動詞 l=れる])

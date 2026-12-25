@@ -2,3 +2,8 @@ phase analysis
 
 rule tara.conditional_lemma =
     [p=助動詞 l=た s=たら|だら]{token(l=たら f=仮定形-一般)}
+
+rule tara.proposal_before_quote =
+    (< [p=動詞])
+    [p=助詞-副助詞 l=たら s=たら|だら]{token(p=助動詞 t=助動詞-タ f=仮定形-一般)}
+    (> [p=助詞 s=って])

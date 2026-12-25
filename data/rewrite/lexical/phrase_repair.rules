@@ -12,4 +12,4 @@ mod sentence_start::sentence_start_ato, idiom::fixed_idioms, idiom::clause_links
 mod moan::moan_sound_words, game_kana_words, idiom::proverb_idioms, idiom::proverb_negations
 mod idiom::naru_idioms, sore_ga_doushita, stutter::stutter_dakara, stutter::stutter_pronoun
 mod stutter::stutter_ru, moan::moan_slur_forms, portmanteau_adj, stutter::stutter_gomen
-mod idiom::set_phrases, takeru_intransitive, verb_sense_ni, verb_sense_kara
+mod idiom::set_phrases, takeru_intransitive, verb_sense_ni, verb_sense_kara, verb_sense_ga, crowd_hito

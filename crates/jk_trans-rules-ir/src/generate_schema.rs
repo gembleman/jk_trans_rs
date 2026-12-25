@@ -6,7 +6,7 @@ pub trait SchemaEnum: Copy + Eq + 'static {
 
 macro_rules! schema_enums {
     ($($(#[$meta:meta])* $ty:ident { $($(#[$vmeta:meta])* $variant:ident),+ $(,)? })+) => {
-        #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+        #[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
         pub enum EnumKind {
             $($ty),+
         }
@@ -128,12 +128,13 @@ schema_enums! {
         PlaceSense, WoAdjacent, NiAfterObject, PersonSubjectBefore, PersonEvidence, ListedNiAdverb,
         CountedPerson, RatioHead
     }
-    BaseCond { DativePersonal, NiPersonal, PersonDono, WhoKa, NondativeNoun, PersonalPronounHead, SubjectBefore, CountedPerson }
+    BaseCond { DativePersonal, NiPersonal, PersonDono, WhoKa, NondativeNoun, PersonalPronounHead, SubjectBefore, CountedPerson, ObjectPlacedOn, ObjectGivenTo, TailClassDroppedInCompound }
     FromCond {
         GenitivePerson, AdjacentNaru, CountedPersonChange,
         FromPerson, PersonRangeOrFirst, PassiveFollows, CommonNounOrSuffix, DativePersonal, QuantityHead,
         CountedOrdinal, PhysicalPlace, Pronoun, PlaceStart, RangeAhead, MazuBefore, TablePlaceSource,
-        PureTimeSource, PersonSourceNoun, FirstPerson, NoFollows, HouPerson, CopulaFollows, AmountRange
+        PureTimeSource, PersonSourceNoun, FirstPerson, NoFollows, HouPerson, CopulaFollows, AmountRange,
+        PersonDoerBefore, AdjacentLightVerb
     }
     #[derive(strum::IntoStaticStr)]
     #[strum(serialize_all = "snake_case")]
@@ -164,8 +165,8 @@ schema_enums! {
     ParticleDeCond {
         ChoiceWhRange, DativePersonalHead, UntilNowHead, TokokoroNotPlace, PersonalPronounHead, FirstPersonSura,
         DeicticYatsuPronoun, PronounTailOk, FunctionEndsHere, PlaceHead, PersonalHead, AuxiliaryDe,
-        AuxDeCaseReading, AfterNai, GodanIkuInstrumental, CopulaComma, OrgSuffixHead, EventCause, EventVenue,
-        AlsoAtPlace, ConcessiveDeMo, SeasonDaypartSurface, BracketedIdentity
+        AuxDeCaseReading, AfterNai, GodanIkuInstrumental, TopicMeansNoun, CopulaComma, OrgSuffixHead,
+        EventCause, EventVenue, AlsoAtPlace, ConcessiveDeMo, SeasonDaypartSurface, BracketedIdentity
     }
     #[derive(strum::IntoStaticStr)]
     #[strum(serialize_all = "snake_case")]
@@ -184,7 +185,8 @@ schema_enums! {
         ModifierNoun, ModifierFirstTimeOrBody, HeadLastFirstEvent, ModifierFirstPlace, HeadLastFirstPlace,
         ModifierPlacePronoun,
         NextVerbalKata, ModifierPersonal, MarkKeep, MarkDrop, NextClockTime, ModifierClockTime,
-        ModifierNani, NextFormalHead, NextSpatialHead, NextArgumentFunction, NextPredicateFunction, ModifierPronoun
+        ModifierNani, NextFormalHead, NextSpatialHead, NextArgumentFunction, NextPredicateFunction, ModifierPronoun,
+        NextSameNoun, ModifierDemonstrative
     }
     CompoundGate { Merge, Keep }
     CompoundGateCond {
@@ -211,11 +213,11 @@ schema_enums! {
     KotoHead { Itsumo, Nani, Person, Thing, Talked, NotHead }
     KotoHeadCond {
         ParticleNo, ItsumoContent, TameHead, NaniContent, NoParticle, PersonContent, LastNounOrPlace,
-        TalkedPersonObject, ReflexiveObject, DoneObject
+        TalkedPersonObject, ReflexiveObject, DoneObject, MeaningAsked
     }
     KotoOutcome { Reject, Word, AbsorbObject, AbsorbSubject, AbsorbTopic, AbsorbAdditive }
     KotoRoleCond {
-        FinalPosition, GaEmotion, NoFunction, FunctionWo, FunctionGa, FunctionHa, FunctionMo,
+        FinalPosition, GaEmotion, Governed, NoFunction, FunctionWo, FunctionGa, FunctionHa, FunctionMo,
         FunctionPredicative
     }
     KotoWordSlot { Head, Koto, SonnaTopic, SonnaPlain }
@@ -259,7 +261,7 @@ schema_enums! {
     VerbCond {
         TeMorau, TeMorauReceive, MorauListener, Past, Adnominal, TeLink, Passive, Causative, TeAgeru, Adjacent,
         Bare, KaSuffix, YuSingle, NegativeZu, Zonbun, SahenNonthink, GovernsIns,
-        GovernsQuote, GovernsComitative, GovernsCmp, GovernsNiAcc, TeHoshii, GovernsWithoutSource,
+        GovernsQuote, GovernsComitative, GovernsCmp, GovernsNiAcc, GovernsNiIns, TeHoshii, GovernsWithoutSource,
         MayGovernNi, TakesAccusative, AdjectivalSuffix, ObjectIdiom, AbilityGoverns
     }
     DetachedReading { Main, LastResort, Late, Nominalizer }
@@ -336,7 +338,7 @@ schema_enums! {
         StretchedNeBeforeTail, NegatingPrefixBeforeTail, OrphanNaAdnominal, ContinuesAfter, NaFinalParticle, NextNotPunct
     }
     CauseKind {
-        And, Whether, WhetherAsk, WhetherAlso, WhyWonder, Koso, Certain, Maliya, ToRago, ToHago,
+        And, Whether, WhetherAsk, WhetherAlso, WhyWonder, Koso, Certain, Maliya, ReasonTo,
         Final, Maybe, Wonder, Guess, But, Quote, MoodAssertive, MoodExclamative, MoodConfirm,
         MoodGuessConfirm, BareFinal,
         MoodQuestion, MoodReminder, MoodWonder
@@ -428,7 +430,7 @@ impl CaseRole {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct EnumValue {
     pub kind: EnumKind,
     pub index: u8,
@@ -596,7 +598,7 @@ impl Bridge {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum ParamKind {
     Enum(EnumKind),
     Frames,

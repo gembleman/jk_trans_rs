@@ -289,6 +289,10 @@ impl<'a> HeadAt<'a> {
         Self { run, head, before, found: OnceCell::new() }
     }
 
+    pub fn head(&self) -> &'a Token {
+        self.head
+    }
+
     pub fn run(&self) -> &'a [Token] {
         self.run
     }

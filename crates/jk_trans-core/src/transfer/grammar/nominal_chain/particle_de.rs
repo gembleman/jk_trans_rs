@@ -5,12 +5,48 @@ use super::super::memo_site::{MemoSite, cond_slots};
 use super::super::stages::first_hit;
 use super::surface::{particle_de_row_in, sense_kind};
 use crate::case_frame::{self, log_particle};
+use crate::data_table::{self, DataTable};
 use crate::de_role;
+use crate::fast_hash::HashSet;
+use crate::table_schema::DE_TOPIC_NOUNS;
 use crate::transfer::table_eval::handle::{Chosen, ShapeLookup, TableRef};
 use crate::transfer::table_eval;
 use crate::transfer::table_eval::static_tables::{PARTICLE_DE_CONTEXT_REF, PARTICLE_DE_OPENING_REF, ParticleDeRow};
+use jk_trans_rules_ir::char_class::is_kanji;
 use jk_trans_rules_ir::generate_schema::{EnumKind, ParticleDeCond};
 use jk_trans_rules_ir::table_ir::fixed::DeSense;
+use jk_trans_text::kana_char::is_katakana_char;
+
+const TOPIC_NOUN_COLUMN: usize = 0;
+const TOPIC_NOUN_SUFFIX_FLOOR: usize = 2;
+
+static TOPIC_MEANS_NOUNS: DataTable<HashSet<&'static str>> =
+    DataTable::new(load_topic_means_nouns);
+
+fn load_topic_means_nouns() -> Result<HashSet<&'static str>, String> {
+    let rows = data_table::load_rows(&DE_TOPIC_NOUNS)?;
+    Ok(rows.iter().map(|row| row.cell(TOPIC_NOUN_COLUMN)).collect())
+}
+
+fn is_topic_means_noun(tokens: &[Token], index: usize, head: &Token) -> bool {
+    let before = index.checked_sub(2).and_then(|at| tokens[at].surface.chars().next_back());
+    [head.surface.as_ref(), head.lemma_base()].into_iter().any(|noun| lists_topic_noun(noun, before))
+}
+
+fn lists_topic_noun(noun: &str, before: Option<char>) -> bool {
+    let listed = TOPIC_MEANS_NOUNS.get();
+    let heads_run = !before.zip(noun.chars().next()).is_some_and(|(left, right)| same_run(left, right));
+    noun.char_indices().any(|(start, _)| {
+        let suffix = &noun[start..];
+        let long_enough = suffix.chars().nth(TOPIC_NOUN_SUFFIX_FLOOR - 1).is_some();
+        let counted = long_enough && suffix.chars().all(is_kanji) || start == 0 && heads_run;
+        counted && listed.contains(suffix)
+    })
+}
+
+fn same_run(left: char, right: char) -> bool {
+    is_kanji(left) && is_kanji(right) || is_katakana_char(left) && is_katakana_char(right)
+}
 
 #[derive(Clone, Copy)]
 pub struct DeContext {
@@ -97,6 +133,7 @@ fn particle_de_cond_holds(probe: &ParticleProbe, cond: ParticleDeCond) -> bool {
             tokens.get(function_end).is_some_and(|following| following.conjugation_type.is(ctype::GODAN))
                 && matches!(de_default(tokens, index, head, DeDefaultScope::PosOnly, false), DeDefault::Instrumental)
         }
+        ParticleDeCond::TopicMeansNoun => is_topic_means_noun(tokens, index, head),
         ParticleDeCond::BracketedIdentity => is_bracketed_identity_de(tokens, index, head),
         ParticleDeCond::CopulaComma => is_copula_comma_de(tokens, index, head),
         ParticleDeCond::OrgSuffixHead => {
@@ -283,7 +320,7 @@ fn is_quantified_span_head(head: &Token) -> bool {
     let Some(first) = chars.next() else {
         return false;
     };
-    head.is(pos::NOUN_COMMON_ADVERBIAL_CAPABLE)
+    head.is(pos::NOUN_COMMON)
         && (starts_with_kanji_numeral(head)
             || semantic_class::has(&surface[..first.len_utf8()], SemClass::SpanQuantityPrefix))
         && semantic_class::has(chars.as_str(), SemClass::DurationUnitLemma)

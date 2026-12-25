@@ -4,6 +4,7 @@ use crate::token::TokenText;
 
 use crate::Token;
 use crate::analysis::noun_excess::read_noun_excess;
+use crate::analysis::renyou_repeat::read_renyou_repeat;
 use crate::analysis::verb_excess::read_verb_excess;
 use crate::transfer::normalize::NormalizedToken;
 use crate::transfer::band_plan::analysis_plan;
@@ -34,6 +35,7 @@ pub fn repair_analysis(tokens: Vec<NormalizedToken>) -> Vec<NormalizedToken> {
             let readings: &[Reading] = match rust {
                 AnalysisRust::MergeLickOnomatopoeia => &[merge_lick_onomatopoeia],
                 AnalysisRust::ReadNounExcess => &[read_verb_excess, read_noun_excess],
+                AnalysisRust::ReadRenyouRepeat => &[read_renyou_repeat],
             };
             readings.iter().fold(tokens, |tokens, reading| match reading(&tokens) {
                 Some(reread) => {

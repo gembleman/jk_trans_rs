@@ -9,3 +9,28 @@ rule mi_dokoro_split.adjective_host =
     (< [p=形状詞-一般 | p=名詞-普通名詞-形状詞可能])
     [p=助詞-副助詞 l=どころ s=どころ adj]{token(p=名詞-普通名詞-副詞可能 l=所)}
     (> [p=助詞-格助詞 | p=助詞-係助詞 s=は|も] [!p=助詞-副助詞])
+
+rule mi_dokoro_split.moment_to_act =
+    [p=動詞 f=連用形-一般]{token(f=連体形-一般)}
+    [p=助詞-副助詞|名詞 s=どころ adj]{token(s=どころ p=名詞-普通名詞-副詞可能 l=所 t= f=)}
+    (> [EOS | p=補助記号 | p=助動詞 l=だ|です !s=で|に|じゃ | p=助詞-格助詞 s=が|を | p=助詞-終助詞 !s=か])
+
+rule mi_dokoro_split.moment_to_act_topic =
+    [p=動詞 f=連用形-一般]{token(f=連体形-一般)}
+    [p=助詞-副助詞|名詞 s=どころ adj]{token(s=どころ p=名詞-普通名詞-副詞可能 l=所 t= f=)}
+    (> [p=助詞-係助詞 s=は|も] [!l=無い])
+
+rule mi_dokoro_split.moment_to_hold_out =
+    [p=名詞 s=踏ん張り|ふんばり]{token(p=動詞-一般 l=踏ん張る t=五段-ラ行 f=連体形-一般)}
+    [p=助詞-副助詞|名詞 s=どころ adj]{token(s=どころ p=名詞-普通名詞-副詞可能 l=所 t= f=)}
+    (> [EOS | p=補助記号 | p=助動詞 l=だ|です !s=で|に|じゃ | p=助詞-格助詞 s=が|を | p=助詞-終助詞 !s=か])
+
+rule mi_dokoro_split.moment_to_waver =
+    [p=名詞 s=迷い]{token(p=動詞-一般 l=迷う t=五段-ワア行 f=連体形-一般)}
+    [p=助詞-副助詞|名詞 s=どころ adj]{token(s=どころ p=名詞-普通名詞-副詞可能 l=所 t= f=)}
+    (> [EOS | p=補助記号 | p=助動詞 l=だ|です !s=で|に|じゃ | p=助詞-格助詞 s=が|を | p=助詞-終助詞 !s=か])
+
+rule mi_dokoro_split.point_of_doing =
+    (< [p=動詞 f=連用形 !fk=fused | p=名詞-普通名詞 s[-1:]:"いきぎしじちぢにひびぴみりえけげせぜてでねへべぺめれ"])
+    [p=助詞-副助詞 l=どころ s=どころ adj]{token(p=名詞-普通名詞-副詞可能 l=所)}
+    (!> [s=か|で|じゃ|の])

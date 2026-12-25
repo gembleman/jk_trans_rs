@@ -1,0 +1,10 @@
+[package]
+name = "jk_trans-collocation-rows"
+version = "1.0.1"
+edition = "2024"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+jk_trans-rules-ir = { path = "../jk_trans-rules-ir" }

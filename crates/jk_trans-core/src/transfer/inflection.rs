@@ -393,8 +393,9 @@ pub fn with_unmarked_ask(
         inflection.replace_ending(FrameEnding::ASK_NYA);
     }
     let ka_asks = ka_closing == Some(KaClosing::Statement);
+    let looks_back = inflection.frames().contains(&F::Past);
     let casual_ask = !inflection.polite
-        && inflection.polarity == Polarity::Affirmative
+        && (inflection.polarity == Polarity::Affirmative || looks_back)
         && inflection.bare_final_mood() == Some(FinalMood::Question)
         && is_unmarked_question(&inflection, sentence_ends_with_question_mark, ka_asks);
     let polite_ask = inflection.polite
@@ -413,13 +414,13 @@ pub fn with_asked_final(
     mut inflection: Inflection,
     asks_own_clause: bool,
     node_ends_with_ka: bool,
-    asks_in_bare_form: bool,
+    asks_in_bare_form: impl FnOnce() -> bool,
 ) -> Inflection {
     let asked = asks_own_clause || (node_ends_with_ka && inflection.final_mood() == Some(FinalMood::Question));
     let closes_sentence = inflection.frames().iter().all(|frame| {
         matches!(frame, F::Copula | F::Negate | F::Past | F::Polite | F::Modal(_) | F::Final(_))
     });
-    inflection.ending.typed.asked_final = asked && asks_in_bare_form && closes_sentence;
+    inflection.ending.typed.asked_final = asked && closes_sentence && asks_in_bare_form();
     inflection
 }
 
@@ -458,6 +459,7 @@ pub fn choose_register(
     match inflection.ending.typed.final_shade {
         Some(FinalShade::KeepPlain) if !seal.asks_own_clause() => return Register::Plain,
         Some(FinalShade::StatesFact) => return Register::Casual,
+        Some(FinalShade::GivePromise) if seal.ends_line => return Register::Casual,
         _ => {}
     }
     let bare_command = inflection.is_bare_command() && !sentence_ends_with_question_mark;

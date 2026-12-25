@@ -15,6 +15,7 @@ const PERSON_FACET: &str = "person";
 const PERSON_NAME_FACET: &str = "person_name";
 const NIM_SUFFIX: &str = "님";
 const BUN_SUFFIX: &str = "분";
+const HONORED_TITLE_LEMMA: &str = "様";
 const COMPOUND_RULE: &str = "lex.compound";
 const SUFFIX_RULE: &str = "nom.person_host_honorific";
 const NAME_WORD_RULES: [&str; 7] = [
@@ -120,8 +121,10 @@ pub fn person_host_honorific(scan: &WordScan<'_>, words: &mut Vec<NominalWord>) 
     if NAME_WORD_RULES.contains(&host.rule_id) {
         return None;
     }
+    let honored = scan.tokens[scan.offset].lemma_base() == HONORED_TITLE_LEMMA;
     let suffix = match host_form(scan, host_at, host) {
         HostForm::Ssi => return None,
+        _ if honored => Some(NIM_SUFFIX),
         HostForm::Bare => None,
         HostForm::Nim => Some(NIM_SUFFIX),
         HostForm::Bun => Some(BUN_SUFFIX),

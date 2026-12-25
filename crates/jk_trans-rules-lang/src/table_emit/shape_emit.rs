@@ -1,4 +1,4 @@
-use super::{INDEXES_STATIC, SCHEMA, TABLES_STATIC};
+use super::SCHEMA;
 use crate::rust_ident::{self, EmittedNames, SHAPE_COLUMN_COUNT_CONST};
 use jk_trans_rules_ir::bindings::{FIXED_TAIL_CATEGORY_COLUMN, FIXED_TAIL_FORM_COLUMN, TableBinding, TailRowBinding};
 use jk_trans_rules_ir::chain_ir::TailFamily;
@@ -35,8 +35,6 @@ const SCHEMA_IR: &str = "jk_trans_rules_ir::generate_schema";
 const MARKER_MODULE: &str = "col";
 const FIXED_MODULES: [&str; 2] = ["col", TAIL_FAMILY_MODULE];
 const FIXED_MODULE_ORIGIN: &str = "fixed module";
-const GENERATED_STATICS: [&str; 2] = [TABLES_STATIC, INDEXES_STATIC];
-const GENERATED_STATIC_ORIGIN: &str = "static value of the generated data";
 const STD_PRELUDE_NAMES: [&str; 2] = ["Option", "FnOnce"];
 const STD_PRELUDE_ORIGIN: &str = "std prelude name used without a path";
 const TAIL_MODULE_IMPORTS: [&str; 1] = [NAMED_TAIL_ROW_HANDLE];
@@ -51,7 +49,6 @@ pub(super) fn skeleton_names() -> EmittedNames {
     names.reserve(&TAIL_MODULE_IMPORTS, TAIL_MODULE_IMPORT_ORIGIN);
     names.reserve(&EXTERN_CRATE_ROOTS, EXTERN_CRATE_ORIGIN);
     names.reserve(&FIXED_MODULES, FIXED_MODULE_ORIGIN);
-    names.reserve(&GENERATED_STATICS, GENERATED_STATIC_ORIGIN);
     names
 }
 

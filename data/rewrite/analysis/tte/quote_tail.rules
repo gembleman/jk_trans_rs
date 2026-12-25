@@ -46,7 +46,36 @@ rule quote_tail.speech_te_quote =
     (< [p=動詞|助動詞 f=連用 !l=出る !sc=pc_request_motion_verb])
     てっ:[p=助動詞 l=てく s=てっ adj]
     て:[p=助詞-接続助詞 s=て adj]
-    (> [p=動詞 sc=directive_speech_verb | p=名詞-普通名詞-サ変可能 ss=from_sent_noun])
+    (> [p=補助記号 s=、|…|‥]*3 [p=動詞 sc=directive_speech_verb | p=名詞-普通名詞-サ変可能 ss=from_sent_noun | p=名詞-普通名詞-サ変可能 l=約束|依頼|命令|指示|伝言])
+    => てっ, て => split(token(s=て p=助詞-接続助詞 l=て t= f= k=テ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
+
+rule quote_tail.insisted_te_quote =
+    (< [p=動詞 f=連用 !l=出る|付く|追う|追い掛ける|取る|拾う|買う !sc=pc_request_motion_verb | p=助動詞 l=せる|させる f=連用])
+    てっ:[p=助動詞 l=てく s=てっ adj]
+    て:[p=助詞-接続助詞 s=て adj]
+    (> [p=形容詞-一般 | s=ば|ばぁ|ばあ])
+    => てっ, て => split(token(s=て p=助詞-接続助詞 l=て t= f= k=テ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
+
+rule quote_tail.insisted_stop_te_quote =
+    (< [p=動詞 f=連用 !l=出る|付く|追う|追い掛ける|取る|拾う|買う !sc=pc_request_motion_verb | p=助動詞 l=せる|させる f=連用])
+    てっ:[p=助動詞 l=てく s=てっ adj]
+    て:[p=助詞-接続助詞 s=て adj]
+    ば:[p=副詞 s=ばっ adj]
+    => てっ, て => split(token(s=て p=助詞-接続助詞 l=て t= f= k=テ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
+       ば => split(token(s=ば p=助詞-接続助詞 l=ば t= f= k=バ fresh) + token(s=っ p=補助記号-一般 l=っ t= f= k=ッ fresh))
+
+rule quote_tail.closing_te_quote =
+    (< [p=動詞 f=連用 !l=出る|付く|追う|追い掛ける|取る|拾う|買う|見る|寄る|食べる|飲む|泊まる|休む|聞く|遊ぶ|上がる|座る|入る|寝る|為る|消える|減る|増える|変わる|成る !sc=pc_request_motion_verb | p=助動詞 l=せる|させる f=連用])
+    てっ:[p=助動詞 l=てく s=てっ adj]
+    て:[p=助詞-接続助詞 s=て adj]
+    (> [EOS | p=補助記号 s=。|!|?|…|‥|」|』 | p=助詞-終助詞])
+    => てっ, て => split(token(s=て p=助詞-接続助詞 l=て t= f= k=テ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
+
+rule quote_tail.how_te_quote =
+    (< [s=どう] [p=動詞 l=遣る f=連用])
+    てっ:[p=助動詞 l=てく s=てっ adj]
+    て:[p=助詞-接続助詞 s=て adj]
+    (> [!l=@BENEFACTIVE_VERBS])
     => てっ, て => split(token(s=て p=助詞-接続助詞 l=て t= f= k=テ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
 
 rule quote_tail.speech_de_quote =
@@ -98,3 +127,34 @@ rule quote_tail.iya_iu =
 rule quote_tail.if_speaking_of =
     (< [p=名詞|代名詞|動詞|接尾辞|形容詞|助動詞] [p=助詞 s=って|と adj])
     [p=感動詞 l=いや s=いやぁ|いやあ adj]{token(s=$s p=動詞-一般 l=言う t=五段-ワア行 f=仮定形-融合)}
+
+rule quote_tail.kamo_quoted_clause =
+    (< [BOS | p=動詞|形容詞|助動詞|形状詞|助詞-準体助詞|助詞-接続助詞|補助記号])
+    [p=助詞-副助詞|助詞-終助詞 s=か]{token(p=助詞-副助詞)}
+    mo:[p=動詞 l=持つ s=もっ adj]
+    te:[p=助詞-接続助詞 s=て adj]
+    (> [!l=来る|行く|居る|帰る|てる|とる|おる])
+    => mo, te => split(token(s=も p=助詞-係助詞 l=も t= f= k=モ fresh=和) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
+
+rule quote_tail.kamo_quoted_noun =
+    (< [!p=名詞-数詞|代名詞|接頭辞] [p=名詞-普通名詞|接尾辞|副詞 !p=名詞-普通名詞-助数詞可能 !l=幾つ|幾ら|何] [p=助詞-副助詞 s=か])
+    mo:[p=動詞 l=持つ s=もっ adj]
+    te:[p=助詞-接続助詞 s=て adj]
+    (> [!l=来る|行く|居る|帰る|てる|とる|おる])
+    => mo, te => split(token(s=も p=助詞-係助詞 l=も t= f= k=モ fresh=和) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
+
+rule quote_tail.short_volitional_joined =
+    v:[p=動詞 f=意志推量形 s=っ$]
+    te:[p=助詞-副助詞 l=って s=て adj]
+    anchor te: s=て
+    => v, te => merge(s=$s p=$v.p l=$v.l t=$v.t f=意志推量形)
+
+rule quote_tail.rumor_tte_tte =
+    ってっ:[s=ってっ p=助動詞]
+    て:[p=助詞-接続助詞 s=て adj]
+    (> [p=名詞 l=噂|話|評判])
+    => ってっ, て => split(token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
+
+rule quote_tail.tteba_stop =
+    (< [p=助詞-副助詞 s=って])
+    [p=副詞 s=ばっ adj]{split(token(s=ば p=助詞-接続助詞 l=ば t= f= k=バ fresh) + token(s=っ p=補助記号-一般 l=っ t= f= k=ッ fresh))}

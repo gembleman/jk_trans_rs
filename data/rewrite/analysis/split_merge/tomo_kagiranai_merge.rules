@@ -7,3 +7,13 @@ rule tomo_kagiranai.negated =
     mo:[p=助詞-係助詞 s=も]
     kagiri:[p=動詞 l=限る f=未然形|連用形 !fk=fused]{token(l=知れる t=下一段-ラ行 k=シレ)}
     => nai, to => merge(s=$s p=助詞-副助詞 l=か t= f= k=ナイト)
+
+rule towa_kagiranai.unsayable =
+    (< [p=助詞-格助詞 s=と] [p=助詞-係助詞 s=は])
+    kagiri:[p=動詞 l=限る f=未然形|連用形 !fk=fused]{token(l=限る_断定)}
+    (> [p=助動詞 l=ます]? [p=助動詞 l=ない|ず|ぬ])
+
+rule towa_kagiranai.unsayable_mai =
+    (< [p=助詞-格助詞 s=と] [p=助詞-係助詞 s=は])
+    kagiri:[p=動詞 l=限る f=終止形]{token(l=限る_断定)}
+    (> [p=助動詞 l=まい])

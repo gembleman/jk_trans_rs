@@ -53,7 +53,7 @@ impl PlanRenderer<'_> {
             marked
         };
         let shaped = if seal.asks_own_clause() { shaped } else { self.with_told_fact(shaped, stem) };
-        let bare = ka_closing::asks_in_bare_form(self.tokens, self.node_span.0);
+        let bare = || ka_closing::asks_in_bare_form(self.tokens, self.node_span.0);
         inflection::with_asked_final(shaped, seal.asks_own_clause(), self.node_ends_with_ka(), bare)
     }
 

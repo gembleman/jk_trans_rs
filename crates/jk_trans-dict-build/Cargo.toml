@@ -1,13 +1,15 @@
 [package]
 name = "jk_trans-dict-build"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 
 [lib]
 path = "src/lib.rs"
 
 [dependencies]
+jk_trans-collocation-rows = { path = "../jk_trans-collocation-rows" }
 jk_trans-lexicon = { path = "../jk_trans-lexicon" }
+jk_trans-rules-ir = { path = "../jk_trans-rules-ir" }
 jk_trans-text = { path = "../jk_trans-text" }
 
 [build-dependencies]

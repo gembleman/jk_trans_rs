@@ -1,0 +1,19 @@
+phase analysis
+
+rule kata_run_split.fused_stray =
+    (< [p=名詞 s:kata])
+    fused:[p=名詞 s[:-1]:kata[1:2] s=島$|山$|川$|村$|市$]
+    anchor fused: s=*
+    => fused => split(token(s=$fused.s[:-1] p=名詞-普通名詞-一般 l=$fused.s[:-1] t= f= k=$fused.s[:-1] fresh=和) + token(s=$fused.s[-1:] p=接尾辞-名詞的-一般 l=$fused.s[-1:] t= f= fresh=和))
+
+rule kata_run_split.fused_title =
+    fused:[p=名詞-固有名詞-人名 s=王$|姫$ s[:-1]:kata]
+    anchor fused: s=*
+    => fused => split(token(s=$fused.s[:-1] p=名詞-固有名詞-人名-一般 l=$fused.s[:-1] t= f= k=$fused.s[:-1] fresh=固) + token(s=$fused.s[-1:] p=名詞-普通名詞-一般 l=$fused.s[-1:] t= f= fresh=漢))
+
+rule kata_run_split.verbal_noun =
+    (< [BOS | p=助詞 | p=補助記号 | p=副詞])
+    word:[p=名詞-普通名詞-一般 s:kata !l:kanji]
+    (> [p=動詞 l=為る adj] [EOS | !l=れる])
+    anchor word: s=*
+    => word => token(p=名詞-普通名詞-サ変可能)

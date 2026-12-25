@@ -1,0 +1,19 @@
+phase analysis
+
+rule nanda_to_iu.so_what_of_it =
+    (< [p=助詞-格助詞 s=が | p=助詞-接続助詞 s=から|ので] [p=助詞-副助詞 s=って]?)
+    nani:[p=代名詞 l=何 s=なん|何]
+    da:[p=助動詞 l=だ s=だ adj]
+    to:[p=助詞 s=と|って adj]?
+    iu:[p=動詞|助動詞 l=言う|つう s=言う|いう|って adj]
+    nn:[p=助詞 s=ん|の adj]
+    copula:[p=助動詞 l=だ s=だ adj]?
+    last:[p=助詞-終助詞 s=よ|の|い|か|さ|ね|ぞ|ぜ|わ adj]?
+    (> [EOS | p=補助記号])
+    => nani, da, to, iu, nn, copula, last => merge(s=$s p=副詞 l="なんだと言う_어쨌다는거야" t= f= fresh)
+
+rule nanda_to_iu.copula_after_verb_stem =
+    (< [p=動詞 f=連用形])
+    なん:[p=代名詞 l=何 s=なん adj]
+    (> [p=助動詞 l=だ s=だ adj])
+    => なん => split(token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ fresh) + token(s=ん p=助詞-準体助詞 l=の t= f= k=ン fresh))

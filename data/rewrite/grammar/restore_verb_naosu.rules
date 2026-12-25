@@ -1,0 +1,19 @@
+phase grammar
+
+rule restore_verb_naosu =
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"じえけげせてねべめれ" ex=renyou_noun_ichidan_listed]
+    naosu:[p=動詞-非自立可能 l=直す !fk=fused]
+    anchor naosu
+    => noun => token(p=動詞-一般 l=$noun.sる t= f=連用形-一般)
+
+rule restore_verb_naosu_godan =
+    noun:[p=名詞-普通名詞-一般 s:any[2:] s[-1:]:"いきぎしちにびみり" ex=renyou_noun_verb_listed]
+    naosu:[p=動詞-非自立可能 l=直す !fk=fused]
+    anchor naosu
+    => noun => token(p=動詞-一般 l=$noun.s|dict t=$noun.s|row f=連用形-一般)
+
+rule restore_verb_naosu_hore =
+    hore:[p=感動詞 s=ほれ]
+    naosu:[p=動詞-非自立可能 l=直す !fk=fused]
+    anchor naosu
+    => hore => token(p=動詞-一般 l=惚れる t=下一段-ラ行 f=連用形-一般)

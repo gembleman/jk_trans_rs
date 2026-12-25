@@ -1,0 +1,11 @@
+[package]
+name = "jk_trans-proper-nouns"
+version = "1.0.1"
+edition = "2024"
+
+[dependencies]
+fst = "0.4.7"
+jk_trans-rules-ir = { path = "../jk_trans-rules-ir" }
+jk_trans-text-base = { path = "../jk_trans-text-base" }
+memmap2 = "0.9"
+tempfile = "3"

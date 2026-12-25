@@ -224,12 +224,21 @@ fn polite_desu(scan: &NegativeTail<'_, '_>, state: &mut CopulaState) -> bool {
     true
 }
 
+fn is_argument_marker(token: &Token) -> bool {
+    (token.is(pos::CASE_PARTICLE) && matches!(token.surface.as_ref(), "が" | "を"))
+        || (token.is(pos::BINDING_PARTICLE) && matches!(token.surface.as_ref(), "は" | "も"))
+}
+
 fn explanation_no(scan: &NegativeTail<'_, '_>, state: &mut CopulaState) -> bool {
     let [no, rest @ ..] = scan.tail else {
         return false;
     };
     if !no.is(pos::NOMINALIZING_PARTICLE) {
         return false;
+    }
+    if matches!(rest, [marker] if is_argument_marker(marker)) {
+        state.ending = Some(FrameEnding::ADNOMINAL);
+        return true;
     }
     let explanation = ExplanationNo { negative: scan, no, rest };
     first_hit!(site = &explanation.site(&*state), |member| member(&explanation, &mut *state);
@@ -491,6 +500,11 @@ fn tail_connective(input: &CopulaInput<'_>, state: &mut CopulaState) {
     if let Some(conn) = copula_tail_connective(tail, utterance_ends, quote_next.is_comma())
         && (conn != ir::GO_MALGO || go_malgo_ok)
     {
+        let conn = if conn == ir::CAUSAL_QUOTE {
+            quote_next.quote.reason_quoted(quote_next.says_concessively()).unwrap_or(conn)
+        } else {
+            conn
+        };
         state.cursor = slice.len();
         state.ending = Some(finalize_connective(conn, tail, &quote_next));
     }

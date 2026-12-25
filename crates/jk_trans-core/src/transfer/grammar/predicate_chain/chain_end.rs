@@ -19,6 +19,7 @@ const END_STAGES: &[EndStage] = &[
     te_aux_because_before_comma,
     te_aux_renyou,
     renyou_before_comma,
+    voice_volitional,
     fallback_closed,
     fallback_naru,
     fallback_naku,
@@ -291,6 +292,29 @@ fn absence_manner(state: &mut ChainState, input: &ChainInput<'_>) -> EndStep {
         return EndStep::Close(FrameEnding::ADVERBIAL, "chain.absence_manner");
     }
     EndStep::Pass
+}
+
+fn voice_volitional(state: &mut ChainState, input: &ChainInput<'_>) -> EndStep {
+    let closes_flat = role::bare_end_site(input, role::FALLBACK_CLOSED_SITES)
+        .and_then(|label| role::plain_ending(label.role))
+        .is_some_and(|ending| ending == FrameEnding::DECLARATIVE);
+    let Some(voice) = input.token_before_or_none(state.cursor) else {
+        return EndStep::Pass;
+    };
+    if !closes_flat
+        || !voice.is(pos::AUX_VERB)
+        || !voice.has_voice_lemma()
+        || !voice.form.is(JaForm::Volitional)
+    {
+        return EndStep::Pass;
+    }
+    if !voice.is_causative_aux() {
+        return EndStep::Close(FrameEnding::GUESS_FINAL, "chain.voice_volitional_guess");
+    }
+    if quote::bare_ending::is_first_person_resolve(input) {
+        return EndStep::Close(FrameEnding::SOFT_ANNOUNCE, "chain.first_person_volitional");
+    }
+    EndStep::Close(FrameEnding::PROPOSITIVE, "chain.propositive")
 }
 
 fn fallback_closed(state: &mut ChainState, input: &ChainInput<'_>) -> EndStep {

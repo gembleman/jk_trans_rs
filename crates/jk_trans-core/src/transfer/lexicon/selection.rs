@@ -3,7 +3,7 @@ use std::cell::OnceCell;
 use std::fmt::{self, Display};
 
 use super::{
-    GAP_BRANCH_CHECKS, GuardContext, LookupGuard, PHRASE_BRANCH_CHECKS, PREFIX_TAIL_CHECK,
+    GAP_BRANCH_CHECKS, GuardContext, LookupGuard, PHRASE_BRANCH_CHECKS, SPAN_CHECKS,
     SpanSource, WORD_BRANCH_CHECKS, compound_phrase_key, failing_hard_gap_row_guards,
     failing_hard_guards, headword_pos, lemma_phrase_keys_differ, unusable_gloss_guards,
     word_path_excluded, word_row_positions,
@@ -198,7 +198,7 @@ fn phrase_read(
         return None;
     }
     let blockers = failing_hard_guards(&PHRASE_BRANCH_CHECKS, context)
-        .chain(failing_hard_guards(&[PREFIX_TAIL_CHECK], context))
+        .chain(failing_hard_guards(&SPAN_CHECKS, context))
         .chain(place_phrase.then_some(LookupGuard::PlacePhrase))
         .chain(unusable_gloss_guards(&entry, surface));
     read_of(branch, &entry, blockers, None)
@@ -208,7 +208,7 @@ fn word_read(context: &GuardContext<'_>, surface: &str) -> Option<BranchRead> {
     let traced = word_row_positions(context.span)
         .find_map(|pos| context.dictionary.trace_word_row_of(surface, pos))?;
     let blockers = failing_hard_guards(&WORD_BRANCH_CHECKS, context)
-        .chain(failing_hard_guards(&[PREFIX_TAIL_CHECK], context))
+        .chain(failing_hard_guards(&SPAN_CHECKS, context))
         .chain(unusable_gloss_guards(&traced.entry, surface));
     read_of(SelectionBranch::Word, &traced.entry, blockers, predicate_row_veto(context, &traced))
 }

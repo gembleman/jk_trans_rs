@@ -165,12 +165,18 @@ impl TransferPlanner<'_> {
         let Some(sa_start) = interjection_sa_start(tokens, segment) else {
             return false;
         };
+        let variant = RetryVariant::SaFiller { cut: sa_start };
+        let checkpoint = self.checkpoint(*index);
         self.undo_census_attempt(segment, census_kind_of(segment.kind));
         let trimmed = trimmed_segment(segment, sa_start);
         let attempt = self.dispatch_flagged(RetryFlag::Sa, tokens, &trimmed, call.ctx, index);
+        if *index != sa_start {
+            self.reject_retry(checkpoint, index, variant, segment, Some(Unadopted::EndMismatch));
+            return false;
+        }
         call.carry = call.carry.then(attempt);
         self.drop_interjection_sa(NormalizedSpan::new(sa_start, segment.span.end), index);
-        self.note_retry_adopted(tokens, segment, RetryVariant::SaFiller { cut: sa_start });
+        self.note_retry_adopted(tokens, segment, variant);
         true
     }
 
@@ -225,7 +231,7 @@ impl TransferPlanner<'_> {
         self.undo_census_attempt(segment, census_kind_of(segment.kind));
         let trimmed = trimmed_segment(segment, drop_start);
         let attempt = self.dispatch_flagged(RetryFlag::Particle, tokens, &trimmed, ctx, index);
-        if checkpoint.no_new_fallback(self) {
+        if checkpoint.no_new_fallback(self) && *index == drop_start {
             let dropped = NormalizedSpan::new(drop_start, segment.span.end);
             self.keep_dropped_particle_shade(tokens, &dropped);
             self.handle_gap_before(drop_start);

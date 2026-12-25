@@ -54,7 +54,7 @@ pub(super) fn reading_value_of_char(c: char) -> Option<&'static ReadingValue> {
 }
 
 pub(super) const NATIVE_COUNTER_TSU: &str = "つ";
-const OBJECT_COUNTER: &str = "개";
+pub(super) const OBJECT_COUNTER: &str = "개";
 const NATIVE_ONE_SURFACE: &str = "一";
 
 pub fn counted_object_numeral(content: &[Token], distributive: bool) -> Option<String> {
@@ -147,7 +147,7 @@ pub(super) fn kana_numeral_before(tokens: &[Token], counter_index: usize) -> boo
         .is_some_and(is_native_kana_numeral)
 }
 
-pub(super) fn kanji_numeral_value(text: &str) -> Option<u64> {
+pub fn kanji_numeral_value(text: &str) -> Option<u64> {
     let mut big = 0u64;
     let mut total = 0u64;
     let mut current = 0u64;
@@ -462,8 +462,10 @@ pub(super) fn arabic_counter_text(value: u64, unit: &str, counter: &Token) -> St
 }
 
 pub(super) fn arabic_ordinal_text(value: u64, unit: &str, counter: &Token) -> String {
-    format!("{}째", arabic_counter_text(value, unit, counter))
+    format!("{}{ORDINAL_ME_KOREAN}", arabic_counter_text(value, unit, counter))
 }
+
+pub(super) const ORDINAL_ME_KOREAN: &str = "째";
 
 pub(super) fn ordinal_counter_reading(counter: &Token, key: &str, value: u64) -> Option<String> {
     match key {
@@ -491,7 +493,7 @@ pub(super) fn ordinal_counter_reading(counter: &Token, key: &str, value: u64) ->
 pub(super) fn is_compound_head_counter(tokens: &[Token], counter_index: usize) -> bool {
     let followed_by_noun = tokens
         .get(counter_index + 1)
-        .is_some_and(|next| next.is(pos::NOUN) || next.is(pos::SUFFIX));
+        .is_some_and(|next| (next.is(pos::NOUN) || next.is(pos::SUFFIX)) && next.surface.as_ref() != ORDINAL_ME_SURFACE);
     let after_ordinal_prefix = token_before_numeral_run(tokens, counter_index)
         .is_some_and(|prefix| prefix.is(pos::PREFIX) && prefix.surface.as_ref() == "第");
     let head = tokens[counter_index].lemma_base();

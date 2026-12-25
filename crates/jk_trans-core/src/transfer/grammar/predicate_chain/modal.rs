@@ -806,6 +806,10 @@ fn quote_tsuu_single(state: &ChainState, input: &ChainInput<'_>) -> Option<Propo
             "QuoteTopicGeot",
         ));
     }
+    if token.form.is_plain(JaForm::Adnominal) && input.ctx.next.names_felt_state() {
+        let qmood = quote_mood_or_default(state, input, false);
+        return Some(Proposal::done_note(state, ir::quotative(qmood), "chain.quotative", 1, "QuotativeTsuu"));
+    }
     if token.form.is_plain(JaForm::Adnominal) && input.ctx.next.head_is_nominal {
         let qmood = quote_mood_or_default(state, input, false);
         if input.ctx.next.attends_quote_verb() || input.ctx.next.is_verbal_noun_predicate() {

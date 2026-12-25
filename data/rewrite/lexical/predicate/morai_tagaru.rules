@@ -1,5 +1,11 @@
 phase lexical
 
+rule morai_tagaru.purpose_has_other_act =
+    (< [p=動詞 !l=手伝う|助ける|認める|許す|教える|褒める|治す|貰う|居る])
+    [p=助詞-接続助詞 l=て]{blank}
+    [p=動詞 l=貰う f=連体形]{token(p=助動詞 l=させる t=下一段-サ行 f=連体形-一般)}
+    (> [p=名詞 l=為])
+
 rule morai_tagaru.hoshigaru =
     (< [p=助詞-接続助詞 s=て|で])
     もらい:[p=動詞-非自立可能 l=貰う k=モライ f=連用形 !fk=fused]

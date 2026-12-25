@@ -42,6 +42,7 @@ pub(super) fn next_context<'a>(
         content_first_token,
         content_last_token,
         content_second_token,
+        token_after_ni_verb: grammar::token_after_ni_verb(next.content(tokens)),
         function_first_token,
         function_tokens,
         bare_te_before_verb,
@@ -49,6 +50,9 @@ pub(super) fn next_context<'a>(
         dictionary: None,
         bracket_opens_head: false,
         next_next_kind: next_next.map(|segment| segment.kind),
+        state_after_next_next: segments
+            .get(next_index + 2)
+            .is_some_and(|segment| states_a_quality(tokens, origins, segment)),
         next_next_content_first_token: next_next
             .and_then(|segment| next_content_first_token(tokens, origins, segment)),
         bracket_modifies_noun: is_closing_bracket_only_span(tokens, &next.span)
@@ -172,7 +176,11 @@ fn follows_open_stage_direction(env: &FactEnv, next_index: usize) -> bool {
         return false;
     };
     spoken.last().is_some_and(punct::is_open_predicate_ending)
-        && punct::ends_stage_direction(spoken.iter(), rest.iter())
+        && punct::ends_stage_direction(
+            spoken.iter(),
+            rest.iter(),
+            punct::STAGE_DIRECTION_PAUSE_MARKS,
+        )
 }
 
 fn symbol_facts(env: &FactEnv, next_index: usize) -> SymbolFacts {
@@ -457,6 +465,25 @@ impl grammar::QuoteFollow<'_> {
         !self.tte_quote_withheld && self.facts.carried(BoolFact::LICENSES_TTE_QUOTE)
     }
 
+    pub fn reason_formal_head(&self) -> bool {
+        self.facts.carried(BoolFact::REASON_FORMAL_HEAD)
+    }
+
+    pub fn reason_quoted(&self, concessive: bool) -> Option<crate::transfer::ir::FrameEnding> {
+        use crate::transfer::ir;
+        if self.facts.carried(BoolFact::REASON_GROUND_HEAD) {
+            return Some(ir::quote_adnominal(ir::QuoteMood::Declarative));
+        }
+        if !self.licenses_tte_quote() {
+            return None;
+        }
+        Some(if concessive {
+            ir::quotative(ir::QuoteMood::Declarative)
+        } else {
+            ir::CAUSE_QUOTE
+        })
+    }
+
     pub fn licenses_nominal_copula_quote(&self) -> bool {
         !self.copula_quote_withheld && self.facts.carried(BoolFact::LICENSES_NOMINAL_COPULA_QUOTE)
     }
@@ -486,4 +513,14 @@ impl NextContext<'_> {
     pub fn quote_target_potential(&self) -> bool {
         self.quote.facts.own(BoolFact::QUOTE_TARGET_POTENTIAL)
     }
+}
+
+fn states_a_quality(tokens: &[Token], origins: Origins, segment: &Bunsetsu) -> bool {
+    next_content_first_token_of(tokens, origins, Some(segment)).is_some_and(|head| {
+        head.is(pos::ADJECTIVE | pos::ADJECTIVAL_NOUN | pos::ADJECTIVAL_CAPABLE)
+            && !head.form.is(JaForm::Continuative)
+    }) && !segment
+        .function(tokens)
+        .first()
+        .is_some_and(|function| function.is_ni_case_or_copula())
 }

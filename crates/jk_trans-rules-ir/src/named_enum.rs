@@ -1,6 +1,6 @@
 macro_rules! named_enum {
     (@def $(#[$meta:meta])* $name:ident { $($(#[$vmeta:meta])* $variant:ident),+ }) => {
-        #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+        #[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
         $(#[$meta])*
         pub enum $name {
             $($(#[$vmeta])* $variant),+
@@ -60,7 +60,7 @@ macro_rules! named_enum {
 
 macro_rules! slot_fn_enum {
     ($name:ident { $($variant:ident $({ $($field:ident : $kind:ty),+ $(,)? })? = $text:literal),+ $(,)? }) => {
-        #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+        #[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
         pub enum $name {
             $($variant $({ $($field: $kind),+ })?),+
         }

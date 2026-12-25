@@ -232,7 +232,7 @@ impl PlanRenderer<'_> {
             PlanNodeKind::PoliteTail { text, placement, fallback } => {
                 self.render_polite_tail(text, placement, &fallback, suppress_space);
             }
-            PlanNodeKind::Layout(text) if text.is_empty() => {}
+            PlanNodeKind::Layout(text) if text.is_empty() => self.suppress_next_space = suppress_space,
             PlanNodeKind::Layout(text) => self.render_gap(&text),
             PlanNodeKind::Residual(text) => {
                 self.text.push_str(&text);

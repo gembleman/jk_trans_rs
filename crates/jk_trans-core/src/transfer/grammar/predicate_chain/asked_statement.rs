@@ -103,6 +103,9 @@ fn asked_statement(tokens: &[Token], (start, end): NodeSpan) -> Option<AskedStat
 }
 
 fn asked_ending(ending: FrameEnding, asked: AskedStatement) -> Option<FrameEnding> {
+    if ir::quote_nda_spoken(ending).is_some() {
+        return None;
+    }
     let (Frame::Final(FinalMood::Assertive | FinalMood::Declarative), lead) =
         ending.frames.split_last()?
     else {

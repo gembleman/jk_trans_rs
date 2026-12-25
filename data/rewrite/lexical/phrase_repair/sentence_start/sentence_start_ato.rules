@@ -1,7 +1,77 @@
 phase lexical
 
+use common::boundary::{%MIDLINE_SENTENCE_END}
 use common::pos::{@NEGATIVE_AUX}
 use common::verb_senses::{%SURU_LIKE}
+
+rule left.nokori_ato =
+    [p=名詞-普通名詞 l=残り]{blank}
+    (> [l=後 k=アト] [s=少し|すこし|ちょっと|ちょい|わずか|僅か])
+
+rule left.near_miss =
+    ato:[p=名詞-普通名詞-副詞可能 l=後 k=アト]
+    sukoshi:[p=副詞 s=少し|すこし|ちょっと|ちょい]{retag(副詞, 危うく_하마터면)}
+    de:[p=助詞-格助詞 s=で adj]
+    (> [!%MIDLINE_SENTENCE_END]*10? [p=形状詞-助動詞語幹 l=そう-様態 s=と])
+    => ato, de => blank
+
+rule left.da =
+    (!< [p=連体詞])
+    [l=後|残り k=アト|ノコリ]{token(p=動詞-一般 l="わずかとなる_얼마 남지 않다" t=五段-ラ行 f=連用形-一般)}
+    [s=少し|すこし|ちょっと|ちょい|わずか|僅か]{blank}
+    [p=助動詞 l=だ s=だ adj]{token(p=助動詞 l=た t=助動詞-タ f=終止形-一般)}
+    (> [EOS | p=補助記号 | p=助詞-接続助詞 | p=助詞-終助詞])
+
+rule left.nearly_done =
+    (!< [p=連体詞])
+    [l=後|残り k=アト|ノコリ]{token(p=動詞-一般 l="あと少し_거의 다 되다" t=五段-ラ行 f=連用形-一般)}
+    [s=少し|すこし|ちょっと|ちょい]{blank}
+    [p=助動詞 l=だ s=だっ adj]{blank}
+    (> [p=助動詞 l=た])
+
+rule left.datta =
+    (!< [p=連体詞])
+    [l=後|残り k=アト|ノコリ]{token(p=動詞-一般 l="わずかとなる_얼마 남지 않다" t=五段-ラ行 f=連用形-一般)}
+    [s=わずか|僅か]{blank}
+    [p=助動詞 l=だ s=だっ adj]{blank}
+    (> [p=助動詞 l=た])
+
+rule left.desu =
+    (!< [p=連体詞])
+    [l=後|残り k=アト|ノコリ]{token(p=動詞-一般 l="わずかとなる_얼마 남지 않다" t=五段-ラ行 f=連用形-一般)}
+    [s=少し|すこし|ちょっと|ちょい|わずか|僅か]{token(p=助動詞 l=ます t=助動詞-マス f=連用形-一般)}
+    [p=助動詞 l=です s=です adj]{token(p=助動詞 l=た t=助動詞-タ f=終止形-一般)}
+
+rule left.deshita =
+    (!< [p=連体詞])
+    [l=後|残り k=アト|ノコリ]{token(p=動詞-一般 l="わずかとなる_얼마 남지 않다" t=五段-ラ行 f=連用形-一般)}
+    [s=少し|すこし|ちょっと|ちょい|わずか|僅か]{token(p=助動詞 l=ます t=助動詞-マス f=連用形-一般)}
+    [p=助動詞 l=です s=でし adj]{blank}
+    (> [p=助動詞 l=た])
+
+rule left.na =
+    (!< [p=連体詞 | p=動詞|形容詞 f=連体形])
+    [l=後|残り k=アト|ノコリ]{token(p=動詞-一般 l="わずかとなる_얼마 남지 않다" t=五段-ラ行 f=連用形-一般)}
+    [s=少し|すこし|ちょっと|ちょい|わずか|僅か]{token(p=助動詞 l=た t=助動詞-タ f=連体形-一般)}
+    [p=助動詞 l=だ s=な adj]{blank}
+
+rule left.bare =
+    (!< [p=連体詞])
+    [l=後|残り k=アト|ノコリ]{token(p=動詞-一般 l="わずかとなる_얼마 남지 않다" t=五段-ラ行 f=連用形-一般)}
+    [l=僅か]{token(p=助動詞 l=た t=助動詞-タ f=終止形-一般)}
+    (> [EOS | p=補助記号])
+
+rule left.ni_naru =
+    [l=後|残り k=アト|ノコリ]{blank}
+    [l=僅か]{blank}
+    [s=に adj]{blank}
+    [p=動詞 l=成る]{token(p=動詞-一般 l="わずかとなる_얼마 남지 않다" t=五段-ラ行)}
+
+rule left.to_naru =
+    [l=後|残り k=アト|ノコリ]{blank}
+    [l=僅か]
+    [s=と]
+    [l=成る]
 
 rule ato.wa = (< [BOS | p=補助記号 | p=感動詞]) [p=名詞-普通名詞-副詞可能 s=あと|後]{retag(名詞-普通名詞-一般, あと_나머지)} (> [p=助詞-係助詞 l=は adj])
 
@@ -15,6 +85,16 @@ rule ato.additive_adverb =
     [p=名詞-普通名詞-副詞可能 s=あと]{retag(接続詞, あと_그리고)}
     (> [p=副詞 s=あえて|敢えて|もちろん|勿論|そろそろ|いきなり|やっぱり|やはり|まあ|くれぐれも|初めて|はじめて|よろしく])
 
+rule ato.before_mou_amount =
+    (< [BOS | p=補助記号 | p=助詞 s=まで|は|が|も|に|で])
+    [p=名詞-普通名詞-副詞可能 l=後 k=アト]{blank}
+    (> [p=副詞 l=もう] [p=名詞-数詞 | p=名詞 l=一人|独り|二人 | p=副詞 l=少し|ちょっと])
+
+rule ato.before_amount_mou =
+    (< [BOS | p=補助記号 | p=助詞 s=まで|は|が|も|に|で])
+    [p=名詞-普通名詞-副詞可能 l=後 k=アト]{blank}
+    (> [p=名詞-数詞|名詞|接尾辞|副詞]*3 [p=副詞 l=もう_더])
+
 rule ato.ahead =
     (< [BOS | p=補助記号 | p=助詞 s=まで|は|が|も|に|で])
     [p=名詞-普通名詞-副詞可能 l=後 k=アト]{retag(副詞, あと_앞으로)}
@@ -27,9 +107,9 @@ rule ato.ahead.small =
 
 rule maamaa.calm_pair =
     (< [BOS | p=補助記号])
-    [p=副詞 l=まあ k=マア|マァ|マー]{retag(感動詞-一般, まあまあ_자자)}
-    [p=副詞 l=まあ k=マア|マァ|マー adj]{blank}
-    [p=副詞 l=まあ k=マア|マァ|マー adj]?{blank}
+    [p=副詞|感動詞 l=まあ|まー k=マア|マァ|マー]{retag(感動詞-一般, まあまあ_자자)}
+    [p=副詞|感動詞 l=まあ|まー k=マア|マァ|マー adj]{blank}
+    [p=副詞|感動詞 l=まあ|まー k=マア|マァ|マー adj]?{blank}
     (> [EOS | p=補助記号])
 
 rule maamaa.calm_single = (< [BOS | p=補助記号]) [p=副詞 l=まあまあ]{retag(感動詞-一般, まあまあ_자자)} (> [p=補助記号-読点])
@@ -50,7 +130,7 @@ rule sorekara.since.te_nai =
     (< [BOS | p=補助記号 | p=感動詞])
     それ:[p=代名詞 l=其れ k=ソレ]{retag(副詞, "それから_그 뒤로")}
     から:[p=助詞-格助詞 s=から adj]{blank}
-    (> [p=動詞] [p=助詞-接続助詞|助動詞 s=て|で|てる|でる] [p=助動詞 l=ない|ず])
+    (> [p=動詞] [p=助詞-接続助詞|助動詞 s=て|で|てる|でる] [p=動詞-非自立可能 l=居る]? [p=助動詞 l=ます]? [p=助動詞 l=ない|ず])
 
 rule sorekara.conj =
     (< [BOS | p=補助記号 | p=感動詞])
@@ -61,21 +141,21 @@ rule sorekara.conj =
 
 rule ryoukai.alone.small_tsu =
     (< [BOS | p=補助記号 | p=感動詞])
-    了解:[p=名詞 s=了解|ラジャー]{retag(感動詞-一般, 了解_알았어)}
+    了解:[p=名詞 s=了解|りょーかい|ラジャー]{retag(感動詞-一般, 了解_알았어)}
     っ:[p=補助記号 s=っ|ッ adj]{blank}
     (> [EOS | p=補助記号])
 
-rule ryoukai.alone = (< [BOS | p=補助記号 | p=感動詞]) [p=名詞 s=了解|ラジャー]{retag(感動詞-一般, 了解_알았어)} (> [EOS | p=補助記号])
+rule ryoukai.alone = (< [BOS | p=補助記号 | p=感動詞]) [p=名詞 s=了解|りょーかい|ラジャー]{retag(感動詞-一般, 了解_알았어)} (> [EOS | p=補助記号])
 
 rule ryoukai.desu =
     (< [BOS | p=補助記号 | p=感動詞])
-    了解:[p=名詞 s=了解|ラジャー]{retag(感動詞-一般, 了解_알겠습니다)}
+    了解:[p=名詞 s=了解|りょーかい|ラジャー]{retag(感動詞-一般, 了解_알겠습니다)}
     です:[p=助動詞 l=です adj]{blank}
     (> [EOS | p=補助記号])
 
 rule ryoukai.da =
     (< [BOS | p=補助記号 | p=感動詞])
-    了解:[p=名詞 s=了解|ラジャー]{retag(感動詞-一般, 了解_알았다)}
+    了解:[p=名詞 s=了解|りょーかい|ラジャー]{retag(感動詞-一般, 了解_알았다)}
     だ:[p=助動詞 l=だ s=だ adj]{blank}
     (> [EOS | p=補助記号])
 

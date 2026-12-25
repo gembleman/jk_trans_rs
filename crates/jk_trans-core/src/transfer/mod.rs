@@ -57,6 +57,7 @@ pub mod rules_loaded;
 pub mod rewrite_table;
 pub mod hou_sites;
 pub mod kara_sites;
+pub mod tame_sites;
 pub mod omission_sites;
 pub mod humble_pronoun;
 pub mod scope;
@@ -68,6 +69,7 @@ pub mod stretched_kana;
 pub mod stutter;
 pub mod teiru_sites;
 pub mod benefactive_frame;
+pub mod kana_name_agent;
 pub mod token_origins;
 pub mod token_repair;
 
@@ -141,6 +143,7 @@ pub struct Options {
     pub hou_sites: bool,
     pub teiru_sites: bool,
     pub kara_sites: bool,
+    pub tame_sites: bool,
     pub benefactive_frames: bool,
     pub omission_sites: bool,
     pub gloss_sites: bool,
@@ -182,6 +185,7 @@ pub struct Translation {
     pub hou_sites: Vec<hou_sites::HouSite>,
     pub teiru_sites: Vec<teiru_sites::TeiruSite>,
     pub kara_sites: Vec<kara_sites::KaraSite>,
+    pub tame_sites: Vec<tame_sites::TameSite>,
     pub benefactive_frames: Vec<benefactive_frame::FrameSite>,
     pub omission_sites: Vec<omission_sites::OmissionSite>,
     pub gloss_sites: Option<Box<gloss_sites::GlossSites>>,

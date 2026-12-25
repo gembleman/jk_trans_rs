@@ -82,12 +82,12 @@ rust_steps!(LexicalRust {
     NanteKotoNai,
     FormalNounRetag,
     RepeatedNounConcur,
-    StageDirectionRenyou,
 });
 
 rust_steps!(AnalysisRust {
     MergeLickOnomatopoeia,
     ReadNounExcess,
+    ReadRenyouRepeat,
 });
 
 rust_steps!(BranchRust {});

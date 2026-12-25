@@ -1,0 +1,37 @@
+phase analysis
+
+use common::analysis_tails::{%SCHOOL_YEAR_END}
+
+rule school_year.middle =
+    (!< [p=名詞|接頭辞|接尾辞|動詞])
+    中:[s=中 !p=接頭辞]{token(s=中 p=接頭辞 l=中 t= f= k=チュウ)}
+    (> [p=名詞-数詞 s=1|2|3 adj] %SCHOOL_YEAR_END)
+
+rule school_year.high =
+    (!< [p=名詞|接頭辞|接尾辞])
+    高:[s=高 !p=接頭辞]{token(s=高 p=接頭辞 l=高 t= f= k=コウ)}
+    (> [p=名詞-数詞 s=1|2|3 adj] %SCHOOL_YEAR_END)
+
+rule school_year.middle_kanji =
+    (!< [p=名詞|接頭辞|接尾辞])
+    年次:[p=名詞 s=中一|中二|中三]
+    (> %SCHOOL_YEAR_END)
+    => 年次 => split(token(s=$年次.s[:1] p=接頭辞 l=$年次.s[:1] t= f= k=チュウ fresh) + token(s=$年次.s[1:] p=名詞-数詞 l=$年次.s[1:] t= f= fresh))
+
+rule school_year.high_kanji =
+    (!< [p=名詞|接頭辞|接尾辞])
+    年次:[p=名詞 s=高二|高三]
+    (> %SCHOOL_YEAR_END)
+    => 年次 => split(token(s=$年次.s[:1] p=接頭辞 l=$年次.s[:1] t= f= k=コウ fresh) + token(s=$年次.s[1:] p=名詞-数詞 l=$年次.s[1:] t= f= fresh))
+
+rule school_year.primary_kanji =
+    (!< [p=名詞|接頭辞|接尾辞])
+    年次:[p=名詞 s=小二|小三|小四]
+    (> %SCHOOL_YEAR_END)
+    => 年次 => split(token(s=$年次.s[:1] p=接頭辞 l=$年次.s[:1] t= f= k=ショウ fresh) + token(s=$年次.s[1:] p=名詞-数詞 l=$年次.s[1:] t= f= fresh))
+
+rule school_year.primary_kanji_time =
+    (!< [p=名詞|接頭辞|接尾辞])
+    年次:[p=名詞 s=小一|小五|小六]
+    (> [s=の]? [s=時|頃|とき|ころ|生])
+    => 年次 => split(token(s=$年次.s[:1] p=接頭辞 l=$年次.s[:1] t= f= k=ショウ fresh) + token(s=$年次.s[1:] p=名詞-数詞 l=$年次.s[1:] t= f= fresh))

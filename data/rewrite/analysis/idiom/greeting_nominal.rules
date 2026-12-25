@@ -18,6 +18,12 @@ rule greeting_nominal.itadakimasu =
     (!> [p=助詞 s=の] [s=で|に])
     => いただき, ます => merge(s=$s p=名詞-普通名詞-一般 l="いただきます_잘 먹겠습니다" t= f= k=$k fresh)
 
+rule greeting_nominal.oniai_before_particle =
+    pre:[p=接頭辞 l=御]
+    noun:[p=名詞 l=似合い adj]
+    (> [p=助詞-終助詞])
+    => pre, noun => merge(s=$s p=形状詞-一般 l=お似合い t= f= k=$k fresh)
+
 rule greeting_nominal.ittekimasu_alone =
     (< [BOS] [p=補助記号]*)
     行っ:[p=動詞-非自立可能 l=行く s=行っ|いっ]

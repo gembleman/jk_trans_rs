@@ -1,3 +1,4 @@
+use jk_trans_rules_ir::char_class::is_heart_or_note;
 use super::*;
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -100,7 +101,10 @@ fn mask_of_span(tokens: &[Token], span: &NormalizedSpan) -> SymbolMask {
     let mut outside = SymbolMask::empty();
     for view in &tokens[span.start..span.end] {
         for character in view.surface.chars() {
-            let bits = membership.of(character);
+            let mut bits = membership.of(character);
+            if is_heart_or_note(character) {
+                bits |= SymbolMask::ONLY_TERMINAL_SYMBOLS;
+            }
             present |= SymbolMask::HAS_ANY_CHAR | bits.difference(ONLY_BITS);
             outside |= ONLY_BITS.difference(bits);
         }

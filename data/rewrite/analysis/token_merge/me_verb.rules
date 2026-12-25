@@ -1,0 +1,7 @@
+phase analysis
+
+rule me_verb.object_adverb =
+    (< [p=助詞-格助詞 s=を] [p=副詞]?)
+    d:[p=形状詞-一般 s=強め|弱め|速め|早め|高め|深め]
+    (> [EOS | p=補助記号 s=、|。|… | p=動詞 !l=為る])
+    => d => token(s=$d.s p=動詞-一般 l=$d.sる t=下一段-マ行 f=連用形-一般 k=$d.k)

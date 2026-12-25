@@ -1,0 +1,16 @@
+phase analysis
+
+rule yato.copula_quoted =
+    (< [p=名詞|代名詞|形状詞])
+    yato:[p=名詞-普通名詞-一般 s=やと adj]{split(token(s=や p=助詞-副助詞 l=や t= f= k=ヤ fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+    (> [p=動詞 l=思う|言う])
+
+rule yato.copula_conditional =
+    (< [p=名詞|代名詞|形状詞])
+    yato:[p=名詞-普通名詞-一般 s=やと adj]{token(p=助動詞 l=だ t=助動詞-ダ f=仮定形-一般 k=ヤト)}
+
+rule yato.yohodo_after_to =
+    (< [s=と|やと])
+    yo:[p=助詞-終助詞 s=よ]
+    hodo:[p=助詞-副助詞 s=ほど adj]
+    => yo, hodo => merge(s=$s p=副詞 l=余程 t= f= k=ヨホド fresh=和)

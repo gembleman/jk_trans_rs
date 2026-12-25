@@ -5,3 +5,11 @@ use common::people::{@PERSON_HONORIFIC_SUFFIXES}
 rule place_surname.suffix =
     place:[p=名詞-固有名詞-地名 s=大田|金海|河北|城山]{token(p=名詞-固有名詞-人名-姓)}
     (> [p=接尾辞-名詞的-一般 s=@PERSON_HONORIFIC_SUFFIXES adj])
+
+rule place_surname.landform =
+    [p=名詞-固有名詞-地名 s=平野|山中]{token(p=名詞-普通名詞-一般 l=$s)}
+    (> [p=助詞-格助詞 | s=部|地帯])
+
+rule place_surname.plain_seen =
+    [p=名詞-固有名詞 s=平野]{token(p=名詞-普通名詞-一般 l=平野)}
+    (> [p=助詞-格助詞 s=が|を|に] [p=動詞|形容詞 l=広がる|広い|抜ける|見渡す|見下ろす|出る|開ける])

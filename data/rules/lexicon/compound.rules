@@ -162,7 +162,6 @@ table compound : CompoundRow select first {
     row compound_166: "丸:名詞" ; "接尾辞::ごと" => Compound("丸ごと", -, Noun, -, -1000, Clear, "W2 丸ごと가 '환 마다'로 남던 것")
     row compound_167: "期:名詞+末:接尾辞" ; "名詞::テスト" => Compound("期末テスト", -, Noun, -, -1000, Clear, "W2 期末テスト가 '기말 테스트'로 남던 것")
     row compound_168: "電子:名詞" ; "名詞::メール" => Compound("電子メール", -, Noun, -, -1000, Clear, "W2 電子メール가 '전자 메일'로 남던 것")
-    row compound_169: "ここ:代名詞+数:名詞" ; "名詞::年" => Compound("ここ数年", -, Noun, -, -1000, Clear, "W2 ここ数年이 '여기 수년'으로 남던 것")
     row compound_170: "裁判:名詞" ; "接尾辞::所" => Compound("裁判所", -, Noun, -, -1000, Clear, "W2 裁判所가 '재판소'로 남던 것")
     row compound_171: "売上:名詞" ; "接尾辞::高" => Compound("売上高", -, Noun, -, -1000, Clear, "W2 売上高가 '매상고'로 남던 것")
     row compound_172: "認知:名詞" ; "接尾辞::症" => Compound("認知症", -, Noun, -, -1000, Clear, "W2 認知症가 '인지증'으로 남던 것")

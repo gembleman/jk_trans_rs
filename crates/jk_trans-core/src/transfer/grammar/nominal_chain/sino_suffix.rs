@@ -3,6 +3,7 @@ use jk_trans_text::kanji_char::is_unified_kanji;
 use jk_trans_text::kana_char::is_katakana_spelling;
 use crate::transfer::rule_log::SpanSite;
 use super::*;
+use crate::hada_verb;
 use crate::hangul::{self, jong};
 use crate::korean_verb;
 use crate::lemma::TailKind;
@@ -26,6 +27,7 @@ use std::sync::OnceLock;
 const HADA_PREDICATE_ENDING: &str = "하다";
 const PREDICATE_GLOSS_ENDING: &str = "다";
 const NOMINAL_EUM: &str = "음";
+const ORDINAL_ENDING: &str = "째";
 const NOMINAL_B_IRREGULAR_EUM: &str = "움";
 const MIN_STEM_CHARS: usize = 2;
 
@@ -468,6 +470,19 @@ pub fn sino_suffix_text(token: &Token, stem: &str) -> Option<&'static str> {
     if is_sino_suffix_token(token) { noun_form(row, stem) } else { None }
 }
 
+pub fn spaced_bound_suffix(token: &Token, stem: &str) -> Option<&'static str> {
+    let surface = token.surface.as_ref();
+    let text = *bound_suffix_table().get(surface)?;
+    (text.starts_with(' ') && stem.chars().count() >= MIN_STEM_CHARS)
+        .then(|| if closes_bound_pair(stem, surface) { text.trim_start() } else { text })
+}
+
+fn closes_bound_pair(stem: &str, surface: &str) -> bool {
+    stem.chars().next_back().is_some_and(|last| {
+        bound_suffix_table().contains_key(format!("{last}{surface}").as_str())
+    })
+}
+
 pub fn merge_prefixed_head(previous: &mut NominalWord, compound: &[Token]) -> bool {
     let Some((head, stem)) = compound.split_last() else {
         return false;
@@ -494,9 +509,47 @@ pub fn merge_sino_suffix(
     token: &Token,
 ) -> bool {
     merge_predicate_nominal(previous, previous_token, token)
+        || merge_sense_place(previous, previous_token, token)
         || merge_stem_suffix(previous, previous_token, token)
         || merge_bound_suffix(previous, previous_token, token)
         || merge_kanji_suffix(previous, previous_token, token)
+        || merge_part_suffix(previous, previous_token, token)
+}
+
+fn merge_sense_place(previous: &mut NominalWord, previous_token: &Token, token: &Token) -> bool {
+    if token.lemma.tail_kind() != TailKind::Sense
+        || !is_sino_suffix_token(token)
+        || !previous_token.is(pos::NOUN_COMMON_SURU_CAPABLE)
+        || previous.unknown
+        || previous.tight_end
+        || !hada_verb::is_hada_verb(&previous.korean)
+    {
+        return false;
+    }
+    let Some(suffix) = bound_suffix_table().get(token.lemma.as_str()) else {
+        return false;
+    };
+    previous.push_text(suffix);
+    true
+}
+
+fn merge_part_suffix(previous: &mut NominalWord, previous_token: &Token, token: &Token) -> bool {
+    let names_a_part = token.is(pos::NOUN_COMMON_COUNTER_CAPABLE)
+        && (previous_token.is(pos::NOUN) || previous_token.is(pos::SUFFIX_NOMINAL))
+        && !previous_token.is(pos::NOUN_NUMERAL)
+        && !previous_token.is(pos::NOUN_COMMON_ADVERBIAL_CAPABLE);
+    let follows_ordinal = previous.korean.ends_with(ORDINAL_ENDING);
+    if !names_a_part || follows_ordinal || previous.unknown || previous.tight_end {
+        return false;
+    }
+    let Some(suffix) = sino_suffix_table()
+        .get(token.surface.as_ref())
+        .and_then(|row| noun_form(row, &previous.korean))
+    else {
+        return false;
+    };
+    previous.push_text(suffix);
+    true
 }
 
 pub fn is_merged_sahen_suffix(token: &Token) -> bool {
@@ -519,6 +572,7 @@ fn merge_bound_suffix(previous: &mut NominalWord, previous_token: &Token, token:
     let quantity_reading = quantity_suffix_table()
         .get(lemma)
         .filter(|_| is_quantity_head(previous, previous_token));
+    let tagged_by_rule = sense_reading.is_some();
     let Some(suffix) = sense_reading
         .or(quantity_reading)
         .or_else(|| bound_suffix_table().get(lemma))
@@ -528,7 +582,7 @@ fn merge_bound_suffix(previous: &mut NominalWord, previous_token: &Token, token:
     let stem_is_nominal = previous_token.is(pos::NOUN)
         || previous_token.is(pos::SUFFIX_NOMINAL)
         || previous_token.is(pos::SYMBOL_CHARACTER);
-    if !token.is(pos::SUFFIX)
+    if !(token.is(pos::SUFFIX) || tagged_by_rule)
         || !stem_is_nominal
         || previous.unknown
         || previous.korean.is_empty()
@@ -549,7 +603,11 @@ fn merge_bound_suffix(previous: &mut NominalWord, previous_token: &Token, token:
             return true;
         }
     }
-    previous.push_text(suffix);
+    if closes_bound_pair(previous_token.surface.as_ref(), token.surface.as_ref()) {
+        previous.push_text(suffix.trim_start());
+    } else {
+        previous.push_text(suffix);
+    }
     true
 }
 

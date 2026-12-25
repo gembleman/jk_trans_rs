@@ -121,7 +121,8 @@ impl TransferPlanner<'_> {
             tokoro_to_degree, replace_muda_stem, complement_before_koshita,
             apply_doushi_toka_toori, try_absorb_koto_head, try_koto_role, adjust_pair_particles,
             apply_time_topic_adverbial, append_vocative_honorific, prefix_hou_comparative,
-            try_merge_hou, fix_mae_readings, try_lex_role, try_merge_toori, try_join_as_is_to_noun, apply_tame_role,
+            try_merge_hou, fix_mae_readings, try_lex_role, try_merge_toori, try_join_as_is_to_noun,
+            try_absorb_kind_head, apply_tame_role,
             adnominalize_orphan_copula, try_mono_de_na, try_join_previous,
         )
     }

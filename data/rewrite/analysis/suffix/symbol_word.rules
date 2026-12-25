@@ -27,3 +27,8 @@ rule symbol_word.template_value =
     name:[p=名詞|記号-文字 adj]
     close:[p=補助記号-一般 s="$" adj]
     => open, name, close => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f= k= fresh)
+
+rule symbol_word.circle_mark =
+    c:[p=補助記号-一般 s="◯"|"〇"]
+    m:[p=名詞 l=印 s=印 adj]
+    => c, m => merge(s=$s p=名詞-普通名詞-一般 l=丸印 t= f=)

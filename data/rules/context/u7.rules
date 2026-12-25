@@ -119,6 +119,26 @@ scan time_topic_head_measures : bool @seg = up over head from self
     find first self.content.first: [sc=time_itself_predicate] || self.kind == Nominal && self.content.last: [l=此れ|これから_이제부터]
     stop self.kind == Predicate|Nominal
 
+scan time_topic_head_goes : bool @seg = up over head from self
+    find first self.kind == Predicate && self.content any [p=動詞 sc=goal_motion_verb !l=来る]
+        && !self.function any [p=助詞-接続助詞 | p=助動詞 f=仮定形]
+        && (!next.exists || next.kind == Symbol)
+    stop true
+
+fact time_word_is_the_turn_gone_to : bool @seg =
+    self.content.last: [p=名詞-普通名詞 wc=1.1650] && time_topic_head_goes
+    && !prev.content.last: [p=副詞 l=又]
+
+fact time_word_closes_a_list : bool @seg = prev.kind == Nominal
+    && prev.function.last: [p=助詞-格助詞 s=と]
+    && prev.content.last: [p=名詞 nc=time]
+    && next.kind == Symbol && next.span == [p=補助記号-読点]
+
+fact time_word_stays_bare : bool @seg = time_word_is_the_turn_gone_to || time_word_closes_a_list
+    || (self.function.empty && self.content.last: [p=名詞-普通名詞 l=次]
+        && (!prev.exists || prev.kind == Symbol)
+        && next.kind == Symbol && next.span == [p=補助記号-読点])
+
 scan time_topic_head_present : bool @seg = up over head from self
     find first self.kind == Predicate && !past_predicate(self)
     stop true
@@ -290,6 +310,13 @@ scan degree_cue_before : bool @seg = back over seg from prev
 
 scan koto_object_before : bool @seg = back over deps from self
     find first self.kind == Nominal && self.function.last: [p=助詞-格助詞 s=を] && !self.content.last: [p=代名詞 l=何]
+
+scan koto_filled_before : bool @seg = back over seg from prev
+    find first self.content.first: [s=そう|こう|ああ|どう]
+        || self.function.last: [p=助詞-副助詞 l=まで|たり]
+        || self.function.last: [p=助詞-接続助詞 l=たり]
+        || self.function.last: [p=助詞-格助詞 s=に|と]
+    stop true
 
 scan koto_habitual_before : bool @seg = back over deps from self
     find first (self.kind == Nominal && self.function.last: [p=助詞-係助詞 l=は]

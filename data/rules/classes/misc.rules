@@ -10,15 +10,15 @@ class nounlike_sentence_end = ニャ ニャン ニャー にゃ にゃん
 
 class yo_invitation_verb = 寝る 食べる 考える
 
-class volition_masu = 頑張る がんばる 頑張る_노력하
+class volition_masu = 頑張る がんばる 頑張る_노력하 "頑張る_열심히 하다"
 
 class rhetorical_ka_exclaim = 溜まる 負ける 有る られる れる せる させる
 
-class prospective_head_noun = 際 積り 予定 必要 意向 権利 義務 余地 場合_때 様_수 様_방법 物_할것 気_생각
+class prospective_head_noun = 際 積り 予定 必要 意向 権利 義務 余地 場合_때 様_수 様_방법 物_할것 気_생각 時間_시간
 
 class presumptive_head_noun = 可能性 危険性 蓋然性 恐れ 虞 見込み 見通し 公算
 
-class verbal_prospective_head = 計画 方針 機会
+class verbal_prospective_head = 計画 方針 機会 先_곳
 
 class interjected_da_noun = そう 本当 ほんと
 
@@ -148,7 +148,7 @@ class negative_feeling : de_state_predicate = 恥ずかしい 恥ずい はず�
 
 class negative_degree_adverb = あまり あんまり それほど そんなに さほど たいして
 
-class degree_cue_lemma = どれだけ どれほど どんなに どんなに_얼마나 どんだけ いかに なんと 何と 如何に
+class degree_cue_lemma = どれだけ どれほど どんなに どんなに_얼마나 どんだけ いかに なんと_얼마나 なんと 何と 如何に
 
 class humble_intent_verb = 伺う 伺う_찾아뵙다 参る 頂く
 

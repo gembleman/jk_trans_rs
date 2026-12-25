@@ -1,11 +1,27 @@
 phase lexical
 
+rule to_iu_fuu_ni.tone =
+    (!< [p=助詞-終助詞 s=な])
+    [p=助詞-終助詞 l=よ|ね|わ|さ]{blank}
+    (> [p=助詞-終助詞 l=よ|ね|わ|さ]?
+       [p=助詞-格助詞 s=と | p=助詞 s=って]
+       [p=動詞 l=言う f=連体形|終止形]
+       [p=名詞 l=風 k=フウ]
+       [p=助動詞|助詞-格助詞 s=に])
+
 rule to_iu_fuu_ni.thought =
-    [p=助詞-格助詞 s=と | p=助詞 s=って]
+    [p=助詞-格助詞 s=と | p=助詞 s=って]{token(s=と p=助詞-格助詞 l=と t= f=)}
     [p=動詞 l=言う f=連体形|終止形 adj]{blank}
     [p=名詞 l=風 k=フウ adj]{blank}
     [p=助動詞|助詞-格助詞 s=に adj]{blank}
-    (> [sc=quote_verb_think|speech_verb_lemma])
+    (> [sc=quote_verb_think | p=動詞 l=聞く])
+
+rule to_iu_fuu_ni.hearsay =
+    [p=助詞-格助詞 s=と | p=助詞 s=って]{token(s=と p=助詞-格助詞 l=と t= f=)}
+    [p=動詞 l=言う f=連体形|終止形 adj]{blank}
+    [p=名詞 l=風 k=フウ adj]{blank}
+    [p=助動詞|助詞-格助詞 s=に adj]{blank}
+    (> [p=動詞 l=言う f=未然形] [p=助動詞 l=れる])
 
 rule to_iu_fuu_ni.manner =
     [p=助詞-格助詞 s=と | p=助詞 s=って]

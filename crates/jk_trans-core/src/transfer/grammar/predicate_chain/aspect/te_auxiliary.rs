@@ -2,6 +2,7 @@ use super::*;
 use super::step::Step;
 use super::te_demand::benefactive_demand;
 use super::super::interp::shimo_ichidan_ra;
+use crate::verb_transitivity::{Transitivity, transitivity_of_verb};
 
 const RULE_BENEFACTIVE_PROPOSITIVE: &str = "chain.benefactive_propositive";
 const RULE_DEMAND_IMPERATIVE: &str = "chain.benefactive_demand_imperative";
@@ -163,18 +164,34 @@ pub fn demand_imperative(read: &TeAuxRead) -> Proposal {
     )
 }
 
+fn topic_does_the_favor(read: &TeAuxRead) -> bool {
+    let acts_on_topic = read
+        .input
+        .content
+        .iter()
+        .rfind(|token| !token.is_lemma(pos::VERB, "為る"))
+        .is_some_and(|act| {
+            transitivity_of_verb(act.lemma.as_ref()) == Some(Transitivity::Transitive)
+        })
+        && voice::governed_object_head(read.input).is_none();
+    read.input.ctx.before.third_person_topic() && !acts_on_topic
+}
+
 pub fn benefactive_final_proposal(read: &TeAuxRead) -> Option<Proposal> {
     let last = read.last_consumed;
-    let (shade, rule_id) = if give_promise_lemma(last) && !shimo_ichidan_ra(last) {
-        (FinalShade::GivePromise, RULE_GIVE_FINAL)
+    let gives = give_promise_lemma(last) && !shimo_ichidan_ra(last);
+    let (ending, rule_id) = if gives && topic_does_the_favor(read) {
+        (FrameEnding::DECLARATIVE.with_final_shade(FinalShade::KeepPlain), RULE_GIVE_FINAL)
+    } else if gives {
+        (FrameEnding::DECLARATIVE.with_final_shade(FinalShade::GivePromise), RULE_GIVE_FINAL)
     } else if keep_plain_lemma(last) {
-        (FinalShade::KeepPlain, RULE_KEEP_PLAIN_FINAL)
+        (FrameEnding::DECLARATIVE.with_final_shade(FinalShade::KeepPlain), RULE_KEEP_PLAIN_FINAL)
     } else {
         return None;
     };
     Some(Proposal::Done(
         read.new_stem.clone(),
-        read.state.inflection(FrameEnding::DECLARATIVE.with_final_shade(shade), rule_id),
+        read.state.inflection(ending, rule_id),
         read.notes_over_aux("BenefactiveFinal"),
     ))
 }
@@ -242,7 +259,7 @@ pub fn default_apply(read: &TeAuxRead) -> Proposal {
 pub fn causee_ni_before(input: &ChainInput<'_>) -> bool {
     use crate::transfer::grammar::content_may_govern_ni;
     input.ctx.scope.causee_ni_before
-        && !content_may_govern_ni(input.content.first(), input.content.get(1))
+        && !content_may_govern_ni(input.content)
 }
 
 fn kure_plain_question(read: &TeAuxRead) -> Step {

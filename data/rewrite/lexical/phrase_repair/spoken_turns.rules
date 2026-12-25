@@ -111,6 +111,19 @@ rule spoken_turns.such_as_listed =
     [p=助動詞 l=た f=連体形 adj]{blank}
     (> [p=名詞 !l=人|者|方|後|傍|時|所|途端])
 
+rule spoken_turns.desite_yo_closes =
+    でし:[p=助動詞 l=です s=でし adj]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般 k=デス)}
+    て:[p=助詞-接続助詞 s=て adj]{blank}
+    (> [p=助詞-終助詞 s=よ adj])
+
+rule spoken_turns.such_as_deed =
+    (!< [p=助動詞 l=だ] [p=動詞 l=有る])
+    (< [p=動詞|助動詞 !l=た|だ|です|ます|う|よう|まい f=終止形|連体形])
+    と:[p=助詞-格助詞|助詞-接続助詞 s=と]{blank}
+    いっ:[p=動詞 l=言う s=いっ adj]{blank}
+    た:[p=助動詞 l=た f=連体形 adj]{blank}
+    (> [p=名詞 !l=覚え|約束|方 wc=1.10|1.11|1.13|1.15|1.30|1.33|1.34|1.37|1.38])
+
 rule spoken_turns.such_as_question =
     (< [p=助詞-副助詞 s=か] [p=補助記号 s=、]?)
     [p=助詞-格助詞 s=と]{token(p=連体詞 l="といった_같은" t= f=)}
@@ -140,9 +153,21 @@ rule spoken_turns.cannot_hold_out_time =
     [p=助動詞 l=ない|ず s=^な|ん adj]{token(p=動詞-一般 l="持たない_못 버티다" t=五段-ラ行)}
 
 rule spoken_turns.body_gives_out =
-    (< [p=名詞 l=体|身|身体|心|神経|電池|バッテリー-battery|体力|理性|心臓|腰|精神|天気] [p=助詞 s=が|は|も])
+    (< [p=名詞 l=体|身|身体|心|神経|電池|バッテリー-battery|体力|理性|心臓|腰|精神|天気] [p=助詞 s=が|は|も] [p=副詞 | p=形容詞 f=連用形]?)
     [p=動詞 l=持つ s=持た|もた]{blank}
     [p=助動詞 l=ない|ず s=^な|ん adj]{token(p=動詞-一般 l="持たない_못 버티다" t=五段-ラ行)}
+
+rule spoken_turns.body_gives_out_polite =
+    (< [p=名詞 l=体|身|身体|心|神経|電池|バッテリー-battery|体力|理性|心臓|腰|精神|天気] [p=助詞 s=が|は|も] [p=副詞 | p=形容詞 f=連用形]?)
+    [p=動詞 l=持つ s=持ち|もち]{token(p=動詞-一般 l="持たない_못 버티다" t=五段-ラ行)}
+    [p=助動詞 l=ます adj]
+    [p=助動詞 l=ず adj]{blank}
+
+rule spoken_turns.cannot_hold_out_polite =
+    (< [p=名詞-普通名詞-助数詞可能|接尾辞 l=日|日-期間|時間|分|年|月|箇月|週間|秒|回|晩] [p=助詞 s=も|しか|は|と])
+    [p=動詞 l=持つ s=持ち|もち]{token(p=動詞-一般 l="持たない_못 버티다" t=五段-ラ行)}
+    [p=助動詞 l=ます adj]
+    [p=助動詞 l=ず adj]{blank}
 
 rule spoken_turns.body_will_hold =
     (< [p=名詞 l=体|身|身体|神経|電池|バッテリー-battery|体力|理性|心臓|精神|天気] [p=助詞 s=が|は|も])
@@ -152,17 +177,66 @@ rule spoken_turns.doing_what_one_wants =
     (< [p=助動詞 l=たい] [p=助詞-接続助詞 s=て])
     [p=動詞 l=遣る s=やっ|やり|やる adj]{lemma(為る)}
 
-rule spoken_turns.so_what_of_it =
-    (< [p=名詞|代名詞] [p=助詞-格助詞 s=が])
+rule spoken_turns.so_what_of_it_polite =
+    (< [p=助詞-格助詞 s=が | p=助詞-接続助詞 s=から|ので] [p=助詞-副助詞 s=って]?)
     [p=代名詞 l=何 s=なん|何]{token(s=なんだと言う p=名詞-普通名詞-一般 l="なんだと言う_뭐 어쨌다는 거" t= f=)}
     [p=助動詞 l=だ s=だ adj]{blank}
-    [p=助詞 s=と|って adj]{blank}
-    [p=動詞 l=言う s=言う|いう adj]{blank}
-    [p=助詞-準体助詞 s=ん|の adj]{blank}
-    (> [p=助動詞 l=だ|です])
+    [p=助詞 s=と|って adj]?{blank}
+    [p=動詞|助動詞 l=言う|つう s=言う|いう|って adj]{blank}
+    [p=助詞 s=ん|の adj]{blank}
+    (> [p=助動詞 l=です])
 
 rule spoken_turns.with_due_respect =
     (< [BOS | p=補助記号])
     [p=動詞 l=恐れる s=畏れ|恐れ]{token(s=恐れながら p=副詞 l=恐れながら t= f=)}
     [p=助詞-接続助詞 s=ながら adj]{blank}
     (> [p=補助記号 s=、]? [p=動詞 l=申し上げる|申す|言う])
+
+rule spoken_turns.care_entrusted =
+    (< [p=名詞|代名詞|接尾辞])
+    [p=助詞-格助詞 s=の]{blank}
+    [p=接頭辞 l=御]?{blank}
+    [p=名詞 l=面倒|世話]{blank}
+    (> [p=助詞|補助記号 s=を|、]? [p=副詞 l=宜しく | p=動詞 l=頼む|任せる|任す])
+
+rule spoken_turns.care_requested =
+    (< [p=名詞|代名詞|接尾辞])
+    [p=助詞-格助詞 s=の]{blank}
+    [p=接頭辞 l=御]?{blank}
+    [p=名詞 l=面倒|世話]{blank}
+    (> [p=助詞|補助記号 s=を|、]? [p=接頭辞 l=御] [p=名詞|動詞 l=願い|願う])
+
+rule spoken_turns.cannot_be_helped =
+    merged:[p=副詞|動詞-非自立可能 s=しゃあ|しゃー|しゃぁ]{token(s=$merged.s$nai.s p=形容詞-一般 l=仕方無い t=形容詞 f=終止形-一般)}
+    nai:[l=無い|ない f=終止|連体]{blank}
+
+rule spoken_turns.long_before =
+    ago:[p=副詞 l=依然 s=いぜん]{token(s=以前 p=名詞-普通名詞-副詞可能 l=以前)}
+    (> [p=名詞|代名詞]? [p=助詞-格助詞]? [p=動詞] [p=助動詞 l=れる|られる|ます]? [p=助動詞 l=た])
+
+rule spoken_turns.since_before =
+    ago:[p=副詞 l=依然 s=いぜん]{token(s=以前 p=名詞-普通名詞-副詞可能 l=以前)}
+    (> [p=助詞 s=より|から])
+
+rule spoken_turns.than_before =
+    ago:[p=副詞 l=依然 s=いぜん]{token(s=以前 p=名詞-普通名詞-副詞可能 l=以前)}
+    than:[p=副詞 l=より]{token(s=より p=助詞-格助詞 l=より)}
+
+rule spoken_turns.nothing_more_to_hold_out =
+    (< [s=もう|そろそろ|以上|これ以上|それ以上] [p=助詞 s=は]*1?)
+    (!< [p=名詞 !sc=person | p=助詞 s=を|に|と] [p=助詞 s=は|が|も]*1? [p=副詞])
+    [p=動詞 l=持つ s=持た|もた adj]{blank}
+    [p=助動詞 l=ない|ず s=^な|ん adj]{token(p=動詞-一般 l="持たない_못 버티다" t=五段-ラ行)}
+
+rule spoken_turns.nothing_more_to_hold_out_polite =
+    (< [s=もう|そろそろ|以上|これ以上|それ以上] [p=助詞 s=は]*1?)
+    (!< [p=名詞 !sc=person | p=助詞 s=を|に|と] [p=助詞 s=は|が|も]*1? [p=副詞])
+    [p=動詞 l=持つ s=持ち|もち]{token(p=動詞-一般 l="持たない_못 버티다" t=五段-ラ行)}
+    [p=助動詞 l=ます adj]
+    [p=助動詞 l=ず adj]{blank}
+
+rule spoken_turns.hold_until =
+    (!< [p=助詞 s=を] [!p=補助記号]*4?)
+    (< [p=助詞 s=まで] [p=助詞 s=は]*1?)
+    [p=動詞 l=持つ s=持つ|もつ|持て|もて|持ち|もち|持た|もた]{lemma(持つ_버티다)}
+    (> [EOS | p=補助記号 | p=助動詞 l=た|ます|だ | p=助詞 s=か|かな|と|よ|ね | p=名詞 s=か])

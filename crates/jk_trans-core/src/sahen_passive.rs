@@ -7,6 +7,7 @@ const HOST_COLUMN: usize = 0;
 const FORM_COLUMN: usize = 1;
 const SOURCE_COLUMN: usize = 2;
 const SUFFIX_FORM_COLUMN: usize = 3;
+const DOER_FORM_COLUMN: usize = 5;
 const NO_SUFFIX_FORM: &str = "-";
 const LEXICAL_PREFIX: &str = "lexical:";
 pub const DOE_PASSIVE_STEM: &str = "되";
@@ -64,6 +65,7 @@ impl SahenPassiveForm {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum SahenSource {
     Corpus,
+    Plain,
     Dict,
     Hand,
 }
@@ -72,6 +74,7 @@ impl SahenSource {
     fn parse(text: &str) -> Option<Self> {
         match text {
             "corpus" => Some(Self::Corpus),
+            "plain" => Some(Self::Plain),
             "dict" => Some(Self::Dict),
             "hand" => Some(Self::Hand),
             _ => None,
@@ -88,6 +91,7 @@ pub struct SahenPassive {
     pub form: SahenPassiveForm,
     pub source: SahenSource,
     pub suffix_form: Option<SahenPassiveForm>,
+    pub doer_form: Option<SahenPassiveForm>,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -98,9 +102,36 @@ pub enum SahenSubjectReading {
 }
 
 impl SahenPassive {
+    pub fn counted_for_doer(self, doer_written: bool, host: Option<Transitivity>) -> Self {
+        if self.source != SahenSource::Plain {
+            return self;
+        }
+        let form = if doer_written {
+            self.doer_form
+        } else {
+            let own_action = host == Some(Transitivity::Intransitive) && self.takes_received_suffix();
+            own_action.then_some(SahenPassiveForm::Doe)
+        };
+        form.map_or(self, |form| Self { form, suffix_form: Some(form), ..self })
+    }
+
+    pub fn yields_plain_passive(self) -> bool {
+        let person_reading = match self.form {
+            SahenPassiveForm::Lexical(_) => self.source == SahenSource::Hand,
+            form => form.is_received_suffix(),
+        };
+        person_reading && self.suffix_form == Some(SahenPassiveForm::Doe)
+    }
+
     fn takes_received_suffix(self) -> bool {
         let forms = [Some(self.form), self.suffix_form];
         forms.into_iter().flatten().any(SahenPassiveForm::is_received_suffix)
+    }
+
+    pub fn is_received(self) -> bool {
+        self.takes_received_suffix()
+            || matches!(self.form, SahenPassiveForm::Lexical(text)
+                if text.ends_with("당하다") || text.ends_with("받다"))
     }
 
     fn attests_passive(self) -> bool {
@@ -131,12 +162,15 @@ fn load_table() -> Result<HostForms, String> {
     let mut forms = HashMap::with_capacity_and_hasher(rows.len(), Default::default());
     for row in &rows {
         let source = SahenSource::parse(row.cell(SOURCE_COLUMN))
-            .ok_or_else(|| row.cell_error(SOURCE_COLUMN, "corpus·dict·hand"))?;
+            .ok_or_else(|| row.cell_error(SOURCE_COLUMN, "corpus·plain·dict·hand"))?;
         let form = SahenPassiveForm::parse(row.cell(FORM_COLUMN))
             .ok_or_else(|| row.cell_error(FORM_COLUMN, "되·받·당하·active·lexical:<dictionary form>"))?;
         let suffix_form = SahenPassiveForm::parse_suffix(row.cell(SUFFIX_FORM_COLUMN))
             .ok_or_else(|| row.cell_error(SUFFIX_FORM_COLUMN, "되·받·당하·-"))?;
-        if forms.insert(row.cell(HOST_COLUMN), SahenPassive { form, source, suffix_form }).is_some() {
+        let doer_form = SahenPassiveForm::parse(row.cell(DOER_FORM_COLUMN))
+            .filter(|form| form.is_received_suffix());
+        let passive = SahenPassive { form, source, suffix_form, doer_form };
+        if forms.insert(row.cell(HOST_COLUMN), passive).is_some() {
             return Err(row.cell_error(HOST_COLUMN, "an earlier row has the same host"));
         }
     }

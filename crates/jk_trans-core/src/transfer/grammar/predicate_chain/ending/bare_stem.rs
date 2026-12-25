@@ -401,7 +401,10 @@ fn manner_opens_clause(input: &ChainInput<'_>) -> bool {
     let Some(next) = input.ctx.next.next_next_content_first_token else {
         return false;
     };
-    let before_action = next.is(pos::VERB) || next.is(pos::ADVERB) && next.lemma_untagged() != "より";
+    let adverb_of_action = next.is(pos::ADVERB)
+        && next.lemma_untagged() != "より"
+        && !input.ctx.next.state_after_next_next;
+    let before_action = next.is(pos::VERB) || adverb_of_action;
     let before_phrase = before_action
         || !next.is(pos::ADJECTIVE | pos::ADJECTIVAL_NOUN | pos::CONJUNCTION | pos::SUPPLEMENTARY_SYMBOL)
             && head_is_single_adjective(input, CLAUSE_MANNER_ADJECTIVES);

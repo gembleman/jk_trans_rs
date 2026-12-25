@@ -46,3 +46,16 @@ rule occasional_tari.denied_polite =
     [p=助詞-係助詞 s=は adj | p=助詞-副助詞 s=なんか|なんて|など adj]?{blank}
     [p=動詞-非自立可能 l=為る f=連用形 adj]{blank}
     (> [p=助動詞 l=ます f=未然形])
+
+rule occasional_tari.times_when_first =
+    koto:[p=名詞 l=事]{token(p=名詞-普通名詞-副詞可能 l=時 k=トキ)}
+    [p=助詞-係助詞 s=も adj]
+    [p=動詞 l=有る s=あれ adj]
+    [p=助詞-接続助詞 s=ば adj]
+    (> [!p=補助記号-句点]*? [s=こと] [s=も] [p=動詞 l=有る])
+
+rule occasional_tari.times_when_second =
+    (< [p=名詞 l=事|時 s=こと] [p=助詞-係助詞 s=も] [p=動詞 l=有る s=あれ] [s=ば] [!p=補助記号-句点]*?)
+    koto:[p=名詞 l=事]{token(p=名詞-普通名詞-副詞可能 l=時 k=トキ)}
+    [p=助詞-係助詞 s=も adj]
+    (> [p=動詞 l=有る])

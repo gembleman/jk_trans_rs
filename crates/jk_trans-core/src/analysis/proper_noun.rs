@@ -1,6 +1,7 @@
 use std::ops::Range;
 
 use jk_trans_rules_ir::char_class::is_kanji;
+use jk_trans_text::kana_char::is_katakana_spelling;
 
 use super::hiragana_vowel;
 use crate::Token;
@@ -474,6 +475,15 @@ fn merge_replacement(
     Some(NameReplacement { range: at, token })
 }
 
+fn is_titled_kana_name(span: &[NormalizedToken]) -> bool {
+    let Some((title, name)) = span.split_last() else { return false };
+    let mut letters = title.token.surface.chars();
+    matches!((letters.next(), letters.next()), (Some(only), None) if is_kanji(only))
+        && (title.token.is(pos::NOUN_COMMON) || title.token.is(pos::SUFFIX))
+        && name.iter().any(|item| item.token.is(pos::NOUN_PROPER_PERSON))
+        && name.iter().all(|item| is_katakana_spelling(&item.token.surface))
+}
+
 fn retagged(item: &NormalizedToken, kind: NameKind) -> Option<NormalizedToken> {
     let leaves_person = item.token.is(pos::NOUN_PROPER_PERSON) && kind != NameKind::Person;
     leaves_person.then(|| {
@@ -727,7 +737,8 @@ impl NameSearch<'_> {
         let choice =
             Choice::of(span, &entry, person_honorific, era_context, PersonEvidence::NameTokens);
         let is_kanon = matches!(choice, Some(Choice::Kanon { .. }));
-        if is_chinese_name_path(&surface, chars) && !is_kanon {
+        let splits_title = !is_kanon && is_titled_kana_name(span);
+        if splits_title || (is_chinese_name_path(&surface, chars) && !is_kanon) {
             return None;
         }
         let has_empty_kana = span.iter().any(|item| item.token.kana.is_empty());

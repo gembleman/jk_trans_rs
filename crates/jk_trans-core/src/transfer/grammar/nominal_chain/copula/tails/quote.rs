@@ -215,7 +215,13 @@ fn quote_tail(input: &CopulaInput<'_>, state: &mut CopulaState) {
                 && tail.is_tte
                 && !tail.has_ka
                 && datte_echoes(tokens, bunsetsu, input.start, quote_next))
-            .then_some(FrameEnding::HEARSAY)
+            .then(|| {
+                if quote_next.is_comma() && telling_verb_follows(&tokens[input.start + 2..]) {
+                    ir::quotative(QuoteMood::Declarative)
+                } else {
+                    FrameEnding::HEARSAY
+                }
+            })
         }).or_else(|| {
             copula_quote_ending(
                 &tail,
@@ -277,23 +283,36 @@ fn tsuu_n_idiom(input: &CopulaInput<'_>, state: &mut CopulaState) {
     }
 }
 
+fn limited_quote(
+    limit: &Token,
+    rest: &[Token],
+    quote_next: QuoteNextContext<'_>,
+) -> Option<(FrameEnding, &'static str)> {
+    if limit.lemma.as_ref() != "ばかり" {
+        return (rest.is_empty() && quote_next.site.kind() == Some(BunsetsuKind::Predicate))
+            .then_some((ir::quote_focus(Particle::Only), "chain.quote_dake"));
+    }
+    let text = match rest {
+        [ni] if ni.is_surface(pos::CASE_PARTICLE, "に") => Some(" 듯이"),
+        [] => bakari_text(
+            &quote_next.site,
+            quote_next.thought_follow().is_some() || quote_next.quote.bakari_thinking(),
+        ),
+        _ => None,
+    }?;
+    Some((ir::quote_tte_suffix(QuoteMood::Declarative, text), "chain.quote_bakari"))
+}
+
 fn to_bakari(input: &CopulaInput<'_>, state: &mut CopulaState) {
     let CopulaInput { quote_next, slice, .. } = *input;
-    if let [to, bakari, rest @ ..] = &slice[state.cursor..]
+    if let [to, limit, rest @ ..] = &slice[state.cursor..]
         && to.is(pos::CASE_PARTICLE)
-        && bakari.is(pos::ADVERBIAL_PARTICLE)
-        && let Some(text) = match rest {
-            [ni] if ni.is_surface(pos::CASE_PARTICLE, "に") => Some(" 듯이"),
-            [] => bakari_text(
-                &quote_next.site,
-                quote_next.thought_follow().is_some() || quote_next.quote.bakari_thinking(),
-            ),
-            _ => None,
-        }
+        && limit.is(pos::ADVERBIAL_PARTICLE)
+        && let Some((ending, rule_id)) = limited_quote(limit, rest, quote_next)
     {
         state.cursor = slice.len();
-        state.ending = Some(ir::quote_tte_suffix(QuoteMood::Declarative, text));
-        state.rule_id = "chain.quote_bakari";
+        state.ending = Some(ending);
+        state.rule_id = rule_id;
         state.tag = CopulaTag::Other;
     }
 }
@@ -522,7 +541,9 @@ fn past_to(input: &CopulaInput<'_>, _: &ToSignals, state: &mut CopulaState) {
 fn quotative_to(input: &CopulaInput<'_>, signals: &ToSignals, state: &mut CopulaState) {
     let CopulaInput { quote_next, slice, head, is_predicate_path, sentence_final, .. } = *input;
     let CopulaState { cursor, tense, .. } = *state;
-    if (sentence_final || quote_next.quote.quote_after_break())
+    if (sentence_final
+        || quote_next.quote.quote_after_break()
+        || quote_next.quote.licenses_nominal_copula_quote())
         && (tense == Tense::NonPast || !head.is(pos::ADVERB) || is_predicate_path)
         && !signals.ellipsis_condition
         && let [to] = &slice[cursor..]

@@ -277,6 +277,7 @@ fn pure_segment_native(native: ContextSegNative, env: &FactData, at: usize) -> b
         | ContextSegNative::KaPairDeliberation
         | ContextSegNative::KaPairAssertion => super::ka_choice::segment_native(native, env, at),
         ContextSegNative::InvocationWindows => super::facts_native_u12::invocation_windows(env),
+        ContextSegNative::FeelingMarkLine => super::facts_native_u12::feeling_mark_line(env),
         ContextSegNative::IsEllipsisSegment
         | ContextSegNative::FollowsEllipsisRun
         | ContextSegNative::WaveSymbolWithRoom

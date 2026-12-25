@@ -31,3 +31,8 @@ rule yo_call.person_owned =
     (< (%YO_MY | %YO_OWNER) [%YO_PERSON] [p=接尾辞 s=たち|達|ども|共]?)
     [p=助詞-終助詞 s=よ]{retag(助詞-副助詞, よ_呼)}
     (> [EOS | p=補助記号-括弧閉|補助記号-句点 | s=…|……])
+
+rule yo_call.person_after_command =
+    (< [p=動詞 f=命令形|連用形-一般] [p=補助記号-読点] [%YO_PERSON] [p=接尾辞 s=たち|達|ども|共]?)
+    [p=助詞-終助詞 s=よ]{retag(助詞-副助詞, よ_呼)}
+    (> [EOS | p=補助記号-句点])

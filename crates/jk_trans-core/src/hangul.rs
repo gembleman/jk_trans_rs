@@ -1,4 +1,5 @@
 use crate::symbol_map::{ROMAN_READING, UNIT_READING};
+use crate::transfer::grammar::nominal_chain::hanja_char_syllable;
 
 pub use jk_trans_text::hangul::*;
 
@@ -26,10 +27,16 @@ fn unit_reading(unit: &str) -> Option<&'static str> {
         .or_else(|| closing_sign_reading(unit))
 }
 
+fn trailing_kanji_reading(text: &str) -> Option<&'static str> {
+    let kanji = text.chars().rev().find(|&c| c != '々')?;
+    hanja_char_syllable(kanji)
+}
+
 pub fn coda(text: &str) -> Coda {
     let reading = trailing_unit(text)
         .and_then(unit_reading)
-        .or_else(|| ROMAN_READING.get(trailing_latin_letters(text)));
+        .or_else(|| ROMAN_READING.get(trailing_latin_letters(text)))
+        .or_else(|| trailing_kanji_reading(text));
     match reading {
         Some(reading) => jk_trans_text::hangul::coda(reading),
         None => jk_trans_text::hangul::coda(text),

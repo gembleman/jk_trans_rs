@@ -257,6 +257,11 @@ rule nasai_misc.te_nan =
     [p=代名詞 l=何]{token(p=形状詞-一般 l=何_뭐하)}
     (> [p=助動詞 l=だ|です] [p=助詞-接続助詞 l=が|けれど])
 
+rule nasai_misc.te_oku_are =
+    (< [p=動詞|助動詞 l=置く|於く|とく] [p=助詞-接続助詞 l=て])
+    [p=代名詞 l=彼れ]{token(p=形状詞-一般 l=何_뭐하)}
+    (> [p=助動詞 l=だ|です] [p=助詞-準体助詞]? [p=助動詞 l=だ|です]? [p=助詞-接続助詞 l=が|けれど])
+
 rule nasai_misc.said_condition_nan =
     (< [p=動詞 l=言う] [s=たら|と|なら|ば])
     [p=代名詞 l=何]{token(p=形状詞-一般 l=何_뭐하)}

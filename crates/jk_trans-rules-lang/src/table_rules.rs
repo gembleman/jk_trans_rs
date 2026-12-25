@@ -15,7 +15,6 @@ use crate::syntax::{self, SyntaxError, SyntaxErrors};
 use jk_trans_rules_ir::reader::{Phase, Reader};
 use crate::diag::{Diagnostic, IdColumns};
 use crate::rust_ident::{self, EmittedNames};
-use crate::rust_text::RustSplit;
 use crate::sources::{SourceGraph, SourceTree, Step, load_graph};
 use crate::table_check::{Blame, Fault, RowChecker};
 use crate::table_emit;
@@ -67,6 +66,7 @@ const FRAME_CLOSE_RESULT: &str = "Close";
 const FRAME_LAYER_ARGS: usize = 3;
 const FRAME_LAYER_WITH_ARGS: usize = 4;
 const FRAME_PAST_FOLDED: &str = "past_folded";
+const FRAME_DATES_PAST: &str = "dates_past";
 const CLOSE_RELATION: &str = "Relation";
 const WITH_ARG: &str = "with=";
 const CLOSE_WITH_TENSE: &str = "tense";
@@ -93,7 +93,7 @@ const WHOLE_STEPS: &str = "steps of a Tokens(whole) cell are one token each (no 
 const OR_WORD: &str = "|";
 const NEGATION: char = '!';
 const FIELD_SEPARATOR: char = '=';
-const HEAD_TOKEN_ATOMS: &str = "l=·lx=·p=·sc=·nc=·nf=·wc=";
+const HEAD_TOKEN_ATOMS: &str = "l=·lx=·p=·sc=·scs=·nc=·nf=·wc=";
 const OPEN_FORM_MARK: char = '@';
 const MARK_CONTENT_END: &str = "@fn";
 const MARK_INSIDE_FUNCTION: &str = "!@fn";
@@ -130,7 +130,15 @@ fn is_table_key(key: Key) -> bool {
 }
 
 fn is_head_token_key(key: Key) -> bool {
-    matches!(key, Key::Text(TextKey::Lemma | TextKey::Pos) | Key::SemClass | Key::NounClass | Key::NounFacet | Key::WlspCode)
+    matches!(
+        key,
+        Key::Text(TextKey::Lemma | TextKey::Pos)
+            | Key::SemClass
+            | Key::SemClassSuffix
+            | Key::NounClass
+            | Key::NounFacet
+            | Key::WlspCode
+    )
 }
 
 struct GuardedNames<'l, 's> {
@@ -1244,16 +1252,28 @@ fn parse_close_with(piece: Piece) -> Result<CloseWith, SyntaxError> {
     }
 }
 
-fn parse_frame_past_folded(piece: Piece) -> Result<(), SyntaxError> {
-    let shape = format!("the fourth argument of a layer is {WITH_ARG}({FRAME_PAST_FOLDED})");
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum LayerWith {
+    PastFolded,
+    DatesPast,
+}
+
+fn parse_frame_layer_with(piece: Piece) -> Result<LayerWith, SyntaxError> {
+    let shape = format!(
+        "the fourth argument of a layer is {WITH_ARG}({FRAME_PAST_FOLDED}) or {WITH_ARG}({FRAME_DATES_PAST})"
+    );
     let Some(value) = piece.strip_prefix(WITH_ARG) else {
         return Err(error_at(piece, shape));
     };
     let built = constructor(value)?;
-    if !built.name.text.is_empty() || built.args.len() != 1 || built.args[0].text != FRAME_PAST_FOLDED {
+    if !built.name.text.is_empty() {
         return Err(error_at(value, shape));
     }
-    Ok(())
+    match built.args.as_slice() {
+        [key] if key.text == FRAME_PAST_FOLDED => Ok(LayerWith::PastFolded),
+        [key] if key.text == FRAME_DATES_PAST => Ok(LayerWith::DatesPast),
+        _ => Err(error_at(value, shape)),
+    }
 }
 
 fn parse_frame_outcome<'s, 'a>(
@@ -1268,9 +1288,11 @@ fn parse_frame_outcome<'s, 'a>(
             }
             let layer = parse_frame_layer(store, built.args[0])?;
             let regular = parse_frame_regular(built.args[1])?;
-            let folded = built.args.get(FRAME_LAYER_ARGS).map(|with| parse_frame_past_folded(*with)).transpose()?;
-            let past_folded = folded.is_some();
-            Ok((FrameOutcome::Layer { layer, regular, past_folded }, built.args[2]))
+            let with = built.args.get(FRAME_LAYER_ARGS).map(|with| parse_frame_layer_with(*with)).transpose()?;
+            let past_folded = with == Some(LayerWith::PastFolded);
+            let dates_past = with == Some(LayerWith::DatesPast);
+            let outcome = FrameOutcome::Layer { layer, regular, past_folded, dates_past };
+            Ok((outcome, built.args[2]))
         }
         FRAME_CLOSE_RESULT => {
             if !(CLOSE_PLAIN_ARGS..=CLOSE_WITH_ARGS).contains(&built.args.len()) {
@@ -1699,7 +1721,7 @@ impl TableProgram<'_> {
         self.tables.iter().map(|table| table.rows.len()).sum()
     }
 
-    pub fn rust_source(&self) -> Result<RustSplit, String> {
+    pub fn rust_source(&self) -> Result<String, String> {
         table_emit::rust_source(&self.tables, &self.shapes)
     }
 }

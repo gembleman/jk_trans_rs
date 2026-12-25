@@ -285,6 +285,8 @@ pub fn frame_ending(value: chain::FrameName) -> FrameEnding {
         chain::FrameName::MeansNoun => ir::MEANS_NOUN,
         chain::FrameName::MeansNounAdnominal => ir::MEANS_NOUN_ADNOMINAL,
         chain::FrameName::ReasonMon => ir::REASON_MON,
+        chain::FrameName::ReasonToka => ir::REASON_TOKA,
+        chain::FrameName::ReasonTokaMeans => ir::REASON_TOKA_MEANS,
         chain::FrameName::NegGuessBut => ir::NEG_GUESS_BUT,
         chain::FrameName::NegativeEither => ir::NEGATIVE_EITHER,
         chain::FrameName::ParentheticalGundae => FrameEnding::PARENTHETICAL_GUNDAE,
@@ -344,6 +346,7 @@ pub fn frame_ending(value: chain::FrameName) -> FrameEnding {
         chain::FrameName::EvenVolitional => ir::EVEN_VOLITIONAL,
         chain::FrameName::TokaPropositive => ir::TOKA_PROPOSITIVE,
         chain::FrameName::IntentionUntilTopic => ir::INTENTION_UNTIL_TOPIC,
+        chain::FrameName::IntentionOnlyIf => ir::INTENTION_ONLY_IF,
         chain::FrameName::AlternativeTensed => ir::ALTERNATIVE_TENSED,
     }
 }
@@ -1338,6 +1341,15 @@ impl Run<'_, '_> {
                         (Some(verb), Some(again)) if again.is(pos::VERB) && again.lemma == verb.lemma
                     )
             }
+            chain::Flag::NextDeniesRepeatedPotential => self
+                .input
+                .ctx
+                .next
+                .content_first_token
+                .is_some_and(|again| again.mark.repeated_potential),
+            chain::Flag::ContentRepeatedPotential => {
+                self.input.content.last().is_some_and(|again| again.mark.repeated_potential)
+            }
             chain::Flag::HeadConjugates => self.state.head.conjugates(),
             chain::Flag::HeadFormEndsClause => self.state.head_form.ends_clause(),
             chain::Flag::AtNominalHeadSite => role::at_site(self.input, role::EndSite::NominalHead),
@@ -1470,6 +1482,9 @@ impl Run<'_, '_> {
             chain::Flag::ProgressiveNaruPlainStem => super::aspect::is_naru_plain_stem(self.state),
             chain::Flag::StemOuterIsBecome => self.state.stem.outer_is_become(),
             chain::Flag::StemOuterIsPassive => self.state.stem.outer_passive_form().is_some(),
+            chain::Flag::ArgumentObjectToSubject => {
+                matches!(self.state.argument_shift, ArgumentShift::ObjectToSubject { .. })
+            }
             chain::Flag::StemKoreanDescriptive => {
                 self.state.stem.korean_kind() == PredKind::Descriptive
             }
@@ -1639,6 +1654,7 @@ impl Run<'_, '_> {
             chain::Flag::HonorificReruReading => honorific_reru_reading(self.input, self.state),
             chain::Flag::SayPassive => say_passive_stem(self.input, self.state).is_some(),
             chain::Flag::CausativePassiveAgent => causative_passive_agent_stem(self.input, self.state).is_some(),
+            chain::Flag::CausativePassiveAble => causative_passive_able(self.input, self.state),
             chain::Flag::RareruObjectPotential => rareru_object_potential(self.input),
             chain::Flag::RareruObjectWithinAbility => rareru_object_within_ability(self.input),
             chain::Flag::RareruNegatedPotential => rareru_negated_potential(self.input, self.state),
@@ -1925,6 +1941,7 @@ impl Run<'_, '_> {
             chain::Ending::PurposeRa(josa) => ir::purpose_ra(josa),
             chain::Ending::NounClause(particle) => ir::noun_clause(focus(particle)),
             chain::Ending::FixedWord(word) => FrameEnding::fixed_word(word),
+            chain::Ending::Attach(word) => FrameEnding::attach(word),
             chain::Ending::FinalizedIfNextFinal(inner) => {
                 let ending = self.ending(*inner);
                 if self.input.ctx.next.ends_utterance() { ir::finalize(ending) } else { ending }

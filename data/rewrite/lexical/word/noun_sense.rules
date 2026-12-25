@@ -1,6 +1,7 @@
 phase lexical
 
 use common::mae_sense::{%MAE_EVENT_ACTION_NOUN, %MAE_NOT_PLACE_CLASS, %MAE_SPATIAL_VERB_TAIL}
+use common::people::{@KANA_NAME_HONORIFICS, @NAME_TITLES, %PERSON_WLSP, %UNCLASSED_KATAKANA}
 use common::verb_senses::{
     @FORMER_COMPANION_NOUNS,
     @ILLNESS_TENDENCY_NOUNS,
@@ -75,8 +76,8 @@ rule noun_sense.aiyo_reply =
 rule noun_sense.motanai_hold_out =
     (!< [l=耳|興味|関心|関係|意味|力])
     (!< [p=助詞 s=を] [p=副詞]?)
-    mota:[p=動詞-一般 l=持つ s=もた]{token(p=動詞-一般 l=持つ_버티다 t=五段-タ行)}
-    (> [p=助動詞 l=ない|ず])
+    mota:[p=動詞-一般 l=持つ s=もた|もち]{token(p=動詞-一般 l=持つ_버티다 t=五段-タ行)}
+    (> [p=助動詞 l=ます]? [p=助動詞 l=ない|ず])
 
 rule noun_sense.nukasu_talk =
     (!< [s=腰|現|うつつ|度肝|どぎも] [p=助詞 s=を]?)
@@ -88,6 +89,12 @@ rule noun_sense.hisashii_greeting =
     hisashii:[p=形容詞-一般 l=久しい s=久しい]{token(s=久しぶり p=名詞-普通名詞-一般 l=久しぶり)}
     (> [p=助詞-終助詞 s=な|ね|わ|の|のう|なあ|よ | p=補助記号 | EOS])
 
+rule noun_sense.reason_koto =
+    (!< [p=助詞-接続助詞 s=て|で] [s=から] [p=助詞|助動詞 s=と|って] [p=動詞 l=言う]?)
+    (< [p=助詞-接続助詞 s=から] [p=助詞|助動詞 s=と|って] [p=動詞 l=言う]?)
+    koto:[p=名詞 l=事 s=こと]{token(s=理由 p=名詞-普通名詞-一般 l=理由)}
+    (> [p=助詞-格助詞 s=で] [!p=助詞-係助詞|助動詞|補助記号-句点])
+
 rule noun_sense.yuri_flower =
     yuri:[p=名詞 s=ユリ|ゆり]{token(s=百合 p=名詞-普通名詞-一般 l=百合)}
     (> [p=助詞-格助詞 s=の]? [p=名詞|接尾辞 s=花|花束|花びら|球根|畑|園|科|香り|つぼみ|蕾])
@@ -98,7 +105,7 @@ rule noun_sense.kuni_hometown_family =
     (> [p=助詞-格助詞 s=の] [p=名詞 s=家族|両親|親|父|母|父親|母親|兄|姉|弟|妹|祖父|祖母|友達|友人|親戚|家])
 
 rule noun_sense.tame_cause =
-    (< [p=名詞 s=@NATURAL_EVENT_CAUSE_NOUNS])
+    (< [p=名詞 s=@NATURAL_EVENT_CAUSE_NOUNS | p=名詞 wc=1.1112.04|1.1112.12|1.1113.01])
     no:[p=助詞-格助詞 s=の]{blank}
     tame:[p=名詞 s=ため|為]{retag(名詞-普通名詞-一般, ため_때문)}
     (> [p=助詞-格助詞 s=に])
@@ -114,6 +121,30 @@ rule noun_sense.uchi_span_after_clause =
     (> [p=助詞 s=は|に|も])
     (!> [s=に] [s=は|も|など|なんて]? [p=動詞 l=入る] [p=助動詞 l=ない|ます|ず])
 
+rule noun_sense.uchi_from_early =
+    a:[p=形容詞 l=早い f=連体形]{token(p=名詞-普通名詞-副詞可能 l=早く t= f= k=ハヤク)}
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 k=ウチ]{blank}
+    (> [p=助詞-格助詞 s=から])
+
+rule noun_sense.uchi_from_state =
+    (< [p=動詞|形容詞|助動詞 f=連体形 !(p=助動詞 l=ない|ぬ|ず|ん)])
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 k=ウチ !s=中]{token(l=時 k=トキ)}
+    (> [p=助詞-格助詞 s=から])
+
+rule noun_sense.uchi_from_before_act =
+    v:[p=動詞 f=未然形 !l=知る|分かる|気付く|気づく|居る]{token(f=連体形-一般)}
+    nai:[p=助動詞 l=ない|ぬ|ず f=連体形]{blank}
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 k=ウチ]{token(l=前_전 k=マエ)}
+    (> [p=助詞-格助詞 s=から])
+
+rule noun_sense.uchi_from_before_done =
+    [p=動詞 f=連用形 !l=知る|分かる|気付く|気づく]{token(f=連体形-一般)}
+    [p=助詞-接続助詞 s=て|で adj]{blank}
+    [p=動詞 l=居る f=未然形 adj]{blank}
+    [p=助動詞 l=ない|ぬ|ず f=連体形 adj]{blank}
+    [p=名詞-普通名詞-副詞可能 l=内 k=ウチ]{token(l=前_전 k=マエ)}
+    (> [p=助詞-格助詞 s=から])
+
 rule noun_sense.uchi_span_after_no =
     (< [p=名詞|接尾辞-名詞的|代名詞] [p=助詞-格助詞 s=の])
     uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{retag(名詞-普通名詞-副詞可能, 内_안)}
@@ -125,8 +156,18 @@ rule noun_sense.gohan_mae =
     mae:[p=名詞 s=前]{retag(名詞-普通名詞-副詞可能, "前_먹기 전")}
     (> [!s=へ|で])
 
+rule noun_sense.mae_facing_onlooker =
+    (< [p=動詞|助動詞 l=居る|てる|でる|見る f=連体形])
+    mae:[p=名詞 l=前]{retag(名詞-普通名詞-副詞可能, 前_앞)}
+    (> [p=助詞-格助詞|助動詞 s=で])
+
 rule noun_sense.mae_after_time_event =
     (< [p=名詞 (nc=time|event|activity | nf=time) !nc=person|animal|place|body|material|medium|tool|device|vehicle|food|container|garment|footwear] [p=名詞-普通名詞-副詞可能 l=以上|以内|余り]? [p=助詞 s=か|も|ぐらい|くらい|ほど|の]*2)
+    mae:[p=名詞-普通名詞-副詞可能 l=前]{retag(名詞-普通名詞-副詞可能, 前_전)}
+    (> [!s=へ])
+
+rule noun_sense.mae_after_event_day =
+    (< [p=名詞] [p=接尾辞 l=日] [p=助詞-格助詞 s=の]?)
     mae:[p=名詞-普通名詞-副詞可能 l=前]{retag(名詞-普通名詞-副詞可能, 前_전)}
     (> [!s=へ])
 
@@ -172,6 +213,21 @@ rule noun_sense.mae_clause_head_previous =
     mae:[p=名詞-普通名詞-副詞可能 l=前]{retag(名詞-普通名詞-副詞可能, 前_전)}
     (> [p=助詞-格助詞 s=の] [s=@FORMER_COMPANION_NOUNS | p=名詞 nc=time])
 
+rule noun_sense.i_expressed =
+    (< [p=名詞] [p=助詞-格助詞 s=の])
+    [p=名詞 l=意 s=意]{retag(名詞-普通名詞-一般, 意_뜻)}
+    (> [p=助詞-格助詞 s=を])
+
+rule noun_sense.suki_suki_cry =
+    (!< [s=の|も | l=其れぞれ|人])
+    [p=名詞 l=好き好き]{retag(感動詞-一般, "好き好き_좋아 좋아")}
+    (> [EOS | p=補助記号 | l=言う|大好き|愛する|超 | s=っ|って|と | p=感動詞])
+
+rule noun_sense.toreru_able_object =
+    (< [p=名詞 wc=1.16|1.19|1.3410|1.3530|1.3532|1.3850|1.3400|1.3062|1.3320|1.3511|1.3150 !l=連絡|バランス|疲れ|身動き|辻褄])
+    [p=助詞-格助詞 s=が]{token(s=を p=助詞-格助詞 l=を)}
+    [p=動詞 l=取れる]{lemma(取る)}
+
 rule noun_sense.kimi_illness =
     (< [p=名詞 s=@ILLNESS_TENDENCY_NOUNS])
     kimi:[p=名詞 s=気味]{retag(名詞-普通名詞-一般, 気味_기운)}
@@ -198,6 +254,14 @@ rule noun_sense.itsumo_compared =
 rule noun_sense.igai_besides =
     [p=名詞 s=以外]{retag(名詞-普通名詞-一般, 以外_외)}
     (> [s=は|に|も|で adj])
+
+rule noun_sense.other_than_doing =
+    [p=名詞 l=事 s=以]{token(s=こと l=事)}
+    [p=名詞 l=以外 s=外 adj]{token(s=以外 l=以外)}
+
+rule noun_sense.disliking_as_state =
+    [p=名詞 l=嫌い|大嫌い]{retag(形状詞-一般, =)}
+    (> [p=名詞 l=事 s=以|こと] [p=名詞 l=以外])
 
 rule noun_sense.ordinal_subject_de =
     (< [BOS | p=助詞-係助詞 l=は|も])
@@ -272,6 +336,11 @@ rule noun_sense.saisho_first =
     no:[p=助詞-格助詞 s=の]{blank}
     (> [p=名詞 !p=名詞-数詞 !p=名詞-普通名詞-副詞可能 !s=もの|物|こと|事|ん|方])
 
+rule noun_sense.ki_as_term =
+    (< [p=補助記号-括弧開])
+    [p=名詞 l=気 s=気]{retag(名詞-普通名詞-一般, 気_기)}
+    (> [p=補助記号-括弧閉] [!s=する|が])
+
 rule noun_sense.yuiitsu_first =
     yuiitsu:[p=名詞 l=唯一]{retag(連体詞, 唯一の_유일한)}
     no:[p=助詞-格助詞 s=の]{blank}
@@ -288,6 +357,14 @@ rule noun_sense.yuiitsu_before_comma =
 rule noun_sense.yuiitsu_before_suru_predicate =
     yuiitsu:[p=名詞 l=唯一]{retag(副詞, 唯一_유일하게)}
     (> [p=補助記号-読点]? [p=副詞]? [p=名詞-普通名詞-サ変可能] [p=動詞 l=為る|出来る])
+
+rule noun_sense.yuiitsu_before_pronoun =
+    yuiitsu:[p=名詞 l=唯一]{retag(副詞, 唯一_유일하게)}
+    (> [p=代名詞])
+
+rule noun_sense.yuiitsu_before_marked_noun =
+    yuiitsu:[p=名詞 l=唯一]{retag(副詞, 唯一_유일하게)}
+    (> [p=名詞 !l=無二|神] [p=助詞 !s=の])
 
 rule noun_sense.chuu_state_adnominal =
     (< [p=名詞-普通名詞-サ変可能] [p=接尾辞 s=中])
@@ -320,6 +397,16 @@ rule noun_sense.hou_person =
     hou:[p=名詞 s=方]{retag(名詞-普通名詞-一般, 方_분)}
     (> [p=助詞 s=は|も|に|へ|を])
 
+rule noun_sense.ate_addressee =
+    (< [nc=person | p=代名詞 | p=名詞-固有名詞-人名 | p=接尾辞-名詞的-一般 l=さん|様|ちゃん|君])
+    ate:[p=接尾辞 l=宛て]{lemma(宛て_온것)}
+    (> [EOS | p=助動詞 l=だ|です | p=助詞 s=で|か|って | p=助詞-終助詞 | p=補助記号-句点])
+
+rule noun_sense.ate_addressee_bare_question =
+    (< [p=代名詞])
+    ate:[p=助詞-副助詞 s=宛]{token(p=接尾辞-名詞的-一般 l=宛て_온것 t= f=)}
+    (> [p=補助記号-句点])
+
 rule noun_sense.made_destination =
     (< [p=名詞 s=アドレス|住所|宛先|窓口|受付|事務所|カウンター|フロント])
     made:[p=助詞-副助詞 s=まで]{token(s=へ p=助詞-格助詞 l=へ t= f=)}
@@ -343,6 +430,10 @@ rule noun_sense.noni_useful =
     ni:[p=助詞-格助詞 s=に]{blank}
     (!> [p=助詞-係助詞|助詞-副助詞])
     (> [p=名詞|形状詞 l=便利|必要|大切|大事|有効|重要|最適])
+
+rule noun_sense.class_of_code_value =
+    [p=名詞-普通名詞-一般 l=クラス-class k=クラス]{retag(名詞-普通名詞-一般, クラス_클래스)}
+    (> [p=補助記号 !p=補助記号-読点|補助記号-句点]*2 [s[:1]:"{$%"])
 
 rule noun_sense.class_school_everyone_together =
     (!< [p=名詞|接頭辞])
@@ -487,3 +578,433 @@ rule noun_sense.sora_empty_container =
 rule noun_sense.ryou_kataomoi =
     [p=接頭辞 s=両]{blank}
     omoi:[p=名詞 l=片思い]{retag(名詞-普通名詞-一般, 両片思い)}
+
+rule noun_sense.real_time_before_noun =
+    (< [p=名詞 l=リアルタイム])
+    [p=助詞-格助詞 s=で adj]{blank}
+    [p=助詞-格助詞 s=の adj]{blank}
+
+rule noun_sense.age_shared =
+    (< [l=同じ | l=近い])
+    [p=名詞-普通名詞-一般 l=年頃]{lemma("年頃_또래")}
+
+rule noun_sense.age_shared_like =
+    (< [l=同じ|似る] [l=た]? [l=様] [l=だ])
+    [p=名詞-普通名詞-一般 l=年頃]{lemma("年頃_또래")}
+
+rule noun_sense.age_compared =
+    (< [l=位|くらい|ぐらい] [s=の])
+    [p=名詞-普通名詞-一般 l=年頃]{lemma("年頃_또래")}
+    (!> [s=は|に])
+    (!> [s=の] [l=時|とき|頃])
+
+rule noun_sense.age_of_bloom =
+    (!< [p=動詞|形容詞|助動詞|連体詞|形状詞|代名詞|名詞|接頭辞|接尾辞 | s=の|な|と])
+    [l=御]?
+    [p=名詞-普通名詞-一般 l=年頃]{lemma("年頃_한창때")}
+    (!> [p=助詞 s=は|が|も|の] [p=代名詞]? [s=と]? [l=近い|同じ|違う|変わる])
+
+rule noun_sense.tokoro_quality_of_owner =
+    (< [p=代名詞 !l=何処|此方|其方|彼方|何方 | p=名詞-固有名詞 | p=名詞 %PERSON_WLSP | p=接尾辞 s=さん|ちゃん|君|くん|様] [p=助詞 s=の] [p=形容詞 l=良い|悪い])
+    tokoro:[p=名詞 l=所]{token(s=点 p=名詞-普通名詞-一般 l=所_점)}
+    (!> [p=助詞-格助詞 s=へ|で|まで])
+
+rule noun_sense.tokoro_quality_in_person =
+    (< [p=代名詞 !l=何処|此方|其方|彼方|何方 | p=名詞-固有名詞 | p=名詞 %PERSON_WLSP | p=接尾辞 s=さん|ちゃん|君|くん|様] [p=助詞 s=に|って]? [p=助詞-係助詞 s=も|は] [p=名詞 l=他|外]? [p=助詞 s=に]? [p=形容詞 l=良い|悪い])
+    tokoro:[p=名詞 l=所]{token(s=点 p=名詞-普通名詞-一般 l=所_점)}
+    (> [p=助詞 s=が|は|も]? [p=副詞]? [l=有る|無い|沢山|多い])
+
+rule noun_sense.tokoro_quality_pointed =
+    (< [p=代名詞 l=其処|其れ] [p=助詞-格助詞 s=が] [p=形容詞 l=良い|悪い])
+    tokoro:[p=名詞 l=所]{token(s=点 p=名詞-普通名詞-一般 l=所_점)}
+    (!> [p=助詞-格助詞 s=に|へ|で|まで])
+
+rule noun_sense.tokoro_quality_judged =
+    (!< [l=気持ち] [p=形容詞])
+    (< [p=形容詞 l=良い|悪い])
+    tokoro:[p=名詞 l=所]{token(s=点 p=名詞-普通名詞-一般 l=所_점)}
+    (> [p=助詞-格助詞 s=を] [l=直す|褒める|認める|見習う])
+
+rule noun_sense.tokoro_side_shown =
+    (!< [l=気持ち] [p=形容詞])
+    (< [p=形容詞 l=良い])
+    tokoro:[p=名詞 l=所]{token(s=姿 p=名詞-普通名詞-一般 l=所_모습)}
+    (> [p=助詞-格助詞 s=を]? [l=見せる])
+
+rule noun_sense.onozomi_wish_verb =
+    (!< [s=の] [p=接頭辞 s=お|御])
+    (< [p=接頭辞 s=お|御])
+    nozomi:[p=名詞 l=望み]{token(p=動詞-一般 l=望む_원하다 t=五段-マ行 f=連用形-一般)}
+    (> [p=助動詞|助詞-終助詞 l=です|だ|か|かしら])
+
+rule noun_sense.onozomi_wished_object =
+    (!< [p=代名詞 l=私|俺|僕|貴方|御前|君|彼|彼女|誰|何方])
+    (!< [p=接尾辞 s=様|さん|君|ちゃん|方])
+    (!< [p=名詞 wc=1.2])
+    (!< [p=名詞 %PERSON_WLSP])
+    ga:[p=助詞-格助詞 s=が]{token(s=を p=助詞-格助詞 l=を)}
+    (> [p=接頭辞 s=お|御] [l=望み|望む|望む_원하다] [p=助動詞|助詞-終助詞 l=です|だ|か|かしら])
+
+rule noun_sense.trait_goodness =
+    (< [p=名詞 wc=1.1110|1.1330|1.30|1.34|1.35|1.56|1.1310.08 !l=居心地|気品|品])
+    no:[p=助詞 s=の]{token(s=が p=助詞-格助詞 l=が)}
+    yoi:[p=形容詞 l=良い]{token(s=よい f=連体形-一般)}
+    sa:[p=接尾辞-名詞的 s=さ]{token(s=こと p=名詞-普通名詞-一般 l=事_것 t= f=)}
+    (> [!p=名詞])
+
+rule noun_sense.state_name_goodness =
+    (< [p=名詞 l=居心地|気品])
+    [p=助詞 s=の]{blank}
+    [p=形容詞 l=良い]{blank}
+    [p=接尾辞-名詞的 s=さ]{blank}
+
+rule noun_sense.hin_goodness =
+    hin:[p=名詞 l=品 s=品]{token(s=気品 l=気品)}
+    [p=助詞 s=の]{blank}
+    [p=形容詞 l=良い]{blank}
+    [p=接尾辞-名詞的 s=さ]{blank}
+
+rule noun_sense.haika_command =
+    [p=名詞 l=配下]{token(s=麾下 p=名詞-普通名詞-一般 l=麾下)}
+    (> [p=助詞-格助詞 s=に] [p=助詞-係助詞 s=は|も]? [p=動詞 l=有る|居る|置く|入る|付く|就く|加わる|収める])
+
+rule noun_sense.haika_enlist =
+    [p=名詞 l=配下]{token(s=麾下 p=名詞-普通名詞-一般 l=麾下)}
+    [p=助詞-格助詞 s=に]
+    [p=助詞-係助詞 s=は|も]?
+    [p=動詞 l=加える]{lemma(入れる)}
+    (!> [p=助詞 s=て] [p=補助記号-読点])
+
+rule noun_sense.ivory_tusk =
+    [p=名詞 s=牙]{lemma(牙_상아)}
+    (< [s=象|ゾウ|ぞう|マンモス] [p=助詞 s=の])
+
+rule noun_sense.kusamura_thicket =
+    [p=名詞-固有名詞-人名 s=草村]{token(s=草村 p=名詞-普通名詞-一般 l=草村_풀숲)}
+    (!> [s=@KANA_NAME_HONORIFICS|@NAME_TITLES|が|は|も|と|って | p=名詞-固有名詞-人名 | p=補助記号])
+
+rule noun_sense.zuke_link =
+    [p=名詞 s=関連|紐|ひも]{blank}
+    [p=名詞 s=付け|づけ]{retag(名詞-普通名詞-サ変可能, 付け_연결)}
+
+rule noun_sense.zuke_condition =
+    [p=名詞 s=条件]{blank}
+    [p=名詞 s=付け|づけ]{retag(名詞-普通名詞-サ変可能, 付け_조건화)}
+
+rule noun_sense.zuke_position =
+    [p=名詞 s=位置]{blank}
+    [p=名詞 s=付け|づけ]{retag(名詞-普通名詞-サ変可能, 付け_자리매김)}
+
+rule noun_sense.kanren_zukeru =
+    [p=名詞 s=関連]{blank}
+    [p=動詞 l=付ける]{lemma(付ける_연결하다)}
+
+rule noun_sense.yamori_gecko =
+    [p=名詞 s=ヤモリ|やもり]{retag(名詞-普通名詞-一般, ヤモリ_도마뱀붙이)}
+
+rule noun_sense.wakadaishou_young_boss =
+    [p=形容詞 s=若]{blank}
+    [p=名詞 s=大将]{retag(名詞-普通名詞-一般, "若大将_젊은 대장")}
+
+rule noun_sense.iki_tsuku_limit =
+    [p=動詞 l=行き着く f=連体形-一般]{blank}
+    [p=名詞 s=ところ|所]{retag(名詞-普通名詞-一般, "所_갈 데")}
+    (> [p=助詞 s=まで] [p=動詞 l=行く])
+
+rule noun_sense.miharu_round =
+    (< [s=丸く|大きく] [p=名詞 s=目|眼|瞳|両目]? [p=助詞 s=を]?)
+    [p=動詞 l=見開く]{lemma(見開く_뜨다)}
+
+rule noun_sense.hands_free =
+    (!< [p=接頭辞])
+    tesuki:[p=名詞 l=手漉き|手隙 s=手すき|手隙|手空き]{retag(連体詞, 手隙の_한가한)}
+    [p=助詞-格助詞 s=の adj]{blank}
+    (> [p=名詞|代名詞|接尾辞 !l=和紙|紙])
+
+rule noun_sense.honored_hands_free_when =
+    [p=接頭辞 l=御]{blank}
+    [p=名詞 l=手漉き|手隙 s=手すき|手隙|手空き]{retag(連体詞, 手隙の_한가하실)}
+    [p=助詞-格助詞 s=の adj]{blank}
+    (> [p=名詞 l=際|時|折|時間])
+
+rule noun_sense.honored_hands_free =
+    [p=接頭辞 l=御]{blank}
+    [p=名詞 l=手漉き|手隙 s=手すき|手隙|手空き]{retag(連体詞, 手隙の_한가하신)}
+    [p=助詞-格助詞 s=の adj]{blank}
+    (> [p=名詞|代名詞|接尾辞 !l=際|時|折|時間])
+
+rule noun_sense.hands_free_state =
+    [p=名詞 l=手漉き|手隙 s=手すき|手隙|手空き]{retag(形状詞-一般, 手隙_한가하다)}
+    (!> [p=助詞-格助詞 s=の])
+    (!> [p=名詞])
+
+rule noun_sense.easygoing_judgement =
+    [p=形容詞 l=甘い f=連体形]{retag(連体詞, 甘い_안이한)}
+    (> [p=名詞 l=認識|見通し|判断|想定|予測|見積もり|見込み|計画])
+
+rule noun_sense.naive_thought =
+    [p=形容詞 l=甘い f=連体形]{retag(連体詞, 甘い_순진한)}
+    (> [p=名詞 l=考え|考え方])
+
+rule noun_sense.careless_judgement =
+    (< [p=名詞 l=考え|考え方|認識|見通し|判断|想定|予測|見積もり|見込み|計画|読み] [p=助詞 s=が|は|も] [p=副詞]?)
+    [p=形容詞 l=甘い]{lemma(甘い_안이하다)}
+
+rule noun_sense.lenient_to_person =
+    (< [p=名詞|代名詞|接尾辞 sc=person | p=代名詞 %PERSON_WLSP | p=名詞-固有名詞-人名 | p=接尾辞 s=さん|様|ちゃん|君|くん] [p=助詞 s=に] [p=助詞 s=は|も]*1? [p=副詞]?)
+    [p=形容詞 l=甘い]{lemma(甘い_무르다)}
+    (> [EOS | !p=名詞|代名詞|接頭辞])
+
+rule noun_sense.destination_of_action =
+    (!< [p=名詞-数詞] [s:kata|"ー"])
+    (< [p=名詞-普通名詞-サ変可能 s:kata|"ー" | p=名詞-普通名詞-サ変可能 sc=target_act_noun])
+    saki:[p=名詞-普通名詞|接尾辞 s=先 !fk=fused]{token(l=先_대상)}
+
+rule noun_sense.sono_ato_de =
+    (< [p=連体詞 l=其の])
+    [p=名詞-普通名詞-副詞可能 l=後 s=あと]{token(s=後 p=名詞-普通名詞-副詞可能 l=後)}
+    (> [p=助詞-格助詞 s=で])
+
+rule noun_sense.yatsu_thing_unnamed =
+    (!< [p=連体詞 l=此の|其の|彼の] [s:kata]? [%UNCLASSED_KATAKANA] [s=と|って] [p=動詞 l=言う]?)
+    (< [%UNCLASSED_KATAKANA] [s=と|って] [p=動詞 l=言う]?)
+    [p=名詞 l=奴]{lemma(物)}
+    (!> [p=助詞|補助記号|副詞]? [p=助詞|補助記号|副詞]? [l=強い|手強い|怖い|恐ろしい|嫌い|許す|許せる|憎い])
+
+rule noun_sense.yatsu_thing_noun =
+    (!< [p=名詞 (%PERSON_WLSP | sc=person)] [s=と|って] [p=動詞 l=言う])
+    (!< [%UNCLASSED_KATAKANA] [s=と|って] [p=動詞 l=言う])
+    (< [p=名詞-普通名詞 (nc=abstract|emotion | !nc=person|animal|body)] [p=助詞 s=と|って] [p=動詞 l=言う])
+    [p=名詞 l=奴]{lemma(物)}
+
+rule noun_sense.yatsu_thing_clause =
+    (< [p=動詞|形容詞 f=終止形-一般] [p=助詞 s=と]? [p=動詞 l=言う|つう | s=って])
+    [p=名詞 l=奴]{lemma(物)}
+    (!> [p=助詞-格助詞 s=が|に] [p=動詞 l=居る])
+
+rule noun_sense.yatsu_thing_noun_short =
+    (!< [%UNCLASSED_KATAKANA] [s=って])
+    (< [p=名詞-普通名詞 (nc=abstract|emotion | !nc=person|animal|body)] [s=って])
+    [p=名詞 l=奴]{lemma(物)}
+
+rule noun_sense.yomei_terminal =
+    [p=名詞 s=余命]{retag(名詞-普通名詞-一般, 余命_시한부)}
+    (> [p=名詞 s=宣告|半年 | p=名詞-数詞])
+
+rule noun_sense.atooi_copy =
+    [p=名詞 s=後追い]{retag(名詞-普通名詞-一般, "後追い_따라 하기")}
+    (> [p=名詞 s=動画|記事|作品|企画|番組|商品])
+
+rule noun_sense.futoppara_generous =
+    [p=名詞 s=太っ腹]{retag(名詞-普通名詞-形状詞可能, "太っ腹_통이 큼")}
+
+rule noun_sense.horror_game_short =
+    [p=名詞 s=ホラゲ]{token(s=ホラーゲーム p=名詞-普通名詞-一般 l=ホラーゲーム)}
+
+rule noun_sense.cram_school_street =
+    [p=名詞 l=塾]{token(s=学院 p=名詞-普通名詞-一般 l=学院)}
+    (> [p=接尾辞|名詞 s=街 adj])
+
+rule noun_sense.tailor_shop_destination =
+    [p=名詞 l=仕立て屋]{token(s=洋服屋 p=名詞-普通名詞-一般 l=洋服屋)}
+    (> [p=助詞-格助詞 s=に|へ] [p=動詞 l=行く|寄る|来る|向かう])
+
+rule noun_sense.matching_outfit =
+    (!< [p=名詞-数詞])
+    [p=接頭辞 l=御]?{blank}
+    [p=名詞 l=揃い]{token(s=そっくり p=形状詞-一般 l=そっくり t= f=)}
+    (> [p=助詞-格助詞 s=の] [p=名詞])
+
+rule noun_sense.gathered_honorific_people =
+    (< [p=接尾辞 l=様|さん | p=名詞 l=一同|夫婦|家族])
+    [p=接頭辞 l=御]
+    [p=名詞 l=揃い | p=動詞 l=揃う f=連用形-一般]{token(s=$s p=動詞-一般 l=揃う_모이다 t=五段-ワア行 f=連用形-一般)}
+    (!> [p=助詞-格助詞|助動詞 s=の|で])
+
+rule noun_sense.gathered_people_so =
+    (< [p=接尾辞 l=様|さん | p=名詞 l=一同|夫婦|家族])
+    [p=接頭辞 l=御]{blank}
+    [p=名詞 l=揃い | p=動詞 l=揃う f=連用形-一般]{token(s=$s p=副詞 l=揃いで_모이셔서 t= f=)}
+    [p=助動詞|助詞-格助詞 s=で]{blank}
+
+rule noun_sense.gathered_people_seeming =
+    (< [p=接尾辞 l=様|さん | p=名詞 l=一同|夫婦|家族])
+    [p=接頭辞 l=御]
+    [p=名詞 l=揃い | p=動詞 l=揃う f=連用形-一般]{token(s=$s p=動詞-一般 l=揃う_모이다 t=五段-ワア行 f=連用形-一般)}
+    [p=助詞-格助詞 s=の]{token(p=助動詞 l=た t=助動詞-タ f=連体形-一般)}
+    (> [p=形状詞-助動詞語幹])
+
+rule noun_sense.gathered_bare_question =
+    (< [BOS])
+    [p=接頭辞 l=御]
+    [p=名詞 l=揃い | p=動詞 l=揃う f=連用形-一般]{token(s=$s p=動詞-一般 l=揃う_모이다 t=五段-ワア行 f=連用形-一般)}
+    (> [p=助動詞 l=です] [p=助詞-終助詞 s=か])
+
+rule noun_sense.together_with_honored =
+    [p=接頭辞 l=御]{blank}
+    [p=名詞 l=揃い | p=動詞 l=揃う f=連用形-一般]{token(s=一緒 p=名詞-普通名詞-副詞可能 l=一緒 t= f=)}
+    [p=助動詞|助詞-格助詞 s=で]{token(s=に p=助詞-格助詞 l=に t= f=)}
+    (> [p=接頭辞 l=御] [p=動詞])
+
+rule noun_sense.gathered_greeting =
+    (!< [p=名詞-数詞 | p=助詞 s=と|の])
+    [p=接頭辞 l=御]{blank}
+    [p=名詞 l=揃い | p=動詞 l=揃う f=連用形-一般]{token(s=$s p=副詞 l=揃いで_모이셔서 t= f=)}
+    [p=助動詞|助詞-格助詞 s=で]{blank}
+    (> [EOS | p=補助記号])
+
+rule noun_sense.whole_order =
+    (< [p=名詞 l=注文] [p=助詞] [l=此れ|以上] [s=で])
+    [p=接頭辞 l=御]{blank}
+    [p=名詞 l=揃い | p=動詞 l=揃う f=連用形-一般]{token(s=全部 p=名詞-普通名詞-副詞可能 l=全部 t= f=)}
+    (> [p=助動詞 l=です])
+
+rule noun_sense.matching_as_adverb =
+    (!< [p=名詞-数詞 | p=接尾辞 l=様|さん | p=名詞 l=一同|夫婦|家族])
+    [p=接頭辞 l=御]{blank}
+    [p=名詞 l=揃い | p=動詞 l=揃う f=連用形-一般]{token(s=$s p=副詞 l=揃いで_커플로 t= f=)}
+    [p=助動詞|助詞-格助詞 s=で]{blank}
+    (> [p=動詞|代名詞])
+
+rule noun_sense.matching_things =
+    (!< [p=名詞-数詞 | p=接尾辞 l=様|さん | p=名詞 l=一同|夫婦|家族])
+    [p=接頭辞 l=御]{blank}
+    [p=名詞 l=揃い | p=動詞 l=揃う f=連用形-一般]{token(s=$s p=名詞-普通名詞-一般 l=揃い_커플 t= f=)}
+    (> [EOS | p=補助記号 | p=助詞-終助詞|助詞-係助詞 | p=助動詞 l=だ|です !s=で | p=助詞-格助詞 s=を|が|に|の])
+    (!> [p=助詞-格助詞 s=に] [!l=為る])
+    (!> [p=助詞-格助詞 s=の] [!p=形状詞-助動詞語幹])
+    (!> [p=助動詞 l=です] [p=助詞-終助詞 s=か])
+
+rule noun_sense.matching_things_asked =
+    (!< [BOS | p=名詞-数詞 | p=接尾辞 l=様|さん | p=名詞 l=一同|夫婦|家族])
+    [p=接頭辞 l=御]{blank}
+    [p=名詞 l=揃い | p=動詞 l=揃う f=連用形-一般]{token(s=$s p=名詞-普通名詞-一般 l=揃い_커플 t= f=)}
+    (> [p=助動詞 l=です] [p=助詞-終助詞 s=か])
+
+rule noun_sense.old_fool = [p=名詞 l=老耄 s=老いぼれ|おいぼれ]{lemma(老人_늙은이)}
+
+rule noun_sense.memo_writing =
+    (< [l=メモ|メモ-memo])
+    [p=接尾辞 l=書き]{blank}
+
+rule noun_sense.paragon_of_a_role =
+    (< [p=助詞-格助詞 s=の])
+    [p=名詞 s=鑑]{lemma(鑑)}
+    (> [EOS | p=補助記号 | p=助動詞 l=だ|です | p=助詞-終助詞])
+
+rule noun_sense.outside_eyes =
+    [p=名詞 l=傍目]{lemma(人目)}
+    (> [p=助詞-格助詞 s=に])
+
+rule noun_sense.home_ground =
+    land:[p=名詞 s=地]{blank}
+    [p=助詞-格助詞 s=の]{blank}
+    [p=名詞 s=利]{retag(名詞-普通名詞-一般, "地の利_지리적 이점")}
+
+rule noun_sense.sloppy_person = [p=形状詞|名詞|副詞 s=ずぼら|ズボラ]{lemma(無精)}
+
+rule noun_sense.nothing_to_live_for =
+    [p=名詞 l=張り合い]{lemma(甲斐)}
+    (> [p=助詞 s=が|の|も]? [l=無い|ない|有る|出る])
+
+rule noun_sense.let_off =
+    [p=接頭辞 l=御]{blank}
+    [p=動詞 l=咎める f=連用形]{token(p=名詞-普通名詞-一般 l=問責 t= f=)}
+    (> [p=名詞|形容詞 s=無し|なし])
+
+rule noun_sense.strike_while_hot_quoted =
+    [p=名詞 s=善]{retag(感動詞-一般, "善は急げ_쇠뿔도 단김에 빼")}
+    [p=助詞-係助詞 s=は]{blank}
+    [p=動詞 l=急ぐ]{blank}
+    (> [p=助詞 s=って|と])
+
+rule noun_sense.strike_while_hot =
+    [p=名詞 s=善]{retag(感動詞-一般, "善は急げ_쇠뿔도 단김에 빼라")}
+    [p=助詞-係助詞 s=は]{blank}
+    [p=動詞 l=急ぐ]{blank}
+    [p=助動詞 l=だ|です|た]?{blank}
+
+rule noun_sense.launch_of_fireworks =
+    [p=名詞 s=花火]{blank}
+    [p=助詞-格助詞 s=の]{blank}
+    [p=名詞 s=打ち上げ]{retag(名詞-普通名詞-一般, "打ち上げ_불꽃놀이")}
+
+rule noun_sense.after_party =
+    (!< [s=ロケット|衛星|ミサイル|宇宙|宇宙船|探査機|シャトル|花火|発射] [_]*?)
+    [p=名詞 s=打ち上げ]{retag(名詞-普通名詞-一般, "打ち上げ_뒤풀이")}
+    (> [p=助詞|補助記号] [!l=成功|失敗])
+
+rule noun_sense.smooth_gulp =
+    [p=副詞 l=つるり]{lemma(ごくり)}
+    (> [p=助詞-格助詞 s=と]? [p=動詞 l=飲み込む|呑み込む|飲む|呑む|飲み干す])
+
+rule noun_sense.forte_as_means =
+    [p=名詞|形状詞 l=得意]{retag(名詞-普通名詞-一般, 得意_특기)}
+    [p=助詞-格助詞 s=と]{token(s=で p=助詞-格助詞 l=で)}
+    [p=動詞 l=為る]{blank}
+    [p=助詞-接続助詞 s=て]{blank}
+    (> [p=名詞|動詞 !l=居る|おる|来る])
+
+rule noun_sense.forte_kept_up =
+    [p=名詞|形状詞 l=得意]{blank}
+    [p=助詞-格助詞 s=と]{blank}
+    [p=動詞 l=為る]{lemma(為る_잘하다)}
+    (> [p=助詞-接続助詞 s=て] [p=動詞 l=来る])
+
+rule noun_sense.honored_return_asked =
+    (< [p=接頭辞 l=御])
+    x:[p=名詞|動詞 l=帰り|帰る|戻り|戻る !fk=fused]{retag(名詞-普通名詞-一般, 帰り_돌아오심)}
+    (> [p=助詞-係助詞 s=は]? [l=何時|何時頃|何])
+
+rule noun_sense.place_of_done_act =
+    (!< [p=名詞-数詞] [p=名詞-普通名詞-サ変可能])
+    (< [p=名詞-普通名詞-サ変可能 sc=place_act_noun])
+    saki:[p=名詞-普通名詞|接尾辞 s=先 !fk=fused]{token(l=先_한곳)}
+    (> [p=助詞-格助詞 s=で|から])
+
+rule noun_sense.place_for_act =
+    (!< [p=名詞-数詞] [p=名詞-普通名詞-サ変可能])
+    (< [p=名詞-普通名詞-サ変可能 sc=place_act_noun])
+    saki:[p=名詞-普通名詞|接尾辞 s=先 !fk=fused]{token(l=先_할곳)}
+
+rule noun_sense.place_for_act_of_stem =
+    stem:[p=動詞 f=連用形 !fk=fused]{token(f=連体形-一般)}
+    saki:[p=名詞-普通名詞|接尾辞 s=先 !fk=fused]{token(l=先_곳)}
+    (> [p=助詞 s=が|は|を|の|も|で|へ | p=助動詞 l=だ|です | p=補助記号-句点|補助記号-括弧閉 | EOS])
+
+rule noun_sense.place_yet_to_find =
+    (< [p=動詞 f=終止形|連体形 !fk=fused])
+    saki:[p=名詞-普通名詞|接尾辞 s=先 !fk=fused]{token(l=先_곳)}
+    (> [p=助詞 s=を|が|は|も] [p=副詞]? [l=無い|見付かる|見付ける|探す|決まる|決める|見える|失う|困る])
+
+rule noun_sense.place_for_verb =
+    (< [p=動詞 f=終止形|連体形 !fk=fused])
+    saki:[p=名詞-普通名詞|接尾辞 s=先 !fk=fused]{token(l=先_장소)}
+    (> [p=助詞 s=を|が|は|も|の | p=補助記号-句点 | EOS])
+
+rule noun_sense.futokoro_means =
+    (< [p=代名詞] [s=の]) [l=懐]{lemma(懐具合)} (> [p=助詞-格助詞 s=じゃ])
+
+rule noun_sense.ppuri_modifier_good =
+    (!< [p=助詞-格助詞 s=の|が])
+    a:[p=形容詞 l=良い f=連体形]{retag(副詞, 良く_잘)}
+    [p=動詞 f=連用形 | p=名詞-普通名詞 s=ぎ$|え$|き$|み$]
+    ppuri:[p=接尾辞 s=っぷり]
+
+rule noun_sense.ppuri_modifier_adjective =
+    (!< [p=助詞-格助詞 s=の|が])
+    a:[p=形容詞 f=連体形]{token(f=連用形-一般)}
+    [p=動詞 f=連用形 | p=名詞-普通名詞 s=ぎ$|え$|き$|み$]
+    ppuri:[p=接尾辞 s=っぷり]
+
+rule noun_sense.ppuri_modifier_na =
+    [p=形状詞]
+    na:[p=助動詞 l=だ s=な f=連体形]{token(s=に f=連用形-ニ)}
+    [p=動詞 f=連用形 | p=名詞-普通名詞 s=ぎ$|え$|き$|み$]
+    ppuri:[p=接尾辞 s=っぷり]
+
+rule noun_sense.stem_before_middle_dot =
+    stem:[p=形状詞-一般]{token(p=名詞-普通名詞-一般)}
+    dot:[p=補助記号 s=・]
+    (> [p=形状詞|名詞 | p=補助記号 s=・]*? [p=助動詞 l=だ|です])
+    anchor dot

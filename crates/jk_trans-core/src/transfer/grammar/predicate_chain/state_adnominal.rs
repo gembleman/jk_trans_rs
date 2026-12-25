@@ -5,6 +5,7 @@ use crate::noun_class::{self, NounClass};
 use crate::plain_you_na_nouns;
 use crate::token::CopulaForm;
 use crate::transfer::ir::Retro;
+use super::te_aux::UNKNOWN_STEM;
 
 const FORMAL_HEAD_CLASSES: [SemClass; 2] = [SemClass::FormalNoun, SemClass::FormalNounLemma];
 
@@ -65,6 +66,16 @@ pub fn lasting_past_adnominal(
     (activity.unwrap_or(stem), inflection)
 }
 
+pub fn unaware_past_adnominal(mut stem: Stem, inflection: &Inflection) -> Stem {
+    if inflection.tense == Tense::Past
+        && inflection.is_plain_adnominal()
+        && stem.text.ends_with(UNKNOWN_STEM)
+    {
+        stem.kind = PredKind::Descriptive;
+    }
+    stem
+}
+
 pub fn plain_you_na_adnominal(facts: &PredicateFinish<'_>, stem: Stem, inflection: &Inflection) -> Stem {
     let drops_likeness = inflection.tense == Tense::NonPast
         && inflection.polarity == Polarity::Affirmative
@@ -120,10 +131,14 @@ fn reads_as_state_adnominal(
         && inflection.negated_op().is_none()
         && inflection.ending.same_shape(FrameEnding::ADNOMINAL)
         && stem.kind == PredKind::Action
-        && facts.ctx.adnominal_head_content_first_token.is_some_and(is_content_head)
-        && source_voice(facts)
-            .filter(|voice| stem_voice(stem) == Some(*voice))
-            .is_some_and(|voice| adnominal_state::reads_as_state(facts.content_tokens, voice))
+        && facts
+            .ctx
+            .adnominal_head_content_first_token
+            .filter(|head| is_content_head(head))
+            .zip(source_voice(facts).filter(|voice| stem_voice(stem) == Some(*voice)))
+            .is_some_and(|(head, voice)| {
+                adnominal_state::reads_as_state(facts.content_tokens, voice, is_person_noun(head))
+            })
         && stem.adnominal_supplement().is_none()
         && !has_time_noun_dependent(facts)
 }
@@ -144,6 +159,10 @@ fn is_content_head(head: &Token) -> bool {
         && !noun_class::token_noun_classes(head)
             .iter()
             .any(|class| BLOCKING_HEAD_NOUN_CLASSES.contains(class))
+}
+
+fn is_person_noun(token: &Token) -> bool {
+    noun_class::token_noun_classes(token).first() == Some(&NounClass::Person)
 }
 
 fn is_time_noun(token: &Token) -> bool {

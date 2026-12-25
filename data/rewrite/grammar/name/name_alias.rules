@@ -1,0 +1,8 @@
+phase grammar
+
+use common::people::{%GIVEN_NAME_HONORIFIC}
+
+rule name_alias.koto =
+    (< [p=代名詞 s=私|わたし|ワタシ|俺|オレ|僕|ボク|彼|彼女 | p=名詞-固有名詞-人名 | %GIVEN_NAME_HONORIFIC])
+    [p=名詞 l=事 s=こと]{blank}
+    (> [p=補助記号-読点]? [p=名詞-固有名詞-人名])

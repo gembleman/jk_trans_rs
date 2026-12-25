@@ -8,6 +8,11 @@ use std::ops::Range;
 
 const LEAST_WORD_SYLLABLES: usize = 2;
 const NAME_SEPARATOR: &str = "・";
+const TOTALITY_ADVERB: &str = "다";
+const DATIVE_SOURCE: &str = "に";
+const DATIVE_GLOSS: &str = "에";
+const AGAIN: &str = "다시 ";
+const ONCE_AGAIN: [&str; 2] = ["다시 한 번", "한 번 더"];
 
 pub(super) struct BareWord<'a> {
     pub(super) text: Range<usize>,
@@ -15,10 +20,28 @@ pub(super) struct BareWord<'a> {
     pub(super) source: &'a [Token],
     pub(super) in_split_name: bool,
     pub(super) is_whole_gloss: bool,
+    pub(super) before_noun_only: bool,
+}
+
+pub(super) fn again_said_twice(text: &str, node_start: usize) -> Option<Range<usize>> {
+    let (said, own) = text.split_at_checked(node_start)?;
+    let start = text.len() - own.trim_start().len();
+    let said = said.trim_end();
+    (text[start..].starts_with(AGAIN) && ONCE_AGAIN.into_iter().any(|phrase| said.ends_with(phrase)))
+        .then(|| start..start + AGAIN.len())
 }
 
 fn is_full_word(word: &str) -> bool {
     word.chars().count() >= LEAST_WORD_SYLLABLES && is_hangul_text(word)
+}
+
+fn may_be_said_twice(word: &str) -> bool {
+    word == TOTALITY_ADVERB || is_full_word(word)
+}
+
+fn opens_with_word(text: &str, word: &str) -> bool {
+    let Some(tail) = text.strip_prefix(word) else { return false };
+    word != TOTALITY_ADVERB || tail.is_empty() || tail.starts_with(' ')
 }
 
 fn last_word(text: &str) -> &str {
@@ -106,9 +129,12 @@ fn first_word(node: &PlanNode) -> Option<&str> {
 
 pub(super) struct WordNode<'a> {
     ends_with: Option<(String, &'a [Token])>,
+    is_dative: bool,
     begins_with: Option<String>,
     is_one_word: bool,
     from_here: Option<&'a [Token]>,
+    predicate_source: Option<&'a [Token]>,
+    is_nominal: bool,
     pub(super) separates_name: bool,
 }
 
@@ -122,15 +148,19 @@ impl<'a> WordNode<'a> {
             node.kind(),
             PlanNodeKind::Word { .. } | PlanNodeKind::Nominal(_) | PlanNodeKind::Predicate(_)
         );
+        let is_dative = matches!(own, [.., mark] if mark.is(pos::PARTICLE) && mark.surface.as_ref() == DATIVE_SOURCE);
         Self {
             ends_with: bare_text(node)
                 .map(last_word)
-                .filter(|text| is_full_word(text))
+                .filter(|text| may_be_said_twice(text) || is_dative && is_hangul_text(text))
                 .zip(word_source(own))
                 .map(|(text, source)| (text.to_owned(), source)),
+            is_dative,
             begins_with: first_word(node).filter(|_| after_bare_word).map(str::to_owned),
             is_one_word: bare_text(node).is_some_and(|text| !text.contains(' ')),
             from_here: has_words.then_some(from_here),
+            predicate_source: matches!(node.kind(), PlanNodeKind::Predicate(_)).then_some(own),
+            is_nominal: matches!(node.kind(), PlanNodeKind::Nominal(_)),
             separates_name: matches!(node.kind(), PlanNodeKind::Punctuation { .. })
                 && matches!(own, [mark] if mark.surface.as_ref() == NAME_SEPARATOR),
         }
@@ -142,16 +172,38 @@ impl<'a> WordNode<'a> {
             .is_none_or(|korean| korean.starts_with(word) && !begins_by_chance(word, first, korean))
     }
 
-    pub(super) fn bare_word(&self, text: &str) -> Option<BareWord<'a>> {
-        let (word, source) = self.ends_with.as_ref()?;
+    fn last_of_predicate(&self, text: &str, output_start: usize) -> Option<BareWord<'a>> {
+        let source = self.predicate_source?;
+        let word = last_word(text);
+        let follows_own_word = text.get(output_start..)?.trim_start().contains(' ');
+        (follows_own_word && is_full_word(word)).then(|| BareWord {
+            text: text.len() - word.len()..text.len(),
+            word: word.to_owned(),
+            source,
+            in_split_name: false,
+            is_whole_gloss: false,
+            before_noun_only: true,
+        })
+    }
+
+    pub(super) fn bare_word(&self, text: &str, output_start: usize) -> Option<BareWord<'a>> {
+        if self.predicate_source.is_some() {
+            return self.last_of_predicate(text, output_start);
+        }
+        let (bare, source) = self.ends_with.as_ref()?;
+        let word = match text.ends_with(bare.as_str()) {
+            false if self.is_dative => format!("{bare}{DATIVE_GLOSS}"),
+            _ => bare.clone(),
+        };
         let before = text.strip_suffix(word.as_str())?;
-        (!before.chars().next_back().is_some_and(is_hangul_syllable))
+        (may_be_said_twice(&word) && !before.chars().next_back().is_some_and(is_hangul_syllable))
             .then(|| BareWord {
                 text: before.len()..text.len(),
-                word: word.clone(),
+                word,
                 source,
                 in_split_name: false,
                 is_whole_gloss: self.is_one_word,
+                before_noun_only: false,
             })
     }
 }
@@ -162,8 +214,9 @@ impl<'a> BareWord<'a> {
         let word = self.word.as_str();
         text.get(self.text.start..)
             .and_then(|from_word| from_word.strip_prefix(word)?.strip_prefix(' '))
-            .is_some_and(|rest| rest.starts_with(word))
+            .is_some_and(|rest| opens_with_word(rest, word))
             && (self.is_whole_gloss || node.begins_with.is_some())
+            && (!self.before_noun_only || node.is_nominal)
             && node.holds(word, first)
             && !repeats_in_source(self.source, next)
             && !are_homonyms(last, first, word)

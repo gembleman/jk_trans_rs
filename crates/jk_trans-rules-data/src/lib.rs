@@ -1,4 +1,13 @@
+use std::sync::LazyLock;
+
+use jk_trans_rules_ir::chain_ir::fixed::ChainGroup;
+use jk_trans_rules_ir::fact_ir::{FactDef, ScanDef};
+use jk_trans_rules_ir::generate_ir::fixed::Table;
 use jk_trans_rules_ir::rules_data::RulesData;
+use jk_trans_rules_ir::store::{Bump, Store};
+use jk_trans_rules_ir::table_index_ir::fixed::TableIndexIR;
+use jk_trans_rules_ir::table_ir::fixed::TableIR;
+use jk_trans_rules_ir::wire::{Wire, WireReader};
 
 mod generated {
     pub(crate) mod symbols {
@@ -10,17 +19,8 @@ mod generated {
     pub(crate) mod classes {
         include!(concat!(env!("OUT_DIR"), "/classes_data.rs"));
     }
-    pub(crate) mod generate {
-        include!(concat!(env!("OUT_DIR"), "/generate_ir_data.rs"));
-    }
-    pub(crate) mod table {
-        include!(concat!(env!("OUT_DIR"), "/table_ir_data.rs"));
-    }
     pub(crate) mod text {
         include!(concat!(env!("OUT_DIR"), "/text_ir.rs"));
-    }
-    pub(crate) mod chain {
-        include!(concat!(env!("OUT_DIR"), "/chain_ir.rs"));
     }
     pub(crate) mod chain_ops {
         pub(crate) const CHAIN_OPS: &[jk_trans_rules_ir::chain_ops::Decl<'static>] =
@@ -47,6 +47,42 @@ mod generated {
     }
 }
 
+struct Lookups {
+    tables: &'static [TableIR],
+    indexes: &'static [TableIndexIR],
+}
+
+fn decoded<T>(file: &'static str, bytes: &'static [u8], take: impl FnOnce(&mut WireReader<'static>) -> T) -> T {
+    let store = Store::new(Box::leak(Box::new(Bump::new())));
+    let mut input = WireReader::open(file, bytes, generated::classes::SKELETON_HASH, store);
+    let value = take(&mut input);
+    input.finish();
+    value
+}
+
+static LOOKUPS: LazyLock<Lookups> = LazyLock::new(|| {
+    let bytes = include_bytes!(concat!(env!("OUT_DIR"), "/lookup_tables.bin"));
+    decoded("lookup_tables.bin", bytes, |input| Lookups { tables: Wire::take(input), indexes: Wire::take(input) })
+});
+
+static RULE_GROUPS: LazyLock<&'static [ChainGroup]> = LazyLock::new(|| {
+    decoded("chain_ir.bin", include_bytes!(concat!(env!("OUT_DIR"), "/chain_ir.bin")), Wire::take)
+});
+
+static GENERATE_TABLES: LazyLock<&'static [Table]> = LazyLock::new(|| {
+    decoded("generate_ir.bin", include_bytes!(concat!(env!("OUT_DIR"), "/generate_ir.bin")), Wire::take)
+});
+
+struct ContextRules {
+    facts: &'static [FactDef<'static>],
+    scans: &'static [ScanDef<'static>],
+}
+
+static CONTEXT: LazyLock<ContextRules> = LazyLock::new(|| {
+    let bytes = include_bytes!(concat!(env!("OUT_DIR"), "/context_facts.bin"));
+    decoded("context_facts.bin", bytes, |input| ContextRules { facts: Wire::take(input), scans: Wire::take(input) })
+});
+
 pub fn rules_data() -> RulesData {
     RulesData {
         skeleton_hash: generated::classes::SKELETON_HASH,
@@ -56,11 +92,11 @@ pub fn rules_data() -> RulesData {
         chain_matchers: generated::chain_matchers::CHAIN_MATCHERS,
         chain_groups: generated::chain_groups::CHAIN_GROUPS,
         chain_ops: generated::chain_ops::CHAIN_OPS,
-        rule_groups: generated::chain::RULE_GROUPS,
+        rule_groups: *RULE_GROUPS,
         fork_sources: generated::forks::FORK_SOURCES,
-        lookup_tables: generated::table::LOOKUP_TABLES,
-        lookup_indexes: generated::table::LOOKUP_INDEXES,
-        generate_tables: generated::generate::GENERATE_TABLES,
+        lookup_tables: LOOKUPS.tables,
+        lookup_indexes: LOOKUPS.indexes,
+        generate_tables: *GENERATE_TABLES,
         text_tables: generated::text::TEXT_TABLES,
         class_present: &generated::classes::CLASS_PRESENT,
         class_symbols: &generated::classes::CLASS_SYMBOLS,
@@ -79,8 +115,8 @@ pub fn rules_data() -> RulesData {
         rewrite_grammar: include_bytes!(concat!(env!("OUT_DIR"), "/rewrite_ir_grammar.bin")),
         rewrite_branch: include_bytes!(concat!(env!("OUT_DIR"), "/rewrite_ir_branch.bin")),
         rewrite_common: include_bytes!(concat!(env!("OUT_DIR"), "/rewrite_ir_common.bin")),
-        context_facts: &generated::context::CONTEXT_FACTS,
-        context_scans: &generated::context::CONTEXT_SCANS,
+        context_facts: CONTEXT.facts,
+        context_scans: CONTEXT.scans,
         context_seg_fact_slots: &generated::context::CONTEXT_SEG_FACT_SLOTS,
         context_seg_scan_slots: &generated::context::CONTEXT_SEG_SCAN_SLOTS,
         context_seg_slot_count: generated::context::CONTEXT_SEG_SLOT_COUNT,

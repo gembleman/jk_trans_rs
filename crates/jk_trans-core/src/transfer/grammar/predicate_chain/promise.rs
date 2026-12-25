@@ -85,9 +85,9 @@ pub fn is_honorific_predicate(stem: &Stem, content_tokens: &[Token]) -> bool {
         })
 }
 
-fn offers_act_with_yo(content_tokens: &[Token], shape: &PromiseShape) -> bool {
+fn offers_act(content_tokens: &[Token], shape: &PromiseShape) -> bool {
     !shape.polite
-        && shape.tail == PromiseTail::Yo
+        && matches!(shape.tail, PromiseTail::Yo | PromiseTail::Wa)
         && has_untagged_class(content_tokens, SemClass::PromiseYoAct)
 }
 
@@ -195,11 +195,17 @@ pub fn open_promise(facts: PromiseFacts<'_>) -> bool {
         && te.is_te_de()
         && going.is_lemma(pos::VERB_NON_INDEPENDENT, "行く")
     {
-        return first_person_before
-            && !habitual_before
+        return !habitual_before
             && names_volitional_act(content_tokens, &PROMISE_EXEMPT_CLASSES)
             && promise_shape(rest).is_some_and(|shape| {
-                !shape.polite && shape.tail == PromiseTail::Yo && attempt_form_matches(going, &shape)
+                let offered = match shape.tail {
+                    PromiseTail::Yo => first_person_before,
+                    PromiseTail::Ne | PromiseTail::Wa | PromiseTail::WaNe => {
+                        has_untagged_class(content_tokens, SemClass::PromiseYoAct)
+                    }
+                    PromiseTail::Bare | PromiseTail::Ze => false,
+                };
+                offered && !shape.polite && attempt_form_matches(going, &shape)
             });
     }
     if let [te, attempt, rest @ ..] = function_tokens
@@ -220,8 +226,8 @@ pub fn open_promise(facts: PromiseFacts<'_>) -> bool {
     if !form_matches(head, &shape) {
         return false;
     }
-    if offers_act_with_yo(content_tokens, &shape) {
-        return !habitual_before;
+    if offers_act(content_tokens, &shape) {
+        return !habitual_before || shape.tail == PromiseTail::Wa && speaker_cue_before;
     }
     if has_exempt_class(content_tokens, &PROMISE_EXEMPT_CLASSES) {
         return false;

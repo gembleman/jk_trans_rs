@@ -73,12 +73,17 @@ fn lookup_compound_particle(
     first_function: &[Token],
     second_function: &[Token],
 ) -> Option<CompoundParticle> {
-    let no_class = |_: &str| false;
+    let host_in_class = |name: &str| {
+        head_at.is_some_and(|host| {
+            SemClass::from_name(name)
+                .is_some_and(|class| semantic_class::has_sym(host.head().lemma.untagged_sym(), class))
+        })
+    };
     let probe = CompoundParticleRowProbe {
         stem: Some(stem),
         verb: Some(Some(head)),
         fixed: Some(TokensIn::of(segment)),
-        fact: Some(FactsIn { lemma: None, head: head_at, fact, class: &no_class }),
+        fact: Some(FactsIn { lemma: None, head: head_at, fact, class: &host_in_class }),
     };
     let tracing = pattern_trace::enabled();
     let yielded = Cell::new(0usize);
@@ -184,7 +189,7 @@ fn is_nominal_tail(rest: &[Token]) -> bool {
     let Some(first) = rest.first() else { return false };
     let first_ok = match first.surface.as_ref() {
         _ if semantic_class::has_sym(first.surface.sym(), SemClass::CparticleBlockSurface) => false,
-        "と" => rest.get(1).is_some_and(|ka| ka.is_surface(pos::ADVERBIAL_PARTICLE, "か")),
+        "と" => rest.get(1).is_none_or(|ka| ka.is_surface(pos::ADVERBIAL_PARTICLE, "か")),
         _ => {
             (first.is_da_or_desu_aux())
                 || first.is(pos::ADVERBIAL_PARTICLE)
@@ -641,6 +646,12 @@ fn is_compound_particle_te_mo(tokens: &[Token], te_at: usize, head_at: usize) ->
     compound_particle_lemma(&stem_key, verb, &tokens[te_at..te_at + 2]).is_some()
 }
 
+fn is_kana_toiu(token: &Token) -> bool {
+    token.is(pos::VERB)
+        && token.lemma.as_ref() == "言う"
+        && token.surface.starts_with(['い', 'ゆ'])
+}
+
 fn is_eval_after(tokens: &[Token], at: usize) -> bool {
     match tokens.get(at..) {
         Some([mo, complement, ..]) if mo.is_surface(pos::PARTICLE, "も") => {
@@ -825,7 +836,7 @@ pub fn compound_particle_merge_match(
     let first_function = span_tokens(tokens, &first.function);
     let stem = first_function.last();
     let first_content = span_tokens(tokens, &first.content);
-    let is_da_ni_before_tsuku = stem.is_some_and(|stem| {
+    let is_da_ni_stem = stem.is_some_and(|stem| {
         stem.is_da_aux() && stem.form == CForm::CONTINUATIVE_NI && stem.surface.as_ref() == "に"
     }) && first_content
         .last()
@@ -833,7 +844,7 @@ pub fn compound_particle_merge_match(
     let stem_tokens = match case_stem_start(first_function) {
         Some(start) => &first_function[start..],
         None if first_function.is_empty() => first_function,
-        None if is_da_ni_before_tsuku => std::slice::from_ref(stem?),
+        None if is_da_ni_stem => std::slice::from_ref(stem?),
         None => {
             reject_merge(RealizationFailure::StemUnavailable, first, "case_stem");
             return None;
@@ -921,12 +932,21 @@ pub fn compound_particle_merge_match(
         reject_merge(RealizationFailure::GuardFailed, first, "tari_to_suru");
         return None;
     }
-    if is_da_ni_before_tsuku && !particle.is(CparticleKind::Tsuku) {
-        reject_merge(RealizationFailure::GuardFailed, first, "da_ni_before_tsuku");
+    let takes_da_ni = particle.is(CparticleKind::Tsuku)
+        || semantic_class::has_untagged(&head.lemma, SemClass::RelationVerbLemma);
+    if is_da_ni_stem && !takes_da_ni {
+        reject_merge(RealizationFailure::GuardFailed, first, "da_ni_stem");
         return None;
     }
     let CompoundRealization { shape, .. } =
         compound_particle_realization(particle, head, first_function, second_function)?;
+    if matches!(shape, CparticleShape::TeNominalTail)
+        && second_function.last().is_some_and(|to| to.is_surface(pos::CASE_PARTICLE, "と"))
+        && !tokens.get(second.span.end).is_some_and(is_kana_toiu)
+    {
+        reject_merge(RealizationFailure::GuardFailed, first, "quote_to_without_toiu");
+        return None;
+    }
     if particle.is(CparticleKind::Nishite)
         && matches!(shape, CparticleShape::TeHa)
         && te_wa_at(second_function, 0).is_some_and(|te_wa| te_wa.contracted)

@@ -16,3 +16,9 @@ rule no_de.adjective =
     の:[p=助詞-準体助詞 s=の adj]{token(p=名詞-普通名詞-サ変可能 l=物 t= f=)}
     で:[p=助動詞 l=だ s=で | p=助詞-終助詞 s=でぇ|でー]{token(s=で p=助詞-格助詞 l=で t= f=)}
     (> [p=補助記号 s=っ|ッ])
+
+rule no_de.negated_noun_state =
+    [p=接頭辞 l=無|不|非]
+    [p=名詞 adj]
+    で:[p=助詞-格助詞 s=で adj]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-一般)}
+    (> [p=接頭辞 l=無|不|非 | p=形状詞 | p=形容詞 f=連体形|終止形])

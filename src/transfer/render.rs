@@ -2,6 +2,7 @@ use super::*;
 use jk_trans_core::transfer::tracked_text::{EditSink, Producer, RewriteStage, SiteId, TrackedText};
 use std::cell::OnceCell;
 
+mod absence;
 mod chain_particle;
 mod chain_render;
 mod dative;
@@ -23,6 +24,7 @@ use crate::transfer::context::punct::{
     COMMA_MARKS, SENTENCE_END_MARKS, SENTENCE_END_MARKS_NO_ELLIPSIS, TEXT_SENTENCE_END_MARKS,
     is_dialogue_elongation,
 };
+use absence::*;
 use chain_particle::*;
 use dative::*;
 use dialogue::*;

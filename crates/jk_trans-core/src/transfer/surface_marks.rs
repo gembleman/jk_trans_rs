@@ -84,6 +84,28 @@ pub fn is_conditional_end_token(p: &Token) -> bool {
         || (p.is_da_aux() && p.surface.as_ref() == "なら")
 }
 
+pub fn is_small_measure(before: &[Token]) -> bool {
+    let than = |t: &Token| t.is_surface(pos::CASE_PARTICLE, "より");
+    match before {
+        [.., last] if last.is_lemma(pos::ADVERBIAL_PARTICLE, "くらい") || than(last) => true,
+        [.., first, last] => than(first) && last.is_surface(pos::BINDING_PARTICLE, "も"),
+        _ => false,
+    }
+}
+
+fn polite_nai_len(tokens: &[Token], at: usize) -> Option<usize> {
+    match tokens.get(at..at + 3)? {
+        [exist, polite, negation]
+            if exist.is_lemma(pos::VERB, "有る")
+                && polite.is_lemma(pos::AUX_VERB, "ます")
+                && negation.is_lemma(pos::AUX_VERB, "ず") =>
+        {
+            Some(3)
+        }
+        _ => None,
+    }
+}
+
 pub fn nante_host_ok(tokens: &[Token], nante_index: usize) -> bool {
     let Some(prev_index) = nante_index.checked_sub(1) else {
         return true;
@@ -93,6 +115,9 @@ pub fn nante_host_ok(tokens: &[Token], nante_index: usize) -> bool {
         return true;
     }
     if prev.is(pos::NOUN) || prev.is(pos::PRONOUN) || prev.is(pos::SUFFIX_NOMINAL) {
+        return true;
+    }
+    if is_small_measure(&tokens[..nante_index]) {
         return true;
     }
     if !is_punctuation(prev) || is_closing_bracket_punct(&prev.surface) {
@@ -113,7 +138,10 @@ pub fn nante_before_koto(tokens: &[Token], koto_index: usize) -> Option<usize> {
     while at > 0 && tokens[at - 1].lemma.as_ref() == "なんて" {
         at -= 1;
     }
-    (at < koto_index && nante_host_ok(tokens, at)).then_some(at)
+    let quotes_a_state = at
+        .checked_sub(1)
+        .is_some_and(|host| tokens[host].is(pos::NOUN_COMMON_ADJECTIVAL_CAPABLE));
+    (at < koto_index && !quotes_a_state && nante_host_ok(tokens, at)).then_some(at)
 }
 
 pub fn is_koto_noun(token: &Token) -> bool {
@@ -130,12 +158,20 @@ pub fn nante_koto_nai(tokens: &[Token], koto_index: usize) -> Option<(usize, &'s
         at += 1;
     }
     let nai = tokens.get(at)?;
-    if !(nai.is(pos::ADJECTIVE) && nai.lemma_untagged() == "無い" && nai.form.is(JaForm::Terminal)) {
-        return None;
-    }
-    let tail_end = (at + 1..tokens.len()).find(|&i| is_punctuation(&tokens[i])).unwrap_or(tokens.len());
-    let tail = &tokens[at + 1..tail_end];
+    let plain = nai.is(pos::ADJECTIVE) && nai.lemma_untagged() == "無い" && nai.form.is(JaForm::Terminal);
+    let tail_at = at + if plain { 1 } else { polite_nai_len(tokens, at)? };
+    let tail_end = (tail_at..tokens.len()).find(|&i| is_punctuation(&tokens[i])).unwrap_or(tokens.len());
+    let tail = &tokens[tail_at..tail_end];
     let text = match tail {
+        [] if !plain => "아무것도 아니에요",
+        [p] if !plain && p.is(pos::FINAL_PARTICLE) => {
+            if semantic_class::has_sym(p.surface.sym(), SemClass::FinalNeNa) {
+                "아무것도 아니네요"
+            } else {
+                "아무것도 아니에요"
+            }
+        }
+        _ if !plain => return None,
         [] => "아무것도 아니다",
         [p]
             if p.is(pos::FINAL_PARTICLE)
@@ -154,6 +190,13 @@ pub fn nante_koto_nai(tokens: &[Token], koto_index: usize) -> Option<(usize, &'s
                 && n.is_surface(pos::FINAL_PARTICLE, "ね") =>
         {
             "아무것도 아니지"
+        }
+        [ja, n]
+            if ja.is_da_aux()
+                && ja.surface.as_ref() == "じゃ"
+                && n.lemma_untagged() == "無い" =>
+        {
+            "아무것도 아니잖아"
         }
         [d] if d.is_copula(CopulaForm::Polite) => "아무것도 아니에요",
         [d, p]

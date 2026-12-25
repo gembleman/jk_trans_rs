@@ -231,6 +231,7 @@ impl Dictionary {
         writer.boxed_strs(&self.place_phrases);
         writer.boxed_strs(&self.person_phrases);
         writer.u32(self.next_order);
+        writer.len(self.longest_key_chars);
         writer.str_list(&self.sino_verbal_nouns.items);
         writer.str_list(&self.teki_bases.keys.items);
         writer.str_list(&self.teki_bases.values);
@@ -270,6 +271,7 @@ impl Dictionary {
             pinned_phrases.insert(phrase, PinnedPhraseKind::Person);
         }
         let next_order = reader.u32()?;
+        let longest_key_chars = usize::try_from(reader.u32()?).ok()?;
         let sino_verbal_nouns = SortedStrSet { items: reader.str_list()? };
         let teki_bases = SortedStrMap {
             keys: SortedStrSet { items: reader.str_list()? },
@@ -340,6 +342,7 @@ impl Dictionary {
             person_phrases,
             pinned_phrases,
             next_order,
+            longest_key_chars,
             hit_store: HitStore::default(),
             overwritten_rows,
             row_origins: None,

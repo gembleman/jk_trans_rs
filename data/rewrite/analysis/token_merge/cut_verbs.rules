@@ -62,11 +62,11 @@ rule sa_verb_potential.whole =
     => stem, seru => merge(s=$s p=動詞-一般 l=$stem.l t=下一段-サ行 f=$seru.f k=$k fresh=和)
 
 rule sa_verb_potential.past =
-    [p=動詞-一般 t=五段-サ行 f=未然形 s=せ$]{token(t=下一段-サ行 f=連用形-一般)}
+    [p=動詞-一般 t=五段-サ行 f=未然形 s=せ$ !l=匂わす]{token(t=下一段-サ行 f=連用形-一般)}
     ta:[p=助動詞 l=た s=た adj]
 
 rule sa_verb_potential.negated =
-    [p=動詞-一般 t=五段-サ行 f=未然形 s=せ$]{token(t=下一段-サ行 f=未然形-一般)}
+    [p=動詞-一般 t=五段-サ行 f=未然形 s=せ$ !l=匂わす]{token(t=下一段-サ行 f=未然形-一般)}
     nai:[p=助動詞 l=ない|ず adj]
 
 rule cut_verbs.hitomebore =

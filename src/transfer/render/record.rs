@@ -514,10 +514,22 @@ impl<'a> RenderPass<'a> {
         self.previous_last_token_surface = probe.edges.map(|(_, last)| last);
     }
 
+    fn cut_said_word(&mut self, cut: Range<usize>) {
+        for ends in [&mut self.old_man_ends, &mut self.spoken_genitive_ends] {
+            ends.retain(|end| !cut.contains(end));
+            ends.iter_mut().filter(|end| **end >= cut.end).for_each(|end| *end -= cut.len());
+        }
+        self.renderer.cut_word(cut);
+    }
+
     fn say_repeated_word_once(&mut self, node: &WordNode<'a>, before: usize) -> usize {
         let previous = self.bare_word.take();
         if node.separates_name && self.renderer.text.get(before..) == Some(" ") {
             self.bare_word = previous.map(|word| BareWord { in_split_name: true, ..word });
+            return before;
+        }
+        if self.renderer.text.get(before..) == Some("") {
+            self.bare_word = previous;
             return before;
         }
         let mut before = before;
@@ -525,14 +537,15 @@ impl<'a> RenderPass<'a> {
             && self.renderer.may_cut_from(word.text.start)
         {
             let cut = word.text.start..word.text.end + 1;
-            for ends in [&mut self.old_man_ends, &mut self.spoken_genitive_ends] {
-                ends.retain(|end| !cut.contains(end));
-                ends.iter_mut().filter(|end| **end >= cut.end).for_each(|end| *end -= cut.len());
-            }
             before = before.saturating_sub(cut.len()).max(cut.start);
-            self.renderer.cut_word(cut);
+            self.cut_said_word(cut);
         }
-        self.bare_word = node.bare_word(&self.renderer.text);
+        if let Some(cut) = again_said_twice(&self.renderer.text, before)
+            && self.renderer.may_cut_from(cut.start)
+        {
+            self.cut_said_word(cut);
+        }
+        self.bare_word = node.bare_word(&self.renderer.text, before);
         before
     }
 
@@ -731,6 +744,7 @@ impl<'a> RenderPass<'a> {
         if !is_plain_dialogue_line(tokens) {
             buffer.rewrite_with(RewriteStage::Dative, formal_dative);
         }
+        buffer.rewrite_with(RewriteStage::WordGap, close_word_gaps);
         if let Some(before) = text_before
             && buffer.as_str() != before
         {
@@ -793,6 +807,7 @@ impl<'a> RenderPass<'a> {
             hou_sites: Vec::new(),
             teiru_sites: Vec::new(),
             kara_sites: Vec::new(),
+            tame_sites: Vec::new(),
             benefactive_frames: Vec::new(),
             omission_sites: Vec::new(),
             gloss_sites: registry

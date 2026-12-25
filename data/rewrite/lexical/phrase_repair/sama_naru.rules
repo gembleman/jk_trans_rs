@@ -9,4 +9,4 @@ rule sama.yo.suffix_ni =
     yo:[p=接尾辞 s=様]{token(s=よう p=形状詞-助動詞語幹 l=様 t= f= k=ヨウ)}
     ni:[p=助詞-格助詞 s=に]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ)}
 
-rule sama.yo.stem_da = (< [p=動詞|形容詞|助動詞 f=連体形]) yo:[p=形状詞-助動詞語幹 s=様]{token(s=よう)} (> [p=助動詞 l=だ s=な|だ|に])
+rule sama.yo.stem_da = (< [p=動詞|形容詞|助動詞 f=連体形]) yo:[p=形状詞-助動詞語幹 s=様]{token(s=よう)} (!> [p=助動詞 l=だ s=な] [p=名詞 l=気 s=気] [p=助詞 s=が|は|も] [l=為る]) (> [p=助動詞 l=だ s=な|だ|に])

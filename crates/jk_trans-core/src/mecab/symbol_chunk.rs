@@ -34,12 +34,17 @@ fn source_only_mark(character: char) -> bool {
     !character.is_ascii() && Mark::of(character).stands_alone()
 }
 
+const fn is_drawn_symbol(character: char) -> bool {
+    matches!(character, '\u{2190}'..='\u{2BFF}')
+}
+
 pub fn split_symbol_chunk(
     source: &str,
     range: Range<usize>,
     normalized: &str,
 ) -> Option<Vec<NormalizedToken>> {
-    if !normalized.chars().any(source_only_mark) || normalized.chars().any(char::is_alphanumeric) {
+    let holds_symbol = normalized.chars().any(|character| source_only_mark(character) || is_drawn_symbol(character));
+    if !holds_symbol || normalized.chars().any(char::is_alphanumeric) {
         return None;
     }
     let mut pieces: Vec<(Mark, Range<usize>)> = Vec::new();

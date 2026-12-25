@@ -1,6 +1,6 @@
 phase lexical
 
-use common::phrase_frames::{%POLITE_ENDING_WORD}
+use common::phrase_frames::{%FORBIDDABLE_ACT_VERB, %POLITE_ENDING_WORD}
 
 rule plain_tail.clipped_desho = [p=助動詞 l=です s=でしょっ|でしょッ]{token(s=でしょ)} (> [EOS | p=補助記号])
 
@@ -24,7 +24,20 @@ rule plain_tail.hearsay_before_plain =
 
 rule plain_tail.drawn_wonder =
     (!< [l=止める|辞める|勝手|駄目|馬鹿|こら|嫌|恥ずかしい|煩い|二度|絶対 | s=やめろ|やめて|だめ|ダメ|やだ|いや|そんな|そんなに|じろじろ|ジロジロ|まじまじ] [!p=補助記号-括弧閉]*30?)
-    (< [p=動詞|助動詞 f=終止形|連体形 !s=ん$ !l=負ける])
+    (!< [f=意志推量形] [s=と] [l=為る])
+    (!< [BOS | p=補助記号|空白 | s=って|とか] [l=言う])
+    (!< [l=其れ | s=それ以上] [s=を|は|以上]? [l=言う])
+    (< [p=動詞|助動詞 f=終止形|連体形 !s=ん$ !l=負ける !%FORBIDDABLE_ACT_VERB])
+    na:[p=助詞-終助詞 l=な mk=elongated]{token(p=助詞-終助詞)}
+    (> [EOS | p=補助記号 !s=!])
+    (!> [p=補助記号]*20? [p=補助記号 s=!|っ|ッ])
+    => mark na wondering
+
+rule plain_tail.cued_wonder =
+    (!< [s=って|とか] [p=動詞])
+    (< [l=良く|良い|旨い|上手い|面白い|素敵|凄い|怖い|酷い|寂しい|変|難しい|簡単|さらっと|あっさり|はっきり|一々|結構|案外|随分|中々|相変わらず|初めて|久しい|久々|最近|夢|痛い|沢山]
+       [!p=補助記号-句点|補助記号-括弧閉]*6?
+       [p=動詞 f=終止形|連体形 %FORBIDDABLE_ACT_VERB | p=動詞 f=終止形|連体形 l=言う])
     na:[p=助詞-終助詞 l=な mk=elongated]{token(p=助詞-終助詞)}
     (> [EOS | p=補助記号 !s=!])
     (!> [p=補助記号]*20? [p=補助記号 s=!|っ|ッ])

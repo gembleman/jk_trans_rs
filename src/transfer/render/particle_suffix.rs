@@ -60,8 +60,14 @@ pub(super) fn contract_pronoun(noun: &str, suffix: &str) -> Option<(usize, Strin
     Some((noun.len(), format!("{contracted}{suffix}")))
 }
 
+const WHICH_THING: &str = "어느 것";
+const ANY_ONE_OF: &str = "어느 하나";
+
 pub(super) fn indefinite_who_suffix(tail: ChainTail) -> (usize, String) {
     let ChainTail { sound, noun } = tail;
+    if let Some(lead) = noun.strip_suffix(WHICH_THING) {
+        return (noun.len(), format!("{lead}{ANY_ONE_OF}"));
+    }
     if hangul::has_coda(sound) {
         return (noun.len(), format!("{noun}인가"));
     }

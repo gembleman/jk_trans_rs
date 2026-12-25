@@ -177,7 +177,7 @@ fn lookup_phrase_entry<'dict>(
         .find_map(|(_, surface)| by_surface(surface))
         .or_else(|| {
             let site = rule_log::SpanSite::UNLOCATED;
-            crate::transfer::lexicon::lookup_lemma_phrase_entry(dictionary, span, site)
+            crate::transfer::lexicon::lookup_lemma_phrase_entry(dictionary, span, crate::transfer::lexicon::WordRole::Open, site)
         })
 }
 

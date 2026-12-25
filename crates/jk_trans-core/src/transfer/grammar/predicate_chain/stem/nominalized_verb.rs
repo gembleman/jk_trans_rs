@@ -136,7 +136,7 @@ fn incorporates_nominal(verb_gloss: &str, nominal: &str) -> bool {
     verb_gloss.replace(EOJEOL_SEPARATOR, "").starts_with(nominal)
 }
 
-fn is_native_noun(noun: &Token) -> bool {
+pub fn is_native_noun(noun: &Token) -> bool {
     matches!(noun.goshu, NATIVE_GOSHU | MIXED_GOSHU)
 }
 
@@ -145,7 +145,7 @@ fn last_eojeol(noun_text: &str) -> &str {
 }
 
 pub fn lacks_hada_verb(noun: &Token, noun_text: &str) -> bool {
-    is_native_noun(noun) && !hada_verb::is_hada_verb(last_eojeol(noun_text))
+    !hada_verb::is_hada_verb(last_eojeol(noun_text)) && !is_hada_adjective_gloss(noun, noun_text)
 }
 
 pub fn is_hada_adjective_gloss(noun: &Token, noun_text: &str) -> bool {

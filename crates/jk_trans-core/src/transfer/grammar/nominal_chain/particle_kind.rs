@@ -222,6 +222,8 @@ fn recognize_datte_after_case(probe: &ParticleProbe) -> Recognition {
         let wh = head.is(pos::PRONOUN)
             && semantic_class::has_exact_lemma(head, SemClass::NanteWhLemma);
         let personal = is_dative_personal(head) || is_person_dono(tokens, index, head);
+        let place_pronoun =
+            semantic_class::has_exact_lemma(head, SemClass::DeicticPlacePronounNear);
         if wh {
             let text = match lemma {
                 "に" if personal => Some("에게든"),
@@ -234,11 +236,11 @@ fn recognize_datte_after_case(probe: &ParticleProbe) -> Recognition {
             if let Some(text) = text {
                 return Found((ParticleKind::LikeText(text), 3));
             }
-        } else if !head.is(pos::PRONOUN) || is_personal(head) || personal {
+        } else if !head.is(pos::PRONOUN) || is_personal(head) || personal || place_pronoun {
             let kind = match lemma {
                 "に" | "へ" if personal => Some(ParticleKind::AlsoInPerson),
                 "に" | "へ" => Some(ParticleKind::AlsoIn),
-                "で" if is_place_head(head) => Some(ParticleKind::AlsoAt),
+                "で" if place_pronoun || is_place_head(head) => Some(ParticleKind::AlsoAt),
                 "で" => Some(ParticleKind::EvenCopula),
                 "から" => {
                     let sense = from_sense(tokens, index, head, function_end, &probe.verb());
@@ -308,6 +310,26 @@ fn called_to_an_extent(probe: &ParticleProbe) -> bool {
             && !(shares_thinking(verb) && heads_person(probe))
     };
     focused && only_topics_follow && probe.tokens.get(probe.function_end).is_some_and(names_or_judges)
+}
+
+fn quotes_a_limit(probe: &ParticleProbe) -> bool {
+    let after_limit = probe
+        .index
+        .checked_sub(1)
+        .is_some_and(|before| probe.tokens[before].is(pos::ADVERBIAL_PARTICLE));
+    after_limit
+        && probe.index + 1 == probe.function_end
+        && probe.next(1).is_some_and(|verb| {
+            semantic_class::has_sym(verb.lemma.sym(), SemClass::QuoteVerbAcrossSubject)
+                || sets_an_amount(probe, verb)
+        })
+}
+
+fn sets_an_amount(probe: &ParticleProbe, verb: &Token) -> bool {
+    let counts = is_amount_head(probe.head)
+        || probe.tokens[probe.index - 1].is_lemma(pos::ADVERBIAL_PARTICLE, "まで");
+    let fixes = verb.lemma.as_ref() != "為る";
+    counts && fixes && semantic_class::has_sym(verb.lemma.sym(), SemClass::PcIntentionQuote)
 }
 
 fn only_before(probe: &ParticleProbe, verbs: SemClass) -> bool {
@@ -390,9 +412,12 @@ fn topic_after_to(probe: &ParticleProbe) -> ParticleKind {
     let singles_out_person = head.is(pos::NOUN_PROPER_PERSON)
         || is_dative_personal(head) && !head.is(pos::NOUN_COMMON)
         || is_person_dono(probe.tokens, probe.index, head);
+    if let Some(asked) = asks_who(after) {
+        return asked;
+    }
     let nominal = !head.is(pos::ADJECTIVAL_NOUN);
     let says = !singles_out_person && nominal && after.first().is_some_and(Token::is_say_verb);
-    if after_comma && denies_a_thought(after) || says {
+    if after_comma && denies_a_thought(after) || says || denies_a_quote(after) {
         THOUGHT_TOPIC
     } else if !singles_out_person && names_definition(probe, after, after_comma) {
         DEFINITION_TOPIC
@@ -401,12 +426,48 @@ fn topic_after_to(probe: &ParticleProbe) -> ParticleKind {
     }
 }
 
+fn asks_who(after_topic: &[Token]) -> Option<ParticleKind> {
+    let asked = after_topic
+        .iter()
+        .position(|t| !(t.is(pos::ADVERB) || is_comma_surface(&t.surface)))?;
+    if !semantic_class::has_sym(after_topic[asked].lemma.sym(), SemClass::IdentityWhoLemma) {
+        return None;
+    }
+    let tail = &after_topic[asked + 1..];
+    let end = tail
+        .iter()
+        .position(|t| t.is(pos::PERIOD) || is_comma_surface(&t.surface))
+        .unwrap_or(tail.len());
+    let tail = &tail[..end];
+    if matches!(tail, [no, koto, ..] if no.surface.as_ref() == "の" && koto.lemma_base() == "事") {
+        return Some(DEFINITION_TOPIC);
+    }
+    let quoted = tail
+        .windows(2)
+        .position(|pair| pair[0].is_da_or_desu_aux() && pair[1].is_surface(pos::CASE_PARTICLE, "と"));
+    let predicate = quoted.map_or(tail, |at| &tail[..=at]);
+    let closes = predicate.iter().all(|t| {
+        t.is_da_or_desu_aux()
+            || t.is(pos::FINAL_PARTICLE)
+            || t.is(pos::NOMINALIZING_PARTICLE)
+            || t.is_surface(pos::ADVERBIAL_PARTICLE, "か")
+    });
+    let paused = after_topic.first().is_some_and(|t| is_comma_surface(&t.surface));
+    closes.then_some(if paused { DEFINITION_TOPIC } else { ParticleKind::Subject })
+}
+
 fn denies_a_thought(after_topic: &[Token]) -> bool {
     after_topic
         .windows(2)
         .take_while(|pair| !pair[0].is(pos::PERIOD))
         .find(|pair| pair[0].is(pos::VERB))
         .is_some_and(|pair| pair[0].is_lemma(pos::VERB, "思う") && pair[1].is_nai_negation())
+}
+
+fn denies_a_quote(after_topic: &[Token]) -> bool {
+    let [verb, negation, ..] = after_topic else { return false };
+    (verb.is_say_verb() || verb.is_lemma(pos::VERB, "思う") || verb.is_lemma(pos::VERB, "限る"))
+        && negation.is_nai_negation()
 }
 
 fn names_definition(probe: &ParticleProbe, after: &[Token], after_comma: bool) -> bool {
@@ -423,12 +484,13 @@ fn names_definition(probe: &ParticleProbe, after: &[Token], after_comma: bool) -
     let clause = || after.iter().take_while(|t| !t.is(pos::PERIOD));
     let relates = closing_content(after).is_some_and(takes_companion) && !names_own_companion(after);
     if after_comma {
-        return !relates && (asks_what || !is_dative_personal(probe.head));
+        return !relates
+            && (asks_what || identifies_a_person(after) || !is_dative_personal(probe.head));
     }
     let asks_itself = after.first().is_some_and(Token::is_question_mark);
     let quoted = probe.head.is(pos::BRACKET_CLOSE);
     let explains = !is_dative_personal(probe.head) && ends_in_explanation(after);
-    let defines = !relates && (quoted || explains);
+    let defines = !relates && (quoted || explains || identifies_a_person(after));
     asks_itself || (asks_what || defines) && !clause().any(is_comparison_word)
 }
 
@@ -473,6 +535,16 @@ fn ends_in_explanation(after_topic: &[Token]) -> bool {
     let explains = last.is_lemma(pos::NOUN, "事") || last.is_lemma(pos::NOUN, "物");
     let modified = from_end.next().is_some_and(|t| t.is(pos::VERB) || t.is(pos::ADJECTIVE) || t.is(pos::AUX_VERB));
     explains && modified
+}
+
+fn identifies_a_person(after_topic: &[Token]) -> bool {
+    let end = after_topic.iter().position(|t| t.is(pos::PERIOD)).unwrap_or(after_topic.len());
+    let mut from_end = after_topic[..end].iter().rev().skip_while(|t| {
+        t.is(pos::FINAL_PARTICLE) || t.is(pos::AUX_VERB) || t.is(pos::NOMINALIZING_PARTICLE)
+    });
+    from_end.next().is_some_and(Token::is_koto_noun)
+        && from_end.next().is_some_and(|t| t.is_surface(pos::CASE_PARTICLE, "の"))
+        && from_end.next().is_some_and(|t| t.is(pos::PRONOUN) || is_dative_personal(t))
 }
 
 fn is_comparison_word(token: &Token) -> bool {
@@ -527,9 +599,16 @@ fn judges_what_happened(probe: &ParticleProbe) -> bool {
 const HEARSAY_NAMED: ParticleKind =
     ParticleKind::Enumerate { with_coda: "이라는", without_coda: "라는" };
 
+fn has_counted_head(probe: &ParticleProbe) -> bool {
+    probe
+        .index
+        .checked_sub(2)
+        .is_some_and(|before| probe.tokens[before].is(pos::NOUN_NUMERAL))
+}
+
 fn introduces_hearsay(probe: &ParticleProbe) -> bool {
     probe.index + 2 <= probe.function_end
-        && !is_dative_personal(probe.head)
+        && (!is_dative_personal(probe.head) || has_counted_head(probe))
         && probe.next(1).is_some_and(|t| t.is_lemma(pos::CASE_PARTICLE, "の"))
         && probe.next(2).is_some_and(|t| t.lemma_base() == "事")
         && probe.next(3).is_none_or(|t| t.is_da_or_desu_aux() || t.is(pos::PERIOD))
@@ -558,7 +637,7 @@ fn case_to_reading(probe: &ParticleProbe) -> Matched {
     if only_before(probe, SemClass::OnlyCalledVerb) {
         return (ONLY_CALLED, 2);
     }
-    if called_to_an_extent(probe) {
+    if called_to_an_extent(probe) || quotes_a_limit(probe) {
         return (CALLED, 1);
     }
     if precedes_choice_range(probe, 1) {

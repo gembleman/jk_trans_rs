@@ -6,7 +6,7 @@ rule lone_particle.so_then =
     (> [p=補助記号 s=。|?|…])
 
 rule lone_particle.quote_te =
-    (< [p=補助記号 s=、|!|?|♪|〜|~])
+    (< [p=補助記号 s=、|!|?|〜|~ | p=補助記号 s:feeling])
     [p=助詞-接続助詞 s=て]{token(s=って p=助詞-副助詞 l=って t= f= k=ッテ)}
     (> [p=動詞 l=言う|言い切る|考える|思う|聞く|為る|響く])
 
@@ -91,7 +91,17 @@ rule lone_particle.deep_place =
 
 rule lone_particle.deep_inside =
     [p=形容詞 l=奥深い f=連用形-一般 s=奥深く]{retag(名詞-普通名詞-一般, "奥深く_깊숙한 곳")}
-    (> [p=助詞-格助詞 s=を|に|の|から|へ|で])
+    (> [p=助詞-格助詞 s=を|に|の|から|へ|で | p=助詞-副助詞 s=まで])
+
+rule lone_particle.deep_inside_closing =
+    (< [p=助詞-格助詞 s=の])
+    [p=形容詞 l=奥深い f=連用形 !fk=fused s=奥深く]{retag(名詞-普通名詞-一般, "奥深く_깊숙한 곳")}
+    (> [EOS | p=補助記号])
+
+rule lone_particle.deep_place_closing =
+    (< [p=助詞-格助詞 s=の])
+    [p=形容詞 l=深い f=連用形 !fk=fused s=深く]{retag(名詞-普通名詞-一般, "深く_깊은 곳")}
+    (> [EOS | p=補助記号 s=。])
 
 rule lone_particle.doing_repeated =
     (< [p=動詞])

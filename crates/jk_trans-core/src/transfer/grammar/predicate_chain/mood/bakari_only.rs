@@ -140,7 +140,7 @@ fn try_plain(probe: &BakariProbe) -> Option<Proposal> {
     let is_da = |t: &Token| t.is_copula(CopulaForm::Plain);
     let (ending, polite) = match probe.tail {
         [] if probe.input.closes_or_comma() => (FrameEnding::ASSERTIVE, false),
-        [no] if no.is_surface(pos::CASE_PARTICLE, "の") && probe.input.ctx.next.head_is_nominal => {
+        [no] if no.is_surface(pos::CASE_PARTICLE, "の") && !probe.input.closes_or_comma() => {
             (FrameEnding::ADNOMINAL, false)
         }
         [de] if de.is_de_copula_or_case() => (ir::relation(Rel::Sequence), false),

@@ -3,6 +3,7 @@ use crate::token::TeLink;
 use super::*;
 use super::mood::without_doing::closes_on_naide;
 use super::promise::{asks_hearers_will, is_honorific_predicate, names_volitional_act};
+use crate::transfer::NextContext;
 use crate::transfer::context::DeMoClause;
 use crate::transfer::grammar::{AdjacentMainClause, MainClause};
 use crate::transfer::inflection::{Register, realize};
@@ -65,6 +66,7 @@ fn finish_predicate_chain(
     mark_benefactive_give_promise(&facts, &stem, &mut inflection);
     let (go_to_do, function_tokens) = split_go_to_do(facts.function_tokens);
     let facts = PredicateFinish { function_tokens, ..facts };
+    let stem = promise_go_and_give(&facts, stem, &mut inflection);
     mark_te_kuru_promise(&facts, go_to_do, &mut inflection);
     mark_oku_promise(&facts, &mut inflection);
     mark_masu_promise(&facts, &mut inflection);
@@ -89,6 +91,7 @@ fn finish_predicate_chain(
     let (stem, inflection) = potential_perfect_negation_stem(stem, inflection);
     let inflection = super::state_adnominal::state_adnominal_past(&facts, &stem, inflection);
     let (stem, inflection) = super::state_adnominal::lasting_past_adnominal(&facts, stem, inflection);
+    let stem = super::state_adnominal::unaware_past_adnominal(stem, &inflection);
     let stem = super::state_adnominal::plain_you_na_adnominal(&facts, stem, &inflection);
     let stem = share_need(stem, &inflection);
     Ok((stem, inflection, facts.argument_shift))
@@ -201,13 +204,19 @@ fn urges_listener(token: &Token) -> bool {
         || (token.is(pos::FINAL_PARTICLE) && semantic_class::has_exact_lemma(token, SemClass::NeYoLemma))
 }
 
+fn asks_with_proposal(next: &NextContext<'_>, polite: bool) -> bool {
+    if next.is_question_punct() {
+        return polite || next.sentence.wh_clause_before;
+    }
+    polite && next.sentence.wh_wonder_before && next.next_is_vocative()
+}
+
 fn ask_proposal(facts: &PredicateFinish<'_>, inflection: &mut Inflection) {
     let next = &facts.ctx.next;
     if inflection.final_mood() == Some(ir::FinalMood::Propositive)
         && inflection.ending.typed.final_shade.is_none()
         && inflection.polarity == Polarity::Affirmative
-        && next.is_question_punct()
-        && (inflection.polite || next.sentence.wh_clause_before)
+        && asks_with_proposal(next, inflection.polite)
     {
         inflection.ending = FrameEnding::WONDER.keep_marks(inflection.ending);
     }
@@ -271,7 +280,7 @@ fn mark_te_kuru_promise(facts: &PredicateFinish<'_>, go_to_do: bool, inflection:
         && ku.lemma.as_ref() == "来る"
         && te_kuru_tail_ok(ku, rest)
         && head.is(pos::VERB)
-        && is_errand_verb(head, content_tokens, go_to_do, ctx)
+        && is_speaker_errand(head, content_tokens, go_to_do, ctx)
     {
         if ctx.next.is_question_punct() {
             give_promise_asking(inflection);
@@ -309,29 +318,81 @@ fn te_kuru_tail_ok(ku: &Token, rest: &[Token]) -> bool {
     particle_ok && form_ok
 }
 
-fn is_errand_lemma(token: &Token) -> bool {
-    semantic_class::has_sym(token.lemma.sym(), SemClass::ErrandVerb)
-}
-
 fn is_yaru_read_as_do(head: &Token, previous_last_token: Option<&Token>) -> bool {
     semantic_class::has_sym(head.lemma.sym(), SemClass::YaruVerb)
         && previous_last_token_blocks_yaru_kuru(previous_last_token)
 }
 
-fn is_errand_verb(
+const SELF_ERRAND_EXEMPT_CLASSES: [SemClass; 2] =
+    [SemClass::Nonvolitional, SemClass::TeKuruIncomingVerb];
+
+fn is_done_noun(token: &Token) -> bool {
+    token.is(pos::NOUN_COMMON_SURU_CAPABLE) || token.is(pos::NOUN_COMMON_SURU_ADJECTIVAL_CAPABLE)
+}
+
+fn is_speaker_errand(
     head: &Token,
     content_tokens: &[Token],
     go_to_do: bool,
     ctx: &crate::transfer::grammar::NeighborContext<'_>,
 ) -> bool {
-    let suru_errand = head.lemma.as_ref() == "為る"
-        && content_tokens.len() >= 2
-        && is_errand_lemma(&content_tokens[content_tokens.len() - 2]);
-    is_errand_lemma(head)
-        || suru_errand
-        || go_to_do
-        || is_yaru_read_as_do(head, ctx.previous_content_last_token)
-        || (ctx.before.speaker_cue() && semantic_class::has_sym(head.lemma.sym(), SemClass::PcIsErrandVerb))
+    if go_to_do {
+        return true;
+    }
+    let done_noun = match content_tokens {
+        [.., noun, _] => Some(noun),
+        _ => ctx.previous_content_last_token,
+    };
+    let done_without_act = head.lemma.as_ref() == "為る"
+        && !done_noun.is_some_and(|noun| {
+            is_done_noun(noun)
+                && !semantic_class::has_sym(noun.lemma.sym(), SemClass::Nonvolitional)
+        });
+    let arrives_as_yaru = semantic_class::has_sym(head.lemma.sym(), SemClass::YaruVerb)
+        && !is_yaru_read_as_do(head, ctx.previous_content_last_token);
+    let moves_unclaimed = !ctx.before.speaker_cue()
+        && !ctx.before.future_cue()
+        && semantic_class::has_sym(head.lemma.sym(), SemClass::PcIsErrandVerb);
+    !done_without_act
+        && !arrives_as_yaru
+        && !moves_unclaimed
+        && names_volitional_act(content_tokens, &SELF_ERRAND_EXEMPT_CLASSES)
+}
+
+fn go_and_give_stem(stem: &Stem) -> Option<Stem> {
+    let give = benefactive_layer(benefactive::named::GIVE_TE);
+    let come = LayerOp::TeAux(TeAuxKind::Come);
+    let done = stem.without_outer_layer(give.op)?.without_outer_layer(come)?;
+    let given = Stem::layered(&done, give).inherit_source(&done);
+    let back = Layer::new(come, Join::Go, "고 오", PredKind::Action);
+    Some(Stem::layered(&given, back))
+}
+
+fn promise_go_and_give(facts: &PredicateFinish<'_>, stem: Stem, inflection: &mut Inflection) -> Stem {
+    let ctx = facts.ctx;
+    let offered = matches!(
+        facts.function_tokens,
+        [te, ku, give_te, yaru, rest @ ..]
+            if te.is_te_de()
+                && ku.is_lemma(pos::VERB_NON_INDEPENDENT, "来る")
+                && give_te.is_te_de()
+                && yaru.is_lemma(pos::VERB_NON_INDEPENDENT, "遣る")
+                && yaru.form.is_plain(JaForm::Terminal)
+                && rest.iter().all(|token| token.is(pos::FINAL_PARTICLE))
+    );
+    if !offered
+        || inflection.tense != Tense::NonPast
+        || inflection.polarity != Polarity::Affirmative
+        || ctx.next.is_question_punct()
+        || ctx.before.other_subject()
+    {
+        return stem;
+    }
+    let Some(joined) = go_and_give_stem(&stem) else {
+        return stem;
+    };
+    give_promise(inflection);
+    joined
 }
 
 fn mark_oku_promise(facts: &PredicateFinish<'_>, inflection: &mut Inflection) {
@@ -362,6 +423,7 @@ fn mark_masu_promise(facts: &PredicateFinish<'_>, inflection: &mut Inflection) {
 fn mark_open_promise(facts: &PredicateFinish<'_>, stem: &Stem, inflection: &mut Inflection) {
     let ctx = facts.ctx;
     if takes_promise_shade(inflection)
+        && stem.kind != PredKind::Descriptive
         && !ctx.next.is_question_punct()
         && ctx.next.is_final_or_bracket()
         && !ctx.before.other_subject()

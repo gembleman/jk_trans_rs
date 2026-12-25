@@ -8,7 +8,7 @@ rule spoken_tails.decide_to =
     [p=動詞-非自立可能 l=為る s=する|すっ]{blank}
     [p=助詞-終助詞 s=か]
     [p=助詞-終助詞 l=な|ね]?
-    (> [EOS | s=。|!|…|~|♪])
+    (> [EOS | s=。|!|…|~ | p=補助記号 s:feeling])
 
 rule spoken_tails.decide_to_elder =
     (< [p=動詞|助動詞 f=終止形|連体形 !l=貰う|頂く|居る|てる])
@@ -148,3 +148,21 @@ rule spoken_tails.clipped_greeting =
     (< [p=感動詞 l=有り難う|今日は|今晩は|御早う|左様なら])
     [p=補助記号 s=っ|ッ]{blank}
     (!> [s=て|と|す|って|た|たら])
+
+rule spoken_tails.consent_after_command =
+    (< [p=動詞|助動詞 f=命令] [p=助詞-終助詞]*? [p=補助記号-読点|補助記号-句点])
+    [p=形容詞 l=良い s=いい]{token(s=알겠지 p=感動詞-一般 l=いい_알겠지 t= f=)}
+    [p=助詞-終助詞 s=な|ね|か]{blank}
+    (> [EOS | p=補助記号-句点|補助記号-読点])
+
+rule spoken_tails.consent_after_prohibition =
+    (< [p=動詞|助動詞] [s=な] [p=助詞-終助詞]*? [p=補助記号-読点|補助記号-句点])
+    [p=形容詞 l=良い s=いい]{token(s=알겠지 p=感動詞-一般 l=いい_알겠지 t= f=)}
+    [p=助詞-終助詞 s=な|ね|か]{blank}
+    (> [EOS | p=補助記号-句点|補助記号-読点])
+
+rule spoken_tails.consent_after_negative_request =
+    (< [p=助動詞 l=ない] [p=助詞-接続助詞 s=で] [p=助詞-終助詞]*? [p=補助記号-読点|補助記号-句点])
+    [p=形容詞 l=良い s=いい]{token(s=알겠지 p=感動詞-一般 l=いい_알겠지 t= f=)}
+    [p=助詞-終助詞 s=な|ね|か]{blank}
+    (> [EOS | p=補助記号-句点|補助記号-読点])

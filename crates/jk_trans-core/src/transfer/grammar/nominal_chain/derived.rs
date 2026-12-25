@@ -4,6 +4,7 @@ use crate::transfer::layers::StemLayers;
 use crate::transfer::rule_log::SpanSite;
 use super::*;
 use crate::transfer::grammar::predicate_chain::head_janai::{de_as_da, negation_goes_on};
+use crate::transfer::grammar::predicate_chain::stem::{ACTIVE_SURU_SUFFIX, StemRole, VoiceTail, sahen_verb_stem};
 use crate::transfer::grammar::predicate_chain::voice;
 
 pub fn interpret_possessive_de_yoi(
@@ -337,6 +338,37 @@ fn suru_noun_progressive(
     Some((format!("계속 {noun}하는 중"), PLAIN_PROGRESSIVE))
 }
 
+fn sahen_verb_progressive(dictionary: &Dictionary, head: &[Token]) -> Option<(String, PpanashiForm)> {
+    let stem = sahen_verb_stem(
+        dictionary,
+        head,
+        &mut Vec::new(),
+        ACTIVE_SURU_SUFFIX,
+        PredKind::Action,
+        VoiceTail::Absent,
+        StemRole::Base,
+    )?;
+    Some((format!("계속 {} 중", stem.attach("는")), PLAIN_PROGRESSIVE))
+}
+
+fn modified_sahen_progressive(dictionary: &Dictionary, head: &[Token]) -> Option<(String, PpanashiForm)> {
+    let modifiers = &head[..head.len() - 2];
+    let compound_at = modifiers
+        .iter()
+        .rposition(|token| is_counter_pos(token) || token.is(pos::ADVERBIAL_CAPABLE))
+        .map_or(0, |at| at + 1);
+    let (adverbial, compound) = head.split_at(compound_at);
+    let (progressive, form) = sahen_verb_progressive(dictionary, compound)?;
+    if adverbial.is_empty() {
+        return Some((progressive, form));
+    }
+    let words = translate_content_words(dictionary, adverbial);
+    if words.iter().any(|word| word.unknown) {
+        return None;
+    }
+    Some((format!("{} {progressive}", join_nominal_words(&words)?), form))
+}
+
 fn noun_progressive(dictionary: &Dictionary, noun: &Token) -> Option<(String, PpanashiForm)> {
     let mut verb = noun.clone();
     verb.pos = pos!("動詞-一般");
@@ -434,10 +466,13 @@ pub fn ppanashi_progressive_text(
         [verb] if verb.is(pos::VERB) => verb_progressive(dictionary, verb),
         [noun] if noun.is(pos::NOUN) => noun_progressive(dictionary, noun),
         [noun, suru] if is_suru_of_any_verb_class(suru) && noun.is(pos::NOUN) => {
-            suru_noun_progressive(dictionary, noun)
+            sahen_verb_progressive(dictionary, head).or_else(|| suru_noun_progressive(dictionary, noun))
         }
         [noun, suru, aux] if is_suru_of_any_verb_class(suru) && noun.is(pos::NOUN) => {
             suru_voice_progressive(dictionary, noun, aux)
+        }
+        [_, .., noun, suru] if is_suru_of_any_verb_class(suru) && noun.is(pos::NOUN) => {
+            modified_sahen_progressive(dictionary, head)
         }
         [verb, voices @ ..] if verb.is(pos::VERB) && voices.first().is_some_and(Token::is_causative_aux) => {
             causative_progressive(dictionary, verb, voices)
@@ -819,21 +854,64 @@ fn shaped_negation_base(dictionary: &Dictionary, head: &Token, content_tokens: &
     shaped_adjective(dictionary, head)?.stem()
 }
 
-fn dokoro_negation(dictionary: &Dictionary, head: &Token, content_tokens: &[Token]) -> Option<NegationBody> {
+fn dokoro_noun(dictionary: &Dictionary, head: &Token, content_tokens: &[Token]) -> Option<String> {
     if !(head.is(pos::NOUN) || head.is(pos::PRONOUN) || head.is(pos::ADJECTIVAL_NOUN)) {
         return None;
     }
     let words = translate_content_words(dictionary, content_tokens);
     let noun = join_nominal_words(&words)?;
     let quantity = content_tokens.iter().any(|token| token.is(pos::NOUN_NUMERAL) || token.is(pos::NOUN_COMMON_COUNTER_CAPABLE));
-    let text = if head.is(pos::NOUN_COMMON_SURU_CAPABLE) && !quantity {
-        format!("{noun}할 때가 아니")
+    Some(if head.is(pos::NOUN_COMMON_SURU_CAPABLE) && !quantity {
+        format!("{noun}할 때")
     } else {
-        format!("{noun} 정도가 아니")
-    };
+        format!("{noun} 정도")
+    })
+}
+
+fn dokoro_negation(dictionary: &Dictionary, head: &Token, content_tokens: &[Token]) -> Option<NegationBody> {
+    let noun = dokoro_noun(dictionary, head, content_tokens)?;
     Some(NegationBody::stem_only(
-        Stem::new(text, PredKind::Descriptive).marked(PredOp::Negate(NegKind::Copula)),
+        Stem::new(format!("{noun}가 아니"), PredKind::Descriptive).marked(PredOp::Negate(NegKind::Copula)),
     ))
+}
+
+fn dokoro_existence_negation(
+    dictionary: &Dictionary,
+    content_tokens: &[Token],
+    function: &[Token],
+    ctx: &crate::transfer::grammar::NeighborContext<'_>,
+) -> Option<NominalChainMatch> {
+    let (dokoro, tail) = function.split_first()?;
+    let (inflection, _) = existence_negation_inflection(dokoro, tail, ctx)?;
+    let noun = dokoro_noun(dictionary, content_tokens.last()?, content_tokens)?;
+    Some(NominalChainMatch {
+        words: vec![NominalWord::plain(noun, "chain.dokoro_existence_negation")],
+        tail: NominalTail::Copula(inflection),
+        rule_id: "chain.dokoro_existence_negation",
+        ..Default::default()
+    })
+}
+
+fn existence_negation_inflection(
+    before: &Token,
+    tail: &[Token],
+    ctx: &crate::transfer::grammar::NeighborContext<'_>,
+) -> Option<(Inflection, usize)> {
+    let mut tail = tail.to_vec();
+    let negative_at = match tail.as_slice() {
+        [ja, ..] if ja.is_ja_contracted() => 1,
+        [de, wa, ..] if de.is_da_aux() && de.surface.as_ref() == "で" && wa.is_lemma(pos::BINDING_PARTICLE, "は") => 2,
+        _ => return None,
+    };
+    if !tail.get(negative_at).is_some_and(|ari| ari.is(pos::VERB) && ari.lemma.as_ref() == "有る") {
+        return None;
+    }
+    if negative_at == 2 {
+        de_as_da(&mut tail[0]);
+    }
+    let inflection = interpret_ja_tail_after_head(before, &tail, ctx.next.quote_next())
+        .filter(|found| found.polarity == Polarity::Negative)?;
+    Some((inflection, negative_at))
 }
 
 fn kara_existence_negation(
@@ -844,21 +922,9 @@ fn kara_existence_negation(
     cause: KaraCause,
     ctx: &crate::transfer::grammar::NeighborContext<'_>,
 ) -> Option<NominalChainMatch> {
-    let mut tail = function[cause.len..].to_vec();
-    let negative_at = match tail.as_slice() {
-        [ja, ..] if ja.is_ja_contracted() => 1,
-        [de, wa, ..] if de.is_da_aux() && de.surface.as_ref() == "で" && wa.is_lemma(pos::BINDING_PARTICLE, "は") => 2,
-        _ => return None,
-    };
-    if !tail.get(negative_at).is_some_and(|ari| ari.is(pos::VERB) && ari.lemma.as_ref() == "有る") {
-        return None;
-    }
+    let tail = &function[cause.len..];
+    let (inflection, negative_at) = existence_negation_inflection(&function[cause.len - 1], tail, ctx)?;
     let asked = cause.asked && !negation_goes_on(&tail[negative_at + 1..]);
-    if negative_at == 2 {
-        de_as_da(&mut tail[0]);
-    }
-    let inflection = interpret_ja_tail_after_head(&function[cause.len - 1], &tail, ctx.next.quote_next())
-        .filter(|found| found.polarity == Polarity::Negative)?;
     let base = match shaped_base {
         Some(base) => base.clone(),
         None => {
@@ -1014,6 +1080,9 @@ pub fn interpret_ja_nai_delegate(
         return None;
     }
     let offset = nai_offset(&function[lead..], lead, demonstrative_base.is_some()).map(|at| at + lead);
+    if offset.is_none() && dokoro {
+        return dokoro_existence_negation(dictionary, bunsetsu.content(tokens), function, ctx);
+    }
     if offset.is_none() && let Some(cause) = kara_cause && !cause.past {
         let content_tokens = bunsetsu.content(tokens);
         let head = content_tokens.last()?;

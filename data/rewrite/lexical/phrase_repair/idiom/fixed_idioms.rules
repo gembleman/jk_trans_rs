@@ -21,11 +21,16 @@ rule idiom.sore_ni_kurabete =
     て:[p=助詞-接続助詞 s=て adj]{blank}
     (> [!(p=助詞 s=の|は|も|が)])
 
-rule idiom.kurabete =
-    (< [p=助詞-格助詞 s=に])
-    比べ:[p=動詞 l=比べる k=クラベ f=連用形]{retag(副詞, 比べて_비해)}
+rule idiom.to_kurabete =
+    (< [p=名詞|代名詞|接尾辞|助詞-副助詞|助詞-準体助詞] [p=助詞-格助詞 s=と])
+    比べ:[p=動詞 l=比べる k=クラベ f=連用形]{retag(副詞, 比べて_비교해)}
     て:[p=助詞-接続助詞 s=て adj]{blank}
-    (> [!(p=助詞 s=の|は|も|が)])
+    (> [p=補助記号-読点|名詞|代名詞|副詞|形容詞|形状詞|連体詞])
+
+rule idiom.to_kurabe_bare =
+    (< [p=名詞|代名詞|接尾辞|助詞-副助詞|助詞-準体助詞] [p=助詞-格助詞 s=と])
+    比べ:[p=動詞 l=比べる k=クラベ f=連用形]{retag(副詞, 比べて_비교해)}
+    (> [p=補助記号-読点|名詞|代名詞|副詞|形容詞|形状詞|連体詞 !s=物|もの|よう|様|方])
 
 rule idiom.no_ni_taishite =
     (< [p=助詞-準体助詞 s=の] [p=助詞-格助詞 s=に])
@@ -130,3 +135,94 @@ rule idiom.osawagase_verb_na =
     騒が:[p=動詞 l=騒ぐ s=騒が f=未然形 adj]{token(p=形状詞-一般 l=お騒がせ_소란스러운 t= f=)}
     せ:[p=助動詞 l=せる s=せ adj]{blank}
     な:[p=助動詞 l=だ s=な f=連体形 !fk=fused adj]{blank}
+
+rule idiom.tamatta_mono_janai =
+    (!< [p=助詞-格助詞 s=が])
+    たまっ:[p=動詞 l=溜まる|堪る s=たまっ|堪っ]{retag(形容詞-一般, "堪らない_견딜 수 없다")}
+    た:[p=助動詞 l=た adj]{blank}
+    もの:[p=名詞 l=物 adj]{blank}
+    じゃ:[p=助動詞|助詞 adj]{blank}
+    ない:[p=形容詞 l=無い s=ない|ねえ|ねー f=終止形 adj]{blank}
+
+rule idiom.tottsuki_nikui = とっつき:[p=動詞 l=取り付く s=とっつき|取っ付き|取っつき]{lemma(取り付く_다가가다)}
+    (> [p=接尾辞 l=難い|辛い|易い])
+
+rule idiom.toritsuku_shima =
+    取り付く:[p=動詞 l=取り付く]{blank}
+    島:[p=名詞 l=島 adj]{lemma("島_말 붙일 틈")}
+    (> [s=も] [l=無い])
+
+rule idiom.kuenai_person =
+    (!< [p=助詞 s=を|が|も])
+    食え:[p=動詞 l=食う s=食え|喰え]{lemma("食う_호락호락 넘어가다")}
+    (> [p=助動詞 l=ない f=連体形] [p=名詞 nc=person])
+
+rule idiom.ikkenai =
+    (!< [p=助詞 s=は|ば|と|ちゃ])
+    いっけ:[p=動詞 l=行く s=いっけ]{retag(感動詞-一般, "いっけない_아차")}
+    ない:[p=助動詞 l=ない s=ない adj]{blank}
+    (> [s=、|!|。|ー])
+
+rule idiom.ittee =
+    (!< [p=名詞|代名詞|副詞|助詞|形容詞|動詞])
+    いっ:[p=動詞 l=行く s=いっ]{retag(感動詞-一般, "いってぇ_아야")}
+    てぇ:[p=助詞-接続助詞 s=てぇ adj]{blank}
+    (> [s=!])
+
+rule idiom.little_more_patience_plain =
+    [p=副詞 l=もう]{lemma(もう_조금만)}
+    [p=副詞 s=少し|ちょっと adj]{token(s=もう l=もう_더)}
+    [p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 l=辛抱|我慢 adj]{token(p=動詞-一般 t=五段-ラ行 f=終止形-一般 l="堪える_참으면 되다")}
+    [p=助動詞 l=だ s=だ]{blank}
+
+rule idiom.little_more_patience_polite =
+    [p=副詞 l=もう]{lemma(もう_조금만)}
+    [p=副詞 s=少し|ちょっと adj]{token(s=もう l=もう_더)}
+    [p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 l=辛抱|我慢 adj]{token(p=動詞-一般 t=五段-ラ行 f=連用形-一般 l="堪える_참으면 되다")}
+    [p=助動詞 l=です s=です]{token(s=ます l=ます t=助動詞-マス)}
+
+rule idiom.little_more_patience_bare =
+    [p=副詞 l=もう]{lemma(もう_조금만)}
+    [p=副詞 s=少し|ちょっと adj]{token(s=もう l=もう_더)}
+    [p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 l=辛抱|我慢 adj]{token(p=動詞-一般 t=五段-ラ行 f=終止形-一般 l="堪える_참으면 되다")}
+    (> [EOS | p=補助記号|助詞-終助詞])
+
+rule idiom.little_more_while =
+    [p=副詞 l=もう]{lemma(もう_조금만)}
+    [p=副詞 s=少し|ちょっと adj]{token(s=もう l=もう_더)}
+    [p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 s=間|あいだ adj]{blank}
+    (!> [p=助詞-格助詞|助動詞|助詞-係助詞])
+
+rule idiom.ouch_ittee =
+    (< [BOS | p=補助記号])
+    [p=副詞 l=一体 s=いってえ|いってぇ]{retag(感動詞-一般, 痛え_아야)}
+    [p=助詞-終助詞 s=な|なあ|よ]?{blank}
+    (> [EOS | p=補助記号])
+
+rule idiom.ouch_ittee_kanji =
+    [p=形容詞 l=痛い s=痛]{token(s=痛い f=終止形-一般)}
+    [p=助動詞 s=ってえ|ってぇ adj]{blank}
+    (> [EOS | p=補助記号|助詞-終助詞])
+
+rule idiom.separate_ones =
+    [p=形状詞 l=別々]{retag(連体詞, "別々の_서로 다른")}
+    [p=助詞-格助詞 s=の adj]{blank}
+    (> [p=名詞|接頭辞|形容詞|形状詞])
+
+rule idiom.points_taken =
+    (< [p=名詞-数詞 s=百|十|0|〇|五|5] [p=名詞|接尾辞 s=点] [p=助詞-格助詞|助詞-係助詞 s=を|も]?)
+    [p=動詞 l=取る s:"取とっらりるれろ"]{lemma(受け取る)}
+
+rule idiom.pushy =
+    [p=名詞 l=押し s=押し]{blank}
+    [p=助詞-格助詞 s=が|の adj]{blank}
+    [p=形容詞 l=強い]{lemma(押しが強い_적극적이다)}
+
+rule idiom.companion =
+    (< [p=接頭辞 l=御])
+    [p=動詞 l=伴う s=伴]{token(s=供 p=名詞-普通名詞-一般 l=供 t= f=)}
+    (> [!p=助動詞])

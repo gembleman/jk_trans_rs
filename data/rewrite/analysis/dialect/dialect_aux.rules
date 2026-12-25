@@ -31,10 +31,19 @@ rule dialect_aux.te_nee_before_function_word =
        te => token(p=助動詞 l=てる t=下一段-タ行 f=未然形-一般)
 
 rule dialect_aux.te_nee_exclaimed =
+    (!< [p=副詞 l=どう | p=助詞-格助詞 s=と] [p=動詞 l=為る])
+    (< [p=動詞 !l=有る|上げる|仕舞う | p=助動詞 l=@VOICE_AUX])
+    te:[p=助詞-接続助詞 s=て|で adj]
+    nee:[p=助詞-終助詞 os=ねぇ|ねえ|ねェ adj]{token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+    (> [EOS | p=補助記号 s=!|。|.|っ|ッ])
+    => te if s=で => token(p=助動詞 l=てる t=下一段-ダ行 f=未然形-一般)
+       te => token(p=助動詞 l=てる t=下一段-タ行 f=未然形-一般)
+
+rule dialect_aux.te_nee_reported =
     (< [p=動詞 | p=助動詞 l=@VOICE_AUX])
     te:[p=助詞-接続助詞 s=て|で adj]
-    nee:[p=助詞-終助詞 os=ねぇ|ねえ adj]{token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
-    (> [s=!])
+    nee:[p=助詞-終助詞 os=ねぇ|ねえ|ねー|ねェ adj]{token(p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般)}
+    (> [s=って|っつ|っつう|っての|ってば|っす])
     => te if s=で => token(p=助動詞 l=てる t=下一段-ダ行 f=未然形-一般)
        te => token(p=助動詞 l=てる t=下一段-タ行 f=未然形-一般)
 

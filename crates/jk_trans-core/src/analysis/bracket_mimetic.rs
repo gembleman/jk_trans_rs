@@ -15,6 +15,7 @@ const LONG_MARK: char = 'ー';
 const O_VOWEL: char = 'お';
 const U_LETTER: char = 'う';
 const CELL_SEPARATORS: [char; 6] = ['/', '／', '、', ',', '，', '。'];
+const SOKUON_QUOTATIVE_ENDINGS: [&str; 2] = ["っと", "ッと"];
 const SOUND_QUOTATIVES: [&str; 2] = ["と", "って"];
 
 type Edit = (Range<usize>, &'static str);
@@ -114,6 +115,19 @@ fn cell_edits(text: &str, content: Range<usize>) -> Option<Vec<Edit>> {
 
 fn is_word_char(character: char) -> bool {
     matches!(character, 'ぁ'..='ゖ' | 'ァ'..='ヶ' | LONG_MARK)
+}
+
+pub fn is_sokuon_mimetic_adverb(word: &str) -> bool {
+    if !SOKUON_QUOTATIVE_ENDINGS.iter().any(|ending| word.ends_with(ending)) {
+        return false;
+    }
+    if word.chars().any(|character| ('ァ'..='ヺ').contains(&character)) {
+        return true;
+    }
+    let long_stem = word
+        .strip_suffix('と')
+        .filter(|stem| stem.trim_end_matches(SOKUON).chars().count() >= MIN_WORD_CHARS);
+    mimetic_korean(word).or_else(|| long_stem.and_then(mimetic_korean)).is_some()
 }
 
 fn mimetic_korean(word: &str) -> Option<&'static str> {

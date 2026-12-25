@@ -68,6 +68,38 @@ fn performs_speech(tokens: &[NormalizedToken], ending: usize, host: usize) -> bo
         && !before.is_some_and(|particle| particle.is(pos::PARTICLE))
 }
 
+fn opens_example_tail(token: &Token, next: Option<&Token>) -> bool {
+    token.is_surface(pos::PARTICLE, "など")
+        || (token.is_surface(pos::CASE_PARTICLE, "と")
+            && next.is_some_and(|verb| verb.is_lemma(pos::VERB, "言う") && verb.surface.as_ref() == "いっ"))
+}
+
+fn lists_clauses(tokens: &[NormalizedToken], host: usize, comma: usize) -> bool {
+    let kind = [pos::ADJECTIVE, pos::VERB].into_iter().find(|&kind| tokens[host].token.is(kind));
+    let subject_before = tokens[..host]
+        .iter()
+        .rev()
+        .map(|normalized| &normalized.token)
+        .take_while(|token| !token.is(pos::COMMA) && !is_sentence_stop(token))
+        .any(|token| token.is_surface(pos::CASE_PARTICLE, SUBJECT));
+    let rest = &tokens[comma + 1..];
+    let subject_after = rest
+        .iter()
+        .map(|normalized| &normalized.token)
+        .take_while(|token| !is_predicate(token) && !token.is(pos::COMMA))
+        .any(|token| token.is_surface(pos::CASE_PARTICLE, SUBJECT));
+    subject_before
+        && subject_after
+        && (1..rest.len())
+            .take_while(|&at| !is_sentence_stop(&rest[at].token))
+            .any(|at| {
+                let before = &rest[at - 1].token;
+                kind.is_some_and(|kind| before.is(kind))
+                    && (before.form.is(JaForm::Terminal) || before.form.is(JaForm::Adnominal))
+                    && opens_example_tail(&rest[at].token, rest.get(at + 1).map(|next| &next.token))
+            })
+}
+
 fn comma_site(tokens: &[NormalizedToken], ending: usize) -> Option<CommaSite> {
     let token_at = |at: usize| tokens.get(at).map(|normalized| &normalized.token);
     let modifies = can_modify(token_at(ending)?)
@@ -84,6 +116,7 @@ fn comma_site(tokens: &[NormalizedToken], ending: usize) -> Option<CommaSite> {
         && host.checked_sub(1).is_none_or(|at| is_sentence_stop(&tokens[at].token));
     let modifies = (head.is(pos::VERB) || head.is(pos::ADJECTIVE))
         && !one_word_clause
+        && !lists_clauses(tokens, host, ending + 1)
         && !performs_speech(tokens, ending, host);
     modifies.then_some(CommaSite { ending, host })
 }

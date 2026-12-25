@@ -8,8 +8,25 @@ rule adverb_suru.verb =
     (> [!(p=助動詞 l=れる|られる) !(p=接尾辞 l=過ぎ) !(p=動詞 l=過ぎる)])
     => adv, suru => merge(suru s=$s p=動詞-一般 l=$adv.lbする k=)
 
+rule adverb_suru.continued_before_suru =
+    tsuzuke:[p=動詞 l=続ける s=続け|つづけ]
+    て:[p=助詞-接続助詞 s=て adj]
+    (> [p=動詞 l=為る])
+    => tsuzuke, て => merge(s=$s p=副詞 l=続けて_계속해서 t= f= k=ツヅケテ fresh)
+
 rule adverb_suru.ongoing =
     adv:[p=副詞 l=@SURU_ADVERBS_ONGOING]
     suru:[p=動詞 l=為る adj]
     (> [!(p=助動詞 l=れる|られる) !(p=接尾辞 l=過ぎ) !(p=動詞 l=過ぎる) !(p=助動詞 l=た f=連体形)])
     => adv, suru => merge(suru s=$s p=動詞-一般 l=$adv.lbする k=)
+
+rule adverb_suru.tedashi_particle =
+    (!< [p=連体詞 | p=形容詞 | s=の|な])
+    deed:[s=手出し]
+    wo:[p=助詞-係助詞|助詞-格助詞 s=は|を|が adj]
+    (> [l=為る|出来る|致す adj])
+    => deed, wo => merge(s=$s p=名詞-普通名詞-サ変可能 l=手出し t= f= k=テダシ fresh)
+
+rule adverb_suru.tedashi_verb =
+    [p=名詞 s=手出し]{token(p=動詞-一般 l=手出しする t=サ行変格 f=連用形-一般 k=テダシ)}
+    (> [p=助動詞 l=た|ます|ちゃう|たい | p=助詞-接続助詞 s=て|ちゃ | s=ちゃ|てる|てん|ちゃい adj])

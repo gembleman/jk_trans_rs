@@ -6,6 +6,7 @@ use super::next::next_context;
 use crate::dictionary::Dictionary;
 use crate::transfer::boundary::{ContextSkip, TokenCue};
 use crate::transfer::bunsetsu::is_noun_phrase_entry;
+use crate::transfer::dependency::is_said_again;
 use crate::transfer::grammar::predicate_chain::select_stem::adverbial_before;
 use crate::transfer::grammar::site::ForceReason;
 use crate::transfer::lexicon::{collocation_verb_index, object_collocation};
@@ -40,17 +41,21 @@ pub fn neighbor_context<'a>(
         .map(|adverbial| adverbial.token);
     let bracket_head = bracketed_adnominal_head(tokens, segments, index);
     next.bracket_opens_head = bracket_head.is_some();
-    next.site.head_is_nominal =
-        next.next_is_nominal()
+    let ends_before_space =
+        ends_before_space(tokens, &segments[index]) || is_said_again(tokens, &segments[index]);
+    next.site.head_is_nominal = !ends_before_space
+        && (next.next_is_nominal()
             || noun_phrase_follows(tokens, segments, index)
             || heads[index].is_some()
             || bracket_head.is_some()
             || next.follow.orphan_no_follows
             || only_one_follows(tokens, segments, index)
-            || env.fact(BoolFact::NEXT_IS_NAME_SYMBOL, index);
-    let shushi_adnominal = shushi_adnominal(tokens, segments, heads, index, wave_skipped);
-    let adnominal_head_content_first_token =
-        adnominal_head_content_first_token(tokens, segments, heads, index, bracket_head, &next);
+            || env.fact(BoolFact::NEXT_IS_NAME_SYMBOL, index));
+    let shushi_adnominal =
+        !ends_before_space && shushi_adnominal(tokens, segments, heads, index, wave_skipped);
+    let adnominal_head_content_first_token = (!ends_before_space)
+        .then(|| adnominal_head_content_first_token(tokens, segments, heads, index, bracket_head, &next))
+        .flatten();
     let adnominal_head_hou_sense =
         adnominal_head_hou_sense(tokens, adnominal_head_content_first_token);
     NeighborContext {
@@ -99,6 +104,12 @@ pub(crate) fn modifies_past_comma(tokens: &[Token], segment: &Bunsetsu) -> bool 
     segment.kind == BunsetsuKind::Predicate
         && !segment.span.is_empty()
         && tokens[segment.span.end - 1].mark.modifies_past_comma
+}
+
+fn ends_before_space(tokens: &[Token], segment: &Bunsetsu) -> bool {
+    matches!(segment.kind, BunsetsuKind::Predicate | BunsetsuKind::Nominal)
+        && !segment.span.is_empty()
+        && tokens[segment.span.end - 1].mark.ends_before_space
 }
 
 fn noun_phrase_follows(tokens: &[Token], segments: &[Bunsetsu], index: usize) -> bool {
@@ -219,8 +230,14 @@ fn neighbor_next<'a>(
     if next.kind().is_some() && !next.is_terminal_punct() && env.fact(BoolFact::POLITE_TERMINAL_FORCED, index) {
         next.site.forced_terminal(ForceReason::Polite);
     }
-    if !next.is_terminal_punct() && env.fact(BoolFact::CONTEXTUAL_TERMINAL_FORCED, index) {
+    let clause_closes = || {
+        env.fact(BoolFact::CONTEXTUAL_TERMINAL_FORCED, index) || ends_before_space(tokens, &segments[index])
+    };
+    if !next.is_terminal_punct() && clause_closes() {
         next.site.forced_terminal(ForceReason::Contextual);
+    }
+    if is_said_again(tokens, &segments[index]) {
+        next.site.forced_final();
     }
     fill_quote_cues(&mut next, env, line_cues, index, nominal_head);
     next

@@ -1,0 +1,7 @@
+phase grammar
+
+rule toka_bare_pair.or =
+    (< [p=名詞|代名詞|接尾辞])
+    to:[p=助詞-格助詞 s=と]{blank}
+    [p=助詞-副助詞 s=か]
+    (> [p=名詞] [p=名詞]*2 [p=動詞|形容詞 l=有る|無い|居る] [s=?|か|ます])

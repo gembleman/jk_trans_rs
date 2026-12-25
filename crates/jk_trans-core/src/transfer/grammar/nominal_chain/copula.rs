@@ -399,7 +399,7 @@ pub(super) fn is_datte_person_like(head: &Token) -> bool {
             || head.is_first_person_plural_lemma())
 }
 
-fn names_a_person(token: &Token) -> bool {
+pub(super) fn names_a_person(token: &Token) -> bool {
     token.is(pos::PRONOUN)
         || token.is(pos::NOUN_PROPER_PERSON)
         || token.is(pos::SUFFIX)
@@ -446,6 +446,39 @@ fn can_name_a_learned_fact(head: &Token) -> bool {
         && !names_a_person(head)
 }
 
+const COMPARED_WITH_THOUGHT: [&str; 2] = ["より", "以上"];
+const POINTED_MANNERS: [&str; 2] = ["そう", "こう"];
+
+fn saying_verb_after_comma(after: &[Token]) -> Option<&Token> {
+    let (comma, clause) = after.split_first()?;
+    if !is_comma_surface(comma.surface.as_ref()) {
+        return None;
+    }
+    let verb_at = clause
+        .iter()
+        .take_while(|token| !token.is_sentence_end_mark())
+        .take_while(|token| !POINTED_MANNERS.contains(&token.surface.as_ref()))
+        .position(|token| token.is(pos::VERB) || token.is(pos::ADJECTIVE))?;
+    let compared = clause[verb_at + 1..]
+        .iter()
+        .take(2)
+        .any(|token| COMPARED_WITH_THOUGHT.contains(&token.surface.as_ref()));
+    Some(&clause[verb_at]).filter(|verb| verb.is(pos::VERB) && !compared)
+}
+
+fn is_claimed_before_saying(tokens: &[Token], bunsetsu: &Bunsetsu, datte_at: usize) -> bool {
+    let head = &tokens[bunsetsu.content.end.saturating_sub(1)];
+    let modified = tokens[..bunsetsu.content.start]
+        .last()
+        .is_some_and(|before| before.form.is(JaForm::Adnominal) && before.is_predicate_word());
+    let predicate_noun = head.is(pos::ADJECTIVAL_NOUN) || can_name_a_learned_fact(head);
+    saying_verb_after_comma(&tokens[datte_at + 2..]).is_some_and(|verb| {
+        let lemma = verb.lemma.untagged_sym();
+        (predicate_noun && semantic_class::has_sym(lemma, SemClass::QuoteVerbAcrossSubject))
+            || (modified && semantic_class::has_sym(lemma, SemClass::QuoteVerbThink))
+    })
+}
+
 pub(super) fn datte_closes_quote(
     tokens: &[Token],
     bunsetsu: &Bunsetsu,
@@ -461,12 +494,27 @@ pub(super) fn datte_closes_quote(
     let evidence = quote_next.next_names_evidence_noun();
     let person_like = is_datte_person_like(head);
     let learned = quote_next.next_is_factive_verb() && can_name_a_learned_fact(head);
-    if learned || (evidence && !person_like && !head.is(pos::PRONOUN)) {
+    if learned
+        || (evidence && !person_like && !head.is(pos::PRONOUN))
+        || is_claimed_before_saying(tokens, bunsetsu, datte_at)
+    {
         return true;
     }
     ga_subject_of_noun(tokens, bunsetsu.content.start)
         .is_some_and(|subject| !person_like || names_a_person(subject))
         && (next_noun_takes_quote(quote_next) || cognition_predicate_follows(&tokens[datte_at + 2..]))
+}
+
+pub(super) fn telling_verb_follows(after: &[Token]) -> bool {
+    let clause_end = after
+        .iter()
+        .position(|token| token.is_sentence_end_mark() || token.is(pos::BRACKET_CLOSE))
+        .unwrap_or(after.len());
+    after[..clause_end].windows(2).any(|pair| {
+        pair[1].is(pos::VERB)
+            && semantic_class::has_sym(pair[1].lemma.untagged_sym(), SemClass::QuoteVerbRemoteTo)
+            && !pair[0].is_surface(pos::CASE_PARTICLE, "を")
+    })
 }
 
 pub(super) fn datte_echoes(
@@ -1043,7 +1091,7 @@ fn copula_reason(mood: FrameEnding) -> FrameEnding {
     ir::cause_mood(mood).with_reason_close(ir::ReasonClose::Copula)
 }
 
-fn cause_ending(kind: CauseKind) -> FrameEnding {
+fn cause_ending(kind: CauseKind, quote_next: QuoteNextContext<'_>) -> FrameEnding {
     match kind {
         CauseKind::And => ir::CAUSE_AND,
         CauseKind::Whether => ir::CAUSE_WHETHER,
@@ -1053,8 +1101,7 @@ fn cause_ending(kind: CauseKind) -> FrameEnding {
         CauseKind::Koso => ir::CAUSE_KOSO,
         CauseKind::Certain => ir::CAUSE_CERTAIN,
         CauseKind::Maliya => ir::REASON_MALIYA,
-        CauseKind::ToRago => ir::REASON_TO_RAGO,
-        CauseKind::ToHago => ir::REASON_TO_HAGO,
+        CauseKind::ReasonTo => quote_next.quote.reason_quoted(quote_next.says_concessively()).unwrap_or(ir::REASON_TO_HAGO),
         CauseKind::Final => ir::CAUSE_FINAL,
         CauseKind::Maybe => ir::CAUSE_MAYBE,
         CauseKind::Wonder => ir::CAUSE_WONDER,
@@ -1143,7 +1190,8 @@ pub fn copula_cause_tail(
     }
     match cause_sense(rest, sentence_final, quote_next)? {
         CauseSense::Found(kind, polite) => {
-            Some((cause_ending(kind), polite == CausePoliteness::Polite))
+            let ending = cause_ending(kind, quote_next);
+            Some((ending, polite == CausePoliteness::Polite))
         }
         CauseSense::Reject => None,
     }

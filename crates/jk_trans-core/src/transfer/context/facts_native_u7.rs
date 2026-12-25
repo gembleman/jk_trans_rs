@@ -189,8 +189,7 @@ pub(super) fn segment_native(native: ContextSegNative, env: &FactData, at: usize
             tokens[segment.span.start..segment.span.end].iter().any(is_result_marker)
         }
         ContextSegNative::SegmentGovernsSource => {
-            let content = segment.content(tokens);
-            grammar::content_governs_source(content.first(), content.get(1))
+            grammar::content_governs_source(segment.content(tokens))
         }
         ContextSegNative::AdnominalTypeSegment => dependency::is_adnominal_type(tokens, segment),
         _ => unreachable!("segment native outside the u7 group"),

@@ -293,9 +293,25 @@ fn asks_listener_own_act(stem: &Stem, input: &ChainInput<'_>) -> bool {
         || input.prev_last().is_some_and(|object| is_own_act_word(&format!("{}を{verb}", object.lemma)))
 }
 
+fn received_from_other(state: &ChainState, input: &ChainInput<'_>) -> Option<Stem> {
+    let received = input.tokens[..state.cursor].last()?;
+    if !received.is_receive_benefactive_aux() {
+        return None;
+    }
+    let base = benefactive_base(&state.stem)?;
+    Some(Stem::layered_text_over(
+        &state.stem,
+        &base,
+        PredKind::Action,
+        benefactive_layer(benefactive::named::REQUEST_TE_MORAU_DEMAND),
+    ))
+}
+
 pub fn kudasai_finish(state: &ChainState, input: &ChainInput<'_>) -> Proposal {
     let stem = &state.stem;
-    let given = if kudasai_given_absorbed(stem) {
+    let given = if let Some(demand) = received_from_other(state, input) {
+        demand.marked(PredOp::Honorific)
+    } else if kudasai_given_absorbed(stem) {
         stem.clone()
     } else if stem_is_honorific_form(stem) || asks_listener_own_act(stem, input) {
         stem.clone().marked(PredOp::Honorific)

@@ -2,7 +2,6 @@ phase analysis
 
 use common::boundary::{%MIDLINE_SENTENCE_END}
 use common::tokoro::{
-    @NEAR_MISS_ADJECTIVES,
     @NEAR_MISS_VERBS,
     %CONDITIONAL_CUE,
     %NEAR_MISS_ADVERB_CUE,
@@ -28,22 +27,6 @@ rule tokoro_near_miss.cued =
 
 rule tokoro_near_miss.final_polite =
     v:[p=動詞 l=@NEAR_MISS_VERBS f=連体形 !fk=fused | p=助動詞 l=ちゃう|じゃう|れる|られる f=連体形 !fk=fused]{token(f=連用形-一般)}
-    tokoro:[p=名詞 s=ところ|トコ|とこ adj]
-    desu:[p=助動詞 l=です s=でし adj]
-    ta:[p=助動詞 l=た adj]{token(f=終止形-一般)}
-    => tokoro => split(token(s=$tokoro.s[:1] p=形状詞-助動詞語幹 l=そう-様態 t= f= k=ソウ) + token(s=$tokoro.s[1:] p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ k=ニ))
-       desu => split(token(s=で p=動詞-非自立可能 l=成る t=五段-ラ行 f=連用形-一般 k=ナリ) + token(s=し p=助動詞 l=ます t=助動詞-マス f=連用形-一般 k=マシ))
-
-rule tokoro_near_miss.adjective =
-    a:[p=形容詞 l=@NEAR_MISS_ADJECTIVES f=連体形 !fk=fused]{token(f=語幹-一般)}
-    tokoro:[p=名詞 s=ところ|トコ|とこ adj]
-    da:[p=助動詞 l=だ s=だっ adj]
-    ta:[p=助動詞 l=た adj]{token(f=終止形-一般)}
-    => tokoro => split(token(s=$tokoro.s[:1] p=形状詞-助動詞語幹 l=そう-様態 t= f= k=ソウ) + token(s=$tokoro.s[1:] p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ k=ニ))
-       da => token(p=動詞-非自立可能 l=成る t=五段-ラ行 f=連用形-促音便 k=ナッ)
-
-rule tokoro_near_miss.adjective_polite =
-    a:[p=形容詞 l=@NEAR_MISS_ADJECTIVES f=連体形 !fk=fused]{token(f=語幹-一般)}
     tokoro:[p=名詞 s=ところ|トコ|とこ adj]
     desu:[p=助動詞 l=です s=でし adj]
     ta:[p=助動詞 l=た adj]{token(f=終止形-一般)}

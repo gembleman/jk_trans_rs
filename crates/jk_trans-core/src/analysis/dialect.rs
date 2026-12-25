@@ -8,10 +8,16 @@ use crate::mecab::{CostedDocument, MecabAnalyzer, MecabError};
 use crate::rewrite::{RewriteLog, Splice};
 
 use super::char_view::CharView;
+use jk_trans_rules_ir::char_class::is_feeling_mark;
+
 use super::line_analyzer::LineAnalyzer;
 use super::analysis_or_known;
 
-const DIALECT_AFTER: &str = "。、!?…‥.,―─〜~♪♡♥」』)】 \u{3000}\n";
+const DIALECT_AFTER: &str = "。、!?…‥.,―─〜~」』)】 \u{3000}\n";
+fn is_dialect_after(character: char) -> bool {
+    DIALECT_AFTER.contains(character) || is_feeling_mark(character)
+}
+
 const NEN_PARTICLE_AFTER: &str = "なよわぞしとか";
 const NEN_CLAUSE_AFTER: &[&str] = &["けど", "けれど", "けども", "から", "さかい", "って"];
 
@@ -105,7 +111,7 @@ impl<'t> DialectScan<'t> {
     }
 
     fn ends_sentence(&self, index: usize) -> bool {
-        self.view.char_at(index).is_none_or(|c| DIALECT_AFTER.contains(c))
+        self.view.char_at(index).is_none_or(is_dialect_after)
     }
 
     fn nen_particle(&self, index: usize) -> bool {
@@ -479,7 +485,7 @@ pub fn rewrite_dialect<'a>(
 }
 
 fn follows_hen(next: char) -> bool {
-    DIALECT_AFTER.contains(next) || HEN_TAIL_HEAD.contains(next)
+    is_dialect_after(next) || HEN_TAIL_HEAD.contains(next)
 }
 
 fn te_hen_candidates(text: &str) -> Vec<DialectSpan> {

@@ -1,3 +1,4 @@
+use jk_trans_lexicon::korean_predicate_pos::is_basic_adjective;
 use super::site::SiteCtx;
 use super::*;
 use crate::symbol_map::GARU_PASSIVE_RECEIVING;
@@ -317,8 +318,15 @@ pub fn is_response_past(input: &ChainInput<'_>) -> bool {
             }))
 }
 
+fn is_adjective_of_absence(stem: &Stem) -> bool {
+    let word = stem.text.rsplit(' ').next().unwrap_or_default();
+    stem.kind == PredKind::Existence
+        && word.chars().count() > 1
+        && is_basic_adjective(&format!("{word}다"))
+}
+
 fn is_lexical_descriptive_host(state: &ChainState, input: &ChainInput<'_>) -> bool {
-    state.stem.kind == PredKind::Descriptive
+    (state.stem.kind == PredKind::Descriptive || is_adjective_of_absence(&state.stem))
         && state.stem.source.is_some()
         && !input.adnominal_head_first().is_some_and(super::closing::is_time_head_noun)
 }

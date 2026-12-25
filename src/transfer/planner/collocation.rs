@@ -1,5 +1,6 @@
 use super::*;
 use crate::conjugate::ConjOverride;
+use crate::noun_class::NounClass;
 
 impl TransferPlanner<'_> {
     pub(super) fn collocation_for(
@@ -11,17 +12,108 @@ impl TransferPlanner<'_> {
         let verb = collocation_verb(tokens, segment)?;
         if !(verb.is(pos::VERB) || verb.is(pos::ADJECTIVE))
             || self.line.gap_before(segment.span.start)
+            || takes_mimetic_predicate(tokens, segment, verb)
         {
             return None;
         }
-        let adverb_nodes = self.trailing_adverb_nodes(tokens, segment);
+        let adverb_nodes = self.trailing_adverb_nodes(tokens, segment.span.start, 0);
         let splittable = ctx.suru_passive.is_none();
         (0..=adverb_nodes)
             .find_map(|skipped| {
-                let site = CollocationSite { skipped, splittable };
+                let site = CollocationSite { skipped, splittable, over_agent: false };
+                self.collocation_across(tokens, segment, verb, site)
+            })
+            .or_else(|| {
+                let skipped = self.nodes_up_to_agent_subject(tokens, adverb_nodes)?;
+                let site = CollocationSite { skipped, splittable, over_agent: true };
                 self.collocation_across(tokens, segment, verb, site)
             })
             .or_else(|| self.collocation_by_dependent_class(tokens, segment, verb, ctx))
+            .or_else(|| self.collocation_over_modified_noun(tokens, segment, verb, ctx))
+    }
+
+    fn collocation_over_modified_noun(
+        &self,
+        tokens: &[Token],
+        segment: &Bunsetsu,
+        verb: &Token,
+        ctx: &NeighborContext<'_>,
+    ) -> Option<CollocationFound> {
+        let noun_start = segment.span.end;
+        let attributive = tokens[..noun_start].last()?.form.is(JaForm::Adnominal);
+        let function = segment.function(tokens);
+        if !attributive
+            || !tokens.get(noun_start)?.is(pos::NOUN_COMMON)
+            || self.line.gap_before(noun_start)
+            || ctx.suru_passive.is_some()
+            || collocation_voice_of(function).is_some()
+            || self.object_among_dependents(ctx)
+        {
+            return None;
+        }
+        let noun_end = (noun_start + 1..tokens.len())
+            .find(|&index| {
+                let token = &tokens[index];
+                !(token.is(pos::NOUN_COMMON) || token.is(pos::SUFFIX_NOMINAL))
+                    || self.line.gap_before(index)
+            })
+            .unwrap_or(tokens.len());
+        let noun_tokens = &tokens[noun_start..noun_end];
+        let head = noun_tokens.last()?;
+        if head.is(pos::ADVERBIAL_CAPABLE)
+            || semantic_class::has_sym(head.lemma.sym(), SemClass::FormalNounLemma)
+            || grammar::predicate_chain::heads_content_clause(head)
+            || [NounClass::Person, NounClass::Time, NounClass::Ability]
+                .into_iter()
+                .any(|class| collocation_noun_is(noun_tokens, class))
+        {
+            return None;
+        }
+        let CollocationLookup { hit, row_key, reading, .. } = self
+            .collocation_hit_after_adverbial_nouns(
+                noun_tokens,
+                "を",
+                verb,
+                None,
+                CollocationRetry::NONE.with_facts(predicate_facts(tokens, segment)),
+                CollocationKeys::WordsOnly,
+            )?;
+        let noun_gloss = [head.surface.as_ref(), head.lemma.as_ref()]
+            .into_iter()
+            .find_map(|key| self.dictionary.lookup(key, &head.pos))?
+            .korean;
+        let takes_the_noun = hit.parts().head.is_some_and(|phrase| {
+            phrase.text == phrase.lead
+                && !phrase.noun.contains(' ')
+                && noun_gloss.ends_with(phrase.noun)
+                && (phrase.particle.is_object()
+                    || matches!(phrase.particle, LeadParticle::Ni | LeadParticle::Ege))
+        });
+        if !takes_the_noun {
+            return None;
+        }
+        let noun = CollocationNoun::Kept;
+        let trace_line = self
+            .options
+            .trace
+            .then(|| collocation_trace_line(&row_key, &hit, <&str>::from(&noun)));
+        let found = (hit, row_key, reading);
+        let phrase_head = PhraseHead::PredicateOnly;
+        let (_, stem, passive) =
+            self.collocation_stem(tokens, segment, noun_start, found, phrase_head, "")?;
+        Some((noun, stem, passive, trace_line, reading))
+    }
+
+    pub(super) fn object_among_dependents(&self, ctx: &NeighborContext<'_>) -> bool {
+        ctx.prev.lazy.dependent_spans().iter().any(|dependent| {
+            self.state.nodes.iter().any(|node| match (&node.origin, node.kind()) {
+                (PlanOrigin::Tokens(span), PlanNodeKind::Nominal(nominal)) => {
+                    span == dependent
+                        && nominal.particles.contains(&grammar::nominal_chain::ParticleKind::Object)
+                }
+                _ => false,
+            })
+        })
     }
 
     fn collocation_by_dependent_class(
@@ -124,10 +216,29 @@ impl TransferPlanner<'_> {
         })
     }
 
-    fn trailing_adverb_nodes(&self, tokens: &[Token], segment: &Bunsetsu) -> usize {
-        let mut end = segment.span.start;
+    fn nodes_up_to_agent_subject(
+        &self,
+        tokens: &[Token],
+        adverbs_after: usize,
+    ) -> Option<usize> {
+        let node = self.state.nodes.iter().rev().nth(adverbs_after)?;
+        let (PlanOrigin::Tokens(span), PlanNodeKind::Nominal(nominal)) = (&node.origin, node.kind())
+        else {
+            return None;
+        };
+        let (_, noun_tokens) = tokens[span.start..span.end].split_last()?;
+        let is_agent = nominal.particles == [grammar::nominal_chain::ParticleKind::Subject]
+            && collocation_noun_is(noun_tokens, NounClass::Person);
+        if !is_agent {
+            return None;
+        }
+        let through_agent = adverbs_after + 1;
+        Some(through_agent + self.trailing_adverb_nodes(tokens, span.start, through_agent))
+    }
+
+    fn trailing_adverb_nodes(&self, tokens: &[Token], mut end: usize, skipped: usize) -> usize {
         let mut count = 0;
-        for node in self.state.nodes.iter().rev() {
+        for node in self.state.nodes.iter().rev().skip(skipped) {
             let (PlanOrigin::Tokens(span), PlanNodeKind::Nominal(nominal)) = (&node.origin, node.kind())
             else {
                 break;
@@ -152,7 +263,7 @@ impl TransferPlanner<'_> {
         tokens: &[Token],
         segment: &Bunsetsu,
         verb: &Token,
-        CollocationSite { skipped, splittable }: CollocationSite,
+        CollocationSite { skipped, splittable, over_agent }: CollocationSite,
     ) -> Option<CollocationFound> {
         let nodes = &self.state.nodes;
         let noun_index = nodes.len().checked_sub(skipped + 1)?;
@@ -185,7 +296,7 @@ impl TransferPlanner<'_> {
             return None;
         }
         let retry = if particle == ADNOMINAL_CLAUSE_SUBJECT {
-            if collocation_noun_is(noun_tokens, crate::noun_class::NounClass::Person) {
+            if collocation_noun_is(noun_tokens, NounClass::Person) {
                 CollocationRetry::NONE
             } else {
                 CollocationRetry::ADNOMINAL_CLAUSE_SUBJECT
@@ -205,6 +316,7 @@ impl TransferPlanner<'_> {
         }
         .with_facts(collocation_facts(tokens, segment, span.start))
         .with_focus(focus);
+        let retry = if over_agent { retry.beside_agent(particle)? } else { retry };
         if noun_tokens.is_empty() {
             return None;
         }
@@ -266,7 +378,7 @@ impl TransferPlanner<'_> {
                 .map(|split| SplitNoun { keeps_particle, ..split.with_focus(focus) })
                 .map_or(CollocationNoun::Merged { start: span.start }, CollocationNoun::Split)
         };
-        if keeps_particle && !matches!(noun, CollocationNoun::Split(_)) {
+        if (keeps_particle || over_agent) && !matches!(noun, CollocationNoun::Split(_)) {
             return None;
         }
         let trace_line =
@@ -367,7 +479,7 @@ impl TransferPlanner<'_> {
                 }
             }
         }
-        if particle == ADNOMINAL_CLAUSE_SUBJECT {
+        if particle == ADNOMINAL_CLAUSE_SUBJECT || keys == CollocationKeys::WordsOnly {
             return None;
         }
         collocation_noun_classes(noun_tokens.last()?).iter().find_map(|&class| {
@@ -429,19 +541,19 @@ impl TransferPlanner<'_> {
             };
             if let Some(hit) = in_table(particle, retry.facts) {
                 return match retry.focus.filter(|_| !noun_stays) {
-                    Some(marker) => remark_head(hit.parts(), marker).map(|head| (hit, Some(head))),
+                    Some(marker) => marked_hit(hit, marker),
                     None => Some((hit, None)),
                 };
             }
-            retry.particles.iter().find_map(|retried| {
+            let (first, deferred) = retry.retried_particles(noun_stays);
+            first.iter().chain(deferred).find_map(|retried| {
                 let marker = retry.topic_marker(particle).filter(|_| !noun_stays);
                 let facts = if marker.is_some() { CollocCondSet::NONE } else { retry.facts };
                 let hit = in_table(retried, facts)?;
-                let Some(marker) = marker else {
-                    return Some((hit, None));
-                };
-                let remarked_head = remark_head(hit.parts(), marker)?;
-                Some((hit, Some(remarked_head)))
+                match marker {
+                    Some(marker) => marked_hit(hit, marker),
+                    None => Some((hit, None)),
+                }
             })
         })
     }
@@ -501,6 +613,19 @@ impl TransferPlanner<'_> {
         }
         let voice = collocation_voice_of(segment.function(tokens))
             .filter(|_| !reading.absorbs_causative_aux());
+        let content = segment.content(tokens);
+        if let Some(aux) = lexicon::plain_compound_aux(content) {
+            if descriptive || derived || voice.is_some() {
+                return None;
+            }
+            let base = phrase.dictionary_stem(kind)?;
+            let stem = grammar::predicate_chain::stem::compound_prefix_stem(
+                aux.lemma_base(),
+                content[0].lemma_base(),
+                &base,
+            )?;
+            return Some((noun_start, stem.with_source(row_key, via).with_owner(owner), None));
+        }
         if reading.layers_stem() && (descriptive || voice.is_some()) {
             return None;
         }
@@ -676,14 +801,32 @@ impl CollocationRetry {
     }
 
     fn for_lookup(self, reading: VerbReading) -> Self {
-        if reading != VerbReading::Surface {
-            let kept = self.particles.len().min(Self::OBJECT_FIRST_PARTICLE_COUNT);
-            Self { particles: &self.particles[..kept], ..self }
-        } else if !self.surface_takes_object && self.particles.first() == Some(&"を") {
-            Self { particles: &self.particles[1..], ..self }
-        } else {
-            self
+        if reading == VerbReading::Surface {
+            return self;
         }
+        let kept = self.particles.len().min(Self::OBJECT_FIRST_PARTICLE_COUNT);
+        Self { particles: &self.particles[..kept], surface_takes_object: true, ..self }
+    }
+
+    fn retried_particles(
+        self,
+        noun_stays: bool,
+    ) -> (&'static [&'static str], &'static [&'static str]) {
+        if self.surface_takes_object || self.particles.first() != Some(&"を") {
+            return (self.particles, &[]);
+        }
+        let (object, others) = self.particles.split_at(Self::OBJECT_FIRST_PARTICLE_COUNT);
+        (others, if noun_stays { &[] } else { object })
+    }
+
+    fn beside_agent(self, source_particle: &str) -> Option<Self> {
+        let particles: &'static [&'static str] = match source_particle {
+            "を" => &[],
+            "が" => return None,
+            _ if self.particles.first() == Some(&"を") => &["を"],
+            _ => return None,
+        };
+        Some(Self { particles, surface_takes_object: true, ..self })
     }
 
     fn topic_marker(self, source_particle: &str) -> Option<TopicMarker> {
@@ -696,29 +839,36 @@ impl CollocationRetry {
     }
 }
 
+fn marked_hit(
+    hit: crate::dictionary::CollocationHit<'_>,
+    marker: TopicMarker,
+) -> Option<(crate::dictionary::CollocationHit<'_>, Option<String>)> {
+    match remark_head(hit.parts(), marker) {
+        Some(head) => Some((hit, Some(head))),
+        None => (!matches!(marker, TopicMarker::Subject)).then_some((hit, None)),
+    }
+}
+
 fn remark_head(parts: CollocationParts<'_>, marker: TopicMarker) -> Option<String> {
     let head = parts.head?;
-    let remarked_lead = match head.object() {
-        Some(object) => {
-            let josa = match marker {
-                TopicMarker::Topic => crate::hangul::josa(object.noun, "은", "는"),
-                TopicMarker::Additive => "도",
-                TopicMarker::Subject => crate::hangul::josa(object.noun, "이", "가"),
-            };
-            format!("{}{josa}", object.noun)
+    let remarked_lead = if head.particle.is_case() {
+        let josa = match marker {
+            TopicMarker::Topic => crate::hangul::josa(head.noun, "은", "는"),
+            TopicMarker::Additive => "도",
+            TopicMarker::Subject => crate::hangul::josa(head.noun, "이", "가"),
+        };
+        format!("{}{josa}", head.noun)
+    } else {
+        let josa = match marker {
+            TopicMarker::Topic => "는",
+            TopicMarker::Additive => "도",
+            TopicMarker::Subject => return None,
+        };
+        if !head.particle.is_adverbial_set() {
+            let marks_place = ["에", "에서", "에게"].iter().any(|ending| head.text.ends_with(ending));
+            return (head.text != head.lead && marks_place).then(|| format!("{}{josa}", head.text));
         }
-        None => {
-            let josa = match marker {
-                TopicMarker::Topic => "는",
-                TopicMarker::Additive => "도",
-                TopicMarker::Subject => return None,
-            };
-            if !head.particle.is_adverbial_set() {
-                let marks_place = ["에", "에서", "에게"].iter().any(|ending| head.text.ends_with(ending));
-                return (head.text != head.lead && marks_place).then(|| format!("{}{josa}", head.text));
-            }
-            format!("{}{josa}", head.lead)
-        }
+        format!("{}{josa}", head.lead)
     };
     Some(format!("{remarked_lead}{}", &head.text[head.lead.len()..]))
 }
@@ -837,6 +987,7 @@ struct CollocationLookup<'d> {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum CollocationKeys {
     WordsThenClass,
+    WordsOnly,
     ClassOnly,
 }
 
@@ -868,12 +1019,12 @@ fn collocation_trace_line(
     format!("{COLLOCATION_LINE_PREFIX}{row_key} => {} {kind}/{path}", hit.phrase)
 }
 
-fn collocation_noun_is(noun_tokens: &[Token], class: crate::noun_class::NounClass) -> bool {
+fn collocation_noun_is(noun_tokens: &[Token], class: NounClass) -> bool {
     noun_tokens.last().is_some_and(|noun| collocation_noun_classes(noun).contains(&class))
 }
 
 fn collocation_noun_is_place(noun_tokens: &[Token]) -> bool {
-    collocation_noun_is(noun_tokens, crate::noun_class::NounClass::Place)
+    collocation_noun_is(noun_tokens, NounClass::Place)
 }
 
 fn collocation_retry_particles(
@@ -896,13 +1047,15 @@ fn collocation_retry_particles(
             && !object_before =>
         {
             let noun_is_place = collocation_noun_is_place(noun_tokens);
+            let takes_object =
+                crate::verb_transitivity::takes_accusative(verb.lemma_base(), noun_is_place);
+            let written_as_intransitive = !takes_object
+                && lexicon::has_kanji_orth_base_form(verb)
+                && !crate::verb_transitivity::is_potential_of_transitive(verb.lemma_base());
             CollocationRetry {
-                particles: &["を", "が"],
+                particles: if written_as_intransitive { &["が"] } else { &["を", "が"] },
                 mark_subject: false,
-                surface_takes_object: crate::verb_transitivity::takes_accusative(
-                    verb.lemma_base(),
-                    noun_is_place,
-                ),
+                surface_takes_object: takes_object,
                 ..CollocationRetry::NONE
             }
         }
@@ -921,20 +1074,11 @@ fn collocation_retry_particles(
     }
 }
 
-fn collocation_facts(tokens: &[Token], segment: &Bunsetsu, noun_start: usize) -> CollocCondSet {
+fn predicate_facts(tokens: &[Token], segment: &Bunsetsu) -> CollocCondSet {
     let function = segment.function(tokens);
     let nante_follows =
         tokens.get(segment.span.end).is_some_and(|t| t.surface.as_ref() == "なんて")
             || function.iter().any(|t| t.surface.as_ref() == "なんて");
-    let dative_person_before = noun_start >= 2
-        && tokens[noun_start - 1].is(pos::CASE_PARTICLE)
-        && tokens[noun_start - 1].surface.as_ref() == "に"
-        && {
-            let who = &tokens[noun_start - 2];
-            who.is(pos::PRONOUN)
-                || who.is(pos::NOUN_PROPER_PERSON)
-                || semantic_class::has_sym(who.surface.sym(), SemClass::PlanPersonNounSurface)
-        };
     let mut facts = CollocCondSet::NONE;
     if is_ongoing(function) {
         facts.insert(CollocCond::Ongoing);
@@ -945,6 +1089,21 @@ fn collocation_facts(tokens: &[Token], segment: &Bunsetsu, noun_start: usize) ->
     if nante_follows {
         facts.insert(CollocCond::FollowNante);
     }
+    facts
+}
+
+fn collocation_facts(tokens: &[Token], segment: &Bunsetsu, noun_start: usize) -> CollocCondSet {
+    let function = segment.function(tokens);
+    let dative_person_before = noun_start >= 2
+        && tokens[noun_start - 1].is(pos::CASE_PARTICLE)
+        && tokens[noun_start - 1].surface.as_ref() == "に"
+        && {
+            let who = &tokens[noun_start - 2];
+            who.is(pos::PRONOUN)
+                || who.is(pos::NOUN_PROPER_PERSON)
+                || semantic_class::has_sym(who.surface.sym(), SemClass::PlanPersonNounSurface)
+        };
+    let mut facts = predicate_facts(tokens, segment);
     if dative_person_before {
         facts.insert(CollocCond::DativePersonBefore);
     }
@@ -1021,6 +1180,7 @@ fn is_ongoing(function: &[Token]) -> bool {
 struct CollocationSite {
     skipped: usize,
     splittable: bool,
+    over_agent: bool,
 }
 
 fn collocation_voice_of(function: &[Token]) -> Option<CollocationVoice> {
@@ -1123,6 +1283,14 @@ fn even_copula_argument<'t>(
     })
 }
 
+fn takes_mimetic_predicate(tokens: &[Token], segment: &Bunsetsu, verb: &Token) -> bool {
+    (verb.is_suru_verb() || verb.lemma_base() == "成る")
+        && tokens[..segment.span.start].last().is_some_and(|word| {
+            word.is(pos::ADVERB)
+                && jk_trans_core::analysis::bracket_mimetic::is_sokuon_mimetic_adverb(word.surface.as_ref())
+        })
+}
+
 fn is_counted_quantity(words: &[Token]) -> bool {
     words.first().is_some_and(|first| first.is(pos::NOUN_NUMERAL))
         && words.last().is_some_and(|last| last.is(pos::COUNTER))
@@ -1146,7 +1314,7 @@ fn is_adjunct_dependent(noun_tokens: &[Token]) -> bool {
 
 fn collocation_noun_classes(noun: &Token) -> &'static [crate::noun_class::NounClass] {
     if noun.is(pos::NOUN_PROPER_PERSON) {
-        return &[crate::noun_class::NounClass::Person];
+        return &[NounClass::Person];
     }
     crate::noun_class::token_noun_classes(noun)
 }

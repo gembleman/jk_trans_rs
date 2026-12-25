@@ -9,7 +9,6 @@ use jk_trans_rules_ir::store::Store;
 use jk_trans_rules_ir::table_ir::TableIR;
 use jk_trans_rules_ir::value_text::written_value;
 
-use crate::chain_emit;
 use crate::chain_ops_decl::declare_ops;
 use crate::cond_parse;
 use crate::syntax::column;
@@ -812,9 +811,6 @@ pub struct Program<'s> {
 }
 
 impl Program<'_> {
-    pub fn rust_source(&self) -> String {
-        chain_emit::rust_source(&self.groups)
-    }
 }
 
 fn open_block<'s>(

@@ -1,0 +1,160 @@
+phase analysis
+
+rule chat_forms.masu_before_time =
+    [p=助動詞 l=ます f=連体形 !fk=fused]{token(f=終止形-一般)}
+    (> [p=名詞 l=今日|本日|明日|昨日|明後日|一昨日|今|今夜|今晩|今朝|今度|今回|昨夜|先程|来週|来月|来年|先週|先月|去年])
+
+rule chat_forms.adnominal_before_laugh =
+    [p=助動詞 l=た|ます|ない|たい|てる|れる|られる f=連体形 !fk=fused]{token(f=終止形-一般)}
+    (> [p=記号|補助記号 s=w|W|笑|草] [EOS | p=記号|補助記号])
+
+rule chat_forms.both_of_pair =
+    (< [p=名詞 l=両目|両手|両足|両親|両者|両方|両腕|両耳|両国|双方|男女|夫婦|親子|兄弟|姉妹|父子|母子|前後|左右|昼夜|朝夕|日夜|夫妻|姉弟])
+    [p=接尾辞 l=共 s=とも adj]{token(p=副詞 l=皆 t= f=)}
+    (> [p=記号|名詞|形容詞|動詞|形状詞|助動詞|補助記号|副詞])
+
+rule chat_forms.elder_kin =
+    kin:[p=名詞 l=兄|姉|父|母|叔父|伯父|叔母|伯母] ue:[p=接尾辞 l=上 s=上 adj]
+    => kin, ue => merge(s=$s p=名詞-普通名詞-一般 l=$s t= f=)
+
+rule chat_forms.now_before_product =
+    [p=接頭辞 l=今 s=今]{token(p=名詞-普通名詞-副詞可能 l=今)}
+    (> [p=名詞 wc=1.43|1.44|1.45|1.46])
+
+rule chat_forms.too_much_negated =
+    (< [p=形容詞])
+    [p=接尾辞-形状詞的 l=過ぎ]{token(p=動詞-非自立可能 l=過ぎる t=上一段-ガ行 f=未然形-一般)}
+    [p=形容詞-非自立可能 l=無い s=なけれ adj]{token(p=助動詞 l=ない t=助動詞-ナイ)}
+
+rule chat_forms.laugh_mark =
+    (< [p=助動詞|助詞|動詞|形容詞|感動詞])
+    [p=記号-文字 s=w]{token(p=感動詞-一般)}
+    (> [EOS | p=補助記号])
+
+rule chat_forms.even_with =
+    (< [p=名詞|接尾辞|代名詞 !l=両目|両手|両足|両親|両者|両方|両腕|両耳|両国|双方|男女|夫婦|親子|兄弟|姉妹|父子|母子|前後|左右|昼夜|朝夕|日夜|夫妻|姉弟|今後|以後|今|二人|三人|四人|人])
+    tomo:[p=接尾辞 l=共 s=とも adj]
+    (> [p=名詞-普通名詞-サ変可能|動詞-一般|形容詞|名詞-普通名詞-一般])
+    => tomo => split(token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh=和) + token(s=も p=助詞-係助詞 l=も t= f= k=モ fresh=和))
+
+rule chat_forms.feast_thanks =
+    (!< [p=接頭辞 l=御] [p=補助記号])
+    go:[p=接頭辞 l=御] feast:[p=名詞 l=馳走 adj] sama:[p=接尾辞 l=様 adj]
+    (!> [p=補助記号 s=^…|^、|^・|^‥]*8 [p=助動詞 l=です] [p=助動詞 l=た])
+    (!> [p=補助記号 s=ー])
+    (!> [s=とか|に|は|が|も|の|を|って|でしょ|でしょう|だろ|だろう|でしょー])
+    (!> [p=助動詞 l=です|だ] [s=とか|って])
+    (!> [p=助動詞 l=です|だ] [s=と] [s=か])
+    => go, feast, sama => merge(s=$s p=感動詞-一般 l=ごちそうさま t= f=)
+
+rule chat_forms.feast_thanks_past =
+    (!< [p=接頭辞 l=御])
+    go:[p=接頭辞 l=御] feast:[p=名詞 l=馳走 adj] sama:[p=接尾辞 l=様 s=様 adj] desu:[p=助動詞 l=です adj] ta:[p=助動詞 l=た adj]
+    (!> [s=とか|か|けど|が|から|ので|ん])
+    => go, feast, sama, desu, ta => merge(s=$s p=感動詞-一般 l=ごちそうさま t= f=)
+
+rule chat_forms.feast_thanks_past_called =
+    (!< [p=接頭辞 l=御])
+    go:[p=接頭辞 l=御] feast:[p=名詞 l=馳走 adj] sama:[p=接尾辞 l=様 adj] desu:[p=助動詞 l=です adj] ta:[p=助動詞 l=た adj]
+    (> [p=助詞-終助詞|名詞|代名詞])
+    (!> [s=とか|か|けど|が|から|ので|ん])
+    => go, feast, sama, desu, ta => merge(s=$s p=感動詞-一般 l=ごちそうさま t= f=)
+
+rule chat_forms.tired_thanks_past =
+    (!< [p=接頭辞 l=御])
+    go:[p=接頭辞 l=御] tired:[l=疲れ|疲れる adj] sama:[p=接尾辞 l=様 adj] desu:[p=助動詞 l=です adj] ta:[p=助動詞 l=た adj]
+    (> [p=助詞-終助詞])
+    => go, tired, sama, desu, ta => merge(s=$s p=感動詞-一般 l="お疲れ様_수고하셨습니다" t= f= k=オツカレサマ fresh=和)
+
+rule chat_forms.unable_to_find =
+    (!< [p=助詞-格助詞 s=に|から])
+    (!< [nc=person|animal] [p=助詞 s=が|は|も] [p=副詞|補助記号-読点]*2?)
+    (!< [p=助詞-接続助詞 s=から|ので|ば] [p=補助記号-読点|副詞]*2?)
+    (!< [p=名詞 l=為] [p=補助記号-読点|副詞]*2?)
+    (!< [p=動詞 l=探す] [p=助詞-接続助詞 s=て] [p=助詞-係助詞 s=も])
+    (!< [p=助詞-格助詞 s=に|で] [p=助詞-係助詞 s=も|は])
+    (!< [p=代名詞 l=私|俺|僕|儂|我] [p=助詞 s=は|が|も])
+    [p=動詞 l=見付かる s=見つから f=未然形]{split(token(s=見つ l=見付ける t=下一段-カ行 f=未然形-一般) + token(s=から p=助動詞 l=られる t=助動詞-レル f=未然形-一般))}
+    (> [p=助動詞 l=ない|ず])
+    (!> [p=助動詞 l=ない|ず] [p=助詞-副助詞 s=ほど|くらい|ぐらい])
+    (!> [p=助動詞 l=ない] [p=形状詞-助動詞語幹 l=様])
+    (!> [p=助動詞 l=ない] [p=名詞 l=内])
+
+rule chat_forms.unable_to_find_polite =
+    (!< [p=助詞-格助詞 s=に|から])
+    (!< [nc=person|animal] [p=助詞 s=が|は|も] [p=副詞|補助記号-読点]*2?)
+    (!< [p=助詞-接続助詞 s=から|ので|ば] [p=補助記号-読点|副詞]*2?)
+    (!< [p=名詞 l=為] [p=補助記号-読点|副詞]*2?)
+    (!< [p=動詞 l=探す] [p=助詞-接続助詞 s=て] [p=助詞-係助詞 s=も])
+    (!< [p=助詞-格助詞 s=に|で] [p=助詞-係助詞 s=も|は])
+    [p=動詞 l=見付かる s=見つかり f=連用形]{split(token(s=見つ l=見付ける t=下一段-カ行 f=連体形-一般) + token(s=か p=名詞-普通名詞-一般 l=事 t= f=) + token(s=り p=動詞-非自立可能 l=出来る t=上一段-カ行 f=連用形-一般))}
+    (> [p=助動詞 l=ます] [p=助動詞 l=ず])
+
+rule chat_forms.unable_to_find_kanji =
+    (!< [p=助詞-格助詞 s=に|から])
+    (!< [nc=person|animal] [p=助詞 s=が|は|も] [p=副詞|補助記号-読点]*2?)
+    (!< [p=助詞-接続助詞 s=から|ので|ば] [p=補助記号-読点|副詞]*2?)
+    (!< [p=名詞 l=為] [p=補助記号-読点|副詞]*2?)
+    (!< [p=動詞 l=探す] [p=助詞-接続助詞 s=て] [p=助詞-係助詞 s=も])
+    (!< [p=助詞-格助詞 s=に|で] [p=助詞-係助詞 s=も|は])
+    (!< [p=代名詞 l=私|俺|僕|儂|我] [p=助詞 s=は|が|も])
+    [p=動詞 l=見付かる s=見付から f=未然形]{split(token(s=見付 l=見付ける t=下一段-カ行 f=未然形-一般) + token(s=から p=助動詞 l=られる t=助動詞-レル f=未然形-一般))}
+    (> [p=助動詞 l=ない|ず])
+    (!> [p=助動詞 l=ない|ず] [p=助詞-副助詞 s=ほど|くらい|ぐらい])
+    (!> [p=助動詞 l=ない] [p=形状詞-助動詞語幹 l=様])
+    (!> [p=助動詞 l=ない] [p=名詞 l=内])
+
+rule chat_forms.unable_to_find_polite_kanji =
+    (!< [p=助詞-格助詞 s=に|から])
+    (!< [nc=person|animal] [p=助詞 s=が|は|も] [p=副詞|補助記号-読点]*2?)
+    (!< [p=助詞-接続助詞 s=から|ので|ば] [p=補助記号-読点|副詞]*2?)
+    (!< [p=名詞 l=為] [p=補助記号-読点|副詞]*2?)
+    (!< [p=動詞 l=探す] [p=助詞-接続助詞 s=て] [p=助詞-係助詞 s=も])
+    (!< [p=助詞-格助詞 s=に|で] [p=助詞-係助詞 s=も|は])
+    [p=動詞 l=見付かる s=見付かり f=連用形]{split(token(s=見付 l=見付ける t=下一段-カ行 f=連体形-一般) + token(s=か p=名詞-普通名詞-一般 l=事 t= f=) + token(s=り p=動詞-非自立可能 l=出来る t=上一段-カ行 f=連用形-一般))}
+    (> [p=助動詞 l=ます] [p=助動詞 l=ず])
+
+rule chat_forms.unable_to_find_kana =
+    (!< [p=助詞-格助詞 s=に|から])
+    (!< [nc=person|animal] [p=助詞 s=が|は|も] [p=副詞|補助記号-読点]*2?)
+    (!< [p=助詞-接続助詞 s=から|ので|ば] [p=補助記号-読点|副詞]*2?)
+    (!< [p=名詞 l=為] [p=補助記号-読点|副詞]*2?)
+    (!< [p=動詞 l=探す] [p=助詞-接続助詞 s=て] [p=助詞-係助詞 s=も])
+    (!< [p=助詞-格助詞 s=に|で] [p=助詞-係助詞 s=も|は])
+    (!< [p=代名詞 l=私|俺|僕|儂|我] [p=助詞 s=は|が|も])
+    [p=動詞 l=見付かる s=みつから f=未然形]{split(token(s=みつ l=見付ける t=下一段-カ行 f=未然形-一般) + token(s=から p=助動詞 l=られる t=助動詞-レル f=未然形-一般))}
+    (> [p=助動詞 l=ない|ず])
+    (!> [p=助動詞 l=ない|ず] [p=助詞-副助詞 s=ほど|くらい|ぐらい])
+    (!> [p=助動詞 l=ない] [p=形状詞-助動詞語幹 l=様])
+    (!> [p=助動詞 l=ない] [p=名詞 l=内])
+
+rule chat_forms.unable_to_find_polite_kana =
+    (!< [p=助詞-格助詞 s=に|から])
+    (!< [nc=person|animal] [p=助詞 s=が|は|も] [p=副詞|補助記号-読点]*2?)
+    (!< [p=助詞-接続助詞 s=から|ので|ば] [p=補助記号-読点|副詞]*2?)
+    (!< [p=名詞 l=為] [p=補助記号-読点|副詞]*2?)
+    (!< [p=動詞 l=探す] [p=助詞-接続助詞 s=て] [p=助詞-係助詞 s=も])
+    (!< [p=助詞-格助詞 s=に|で] [p=助詞-係助詞 s=も|は])
+    [p=動詞 l=見付かる s=みつかり f=連用形]{split(token(s=みつ l=見付ける t=下一段-カ行 f=未然形-一般) + token(s=かり p=助動詞 l=られる t=助動詞-レル f=連用形-一般))}
+    (> [p=助動詞 l=ます] [p=助動詞 l=ず])
+
+rule chat_forms.other_than_doing =
+    (< [p=動詞|形容詞|形状詞|助動詞 | p=名詞 l=嫌い|大嫌い])
+    [p=名詞 s=以外]{split(token(s=以 p=名詞-普通名詞-一般 l=事 t= f= k=コト) + token(s=外 p=名詞-普通名詞-副詞可能 l=以外 t= f= k=イガイ))}
+
+rule chat_forms.with_great_joy =
+    joy:[p=名詞 l=大喜び]
+    de:[p=助詞-格助詞 s=で adj]
+    (> [p=動詞|補助記号|名詞|形状詞|副詞])
+    => joy, de => merge(s=$s p=副詞 l=大喜びで t= f= k=オオヨロコビデ fresh=和)
+
+rule chat_forms.keep_quiet_someone =
+    quiet:[p=動詞 l=黙る f=未然形]
+    seru:[p=助動詞 l=せる adj]
+    => quiet, seru => merge(s=$s p=動詞-一般 l=黙らせる t=下一段-サ行 f=$seru.f k=$quiet.k$seru.k)
+
+rule chat_forms.go_hungry =
+    (< [p=名詞 l=腹|御腹] [p=助詞 s=を]?)
+    empty:[p=動詞 l=空く f=未然形]
+    seru:[p=助動詞 l=せる adj]
+    => empty, seru => merge(s=$s p=動詞-一般 l=空かせる t=下一段-サ行 f=$seru.f k=$empty.k$seru.k)

@@ -5,7 +5,7 @@ use common::verb_senses::{@NAKUNAI_SPLIT_EXEMPT_VERBS}
 rule nakunai_split.verb_tail =
     verb:[p=動詞 f=未然 !l=@NAKUNAI_SPLIT_EXEMPT_VERBS]
     [p=助動詞 l=ない s=なく f=連用]{split(token(s=な p=助動詞 l=ない t=助動詞-ナイ f=連体形-一般) + token(s=く p=助詞-準体助詞 l=の t= f=))}
-    [p=形容詞-非自立可能 l=無い s=ない f=終止]{split(token(s=な p=助動詞 l=だ t=助動詞-ダ f=連用形-融合) + token(s=い p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般))}
+    [p=形容詞-非自立可能 l=無い s=ない f=終止|連体]{split(token(s=な p=助動詞 l=だ t=助動詞-ダ f=連用形-融合) + token(s=い p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般))}
     (> [p=助動詞 l=です | p=助詞-終助詞 | p=助詞-副助詞 s=って])
     where !(verb: s=いけ)
 

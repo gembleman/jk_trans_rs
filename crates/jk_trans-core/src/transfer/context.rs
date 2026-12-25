@@ -242,9 +242,17 @@ pub fn bracketed_adnominal_head(tokens: &[Token], segments: &[Bunsetsu], index: 
     }
     let close = (index + 3..(index + 8).min(segments.len()))
         .find(|&at| only_chars(&segments[at], CLOSING_BRACKET_ONLY_PUNCT))?;
-    if segments[index + 2..close].iter().any(|seg| seg.kind == BunsetsuKind::Symbol)
-        || segments[close - 1].kind != BunsetsuKind::Nominal
-    {
+    if segments[index + 2..close].iter().any(|seg| seg.kind == BunsetsuKind::Symbol) {
+        return None;
+    }
+    if segments[close - 1].kind == BunsetsuKind::Predicate && !only_chars(open, "(") {
+        let describes = tokens[segments[close - 1].span.end - 1].is(pos::ADJECTIVE);
+        let described = segments.get(close + 1).is_some_and(|after| {
+            after.kind == BunsetsuKind::Nominal && !after.content.is_empty()
+        });
+        return (describes && described).then_some(close + 1);
+    }
+    if segments[close - 1].kind != BunsetsuKind::Nominal {
         return None;
     }
     let after = segments.get(close + 1)?;
@@ -312,7 +320,9 @@ fn quoted_name_is_modified(tokens: &[Token], segments: &[Bunsetsu], index: usize
     };
     let Some(last) = quoted.last() else { return false };
     let predicates = [pos::VERB, pos::ADJECTIVE, pos::AUX_VERB, pos::PARTICLE, pos::INTERJECTION];
-    let names_noun = !predicates.into_iter().any(|kind| last.is(kind));
+    let indefinite = matches!(quoted, [.., word, ka]
+        if ka.is_lemma(pos::ADVERBIAL_PARTICLE, "か") && grammar::is_interrogative_word(word));
+    let names_noun = indefinite || !predicates.into_iter().any(|kind| last.is(kind));
     let after = tokens.get(closer + 1);
     let marked_as_argument = after.is_some_and(|token| {
         token.is(pos::PARTICLE)
@@ -324,7 +334,9 @@ fn quoted_name_is_modified(tokens: &[Token], segments: &[Bunsetsu], index: usize
             && semantic_class::has_sym(token.lemma.sym(), SemClass::QuoteVerbSay)
     });
     if speaks {
-        return marked_as_argument || has_genitive_subject(tokens, segments, index);
+        let told = names_noun
+            && segments[index].function(tokens).iter().any(|token| token.is_passive_aux());
+        return told || marked_as_argument || has_genitive_subject(tokens, segments, index);
     }
     names_noun && !quoted.iter().any(Token::is_sentence_end_mark) || marked_as_argument
 }
@@ -605,6 +617,38 @@ pub fn kara_order_before(tokens: &[Token], segments: &[Bunsetsu], next_index: us
 }
 
 
+fn leaves_no_other_way(after_verb: &[Token]) -> bool {
+    let limited = match after_verb {
+        [yori, rest @ ..] if yori.is_surface(pos::CASE_PARTICLE, "より") => rest,
+        rest => rest,
+    };
+    let [limit, rest @ ..] = limited else {
+        return false;
+    };
+    if !limit.is_lemma(pos::ADVERBIAL_PARTICLE, "しか") && !limit.is_lemma(pos::NOUN, "他") {
+        return false;
+    }
+    let existence = match rest {
+        [wa, rest @ ..] if wa.is_lemma(pos::BINDING_PARTICLE, "は") => rest,
+        rest => rest,
+    };
+    existence.first().is_some_and(|token| {
+        token.is_nai_adjective() || token.is_lemma(pos::VERB_NON_INDEPENDENT, "有る")
+    })
+}
+
+fn orders_to_ask(received: &Token, after_verb: &[Token]) -> bool {
+    let commands = |verb: &Token, lemma: &str| {
+        verb.is_lemma(pos::VERB_NON_INDEPENDENT, lemma) && verb.form.is(JaForm::Imperative)
+    };
+    received.form.is(JaForm::Imperative)
+        || match after_verb {
+            [nasai, ..] if commands(nasai, "為さる") => true,
+            [te, kudasai, ..] => te.is_te_de() && commands(kudasai, "下さる"),
+            _ => false,
+        }
+}
+
 pub fn is_te_morau_function(function: &[Token], sentence_final: bool) -> bool {
     let Some(at) = function.windows(2).position(|pair| {
         pair[0].is_te_de()
@@ -618,6 +662,8 @@ pub fn is_te_morau_function(function: &[Token], sentence_final: bool) -> bool {
         || rest.iter().any(|token| {
             token.is_lemma(pos::AUX_VERB, "ちゃう") && token.form.is(JaForm::Volitional)
         })
+        || leaves_no_other_way(rest)
+        || orders_to_ask(morau, rest)
     {
         return false;
     }

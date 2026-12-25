@@ -9,6 +9,7 @@ pub enum SightingKind {
     UnreadPersonToken,
     CalledSpelling,
     BareSpelling,
+    RepeatedRun,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -20,6 +21,7 @@ pub struct NameSighting {
 
 const MIN_CALLED_USES: usize = 2;
 const MAX_USES_PER_CALL: usize = 10;
+const MIN_REPEATED_RUN_USES: usize = 2;
 
 #[derive(Default)]
 struct SpellingUses {
@@ -61,6 +63,7 @@ impl DocumentNames {
         let mut unread_person_surfaces: BTreeSet<String> = BTreeSet::new();
         let mut spellings: BTreeMap<String, SpellingUses> = BTreeMap::new();
         let mut reference_names: BTreeMap<String, SpellingUses> = BTreeMap::new();
+        let mut repeated_runs: BTreeMap<(String, String), usize> = BTreeMap::new();
         for sighting in sightings {
             match sighting.kind {
                 SightingKind::Honorific => {
@@ -72,6 +75,9 @@ impl DocumentNames {
                 }
                 SightingKind::PersonToken => {
                     *person_counts.entry((sighting.surface, sighting.reading)).or_default() += 1;
+                }
+                SightingKind::RepeatedRun => {
+                    *repeated_runs.entry((sighting.surface, sighting.reading)).or_default() += 1;
                 }
                 SightingKind::UnreadPersonToken => {
                     unread_person_surfaces.insert(sighting.surface);
@@ -95,6 +101,10 @@ impl DocumentNames {
             }
         }
         best.extend(names_here(reference_names));
+        repeated_runs.retain(|_, uses| *uses >= MIN_REPEATED_RUN_USES);
+        for (surface, reading) in Self::top_readings(repeated_runs) {
+            best.entry(surface).or_insert(reading);
+        }
         Self {
             readings: boxed(best.into_iter()),
             called_spellings: boxed(names_here(spellings)),

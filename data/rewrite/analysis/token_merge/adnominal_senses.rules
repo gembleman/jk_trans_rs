@@ -43,6 +43,28 @@ rule adnominal.nantoka_adverb =
     (!> [s=事|こと|やつ|奴|ヤツ|話|はなし|物|もの|かん|こう])
     => nani, quote_to, question_ka => merge(s=$s p=副詞 l=何とか t= f= k=ナントカ fresh=和)
 
+rule adnominal.nantoka_after_opening_quote =
+    (< [BOS | p=補助記号] [p=助詞 s=と])
+    nani:[p=代名詞 s=何|なん]
+    quote_to:[p=助詞-格助詞 s=と adj]
+    question_ka:[p=助詞-副助詞 s=か adj]
+    (!> [p=助詞|助動詞|接尾辞])
+    (!> [p=動詞 l=言う|聞く|話す|呼ぶ|書く|知る])
+    => nani, quote_to, question_ka => merge(s=$s p=副詞 l=何とか t= f= k=ナントカ fresh=和)
+
+rule adnominal.nazo_ni_degree =
+    (!< [p=連体詞|形容詞|形状詞|助動詞|動詞 | s=の])
+    nazo:[p=名詞 l=謎 s=謎]
+    ni:[p=助詞-格助詞 s=に adj]
+    (> [p=形容詞|形状詞|名詞|副詞 !l=興味|関心|挑戦])
+    => nazo, ni => merge(s=$s p=副詞 l=妙に t= f= fresh=和)
+
+rule adnominal.honto_wa_after_name =
+    (< [p=接尾辞 s=さん|くん|ちゃん|君])
+    honto:[p=名詞 l=本当]
+    wa:[p=助詞-係助詞 s=は adj]
+    => honto, wa => merge(s=$s p=副詞 l=本当は t= f= fresh=和)
+
 rule adnominal.kizukeba_before_one_knew =
     (< [BOS | p=補助記号 | p=接続詞 | s=は|も|ふと|か|て|で|じゃ|じゃあ])
     kizuku:[p=動詞 l=気付く]
@@ -53,14 +75,24 @@ rule adnominal.kizukeba_before_one_knew =
 rule adnominal.nanto_exclamation =
     nani:[p=代名詞 s=何|なん]
     quote_to:[p=助詞-格助詞 s=と adj]
-    (> [p=形容詞-一般|形状詞 adj | p=連体詞 s=大きな|小さな|おかしな adj])
-    => nani, quote_to => merge(s=$s p=副詞 l=如何に t= f= k=ナント fresh=和)
+    (> [p=形容詞-一般|形状詞 !l=同じ|同様|一緒|同一 adj | p=連体詞 s=大きな|小さな|おかしな adj])
+    => nani, quote_to => merge(s=$s p=副詞 l=なんと_얼마나 t= f= k=ナント fresh=和)
 
 rule adnominal.nanto_exclamation_na_noun =
     nani:[p=代名詞 s=何|なん]
     quote_to:[p=助詞-格助詞 s=と adj]
     (> [p=名詞-普通名詞-形状詞可能 adj] [p=助動詞 l=だ f=連体形 adj])
-    => nani, quote_to => merge(s=$s p=副詞 l=如何に t= f= k=ナント fresh=和)
+    => nani, quote_to => merge(s=$s p=副詞 l=なんと_얼마나 t= f= k=ナント fresh=和)
+
+rule adnominal.nanto_compared =
+    nanto:[p=副詞 s=何と]
+    (> [l=同じ|同様|一緒|同一] [p=助動詞 f=意志推量形] [p=助詞-終助詞 s=か]*1? [EOS | p=補助記号])
+    => nanto => split(token(s=何 p=代名詞 l=何 t= f= k=ナン fresh=和) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh=和))
+
+rule adnominal.nanto_compared_kana =
+    nanto:[p=副詞 s=なんと]
+    (> [l=同じ|同様|一緒|同一] [p=助動詞 f=意志推量形] [p=助詞-終助詞 s=か]*1? [EOS | p=補助記号])
+    => nanto => split(token(s=なん p=代名詞 l=何 t= f= k=ナン fresh=和) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh=和))
 
 rule adnominal.hijou_no_occasion =
     hijou:[p=形状詞 l=非常 k=ヒジョウ]
@@ -107,3 +139,28 @@ rule adnominal.mite_minu =
     nu:[p=助動詞 s=ぬ|ない]
     (> [p=名詞|接尾辞 l=振り])
     => mite, te, miru, nu => merge(s=$s p=連体詞 l=見て見ぬ t= f= k=ミテミヌ fresh=和)
+
+rule adnominal.yuku_saki_future =
+    (< [p=名詞 l=人類|世界|国|時代|人生|歴史|社会|運命] [p=助詞-格助詞 s=の])
+    yuku:[p=動詞 l=行く s=行く|いく f=連体形]
+    saki:[p=名詞 l=先 s=先 adj]
+    (> [EOS | p=助詞|助動詞|補助記号])
+    => yuku, saki => merge(s=$s p=名詞-普通名詞-一般 l=行く末 t= f= k=ユクスエ fresh=和)
+
+rule adnominal.yuku_saki_noun =
+    (!< [p=助詞-格助詞 s=が|に|へ|を|と|で | p=副詞])
+    yuku:[p=動詞 l=行く s=行く|いく f=連体形]
+    saki:[p=名詞 l=先 s=先 adj]
+    (> [EOS | p=助詞|助動詞|補助記号])
+    => yuku, saki => merge(s=$s p=名詞-普通名詞-一般 l=行く先 t= f= k=ユクサキ fresh=和)
+
+rule adnominal.yuku_sakizaki =
+    yuku:[p=動詞 l=行く s=行く|いく f=連体形]
+    saki:[p=名詞 l=先々 adj]
+    de:[p=助詞-格助詞 s=で adj]
+    => yuku, saki, de => merge(s=$s p=副詞 l=行く先々で t= f= k=ユクサキザキデ fresh=和)
+
+rule adnominal.place_one_goes =
+    (< [p=助詞-格助詞 s=が|へ | p=代名詞 l=何処] [p=動詞 l=行く s=行く|いく f=連体形])
+    [p=名詞 l=先 s=先 adj]{token(l=所)}
+    (> [p=助詞-格助詞 s=に|で|へ|は|を])

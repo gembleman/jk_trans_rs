@@ -16,6 +16,14 @@ extern fact ka_pair_assertion(seg: Seg) -> bool pure
 
 fact previous_nominal_to : bool @seg = prev.kind == Nominal && prev.function == [p=助詞-格助詞 s=と]
 
+fact previous_quotes_thing_as : bool @seg =
+    prev.span.back(0): [p=助詞-格助詞 s=と]
+    && ((prev.span.back(1): [p=助動詞 l=だ f=終止形]
+            && prev.span.back(2): [p=名詞-普通名詞-一般|名詞-普通名詞-サ変可能])
+        || (prev.span.back(1): [p=助詞-接続助詞 s=から]
+            && prev.span.back(2): [p=助動詞 l=だ f=終止形]
+            && prev.span.back(3): [l=物]))
+
 fact previous_nominal_mo : bool @seg =
     prev.kind == Nominal
     && !self.span any [l=呉れる|貰う|続ける]

@@ -1,0 +1,7 @@
+layer_tables! {
+    gloss = GLOSS_MORPHS,
+    sino = SINO_VERBAL_NOUNS,
+    teki = TEKI_BASES,
+    teki_hangul = TEKI_HANGUL,
+    definitions = DEFINITION_GLOSSES,
+}

@@ -5,3 +5,30 @@ rule tatta_adverb.one =
     ta:[p=助動詞 l=た s=た adj]
     (> [p=名詞 s=一人|1人|一つ|一度|一回|一日|一言|一枚|一本 | p=名詞-数詞])
     => tatt, ta => merge(s=$s p=副詞 l=たった_단 t= f= k=タッタ fresh=和)
+
+rule tatta_adverb.one_day_after_span =
+    (< [p=名詞|接尾辞 wc=1.16|1.1960|1.1962] [p=助詞 s=が|も] [p=副詞 s=たった])
+    [p=動詞-非自立可能 l=有る s=ある]{token(p=連体詞 l=或る t= f=)}
+    (> [p=名詞-普通名詞-副詞可能 s=日|朝|夜])
+
+rule tatta_adverb.span_subject =
+    (< [p=名詞|接尾辞 wc=1.16|1.1960|1.1962] [p=助詞 s=が])
+    tatta:[p=副詞 s=たった]
+    (!> [p=名詞-数詞 | p=名詞 s=一人|1人|一つ|一度|一回|一日|一言|一枚|一本])
+    => tatta => split(token(s=たっ p=動詞-一般 l=経つ t=五段-タ行 f=連用形-促音便 k=タッ fresh=和) + token(s=た p=助動詞 l=た t=助動詞-タ f=連体形-一般 k=タ fresh=和))
+
+rule tatta_adverb.span_subject_now =
+    (< [p=名詞|接尾辞 wc=1.16|1.1960|1.1962] [p=助詞 s=が])
+    tatta:[p=副詞 s=たった今]
+    => tatta => split(token(s=たっ p=動詞-一般 l=経つ t=五段-タ行 f=連用形-促音便 k=タッ fresh=和) + token(s=た p=助動詞 l=た t=助動詞-タ f=連体形-一般 k=タ fresh=和) + token(s=今 p=名詞-普通名詞-副詞可能 l=今 t= f= k=イマ fresh=和))
+
+rule tatta_adverb.counted_span =
+    (< [p=名詞-数詞] [p=名詞|接尾辞 wc=1.16|1.1960|1.1962] [p=助詞 s=も|と])
+    tatta:[p=副詞 s=たった]
+    (!> [p=名詞-数詞 | p=名詞 s=一人|1人|一つ|一度|一回|一日|一言|一枚|一本])
+    => tatta => split(token(s=たっ p=動詞-一般 l=経つ t=五段-タ行 f=連用形-促音便 k=タッ fresh=和) + token(s=た p=助動詞 l=た t=助動詞-タ f=連体形-一般 k=タ fresh=和))
+
+rule tatta_adverb.counted_span_now =
+    (< [p=名詞-数詞] [p=名詞|接尾辞 wc=1.16|1.1960|1.1962] [p=助詞 s=も|と])
+    tatta:[p=副詞 s=たった今]
+    => tatta => split(token(s=たっ p=動詞-一般 l=経つ t=五段-タ行 f=連用形-促音便 k=タッ fresh=和) + token(s=た p=助動詞 l=た t=助動詞-タ f=連体形-一般 k=タ fresh=和) + token(s=今 p=名詞-普通名詞-副詞可能 l=今 t= f= k=イマ fresh=和))

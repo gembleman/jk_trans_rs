@@ -65,6 +65,10 @@ pat ZU_HAJISHIRAZU = [p=名詞 l=恥 k=ハジ] [s=知ら adj] [p=助動詞 l=ず
 pat ZU_HOST_SHIRAZU = [p=名詞 s=命|苦労|礼儀|身の程|世間|恩] [s=知ら adj] [p=助動詞 l=ず s=ず adj]
 pat ZU_KOWAIMONO_SHIRAZU = [s=怖い] [s=もの|物] [s=知ら adj] [p=助動詞 l=ず s=ず adj]
 
+pat ZU_YAKUDATAZU = [p=名詞 s=役] [p=動詞 l=立つ s=立た adj] [p=助動詞 l=ず s=ず adj]
+
+pat SCHOOL_YEAR_END = [EOS | p=助詞 | p=助動詞 | p=補助記号 !s=~|. | p=名詞-普通名詞-副詞可能 | s=生]
+
 pat ZU_TETSUKAZU = [p=名詞 s=手] [p=動詞 l=付く s=つか adj] [p=助動詞 l=ず s=ず adj]
 
 pat ZU_KOTOBATARAZU = [p=名詞 l=言葉 k=コトバ] [p=動詞 l=足る k=タラ adj] [p=助動詞 l=ず s=ず adj]
@@ -138,3 +142,31 @@ cond CHIGAU_PAUSE = p=補助記号 s=…|‥|っ|ッ|、|,|・|ー | p=感動詞
 list SU_VERB_STEM_NEVER_NAME = 許|ゆる|話|返|隠|示|探|刺|貸|壊|呼
 
 list SU_VERB_STEM_ALSO_NAME = 渡|通|逃|出|試|指|差|回|外|降|化|動|起|溶|解|切|飛|減|散|燃|冷|干|落|治|直|写|浮|沈|乱|表|冒|耐|癒|過|尽|濡|増|済|残|消|倒|離|放|移|帰|映|汚|崩|潰|戻|侵|犯|励|脅|騙|交|託|押|流|殺
+
+pat DUTY_BA = [p=助動詞 s=なけれ|ね] [s=ば]
+
+pat DUTY_KYA = [p=助動詞 s=なきゃ|なきゃあ|なくちゃ|なけりゃ|にゃ]
+
+pat DUTY_KUCHA = [p=助動詞 l=ない s=なく] [p=助詞-接続助詞 s=ちゃ]
+
+pat DUTY_KUTEWA = [p=助動詞 l=ない s=なく] [p=助詞-接続助詞 s=て] [s=は]
+
+pat DUTY_TO =
+    [p=動詞|助動詞 !sc=ga_potential_verb !l=分かる|出来る|れる|られる]
+    [p=助動詞 l=ない]
+    [s=と]
+    [!l=言う|思う|仰る|考える|感じる|感ずる|為る|は|も]
+
+pat DUTY_TO_END =
+    [p=動詞|助動詞 !sc=ga_potential_verb !l=分かる|出来る|れる|られる]
+    [p=助動詞 l=ない]
+    [s=と]
+    [EOS]
+
+pat DUTY_ZARU = [p=助動詞 l=ず s=ざる] [s=を] [l=得る]
+
+pat DUTY_WAKE = [p=助動詞 l=ない] [s=わけ] [s=に] [s=は|も] [l=行く]
+
+pat FEIGN_AFTER_CLAUSE = [p=動詞|形容詞|助動詞 f=連体形|終止形 !l=だ]
+
+pat FEIGN_AFTER_NA = [p=形状詞|名詞 !l=好き|大好き|色々|様々] [p=助動詞 s=な]

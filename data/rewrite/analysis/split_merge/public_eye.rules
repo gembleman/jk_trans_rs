@@ -1,0 +1,7 @@
+phase analysis
+
+rule public_eye.after_noun =
+    (!< [p=名詞-数詞 | p=接頭辞 | l=何|幾])
+    person:[p=接尾辞 s=人] eye:[p=接尾辞 s=目 adj]
+    (> [p=助詞-格助詞|助詞-係助詞 s=に|を|が|も|は] [p=動詞 l=付く|触れる|晒す|晒される|立つ|引く|憚る|避ける|忍ぶ|気にする|盗む])
+    => person, eye => merge(s=$s p=名詞-普通名詞-一般 l=人目 t= f= k=ヒトメ fresh=和)

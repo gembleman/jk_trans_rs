@@ -18,3 +18,21 @@ rule de_tte.kite =
     てっ:[p=助動詞 l=てく s=てっ adj]
     て:[p=助詞-接続助詞 s=て adj]
     => てっ, て => split(token(s=て p=助詞-接続助詞 l=て t= f= k=テ fresh) + token(s=って p=助詞-副助詞 l=って t= f= k=ッテ fresh))
+
+rule de_tte.teru_before_clause_particle =
+    [p=助動詞 l=てく s=てっ|でっ]{token(l=てる t=下一段-タ行 f=終止形-促音便)}
+    (> [p=助詞-接続助詞 l=から|けれど|し|と])
+
+rule de_tte.medoshi_toite =
+    [p=名詞 s=目通し]{split(token(s=目 p=名詞-普通名詞-一般 l=目 t= f= k=メ fresh) + token(s=通し p=動詞-一般 l=通す t=五段-サ行 f=連用形-一般 k=トオシ fresh))}
+    to:[p=助詞-格助詞 s=と]
+    i:[p=動詞 l=居る s=い]
+    (> [p=助詞-接続助詞 s=て | p=助動詞 l=た])
+    => to, i => merge(s=$s p=助動詞 l=とく t=五段-カ行 f=連用形-イ音便 k=トイ)
+
+rule de_tte.shi_noun_toite =
+    noun:[p=名詞-普通名詞 s=し$ !s=し|なし|無し|推し|おし|目通し]{token(p=動詞-一般 l=$noun.s[:-1]す t=五段-サ行 f=連用形-一般)}
+    to:[p=助詞-格助詞 s=と]
+    i:[p=動詞 l=居る s=い]
+    (> [p=助詞-接続助詞 s=て | p=助動詞 l=た])
+    => to, i => merge(s=$s p=助動詞 l=とく t=五段-カ行 f=連用形-イ音便 k=トイ)

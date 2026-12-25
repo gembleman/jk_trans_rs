@@ -1,26 +1,22 @@
 use std::fmt::Write;
 
 use jk_trans_rules_ir::fact_ir::{
-    Anchor, EnumDecl, EnumId, Expr, FactTable, FactTy, HitSeq, NativeDecl, NativeKind, NativeRead, Part, Pick, Rel, ScanDef,
-    ScanResult, SeqMode, TokAll, TokTest, WalkRule,
+    EnumDecl, EnumId, Expr, FactTable, FactTy, NativeDecl, NativeKind, NativeRead, Rel, ScanResult, TokTest,
+    WalkRule,
 };
 use jk_trans_rules_ir::store::Store;
-use jk_trans_rules_ir::table_ir::CondIR;
 
 use super::error::FileError;
 use super::lower_fact::{FactSource, lower_facts};
 use jk_trans_rules_ir::reader::Reader;
 use super::names::camel_case;
 use crate::cell_parse::Lists;
-use crate::rust_text::{RustSplit, list};
+use crate::rust_text::RustSplit;
 use crate::sources::{SourceTree, walk};
-use crate::grammar_base::is_name_char;
-use crate::table_emit;
 
 const ITEM_VISIBILITY: &str = "pub(super)";
 const DATA_VISIBILITY: &str = "pub(crate)";
 const ENUM_DERIVES: &str = "#[derive(Clone, Copy, Debug, PartialEq, Eq)]";
-const FACT: &str = "fact";
 const FACT_IR_PATH: &str = "jk_trans_rules_ir::fact_ir";
 const NO_SEG_SLOT: &str = "u16::MAX";
 const ENCODE_PLAIN: &str = "value.ordinal()";
@@ -52,11 +48,6 @@ const READING_FAMILIES: [ReadingFamily; 2] = [
         result: "u8",
     },
 ];
-const DATA_IMPORTS: [(&str, &str); 3] = [
-    (FACT, FACT_IR_PATH),
-    ("cond", "jk_trans_rules_ir::rewrite_syntax::token_cond"),
-    ("ir", "jk_trans_rules_ir::table_ir"),
-];
 
 pub fn lower_context_facts<'s>(
     store: Store<'s>,
@@ -66,142 +57,6 @@ pub fn lower_context_facts<'s>(
     let files = walk(Reader::Context, tree)?.labelled_files();
     let sources: Vec<FactSource<'_>> = files.iter().map(|(label, file)| FactSource { label, file }).collect();
     lower_facts(&sources, lists, store)
-}
-
-fn rel(rel: jk_trans_rules_ir::fact_ir::Rel) -> String {
-    match rel {
-        Rel::Ref(id) => format!("{FACT}::Rel::Ref({id})"),
-        Rel::Scan(id) => format!("{FACT}::Rel::Scan({id})"),
-        fixed => format!("{FACT}::Rel::{}", <&str>::from(fixed)),
-    }
-}
-
-fn part(part: Part) -> String {
-    format!("{FACT}::Part::{}", <&str>::from(part))
-}
-
-fn pick(pick: Pick) -> String {
-    match pick {
-        Pick::First => format!("{FACT}::Pick::First"),
-        Pick::Last => format!("{FACT}::Pick::Last"),
-        Pick::At(n) => format!("{FACT}::Pick::At({n})"),
-        Pick::FromEnd(n) => format!("{FACT}::Pick::FromEnd({n})"),
-        Pick::Before(n) => format!("{FACT}::Pick::Before({n})"),
-        Pick::Back(n) => format!("{FACT}::Pick::Back({n})"),
-    }
-}
-
-fn anchor(anchor: &Anchor) -> String {
-    format!("{FACT}::Anchor {{ rel: {}, part: {}, pick: {} }}", rel(anchor.rel), part(anchor.part), pick(anchor.pick))
-}
-
-fn seq_mode(mode: SeqMode) -> String {
-    format!("{FACT}::SeqMode::{}", <&str>::from(mode))
-}
-
-fn cond(found: &CondIR) -> String {
-    table_emit::cond(found)
-}
-
-pub fn expr(found: &Expr) -> String {
-    match found {
-        Expr::Const(value) => format!("{FACT}::Expr::Const({value})"),
-        Expr::Fact(id) => format!("{FACT}::Expr::Fact({id})"),
-        Expr::Exists(at) => format!("{FACT}::Expr::Exists({})", rel(*at)),
-        Expr::Kind { rel: at, mask } => {
-            format!("{FACT}::Expr::Kind {{ rel: {}, mask: {FACT}::KindMask({}) }}", rel(*at), mask.0)
-        }
-        Expr::Empty { rel: at, part: of, empty } => {
-            format!("{FACT}::Expr::Empty {{ rel: {}, part: {}, empty: {empty} }}", rel(*at), part(*of))
-        }
-        Expr::Tok { anchor: at, cond: found } => {
-            format!("{FACT}::Expr::Tok {{ anchor: {}, cond: {} }}", anchor(at), cond(found))
-        }
-        Expr::TokGuard { anchor: at, guard } => {
-            format!("{FACT}::Expr::TokGuard {{ anchor: {}, guard: {guard} }}", anchor(at))
-        }
-        Expr::Seq { rel: at, part: of, mode, conds, optional } => format!(
-            "{FACT}::Expr::Seq {{ rel: {}, part: {}, mode: {}, conds: {}, optional: {optional} }}",
-            rel(*at),
-            part(*of),
-            seq_mode(*mode),
-            list(conds, cond)
-        ),
-        Expr::Any { rel: at, part: of, cond: found } => {
-            format!("{FACT}::Expr::Any {{ rel: {}, part: {}, cond: {} }}", rel(*at), part(*of), cond(found))
-        }
-        Expr::SegNative { rel: at, native } => format!("{FACT}::Expr::SegNative {{ rel: {}, native: {native} }}", rel(*at)),
-        Expr::EnumNative { rel: at, native } => format!("{FACT}::Expr::EnumNative {{ rel: {}, native: {native} }}", rel(*at)),
-        Expr::Scan { scan } => format!("{FACT}::Expr::Scan {{ scan: {scan} }}"),
-        Expr::SegOf(at) => format!("{FACT}::Expr::SegOf({})", rel(*at)),
-        Expr::SegNone => format!("{FACT}::Expr::SegNone"),
-        Expr::SegIf { cond, then, other } => {
-            format!("{FACT}::Expr::SegIf {{ cond: &{}, then: &{}, other: &{} }}", expr(cond), expr(then), expr(other))
-        }
-        Expr::Not(inner) => format!("{FACT}::Expr::Not(&{})", expr(inner)),
-        Expr::And(items) => format!("{FACT}::Expr::And({})", list(items, expr)),
-        Expr::Or(items) => format!("{FACT}::Expr::Or({})", list(items, expr)),
-    }
-}
-
-fn walk_rule(rule: &WalkRule) -> String {
-    match rule {
-        WalkRule::Stop(found) => format!("{FACT}::WalkRule::Stop({})", expr(found)),
-        WalkRule::Skip { when, once } => format!("{FACT}::WalkRule::Skip {{ when: {}, once: {once} }}", expr(when)),
-        WalkRule::Find(found) => format!("{FACT}::WalkRule::Find({})", expr(found)),
-    }
-}
-
-fn tok_test(found: &TokTest) -> String {
-    match found {
-        TokTest::Cond(found) => format!("{FACT}::TokTest::Cond({})", cond(found)),
-        TokTest::Guard(id) => format!("{FACT}::TokTest::Guard({id})"),
-        TokTest::NotGuard(id) => format!("{FACT}::TokTest::NotGuard({id})"),
-    }
-}
-
-fn tok_all(found: &TokAll) -> String {
-    list(found, tok_test)
-}
-
-fn hit_seq(found: &HitSeq) -> String {
-    format!("{FACT}::HitSeq {{ elems: {}, anchor: {} }}", list(found.elems, tok_all), found.anchor)
-}
-
-fn scan_result(result: &ScanResult) -> String {
-    match result {
-        ScanResult::First { rules, end } => {
-            format!("{FACT}::ScanResult::First {{ rules: {}, end: {end} }}", list(rules, walk_rule))
-        }
-        ScanResult::Latest { hits, stop } => {
-            format!("{FACT}::ScanResult::Latest {{ hits: {}, stop: {} }}", list(hits, hit_seq), list(stop, hit_seq))
-        }
-        ScanResult::Target { rules } => format!("{FACT}::ScanResult::Target {{ rules: {} }}", list(rules, walk_rule)),
-    }
-}
-
-fn scan(found: &ScanDef) -> String {
-    let limit = match found.limit {
-        Some(limit) => format!("Some({limit})"),
-        None => "None".to_owned(),
-    };
-    format!(
-        "{FACT}::ScanDef {{ name: {:?}, scope: {FACT}::Scope::{:?}, dir: {FACT}::Dir::{}, from: {}, limit: {limit}, result: {} }}",
-        found.name,
-        found.scope,
-        <&str>::from(found.dir),
-        rel(found.from),
-        scan_result(&found.result)
-    )
-}
-
-fn fact_ty(ty: FactTy) -> String {
-    match ty {
-        FactTy::Bool => format!("{FACT}::FactTy::Bool"),
-        FactTy::Enum(id) => format!("{FACT}::FactTy::Enum({id})"),
-        FactTy::OptEnum(id) => format!("{FACT}::FactTy::OptEnum({id})"),
-        FactTy::Seg => format!("{FACT}::FactTy::Seg"),
-    }
 }
 
 fn emit_value_enum(out: &mut String, decl: &EnumDecl) {
@@ -613,19 +468,6 @@ pub fn context_signature(table: &FactTable) -> Vec<String> {
     facts.chain(scans).chain(natives).chain(enums).collect()
 }
 
-fn data_imports(body: &str) -> String {
-    DATA_IMPORTS
-        .iter()
-        .filter(|(alias, _)| uses_alias(body, alias))
-        .map(|(alias, path)| format!("use {path} as {alias};\n"))
-        .collect()
-}
-
-fn uses_alias(body: &str, alias: &str) -> bool {
-    let path = format!("{alias}::");
-    body.match_indices(&path).any(|(at, _)| !body[..at].ends_with(is_name_char))
-}
-
 pub fn emit_context_facts(table: &FactTable) -> RustSplit {
     check_indexes(table);
     let names = |kind: NativeKind| -> Vec<String> {
@@ -648,23 +490,5 @@ pub fn emit_context_facts(table: &FactTable) -> RustSplit {
     let _ = writeln!(skeleton, "#[allow(dead_code)]\n{ITEM_VISIBILITY} const CONTEXT_KIND_NAMES: [&str; {}] = {:?};", jk_trans_rules_ir::fact_ir::KIND_NAMES.len(), jk_trans_rules_ir::fact_ir::KIND_NAMES);
     let mut data = String::new();
     emit_seg_slot_data(&mut data, table);
-    let _ = writeln!(data, "#[allow(dead_code)]\n{DATA_VISIBILITY} static CONTEXT_FACTS: [{FACT}::FactDef<'static>; {}] = [", table.facts.len());
-    for def in &table.facts {
-        let _ = writeln!(
-            data,
-            "    {FACT}::FactDef {{ name: {:?}, scope: {FACT}::Scope::{:?}, ty: {}, expr: {} }},",
-            def.name,
-            def.scope,
-            fact_ty(def.ty),
-            expr(&def.expr)
-        );
-    }
-    let _ = writeln!(data, "];\n");
-    let _ = writeln!(data, "#[allow(dead_code)]\n{DATA_VISIBILITY} static CONTEXT_SCANS: [{FACT}::ScanDef<'static>; {}] = [", table.scans.len());
-    for def in &table.scans {
-        let _ = writeln!(data, "    {},", scan(def));
-    }
-    let _ = writeln!(data, "];");
-    let imports = data_imports(&data);
-    RustSplit { skeleton, data: format!("{imports}\n{data}") }
+    RustSplit { skeleton, data }
 }

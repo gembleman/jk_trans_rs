@@ -1,5 +1,7 @@
 phase lexical
 
+use common::verb_senses::{@DEPLETED_HOSTS}
+
 rule set_saying.te_topic =
     (< [p=名詞|代名詞|接尾辞 !s=シ|し])
     [p=助詞-副助詞 l=って s=て]{token(s=って)}
@@ -125,7 +127,7 @@ rule set_saying.give_command =
     (> [p=助詞-格助詞 s=を] [p=動詞 s=下す|下し|下した|下さ])
 
 rule set_saying.mana_out =
-    (< [p=名詞 s=魔力|体力|燃料|弾薬|酸素|資金|MP|HP])
+    (< [p=名詞 s=@DEPLETED_HOSTS])
     [p=名詞 l=切れ adj]{lemma(枯渇)}
 
 rule set_saying.and_the_like =

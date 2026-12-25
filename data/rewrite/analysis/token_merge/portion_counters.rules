@@ -2,9 +2,25 @@ phase analysis
 
 use common::food::{%TASTE_FOOD_NOUN}
 
+rule portion.container_one_cup =
+    (< [l=コップ-kop|カップ-cup|バケツ-bucket|丼|茶碗|グラス-glass|ジョッキ-jug|ジョッキ|スプーン-spoon|匙|大匙|小匙])
+    one:[p=名詞|副詞 s=一杯 adj]
+    (!> [s=に] [!l=成る])
+    => one => split(token(s=一 p=名詞-数詞 l=一 t= f= k=イチ fresh) + token(s=杯 p=名詞-普通名詞-助数詞可能 l=杯 t= f= k=ハイ fresh))
+
 rule portion.episode =
     (< [p=名詞-数詞])
     [p=名詞 s=話 l=話 adj]{token(p=接尾辞-名詞的-一般 l=話 t= f= k=ワ)}
+
+rule portion.match_round =
+    (< [p=名詞-数詞])
+    回:[p=名詞 s=回 adj]
+    戦:[p=接尾辞 s=戦 adj]
+    => 回, 戦 => merge(s=$s p=接尾辞-名詞的-助数詞 l=回戦 t= f= k=カイセン fresh=漢)
+
+rule portion.event_day =
+    (< [p=名詞-普通名詞-サ変可能 l:kanji !l=誕生])
+    [p=名詞 s=日 l=日 adj]{token(p=接尾辞-名詞的-一般 l=日 t= f= k=ビ)}
 
 rule portion.ninmae =
     (< [p=名詞-数詞])
@@ -90,3 +106,22 @@ rule portion.ordinal_list =
     comma:[p=補助記号 s=、]
     second:[p=名詞-数詞 s[:1]:"一二三四五六七八九十百"]
     => first, comma, second => merge(s=$s p=名詞-数詞 t= f=)
+
+rule portion.double_speed =
+    (< [p=名詞-数詞])
+    bai:[s=倍]
+    soku:[p=名詞 s=速]
+    => bai, soku => merge(s=$s p=名詞-普通名詞-助数詞可能 l=倍速 t= f= k=バイソク fresh)
+
+rule portion.mat_room =
+    (< [p=名詞-数詞] [s=畳|帖] [s=半]?)
+    one:[p=名詞-数詞 s=一|1]
+    ma:[s=間]
+    => one, ma => merge(s=$s p=名詞-普通名詞-一般 l=一間 t= f= k=ヒトマ fresh)
+
+rule portion.one_of_a_kind =
+    one:[p=名詞-数詞 s=一]
+    ten:[s=点]
+    mono:[s=物|もの|モノ]
+    (!> [l=言う|申す])
+    => one, ten, mono => merge(s=$s p=名詞-普通名詞-一般 l=一点物 t= f= k=イッテンモノ fresh)

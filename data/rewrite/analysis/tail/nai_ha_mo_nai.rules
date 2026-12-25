@@ -1,5 +1,6 @@
 phase analysis
 
+use common::people::{%PERSON_WLSP}
 use common::analysis_tails::{%MO_NEGATION_CASE, %MO_NEGATION_DIRECT, %MO_NEGATION_FUSED}
 
 rule nai_ha_mo_nai.naku_aux =
@@ -42,6 +43,12 @@ rule nai_ha_mo_nai.nee_before_final_tail =
     (< [p=名詞|代名詞|助詞-準体助詞|助詞-格助詞|助詞-係助詞|助詞-副助詞])
     nee:[p=助詞-終助詞 os=ねぇ|ねえ|ねー adj]{token(p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
     (> [s=よ|けど|から|し|ん|だろ|だろう])
+    anchor nee: s=*
+
+rule nai_ha_mo_nai.ga_nee_final =
+    (< [p=名詞|助詞-準体助詞 !p=名詞-固有名詞 !nc=person|animal !sc=person !%PERSON_WLSP] [p=助詞-格助詞 s=が adj])
+    nee:[p=助詞-終助詞 os=ねぇ|ねえ|ねー adj]{token(p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般)}
+    (> [EOS | p=補助記号-句点])
     anchor nee: s=*
 
 rule nai_ha_mo_nai.no_nee_auxiliary =

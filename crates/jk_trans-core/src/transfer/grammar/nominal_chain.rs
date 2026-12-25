@@ -1,11 +1,15 @@
 use std::cell::Cell;
 
+use crate::transfer::layers::StemLayers;
+use crate::transfer::rewrite_table::guards::restore_verb::compound_object_noun;
 use crate::token::{CType, pos, CopulaForm, is_sugi_shape_noun, joined_surface};
 use crate::ja_form::{CForm, JaForm};
 use crate::conjugate::{ConjOverride, LexVia, NegKind, PredKind, PredOp, Stem};
 use crate::layer::{Join, Layer, LayerOp};
 use crate::dictionary::{Dictionary, EntryRef};
 use crate::gloss_shape::{self, GlossShape};
+use jk_trans_text::hangul::{Syllable, jong};
+use jk_trans_text::kanji_char::is_unified_kanji;
 use crate::transfer::bunsetsu::{
     Bunsetsu, BunsetsuKind, CompoundParticle, CompoundRealization, CompoundSuffix, CompoundSuffixLead, SegRule,
     compound_particle_realization, compound_stem_start,
@@ -17,7 +21,7 @@ use crate::transfer::construction::{
 };
 use crate::transfer::lexicon::{
     contains_punctuation, is_arabic_digit_token, is_ascii_graphic_run, is_kana_transliteration_pos,
-    is_kanji_char, is_kanji_numeral_token, starts_with_kanji_numeral, is_latin_letter_token, is_number_separator_symbol, is_renyou_kata, lookup_compound_entry,
+    is_kanji_char, is_kanji_numeral_token, starts_with_kanji_numeral, is_latin_letter_token, is_number_separator_symbol, is_renyou_host_of_noun, lookup_compound_entry,
     has_person_name_row, is_suru_capable_noun, lookup_gap_word, peek_content_word,
     realize_content_word,
     prefixed_shaped_entry, renyou_noun_entry, renyou_suffix, RenyouSuffix,
@@ -396,6 +400,52 @@ pub(super) fn adnominal_gloss_stem(korean: &str) -> Option<Stem> {
     Stem::from_dictionary_form_with(&predicate, PredKind::Descriptive, ConjOverride::Auto)
 }
 
+const THING_GLOSS_TAIL: &str = " 것";
+const NAMED_THING_ENDINGS: [char; 3] = ['事', '物', '所'];
+const PRESENT_ADNOMINAL: char = '는';
+
+pub fn attributive_thing_gloss(word: &NominalWord) -> Option<String> {
+    if word.kind != WordKind::Dictionary || names_a_thing(&word.source.as_ref()?.lemma) {
+        return None;
+    }
+    let modifier = word.korean.strip_suffix(THING_GLOSS_TAIL)?;
+    let last = modifier.chars().next_back()?;
+    let adnominal = last == PRESENT_ADNOMINAL
+        || Syllable::from_char(last).is_some_and(|syllable| syllable.jong == jong::N);
+    adnominal.then(|| modifier.to_owned())
+}
+
+fn names_a_thing(lemma: &str) -> bool {
+    let lemma = lemma.split('-').next().unwrap_or(lemma);
+    let mut reversed = lemma.chars().rev();
+    let Some(last) = reversed.next() else { return false };
+    let compound_of_kanji = reversed.next().is_some_and(is_unified_kanji);
+    NAMED_THING_ENDINGS.contains(&last) && !(last == '物' && compound_of_kanji)
+}
+
+pub fn attribute_thing_glosses(content: &[Token], chain: &mut NominalChainMatch) {
+    for index in 1..chain.words.len() {
+        if !chain.words[index].source.as_ref().is_some_and(|source| {
+            content.windows(2).any(|pair| {
+                let [before, noun] = pair else { return false };
+                !before.is(pos::CASE_PARTICLE)
+                    && is_attributed_noun(noun)
+                    && noun.lemma.as_str() == source.lemma.as_ref()
+            })
+        }) {
+            continue;
+        }
+        let word = &mut chain.words[index - 1];
+        if let Some(text) = attributive_thing_gloss(word) {
+            word.set_text(text);
+        }
+    }
+}
+
+fn is_attributed_noun(token: &Token) -> bool {
+    token.is(pos::NOUN) && !token.is(pos::NOUN_NUMERAL) && !token.is_formal_noun()
+}
+
 pub fn conjugate_adnominal_gloss_before_copula(chain: &mut NominalChainMatch) {
     if !chain.particles.is_empty() || !matches!(chain.tail, NominalTail::Copula(_)) {
         return;
@@ -422,11 +472,90 @@ pub fn interpret_nominal_chain(
     let mut chain = matched_nominal_chain(origins, tokens, bunsetsu, dictionary, quote_next, register)?;
     na_adnominal::settle_na_reference(&mut chain, tokens, bunsetsu);
     join_coordinated_quality(&mut chain, tokens, bunsetsu, dictionary, quote_next);
+    takes_pro_predicate(&mut chain, tokens, bunsetsu);
+    conjugate_predicate_glosses_before_words(&mut chain, quote_next);
     Some(chain)
+}
+
+fn conjugate_predicate_glosses_before_words(chain: &mut NominalChainMatch, quote_next: QuoteNextContext<'_>) {
+    let last_modifies = chain.particles.is_empty()
+        && matches!(chain.tail, NominalTail::None)
+        && !quote_next.is_final_or_comma()
+        && quote_next.next_content_last_token().is_some_and(|token| token.is(pos::NOUN));
+    let modifiers = if last_modifies { chain.words.len() } else { chain.words.len().saturating_sub(1) };
+    for word in &mut chain.words[..modifiers] {
+        let Some(kind) = word.predicate_gloss else { continue };
+        if let Some(text) = adnominal_of_dictionary_form(&word.korean, kind) {
+            word.set_text(text);
+        }
+    }
+}
+
+fn adnominal_of_dictionary_form(korean: &str, kind: PredKind) -> Option<String> {
+    let stem = korean
+        .ends_with(DICTIONARY_FORM_ENDING)
+        .then(|| Stem::from_dictionary_form(korean, kind))
+        .flatten()?;
+    let existence = stem.text.ends_with(EXISTENCE_STEMS);
+    Some(if kind == PredKind::Descriptive && !existence { stem.attach_eu("ㄴ") } else { stem.attach("는") })
+}
+
+const DICTIONARY_FORM_ENDING: char = '다';
+const EXISTENCE_STEMS: [char; 2] = ['있', '없'];
+
+const PRO_PREDICATE_STEM: &str = "그렇";
+
+fn echoes_person(head: &Token, function: &[Token], inflection: &Inflection) -> bool {
+    !matches!(inflection.ending.role, ir::Role::Relation(_))
+        && inflection.tense == Tense::NonPast
+        && inflection.polarity == Polarity::Affirmative
+        && !function.iter().any(|token| token.form.is(JaForm::Volitional))
+        && (is_personal_pronoun(head)
+            || head.is(pos::NOUN_PROPER_PERSON)
+            || head.is(pos::SUFFIX_NOMINAL))
+}
+
+fn takes_pro_predicate(chain: &mut NominalChainMatch, tokens: &[Token], bunsetsu: &Bunsetsu) {
+    let additive = matches!(
+        chain.particles.last(),
+        Some(
+            ParticleKind::Additive
+                | ParticleKind::AlsoAt
+                | ParticleKind::AlsoIn
+                | ParticleKind::AlsoInPerson
+                | ParticleKind::AlsoFrom(_)
+        )
+    );
+    let NominalTail::Copula(inflection) = &chain.tail else { return };
+    let content = bunsetsu.content(tokens);
+    let Some(head) = content.last() else { return };
+    let predicative = !matches!(
+        inflection.ending.role,
+        ir::Role::Adnominal(_) | ir::Role::Adverbial(_) | ir::Role::Nominal(_)
+    );
+    let exclaimed = bunsetsu
+        .function(tokens)
+        .last()
+        .is_some_and(|token| token.is_surface(pos::ADVERBIAL_PARTICLE, "なんて"));
+    if !additive
+        || !predicative
+        || exclaimed
+        || chain.particles.contains(&ParticleKind::Comparative)
+        || content.iter().any(|token| token.is(pos::NOUN_NUMERAL))
+        || is_interrogative_pronoun(head)
+        || echoes_person(head, bunsetsu.function(tokens), inflection)
+    {
+        return;
+    }
+    if let NominalTail::Copula(inflection) = std::mem::replace(&mut chain.tail, NominalTail::None) {
+        let stem = Stem::new(PRO_PREDICATE_STEM, PredKind::Descriptive);
+        chain.tail = NominalTail::Predicate(stem, inflection);
+    }
 }
 
 const TEKI_READING: char = '적';
 const TEKI_CONNECTIVE: &str = "이고";
+const PURPOSE_NOMINALIZER: char = '기';
 
 fn join_coordinated_quality(
     chain: &mut NominalChainMatch,
@@ -920,6 +1049,14 @@ fn nominal_kamo_nominal(input: &NominalHeadInput<'_>) -> Option<NominalChainMatc
         return None;
     }
     let phrase = wake_negated_text(tokens, bunsetsu, content_tokens).map_or(noun, str::to_owned);
+    if non_prefix_content_len == 1
+        && josa_before_kamo(shape.prefix, head).is_none()
+        && let Some(liked) = shaped_adjective(dictionary, head).and_then(|adjective| {
+            content::liked_state_stem(tokens, bunsetsu.span.start, &adjective)
+        })
+    {
+        return kamo_nominal_from_base(liked, &phrase, &shape);
+    }
     interpret_kamo_phrase(dictionary, head, non_prefix_content_len, &phrase, &shape)
 }
 
@@ -1171,7 +1308,13 @@ fn nominal_bare_shaped_final(input: &NominalHeadInput<'_>) -> Option<NominalChai
             || quote_next.follow.orphan_no_follows
             || content::adjective_closes_before_next(tokens, bunsetsu, head, quote_next))
         && !is_nominal_after_modifier(tokens, bunsetsu, dictionary, head)
-        && let Some(chain) = interpret_bare_shaped_final(head, dictionary, quote_next)
+        && let Some(chain) = interpret_bare_shaped_final(
+            tokens,
+            bunsetsu.span.start,
+            head,
+            dictionary,
+            quote_next,
+        )
     {
         return Some(chain);
     }
@@ -1247,6 +1390,28 @@ fn is_purpose_action_noun(token: &Token) -> bool {
         || semantic_class::has_base(&token.lemma, SemClass::PurposeActionNoun)
 }
 
+fn verbalized_compound_purpose(
+    token: &Token,
+    gloss: &str,
+    dictionary: &Dictionary,
+) -> Option<String> {
+    let head = compound_object_noun(token.surface.as_ref(), dictionary)?;
+    let nominal = gloss.strip_suffix(PURPOSE_NOMINALIZER)?;
+    let (object, verb) = match nominal.rsplit_once(' ') {
+        Some(split) => split,
+        None => {
+            let object = dictionary.lookup(head, "名詞")?.korean;
+            (object, nominal.strip_prefix(object)?)
+        }
+    };
+    if verb.is_empty() {
+        return None;
+    }
+    let going = Layer::phrase_owned(Join::Eu, "러".to_string(), PredKind::Action);
+    let verb = Stem::layered(&Stem::new(verb, PredKind::Action), going);
+    Some(format!("{object} {}", verb.text))
+}
+
 fn action_noun_purpose(
     input: &NominalHeadInput<'_>,
     words: &mut [NominalWord],
@@ -1264,17 +1429,24 @@ fn action_noun_purpose(
         .checked_sub(1)
         .and_then(|index| tokens.get(index))
         .is_some_and(|previous| previous.is(pos::ADNOMINAL));
+    let token = content_tokens.last()?;
     let last_word = words.last_mut()?;
     if !ni.is_surface(pos::CASE_PARTICLE, "に")
         || !follows_errand_verb
         || after_adnominal
-        || !content_tokens.last().is_some_and(is_purpose_action_noun)
         || last_word.unknown
         || last_word.korean.is_empty()
     {
         return None;
     }
-    last_word.push_text("하러");
+    match verbalized_compound_purpose(token, &last_word.korean, input.dictionary) {
+        Some(phrase) => {
+            last_word.korean.clear();
+            last_word.push_text(&phrase);
+        }
+        None if is_purpose_action_noun(token) => last_word.push_text("하러"),
+        None => return None,
+    }
     last_word.relabel("lex.action_noun_purpose");
     Some(NominalChainMatch {
         words: words.to_vec(),

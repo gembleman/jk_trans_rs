@@ -3,6 +3,11 @@ phase lexical
 use common::people::{%PERSON_WLSP}
 use common::verb_senses::{@UCHI_MOTION_VERBS}
 
+rule among.sono_uchi_source =
+    その:[p=連体詞 l=其の]{retag(副詞, そのうち_그중)}
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{token(s= p=空白)}
+    (> [p=助詞-格助詞 s=から])
+
 rule among.uchi_no = (< [p=連体詞 s=この|その]) uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{token(l=内_중)} (> [p=助詞-格助詞 s=の])
 
 rule among.uchi_numeral =
@@ -19,6 +24,57 @@ rule among.uchi_before_noun =
     (< [p=名詞|代名詞 !%PERSON_WLSP !nc=body|emotion !l=今 !sc=time_boundary_noun|season_daypart_word | p=接尾辞-名詞的 !sc=name_honorific_suffix] [p=助詞-格助詞 s=の])
     uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち]{token(l=内_중)}
     (> [p=名詞 !p=名詞-数詞])
+
+rule among.uchi_picked_out =
+    (< [p=名詞|代名詞 !l=今 !nc=body|emotion !sc=time_boundary_noun|season_daypart_word | p=接尾辞-名詞的] [p=助詞-格助詞 s=の])
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち]{token(l=内_중)}
+    (> [p=代名詞 l=何れ|誰|何|何方 | p=副詞 l=少なくとも|特に|最も|一番 | s=少なく | p=助詞-格助詞 s=で | p=補助記号-読点|補助記号-括弧開])
+
+rule among.uchi_from_period =
+    (< [p=名詞 l=今日|本日|昨日|明日|今朝|今夜|今晩|今週|今月|今年|日|晩|時代|頃|時期|初め|始め])
+    no:[p=助詞-格助詞 s=の]{blank}
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{token(s= p=空白)}
+    (> [p=助詞-格助詞 s=から])
+    (!> [p=助詞-格助詞 s=から] [!(p=補助記号 | l=一番|最も|特に|選ぶ|選択|抽出|指定)]*6 [l=一番|最も|特に|選ぶ|選択|抽出|指定])
+
+rule among.uchi_from_before =
+    (< [p=動詞|助動詞 f=連体形] [p=名詞 l=前])
+    no:[p=助詞-格助詞 s=の]{blank}
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{token(s= p=空白)}
+    (> [p=助詞-格助詞 s=から])
+
+rule among.uchi_from_stage =
+    (< [p=名詞 l=学年|学生|新人|代 | p=接尾辞-名詞的 s=生])
+    no:[p=助詞-格助詞 s=の]{blank}
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{token(l=時 k=トキ)}
+    (> [p=助詞-格助詞 s=から])
+    (!> [p=助詞-格助詞 s=から] [!(p=補助記号 | p=名詞-数詞 | l=一番|最も|特に|選ぶ|選出|選択|抽出|指名|募る|出す)]*6 [p=名詞-数詞 | l=一番|最も|特に|選ぶ|選出|選択|抽出|指名|募る|出す])
+
+rule among.uchi_from_time_span =
+    (< [p=名詞 !l=今 ex=time_span_noun !sc=time_boundary_noun|season_daypart_word|de_instant_noun] [p=助詞-格助詞 s=の])
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{token(l=内_안)}
+    (> [p=助詞-格助詞 s=から])
+    (!> [p=助詞-格助詞 s=から] [!(p=補助記号 | p=名詞-数詞 | l=一番|最も|特に|選ぶ|選択|抽出|指定)]*6 [p=名詞-数詞 | l=一番|最も|特に|選ぶ|選択|抽出|指定])
+
+rule among.uchi_time_span_pick =
+    (< [p=名詞 !l=今 ex=time_span_noun !sc=time_boundary_noun|season_daypart_word|de_instant_noun] [p=助詞-格助詞 s=の])
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{token(l=内_중)}
+    (> [p=助詞-格助詞 s=から])
+
+rule among.uchi_source_set =
+    (< [p=名詞 !%PERSON_WLSP !l=今 !nc=body|emotion !ex=time_span_noun !sc=time_boundary_noun|season_daypart_word | p=接尾辞-名詞的 !sc=name_honorific_suffix] [p=助詞-格助詞 s=の])
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち]{token(l=内_중)}
+    (> [p=助詞-格助詞 s=から])
+
+rule among.uchi_person_set =
+    (< [p=名詞|接尾辞-名詞的 %PERSON_WLSP] [p=助詞-格助詞 s=の])
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち]{token(l=内_중)}
+    (> [p=名詞])
+
+rule among.uchi_bracketed_set =
+    (< [p=補助記号-括弧閉])
+    [p=助詞-格助詞 s=の]{blank}
+    uchi:[p=名詞-普通名詞-副詞可能 l=内 s=うち|内]{token(l=内_중)}
 
 rule among.uchi_period_boundary =
     noun:[p=名詞 sc=time_boundary_noun|season_daypart_word|de_instant_noun]{blank}
@@ -55,10 +111,51 @@ rule among.uchi_state_person =
     (> [p=助詞 s=に|は|から])
     (!> [p=助詞 s=に|へ] [p=動詞 l=@UCHI_MOTION_VERBS | p=動詞 l=行く])
 
+rule among.na_no_niwa =
+    (< [p=助動詞 l=だ s=な f=連体形])
+    [p=助詞-準体助詞 s=の]{retag(名詞-普通名詞-一般, のに_데)}
+    [p=助詞-格助詞 s=に adj]{blank}
+    (> [p=助詞-係助詞 s=は|も])
+
+rule among.either_counted_of =
+    [p=助詞-格助詞 s=の]{blank}
+    [p=代名詞 l=何方 s=どちら|どっち]{token(p=連体詞 l="どちらか_중" t= f=)}
+    [p=助詞-副助詞 s=か adj]{blank}
+    (> [p=名詞-数詞 | p=名詞 l=一人|一方|片方|片一方|片側])
+    (!> [p=名詞-数詞]*5 [sc=duration_unit_lemma])
+
+rule among.either_counted =
+    [p=代名詞 l=何方 s=どちら|どっち]{token(p=連体詞 l="どちらか_둘 중" t= f=)}
+    [p=助詞-副助詞 s=か adj]{blank}
+    (> [p=名詞-数詞 | p=名詞 l=一人|一方|片方|片一方|片側])
+    (!> [p=名詞-数詞]*5 [sc=duration_unit_lemma])
+
+rule among.either_of =
+    [p=助詞-格助詞 s=の]{blank}
+    [p=代名詞 l=何方 s=どちら|どっち]{token(l="どちらか_중 하나" t= f=)}
+    [p=助詞-副助詞 s=か adj]{blank}
+    (> [p=助詞-格助詞 !s=と | p=助詞-係助詞|補助記号-読点|副詞 | p=助詞-副助詞 l=だけ|しか|ばかり|でも|まで | p=動詞 !l=知る|分かる|判る|聞く|尋ねる|迷う|言う|教える|確かめる|見分ける|覚える | p=助動詞 l=だ|です])
+
+rule among.either =
+    [p=代名詞 l=何方 s=どちら|どっち]{token(l="どちらか_둘 중 하나" t= f=)}
+    [p=助詞-副助詞 s=か adj]{blank}
+    (> [p=助詞-格助詞 !s=と | p=助詞-係助詞|補助記号-読点|副詞 | p=助詞-副助詞 l=だけ|しか|ばかり|でも|まで | p=動詞 !l=知る|分かる|判る|聞く|尋ねる|迷う|言う|教える|確かめる|見分ける|覚える | p=助動詞 l=だ|です])
+
 rule among.naka_mind_or_nature =
     (< [p=名詞 !p=名詞-固有名詞 wc=1.3|1.5 !wc=1.56|1.57 !nc=body !l=心|胸|頭] [p=助詞-格助詞 s=の])
     naka:[p=名詞-普通名詞-副詞可能 l=中 s=中|なか]{token(l=中_속)}
     (> [p=助詞 !s=で|から | p=補助記号])
+
+rule among.naka_superlative =
+    (< [l=最悪|最高|最低|最良|最強|特別] [p=助詞-格助詞 s=の])
+    naka:[p=名詞-普通名詞-副詞可能 l=中 s=中|なか]{retag(名詞-普通名詞-一般, 内_중)}
+    (> [p=助詞-格助詞 s=の])
+
+rule among.naka_condition =
+    (< [(p=形状詞-一般 | p=名詞-普通名詞-サ変形状詞可能 | p=名詞-普通名詞-形状詞可能 wc=1.1|1.3 | l=安定) !l=最悪|最高|最低|最良|最強|特別|空白|逆|純粋] [p=助詞-格助詞 s=の])
+    naka:[p=名詞-普通名詞-副詞可能 l=中 s=中|なか]{token(l=中_속)}
+    (> [p=助詞 !s=で|から | p=補助記号])
+    (!> [s=の] [p=名詞-数詞])
 
 rule among.naka_immersion =
     (< [p=名詞 sc=naka_immersion_noun | p=名詞 l=生命|命|人生|日常] [p=助詞-格助詞 s=の])
@@ -82,6 +179,19 @@ rule among.naka_kana_circumstance =
     (< [p=動詞|形容詞 f=連体形 | p=助動詞 f=連体形 !l=です|ます])
     naka:[p=名詞-普通名詞-副詞可能 l=中 k=ナカ]{token(l=中_가운데)}
     (> [!EOS !p=補助記号-句点 !s=!|?])
+
+rule among.aida_counted_duration =
+    (< [p=名詞-数詞] [sc=duration_unit_lemma] [s=間|ほど|くらい|ぐらい|程|位]?)
+    (!< [s=から|と|~|〜|-|–|—] [p=名詞-数詞]* [sc=duration_unit_lemma] [s=間|ほど|くらい|ぐらい|程|位]?)
+    no:[p=助詞-格助詞 s=の]{blank}
+    aida:[p=名詞-普通名詞-副詞可能 l=間 s=間|あいだ]{token(l=間_동안)}
+    (!> [p=助詞-格助詞 s=に|で])
+
+rule among.aida_counted_span =
+    (< [p=名詞-数詞] [sc=duration_unit_lemma] [s=間|ほど|くらい|ぐらい|程|位]?)
+    (!< [s=から|と|~|〜|-|–|—] [p=名詞-数詞]* [sc=duration_unit_lemma] [s=間|ほど|くらい|ぐらい|程|位]?)
+    no:[p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞-普通名詞-副詞可能 l=間 s=間|あいだ] [p=助詞-格助詞 s=に|で])
 
 rule among.aida_time_span_noun =
     (< [!p=名詞-数詞])

@@ -2,6 +2,28 @@ phase analysis
 
 use common::pos::{@HONORIFIC_PREFIXES}
 
+rule verb_noun_suru.excreta_contracted =
+    a:[p=名詞 l=うんこする f=終止形-撥音便]
+    => a => split(token(s=うんこ p=名詞-普通名詞-一般 l=うんこ t= f= k=ウンコ fresh=和) + token(s=$a.s[3:] p=動詞-非自立可能 l=為る t=サ行変格 f=終止形-一般 fresh=和))
+
+rule verb_noun_suru.excreta_joined =
+    a:[p=名詞 l=うんこする]
+    => a => split(token(s=うんこ p=名詞-普通名詞-一般 l=うんこ t= f= k=ウンコ fresh=和) + token(s=$a.s[3:] p=動詞-非自立可能 l=為る t=サ行変格 f=$a.f fresh=和))
+
+rule verb_noun_suru.vomit_slang =
+    a:[p=名詞 l=げろ]
+    b:[p=動詞-非自立可能 l=為る adj]
+    => a, b => merge(s=$s p=動詞-一般 l=吐く t=$b.t f=$b.f k= fresh=和)
+
+rule verb_noun_suru.renyou_noun_verb =
+    (< [p=名詞|形状詞|形容詞|代名詞|接頭辞 !l=御])
+    noun:[p=名詞|動詞 l=落ち|落ちる|切れ|切れる|抜け|抜ける|漏れ|漏れる s=落ち|おち|切れ|きれ|ぎれ|ギレ|抜け|ぬけ|漏れ|もれ]
+    suru:[p=動詞-非自立可能 l=為る adj]
+    => noun, suru if l=落ち|落ちる => merge(s=$s p=動詞-一般 l=落ちる t=上一段-タ行 f=$suru.f k=オチ)
+       noun, suru if l=切れ|切れる => merge(s=$s p=動詞-一般 l=切れる t=下一段-ラ行 f=$suru.f k=キレ)
+       noun, suru if l=抜け|抜ける => merge(s=$s p=動詞-一般 l=抜ける t=下一段-カ行 f=$suru.f k=ヌケ)
+       noun, suru => merge(s=$s p=動詞-一般 l=漏れる t=下一段-ラ行 f=$suru.f k=モレ)
+
 rule verb_noun_suru.classical_tai =
     verb:[p=動詞 f=連用形 !fk=fused]
     taki:[p=名詞-普通名詞-一般 l=滝 s=たき adj]{token(p=助動詞 l=たい t=助動詞-タイ f=連体形-一般 k=タキ)}
@@ -24,6 +46,24 @@ rule verb_noun_suru.merge =
     verb:[p=動詞-一般 f=連用形 !fk=fused]
     suru:[p=動詞-非自立可能 l=為る s=し f=連用形 !fk=fused adj]
     (> [!(p=名詞|代名詞)])
+    where !(-1: s=@HONORIFIC_PREFIXES && verb: adj)
+    => verb, suru => merge(s=$s p=$verb.p l=$verb.l t=$verb.t f=$suru.f k=$verb.k$suru.k)
+
+rule verb_noun_suru.object_writing =
+    (< [p=名詞-普通名詞-一般|名詞-普通名詞-サ変可能])
+    verb:[p=動詞-一般 l=書く|読む f=連用形]
+    suru:[p=動詞-非自立可能 l=為る]
+    => verb, suru => merge(s=$s p=$verb.p l=$verb.l t=$verb.t f=$suru.f k=$verb.k$suru.k)
+
+rule verb_noun_suru.object_setup =
+    (< [p=名詞-普通名詞-一般|名詞-普通名詞-サ変可能])
+    tate:[p=名詞-普通名詞-助数詞可能 s=立て]
+    suru:[p=動詞-非自立可能 l=為る]
+    => tate, suru => merge(s=$s p=動詞-一般 l=立てる t=下一段-タ行 f=$suru.f k=タテ)
+
+rule verb_noun_suru.merge_other_form =
+    verb:[p=動詞-一般 f=連用形 !fk=fused]
+    suru:[p=動詞-非自立可能 l=為る s=する|すれ|しろ|せよ|しよ|しよう|さ|せ !fk=fused adj | p=動詞-非自立可能 l=為る s=し f=未然形 !fk=fused adj]
     where !(-1: s=@HONORIFIC_PREFIXES && verb: adj)
     => verb, suru => merge(s=$s p=$verb.p l=$verb.l t=$verb.t f=$suru.f k=$verb.k$suru.k)
 

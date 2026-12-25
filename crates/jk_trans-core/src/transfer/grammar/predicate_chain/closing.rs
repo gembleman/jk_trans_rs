@@ -349,9 +349,10 @@ pub fn adnominal_kind_before(next_content_first_token: Option<&Token>) -> (Frame
     if token.is_lemma(pos::NOUN, "筈") {
         return (FrameEnding::ADNOMINAL_DAKE, "chain.hazu_adnominal");
     }
-    if ["前", sense_keys::YUE_TTAEMUN, sense_keys::NASHI_EOPGI]
-        .iter()
-        .any(|&head| token.is_lemma(pos::NOUN, head))
+    if !token.is_lemma(pos::NOUN, sense_keys::MAE_AP)
+        && ["前", sense_keys::YUE_TTAEMUN, sense_keys::NASHI_EOPGI]
+            .iter()
+            .any(|&head| token.is_lemma(pos::NOUN, head))
     {
         return (FrameEnding::NOMINALIZED, "chain.bare_nominalized");
     }
@@ -374,6 +375,10 @@ fn is_verbal_prospective_head(token: Option<&Token>) -> bool {
                 crate::semantic_class::SemClass::VerbalProspectiveHead,
             ) || crate::head_noun_tense::takes_prospective_verb(t.lemma.without_gloss()))
     })
+}
+
+pub fn heads_content_clause(noun: &Token) -> bool {
+    is_prospective_head_noun_in_any_sense(noun) || is_verbal_prospective_head(Some(noun))
 }
 
 pub fn adnominal_kind_before_wake(

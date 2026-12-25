@@ -1,0 +1,38 @@
+phase analysis
+
+rule ki_and_ge.nasa_kanji_ge =
+    (< [p=名詞])
+    na:[p=形容詞-非自立可能|助動詞 s=な]
+    sa:[p=接尾辞-名詞的|助詞-終助詞 s=さ adj]
+    [p=名詞-普通名詞-一般 s=気]{token(p=形状詞-助動詞語幹 l=そう-様態 t= f=)}
+    [s=に]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ)}
+    => na, sa => merge(s=$s p=形容詞-非自立可能 l=無い t=形容詞 f=語幹-サ)
+
+rule ki_and_ge.nasage =
+    (< [p=名詞])
+    na:[p=形容詞-非自立可能|助動詞 s=な]
+    sage:[p=名詞-普通名詞-一般 s=さげ adj]
+    [s=に]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ)}
+    => na, sage => split(token(s=なさ p=形容詞-非自立可能 l=無い t=形容詞 f=語幹-サ) + token(s=げ p=形状詞-助動詞語幹 l=そう-様態 t= f=))
+
+rule ki_and_ge.ta_ge =
+    (< [p=動詞 f=連用形-一般])
+    [p=助詞-接続助詞|助動詞 s=た]{token(p=助動詞 l=たい t=助動詞-タイ f=語幹-一般)}
+    [p=動詞-非自立可能|名詞-普通名詞-一般 s=げ|気]{token(p=形状詞-助動詞語幹 l=そう-様態 t= f=)}
+    [p=助詞-格助詞 s=に]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ)}
+    (!> [p=動詞 l=為る|成る])
+
+rule ki_and_ge.adjective_kanji_ge =
+    (< [p=形容詞 f=語幹-一般|連体形-省略|語幹-サ])
+    [p=名詞-普通名詞-一般 s=気]{token(p=形状詞-助動詞語幹 l=そう-様態 t= f=)}
+    [p=助詞-格助詞 s=に]{token(p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ)}
+
+rule ki_and_ge.adjective_kanji_ge_da =
+    (< [p=形容詞 f=語幹-一般|連体形-省略|語幹-サ])
+    [p=名詞-普通名詞-一般 s=気]{token(p=形状詞-助動詞語幹 l=そう-様態 t= f=)}
+    (> [p=助動詞 l=だ])
+
+rule ki_and_ge.yaruki_ni_naru =
+    [p=名詞 s=やる気]{split(token(s=やる p=動詞-非自立可能 l=遣る t=五段-ラ行 f=連体形-一般 k=ヤル fresh) + token(s=気 p=名詞-普通名詞-一般 l=気 t= f= k=キ fresh))}
+    [s=に]{token(p=助詞-格助詞 l=に t= f=)}
+    (> [p=動詞 l=成る|生る])

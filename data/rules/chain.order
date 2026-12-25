@@ -9,6 +9,7 @@ ki_ga_suru L
 obligation_quote L
 de_nai_prohibit L
 kill_threat L
+kill_threat_reason L
 pledge_quote L
 de_ii_settle L
 tara_tte L
@@ -110,6 +111,7 @@ zu_prohibition H
 zu_parallel_also L
 zu_copula_also L
 negation C
+potential_negative_request C
 conjecture_after_negation_past L
 dake_kamo H
 bare_kamo H
@@ -127,6 +129,7 @@ permission_te L
 inner_permission L
 negative_permission_yokunai L
 naide_ha_nai L
+desiderative_passive_aversion L
 desiderative L
 desiderative_naru L
 desiderative_ha_negation L

@@ -69,13 +69,36 @@ fn humble_suru_noun_verb(dictionary: &Dictionary, aux_lemma: &str, base_tokens: 
     let [prefix, noun] = base_tokens else {
         return None;
     };
-    if !semantic_class::has(aux_lemma, SemClass::SuruAuxLemma)
-        || !prefix.is_go_prefix()
-        || is_suru_capable_noun(noun)
-    {
+    if !semantic_class::has(aux_lemma, SemClass::SuruAuxLemma) {
+        return None;
+    }
+    humble_noun_verb(dictionary, prefix, noun)
+}
+
+fn humble_noun_verb(dictionary: &Dictionary, prefix: &Token, noun: &Token) -> Option<Token> {
+    if !prefix.is_go_prefix() || is_suru_capable_noun(noun) {
         return None;
     }
     crate::transfer::bunsetsu::known_humble_verb(Some(dictionary), noun)
+}
+
+pub(super) fn verb_noun_potential_stem(
+    dictionary: &Dictionary,
+    content_tokens: &[Token],
+) -> Option<Stem> {
+    let verb = match content_tokens {
+        [prefix, noun, _dekiru] => humble_noun_verb(dictionary, prefix, noun)?,
+        [noun, _dekiru] if !is_suru_capable_noun(noun) => {
+            crate::transfer::bunsetsu::known_humble_verb(Some(dictionary), noun)?
+        }
+        _ => return None,
+    };
+    let row = content_word_row(dictionary, &verb)?;
+    let kind = row.entry.kind.unwrap_or(PredKind::Action);
+    if is_unusable_predicate_entry(row.entry, kind) {
+        return None;
+    }
+    Stem::from_entry(row.realize(), kind).map(|stem| potential_stem(&stem))
 }
 
 pub fn aux_verb_stem(
@@ -110,7 +133,6 @@ pub fn aux_verb_stem(
         }
     }
     if aux_lemma == "為さる"
-        && is_suru_capable_noun(base)
         && let Some(stem) = honorific_sahen_stem(dictionary, content_tokens, unknown_words)
     {
         return Some(stem);

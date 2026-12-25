@@ -1,0 +1,12 @@
+phase analysis
+
+rule kata_run_head.described_name =
+    [p=助動詞 l=た|だ s=た|だ]{token(f=連体形-一般)}
+    (> [p=助詞|接頭辞 s=モ|ミ] [p=名詞 s:kata adj s:any[2:]])
+
+rule kata_run_head.torn_name =
+    (!< [s[-1:]:kata | p=代名詞])
+    head:[p=助詞|接頭辞|助動詞 s=モ|ミ|ノ|ニ|ト|ハ|ヤ|カ|ナ|ネ|デ|タ|ダ|ワ|ヨ|サ|ゾ]
+    rest:[p=名詞 s:kata adj s:any[2:]]
+    (!> [s[:1]:kata])
+    => head, rest => merge(s=$s p=名詞-固有名詞-人名-名 l=$s t= f= k=$s fresh)

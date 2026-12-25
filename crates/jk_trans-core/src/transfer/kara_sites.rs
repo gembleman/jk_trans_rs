@@ -1,6 +1,7 @@
 use super::line::Line;
 use crate::adopt_policy::escape_tsv_cell;
 use crate::kara_intent;
+use crate::markup::MarkedLine;
 
 const FEATURE_SEPARATOR: &str = "\u{1f}";
 
@@ -11,7 +12,7 @@ pub struct KaraSite {
     features: Vec<String>,
 }
 
-fn original_char_end(line: Line, token: usize) -> usize {
+pub(super) fn original_char_end(line: Line, token: usize) -> usize {
     let document = line.document();
     let tail = document.original_tail_after(line.source_end(token));
     document.original_source().chars().count() - tail.chars().count()
@@ -30,6 +31,10 @@ impl KaraSite {
                 Self { end: original_char_end(line, at), logit, features }
             })
             .collect()
+    }
+
+    pub fn return_markup(&mut self, marked: &MarkedLine) {
+        self.end = marked.raw_char_end(self.end);
     }
 
     pub fn tsv_row(&self, line_number: usize) -> String {

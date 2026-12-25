@@ -1,5 +1,25 @@
 phase analysis
 
+rule called_with.stretched_kana =
+    (!< [p=動詞|助動詞])
+    a:[s=れ|り|る|ろ|に|ゆ|み|め|く|こ|け|き|ひ|ふ|ほ|の|そ|し|ち|つ|た|と|む|や|ら]
+    bar:[p=補助記号 s=ー adj]
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+    (!> [p=動詞 l=為る|遣る])
+    => a, bar => merge(s=$s p=名詞-固有名詞-人名-名 l=$a.s|kata t= f= k=$a.s|kata fresh)
+
+rule called_with.stretched_grandpa =
+    a:[p=名詞-普通名詞-一般 s=おじ|じ]
+    bar:[p=補助記号 s=ー adj]
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+    => a, bar => merge(s=$s p=名詞-普通名詞-一般 l=爺 t= f= k=ジイ fresh)
+
+rule called_with.stretched_grandma =
+    a:[p=名詞-普通名詞-一般 s=おば|ば]
+    bar:[p=補助記号 s=ー adj]
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+    => a, bar => merge(s=$s p=名詞-普通名詞-一般 l=婆 t= f= k=バア fresh)
+
 rule called_with.brother =
     (< [BOS | p=補助記号|助詞|接続詞|接頭辞])
     kin:[p=副詞|感動詞|助詞-終助詞 os=にー|にい|にぃ]{token(p=名詞-普通名詞-一般 l=兄 t= f=)}
@@ -20,10 +40,26 @@ rule called_with.mother =
     kin:[p=副詞|感動詞|助詞-終助詞 os=かー|かあ|かぁ]{token(p=名詞-普通名詞-一般 l=母 t= f=)}
     chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
 
+rule called_with.grandpa =
+    (< [BOS | p=補助記号|助詞|接続詞|接頭辞])
+    kin:[p=副詞|感動詞|助詞-終助詞 os=じー|じい|じぃ]{token(p=名詞-普通名詞-一般 l=爺 t= f=)}
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+
+rule called_with.grandma =
+    (< [BOS | p=補助記号|助詞|接続詞|接頭辞])
+    kin:[p=副詞|感動詞|助詞-終助詞 os=ばー|ばあ|ばぁ]{token(p=名詞-普通名詞-一般 l=婆 t= f=)}
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+
+rule called_with.cute_kid =
+    (< [p=形容詞 f=連体形-一般])
+    [p=名詞-普通名詞-一般 l=子]
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+
 rule called_with.split =
     (< [BOS | p=補助記号|助詞|接続詞|名詞|感動詞])
     name:[p=感動詞|副詞|名詞-固有名詞-人名 s:hira|"ー"[2:4] s=ー$|っ$]{token(p=名詞-固有名詞-人名-名 l=$name.s|kata t= f= k=$name.s|kata)}
     chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+    (!> [p=動詞 l=為る|遣る])
 
 rule called_with.father =
     father:[p=名詞 s=とう l=疾う]{lemma("父")}
@@ -33,3 +69,56 @@ rule called_with.acting_group =
     act:[p=動詞-一般 f=連用形-一般 !fk=fused]{token(f=連体形-一般)}
     [p=名詞 s=組|班 adj]
     (> [EOS | p=補助記号|助詞|助動詞 !s=を])
+
+rule called_with.person =
+    [p=名詞-固有名詞-人名]
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+
+rule called_with.kin =
+    [p=名詞 sc=kin_ending_noun|sibling_noun]
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+
+rule called_with.katakana_piece =
+    (< [BOS | p=補助記号|助詞|接続詞|感動詞|接頭辞])
+    [p=名詞-普通名詞-一般 !nc=body|food|garment|activity|abstract|event|medium|manner|cause|tool s:kata]
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+
+rule called_with.katakana_name =
+    [p=副詞|名詞-固有名詞-一般 s:kata]
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+
+rule called_with.name_kanji =
+    (< [BOS | p=補助記号|接尾辞|接頭辞 | p=名詞 !p=名詞-数詞 | p=助詞 !s=の|を])
+    [p=名詞-普通名詞-一般 !nc=body|food|garment|activity|abstract|event|medium|manner|cause s:kanji[1:2] !l=地|会|色|水|湯|鍵 !sc=formal_noun|formal_noun_lemma]
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+
+rule called_with.name_talk_partner =
+    (< [p=名詞 !p=名詞-数詞 s:kanji[1:2]])
+    [p=名詞-普通名詞 s:kanji[1:3]]
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+    (> [p=副詞|接頭辞|代名詞|助詞-副助詞]*3? [l=遊ぶ|話す|会う|会話|デート|結婚|付き合う|一緒|別れる|喧嘩|仲良し])
+
+rule called_with.name_end_kanji =
+    (< [p=名詞 !p=名詞-数詞|名詞-普通名詞-副詞可能])
+    [p=名詞-普通名詞-副詞可能|名詞-普通名詞-助数詞可能 s:kanji[1:2] !l=度|回|分|今|時|晩|朝|前|後|中]
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}
+
+rule called_with.katakana_tte =
+    name:[p=副詞 s:kata]{token(p=名詞-固有名詞-人名-名 l=$name.s t= f=)}
+    (> [p=助詞-副助詞 s=って] [p=動詞 l=呼ぶ|名付ける])
+    anchor name: s=*
+
+rule called_with.named_tte =
+    (< [p=名詞 | p=副詞 s:kata])
+    tte:[p=助詞-副助詞 s=って]{retag(助詞-格助詞, と)}
+    [p=動詞 l=名付ける]
+    (> [EOS | p=補助記号|助動詞|助詞])
+
+rule called_with.icchan =
+    called:[p=副詞 s=いっちゃん]{split(token(s=いっ p=名詞-固有名詞-人名-名 l=イッ t= f= k=イッ fresh) + token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh))}
+    (> [EOS | p=助詞|補助記号|助動詞|接尾辞|接続詞|感動詞])
+
+rule called_with.name_end_no =
+    (< [p=名詞])
+    [p=助詞 s=乃]
+    chanto:[p=副詞 s=ちゃんと adj]{split(token(s=ちゃん p=接尾辞-名詞的-一般 l=ちゃん t= f= k=チャン fresh) + token(s=と p=助詞-格助詞 l=と t= f= k=ト fresh))}

@@ -1,8 +1,12 @@
 use super::*;
+use crate::native_passive::{NativePassiveForm, native_passive_form};
 use crate::sahen_passive::{
     BADA_PASSIVE_STEM, DANG_PASSIVE_STEM, DOE_PASSIVE_STEM, SahenPassive, SahenPassiveForm,
 };
+use crate::noun_class::{NounClass, token_noun_classes};
 use crate::transfer::grammar::ResultComplement;
+use crate::transfer::grammar::nominal_chain::role::argument_is_person;
+use crate::verb_transitivity::transitivity_of_verb;
 
 pub struct PassiveSite<'a> {
     pub dictionary: &'a Dictionary,
@@ -42,6 +46,7 @@ const PASSIVE_STAGES: &[PassiveStage] = &[
     sakeru_no_passive,
     nameru_belittled,
     semeru_blamed,
+    native_verb_passive,
 ];
 
 pub fn lexical_passive_stem(site: &PassiveSite<'_>) -> Option<Stem> {
@@ -63,6 +68,43 @@ pub fn attached_host_tokens<'t>(head: &PredicateHead<'t>) -> &'t [Token] {
         return &[];
     }
     head.ctx.host_before(head.bunsetsu).map_or(&[], |host| host.content(head.tokens))
+}
+
+fn native_verb_passive(site: &PassiveSite<'_>) -> PassiveStep {
+    let without_object = !site.ctx.before.object() && !site.ctx.scope.object_before;
+    if site.is_suru_bunsetsu || site.ctx.suru_passive.is_some() || !without_object {
+        return PassiveStep::Pass;
+    }
+    let Some(form) = site
+        .content_tokens
+        .last()
+        .filter(|verb| verb.is(pos::VERB))
+        .and_then(|verb| native_passive_form(verb.lemma_untagged()))
+    else {
+        return PassiveStep::Pass;
+    };
+    let Some(noun) = verbal_noun(&site.stem.text) else {
+        return PassiveStep::Pass;
+    };
+    let dictionary_passive = passive_lexical_stem_from_dictionary(
+        site.dictionary,
+        &[],
+        site.content_tokens,
+        site.function_tokens,
+    );
+    let takes_passive_aux = site.function_tokens.first().is_some_and(Token::is_passive_aux);
+    if dictionary_passive.is_some() || !takes_passive_aux {
+        return PassiveStep::Pass;
+    }
+    PassiveStep::Resolve(Some(match form {
+        NativePassiveForm::Bada => bada_passive(site.stem, noun),
+        NativePassiveForm::Dang => dang_passive(site.stem, noun),
+    }))
+}
+
+fn verbal_noun(stem_text: &str) -> Option<&str> {
+    let from_adjective = crate::gloss_shape::is_a_hada(&format!("{stem_text}다"));
+    stem_text.strip_suffix('하').filter(|noun| !noun.is_empty() && !from_adjective)
 }
 
 fn suru_passive_role(site: &PassiveSite<'_>) -> PassiveStep {
@@ -154,14 +196,116 @@ fn suru_lexical(site: &PassiveSite<'_>) -> PassiveStep {
 }
 
 fn sahen_host_row(site: &PassiveSite<'_>) -> Option<SahenPassive> {
-    sahen_passive_form(site.ctx, site.content_tokens, site.is_suru_bunsetsu)
+    let row = sahen_passive_form(site.ctx, site.content_tokens, site.is_suru_bunsetsu)?;
+    let host = if site.is_suru_bunsetsu {
+        site.content_tokens.iter().rev().nth(1)
+    } else {
+        site.host_tokens.last()
+    };
+    let transitivity = host.and_then(|noun| transitivity_of_verb(noun.lemma_base()));
+    let scope = &site.ctx.scope;
+    let doer_written = scope.passive_agent_before() || scope.agent_active_node.is_some();
+    Some(row.counted_for_doer(doer_written, transitivity))
 }
 
 fn sahen_table_passive(site: &PassiveSite<'_>) -> PassiveStep {
     match sahen_host_row(site) {
+        Some(row) if row.yields_plain_passive() && !person_undergoes(site) => {
+            sahen_form_step(site, SahenPassiveForm::Doe)
+        }
+        Some(row) if row.form == SahenPassiveForm::Dang && thing_undergoes(site) => {
+            sahen_form_step(site, SahenPassiveForm::Doe)
+        }
         Some(row) if row.source.precedes_dictionary() => sahen_form_step(site, row.form),
         _ => PassiveStep::Pass,
     }
+}
+
+fn names_person_nearby(site: &PassiveSite<'_>) -> bool {
+    let scope = &site.ctx.scope;
+    scope.third_person_ni_person_before || scope.second_person_ni_before || site.ctx.before.agent_near()
+}
+
+fn person_undergoes(site: &PassiveSite<'_>) -> bool {
+    let scope = &site.ctx.scope;
+    let subject = subject_of(site);
+    scope.passive_agent_before()
+        || scope.agent_active_node.is_some()
+        || (subject != PassiveSubject::Thing && names_person_nearby(site))
+        || scope.object_before
+        || site.function_tokens.iter().any(|token| token.is_lemma(pos::AUX_VERB, "たい"))
+        || site
+            .ctx
+            .adnominal_head_content_first_token
+            .is_some_and(|head| argument_is_person(std::slice::from_ref(head)))
+        || subject == PassiveSubject::Person
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PassiveSubject {
+    Person,
+    Thing,
+    Unmarked,
+}
+
+#[derive(Clone, Copy)]
+enum SubjectMark {
+    Nominative,
+    Topic,
+}
+
+fn subject_mark(function: &[Token]) -> Option<SubjectMark> {
+    let (particle, before) = function.split_last()?;
+    if particle.is_ga_case_particle() {
+        return Some(SubjectMark::Nominative);
+    }
+    let bare_topic =
+        particle.is(pos::BINDING_PARTICLE) && !before.iter().any(|token| token.is(pos::CASE_PARTICLE));
+    bare_topic.then_some(SubjectMark::Topic)
+}
+
+fn subject_of(site: &PassiveSite<'_>) -> PassiveSubject {
+    let Some((env, predicate)) = site.ctx.prev.lazy.env_and_index() else {
+        return PassiveSubject::Unmarked;
+    };
+    let mut subject = PassiveSubject::Unmarked;
+    let mut person_topic = false;
+    for segment in env.kakari.dependents(predicate).chain(predicate.checked_sub(1)) {
+        let bunsetsu = &env.segments[segment];
+        let Some(mark) = subject_mark(bunsetsu.function(env.tokens)) else { continue };
+        let is_person = || argument_is_person(bunsetsu.content(env.tokens));
+        match mark {
+            SubjectMark::Nominative if is_person() => return PassiveSubject::Person,
+            SubjectMark::Nominative => subject = PassiveSubject::Thing,
+            SubjectMark::Topic => person_topic |= is_person(),
+        }
+    }
+    if subject == PassiveSubject::Unmarked && person_topic { PassiveSubject::Person } else { subject }
+}
+
+fn thing_undergoes(site: &PassiveSite<'_>) -> bool {
+    !site.ctx.before.agent_near() && !site.ctx.scope.object_before && has_subject(site, names_a_thing)
+}
+
+fn names_a_thing(content: &[Token]) -> bool {
+    let feels_or_acts = |class: &NounClass| {
+        class.is_animate() || matches!(class, NounClass::Group | NounClass::Org | NounClass::Body)
+    };
+    content.last().is_some_and(|noun| {
+        let classes = token_noun_classes(noun);
+        noun.is(pos::NOUN_COMMON)
+            && classes.iter().any(|class| *class != NounClass::Time)
+            && !classes.iter().any(feels_or_acts)
+    }) && !argument_is_person(content)
+}
+
+fn has_subject(site: &PassiveSite<'_>, wanted: fn(&[Token]) -> bool) -> bool {
+    site.ctx.prev.lazy.env_and_index().is_some_and(|(env, predicate)| {
+        env.kakari.dependents(predicate).chain(predicate.checked_sub(1)).any(|segment| {
+            let bunsetsu = &env.segments[segment];
+            subject_mark(bunsetsu.function(env.tokens)).is_some() && wanted(bunsetsu.content(env.tokens))
+        })
+    })
 }
 
 fn sahen_dictionary_passive(site: &PassiveSite<'_>) -> PassiveStep {

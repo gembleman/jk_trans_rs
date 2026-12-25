@@ -9,6 +9,10 @@ cond PLAIN_PREDICATE_END_NOT_DESU = (p=動詞 | p=形容詞 | p=助動詞 !l=だ
 
 cond TOTALITY_PREDICATE_FOLLOW = (p=動詞 | p=名詞-普通名詞-サ変可能) !sc=quote_verb_say|quote_verb_name|quote_suru|symmetric_relation !l=成る
 
+cond PARTNER_PREDICATE = l=話す|会う|仲|戦う|遊ぶ|喧嘩|約束|相談|付き合う|別れる|結婚|握手|争う|仲良く|仲良し|話し合う|協力|交流|対立|会話|関係|違う|異なる|交渉|決闘|一緒|再会|対決|対話|一致|共存|連絡|交信|遭遇|融合|連動|乾杯|協調|触れ合う|語り合う|知り合う|出会う|向き合う|分かり合う|譲り合う|仲直り|手合わせ|喋る|連む|絡む
+
+cond NOT_TOTALITY_PREDICATE = %PARTNER_PREDICATE | sc=quote_verb_say|quote_verb_name|quote_suru | l=言う|呼ぶ|思う|思える|考える|成る|見える|聞く | l=有る f=意志推量形
+
 cond NEGATION_PREDICATE_END = (p=形容詞|助動詞 l=ない|無い f=終止形|連体形|連用形-促音便 | p=形容詞 l=ない|無い f=連用形 | p=助動詞 l=ず f=連用形|終止形)
 
 list SPAN_NOUNS = 一ヶ月|ひと月|ひとつき|半年|半月|数日|数週間|数ヶ月|数年|数時間|数十年|何日|何年|何ヶ月
@@ -30,7 +34,7 @@ pat MAGARU_AFTER_KADO = [p=名詞 s=角|カド|かど]
 
 pat OMOI_AFTER_ADJECTIVE = [p=形容詞 !l=@PLEASANT_ADJECTIVES f=連体]
 
-pat OMOI_AFTER_NA_ADJECTIVE = [p=形状詞] [p=助動詞 l=だ s=な f=連体]
+pat OMOI_AFTER_NA_ADJECTIVE = [p=形状詞 | p=名詞-普通名詞-形状詞可能] [p=助動詞 l=だ s=な f=連体]
 
 pat OMOI_AFTER_DEMONSTRATIVE = [p=連体詞 l=同じ|そんな|こんな|あんな|どんな | p=動詞 l=言う s=いう|言う f=連体]
 
@@ -67,4 +71,12 @@ cond POLITE_ENDING_WORD = p=助動詞 l=です|ます | p=動詞 l=下さる|御
 
 cond SENTENCE_STOP_MARK = p=補助記号-句点|補助記号-括弧閉
 
+cond FORBIDDABLE_ACT_VERB = l=聞く|見る|触る|動く|動かす|揉む|入れる|引っ張る|逃げる|吸う|弄る|囁く|嗅ぐ|撫でる|遊ぶ|嘗める|取る|押し付ける|擦る|噛む|抓る|摘む|抱き付く|吹き掛ける|苛める
+
 cond PLAIN_SENTENCE_CLOSE = p=動詞|形容詞 f=終止形|連体形 | p=助動詞 !l=です !l=ます f=終止形|連体形 | p=助詞-終助詞
+
+list NAKA_INSIDE_VERBS = 眠る|寝る|暮らす|住む|過ごす|隠れる|埋もれる|泳ぐ|遊ぶ|生きる|迷う|消える|溺れる|座る|育つ|揉まれる|包まれる|囲まれる
+list NAKA_SET_COUNTERS = つ|人|個|本|冊|匹|枚|名|種|種類|社|点|作|品
+cond NAKA_SET_HEAD = p=名詞|形状詞|副詞 l=沢山|多く|数多|大勢|多数|複数|幾つも|いくつも
+cond NI_TIME_GAP = p=副詞|補助記号-読点|名詞-数詞|名詞-普通名詞-副詞可能|接尾辞-名詞的-助数詞|接尾辞-名詞的-副詞可能|名詞-普通名詞-助数詞可能 | p=名詞 wc=1.16 | p=形容詞 l=長い | p=名詞 l=事 | p=助詞-係助詞|助詞-格助詞|助詞-副助詞 s=も|の|ほど|ばかり
+list MIMETIC_QUOTE_VERB = 言う|いう|思う|考える|呼ぶ|尋ねる|訊く|問う|返す|切り出す|漏らす|零す|告げる|繰り返す|頷く

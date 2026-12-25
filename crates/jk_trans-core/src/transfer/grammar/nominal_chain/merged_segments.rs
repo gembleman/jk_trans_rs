@@ -358,7 +358,36 @@ fn toiu_doubt(before_to: &[Token], asks: bool) -> Option<Inflection> {
     })
 }
 
+fn toiu_cause(before_to: &[Token]) -> Option<Inflection> {
+    let [clause @ .., to, _iu] = before_to else {
+        return None;
+    };
+    let clause = match clause {
+        [rest @ .., da] if da.is_da_aux() && da.form.is(JaForm::Terminal) => rest,
+        all => all,
+    };
+    let [clause @ .., kara] = clause else {
+        return None;
+    };
+    if !(kara.is_surface(pos::CONJUNCTIVE_PARTICLE, "から")
+        && to.is_surface(pos::CASE_PARTICLE, "と"))
+    {
+        return None;
+    }
+    let mut inflection = Inflection::plain(ir::CAUSE_QUOTE_ADNOMINAL, "chain.cause_toiu_nominal");
+    if clause.iter().any(Token::is_ta_aux) {
+        inflection = inflection.with_tense(Tense::Past);
+    }
+    if let Some(tense) = negated_copula_tense(clause) {
+        inflection = inflection.with_polarity(Polarity::Negative).with_tense(tense);
+    }
+    Some(inflection)
+}
+
 fn toiu_inflection(before_to: &[Token], asks: bool) -> Inflection {
+    if let Some(cause) = toiu_cause(before_to) {
+        return cause;
+    }
     if let Some(doubted) = toiu_doubt(before_to, asks) {
         return doubted;
     }
@@ -394,6 +423,17 @@ fn toiu_inflection(before_to: &[Token], asks: bool) -> Inflection {
 
 fn denies_in_another_way(before_to: &[Token]) -> bool {
     matches!(before_to, [clause @ .., _to, _iu] if after_copula_negation(clause).is_some())
+}
+
+fn toiu_hearsay_chain(content: &[Token], noun: &str) -> NominalChainMatch {
+    let stem = lexical_rashii_stem(content, noun)
+        .filter(|_| content.len() == 1)
+        .unwrap_or_else(|| RashiiStem::inferential(noun));
+    NominalChainMatch::predicate(
+        Stem::lexical(stem.text, PredKind::Descriptive),
+        Inflection::plain(ir::quote_adnominal(QuoteMood::Declarative), "chain.quote_toiu_nominal"),
+        "chain.quote_toiu_nominal",
+    )
 }
 
 fn try_toiu_nominal(p: &MergedProbe) -> NominalStageStep {
@@ -438,7 +478,28 @@ fn try_toiu_nominal(p: &MergedProbe) -> NominalStageStep {
     if limited {
         before_to = &before_to[1..];
     }
-    let inflection = toiu_inflection(before_to, asks);
+    if let [rashii, to, _iu] = before_to
+        && rashii.lemma_untagged() == "らしい"
+        && rashii.form.is_dictionary_form()
+        && marks_quote(to)
+        && let Some(noun) = join_nominal_words(&words)
+    {
+        return decide(toiu_hearsay_chain(content_tokens, &noun));
+    }
+    let mut inflection = toiu_inflection(before_to, asks);
+    if let [clause @ .., kara, to, _iu] = before_to
+        && kara.is_surface(pos::CONJUNCTIVE_PARTICLE, "から")
+        && marks_quote(to)
+        && p.quote_next.quote.reason_formal_head()
+    {
+        inflection.replace_ending(ir::CAUSE_QUOTE_ADNOMINAL);
+        if clause.iter().any(Token::is_ta_aux) {
+            inflection = inflection.with_tense(Tense::Past);
+        }
+        if toiu_clause_negated(clause) {
+            inflection = inflection.with_polarity(Polarity::Negative);
+        }
+    }
     if inflection.polarity != Polarity::Negative && denies_in_another_way(before_to) {
         return NominalStageStep::Pass;
     }
@@ -793,6 +854,7 @@ impl YouNiHost {
                 stem.attach_eu(follow.directive_tail())
             }
             YouNiEnding::Purpose | YouNiEnding::RowManner => stem.attach("도록"),
+            YouNiEnding::Likeness => stem.attach("듯이"),
         }
     }
 }

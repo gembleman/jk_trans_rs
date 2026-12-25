@@ -10,7 +10,7 @@ mod cessation;
 type PredicateChain = grammar::predicate_chain::PredicateChainMatch;
 
 #[derive(Clone, Copy, Eq, PartialEq)]
-enum ClauseLookback {
+pub(super) enum ClauseLookback {
     Counterfactual,
     Barrier,
     Passable,
@@ -230,6 +230,7 @@ impl TransferPlanner<'_> {
         let ask_stem = if collocation.is_none() {
             self.name_quote_stem(tokens, segment)
                 .or_else(|| self.ukagau_stem(tokens, segment))
+                .or_else(|| self.object_free_stem(tokens, segment, ctx))
         } else {
             None
         };
@@ -545,14 +546,12 @@ impl TransferPlanner<'_> {
     }
 
     fn counterfactual_governs_next_clause(&self) -> bool {
-        let reached = self
-            .state
-            .nodes
-            .iter()
-            .rev()
-            .map(lookback_of)
-            .find(|lookback| *lookback != ClauseLookback::Passable);
-        reached == Some(ClauseLookback::Counterfactual)
+        let nodes = &self.state.nodes;
+        let step = |node: &PlanNode| match lookback_of(node) {
+            ClauseLookback::Passable => ControlFlow::Continue(None),
+            reached => ControlFlow::Break(Some(reached)),
+        };
+        nodes.clause.over(nodes, step, Option::or) == Some(ClauseLookback::Counterfactual)
     }
 
     pub(super) fn soften_ii_after_da_to(&mut self, call: &PredicateCall<'_>, emit: &mut ChainEmit) {

@@ -253,19 +253,33 @@ fn kara_not_shape(tail: &[Token]) -> Option<KaraNot> {
     None
 }
 
+fn is_nai_lemma(token: &Token) -> bool {
+    token.is(pos::ADJECTIVE) && token.lemma_untagged() == "無い"
+}
+
+fn is_nai_plain(token: &Token) -> bool {
+    is_nai_lemma(token) && token.form.is_dictionary_form()
+}
+
+fn is_nai_linking(token: &Token) -> bool {
+    is_nai_lemma(token) && token.form.is_stem_continuative()
+}
+
+fn is_nai_before_past(token: &Token) -> bool {
+    is_nai_lemma(token) && token.form == CForm::CONTINUATIVE_SOKUONBIN
+}
+
 fn idiom_negation(neg: &[Token]) -> Option<(bool, bool, Option<FrameEnding>)> {
-    let is_nai = |t: &Token, surface: &str| t.is(pos::ADJECTIVE) && t.surface.as_ref() == surface;
     let (past, mut polite, mut rest): (bool, bool, &[Token]) = match neg {
-        [nai, ta, rest @ ..] if is_nai(nai, "なかっ") && ta.is_ta_aux() => (true, false, rest),
+        [nai, ta, rest @ ..] if is_nai_before_past(nai) && ta.is_ta_aux() => (true, false, rest),
         [nai, desu, rest @ ..]
-            if is_nai(nai, "ない")
-                && desu.is_copula(CopulaForm::Polite) =>
+            if is_nai_plain(nai) && desu.is_copula(CopulaForm::Polite) =>
         {
             (false, true, rest)
         }
-        [nai, rest @ ..] if is_nai(nai, "ない") => (false, false, rest),
-        [nai] if is_nai(nai, "なく") => return Some((false, false, Some(ir::AND_REPLACE))),
-        [nai, te] if is_nai(nai, "なく") && te.is_surface(pos::CONJUNCTIVE_PARTICLE, "て") => {
+        [nai, rest @ ..] if is_nai_plain(nai) => (false, false, rest),
+        [nai] if is_nai_linking(nai) => return Some((false, false, Some(ir::AND_REPLACE))),
+        [nai, te] if is_nai_linking(nai) && te.is_surface(pos::CONJUNCTIVE_PARTICLE, "て") => {
             return Some((false, false, Some(ir::AND_REPLACE)));
         }
         [ari, mase, n, rest @ ..]
@@ -458,14 +472,13 @@ fn kurai_condition_idiom(
     stem: &Stem,
 ) -> Option<Proposal> {
     let loose_ja = |t: &Token| t.is_ja_copula_or_case();
-    let is_nai = |t: &Token| t.is(pos::ADJECTIVE) && t.surface.as_ref() == "ない";
     let is_to = |t: &Token| {
         t.surface.as_ref() == "と" && (t.is(pos::CONJUNCTIVE_PARTICLE) || t.is(pos::CASE_PARTICLE))
     };
     let not_cond = match tail {
-        [ja, nai, to] => loose_ja(ja) && is_nai(nai) && is_to(to),
+        [ja, nai, to] => loose_ja(ja) && is_nai_plain(nai) && is_to(to),
         [de, wa, nai, to] => {
-            de.is_de_copula_or_case() && wa.is_ha_particle() && is_nai(nai) && is_to(to)
+            de.is_de_copula_or_case() && wa.is_ha_particle() && is_nai_plain(nai) && is_to(to)
         }
         _ => false,
     };
@@ -552,8 +565,12 @@ fn degree_idiom(
 
 fn close_and_replace(ending: FrameEnding, input: &ChainInput<'_>) -> FrameEnding {
     let next = &input.ctx.next;
+    let quote_next = next.quote_next();
+    let links = ending.same_shape(ir::AND_REPLACE) || ending.same_shape(ir::relation(Rel::And));
     if ending.same_shape(ir::AND_REPLACE) && next.is_question_punct() {
         FrameEnding::QUESTION
+    } else if links && quote_next.next_is_naru() && !quote_next.next_naru_negated() {
+        FrameEnding::ADVERBIAL
     } else {
         ending
     }
@@ -626,7 +643,7 @@ pub fn ja_tail_negative_follows(state: &ChainState, input: &ChainInput<'_>) -> b
 
 pub fn ja_tail_ends_nakatta(state: &ChainState, input: &ChainInput<'_>) -> bool {
     ja_tail_shape(state, input)
-        .is_some_and(|shape| shape.tail.last().is_some_and(|t| t.surface.as_ref() == "なかっ"))
+        .is_some_and(|shape| shape.tail.last().is_some_and(is_nai_before_past))
 }
 
 pub fn ja_tail_nai_naru_negated(state: &ChainState, input: &ChainInput<'_>) -> bool {

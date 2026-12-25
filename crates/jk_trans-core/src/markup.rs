@@ -45,6 +45,21 @@ impl MarkedLine {
     pub fn raw(&self, tag: &Tag) -> &str {
         &self.line[tag.raw.clone()]
     }
+
+    pub fn raw_char_end(&self, visible_char_end: usize) -> usize {
+        let visible_end = self
+            .visible
+            .char_indices()
+            .nth(visible_char_end)
+            .map_or(self.visible.len(), |(offset, _)| offset);
+        let hidden: usize = self
+            .tags
+            .iter()
+            .take_while(|tag| tag.at < visible_end)
+            .map(|tag| self.raw(tag).chars().count())
+            .sum();
+        visible_char_end + hidden
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

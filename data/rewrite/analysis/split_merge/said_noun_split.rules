@@ -4,3 +4,14 @@ rule said_noun_split.prefix =
     n:[p=名詞-普通名詞-一般 s=^該 s:han[3:4]]
     anchor n: s=*
     => n => split(token(s=該 p=接頭辞 l=該_해당 t= f= k=ガイ fresh=漢) + token(s=$n.s[1:] p=名詞-普通名詞-一般 l=$n.s[1:] t= f= k=$n.k[2:] fresh=漢))
+
+rule said_noun_split.short =
+    n:[p=名詞 s=^該 s:han[2:3] !(s=該当|該博|該否|該非)]
+    anchor n: s=*
+    => n => split(token(s=該 p=接頭辞 l=該_해당 t= f= k=ガイ fresh=漢) + token(s=$n.s[1:] p=名詞-普通名詞-一般 l=$n.s[1:] t= f= k=$n.k[2:] fresh=漢))
+
+rule said_noun_split.lone =
+    g:[p=名詞 s=該]
+    n:[p=名詞]
+    anchor g: s=*
+    => g => token(p=接頭辞 l=該_해당)

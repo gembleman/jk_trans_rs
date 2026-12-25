@@ -5,6 +5,7 @@ named_enum! {
         Kanji = "kanji",
         Alnum = "alnum",
         Break = "break",
+        Feeling = "feeling",
     }
 }
 
@@ -25,8 +26,24 @@ pub const fn is_kanji(character: char) -> bool {
     matches!(character, '\u{4E00}'..='\u{9FFF}' | '\u{3400}'..='\u{4DBF}' | '々')
 }
 
+pub const fn is_emoji_joiner(character: char) -> bool {
+    matches!(character, '\u{200D}' | '\u{FE0F}')
+}
+
+pub const fn is_pictograph(character: char) -> bool {
+    matches!(character, '\u{1F000}'..='\u{1FAFF}' | '\u{E000}'..='\u{F8FF}')
+}
+
+pub const fn is_heart_or_note(character: char) -> bool {
+    matches!(character, '\u{2669}'..='\u{266C}' | '♡' | '♥' | '\u{2763}'..='\u{2765}')
+}
+
+pub const fn is_feeling_mark(character: char) -> bool {
+    is_heart_or_note(character) || is_pictograph(character) || is_emoji_joiner(character)
+}
+
 pub fn is_alnum(character: char) -> bool {
-    jk_trans_text::letters::is_alphanumeric(character)
+    jk_trans_text_base::letters::is_alphanumeric(character)
 }
 
 pub fn is_break(character: char) -> bool {
@@ -41,6 +58,7 @@ impl CharClass {
             CharClass::Kanji => is_kanji(character),
             CharClass::Alnum => is_alnum(character),
             CharClass::Break => is_break(character),
+            CharClass::Feeling => is_feeling_mark(character),
         }
     }
 }

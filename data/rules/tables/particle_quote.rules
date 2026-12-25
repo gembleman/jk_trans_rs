@@ -26,6 +26,7 @@ table particle_quote_nari : ParticleRow gaps select first {
 
 table particle_quote_tara : ParticleRow gaps select first {
     row pq_tara_closing: [s=ったら p=助詞-副助詞 lx=たら] ; _ ; _ ; _ ; _ ; EOS | p=補助記号 !p=補助記号-括弧開 | p=助詞-終助詞 ; _ => Text("도 참")
+    row pq_tara_person_said_truly: [ss=particle_tara_surface p=助詞-副助詞 lx=たら] ; _ ; _ ; _ ; _ ; sc=honto_emphasis_adverb ; PersonalHead | PersonSurface => Text("도 참")
     row pq_tara_person: [ss=particle_tara_surface p=助詞-副助詞 lx=たら] ; _ ; _ ; _ ; _ ; _ ; PersonalHead | PersonSurface => Kind(QuoteTopicEmphatic)
     row pq_tara_noun: [s=ったら p=助詞-副助詞 lx=たら] ; _ ; _ ; p=名詞 | p=代名詞 | p=接尾辞 ; !s=^あり ; _ ; _ => Text("도 참")
 }

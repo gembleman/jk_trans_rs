@@ -4,6 +4,14 @@ class nante_ask_noun_lemma sense = 表現 挨拶 詫び 紹介 返事 返信
 
 class nante_feeling_noun_lemma sense = 気持ち 気分
 
+class ki_demonstrative_lemma sense = そんな こんな あんな そういう こういう ああいう
+
+class ki_mood_modifier_lemma sense = 変 妙 奇妙 不思議 複雑 微妙 嫌 厭 不快 不安 良い 悪い 嬉しい 気持ち悪い
+
+class ki_weighed_modifier_lemma sense = 良い 悪い
+
+class ki_likeness_stem_lemma sense = そう みたい
+
 class nante_other_noun_lemma sense = 訳 冗談 ワケ わけ
 
 class nante_speech_noun_lemma sense = 話 単語 言葉 噂 台詞 名前 言い方 呼び方 伝説 質問 前置き 理由 言い訳 考え 心配 依頼 風

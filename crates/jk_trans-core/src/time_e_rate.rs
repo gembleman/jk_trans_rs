@@ -13,6 +13,7 @@ const JA_CONTEXT_COLUMN: usize = 1;
 const JA_COUNT_COLUMN: usize = 2;
 const JA_RATE_COLUMN: usize = 3;
 const MIN_JA_COUNT: u32 = 20;
+const MIN_DECISIVE_JA_COUNT: u32 = 200;
 const WORD_SEPARATOR: char = ' ';
 const MIN_CONTEXT_COUNT: u32 = 30;
 const MIN_BARE_RATE: f32 = 0.15;
@@ -153,15 +154,19 @@ fn load_ja_table() -> Result<JaTimeERateTable, String> {
 
 pub static JA_TABLE: DataTable<JaTimeERateTable> = DataTable::new(load_ja_table);
 
-fn rate_by_ja(ja_lemma: &str, context: ParticleContext) -> Option<f32> {
+fn rate_by_ja(ja_lemma: &str, context: ParticleContext) -> Option<&'static ContextRate> {
     let found = JA_TABLE.get().rates.get(ja_lemma)?.get(context)?;
-    (found.count >= MIN_JA_COUNT).then_some(found.rate)
+    (found.count >= MIN_JA_COUNT).then_some(found)
 }
 
 pub fn takes_e_by_ja(ja_lemma: &str, context: ParticleContext) -> Option<bool> {
-    rate_by_ja(ja_lemma, context).map(|rate| rate >= MIN_PARTICLE_RATE)
+    let ContextRate { rate, count } = *rate_by_ja(ja_lemma, context)?;
+    let left_to_korean_word = matches!(context, ParticleContext::Bare)
+        && count < MIN_DECISIVE_JA_COUNT
+        && (MIN_BARE_RATE..MIN_PARTICLE_RATE).contains(&rate);
+    (!left_to_korean_word).then_some(rate >= MIN_PARTICLE_RATE)
 }
 
 pub fn always_takes_e_by_ja(ja_lemma: &str, context: ParticleContext) -> bool {
-    rate_by_ja(ja_lemma, context).is_some_and(|rate| rate >= MIN_FIXED_PARTICLE_RATE)
+    rate_by_ja(ja_lemma, context).is_some_and(|found| found.rate >= MIN_FIXED_PARTICLE_RATE)
 }

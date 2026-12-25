@@ -5,6 +5,7 @@ use jk_trans_text::source_hash::{SourceHasher, hash_input};
 const SHARED_BUILD_SOURCES: &[&str] = &[
     "Cargo.toml",
     "crates/jk_trans-data/src/runtime_files.in",
+    "crates/jk_trans-text-base/src/base_files.in",
     "crates/jk_trans-build-support/src/stage_cache.rs",
 ];
 

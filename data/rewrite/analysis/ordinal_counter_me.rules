@@ -10,6 +10,16 @@ rule ordinal_counter_me.split_night =
     x:[p=名詞-普通名詞-一般 s=夜目]
     => x => split(token(s=夜 p=接尾辞-名詞的-一般 l=夜 t= f= k=ヤ fresh=漢) + token(s=目 p=接尾辞-名詞的-一般 l=目 t= f= k=メ fresh=和))
 
+rule ordinal_counter_me.noun_counter =
+    (< [p=名詞-数詞])
+    [p=名詞-普通名詞-一般]{token(p=名詞-普通名詞-助数詞可能)}
+    [p=接尾辞-名詞的-一般 s=目]
+
+rule ordinal_counter_me.class_period =
+    (!< [p=補助記号 s=.|/] [p=名詞-数詞]*4)
+    (< [p=名詞-数詞])
+    [p=接尾辞-名詞的-副詞可能 s=限 | p=名詞-普通名詞-一般 s=時限]{token(p=接尾辞-名詞的-助数詞)}
+
 rule ordinal_counter_me.one_line =
     [p=名詞-普通名詞-一般 l=一行 s=一行]{split(token(s=一 p=名詞-数詞 l=一 t= f= k=イチ fresh=漢) + token(s=行 p=名詞-普通名詞-助数詞可能 l=行-行数 t= f= k=ギョウ fresh=漢))}
     (> [s=おき|置き|目|ずつ|づつ])

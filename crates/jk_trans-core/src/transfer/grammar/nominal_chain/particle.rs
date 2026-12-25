@@ -124,6 +124,15 @@ impl FunctionScan<'_> {
         self.tokens.get(self.index + offset)
     }
 
+    fn predicate_follows(&self) -> bool {
+        let after = self.tokens.get(self.function_end..).unwrap_or_default();
+        match after {
+            [verb, ..] if verb.is(pos::VERB) => true,
+            [_, suru, ..] => suru.is(pos::VERB) && suru.lemma.as_ref() == "為る",
+            _ => false,
+        }
+    }
+
     fn run(mut self) -> Option<(Vec<ParticleKind>, NominalTail)> {
         while self.index < self.scan_end {
             if let Some(Step::Done(tail)) = self.step() {
@@ -146,6 +155,11 @@ impl FunctionScan<'_> {
             } else if let [ParticleKind::Merely, ParticleKind::Dative { .. }] =
                 self.particles.as_slice()
                 && self.dative_is_ungoverned()
+            {
+                self.particles.swap(0, 1);
+            } else if let [ParticleKind::Merely, ParticleKind::Comitative] =
+                self.particles.as_slice()
+                && self.predicate_follows()
             {
                 self.particles.swap(0, 1);
             }

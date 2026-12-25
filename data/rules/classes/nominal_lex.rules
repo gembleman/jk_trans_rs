@@ -1,6 +1,6 @@
 phase common
 
-class season_daypart_word = 春 夏 秋 冬 朝 昼 夜
+class season_daypart_word = 春 夏 秋 冬 朝 昼 昼間 夜
 class soo_koo_aa_adverb = そう こう ああ
 
 class suru_manner_adverb sense = どう そう こう ああ
@@ -34,6 +34,8 @@ class city_predicate_noun = 町
 
 class community_noun = 家 家族 家庭 一家 町 村 学校 学園 大学 高校 中学校 小学校 会社 職場 クラス 学年 チーム 部 サークル 班
 class ga_potential_verb sense = 分かる 出来る
+class place_act_noun = 引っ越し 移転 移住 転居 転勤 赴任 出向 移籍 出張 旅行 留学 進学 就職 転職 疎開 逃亡 仕送り 訪問 宿泊 滞在 相談 修業 修行 研修 実習 進路
+class target_act_noun = 翻訳 変換 移行 転送 複写
 class existence_predicate_lemma = いらっしゃる おる 御座る
 class existence_verb_aru_iru : existence_predicate_lemma = 有る 居る
 class nonexistence_adjective = 無い ない
@@ -53,6 +55,8 @@ class word_joining_mark = ・ · "="
 class negative_aux_lemma = ない ず ぬ
 class negation_desire_aux_lemma = ない ず たい
 class sibling_noun = 姉 兄 妹 弟
+class kin_ending_noun = 父 母 爺 婆
+class unit_name_honorific = さん くん クン ちゃん チャン 先輩 殿
 class what_count_word = 何 数
 class knowledge_shiru_verb = 知る 気づく 気付く 分かる
 class understand_know_verb = 分かる 知る 判る
@@ -93,7 +97,7 @@ class clock_unit_lemma = 時 分 秒
 class from_time_span_lemma = 時間 代 世
 class time_suffix_lemma = 後 末
 class time_interrogative_lemma = 何時
-class duration_unit_lemma = 分 秒 日 晩 週 年 時間 週間 ヶ月 か月 カ月 ケ月 箇月
+class duration_unit_lemma = 分 秒 日 晩 週 年 時間 週間 ヶ月 か月 カ月 ケ月 箇月 ヵ月 ターン
 class span_quantity_prefix = 半 数 幾 丸
 class night_noun_lemma = 晩 夜
 class native_count_night_lemma = 夜
@@ -139,7 +143,7 @@ class tsugi_ato_lemma = 次 後
 class omae_pronoun_lemma = 御前 貴方 あんた 君 貴様
 class issho_lemma = 一緒 同時 別々
 
-class symmetric_relation = 共 同じ 同じく 同様 同種 同一 同等 同時 一緒 別 別件 別々 違う 違い 入れ違う 異なる 関係 無関係 比べる 似る 等しい 対等 区別 そっくり
+class symmetric_relation = 共 同じ 同じく 同様 同種 同一 同等 同時 一緒 別 別件 別々 違う 違い 入れ違う 異なる 関係 無関係 比べる 似る 等しい 対等 区別 そっくり 共通 相違 類似 酷似 相似 似通う 一致 合致 比較 対比 比肩 匹敵 関連 接点 差
 
 class plural_person_surface = 人 人々 たち 達 ちゃん
 class plural_person_lemma = 人 人々 たち 達 ちゃん 等
@@ -208,6 +212,7 @@ class sentence_close_mark = "!" "?" … ・ 」 』 ")" ♪ "~"
 class second_person_pronoun_surface : plan_speaker_listener_surface, second_person_pronoun = お前 おまえ オマエ あなた 貴方 アナタ 君 きみ キミ 貴様 きさま あんた アンタ 貴女 てめえ てめぇ お主 おぬし 其方 そなた 貴殿 貴君 貴兄 貴公 貴下 御前
 class person_pronoun_head_lemma = 私 僕 俺 貴方 あんた 君 君-代名詞 御前 貴様 彼 彼女 我々 我々-代名詞 誰 皆
 class pronoun_host_noun = 次第
+class sahen_closing_noun = 早々 次第
 class time_boundary_noun = 初め 始め 冒頭 前々 最初 最後 当初 週末 平日 年末 年始 夕方 夜 昼 午前 午後 幼少 誕生 開始 始まり 今回 前回 次回 毎回 初日 平時 戦時 夜間 日中 戦中 平常 幼年 有事
 class since_head_noun : time_boundary_noun = 以来 以降 以後
 class sufficient_word_lemma = 十分 充分 いい 良い 好い 宜しい 大丈夫 結構 足りる 満足 オーケー

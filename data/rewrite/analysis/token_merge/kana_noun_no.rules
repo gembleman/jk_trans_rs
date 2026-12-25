@@ -1,0 +1,9 @@
+phase analysis
+
+rule kana_noun_no.neko =
+    (< [BOS | p=補助記号 | p=助詞-格助詞 s=の])
+    ね:[p=助詞-終助詞 s=ね]
+    この:[p=連体詞 s=この]
+    (> [p=名詞|形状詞|代名詞])
+    (!> [l=間|前|度|調子|辺|まえ|あいだ])
+    => ね, この => split(token(s=ねこ p=名詞-普通名詞-一般 l=猫 t= f= k=ネコ fresh=和) + token(s=の p=助詞-格助詞 l=の t= f= k=ノ))

@@ -77,7 +77,7 @@ fn joins_numeral_run(tokens: &[Token], at: usize) -> bool {
     tokens[at].is(pos::NOUN_NUMERAL) || is_digit_group_separator
 }
 
-fn numeral_run_start(tokens: &[Token], counter: usize) -> usize {
+pub fn numeral_run_start(tokens: &[Token], counter: usize) -> usize {
     (0..counter)
         .rev()
         .take_while(|&at| joins_numeral_run(tokens, at))
@@ -105,18 +105,20 @@ pub(super) fn translate_numeral_counter(
 ) -> (String, bool) {
     if counts_people(counter, following) {
         (PERSON_COUNTER_UNIT.to_string(), false)
-    } else if counter.lemma_base() == "人" && following.is_some_and(is_ordinal_me) {
-        (PERSON_ORDINAL_UNIT.to_string(), false)
+    } else if following.is_some_and(is_ordinal_me)
+        && semantic_class::has(counter_key(counter), SemClass::ReadingNativeOrdinalLemma)
+    {
+        (ORDINAL_UNIT.to_string(), false)
     } else {
         translate_counter(dictionary, counter)
     }
 }
 
 pub(super) const PERSON_COUNTER_UNIT: &str = "명";
-const PERSON_ORDINAL_UNIT: &str = "번";
+const ORDINAL_UNIT: &str = "번";
 const PERSON_COMPOUND_UNIT: &str = "인";
 
-fn is_ordinal_me(token: &Token) -> bool {
+pub fn is_ordinal_me(token: &Token) -> bool {
     token.surface.as_ref() == ORDINAL_ME_SURFACE
 }
 
@@ -151,6 +153,10 @@ pub fn is_counting_unit(token: &Token) -> bool {
     is_counter_word(token) || (token.is(pos::SUFFIX_NOMINAL_GENERAL) && has_unit_row(token))
 }
 
+pub fn is_unit_after_value(token: &Token) -> bool {
+    is_counting_unit(token) || (token.is(pos::NOUN_COMMON) && has_unit_row(token))
+}
+
 pub fn is_tomo_suffix(token: &Token) -> bool {
     token.is_lemma(pos::SUFFIX_NOMINAL_ADVERBIAL_CAPABLE, "共")
 }
@@ -170,7 +176,7 @@ pub fn ends_quantity_tomo(content: &[Token]) -> bool {
     matches!(content, [head @ .., tomo] if is_tomo_suffix(tomo) && is_quantity_tomo_head(head))
 }
 
-fn has_unit_row(counter: &Token) -> bool {
+pub(super) fn has_unit_row(counter: &Token) -> bool {
     [counter.lemma.as_ref(), counter.lemma_base_untagged(), counter.lemma_untagged()]
         .into_iter()
         .filter_map(reading_value)

@@ -116,6 +116,7 @@ pub enum SpanVeto {
     GreetingPhraseGloss,
     CompoundCutsAdjectiveStemSou,
     NaruAfterContinuative,
+    PurposeVerbAfterContinuative,
     HonorificNiNaru,
     HonorificNoHead,
     PhraseEndsAfterMiss,

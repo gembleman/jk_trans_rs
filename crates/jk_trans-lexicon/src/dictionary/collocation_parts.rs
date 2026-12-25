@@ -75,15 +75,22 @@ pub(super) struct PhraseSplit {
 
 impl PhraseSplit {
     pub(super) fn of(phrase: &str, has_voice_phrases: bool) -> Option<Self> {
-        let lead_length = phrase.find(' ')?;
+        let first_length = phrase.find(' ')?;
         let predicate_start = phrase.rfind(' ')? + 1;
-        let lead = &phrase[..lead_length];
-        let (particle, noun_length) = analyze_lead(lead);
-        let two_eojeols = predicate_start == lead_length + 1;
+        let two_eojeols = predicate_start == first_length + 1;
+        let first = &phrase[..first_length];
+        let (first_particle, first_noun_length) = analyze_lead(first);
+        let later_object = (!two_eojeols && !first_particle.is_case())
+            .then(|| case_word_before(&phrase[..predicate_start - 1]))
+            .flatten();
+        let (lead_length, particle, noun_length) = match later_object {
+            Some((particle, noun_length)) => (predicate_start - 1, particle, noun_length),
+            None => (first_length, first_particle, first_noun_length),
+        };
         let aligned = two_eojeols
             && !has_voice_phrases
             && particle.is_case()
-            && !looks_like_adverb(&lead[..noun_length], lead);
+            && !looks_like_adverb(&first[..noun_length], first);
         let particle_less = two_eojeols && particle == LeadParticle::Bare;
         Some(Self {
             lead_length: lead_length as u32,
@@ -94,6 +101,14 @@ impl PhraseSplit {
             particle_less,
         })
     }
+}
+
+fn case_word_before(head: &str) -> Option<(LeadParticle, usize)> {
+    let start = head.rfind(' ')? + 1;
+    let word = &head[start..];
+    let (particle, noun_length) = analyze_lead(word);
+    (particle.is_case() && !looks_like_adverb(&word[..noun_length], word))
+        .then_some((particle, start + noun_length))
 }
 
 fn looks_like_adverb(stem: &str, lead: &str) -> bool {
@@ -124,8 +139,7 @@ pub struct CollocationHead<'a> {
 
 impl<'a> CollocationHead<'a> {
     pub fn object(&self) -> Option<CollocationObject<'a>> {
-        self.particle
-            .is_case()
+        (self.particle.is_case() && !self.noun.contains(' '))
             .then_some(CollocationObject { noun: self.noun, particle: self.particle })
     }
 }

@@ -131,8 +131,7 @@ fn try_verb_you_guess(probe: &BareProbe) -> Option<(Stem, Inflection)> {
     None
 }
 
-fn is_first_person_resolve(probe: &BareProbe) -> bool {
-    let input = probe.input;
+pub fn is_first_person_resolve(input: &ChainInput<'_>) -> bool {
     let next = &input.ctx.next;
     input.ctx.before.first_person_subject()
         && is_volitional_act(input.content)
@@ -145,7 +144,7 @@ fn try_volitional(probe: &BareProbe) -> Option<(Stem, Inflection)> {
     if !probe.has_form(JaForm::Volitional) {
         return None;
     }
-    if is_first_person_resolve(probe) {
+    if is_first_person_resolve(probe.input) {
         return probe.plain(FrameEnding::SOFT_ANNOUNCE, "chain.first_person_volitional");
     }
     probe.plain(FrameEnding::PROPOSITIVE, "chain.propositive")

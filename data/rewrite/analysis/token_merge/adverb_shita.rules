@@ -11,16 +11,16 @@ rule adverb_shita.person =
     => adv, suru, ta => merge(s=$s p=連体詞 l=確りした_착실한 t= f= k=$k fresh=和)
 
 rule adverb_shita.refreshed =
-    (!< [p=連体詞|助詞-格助詞])
-    adv:[p=副詞 l=すっきり|さっぱり]
+    (!< [p=連体詞 | p=助詞-格助詞 !s=の])
+    adv:[p=副詞|形状詞 l=すっきり|さっぱり]
     suru:[p=動詞 l=為る s=し adj]
     ta:[p=助動詞 l=た s=た adj]
     (> [s=顔|表情|気分|気持ち|気持|頭|様子|意識|目|目つき])
     => adv, suru, ta => merge(s=$s p=連体詞 l=$adv.lbした_개운한 t= f= k=$k fresh=和)
 
 rule adverb_shita.to_refreshed =
-    (!< [p=連体詞|助詞-格助詞])
-    adv:[p=副詞 l=すっきり|さっぱり]
+    (!< [p=連体詞 | p=助詞-格助詞 !s=の])
+    adv:[p=副詞|形状詞 l=すっきり|さっぱり]
     to:[p=助詞-格助詞 s=と adj]
     suru:[p=動詞 l=為る s=し adj]
     ta:[p=助動詞 l=た s=た adj]
@@ -62,16 +62,16 @@ rule adverb_shita.to_rest =
     => adv, to, suru, ta => merge(s=$s p=連体詞 l=$adv.lbした t= f= k=$k fresh=和)
 
 rule adverb_shita.settled =
-    (!< [p=連体詞|助詞-格助詞])
-    adv:[p=副詞 l=すっきり|さっぱり]
+    (!< [p=連体詞 | p=助詞-格助詞 !s=の])
+    adv:[p=副詞|形状詞 l=すっきり|さっぱり]
     suru:[p=動詞 l=為る s=し adj]
     ta:[p=助動詞 l=た s=た adj]
     (> [p=名詞|代名詞 !s=方|ほう|こと|後|あと|時|とき|まま|ところ])
     => adv, suru, ta => merge(s=$s p=連体詞 l=$adv.lbした t= f= k=$k fresh=和)
 
 rule adverb_shita.to_settled =
-    (!< [p=連体詞|助詞-格助詞])
-    adv:[p=副詞 l=すっきり|さっぱり]
+    (!< [p=連体詞 | p=助詞-格助詞 !s=の])
+    adv:[p=副詞|形状詞 l=すっきり|さっぱり]
     to:[p=助詞-格助詞 s=と adj]
     suru:[p=動詞 l=為る s=し adj]
     ta:[p=助動詞 l=た s=た adj]

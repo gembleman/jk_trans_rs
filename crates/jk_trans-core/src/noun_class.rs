@@ -45,9 +45,12 @@ pub enum NounClass {
     Food,
     Garment,
     Footwear,
+    Award,
+    Medal,
+    Rank,
 }
 
-const CLASSES_IN_TAG_ORDER: [NounClass; 29] = [
+const CLASSES_IN_TAG_ORDER: [NounClass; 32] = [
     NounClass::Place,
     NounClass::Vehicle,
     NounClass::Container,
@@ -77,6 +80,9 @@ const CLASSES_IN_TAG_ORDER: [NounClass; 29] = [
     NounClass::Food,
     NounClass::Garment,
     NounClass::Footwear,
+    NounClass::Award,
+    NounClass::Medal,
+    NounClass::Rank,
 ];
 
 impl NounClass {
@@ -284,6 +290,12 @@ pub fn facet_noun_classes(run: &(impl TokenRun + ?Sized), index: usize) -> Vec<N
         .filter(|(facet, _)| present.contains(facet))
         .map(|(_, &class)| class)
         .collect()
+}
+
+pub fn heading_noun_classes(run: &(impl TokenRun + ?Sized), index: usize) -> &'static [NounClass] {
+    let backed = facet_backed_classes();
+    noun_facet::heading_chain_sole_facet(run, index, &backed.facets)
+        .map_or(&[], |at| std::slice::from_ref(&backed.classes[at]))
 }
 
 pub fn has_facet_sense(run: &(impl TokenRun + ?Sized), index: usize, class: NounClass) -> bool {

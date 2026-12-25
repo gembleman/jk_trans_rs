@@ -297,8 +297,7 @@ tail_stage!(fn reason_to(input, _state, rest) {
         && to.is_surface(pos::CASE_PARTICLE, "と")
         && !input.ctx.next.head_is_nominal
     {
-        let kind =
-            if input.ctx.next.quote.licenses_tte_quote() { ir::REASON_TO_RAGO } else { ir::REASON_TO_HAGO };
+        let kind = input.ctx.next.reason_quoted().unwrap_or(ir::REASON_TO_HAGO);
         return TailStep::claim(2, kind);
     }
     TailStep::Pass

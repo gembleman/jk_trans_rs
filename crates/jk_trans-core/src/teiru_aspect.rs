@@ -28,7 +28,8 @@ const JUDGED_KEY_COLUMN: usize = 0;
 const JUDGED_ASPECT_COLUMN: usize = 1;
 const JUDGED_RESULTATIVE: &str = "R";
 const JUDGED_COMPLETED: &str = "C";
-const JUDGED_NO_VERDICT: [&str; 3] = ["P", "S", "M"];
+const JUDGED_PLAIN: [&str; 2] = ["P", "S"];
+const JUDGED_MIXED: &str = "M";
 const PRESENT_KEY_COLUMN: usize = 0;
 const PRESENT_STEM_COLUMN: usize = 1;
 const DOMINANT_KEY_COLUMN: usize = 0;
@@ -112,9 +113,11 @@ enum CountedVerdict {
     Lexical(Aspect),
 }
 
+type JudgedAspects = HashMap<&'static str, Option<Aspect>>;
+
 pub struct TeiruAspectTable {
     counted: HashMap<&'static str, CountedVerdict>,
-    judged: HashMap<&'static str, Aspect>,
+    judged: JudgedAspects,
 }
 
 fn count_at(row: &Row<'static>, column: usize) -> Result<u32, String> {
@@ -216,13 +219,14 @@ pub fn is_past_completed(content: &[Token]) -> bool {
     content.last().is_some_and(|last| last.mark.teiru_past_completed)
 }
 
-fn load_judged() -> Result<HashMap<&'static str, Aspect>, String> {
-    let mut judged = HashMap::default();
+fn load_judged() -> Result<JudgedAspects, String> {
+    let mut judged = JudgedAspects::default();
     for row in &data_table::load_rows(&TEIRU_ASPECT_JUDGED)? {
         let verdict = match row.cell(JUDGED_ASPECT_COLUMN) {
-            JUDGED_RESULTATIVE => Aspect::Resultative,
-            JUDGED_COMPLETED => Aspect::Completed,
-            other if JUDGED_NO_VERDICT.contains(&other) => continue,
+            JUDGED_RESULTATIVE => Some(Aspect::Resultative),
+            JUDGED_COMPLETED => Some(Aspect::Completed),
+            plain if JUDGED_PLAIN.contains(&plain) => None,
+            JUDGED_MIXED => continue,
             _ => return Err(row.cell_error(JUDGED_ASPECT_COLUMN, "aspect verdict is not P·R·C·S·M")),
         };
         judged.insert(row.cell(JUDGED_KEY_COLUMN), verdict);
@@ -334,6 +338,10 @@ pub fn lexical_key(token: &Token) -> &str {
 }
 
 pub fn table_aspect_of(key: &str) -> Option<LexicalAspect> {
+    let table = TABLE.get();
+    if table.judged.get(key) == Some(&None) && !table.counted.contains_key(key) {
+        return None;
+    }
     row_aspect_of(key).or_else(|| sense_tag_base(key).and_then(row_aspect_of))
 }
 
@@ -341,7 +349,10 @@ fn row_aspect_of(key: &str) -> Option<LexicalAspect> {
     let table = TABLE.get();
     match table.counted.get(key) {
         Some(&CountedVerdict::Lexical(aspect)) => Some((aspect, AspectSource::Counts)),
-        _ => table.judged.get(key).map(|&aspect| (aspect, AspectSource::Judged)),
+        _ => {
+            let aspect = (*table.judged.get(key)?)?;
+            Some((aspect, AspectSource::Judged))
+        }
     }
 }
 

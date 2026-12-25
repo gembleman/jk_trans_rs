@@ -1,9 +1,17 @@
 phase text
 
-table kana_spelling select first log kana_spelling gate "無ぇ" "ァ" "ィ" "ゥ" "ェ" "ォ" "ン" "ショ" "マス" "ース" "ゴザル" "ヨ" "いぃ" "ぇぇ" "ぃぃ" "まス" "まセ" "まシ" "マせ" "でス" "でショ" "っちゅー" "のう" "のー" "頂" "御座" "さそう" "゚" {
+cond spoken_iu_noun = peek("こと") | peek("事") | peek("わけ") | peek("訳") | peek("時") | peek("とき") | peek("とこ") | peek("もの") | peek("やつ") | peek("ヤツ") | peek("感じ") | peek("意味") | peek("ん") | peek("ふう") | peek("風") | peek("の") !peek("のど")
+
+cond spoken_iu_after_to_tail = peek("わけ") | peek("ふう") | peek("か") !peek("か" [いんちさくら])
+
+cond spoken_iu_ka_closed = peek("か") !peek("か" alnum) | peek("かよ") | peek("かさ") !peek("かされ")
+
+cond ryoukai_tail = !peek(alnum) | peek("です") | peek("れす") | peek("しま") | peek("した")
+
+table kana_spelling select first log kana_spelling gate "ゆ" "りょうかい" "無ぇ" "ァ" "ィ" "ゥ" "ェ" "ォ" "ン" "ショ" "マス" "ース" "ゴザル" "ヨ" "いぃ" "ぇぇ" "ぃぃ" "まス" "まセ" "まシ" "マせ" "でス" "でショ" "っちゅー" "のう" "のー" "頂" "御座" "さそう" "゚" "、" "," "ー" "ちゃ" "おし" "ちょお" {
     row compat_degree_after_digit: peek back([0123456789]) [\u{20}]* "゚" !peek([▽∀Дд]) => "°"
     row compat_ainu_pu: "ㇷ゚" => "プ"
-    row run_i: peek back((kana - [あいうえおぁぃぅぇぉゃゅょっんアイウエオァィゥェォャュョッン])) "ぃぃ" [ぃ]* => "ぃ"
+    row run_i: peek back((kana - [あいうえおぁぃぅぇぉゃゅょっんアイウエオァィゥェォャュョッン])) "ぃぃ" [ぃ]* !peek([ぃっッー〜~.!?♪♡]* ")") => "ぃ"
     row run_e: peek back((kana - [あいうえおぁぃぅぇぉゃゅょっんアイウエオァィゥェォャュョッンふひしじちつき])) "ぇぇ" [ぇえ]* => "ぇ"
     row run_kanji_e: peek back(kanji) "ぇぇ" [ぇえ]* => "ぇ"
     row drawn_ii: peek back((kana - [っッひヒいイ])) "いぃ" [ぃ]* !peek((kana - [っッよねなわぞぜか])) => "い"
@@ -40,6 +48,31 @@ table kana_spelling select first log kana_spelling gate "無ぇ" "ァ" "ィ" "�
     row humble_itadaku_noun: peek back((kanji - [登山骨絶丹天仏円])) "頂" peek("き" [またあ有、,]) => "いただ"
     row humble_gozaru: "御座" peek([いるりらろっ]) => "ござ"
     row speech_gozaru: peek back(hiragana) "ゴザル" !peek(alnum) => "ござる"
+    row split_word_da: !peek back(kana (kana - [あいうえおぁぃぅぇぉゃゅょゎっんアイウエオァィゥェォャュョッンー])) !peek back(kanji (kana - [あいうえおぁぃぅぇぉゃゅょゎっんアイウエオァィゥェォャュョッンー])) peek back((kana - [あいうえおぁぃぅぇぉゃゅょゎっんアイウエオァィゥェォャュョッンーでだ])) [、,] peek("だ") !peek("だ" (kana - [っッぁぇー])) !peek("だ" kanji) !peek("だ" [、,] "だ") => ""
+    row split_word_ki: !peek back(kana (kana - [あいうえおぁぃぅぇぉゃゅょゎっんアイウエオァィゥェォャュョッンー])) !peek back(kanji (kana - [あいうえおぁぃぅぇぉゃゅょゎっんアイウエオァィゥェォャュョッンー])) peek back((kana - [あいうえおぁぃぅぇぉゃゅょゎっんアイウエオァィゥェォャュョッンーでき])) [、,] peek("き") !peek("き" (kana - [っッぁぇー])) !peek("き" kanji) !peek("き" [、,] "き") => ""
+    row split_word_me: !peek back(kana (kana - [あいうえおぁぃぅぇぉゃゅょゎっんアイウエオァィゥェォャュョッンー])) !peek back(kanji (kana - [あいうえおぁぃぅぇぉゃゅょゎっんアイウエオァィゥェォャュョッンー])) peek back((kana - [あいうえおぁぃぅぇぉゃゅょゎっんアイウエオァィゥェォャュョッンーでめ])) [、,] peek("め") !peek("め" (kana - [っッぁぇー])) !peek("め" kanji) !peek("め" [、,] "め") => ""
+    row split_final_yo: peek back([いるただ]) [、,] peek("よ") !peek("よ" kana) !peek("よ" kanji) !peek("よ" [ー]) => ""
+    row split_tsumori: peek back([るたい]) [、,] peek("つもり") => ""
+    row split_hazu: peek back([るたい]) [、,] peek("はず") !peek("はず" [かれ]) => ""
+    row spoken_iu_after_demonstrative: peek back([こそ]) "ゆ" [うー]* %spoken_iu_noun => "ういう"
+    row spoken_iu_after_to: peek back("と") !peek back("こと") "ゆ" [うー]+ %spoken_iu_after_to_tail => "いう"
+    row spoken_iu_after_tte_long: peek back("て") "ゆ" [うー]+ peek("か") !peek("か" [いん]) => "いう"
+    row spoken_iu_after_tte_short: peek back("て") "ゆ" %spoken_iu_ka_closed => "いう"
+    row kana_ryoukai: !peek back(kana) "りょうかい" %ryoukai_tail => "了解"
+    row tease_yooda_desu: peek back("です") "よーだ" !peek(kana) !peek(kanji) => "よ。ふん"
+    row tease_yooda_masu: peek back("ます") "よーだ" !peek(kana) !peek(kanji) => "よ。ふん"
+    row tease_yooda_mon: peek back("もん") "よーだ" !peek(kana) !peek(kanji) => "よ。ふん"
+    row tease_yooda_ii: peek back("いい") "よーだ" !peek(kana) !peek(kanji) => "よ。ふん"
+    row tease_needa: peek back("もん") "ねーだ" !peek(kana) !peek(kanji) => "ね。ふん"
+    row quiz_naanda: peek back([こそあ] "れ") "なーんだ" peek([?]) => "は何かな"
+    row cut_off_ichau: peek back("イ" [ッっ]) "ちゃ" !peek(kana) !peek(kanji) !peek([、,]) => "ちゃう"
+    row long_suru_e: peek back([えけげせぜでべぺれ]) "ー" peek("し" [てた]) => "い"
+    row long_suru_dict_e: peek back([えけげせぜでべぺれ]) "ー" peek("する") => "い"
+    row long_suru_o: peek back([おこごそぞとどのほぼぽもよょろ]) "ー" peek("し" [てた]) => "う"
+    row long_suru_dict_o: peek back([おこごそぞとどのほぼぽもよょろ]) "ー" peek("する") => "う"
+    row alone_oshi: !peek back(kana) !peek back(kanji) "おし" !peek(kana) !peek(kanji) !peek([…‥っ]) !peek([、,] [っッ]) => "よし"
+    row stretched_chou_talk: "ちょお" peek("話") => "すごくお"
+    row stretched_chou: "ちょお" !peek([まいだっぉ、。…‥!?]) => "超"
     row judged_good_see: peek back("と見") "て" [良よ] "さそう" => "ても良さそう"
     row judged_good_see_kana: peek back("とみ") "て" [良よ] "さそう" => "ても良さそう"
     row judged_good_think: peek back("と考え") "て" [良よ] "さそう" => "ても良さそう"

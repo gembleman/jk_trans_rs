@@ -19,9 +19,24 @@ rule west_final.te_mo_ta =
     (> [p=助動詞 l=た s=た])
 
 rule west_final.te_ya_request =
-    (< [p=助詞-接続助詞 s=て|で])
-    [p=助詞-副助詞|助詞-終助詞 s=や]{token(s=よ p=助詞-終助詞 l=よ t= f=)}
+    (< [p=助詞-接続助詞 s=て|で|てて])
+    [p=助詞-副助詞|助詞-終助詞|感動詞 s=や|やー]{token(s=よ p=助詞-終助詞 l=よ t= f=)}
     (> [EOS | p=補助記号])
+
+rule west_final.sokuon_after_past =
+    (< [p=助動詞 l=た s=た])
+    [p=補助記号 s=っ]{blank}
+    (> [p=助動詞 l=です | p=助詞-終助詞 s=よ|ね])
+
+rule west_final.desu_sa_surface =
+    [p=助動詞 l=です s=で f=終止形]{token(s=です)}
+    [p=助詞-終助詞 s=さぁ]{blank}
+    (> [EOS | p=補助記号 | p=助詞-終助詞])
+
+rule west_final.sa_after_edo_polite =
+    (< [p=助動詞 l=です|ます !s=で])
+    [p=助詞-終助詞 s=さぁ|さあ]{blank}
+    (> [EOS | p=補助記号 | p=助詞-終助詞])
 
 rule west_final.te_ee_na_te =
     (< [p=動詞 f=連用形-促音便|連用形-イ音便|連用形-撥音便])

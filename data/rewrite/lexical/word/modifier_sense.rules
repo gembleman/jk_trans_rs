@@ -50,10 +50,32 @@ rule douride.adverb =
     どうり:[p=名詞 l=道理|通り s=どうり|道理]{retag(副詞, どうりで_어쩐지)}
     で:[p=助詞-格助詞 s=で]{blank}
 
+rule hen.point =
+    [p=連体詞|代名詞 l=此の|此処]{retag(副詞, ここらで_이쯤에서)}
+    [l=辺|辺り | s=ら|いら adj]{blank}
+    [p=名詞 l=辺 adj]?{blank}
+    de:[p=助詞-格助詞 s=で adj]{blank}
+    (> [!p=動詞 !p=補助記号]*4? [l=終わる|終わり|終える|終了|帰る|返る|失礼|失敬|解散|撤退|退散|退場|退く|引き上げる|切り上げる|引き下がる|休む|休憩|中断|開き|おしまい|仕舞い|締める|別れ|別れる|勘弁|許す|どろん|ドロン|落ちる|打ち切る | p=動詞 l=止める|止す s=^やめ|^よし|^よそ])
+
+rule hen.settle =
+    [p=連体詞|代名詞 l=此の|此処]{retag(副詞, ここらで_이쯤에서)}
+    [l=辺|辺り | s=ら|いら adj]{blank}
+    [p=名詞 l=辺 adj]?{blank}
+    de:[p=助詞-格助詞 s=に adj]{blank}
+    (> [p=動詞 l=為る|置く])
+
+rule hen.parting =
+    (< [BOS | p=補助記号 | s=は|じゃ|じゃあ|そろそろ])
+    [p=連体詞|代名詞 l=此の|此処]{retag(副詞, ここらで_이쯤에서)}
+    [l=辺|辺り | s=ら|いら adj]{blank}
+    [p=名詞 l=辺 adj]?{blank}
+    de:[p=助詞-格助詞 s=で adj]{blank}
+    (> [p=補助記号 !s=、|?]*4? [EOS])
+
 rule ato_sukoshi =
     (!< [p=助詞 s=の])
     ato:[p=名詞 s=あと|後]{blank}
-    sukoshi:[p=副詞 l=少し k=スコシ]{retag(副詞, "あと少し_조금만 더")}
+    sukoshi:[p=副詞 l=少し|一寸 k=スコシ|チョット]{retag(副詞, "あと少し_조금만 더")}
     (> [!s=で|の|だけ|しか|ずつ|も|は|ほど|より|から])
 
 rule tokoro.understood_part.negative =
@@ -86,6 +108,7 @@ rule kirei.clean.suru =
     [p=形状詞 l=奇麗]{retag(副詞, きれいに_깨끗이)}
     ni:[p=助動詞 l=だ s=に]{blank}
     (> [p=補助記号-一般|補助記号-読点]*3? [p=動詞 l=為る])
+    (!> [p=動詞 l=為る] [p=助動詞 l=れる])
 
 rule yasashii.easy.task_noun =
     [p=形容詞 l=優しい s=^やさし]{lemma(易しい)}
@@ -215,6 +238,20 @@ rule yoku.habitual.adnominal_past =
     (!< [p=代名詞|接尾辞 | nc=person] [p=助詞-格助詞 s=に] [p=助詞-係助詞]? [p=副詞]?)
     [p=形容詞 l=良い s=よく|良く | p=副詞 l=良く]{retag(副詞, 良く_자주)}
     (> [p=動詞 l=為る] [p=助動詞 l=た f=連体形] [p=名詞 !l=ため|為|方法|コツ|秘訣|よう])
+
+rule modifier_sense.ukaseru_float =
+    [p=動詞 l=浮く f=未然形]{token(s=浮かせ l=浮かせる t=下一段-サ行 f=$se.f)}
+    se:[p=助動詞 l=せる adj]{blank}
+
+rule modifier_sense.tekitou_careless =
+    [p=名詞|形状詞 l=適当]{retag(副詞, 適当_대충)}
+    [p=助詞|助動詞 s=に adj]{blank}
+    (> [p=副詞]? [p=動詞 l=答える|返す|あしらう|ごまかす|誤魔化す|聞き流す|受け流す|済む|済ます|済ませる|言う | p=名詞 l=返事|返答|相槌|相づち|あいづち])
+
+rule modifier_sense.fu_of_quantity =
+    [p=名詞 l=負 s=負]{retag(連体詞, 負の_음의)}
+    [p=助詞-格助詞 s=の adj]{blank}
+    (> [p=接頭辞]? [p=名詞 wc=1.19|1.1110|1.1342|1.1513|1.1730 !s=数 | p=名詞 s=電流])
 
 rule nakareru.unwanted_tears_of =
     (< [p=代名詞|接尾辞 | p=名詞 nc=person] [p=助詞-副助詞]?)

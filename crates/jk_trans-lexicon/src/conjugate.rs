@@ -111,6 +111,7 @@ const FINITE_USAGE: &str = "finite";
 const ADNOMINAL_USAGE: &str = "adnominal";
 const ADVERBIAL_USAGE: &str = "adverbial";
 const A_FORM_USAGE: &str = "a_form";
+const EU_USAGE: &str = "eu";
 
 fn paradigm_supplement(text: &str, usage: &str) -> Option<String> {
     let row = PARADIGM_SUPPLEMENT_ROWS
@@ -1510,7 +1511,9 @@ impl Stem {
     }
 
     pub fn attach_eu(&self, ending: &str) -> String {
-        let (base, shape) = self.base_for_ending(ending).eu_base();
+        let supplement = paradigm_supplement(&self.text, EU_USAGE)
+            .or_else(|| supplement_for_ending(&self.text, ending));
+        let (base, shape) = self.supplemented(supplement).eu_base();
         let mut chars = ending.chars();
         let first = chars.next();
         if let Some(coda) = first.and_then(jamo_to_jong) {

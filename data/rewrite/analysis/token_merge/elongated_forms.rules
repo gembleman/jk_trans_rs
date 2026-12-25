@@ -236,3 +236,19 @@ rule gomennasai.desu =
     なさい:[p=動詞-非自立可能 l=為さる k=ナサイ f=連用形-イ音便 adj]
     です:[p=助動詞 l=です f=終止形|連体形 adj]
     => ごめん, なさい, です => merge(s=$s p=感動詞-一般 l=ごめんなさい t= f= k=ゴメンナサイ fresh=和)
+
+rule volitional.small_o =
+    head:[p=助動詞 f=意志推量形]
+    ぉ:[p=補助記号-一般 s=ぉ|ぉぉ adj]
+    う:[p=感動詞 s=う|うっ adj]?
+    => head, ぉ, う => merge(s=$s p=助動詞 l=$head.l t=$head.t f=$head.f k=$head.k)
+
+rule volitional.small_o_verb =
+    head:[p=動詞 f=意志推量形]
+    ぉ:[p=補助記号-一般 s=ぉ|ぉぉ adj]
+    (> [l=ね|ねえ adj])
+    => head, ぉ => merge(s=$s p=$head.p l=$head.l t=$head.t f=$head.f k=$head.k)
+
+rule volitional.ne_end =
+    (< [f=意志推量形] [p=補助記号-一般 s=ぉ|ぉぉ adj]?)
+    [p=感動詞 l=ねえ adj]{token(p=助詞-終助詞 l=ね t= f= k=ネ)}

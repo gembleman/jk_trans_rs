@@ -199,6 +199,25 @@ fn arabic_numeral_lexeme(dictionary: &Dictionary, tokens: &[Token], offset: usiz
     arabic_amount_lexeme(dictionary, tokens, offset..offset + run_len, number_text)
 }
 
+const NATIVE_COUNT_LEMMA: &str = "固有数";
+const KANJI_COUNTS_FROM_ONE: &str = "一二三四五六七八九十";
+
+fn marked_native_count_lexeme(tokens: &[Token], offset: usize) -> Option<NumeralLexeme> {
+    let number = &tokens[offset];
+    if number.lemma.as_ref() != NATIVE_COUNT_LEMMA || !starts_numeral_run(tokens, offset) {
+        return None;
+    }
+    let counter = tokens.get(offset + 1).filter(|next| is_counter_pos(next))?;
+    let index = number.surface.parse::<usize>().ok()?.checked_sub(1)?;
+    let kanji = KANJI_COUNTS_FROM_ONE.chars().nth(index)?.to_string();
+    let adnominal = native_numeral_adnominal(&kanji)?;
+    let unit = match counter_key(counter) {
+        NATIVE_COUNTER_TSU => OBJECT_COUNTER,
+        lemma => native_numeral_counter(lemma)?,
+    };
+    Some(NumeralLexeme::plain(format!("{adnominal} {unit}"), 2, "lex.native_numeral"))
+}
+
 fn arabic_amount_lexeme(
     dictionary: &Dictionary,
     tokens: &[Token],
@@ -865,6 +884,21 @@ pub fn match_numeral_lexeme_carried(
     })
 }
 
+pub fn with_ordinal_me(tokens: &[Token], offset: usize, lexeme: NumeralLexeme) -> NumeralLexeme {
+    let end = offset + lexeme.len;
+    let counted = !lexeme.unknown
+        && !lexeme.korean.ends_with(ORDINAL_ME_KOREAN)
+        && tokens.get(end - 1).is_some_and(is_counter_pos)
+        && tokens
+            .get(end)
+            .is_some_and(|me| me.is(pos::SUFFIX) && me.surface.as_ref() == ORDINAL_ME_SURFACE);
+    if !counted {
+        return lexeme;
+    }
+    let korean = format!("{}{ORDINAL_ME_KOREAN}", lexeme.korean);
+    NumeralLexeme { korean, len: lexeme.len + 1, ..lexeme }
+}
+
 fn honored_person_count(tokens: &[Token], offset: usize, lexeme: &NumeralLexeme) -> Option<String> {
     tokens.get(offset.checked_sub(1)?).filter(|prefix| prefix.is_go_prefix())?;
     tokens.get(offset).filter(|first| !first.surface.chars().any(|character| character.is_ascii_digit()))?;
@@ -1003,6 +1037,7 @@ pub(super) fn numeral_lexeme_at(
     if is_arabic_digit_token(token) && !numeral_run_has_placeholder_zero(tokens, offset) {
         return Some(
             night_span_lexeme(tokens, offset)
+                .or_else(|| marked_native_count_lexeme(tokens, offset))
                 .unwrap_or_else(|| arabic_numeral_lexeme(dictionary, tokens, offset)),
         );
     }

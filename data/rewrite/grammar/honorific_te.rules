@@ -3,6 +3,15 @@ phase grammar
 use common::forms::{%STEM_CONTINUATIVE}
 use common::pos::{%TE_DE_CONJ}
 
+rule honorific.prefix_of_time_adjective =
+    [p=接頭辞 s=お]{blank}
+    [p=形容詞 l=早い|速い|遅い f=連体形|終止形|連用形-一般 adj]
+    (> [p=接頭辞 s=お|ご|御] [p=動詞 f=連用形] [p=助動詞 l=だ|です | s=で])
+
+rule honorific.time_adjective_before_act =
+    [p=形容詞 l=早い|速い|遅い f=連体形|終止形]{token(f=連用形-一般)}
+    (> [p=接頭辞 s=お|ご|御] [p=動詞 f=連用形] [p=助動詞 l=だ|です | s=で])
+
 rule honorific_te =
     [p=接尾辞-名詞的 s=さん|さま|様|ちゃん|くん|君|クン|ちゃま|たん|ちん|殿|嬢]
     て:[p=助詞-副助詞 l=って s=て | p=助動詞 l=つう s=て]{token(s=って p=助詞-副助詞 l=って t= f=)}

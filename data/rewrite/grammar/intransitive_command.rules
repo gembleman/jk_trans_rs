@@ -1,0 +1,13 @@
+phase grammar
+
+rule intransitive_command.exclaimed =
+    (!< [p=助詞-格助詞 s=を] [!p=補助記号-句点]*?)
+    v:[p=動詞 t=下一段- f=連用形 !fk=fused !l=止める|続ける s[-1:]:"えけげせてねべめれ" ex=intransitive_godan_partner]{token(l=$v.s|edan t=$v.t|godan f=命令形)}
+    (> [p=助詞-終助詞 s=よ]? [p=補助記号 s=!])
+    anchor v: s=*
+
+rule intransitive_command.calling =
+    (!< [p=助詞-格助詞 s=を] [!p=補助記号-句点]*?)
+    v:[p=動詞 t=下一段- f=連用形 !fk=fused !l=止める|続ける s[-1:]:"えけげせてねべめれ" ex=intransitive_godan_partner]{token(l=$v.s|edan t=$v.t|godan f=命令形)}
+    (> [p=補助記号-読点] [p=名詞|代名詞] [p=名詞|代名詞|接尾辞]*3 [s=よ] [EOS | p=補助記号-句点])
+    anchor v: s=*

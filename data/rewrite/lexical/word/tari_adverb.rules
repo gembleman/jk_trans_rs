@@ -56,3 +56,20 @@ rule adverb_predicate.noun_before_kamo =
     adverb:[p=副詞 d=名詞 !d=形状詞]{retag(名詞-普通名詞-一般, "=")}
     (> [p=助詞-副助詞 s=か] [p=助詞-係助詞 s=も])
     anchor adverb: s=*
+
+rule adverb_predicate.shape_before_final_particle =
+    adverb:[p=副詞 !l=結構 dx=形状詞|形状詞-一般]{retag(形状詞-一般, "=")}
+    (> [p=助詞-終助詞] [p=助詞-終助詞]? [EOS | p=補助記号])
+    (!> [p=助詞-終助詞] [p=助詞-終助詞]? [p=補助記号-読点] [!p=補助記号]*8? [p=動詞|形容詞|形状詞|名詞-普通名詞-形状詞可能|助動詞])
+    anchor adverb: s=*
+
+rule adverb_predicate.shape_judged_not_to_say =
+    adverb:[p=副詞 !l=結構 dx=形状詞|形状詞-一般]{retag(形状詞-一般, "=")}
+    (> [p=助詞-格助詞 s=と] [p=助詞-係助詞 s=は|も] [p=動詞 l=言う|思う])
+    anchor adverb: s=*
+
+rule adverb_predicate.filler_prone_closing_line =
+    (< [BOS])
+    adverb:[p=副詞 l=結構]{retag(形状詞-一般, "=")}
+    (> [p=助詞-終助詞] [p=助詞-終助詞]? [p=補助記号-句点]? [EOS])
+    anchor adverb: s=*

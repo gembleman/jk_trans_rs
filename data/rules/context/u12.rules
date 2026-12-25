@@ -6,9 +6,11 @@ scan literary_line : bool @line = ahead over seg from self
     find first self.span any [s=じゃ|のう|ぞよ|余|わらわ|貴様|汝|其方|そち]
 
 scan spoken_marker_line : bool @line = ahead over seg from self
-    find first self.span any [p=助詞-終助詞 !s=か | p=補助記号 s=!|?|…|♪|♥ | mk=elongation_tilde | p=助詞-準体助詞 s=ん | l=てる|ちゃう|とく|てく|って | p=助詞|助動詞|形容詞 s=ちゃ|きゃ|なきゃ|なくちゃ|なけりゃ | p=助動詞 l=ます|です | p=感動詞]
+    find first self.span any [p=助詞-終助詞 !s=か | p=補助記号 s=!|?|… | mk=elongation_tilde | p=助詞-準体助詞 s=ん | l=てる|ちゃう|とく|てく|って | p=助詞|助動詞|形容詞 s=ちゃ|きゃ|なきゃ|なくちゃ|なけりゃ | p=助動詞 l=ます|です | p=感動詞]
 
-fact written_line : bool @line = !spoken_marker_line
+extern fact feeling_mark_line(seg: Seg) -> bool pure
+
+fact written_line : bool @line = !spoken_marker_line && !feeling_mark_line(self)
 
 scan invocation_douka_line : bool @line = ahead over seg from self
     find first self.span any [s=どうか]

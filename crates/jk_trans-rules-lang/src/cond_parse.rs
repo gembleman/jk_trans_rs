@@ -4,7 +4,7 @@ use jk_trans_text::table_schema::{is_noun_facet_name, is_wlsp_code, NOUN_CLASS_T
 use crate::head_inventory::{self, HeadInventory};
 use crate::rule_literals::{is_normalized_text, literal_detail, unnormalized_error, unnormalized_set_detail};
 use crate::rewrite_syntax::token_cond::{
-    is_grammar_only_key, Cond, Filter, Key, Kind, Operand, OperandPair, Pat, PatMode, SrcRange, TextKey, CLASS_ANY, CLASS_ASCII, CLASS_DIGIT, CLASS_HAN, CLASS_HIRA, CLASS_KANJI,
+    is_grammar_only_key, Cond, Filter, Key, Kind, Operand, OperandPair, Pat, PatMode, SrcRange, TextKey, CLASS_ANY, CLASS_ASCII, CLASS_DIGIT, CLASS_FEELING, CLASS_HAN, CLASS_HIRA, CLASS_KANJI,
     CLASS_KATA, CLASS_LONG, CLASS_NOHAN, CLASS_SMALL, CLASS_SPACE,
 };
 
@@ -35,7 +35,7 @@ pub(crate) const SAME_SIDE_MESSAGE: &str = "both sides of a column comparison st
 
 pub(crate) const LITERAL_END_MARK: char = '\u{E000}';
 
-pub(crate) const CLASSES: [(&str, u16); 12] = [
+pub(crate) const CLASSES: [(&str, u16); 13] = [
     ("kanji", CLASS_KANJI),
     ("han", CLASS_HAN),
     ("hira", CLASS_HIRA),
@@ -47,6 +47,7 @@ pub(crate) const CLASSES: [(&str, u16); 12] = [
     ("digit", CLASS_DIGIT),
     ("nohan", CLASS_NOHAN),
     ("space", CLASS_SPACE),
+    ("feeling", CLASS_FEELING),
     ("any", CLASS_ANY),
 ];
 

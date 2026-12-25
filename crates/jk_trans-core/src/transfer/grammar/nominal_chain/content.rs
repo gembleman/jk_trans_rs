@@ -4,7 +4,7 @@ use crate::transfer::grammar::{NextContext, headword_government_key_of};
 use crate::transfer::grammar::predicate_chain::contrast_negation_host;
 use crate::verb_government;
 use crate::gloss_predicate;
-use crate::transfer::lexicon::SHAPED_POS;
+use crate::transfer::lexicon::{SHAPED_POS, is_suru_capable_noun};
 use super::*;
 
 pub mod demonstrative;
@@ -327,6 +327,21 @@ fn mimetic_noun_stem(dictionary: &Dictionary, head: &Token, word: &NominalWord) 
         .stem()
 }
 
+fn adverb_attribute_stem(
+    dictionary: &Dictionary,
+    head: &Token,
+    word: &NominalWord,
+) -> Option<Stem> {
+    if !(word.adverb_gloss
+        || crate::transfer::lexicon::is_adverb_row_gloss(dictionary, head, &word.korean))
+    {
+        return None;
+    }
+    let adjective = adjective_of_adverb_gloss(&word.korean)?;
+    let conj = crate::conjugate::ConjOverride::Auto;
+    Stem::from_dictionary_form_with(&adjective, PredKind::Descriptive, conj)
+}
+
 fn realize_adverb_gloss_in_noun_slot(
     dictionary: &Dictionary,
     head: &Token,
@@ -345,7 +360,14 @@ fn realize_adverb_gloss_in_noun_slot(
     if !is_noun_slot_particle(first) {
         return false;
     }
-    let Some(stem) = mimetic_noun_stem(dictionary, head, word) else { return false };
+    let adverb_attribute = || {
+        (first == ParticleKind::Genitive)
+            .then(|| adverb_attribute_stem(dictionary, head, word))
+            .flatten()
+    };
+    let Some(stem) = mimetic_noun_stem(dictionary, head, word).or_else(adverb_attribute) else {
+        return false;
+    };
     let Some(form) = slot_predicate_form(first, particles, quote_next) else { return false };
     word.set_text(form.realize(&stem));
     form.retarget(particles);
@@ -539,6 +561,7 @@ pub fn inflect_predicate_gloss_before_particle(
 }
 
 const NI_ARGUMENT_SCAN_TOKENS: usize = 12;
+const ATTENTION_LEMMA: &str = "気";
 
 const ARGUMENT_NOUN_CLASSES: [NounClass; 8] = [
     NounClass::Abstract,
@@ -557,22 +580,88 @@ fn is_argument_noun(head: &Token) -> bool {
         .is_some_and(|class| ARGUMENT_NOUN_CLASSES.contains(class))
 }
 
-fn scanned_verb_takes_ni_argument(tokens: &[Token], bunsetsu: &Bunsetsu) -> bool {
-    tokens[bunsetsu.span.end..]
+fn may_name_argument(head: &Token) -> bool {
+    noun_class::token_noun_classes(head).iter().any(|class| ARGUMENT_NOUN_CLASSES.contains(class))
+}
+
+fn ni_scan_window<'a>(tokens: &'a [Token], bunsetsu: &Bunsetsu) -> &'a [Token] {
+    let rest = &tokens[bunsetsu.span.end..];
+    let length = rest
         .iter()
         .take(NI_ARGUMENT_SCAN_TOKENS)
         .take_while(|token| !token.is(pos::PERIOD) && !token.is(pos::COMMA))
-        .find(|token| token.is(pos::VERB))
-        .is_some_and(|verb| {
-            verb_government::every_row_takes_ni_argument(headword_government_key_of(verb, false))
-        })
+        .count();
+    &rest[..length]
+}
+
+fn scanned_verb_at(tokens: &[Token], bunsetsu: &Bunsetsu) -> Option<usize> {
+    ni_scan_window(tokens, bunsetsu)
+        .iter()
+        .position(|token| token.is(pos::VERB))
+        .map(|offset| bunsetsu.span.end + offset)
+}
+
+fn heads_adjective_predicate(window: &[Token], at: usize) -> bool {
+    window[at].is(pos::ADJECTIVE)
+        && (!window[at].form.is_adjective_adverbial()
+            || window.get(at + 1).is_some_and(Token::is_nai))
+}
+
+fn minds_ni_target(before_verb: &[Token]) -> bool {
+    matches!(before_verb, [.., ki, wo]
+        if ki.lemma.as_ref() == ATTENTION_LEMMA && wo.is_surface(pos::CASE_PARTICLE, "を"))
+}
+
+fn scanned_predicate_aims_at_ni(tokens: &[Token], bunsetsu: &Bunsetsu) -> bool {
+    let window = ni_scan_window(tokens, bunsetsu);
+    (0..window.len())
+        .find(|&at| window[at].is(pos::VERB) || heads_adjective_predicate(window, at))
+        .is_some_and(|at| !window[at].is(pos::VERB) || minds_ni_target(&window[..at]))
+}
+
+fn scanned_attention_aims_at_ni(tokens: &[Token], bunsetsu: &Bunsetsu) -> bool {
+    let window = ni_scan_window(tokens, bunsetsu);
+    window
+        .iter()
+        .position(|token| token.is(pos::VERB))
+        .is_some_and(|at| minds_ni_target(&window[..at]))
+}
+
+fn scanned_verb_takes_ni_argument(tokens: &[Token], bunsetsu: &Bunsetsu) -> bool {
+    scanned_verb_at(tokens, bunsetsu).is_some_and(|at| {
+        verb_government::every_row_takes_ni_argument(headword_government_key_of(&tokens[at], false))
+    })
+}
+
+fn scanned_verb_often_takes_ni(tokens: &[Token], bunsetsu: &Bunsetsu) -> bool {
+    scanned_verb_at(tokens, bunsetsu).is_some_and(|at| {
+        let passive = tokens.get(at + 1).is_some_and(Token::is_passive_aux);
+        let verb = &tokens[at];
+        match tokens[..at].last().filter(|noun| verb.is_suru_verb() && is_suru_capable_noun(noun)) {
+            Some(noun) => {
+                verb_government::often_takes_ni_argument(&format!("{}する", noun.lemma_base()), passive)
+            }
+            None => verb_government::often_takes_ni_argument(verb.lemma_base(), passive),
+        }
+    })
 }
 
 fn governor_takes_ni_argument(call: &ShapedCall<'_>) -> bool {
+    if scanned_verb_often_takes_ni(call.tokens, call.bunsetsu) {
+        return true;
+    }
     match call.quote_next.next_verb().headword_argument_governor {
         Some(governor) => verb_government::every_row_takes_ni_argument(governor),
         None => scanned_verb_takes_ni_argument(call.tokens, call.bunsetsu),
     }
+}
+
+fn is_ni_target(call: &ShapedCall<'_>) -> bool {
+    let argument_noun = is_argument_noun(call.head);
+    may_name_argument(call.head) && scanned_attention_aims_at_ni(call.tokens, call.bunsetsu)
+        || argument_noun && scanned_predicate_aims_at_ni(call.tokens, call.bunsetsu)
+        || (argument_noun || has_adnominal_modifier(call.tokens, call.bunsetsu))
+            && governor_takes_ni_argument(call)
 }
 
 pub(crate) fn ni_argument_marker(function: &[Token]) -> Option<DativeMarker> {
@@ -604,9 +693,8 @@ fn shaped_ni_argument(call: &ShapedCall<'_>, dictionary: &Dictionary) -> Option<
         .filter(|entry| !entry.korean.ends_with('다'))?;
     let marker = ni_argument_marker(call.bunsetsu.function(call.tokens))?;
     if !call.head.is(pos::NOUN_COMMON_ADJECTIVAL_CAPABLE)
-        || !(is_argument_noun(call.head) || has_adnominal_modifier(call.tokens, call.bunsetsu))
         || call.next_content_is_naru_or_suru()
-        || !governor_takes_ni_argument(call)
+        || !is_ni_target(call)
     {
         return None;
     }
@@ -806,6 +894,25 @@ fn subject_class_shaped_stem(
     Stem::from_dictionary_form_with(hit.phrase, kind, conj)
 }
 
+const LIKING_VERB_STEMS: [(&str, &str); 2] = [("좋아하고", "좋다"), ("싫어하고", "싫다")];
+const LINKING_ENDING: &str = "고";
+
+pub(super) fn liked_state_stem(
+    tokens: &[Token],
+    predicate_at: usize,
+    adjective: &ShapedAdjective<'_>,
+) -> Option<Stem> {
+    if !super::role::likes_a_state(tokens, predicate_at) {
+        return None;
+    }
+    let linked = adjective.stem()?.attach(LINKING_ENDING);
+    let (lead, state) = LIKING_VERB_STEMS
+        .iter()
+        .find_map(|&(verb, state)| linked.strip_suffix(verb).map(|lead| (lead, state)))?;
+    let predicate = crate::hangul::concat(lead, state);
+    Stem::from_dictionary_form_with(&predicate, PredKind::Descriptive, ConjOverride::Auto)
+}
+
 fn shaped_predicate(
     call: &ShapedCall<'_>,
     adjective: &ShapedAdjective<'_>,
@@ -814,6 +921,7 @@ fn shaped_predicate(
     let class_stem = subject_class_shaped_stem(call, dictionary, adjective);
     let reads_row_gloss = class_stem.is_none();
     let stem = class_stem
+        .or_else(|| liked_state_stem(call.tokens, call.bunsetsu.span.start, adjective))
         .or_else(|| adjective.stem())?
         .with_source(call.head.lemma.clone(), crate::conjugate::LexVia::Dictionary);
     if adjective.shape.has(GlossShape::NOUN_COPULA)
@@ -1049,6 +1157,8 @@ pub fn interpret_tari_compound(
 }
 
 pub fn interpret_bare_shaped_final(
+    tokens: &[Token],
+    predicate_at: usize,
     head: &Token,
     dictionary: &Dictionary,
     quote_next: QuoteNextContext<'_>,
@@ -1058,8 +1168,8 @@ pub fn interpret_bare_shaped_final(
     }
     let adjective = shaped_adjective(dictionary, head)
         .filter(|adjective| adjective.gloss == AdjectiveGloss::Predicate)?;
-    let stem = adjective
-        .stem()?
+    let stem = liked_state_stem(tokens, predicate_at, &adjective)
+        .or_else(|| adjective.stem())?
         .with_source(head.lemma.clone(), crate::conjugate::LexVia::Dictionary);
     if adjective.shape.has(GlossShape::NOUN_COPULA) {
         return None;
@@ -1165,6 +1275,19 @@ fn adjective_of_content_gloss(word: &NominalWord, head: &Token) -> Option<String
     })
 }
 
+fn listed_hada_adjective_of_adverb(
+    word: &NominalWord,
+    head: &Token,
+    attributive: bool,
+) -> Option<String> {
+    let root = ADVERBIAL_HADA_MARKS
+        .iter()
+        .find_map(|mark| word.korean.strip_suffix(mark))
+        .unwrap_or(&word.korean);
+    crate::hada_verb::is_attributive_hada_adjective(root, &head.surface, attributive)
+        .then(|| format!("{root}{HADA_ADJECTIVE_ENDING}"))
+}
+
 fn turns_or_makes(next: &NextContext<'_>) -> bool {
     next.ni_verb_token()
         .is_some_and(|verb| verb.is_lemma(pos::VERB, "成る") || verb.is_lemma(pos::VERB, "為る"))
@@ -1266,7 +1389,8 @@ const ADVERB_PREDICATE_ENDINGS: &[(char, &str)] = &[('게', "다"), ('이', "다
 const HADA_ADJECTIVE_ENDING: &str = "하다";
 const HADA_ADVERB_ENDING: &str = "하게";
 const ADVERB_MARKER_I: char = '이';
-const ADDITIVE_KEEPING_ADVERB_ENDS: [char; 2] = ['히', '게'];
+const ADVERBIAL_HADA_MARKS: [&str; 3] = [HADA_ADVERB_ENDING, "히", "이"];
+const ADDITIVE_KEEPING_ADVERB_ENDS: [char; 3] = ['히', '게', '에'];
 const TEKI_SUFFIX: char = '的';
 
 fn adjective_of_adverb_gloss(korean: &str) -> Option<String> {
@@ -1306,6 +1430,13 @@ fn listed_adverb_before_additive<'d>(
     crate::transfer::lexicon::listed_adverb_form(dictionary, head, "に")
 }
 
+fn is_time_noun_glossed_as_adverb_phrase(content: &[Token], korean: &str) -> bool {
+    content.first().is_some_and(|first| first.is(pos::ADVERBIAL_CAPABLE))
+        && korean.rsplit_once(' ').is_some_and(|(_, last)| {
+            crate::korean_verb::analysis(last).is_some_and(|gloss| gloss.adverb)
+        })
+}
+
 fn fit_particles_to_adverb_gloss(
     chain: &mut NominalChainMatch,
     content: &[Token],
@@ -1325,8 +1456,13 @@ fn fit_particles_to_adverb_gloss(
         };
         return;
     }
-    if chain.tail == NominalTail::None
-        && matches!(chain.particles.first(), Some(ParticleKind::Dative { personal: false }))
+    let dative_without_tail = chain.tail == NominalTail::None
+        && matches!(chain.particles.first(), Some(ParticleKind::Dative { personal: false }));
+    if dative_without_tail && is_time_noun_glossed_as_adverb_phrase(content, &word.korean) {
+        chain.particles.remove(0);
+        return;
+    }
+    if dative_without_tail
         && word.adverb_gloss
         && let Some(head) = content
             .iter()
@@ -1386,7 +1522,12 @@ pub fn predicate_over_adverb_gloss(
         .flatten();
     let adjective = match listed {
         Some(form) => adjective_of_adverb_gloss(form),
-        None => adjective_of_content_gloss(word, head),
+        None => adjective_of_content_gloss(word, head).or_else(|| {
+            let attributive = chain.tail == NominalTail::None;
+            head.is(pos::ADVERB)
+                .then(|| listed_hada_adjective_of_adverb(word, head, attributive))
+                .flatten()
+        }),
     };
     let Some(stem) = adjective.and_then(|adjective| {
         Stem::from_dictionary_form_with(&adjective, PredKind::Descriptive, crate::conjugate::ConjOverride::Auto)

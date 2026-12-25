@@ -19,6 +19,10 @@ rule name_mo.small =
 
 rule filler_o_honorific = o:[p=感動詞-フィラー l=おー k=オ]{token(p=接頭辞 l=御)} [p=動詞 %STEM_CONTINUATIVE adj] [p=助動詞 l=です adj]
 
+rule filler_o_time_adjective =
+    o:[p=感動詞 s=お]{token(p=接頭辞 l=御 t= f=)}
+    (> [p=形容詞 l=早い|速い|遅い adj])
+
 rule filler_o_noun =
     (< [p=助詞])
     o:[p=感動詞-フィラー l=おー s=お adj]{token(p=接頭辞 l=御)}

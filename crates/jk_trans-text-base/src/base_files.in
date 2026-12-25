@@ -1,0 +1,14 @@
+macro_rules! with_base_files {
+    ($list:ident! { $($rest:tt)* }) => {
+        $list! {
+            embedded_runtime WLSP_CATEGORY = "data/korean/wlsp_category.tsv";
+            embedded_runtime WLSP_NOUN = "data/korean/wlsp_noun.tsv";
+            embedded_runtime NOUN_FACET_RANGES = "data/korean/noun_facet_ranges.tsv";
+            embedded_runtime ANCHOR_FREQ = "data/rules/anchor_freq.tsv";
+            embedded_runtime KYUJITAI = "data/analysis/kyujitai.tsv";
+            embedded_runtime KYUJITAI_FOLD = "data/analysis/kyujitai_fold.tsv";
+            embedded_runtime KYUJITAI_KEEP = "data/analysis/kyujitai_keep.tsv";
+            $($rest)*
+        }
+    };
+}

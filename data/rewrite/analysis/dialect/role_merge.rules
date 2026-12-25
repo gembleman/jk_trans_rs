@@ -6,3 +6,39 @@ rule role_merge.souro_copula =
     souro:[p=名詞 l=候 k=コウ adj]
     (> [EOS | p=補助記号])
     => ni, souro => merge(s=$s p=助動詞 l=です t=助動詞-デス f=終止形-一般 k=デス fresh=和)
+
+rule role_merge.hasen_emphatic_negation =
+    (< [p=動詞 f=連用形 !fk=fused])
+    [s=はせ]{split(token(s=は p=助詞-係助詞 l=は t= f= k=ハ fresh=和) + token(s=せ p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-一般 k=セ fresh=和))}
+    [s=ん]{token(p=助動詞 l=ず t=助動詞-ヌ f=終止形-撥音便 k=ン)}
+
+rule role_merge.hasenu_emphatic_negation =
+    (< [p=動詞 f=連用形 !fk=fused])
+    [s=はせ]{split(token(s=は p=助詞-係助詞 l=は t= f= k=ハ fresh=和) + token(s=せ p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-一般 k=セ fresh=和))}
+    (> [p=助動詞 l=ず s=ぬ])
+
+rule role_merge.iiwa_sen =
+    [p=動詞 l=言い張る s=言いは]{split(token(s=言い p=動詞-一般 l=言う t=五段-ワア行 f=連用形-一般 k=イイ fresh=和) + token(s=は p=助詞-係助詞 l=は t= f= k=ハ fresh=和))}
+    [p=助動詞 l=せる s=せ]{token(p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-一般)}
+    (> [p=助動詞 l=ず s=ん|ぬ])
+
+rule role_merge.desu_sa =
+    (< [p=名詞|代名詞|形状詞|副詞 | p=形容詞 f=終止形 !fk=fused])
+    [p=助動詞|助詞-接続助詞 s=で]{token(l=です t=助動詞-デス f=終止形-一般 k=デス)}
+    [p=助詞-終助詞 s=さぁ]
+    (> [p=助詞-終助詞 s=ね]? [EOS | p=補助記号 !s=、|,])
+
+rule role_merge.masu_sa =
+    (< [p=動詞 f=連用形 !fk=fused])
+    [p=感動詞-フィラー s=ま]{token(p=助動詞 l=ます t=助動詞-マス f=終止形-一般 k=マス)}
+    [p=助詞-終助詞 s=さぁ|さあ]
+
+rule role_merge.chigai_masu_sa =
+    [p=名詞 s=違い]{token(p=動詞-一般 l=違う t=五段-ワア行 f=連用形-一般)}
+    [p=感動詞-フィラー s=ま]{token(p=助動詞 l=ます t=助動詞-マス f=終止形-一般 k=マス)}
+    [p=助詞-終助詞 s=さぁ|さあ]
+
+rule role_merge.past_tta_before_copula =
+    (< [p=動詞|形容詞|助動詞 f=連用形-促音便])
+    [p=助動詞 l=たる s=たっ]{token(l=た t=助動詞-タ f=終止形-一般 k=タ)}
+    (> [p=助動詞 l=です | p=助詞-終助詞 s=よ|ね|な])

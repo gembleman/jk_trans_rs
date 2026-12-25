@@ -49,6 +49,49 @@ rule dialect_aux.hen_ku =
 
 rule dialect_aux.yashi_reason = [p=助詞-接続助詞 l=し s=やし]{token(s=し)}
 
+rule dialect_aux.yashi_sugi =
+    [p=接尾辞-形状詞的 l=過ぎ]{token(p=動詞-非自立可能 l=過ぎる t=上一段-ガ行 f=未然形-一般)}
+    [p=助詞 s=や adj]{blank}
+    [p=動詞 l=為る s=し adj]{blank}
+    (> [p=助動詞 l=ない adj])
+
+rule dialect_aux.yashi_nanimo =
+    (< [p=代名詞 l=何])
+    [p=副詞 l=若し s=もし adj]{token(s=も p=助詞-係助詞 l=も)}
+    [p=助詞 s=や adj]{blank}
+    (> [p=動詞 l=為る s=し adj] [p=助動詞 l=ない adj])
+
+rule dialect_aux.yashi_deverbal =
+    noun:[p=名詞 l=終わり|変わり]{token(p=動詞-一般 l=$noun.s[:-1]る t=五段-ラ行 f=未然形-一般)}
+    [p=助詞 s=や adj]{blank}
+    [p=動詞 l=為る s=し adj]{blank}
+    (> [p=助動詞 l=ない adj])
+
+rule dialect_aux.yashi_potential_negation =
+    [p=動詞 t=五段 f=命令形|仮定形]{token(t=下一段-ラ行 f=未然形-一般)}
+    [p=助詞-係助詞 l=は s=や|ゃ|ゃあ|ゃー adj]{blank}
+    [p=動詞 l=為る s=し adj]{blank}
+    (> [p=助動詞 l=ない adj])
+
+rule dialect_aux.yashi_negation =
+    [p=動詞 !l=過ぎる f=連用形]{token(f=未然形-一般)}
+    [p=助詞-係助詞 l=は s=や|ゃ|ゃあ|ゃー adj]{blank}
+    [p=動詞 l=為る s=し adj]{blank}
+    (> [p=助動詞 l=ない adj])
+
+rule dialect_aux.yashi_voice_negation =
+    [p=助動詞 l=@VOICE_AUX f=連用形]{token(f=未然形-一般)}
+    [p=助詞-係助詞 l=は s=や|ゃ|ゃあ|ゃー adj]{blank}
+    [p=動詞 l=為る s=し adj]{blank}
+    (> [p=助動詞 l=ない adj])
+
+rule dialect_aux.arya_shinai =
+    (!< [p=助詞-副助詞 s=ったら | p=助動詞 l=たら s=たら])
+    [p=代名詞 l=彼れ s=ありゃ]{blank}
+    [p=動詞 l=為る s=し adj]{blank}
+    [p=助動詞 l=ない adj]{token(p=形容詞-非自立可能 l=無い t=形容詞)}
+    (!> [s=で|ほう|方])
+
 rule dialect_aux.yashi_topic = [p=助詞-係助詞 l=は s=や]{token(s=は)} (> [p=動詞 l=為る s=し])
 
 rule dialect_aux.yan_negation = (< [!BOS]) [p=助動詞 l=やん t=助動詞-ヤン$ f=連用形 !fk=fused]{token(l=ない t=助動詞-ナイ)}

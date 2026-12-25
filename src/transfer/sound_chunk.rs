@@ -137,10 +137,23 @@ fn opens_sound_phrase(line: Line, start: usize) -> bool {
             && is_punctuation(&line.tokens()[start - 1])
 }
 
+fn quotes_heard_sound(tokens: &[Token]) -> bool {
+    let [quote, rest @ ..] = tokens else {
+        return false;
+    };
+    let heard = match rest {
+        [iu, rest @ ..] if iu.lemma_before_choice() == "言う" => rest,
+        rest => rest,
+    };
+    quote.is_quote_particle()
+        && heard.first().is_some_and(|noun| matches!(noun.surface.as_ref(), "音" | "声"))
+}
+
 fn closes_sound_phrase(line: Line, end: usize) -> bool {
     line.tokens().get(end).is_none_or(|token| {
         line.gap_before(end)
             || is_punctuation(token) && token.surface.chars().all(|character| !is_phrase_kana(character))
+            || quotes_heard_sound(&line.tokens()[end..])
     })
 }
 
@@ -150,7 +163,11 @@ pub(super) fn sound_phrase_at(line: Line, start: usize) -> Option<(usize, String
         return None;
     }
     let mut end = start;
-    while end < tokens.len() && (end == start || is_unbroken_before(line, end)) && joins_sound_phrase(line, end) {
+    while end < tokens.len()
+        && (end == start || is_unbroken_before(line, end))
+        && joins_sound_phrase(line, end)
+        && !quotes_heard_sound(&tokens[end..])
+    {
         end += 1;
     }
     if end == start || !closes_sound_phrase(line, end) {

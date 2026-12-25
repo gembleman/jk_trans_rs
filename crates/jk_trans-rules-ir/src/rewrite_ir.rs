@@ -169,7 +169,7 @@ impl QuantIR {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, crate::wire::Wire)]
 pub enum CompareMode {
     Equal,
     Prefix,
@@ -252,7 +252,7 @@ impl MarkKind {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, crate::wire::Wire)]
 pub struct SpanIR {
     pub from: Option<i32>,
     pub to: Option<i32>,

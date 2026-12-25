@@ -13,6 +13,16 @@ use common::concession::{
     %CONCESSION_VOLITIONAL_TO,
     %CONCESSION_YOUGA,
 }
+use common::analysis_tails::{
+    %DUTY_BA,
+    %DUTY_KUCHA,
+    %DUTY_KUTEWA,
+    %DUTY_KYA,
+    %DUTY_TO,
+    %DUTY_TO_END,
+    %DUTY_WAKE,
+    %DUTY_ZARU,
+}
 use common::pos::{@NEGATIVE_AUX}
 
 rule adverb_sense.ikura_concession =
@@ -86,6 +96,44 @@ rule adverb_sense.dounimo_plain =
     (!> [p=副詞 l=こう])
     (!> [!p=補助記号|助詞-接続助詞]*6? [p=助動詞 l=@NEGATIVE_AUX | p=助動詞 s=ん | p=形容詞 l=無い])
 
+rule adverb_sense.doushitemo_wished =
+    [p=副詞 l=どう s=どう]{retag(副詞, どうしても_꼭)}
+    [p=動詞 l=為る s=し adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (> [p=助詞-接続助詞 s=て|で | !p=補助記号|助詞-接続助詞]*8? [p=助動詞 l=たい|たがる | p=形容詞 l=欲しい | p=名詞|形状詞 l=必要|必須])
+    (!> [p=助詞-接続助詞 s=て|で | !p=補助記号|助詞-接続助詞]*8? [p=助動詞 l=たい | p=形容詞 l=欲しい] [l=成る|無い])
+
+rule adverb_sense.doushitemo_wished_inverted =
+    (< [p=助動詞 l=たい] [!p=補助記号-句点]*6?)
+    [p=副詞 l=どう s=どう]{retag(副詞, どうしても_꼭)}
+    [p=動詞 l=為る s=し adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (> [EOS | p=補助記号-句点])
+
+rule adverb_sense.doushitemo_forced =
+    [p=副詞 l=どう s=どう]{retag(副詞, どうしても)}
+    [p=動詞 l=為る s=し adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (> [!p=補助記号|助詞-接続助詞]*5? %DUTY_ZARU)
+
+rule adverb_sense.doushitemo_obliged =
+    [p=副詞 l=どう s=どう]{retag(副詞, どうしても_꼭)}
+    [p=動詞 l=為る s=し adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (> [!p=補助記号|助詞-接続助詞]*5? (%DUTY_BA | %DUTY_KYA | %DUTY_KUCHA | %DUTY_KUTEWA | %DUTY_TO | %DUTY_TO_END | %DUTY_WAKE))
+
+rule adverb_sense.doushitemo_negated =
+    [p=副詞 l=どう s=どう]{retag(副詞, 到底)}
+    [p=動詞 l=為る s=し adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (!> [!p=補助記号|助詞-接続助詞]*5? [p=助動詞 l=たい|たがる | p=形容詞 l=欲しい | p=名詞|形状詞 l=必要|必須])
+    (> [p=動詞|名詞|形容詞|形状詞|代名詞|副詞|接頭辞] [!p=補助記号|助詞-接続助詞]*5? [p=助動詞 l=@NEGATIVE_AUX | p=助動詞 s=ん | p=形容詞 l=無い])
+
 rule adverb_sense.mattaku_negated =
     [p=副詞 l=全く]{lemma(全く_전혀)}
     (> [!p=補助記号|助詞-接続助詞]*6? [p=助動詞 l=@NEGATIVE_AUX | p=助動詞 s=ん | p=形容詞 l=無い])
@@ -97,7 +145,7 @@ rule adverb_sense.oyoso_numeral =
 rule adverb_sense.tatta_numeral =
     [p=副詞 l=唯 s=たった]{retag(副詞, たった_단)}
     [p=助詞-格助詞 s=の adj]?{blank}
-    (> [p=名詞-数詞 | ss=hitori_futari_surface])
+    (> [p=名詞-数詞 | ss=hitori_futari_surface | p=名詞 l=一人|二人])
 
 rule adverb_sense.doushitemo_cannot =
     [p=副詞 l=どう s=どう]{retag(副詞, 到底)}
@@ -131,3 +179,122 @@ rule adverb_sense.cited_above =
     (!< [p=助詞-格助詞 s=を])
     [l=上述|前述|後述|先述|詳述|図示] [l=為る f=連体形|未然形] [p=助動詞 l=れる f=連体形]? you:[l=様 p=形状詞-助動詞語幹]{lemma(様_전거)}
     (!> [s=に] [l=指示|命じる|命令|頼む|依頼|求める|要求|要請])
+
+rule adverb_sense.certainly_so =
+    [p=副詞|名詞 l=絶対]{retag(副詞, きっと)}
+    [p=副詞 l=そう s=そう]{retag(感動詞-一般, そう)}
+    (> [EOS | p=補助記号-句点])
+
+rule adverb_sense.so_as_answer =
+    (< [p=副詞 s=きっと|多分|恐らく|おそらく|たぶん | s=間違い] [s=なく]?)
+    [p=副詞 l=そう s=そう]{retag(感動詞-一般, そう)}
+    (> [EOS | p=補助記号-句点])
+
+rule adverb_sense.so_of_also =
+    (< [p=助詞-係助詞 s=も])
+    [p=副詞 l=そう s=そう]{retag(感動詞-一般, そう)}
+    (> [EOS | p=補助記号-句点])
+
+rule adverb_sense.ukkari_mishap =
+    [p=名詞-普通名詞-副詞可能 l=うっかり]{retag(副詞, うっかり_실수로)}
+    (> [p=動詞|代名詞|名詞-普通名詞 !l=忘れる|寝る|眠る|寝入る|属性|体質|者|屋])
+    (!> [p=名詞] [p=接尾辞])
+
+rule adverb_sense.you_ni_shite_likeness =
+    (< [p=助動詞 l=れる|られる f=連体形|終止形])
+    [p=形状詞-助動詞語幹 l=様]
+    [s=に adj]{token(k=ゴトク)}
+    [p=動詞 l=為る s=し adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    (> [p=名詞|代名詞]? [p=助詞-格助詞 s=を|に|へ|から]? [p=名詞]? [p=助詞-格助詞 s=を]? [p=動詞 sc=manner_motion_verb])
+
+rule adverb_sense.you_ni_likeness =
+    (< [p=助動詞 l=れる f=連体形|終止形])
+    [p=形状詞-助動詞語幹 l=様]
+    [s=に adj]{token(k=ゴトク)}
+    (> [p=名詞|代名詞]? [p=助詞-格助詞 s=を|に|へ|から]? [p=名詞]? [p=助詞-格助詞 s=を]? [p=動詞 sc=manner_motion_verb])
+
+rule adverb_sense.you_ni_shite_motion =
+    (< [p=動詞 !sc=ga_potential_verb f=連体形|終止形 | p=助動詞 l=れる|られる f=連体形|終止形])
+    [p=形状詞-助動詞語幹 l=様]
+    [s=に adj]
+    [p=動詞 l=為る s=し adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    (> [p=名詞|代名詞]? [p=助詞-格助詞 s=を|に|へ|から]? [p=動詞 sc=manner_motion_verb])
+
+rule adverb_sense.you_ni_shite_manner =
+    (< [p=動詞 !sc=ga_potential_verb f=連体形|終止形 | p=助動詞 l=れる|られる f=連体形|終止形])
+    [p=形状詞-助動詞語幹 l=様]
+    [s=に adj]
+    [p=動詞 l=為る s=し adj]{blank}
+    [p=助詞-接続助詞 s=て adj]{blank}
+    (> [p=動詞 !l=置く|開ける|作る|居る|有る|貰う|呉れる|下さる|欲しい|上げる|遣る|頂く|見せる|来る|行く|仕舞う])
+
+rule adverb_sense.great_liking =
+    (!< [p=名詞|接尾辞|接頭辞])
+    great:[p=名詞|形状詞 s=大]{retag(副詞, 良く_아주)}
+    [p=助詞-格助詞 s=の]{blank}
+    (> [l=仲良し|仲良|苦手|嫌い|好き|親友])
+
+rule adverb_sense.great_grown_up =
+    (!< [p=名詞|接尾辞|接頭辞])
+    great:[p=名詞|形状詞 s=大]{blank}
+    [p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞 l=大人])
+
+rule adverb_sense.great_fan =
+    (!< [p=名詞|接尾辞|接頭辞])
+    great:[p=名詞|形状詞 s=大]{retag(連体詞, 大した)}
+    [p=助詞-格助詞 s=の]{blank}
+    (> [p=名詞 s=好き$|嫌い$|ファン|甘えん坊])
+
+rule adverb_sense.ask_a_task =
+    (< [p=名詞-普通名詞-サ変可能 !nc=food|container !l=料理|食事|追加|注文|酒] [p=助詞-格助詞|助詞-係助詞 s=を|も|は] [p=副詞]*?)
+    ask:[p=動詞 l=頼む]{lemma(頼む_부탁하다)}
+    (!> [p=助動詞 l=れる])
+
+rule adverb_sense.volunteer =
+    (< [p=名詞-普通名詞-サ変可能 !nc=food | p=名詞|接尾辞 l=役|相手|役目|係 | p=名詞 s=役$] [p=助詞-格助詞 s=を|へ]? [p=助詞-格助詞 s=と]?)
+    buy:[p=動詞 l=買う s=買っ]{blank}
+    te:[p=助詞-接続助詞 s=て]{blank}
+    out:[p=動詞 l=出る]{token(p=動詞-一般 l=名乗りをあげる)}
+
+rule adverb_sense.judged_from_a_person =
+    (< [p=代名詞|名詞-固有名詞-人名|接尾辞-名詞的 | nc=person])
+    [p=助詞-格助詞 s=から]{token(s=に l=に)}
+    [p=動詞 l=為る s=し]
+    [p=助詞-接続助詞 s=て]
+    [p=助詞-係助詞 s=も]
+
+rule adverb_sense.filler_desu_ne =
+    (< [p=名詞|代名詞|接尾辞] [p=助詞-格助詞|助詞-係助詞 s=を|が|も])
+    [p=助動詞 l=です s=です]{blank}
+    [p=助詞-終助詞 l=ね]{blank}
+    (> [p=補助記号-読点])
+
+rule adverb_sense.warera_ga_noun =
+    [p=代名詞 l=我等|我ら s=我ら|我等|われら]
+    ga:[p=助詞-格助詞 s=が adj]{token(s=の l=の)}
+    (> [p=名詞 !p=名詞-普通名詞-副詞可能|名詞-数詞|名詞-普通名詞-サ変可能 adj])
+
+rule adverb_sense.say_so_is_fine =
+    [p=副詞 s=そう]
+    say:[p=動詞 l=言う s=いえ|言え]{token(s=言う p=動詞-一般 l=言う t=五段-ワア行 f=連体形-一般)}
+    ba:[p=助詞-接続助詞 s=ば]{token(s=と p=助詞-接続助詞 l=と)}
+    (> [p=形容詞 l=良い] [EOS | p=補助記号|助詞|助動詞])
+
+rule adverb_sense.welcome_challenge =
+    want:[p=動詞 l=望む|臨む s=望む|のぞむ]{lemma(望む)}
+    [p=名詞 l=所]{retag(名詞-普通名詞-一般, 所_바)}
+    (> [EOS | p=補助記号|助動詞|助詞-終助詞])
+
+rule adverb_sense.wanting_look =
+    (< [p=助詞-接続助詞 s=て|で])
+    want:[p=形容詞 l=欲しい f=語幹]{token(s=ほしい f=連体形-一般)}
+    [p=形状詞-助動詞語幹 s=そう]{token(s=よう l=様)}
+
+rule adverb_sense.mimetic_tte_suru =
+    [p=副詞 s=ー$|っ$|ッ$|ん$|ン$]
+    [p=助詞-副助詞 s=って|ッて|ッテ adj]{token(s=と p=助詞-格助詞 l=と)}
+    (> [p=動詞 l=為る adj])
+    (!> [p=動詞 s=し adj] [p=助詞-接続助詞 s=て adj] [p=補助記号|名詞|代名詞])

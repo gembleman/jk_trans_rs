@@ -1,11 +1,9 @@
 use crate::generate_emit;
 use crate::rust_ident::EmittedNames;
-use crate::rust_text::{RustSplit, list, option_text, text};
+use crate::rust_text::{list, option_text, text};
 use shape_emit::ShapedTable;
-use crate::table_index::{RowIndexPlan, SecondIndexPlan, TableIndexPlan, table_index_plan};
 use jk_trans_rules_ir::bindings::TableBinding;
 use jk_trans_rules_ir::reader::Reader;
-use jk_trans_rules_ir::table_index_ir::KeySourceIR;
 use jk_trans_rules_ir::form_set::FormSet;
 use jk_trans_rules_ir::lexicon_rules::{CollocationEntry, CompoundWord};
 use jk_trans_rules_ir::table_data::{LoanGloss, NounHead};
@@ -15,8 +13,8 @@ use jk_trans_rules_ir::table_ir::{
     CoverForm,
     DeSense, DetachedTail, FallbackEnding, FallbackTail, FixedPhrase, FixedTail, FrameLayer, FrameOutcome, FunctionJosa, Key,
     LayerName,
-    NominalWord, Origin, ParticleSense, Pat, PositionIR,
-    QuoteForm, QuoteJosa, Realization, ResultIR, RowIR, ScopeJoin, SelectPolicy, StepIR, TableCaps, TableIR, TailEnding, TailForms,
+    NominalWord, ParticleSense, Pat, PositionIR,
+    QuoteForm, QuoteJosa, Realization, ResultIR, RowIR, ScopeJoin, SelectPolicy, StepIR, TableIR, TailEnding, TailForms,
     TailRealization, Tense, TestIR,
 };
 use jk_trans_rules_ir::table_ir::{KotoWord, NoChainForms, OrphanOutcome, PoliteTail};
@@ -28,9 +26,6 @@ mod compound_results;
 mod data_results;
 mod shape_emit;
 
-pub(crate) const TABLES_STATIC: &str = "LOOKUP_TABLES";
-pub(crate) const INDEXES_STATIC: &str = "LOOKUP_INDEXES";
-const INDEX: &str = "index_ir";
 const IR: &str = "ir";
 const COND: &str = "cond";
 const COND_NO_SYMBOL: u32 = jk_trans_rules_ir::rewrite_syntax::token_cond::NO_SYMBOL;
@@ -45,19 +40,16 @@ pub(crate) fn install_emitted_symbols(texts: &[&str]) {
     EMITTED_SYMBOLS.with(|symbols| *symbols.borrow_mut() = index);
 }
 
+pub(crate) fn emitted_symbol_of(text: &str) -> u32 {
+    EMITTED_SYMBOLS.with(|symbols| symbols.borrow().get(text).copied().unwrap_or(COND_NO_SYMBOL))
+}
+
 fn emitted_symbol(pat: &Pat) -> u32 {
-    if pat.has_symbol() {
-        return pat.sym;
-    }
-    EMITTED_SYMBOLS.with(|symbols| symbols.borrow().get(pat.text).copied().unwrap_or(COND_NO_SYMBOL))
+    if pat.has_symbol() { pat.sym } else { emitted_symbol_of(pat.text) }
 }
 
 pub(crate) fn form_set(set: FormSet) -> String {
     format!("jk_trans_rules_ir::form_set::FormSet::from_bits({:#x})", set.bits())
-}
-
-fn origin(origin: &Origin) -> String {
-    format!("{IR}::Origin {{ file: {}, line: {}, column: {} }}", text(origin.file), origin.line, origin.column)
 }
 
 fn field_key(key: Key) -> String {
@@ -325,8 +317,8 @@ fn close_tense(found: Option<Tense>) -> String {
 
 fn frame_outcome(found: &FrameOutcome) -> String {
     match found {
-        FrameOutcome::Layer { layer, regular, past_folded } => format!(
-            "{IR}::FrameOutcome::Layer {{ layer: {}, regular: {regular}, past_folded: {past_folded} }}",
+        FrameOutcome::Layer { layer, regular, past_folded, dates_past } => format!(
+            "{IR}::FrameOutcome::Layer {{ layer: {}, regular: {regular}, past_folded: {past_folded}, dates_past: {dates_past} }}",
             frame_layer(layer)
         ),
         FrameOutcome::Close { ending, tense, fold_tense } => format!(
@@ -507,17 +499,6 @@ fn result(result: &ResultIR) -> String {
     }
 }
 
-fn row(row: &RowIR) -> String {
-    format!(
-        "{IR}::RowIR {{\n        id: {},\n        origin: {},\n        group: {},\n        cells: {},\n        result: {},\n    }}",
-        text(row.id),
-        origin(&row.origin),
-        row.group,
-        list(row.cells, cell),
-        result(&row.result)
-    )
-}
-
 pub(crate) fn row_content(found: &RowIR) -> String {
     format!("{}\n{}", list(found.cells, cell), result(&found.result))
 }
@@ -555,107 +536,15 @@ fn policy(policy: &SelectPolicy) -> String {
     }
 }
 
-fn caps(caps: TableCaps) -> String {
-    format!("{IR}::TableCaps {{ gaps: {}, marks: {} }}", caps.gaps, caps.marks)
-}
-
-fn table(table: &TableIR) -> String {
-    let rows: Vec<String> = table.rows.iter().map(|found| format!("    {}", row(found))).collect();
-    format!(
-        "{IR}::TableIR {{\n    id: {},\n    origin: {},\n    columns: {},\n    result_type: {IR}::ResultType::{:?},\n    policies: {},\n    caps: {},\n    rows: &[\n{}\n    ],\n}}",
-        text(table.id),
-        origin(&table.origin),
-        list(table.columns, column),
-        table.result_type,
-        list(table.policies, policy),
-        caps(table.caps),
-        rows.join(",\n")
-    )
-}
-
-fn row_numbers(rows: &[usize]) -> String {
-    list(rows, |row| row.to_string())
-}
-
-fn key_source(source: KeySourceIR) -> String {
-    let path = format!("{INDEX}::KeySourceIR");
-    let path_mode = INDEX;
-    match source {
-        KeySourceIR::SurfaceRun => format!("{path}::SurfaceRun"),
-        KeySourceIR::Token(key) => format!("{path}::Token({COND}::TextKey::{key:?})"),
-        KeySourceIR::FirstToken(key) => format!("{path}::FirstToken({COND}::TextKey::{key:?})"),
-        KeySourceIR::FactsLemma => format!("{path}::FactsLemma"),
-        KeySourceIR::Text(mode) => format!("{path}::Text({path_mode}::KeyMode::{})", mode.name()),
-    }
-}
-
-fn bucket_list(buckets: &[(&str, Vec<usize>)]) -> (String, Vec<usize>) {
-    let mut flat: Vec<usize> = Vec::new();
-    let mut listed = Vec::new();
-    for (key, rows) in buckets {
-        listed.push(format!(
-            "{INDEX}::KeyBucketIR {{ key: {}, start: {}, len: {} }}",
-            text(key),
-            flat.len(),
-            rows.len()
-        ));
-        flat.extend_from_slice(rows);
-    }
-    (listed.join(", "), flat)
-}
-
-fn second_index(second: &SecondIndexPlan) -> String {
-    let (buckets, flat) = bucket_list(&second.buckets);
-    format!(
-        "Some({INDEX}::SecondIndexIR {{ key: {COND}::TextKey::{:?}, buckets: &[{buckets}], rows: {} }})",
-        second.key,
-        row_numbers(&flat)
-    )
-}
-
-fn row_index(index: &RowIndexPlan) -> String {
-    let (buckets, flat) = bucket_list(&index.buckets);
-    let second = index.second.as_ref().map_or("None".to_owned(), second_index);
-    format!(
-        "{INDEX}::RowIndexIR {{ column: {}, source: {}, buckets: &[{buckets}], rows: {}, always: {}, second: {second} }}",
-        index.column,
-        key_source(index.source),
-        row_numbers(&flat),
-        row_numbers(&index.always)
-    )
-}
-
-fn table_index(plan: &TableIndexPlan) -> String {
-    let rows = match &plan.rows {
-        Some(index) => format!("Some({})", row_index(index)),
-        None => "None".to_owned(),
-    };
-    let unique = list(&plan.unique, |(key, row)| format!("({}, {row})", text(key)));
-    format!("{INDEX}::TableIndexIR {{ rows: {rows}, unique: {unique} }}")
-}
-
 pub(crate) fn skeleton_names() -> EmittedNames {
     shape_emit::skeleton_names()
 }
 
-pub fn rust_source(tables: &[TableIR], shapes: &[String]) -> Result<RustSplit, String> {
+pub fn rust_source(tables: &[TableIR], shapes: &[String]) -> Result<String, String> {
     assert_eq!(tables.len(), shapes.len(), "every table carries the name of its shape");
     let bindings: Vec<TableBinding> = tables.iter().map(TableBinding::of).collect();
     let shaped: Vec<ShapedTable> =
         shapes.iter().zip(&bindings).map(|(shape, binding)| ShapedTable { shape, binding }).collect();
-    let mut data = format!(
-        "use jk_trans_rules_ir::generate_schema as {SCHEMA};\nuse jk_trans_rules_ir::rewrite_syntax::token_cond as {COND};\nuse jk_trans_rules_ir::table_ir as {IR};\nuse jk_trans_rules_ir::table_index_ir as {INDEX};\n\n#[allow(dead_code)]\npub static {TABLES_STATIC}: &[{IR}::TableIR] = &[\n"
-    );
-    for found in tables {
-        data.push_str(&table(found));
-        data.push_str(",\n");
-    }
-    data.push_str("];\n");
-    data.push_str(&format!("#[allow(dead_code)]\npub static {INDEXES_STATIC}: &[{INDEX}::TableIndexIR] = &[\n"));
-    for found in tables {
-        data.push_str(&format!("    {},\n", table_index(&table_index_plan(found))));
-    }
-    data.push_str("];\n");
     let mut skeleton = shape_emit::SKELETON_PRELUDE.to_owned();
     let place = |id: &str| {
         let declared = tables.iter().find(|table| table.id == id).map(|table| table.origin);
@@ -673,5 +562,5 @@ pub fn rust_source(tables: &[TableIR], shapes: &[String]) -> Result<RustSplit, S
     }
     skeleton.push_str(&shape_emit::tail_family_module(&shaped, &place)?);
     skeleton.push_str(&shape_emit::shape_section(&shaped)?);
-    Ok(RustSplit { skeleton, data })
+    Ok(skeleton)
 }

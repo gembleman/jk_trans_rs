@@ -109,7 +109,7 @@ rule nare.do =
     [p=助詞-接続助詞 s=ど]{token(s=が p=助詞-接続助詞 l=が t= f=)}
 
 rule renyou.ni.naru =
-    verb:[p=動詞 f=連用 !l=為る|成る|居る|来る]{token(s=$s p=名詞-普通名詞-一般 l=$s t= f=)}
+    verb:[p=動詞 f=連用 !l=為る|成る|居る|来る|揃う]{token(s=$s p=名詞-普通名詞-一般 l=$s t= f=)}
     [p=助詞-格助詞 s=に]
     成る:[p=動詞 l=成る|為る]
     where !(-1: s=@HONORIFIC_PREFIXES && 成る: l=成る)

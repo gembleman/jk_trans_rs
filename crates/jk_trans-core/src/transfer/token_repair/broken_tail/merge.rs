@@ -43,8 +43,9 @@ struct MergedTail {
 
 pub fn merge_broken_copula_marks(tokens: &mut SlottedTokens, document: &NormalizedDocument, dictionary: &Dictionary) {
     let mut index = 1;
+    let mut run_end = 0;
     while index + 1 < tokens.len() {
-        let Some(run) = mark_run_at(tokens, document, index) else {
+        let Some(run) = mark_run_at(tokens, document, index, &mut run_end) else {
             index += 1;
             continue;
         };
@@ -54,9 +55,10 @@ pub fn merge_broken_copula_marks(tokens: &mut SlottedTokens, document: &Normaliz
         };
         if consume_split_tail(tokens, &tail) {
             index = tail.end;
-            continue;
+        } else {
+            index = merge_broken_tail(tokens, document, dictionary, &tail);
         }
-        index = merge_broken_tail(tokens, document, dictionary, &tail);
+        run_end = 0;
     }
 }
 
@@ -64,13 +66,21 @@ fn is_run_mark(token: &Token) -> bool {
     token.is(pos::COMMA) && is_comma_surface(token.surface.as_ref()) || is_break_mark_token(token)
 }
 
-fn mark_run_at(tokens: &SlottedTokens, document: &NormalizedDocument, index: usize) -> Option<MarkRun> {
+fn mark_run_at(
+    tokens: &SlottedTokens,
+    document: &NormalizedDocument,
+    index: usize,
+    run_end: &mut usize,
+) -> Option<MarkRun> {
     let comma = &tokens[index];
     if !is_run_mark(comma) {
         return None;
     }
-    let candidates_end = (tokens.len() - 1).max(index + 1);
-    let len = tokens.joined_run_end(document, index, candidates_end, is_run_mark) - index;
+    if *run_end <= index {
+        let candidates_end = (tokens.len() - 1).max(index + 1);
+        *run_end = tokens.joined_run_end(document, index, candidates_end, is_run_mark);
+    }
+    let len = *run_end - index;
     let single_comma = len == 1 && !is_break_mark_token(comma);
     Some(MarkRun { index, len, single_comma })
 }

@@ -4,7 +4,7 @@ pub const KIND_NAMES: [&str; 5] = ["Nominal", "Predicate", "Adverbial", "Indepen
 
 pub const ALL_KINDS: KindMask = KindMask((1 << KIND_NAMES.len()) - 1);
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct KindMask(pub u8);
 
 impl KindMask {
@@ -23,7 +23,7 @@ impl KindMask {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, strum::IntoStaticStr, strum::EnumString)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, strum::IntoStaticStr, strum::EnumString, crate::wire::Wire)]
 #[strum(serialize_all = "snake_case")]
 pub enum Scope {
     Seg,
@@ -43,7 +43,7 @@ impl Scope {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, strum::IntoStaticStr)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, strum::IntoStaticStr, crate::wire::Wire)]
 pub enum Rel {
     Prev2,
     Prev,
@@ -85,7 +85,7 @@ impl Rel {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, strum::IntoStaticStr)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, strum::IntoStaticStr, crate::wire::Wire)]
 pub enum Part {
     Content,
     Function,
@@ -103,7 +103,7 @@ impl Part {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum Pick {
     First,
     Last,
@@ -113,14 +113,14 @@ pub enum Pick {
     Back(u8),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct Anchor {
     pub rel: Rel,
     pub part: Part,
     pub pick: Pick,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, strum::IntoStaticStr)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, strum::IntoStaticStr, crate::wire::Wire)]
 pub enum SeqMode {
     Exact,
     Starts,
@@ -136,7 +136,7 @@ pub const MAX_ENUM_VARIANTS: usize = 249;
 pub const OVERRIDE_VALUE_BIT: u16 = 1 << 15;
 pub const MAX_LAZY_FACTS: usize = OVERRIDE_VALUE_BIT as usize;
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum FactTy {
     Bool,
     Enum(EnumId),
@@ -165,7 +165,7 @@ pub struct EnumDecl {
     pub variants: Vec<String>,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub enum Expr<'a> {
     Const(bool),
     Fact(FactId),
@@ -187,7 +187,7 @@ pub enum Expr<'a> {
     Or(&'a [Expr<'a>]),
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct FactDef<'a> {
     pub name: &'a str,
     pub scope: Scope,
@@ -195,7 +195,7 @@ pub struct FactDef<'a> {
     pub expr: Expr<'a>,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, strum::IntoStaticStr)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, strum::IntoStaticStr, crate::wire::Wire)]
 pub enum Dir {
     Back,
     Ahead,
@@ -203,14 +203,14 @@ pub enum Dir {
     Deps,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub enum WalkRule<'a> {
     Stop(Expr<'a>),
     Skip { when: Expr<'a>, once: bool },
     Find(Expr<'a>),
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub enum TokTest<'a> {
     Cond(CondIR<'a>),
     Guard(NativeId),
@@ -219,20 +219,20 @@ pub enum TokTest<'a> {
 
 pub type TokAll<'a> = &'a [TokTest<'a>];
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct HitSeq<'a> {
     pub elems: &'a [TokAll<'a>],
     pub anchor: u8,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub enum ScanResult<'a> {
     First { rules: &'a [WalkRule<'a>], end: bool },
     Latest { hits: &'a [HitSeq<'a>], stop: &'a [HitSeq<'a>] },
     Target { rules: &'a [WalkRule<'a>] },
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct ScanDef<'a> {
     pub name: &'a str,
     pub scope: Scope,

@@ -1,6 +1,7 @@
 use crate::generate_schema::{
     Bridge, EnumKind, EnumValue, FrameTag, ParamKind, Register, StemPred, Tense, TextOp, TypedFlag,
 };
+use crate::wire::{Wire, WireReader, WireWriter};
 
 pub const MAX_CALL_ARGS: usize = 4;
 pub const ENTRY_KEYWORD: &str = "entry";
@@ -11,6 +12,19 @@ pub struct Origin<'a> {
     pub file: &'a str,
     pub line: u32,
     pub column: u32,
+}
+
+impl<'a> Wire<'a> for Origin<'a> {
+    fn put(&self, out: &mut WireWriter<'_>) {
+        let Origin { file, line, column } = *self;
+        file.put(out);
+        out.position(line);
+        out.position(column);
+    }
+
+    fn take(input: &mut WireReader<'a>) -> Self {
+        Origin { file: Wire::take(input), line: Wire::take(input), column: Wire::take(input) }
+    }
 }
 
 named_enum! {
@@ -36,13 +50,13 @@ impl Context {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct Param<'a> {
     pub name: &'a str,
     pub kind: ParamKind,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct Table<'a> {
     pub name: &'a str,
     pub origin: Origin<'a>,
@@ -53,7 +67,7 @@ pub struct Table<'a> {
     pub rows: &'a [Row<'a>],
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, crate::wire::Wire)]
 pub struct Row<'a> {
     pub id: &'a str,
     pub origin: Origin<'a>,
@@ -62,13 +76,13 @@ pub struct Row<'a> {
     pub outcome: Outcome<'a>,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct FramesMatch<'a> {
     pub param: u8,
     pub alts: &'a [FramesAlt<'a>],
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct FramesAlt<'a> {
     pub elems: &'a [FrameElem<'a>],
     pub tail: Option<&'a str>,
@@ -80,14 +94,14 @@ impl<'a> FramesMatch<'a> {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct FrameElem<'a> {
     pub bind: Option<&'a str>,
     pub tag: FrameTag,
     pub payload: &'a [PayloadPat<'a>],
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum PayloadPat<'a> {
     Any,
     Absent,
@@ -95,7 +109,7 @@ pub enum PayloadPat<'a> {
     Str(&'a [&'a str]),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum Subject {
     Param(u8),
     StemKind,
@@ -106,7 +120,7 @@ pub enum Subject {
     Register,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum Cond<'a> {
     Flag(TypedFlag),
     Past,
@@ -135,7 +149,20 @@ pub struct Branch<'a, T> {
     pub otherwise: T,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+impl<'a, T: Wire<'a>> Wire<'a> for Branch<'a, T> {
+    fn put(&self, out: &mut WireWriter<'_>) {
+        let Branch { cond, then, otherwise } = self;
+        cond.put(out);
+        then.put(out);
+        otherwise.put(out);
+    }
+
+    fn take(input: &mut WireReader<'a>) -> Self {
+        Branch { cond: Wire::take(input), then: Wire::take(input), otherwise: Wire::take(input) }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum StemExpr<'a> {
     Stem,
     Folded,
@@ -145,13 +172,13 @@ pub enum StemExpr<'a> {
     If(&'a Branch<'a, StemExpr<'a>>),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum Suffix<'a> {
     Literal(&'a str),
     FixedText(u8),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum ArgValue<'a> {
     Frame(u8),
     Payload { elem: u8, kind: EnumKind },
@@ -162,7 +189,7 @@ pub enum ArgValue<'a> {
     Text(TextExpr<'a>),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct CallArg<'a> {
     pub param: &'a str,
     pub value: ArgValue<'a>,
@@ -179,19 +206,44 @@ pub struct TableCall<'a> {
     pub args: &'a [CallArg<'a>],
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+impl<'a> Wire<'a> for TableCall<'a> {
+    fn put(&self, out: &mut WireWriter<'_>) {
+        let TableCall { origin, table, index: _, stem, tense, register, args } = *self;
+        origin.put(out);
+        table.put(out);
+        out.table_index(table).put(out);
+        stem.put(out);
+        tense.put(out);
+        register.put(out);
+        args.put(out);
+    }
+
+    fn take(input: &mut WireReader<'a>) -> Self {
+        TableCall {
+            origin: Wire::take(input),
+            table: Wire::take(input),
+            index: Wire::take(input),
+            stem: Wire::take(input),
+            tense: Wire::take(input),
+            register: Wire::take(input),
+            args: Wire::take(input),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum TenseArg {
     Context,
     Fixed(Tense),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum RegisterArg {
     Context,
     Fixed(Register),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum TextExpr<'a> {
     Literal(&'a str),
     Space,
@@ -211,21 +263,21 @@ pub enum TextExpr<'a> {
     Call(&'a TableCall<'a>),
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub struct Arm<'a> {
     pub registers: &'a [EnumValue],
     pub cond: Option<Cond<'a>>,
     pub text: TextExpr<'a>,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum Leave {
     Param(u8),
     Tail,
     Consumed,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum Outcome<'a> {
     Emit { text: TextExpr<'a>, leave: Leave },
     Text(TextExpr<'a>),
@@ -235,7 +287,7 @@ pub enum Outcome<'a> {
     Fail,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, crate::wire::Wire)]
 pub enum BridgeArg<'a> {
     Frames(Leave),
     Text(TextExpr<'a>),

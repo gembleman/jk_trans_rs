@@ -51,6 +51,7 @@ const DO_LEMMA: &str = "為る";
 const CAN_DO_LEMMA: &str = "出来る";
 const TOPIC_PARTICLE: &str = "は";
 const KNOW_LEMMA: &str = "知る";
+const MAY_BE_LEMMA: &str = "知れる";
 const QUOTED_CLAUSE_VERB_COLUMN: usize = 0;
 const QUOTED_LINES_COLUMN: usize = 1;
 const CONDITIONAL_LINES_COLUMN: usize = 2;
@@ -214,12 +215,38 @@ impl<'a, 'v> Clause<'a, 'v> {
         self.view.get(self.index + 1).is_some_and(|next| says_or_thinks(next))
     }
 
+    fn past_modifiers(&self) -> usize {
+        let mut at = self.index + 1;
+        while let Some(token) = self.view.get(at) {
+            let topic = self
+                .view
+                .get(at + 1)
+                .is_some_and(|next| next.is_surface(pos::BINDING_PARTICLE, TOPIC_PARTICLE));
+            if token.is_surface(pos::BINDING_PARTICLE, TOPIC_PARTICLE) {
+                at += 1;
+            } else if token.is(pos::PRONOUN) && topic {
+                at += 2;
+            } else if token.is(pos::ADVERB)
+                || token.is(pos::ADJECTIVE) && token.form.function == JaForm::Continuative
+            {
+                at += 1;
+            } else {
+                break;
+            }
+        }
+        at
+    }
+
+    fn may_be(&self) -> bool {
+        self.view[self.index.saturating_sub(4)..self.index].windows(2).any(|pair| {
+            pair[0].surface.as_ref() == ALSO_SURFACE && pair[1].lemma_untagged() == MAY_BE_LEMMA
+        })
+    }
+
     fn quote_log_odds_of_next_verb(&self) -> Option<f64> {
-        let topic = self
-            .view
-            .get(self.index + 1)
-            .is_some_and(|next| next.is_surface(pos::BINDING_PARTICLE, TOPIC_PARTICLE));
-        let at = self.index + 1 + usize::from(topic);
+        let at = self.past_modifiers();
+        let across_modifiers = at > self.index + 1
+            && !self.view[self.index + 1].is_surface(pos::BINDING_PARTICLE, TOPIC_PARTICLE);
         let next = self.view.get(at)?;
         let after = self.view.get(at + 1);
         let does = after.is_some_and(|verb| [DO_LEMMA, CAN_DO_LEMMA].contains(&verb.lemma_untagged()));
@@ -228,7 +255,12 @@ impl<'a, 'v> Clause<'a, 'v> {
         if !takes_a_clause || unknowingly {
             return None;
         }
-        QUOTED_CLAUSE_VERBS.get().get(lexical_key(next)).copied()
+        let odds = QUOTED_CLAUSE_VERBS.get().get(lexical_key(next)).copied();
+        let previous = self.view[self.index - 1];
+        let follows_bare_action = (previous.is(pos::VERB) || previous.is(pos::VERB_NON_INDEPENDENT))
+            && !is_auxiliary_at(self.view, self.index - 1)
+            && !self.view[self.index + 1].is(pos::PRONOUN);
+        odds.filter(|&odds| !across_modifiers || odds > 0.0 && !follows_bare_action)
     }
 
     fn case_particle_before_predicate(&self) -> bool {
@@ -256,7 +288,7 @@ impl<'a, 'v> Clause<'a, 'v> {
             || self.must_be_done_beforehand()
             || self.is_quoted_itself()
             || self.describes_what_brings_a_change()
-            || previous.is_nai() && self.negated_after()
+            || previous.is_nai() && !self.may_be() && self.negated_after()
             || self.view.get(self.index + 1).is_some_and(|next| next.is_lemma(pos::ADJECTIVE, GOOD_LEMMA))
     }
 
@@ -517,6 +549,8 @@ pub(crate) fn score_sites(view: &[&Token], sites: &[usize]) -> Vec<(usize, ToRol
             };
             let (quote, condition) = if clause.leads_to_an_event() {
                 (f64::NEG_INFINITY, f64::NEG_INFINITY)
+            } else if clause.may_be() {
+                (f64::INFINITY, f64::INFINITY)
             } else if let Some(odds) = clause.quote_log_odds_of_next_verb() {
                 (partial(ToReading::Quote) + odds, partial(ToReading::Condition) + odds)
             } else {

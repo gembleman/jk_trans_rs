@@ -30,7 +30,7 @@ use crate::transfer::{final_run_closes_before, is_mark_punctuation, is_punctuati
 use crate::transfer::lexicon::{
     is_arabic_digit_token, is_kanji_numeral_token, joined_compound_verb_entry, takes_purpose_ni,
     is_latin_letter_token, is_moushiwake_noun, is_number_separator_symbol, is_suru_capable_noun,
-    is_renyou_kata,
+    is_renyou_host_of_noun,
     lookup_compound_entry_with_surface, peek_content_word, lookup_gap_compound_entry,
     RenyouSuffix, renyou_noun_entry, renyou_noun_in_context, renyou_suffix, shidai_is_as_soon_as,
 };
@@ -882,8 +882,16 @@ fn is_quote_focus(token: &Token) -> bool {
         && semantic_class::has_sym(token.surface.sym(), SemClass::MoWaSurface)
 }
 
+fn is_concessive_iu(candidate: &Token) -> bool {
+    semantic_class::has_sym(candidate.lemma.sym(), SemClass::QuoteCueIeba)
+}
+
 fn quote_verb_follows_to(after_adverb: &[Token]) -> bool {
-    let [to, rest @ ..] = after_adverb else {
+    let after_limit = match after_adverb {
+        [limit, rest @ ..] if limit.is(pos::ADVERBIAL_PARTICLE) => rest,
+        _ => after_adverb,
+    };
+    let [to, rest @ ..] = after_limit else {
         return false;
     };
     let verb = match rest {
@@ -891,7 +899,7 @@ fn quote_verb_follows_to(after_adverb: &[Token]) -> bool {
         [verb, ..] => verb,
         [] => return false,
     };
-    to.is_surface(pos::CASE_PARTICLE, "と") && is_quote_verb(verb)
+    to.is_surface(pos::CASE_PARTICLE, "と") && (is_quote_verb(verb) || is_concessive_iu(verb))
 }
 
 pub fn routes_adverb_quote(tokens: &[Token], content: &NormalizedSpan) -> bool {

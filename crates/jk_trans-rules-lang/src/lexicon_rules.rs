@@ -217,10 +217,10 @@ pub fn load<'s>(
 pub fn checked_source(
     tree: &SourceTree<'_>,
     classes: &ClassProgram,
-) -> Result<String, Vec<Diagnostic>> {
+) -> Result<LexiconSources, Vec<Diagnostic>> {
     let bump = Bump::new();
     let program = load(Store::new(&bump), tree, classes)?;
-    lower(&program).map(|rules| rust_source(&rules))
+    lower(&program).map(|rules| LexiconSources::of(&rules))
 }
 
 fn rows_source<T>(name: &str, type_name: &str, rows: &[T], row_source: impl Fn(&T) -> String) -> String {
@@ -232,9 +232,34 @@ fn rows_source<T>(name: &str, type_name: &str, rows: &[T], row_source: impl Fn(&
     out
 }
 
-pub fn rust_source(rules: &LexiconRules) -> String {
+#[derive(Default)]
+pub struct LexiconSources {
+    pub lexicon: String,
+    pub collocations: String,
+}
+
+impl LexiconSources {
+    fn of(rules: &LexiconRules) -> Self {
+        Self { lexicon: rust_source(rules), collocations: collocations_source(rules) }
+    }
+}
+
+fn collocations_source(rules: &LexiconRules) -> String {
+    let mut out = String::from("use jk_trans_rules_ir::lexicon_rules::CollocationRow;\n\n");
+    out.push_str(&rows_source(
+        DERIVED_COLLOCATION_ROWS_CONST,
+        "CollocationRow",
+        &rules.derived_collocations,
+        bake_results::collocation_row,
+    ));
+    out.push('\n');
+    out.push_str(&rows_source(COLLOCATION_ROWS_CONST, "CollocationRow", &rules.collocations, bake_results::collocation_row));
+    out
+}
+
+fn rust_source(rules: &LexiconRules) -> String {
     let mut out = String::from(
-        "use jk_trans_rules_ir::key_mode::KeyMode;\nuse jk_trans_rules_ir::lexicon_rules::{\n    ClassCostRow, CollocationRow, CompoundRow, GlossRole, GlossRoleRow, ParadigmRow,\n    ParadigmSupplementRow,\n};\nuse jk_trans_rules_ir::paradigm_class::ParadigmClass;\n\n",
+        "use jk_trans_rules_ir::key_mode::KeyMode;\nuse jk_trans_rules_ir::lexicon_rules::{\n    ClassCostRow, CompoundRow, GlossRole, GlossRoleRow, ParadigmRow,\n    ParadigmSupplementRow,\n};\nuse jk_trans_rules_ir::paradigm_class::ParadigmClass;\n\n",
     );
     out.push_str(&rows_source(PARADIGM_ROWS_CONST, "ParadigmRow", &rules.paradigm, |row| {
         format!("ParadigmRow {{ stem: {:?}, mode: KeyMode::{:?}, class: ParadigmClass::{:?} }}", row.stem, row.mode, row.class)
@@ -258,15 +283,6 @@ pub fn rust_source(rules: &LexiconRules) -> String {
             row.form, row.tag, row.role
         )
     }));
-    out.push('\n');
-    out.push_str(&rows_source(
-        DERIVED_COLLOCATION_ROWS_CONST,
-        "CollocationRow",
-        &rules.derived_collocations,
-        bake_results::collocation_row,
-    ));
-    out.push('\n');
-    out.push_str(&rows_source(COLLOCATION_ROWS_CONST, "CollocationRow", &rules.collocations, bake_results::collocation_row));
     out.push('\n');
     out.push_str(&rows_source(COMPOUND_ROWS_CONST, "CompoundRow", &rules.compounds, bake_results::compound_row));
     out.push('\n');

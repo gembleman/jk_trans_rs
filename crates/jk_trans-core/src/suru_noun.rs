@@ -20,7 +20,7 @@ fn load_table() -> Result<SuruNouns, String> {
 
 pub(crate) static TABLE: DataTable<SuruNouns> = DataTable::new(load_table);
 
-pub fn is_suru_noun(headword: &str) -> bool {
+pub fn is_suru_verb_noun(headword: &str) -> bool {
     let table = TABLE.get();
     headword.len() <= table.longest && table.headwords.contains(headword)
 }

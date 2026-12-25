@@ -1,5 +1,8 @@
 phase lexical
 
+use common::phrase_frames::{%NI_TIME_GAP}
+use common::people::{@PERSON_HONORIFIC_SUFFIXES, %PERSON_WLSP}
+
 rule spoken_stacks.nanja_noun =
     nan:[p=代名詞 l=何 s=なん]
     [p=助詞-格助詞 s=で]{token(s=だ p=助動詞 l=だ t=助動詞-ダ f=終止形-一般)}
@@ -212,7 +215,7 @@ rule spoken_stacks.nja_naizo_quoted =
     [p=助動詞 s=じゃ adj]{blank}
     [l=無い|ない s=ない|ねえ adj]{blank}
     [p=助詞-終助詞 s=ぞ|ぜ|よ adj]?{blank}
-    (> [p=助詞 s=って|と] [p=動詞 l=言う|思う|叫ぶ|伝える|呟く])
+    (> [p=助詞 s=って|と] [p=動詞 l=言う|叫ぶ|伝える|呟く])
 
 rule spoken_stacks.zo_quoted =
     (< [p=動詞|形容詞|助動詞 f=終止形])
@@ -470,6 +473,20 @@ rule spoken_stacks.fine_thing =
     [p=形状詞 s=結構]{token(s=良い p=形容詞-一般 l=良い t=形容詞 f=連体形-一般)}
     [p=助動詞 l=だ s=な]{blank}
     (> [p=名詞 l=事] [p=助動詞 l=だ|です|じゃ | EOS | p=補助記号])
+
+rule spoken_stacks.sasuga_to_itta_tokoro_ka =
+    (< [l=流石] [p=助詞 s=は|に]? [p=名詞|代名詞] [p=接尾辞-名詞的]?)
+    [p=助詞-格助詞 s=と]{token(s=と)}
+    [p=動詞 l=言う s=いっ|言っ]{token(s=いう f=終止形-一般)}
+    [p=助動詞 l=た s=た]{blank}
+    [p=名詞 s=ところ|所]{blank}
+    (> [p=助詞 s=か])
+
+rule spoken_stacks.na_n_dattan_darou =
+    (< [p=名詞|形状詞])
+    [p=助動詞 l=だ s=な]{blank}
+    [p=助詞-準体助詞 l=の]{blank}
+    (> [p=助動詞 l=だ s=だっ] [p=助動詞 l=た] [p=助詞-準体助詞] [p=助動詞 s=だろう|でしょう])
 
 rule spoken_stacks.about_that_much =
     (< [p=名詞|接尾辞-名詞的])
@@ -1210,6 +1227,20 @@ rule spoken_stacks.carried_through =
     [p=名詞 l=徹底]{token(s=徹底 p=副詞 l="徹底_철저히" t= f=)}
     (> [p=動詞 l=為る adj])
 
+rule spoken_stacks.unrivalled =
+    [p=名詞 l=押し]{retag(連体詞, "押しも押されもせぬ_누구나 인정하는")}
+    [p=助詞-係助詞 s=も adj]{blank}
+    [p=動詞 l=押す adj]{blank}
+    [p=助動詞 l=れる adj]{blank}
+    [p=助詞-係助詞 s=も adj]{blank}
+    [p=動詞 l=為る adj]{blank}
+    [p=助動詞 l=ず|ない f=連体形-一般 adj]{blank}
+
+rule spoken_stacks.which_of_counted =
+    [p=代名詞 l=何れ]{token(s=どの p=連体詞 l=どの_어느 t= f=)}
+    [p=助詞-副助詞 s=か adj]{blank}
+    (> [p=名詞-数詞 adj | p=名詞-普通名詞 l=一人|二人 adj])
+
 rule spoken_stacks.any_one_of =
     (< [p=助詞-格助詞 s=の])
     [p=代名詞 l=何れ]{lemma("何れ_어느 하나")}
@@ -1312,7 +1343,7 @@ rule spoken_stacks.even_with_this_fails =
     [p=代名詞 l=此れ]{token(s=これでも p=副詞 l="これでも_이래도" t= f=)}
     [p=助詞-格助詞|助動詞 s=で]{blank}
     [p=助詞-係助詞 s=も]{blank}
-    (> [l=未だ]? [p=動詞] [p=助動詞 l=ない|ぬ] [l=か|の|なんて])
+    (> [l=未だ]? [p=動詞] [p=助動詞 l=ます]? [p=助動詞 l=ない|ぬ|ず] [l=か|の|なんて])
 
 rule spoken_stacks.even_with_this_enough =
     [p=代名詞 l=此れ]{token(s=これでも p=副詞 l="これでも_이걸로도" t= f=)}
@@ -1379,8 +1410,21 @@ rule spoken_stacks.become_even =
     [p=助詞-格助詞 s=に]{blank}
     (> [p=助動詞 l=だ s=で adj] [p=助詞-係助詞 s=も adj] [p=動詞 l=成る])
 
+rule spoken_stacks.nanka_inside_idiom =
+    (< [p=名詞 nc=body|emotion|setting|manner|abstract !nc=person])
+    [p=助詞-格助詞 s=に]{blank}
+    [p=助詞-副助詞 s=なんか adj]{token(s=に p=助詞-格助詞 l=に)}
+    (> [p=動詞 !l=分かる|成る|出来る | p=形容詞 l=無い])
+
+rule spoken_stacks.nanka_inside_idiom_object =
+    (< [p=名詞 nc=body|emotion|setting|manner|abstract !nc=person] [p=助詞-格助詞 s=を])
+    [p=代名詞 l=何 s=なん]{blank}
+    [p=助詞-副助詞 s=か adj]{blank}
+    (> [p=動詞] [p=助詞-接続助詞 s=て|で]? [p=助動詞 !l=ない|ず | p=動詞-非自立可能]? [p=助動詞 l=ない|ず | p=助詞-終助詞 s=な])
+
 rule spoken_stacks.someone_like_you =
     (< [p=名詞|代名詞|接尾辞])
+    (!< [p=名詞 nc=body|emotion|setting|manner|abstract !nc=person])
     [p=助詞-格助詞 s=に]{token(s=なんか p=助詞-副助詞 l=なんか)}
     [p=助詞-副助詞 s=なんか adj]{token(s=に p=助詞-格助詞 l=に)}
     (> [!p=補助記号 !l=分かる|出来る|成る])
@@ -1398,7 +1442,13 @@ rule spoken_stacks.introduced_as =
 rule spoken_stacks.keep_company_with =
     (< [p=代名詞 | p=名詞 nc=person])
     [p=助詞-格助詞 s=に]{token(s=と p=助詞-格助詞 l=と)}
-    (> [p=動詞 l=付き合う])
+    (> [%NI_TIME_GAP]*4 [p=動詞 l=付き合う])
+    (!> [%NI_TIME_GAP]*4 [p=動詞 l=付き合う] [p=助詞-接続助詞 s=て|で] [l=貰う|頂く])
+
+rule spoken_stacks.keep_the_speaker_company =
+    (< [p=代名詞 sc=first_person_pronoun_lemma|first_person_plural_lemma | p=代名詞 s=俺|オレ|おれ|僕|ボク|ぼく|私|わたし|ワタシ|あたし|アタシ|わし|ワシ|うち|ウチ])
+    [p=助詞-格助詞 s=に]{token(s=と p=助詞-格助詞 l=と)}
+    (> [%NI_TIME_GAP]*4 [p=動詞 l=付き合う] [p=助詞-接続助詞 s=て|で] [l=貰う|頂く])
 
 rule spoken_stacks.words_of_goodnight =
     [p=接頭辞 s=お]{blank}
@@ -1531,7 +1581,35 @@ rule spoken_stacks.smelly_part =
 rule spoken_stacks.willingly =
     [p=動詞 l=喜ぶ s=喜ん|よろこん]{token(s=喜んで p=副詞 l="喜んで_기꺼이" t= f=)}
     [p=助詞-接続助詞 s=で adj]{blank}
-    (> [p=接頭辞 l=御 | p=動詞 l=引き受ける|受ける|行く|参る|手伝う|遣る|する|為る|協力|差し上げる|付き合う|応ずる|従う|力を貸す|貸す|教える|譲る|捧げる|出す|払う | p=名詞 l=協力|参加|奉仕|案内|同行|提供|承諾|相手|手伝い|参上])
+    (> [p=接頭辞 l=御 | p=動詞 l=引き受ける|受ける|行く|来る|参る|手伝う|遣る|する|為る|協力|差し上げる|付き合う|応ずる|従う|力を貸す|貸す|教える|譲る|捧げる|出す|払う | p=名詞 l=協力|参加|奉仕|案内|同行|提供|承諾|相手|手伝い|参上])
+
+rule spoken_stacks.willingly_act =
+    (!< [p=助詞 s=は|が|も])
+    (!< [p=助詞 s=は|が|も] [p=補助記号 s=、])
+    [p=動詞 l=喜ぶ s=喜ん|よろこん]{token(s=喜んで p=副詞 l="喜んで_기꺼이" t= f=)}
+    [p=助詞-接続助詞 s=で adj]{blank}
+    (!> [p=名詞 l=声|顔|尻尾|笑顔|涙|笑い|微笑み|微笑|頷き])
+    (!> [p=名詞 l=手] [p=助詞 s=を] [p=動詞 !l=貸す|差し伸べる])
+    (!> [p=代名詞|名詞] [p=助詞 s=は|が])
+    (> [p=代名詞|名詞|連体詞])
+
+rule spoken_stacks.anyone_object =
+    [p=代名詞 l=誰]{token(s=皆 p=名詞-普通名詞-副詞可能 l=皆)}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (> [p=助詞-格助詞 s=を adj])
+
+rule spoken_stacks.anyone_subject =
+    (< [p=代名詞 l=誰 adj])
+    [p=助詞-係助詞 s=も]{token(s=でも p=助詞-副助詞 l=でも)}
+    (> [p=助詞-格助詞 s=が adj])
+
+rule spoken_stacks.bureau_suffix =
+    (< [p=名詞 !p=名詞-数詞 !l=テレビ|ラジオ|放送|民放|ローカル|キー|地方|地元|系列|加盟|提携|ネット|此の|内|薬|郵便|時])
+    [p=名詞-普通名詞-助数詞可能 l=局 adj]{retag(接尾辞-名詞的-一般, 局_국)}
+
+rule spoken_stacks.that_time =
+    (< [p=連体詞 l=其の])
+    [p=名詞 l=頃 adj]{token(s=時 l=時)}
 
 rule spoken_stacks.willingly_reply =
     (< [BOS | p=補助記号])
@@ -1638,3 +1716,360 @@ rule spoken_stacks.thanked_favour =
     [p=助動詞 l=た s=た]{token(s=て p=助詞-接続助詞 l=て t= f=)}
     [s=の|ん]{blank}
     (> [p=補助記号-読点|空白]? [l=有り難う|感謝])
+
+rule spoken_stacks.standing_beside_in_kana =
+    (< [p=名詞 s=横|隣|傍|そば|脇] [p=助詞-格助詞 s=に])
+    [p=動詞 l=経つ s=たつ|たっ|たた|たち|たて|たと adj]{retag(動詞-一般, 立つ)}
+
+rule spoken_stacks.standing_before_in_kana =
+    (< [p=助詞-格助詞 s=の] [p=名詞 s=前|後ろ|うしろ] [p=助詞-格助詞 s=に])
+    [p=動詞 l=経つ s=たつ|たっ|たた|たち|たて|たと adj]{retag(動詞-一般, 立つ)}
+
+rule spoken_stacks.answer_back =
+    (!< [p=助詞 s=の | p=連体詞 | p=形容詞 f=連体形 | p=動詞 f=連体形 | p=助動詞 f=連体形 | p=接頭辞 l=御])
+    [p=名詞 l=言葉]{blank} [p=助詞-格助詞 s=を]{blank}
+    [p=動詞 l=返す]{lemma(返す_대답하다)}
+    (!> [p=助詞 s=が|の]? [p=形状詞-助動詞語幹 l=様])
+
+rule spoken_stacks.hand_words_back =
+    (!< [s=お|御])
+    [p=名詞 l=言葉] [p=助詞-格助詞 s=を]
+    [p=動詞 l=返す]{lemma(返す_건네다)}
+    (!> [p=助詞 s=が|の]? [p=形状詞-助動詞語幹 l=様])
+
+rule spoken_stacks.telling_point =
+    (< [p=動詞|助動詞|形容詞 f=連体形 !l=過ぎる|住む|越える|近い|遠い|座る|立つ])
+    [p=名詞 l=辺り]{retag(名詞-普通名詞-一般, 辺り_점)}
+    (> [p=助詞 s=が|は|も] [!p=補助記号]*4? [l=らしい|流石|凄い|憎い|可愛い|偉い|上手い|怖い|素敵|見事|子供|大人|好き|嫌い])
+
+rule spoken_stacks.telling_by =
+    (< [p=動詞|助動詞|形容詞 f=連体形 !l=過ぎる|住む|越える|近い|遠い|座る|立つ|居る|有る])
+    [p=名詞 l=辺り]{retag(名詞-普通名詞-一般, "辺り_걸 보니")}
+    (> [p=補助記号-読点])
+    (!< [l=過ぎる|回る] [p=助動詞 l=た])
+
+rule spoken_stacks.befitting_noun =
+    (< [p=名詞|接尾辞])
+    [p=名詞 l=相応 adj]{token(s=に p=助詞-格助詞 l=に t= f=)}
+    [s=の|な]{token(p=連体詞 l=相応_걸맞은 t= f=)}
+    (> [p=名詞|代名詞|接頭辞|形容詞|形状詞|連体詞])
+
+rule spoken_stacks.befitting_manner =
+    (< [p=名詞|接尾辞])
+    [p=名詞 l=相応 adj]{token(s=に p=助詞-格助詞 l=に t= f=)}
+    [s=に]{token(p=副詞 l=相応_걸맞게 t= f=)}
+
+rule spoken_stacks.thrill_heart =
+    [p=副詞 s=ジーンと|じーんと]{blank}
+    [p=動詞 l=為る]{lemma(ジーンとする_찡하다)}
+    (> [p=助動詞 l=せる])
+
+rule spoken_stacks.depends_on_noun =
+    (< [p=名詞|接尾辞 !p=名詞-普通名詞-サ変可能|名詞-普通名詞-サ変形状詞可能])
+    [l=次第 adj]{lemma(次第_나름)}
+    (> [EOS | p=補助記号 | p=助動詞 l=だ|です | p=助詞-終助詞])
+
+rule spoken_stacks.face_to_show =
+    (< [p=名詞 l=顔向け] [p=助詞 s=が|も|は]?)
+    [p=動詞 l=出来る adj]{token(p=動詞-一般 l=立つ_서다)}
+    (> [f=未然形 | p=助動詞 l=ない|ます|ず])
+
+rule spoken_stacks.condition_worsens =
+    (< [p=名詞 l=調子])
+    [p=助詞-格助詞 s=を]{token(s=が l=が)}
+    [p=動詞 l=崩す !f=未然形]{lemma(崩す_나빠지다)}
+    (!> [p=助動詞 l=せる|れる])
+
+rule spoken_stacks.condition_falls =
+    (< [p=名詞 l=調子] [p=助詞 s=が|も|は])
+    [p=動詞 l=崩れる]{lemma(崩れる_나빠지다)}
+
+rule spoken_stacks.follower_person =
+    [p=名詞 wc=1.2440|1.2200.05]
+    [p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 l=者 s=者 adj]{blank}
+
+rule spoken_stacks.back_to_nature =
+    (< [p=名詞 l=自然])
+    [p=助詞-格助詞 s=に adj]{token(s=へ l=へ)}
+    (> [p=動詞 l=還る|帰る|返る])
+
+rule spoken_stacks.fond_of_nature =
+    (< [p=名詞 l=自然])
+    [p=助詞-格助詞 s=に adj]{token(s=を l=を)}
+    (> [%NI_TIME_GAP]*4 [p=動詞 l=親しむ])
+
+rule spoken_stacks.good_at =
+    (!< [p=接頭辞 s=不])
+    [p=名詞|形状詞 l=得意]{blank}
+    [p=助詞-格助詞 s=と]{blank}
+    [p=動詞 l=為る]{lemma(為る_잘하다)}
+    (!> [p=助動詞 l=れる|られる])
+    (!> [p=助詞-接続助詞 s=て] [p=名詞|動詞 !l=居る|おる])
+
+rule spoken_stacks.counted_forte =
+    [p=名詞|形状詞 l=得意]{retag(名詞-普通名詞-一般, 得意_특기)}
+    (> [p=助詞-格助詞 s=と] [p=動詞 l=為る] [p=助動詞 l=れる])
+
+rule spoken_stacks.improve_quality =
+    (< [p=名詞 wc=1.1110|1.13|1.1520|1.1524|1.1690|1.1930|1.3001|1.3010|1.3480|1.5020|1.5710|1.5721 | p=名詞 l=血流|水はけ | p=接尾辞-名詞的 s=性] [p=助詞 s=を|も])
+    [p=副詞 l=良く]{token(p=副詞 l=良く_좋게 t= f=)}
+    (> [p=動詞 l=為る])
+
+rule spoken_stacks.old_age =
+    (< [p=副詞 s=もう|そろそろ])
+    [p=名詞 l=年 s=歳|年|とし|トシ]{retag(形状詞-一般, "年_나이가 많다")}
+    (> [p=助動詞 l=だ|です|じゃ | p=助詞-終助詞 s=ね|な|よ|ねえ|ねぇ])
+
+rule spoken_stacks.old_age_person =
+    (< [p=代名詞 !sc=non_person_pronoun|deictic_thing_pronoun|deictic_place_pronoun_near | p=名詞 wc=1.20|1.21|1.22|1.23|1.24] [p=助詞-係助詞 s=も|は])
+    [p=名詞 l=年 s=歳|年|とし|トシ]{retag(形状詞-一般, "年_나이가 많다")}
+    (> [p=助動詞 l=だ|です|じゃ | p=助詞-終助詞 s=ね|な|よ|ねえ|ねぇ])
+
+rule spoken_stacks.get_along_able =
+    (< [l=仲良く])
+    [p=動詞 l=出来る | p=動詞 l=遣る t=下一段-ラ行]{lemma("出来る_지낼 수 있다")}
+
+rule spoken_stacks.get_along =
+    (< [l=仲良く])
+    [p=動詞 l=遣る !t=下一段-ラ行]{lemma(遣る_지내다)}
+    (!> [p=助詞-接続助詞 s=て] [p=動詞-非自立可能 l=行く])
+
+rule spoken_stacks.weak_at =
+    [p=名詞|形状詞 l=苦手]{blank}
+    [p=助詞-格助詞 s=と|に | p=助動詞 l=だ s=に]{blank}
+    [p=動詞 l=為る]{lemma(為る_어려워하다)}
+    (!> [p=助動詞 l=れる|られる|せる|させる])
+
+rule spoken_stacks.said_forte =
+    [p=名詞|形状詞 l=得意]{retag(名詞-普通名詞-一般, 得意_특기)}
+    (> [p=助詞-格助詞 s=と] [p=動詞 l=言う|呼ぶ])
+
+rule spoken_stacks.person_koto_treated =
+    (< [p=代名詞 sc=person_pronoun | p=名詞 wc=1.20|1.21|1.22|1.23|1.24 | p=接尾辞 l=さん|君|ちゃん|様])
+    [p=助詞-格助詞 s=の adj]{token(s=を p=助詞-格助詞 l=を)}
+    [p=名詞 l=事 s=こと|事 adj]{blank}
+    (> [p=名詞]? [p=名詞 l=扱い] [p=動詞 l=為る])
+
+rule spoken_stacks.person_koto_made_into =
+    (< [p=代名詞 sc=person_pronoun | p=名詞 wc=1.20|1.21|1.22|1.23|1.24 | p=接尾辞 l=さん|君|ちゃん|様])
+    [p=助詞-格助詞 s=の adj]{token(s=を p=助詞-格助詞 l=を)}
+    [p=名詞 l=事 s=こと|事 adj]{blank}
+    (> [p=名詞|形状詞] [p=名詞]? [s=に] [p=動詞 l=為る])
+
+rule spoken_stacks.alone_condition =
+    (!< [s=あと|後|もう|まだ|残り|のこり])
+    (!< [p=名詞-普通名詞] [p=助詞 s=は|が|も])
+    [p=名詞 l=一人 s=一人|ひとり|独り]{lemma(一人_혼자)}
+    (> [p=助動詞 l=だ s=なら])
+    (!> [p=助動詞] [p=助詞]? [p=名詞-数詞 | p=接頭辞])
+
+rule spoken_stacks.alone_when =
+    (!< [s=あと|後|もう|まだ|残り|のこり])
+    (!< [p=名詞-普通名詞] [p=助詞 s=は|が|も])
+    [p=名詞 l=一人 s=一人|ひとり|独り]{lemma(一人_혼자)}
+    (> [p=助動詞 l=だ] [p=助詞-接続助詞 s=と])
+    (!> [p=助動詞] [p=助詞]? [p=名詞-数詞 | p=接頭辞])
+
+rule spoken_stacks.unskilled_at =
+    [p=接頭辞 s=不]{blank}
+    [p=名詞|形状詞 l=得意|得手]{blank}
+    [p=助詞-格助詞 s=と|に | p=助動詞 l=だ s=に]{blank}
+    [p=動詞 l=為る]{lemma(為る_어려워하다)}
+    (!> [p=助動詞 l=れる|られる|せる|させる])
+
+rule spoken_stacks.thanks_to_quoted =
+    (< [p=名詞 l=御陰])
+    [p=助詞-格助詞 s=と]{token(s=だと p=助詞-格助詞 l=と)}
+    (> [p=名詞 l=感謝|感激 | p=動詞 l=思う|言う|考える])
+
+rule spoken_stacks.thing_thought_of =
+    (< [p=名詞-普通名詞 !p=名詞-普通名詞-副詞可能])
+    [p=助詞-格助詞 s=の adj]{token(s=を p=助詞-格助詞 l=を)}
+    [p=名詞 l=事 s=こと|事 adj]{blank}
+    (> [p=副詞]? [p=動詞 l=考える|忘れる|心配為る|信じる|知る|話す])
+
+rule spoken_stacks.matters_of_work =
+    (< [p=名詞 l=仕事|用事])
+    [p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 l=事 s=こと|事 adj]{blank}
+    (> [p=助詞-格助詞 s=を|が|で | p=助詞-係助詞|助詞-副助詞])
+
+rule spoken_stacks.look_away =
+    (< [s=そっぽ] [p=助詞 s=を|も|は]?)
+    [p=動詞 l=剥く|むく s=^む]{lemma(向く)}
+
+rule spoken_stacks.drop_a_kiss =
+    (< [p=名詞 l=口付け] [p=助詞 s=を|も|は]?)
+    [p=動詞 l=おとす]{lemma(落とす)}
+
+rule spoken_stacks.unaccustomed_deed =
+    (< [p=動詞 l=慣れる] [p=助動詞 l=ない|ず|ぬ|へん])
+    [p=名詞 l=事 s=こと|事 adj]{lemma(事_일)}
+    (> [p=助詞 s=を|は|も]? [p=動詞 l=為る|遣る])
+
+rule spoken_stacks.doing_work_matters =
+    (< [p=名詞 l=仕事|用事])
+    [p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 l=事 s=こと|事 adj]{blank}
+    (> [p=動詞 l=為る|遣る])
+
+rule spoken_stacks.for_the_sake_of =
+    [p=助詞-格助詞 s=に]{token(s=を l=を)}
+    [p=動詞 l=免ずる|免じる]{lemma(見る)}
+    (> [p=助詞-接続助詞 s=て])
+
+rule spoken_stacks.feel_indebted =
+    [p=名詞 l=恩]{blank}
+    [p=助詞-格助詞 s=に]{blank}
+    [p=動詞 l=着る f=終止形|連体形-一般]{retag(感動詞-一般, 有り難う)}
+    (> [p=助詞-終助詞]? [EOS | p=補助記号])
+
+rule spoken_stacks.grown_into_the_role =
+    [p=名詞 l=板]{blank}
+    [p=助詞-格助詞 s=に]{blank}
+    [p=動詞 l=付く|つく]{lemma(馴染む)}
+    [p=助詞-接続助詞 s=て]{blank}
+    [p=動詞 l=来る]{blank}
+
+rule spoken_stacks.saved_for_later =
+    [p=名詞 l=楽しみ]{blank}
+    [p=助詞-格助詞 s=に]{blank}
+    [p=動詞 l=取る|とる !s=^撮|^録]{lemma(残す)}
+    (> [p=助詞-接続助詞 s=て] [p=動詞 l=置く])
+
+rule spoken_stacks.rough_nai_after_ga =
+    (< [p=名詞 !%PERSON_WLSP] [p=助詞-格助詞 s=が])
+    [p=助詞-終助詞 l=ね os=ねぇ|ねえ|ねー]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ナイ)}
+    (> [EOS | p=補助記号-句点 | p=助詞-終助詞])
+
+rule spoken_stacks.wake_rough_nai =
+    (< [p=名詞 l=訳] [p=助詞 s=が|は|も]?)
+    [p=助詞-終助詞 l=ね os=ねぇ|ねえ|ねー]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=終止形-一般 k=ナイ)}
+
+rule spoken_stacks.can_be_together =
+    [p=名詞 l=一緒]{retag(副詞, "一緒")}
+    [p=助詞-格助詞 s=に]{blank}
+    [p=動詞 l=成る t=下一段-ラ行]{token(s=でき p=動詞-非自立可能 l=出来る t=上一段-カ行 f=連用形-一般 k=デキル)}
+
+rule spoken_stacks.nbakari_predicate =
+    [p=動詞 f=未然形]{token(f=連体形-一般)}
+    [p=助動詞 s=ん]{blank}
+    [p=助詞-副助詞 l=ばかり]{token(s=よう p=形状詞-助動詞語幹 l=様 t= f=)}
+    (> [p=助動詞 l=だ|です])
+
+rule spoken_stacks.drained_coming =
+    (< [p=名詞 l=気|力] [p=助詞 s=が|も] [p=動詞 l=抜ける])
+    [p=助詞-接続助詞 s=て]{blank}
+    [p=動詞 l=来る]{blank}
+    (> [p=助動詞 l=ちゃう|ちまう])
+
+rule spoken_stacks.doron_leave =
+    [p=名詞 s=ドロン]{token(s=失礼 p=名詞-普通名詞-サ変可能 l=失礼 t= f=)}
+    (> [p=動詞 l=為る] [p=助動詞 l=ます])
+
+rule spoken_stacks.war_is_fickle =
+    [p=名詞 l=兵家]{blank}
+    [p=助詞-格助詞 s=の]{blank}
+    [p=名詞 l=常]{retag(名詞-普通名詞-一般, 兵家の常_병가상사)}
+
+rule spoken_stacks.not_shaming_the_name =
+    (< [p=助詞-格助詞 s=に])
+    [p=動詞 l=恥じる]{token(s=恥ずかしく p=形容詞-一般 l=恥ずかしい t=形容詞 f=連用形-一般)}
+    [p=助動詞 l=ず|ない f=連体形|終止形 s=ぬ|ない]{token(s=ない p=形容詞-非自立可能 l=無い t=形容詞 f=連体形-一般)}
+
+rule spoken_stacks.iitomo_reply =
+    (!< [p=助詞-接続助詞 s=て])
+    [p=名詞 s=いいとも]{retag(感動詞-一般, いいとも_좋고말고)}
+    (> [EOS | p=補助記号])
+
+rule spoken_stacks.counting_in =
+    (< [p=助詞-格助詞 s=を | p=助詞-係助詞 s=も])
+    [p=動詞 l=含める f=連用形]{token(p=副詞 l="含め_포함해" t= f=)}
+    (> [p=名詞|代名詞|副詞|接頭辞|連体詞|形状詞 | p=補助記号-読点])
+
+rule spoken_stacks.cannot_even_misread_imperative =
+    [p=動詞 t=五段 f=命令形]{token(t=下一段-ア行 f=未然形-一般)}
+    [p=助詞-係助詞 s=も]{blank}
+    [p=動詞 l=為る f=未然形]{blank}
+    [p=助動詞 l=ない]
+
+rule spoken_stacks.cannot_even_potential =
+    [p=動詞 t=下一段 l=く$|ぐ$|す$|つ$|ぬ$|ぶ$|む$|う$]{token(f=未然形-一般)}
+    [p=助詞-係助詞 s=も]{blank}
+    [p=動詞 l=為る f=未然形]{blank}
+    [p=助動詞 l=ない]
+
+rule spoken_stacks.cannot_even_rareru =
+    (!< [p=助詞-格助詞 s=に|から] [p=助詞-係助詞]? [p=副詞]? [p=動詞])
+    (< [p=動詞 t=上一段|下一段|カ行変格])
+    [p=助動詞 l=られる]{token(f=未然形-一般)}
+    [p=助詞-係助詞 s=も]{blank}
+    [p=動詞 l=為る f=未然形]{blank}
+    [p=助動詞 l=ない]
+
+rule spoken_stacks.cannot_even_deki =
+    [p=名詞 s=出来]{token(p=動詞-非自立可能 l=出来る t=上一段-カ行 f=未然形-一般)}
+    [p=助詞-係助詞 s=も]{blank}
+    [p=動詞 l=為る f=未然形]{blank}
+    [p=助動詞 l=ない]
+
+rule spoken_stacks.doer_of_a_face_or_snub =
+    (< [p=代名詞 !l=其れ|此れ | p=名詞-固有名詞-人名 | p=名詞 %PERSON_WLSP !l=自体 | p=接尾辞 s=@PERSON_HONORIFIC_SUFFIXES|達|たち|ら])
+    [p=助詞-格助詞 s=に]{token(s=が l=が)}
+    (> [p=副詞|連体詞|形状詞|名詞-普通名詞-形状詞可能|形容詞|助動詞]*4? [l=顔|顔_표정|相手 | p=名詞-普通名詞-一般 l=顔$] [p=助詞 s=を|に]? [p=動詞 l=為る|為る_짓다 f=未然形] [p=助動詞 l=れる])
+    (!> [p=助詞-係助詞 s=は|も])
+
+rule spoken_stacks.doer_of_a_face_or_snub_with_also =
+    (< [p=代名詞 !l=其れ|此れ | p=名詞-固有名詞-人名 | p=名詞 %PERSON_WLSP !l=自体 | p=接尾辞 s=@PERSON_HONORIFIC_SUFFIXES|達|たち|ら])
+    [p=助詞-格助詞 s=に]{token(s= p=空白 t= f=)}
+    (> [p=助詞-係助詞 s=は|も] [p=副詞|連体詞|形状詞|名詞-普通名詞-形状詞可能|形容詞|助動詞]*4? [l=顔|顔_표정|相手 | p=名詞-普通名詞-一般 l=顔$] [p=助詞 s=を|に]? [p=動詞 l=為る|為る_짓다 f=未然形] [p=助動詞 l=れる])
+
+rule spoken_stacks.made_a_face_at_one =
+    (!< [l=大きな|でかい])
+    [p=名詞 l=顔|顔_표정]{lemma(顔_표정)}
+    [p=助詞 s=を|は|も]?
+    [p=動詞 l=為る|為る_짓다 f=未然形]{token(s= p=空白 t= f=)}
+    [p=助動詞 l=れる]{token(p=動詞-非自立可能 l=為る_짓다 t=サ行変格)}
+
+rule spoken_stacks.made_a_compound_face_at_one =
+    (< [p=名詞-普通名詞-一般 l=顔$ !l=顔|顔_표정|泣き顔|泣き顔_울상] [p=助詞 s=を|は|も]?)
+    [p=動詞 l=為る|為る_짓다 f=未然形]{token(s= p=空白 t= f=)}
+    [p=助動詞 l=れる]{token(p=動詞-非自立可能 l=為る t=サ行変格)}
+
+rule spoken_stacks.acted_big_at_one =
+    (< [l=大きな|でかい] [p=名詞 l=顔] [p=助詞 s=を|は|も]?)
+    [p=動詞 l=為る f=未然形]{token(s= p=空白 t= f=)}
+    [p=助動詞 l=れる]{token(p=動詞-非自立可能 l=為る t=サ行変格)}
+
+rule spoken_stacks.night_is_late =
+    (< [p=名詞 l=夜|時間|時刻] [p=助詞-係助詞 s=も])
+    [p=形容詞 l=遅い f=終止形]{lemma(遅い_늦었)}
+    (> [p=助詞 s=し|から|ので|のに])
+
+rule spoken_stacks.caught_in_crackdown =
+    (< [p=名詞 l=取り締まり|検問] [p=助詞-格助詞 s=に])
+    [p=動詞 l=合う|遭う|会う|有る s=あっ|あう|合っ|合う|遭っ|遭う|会っ|会う]{lemma(引っかかる)}
+
+rule spoken_stacks.opinion_heard =
+    (< [p=名詞 l=意見|声|感想] [p=助詞 s=が|も])
+    [p=動詞 l=聞く f=未然形]{token(l=聞こえる t=下一段-ア行 f=$passive.f)}
+    passive:[p=助動詞 l=れる]{blank}
+    (> [EOS | p=補助記号 | p=助動詞 l=た|ます | p=助詞-終助詞|助詞-接続助詞])
+
+rule spoken_stacks.share_and_eat =
+    (< [p=助詞-格助詞 s=で|を|に | p=助詞-係助詞 s=は|も])
+    [p=副詞 s=わけて]{token(p=動詞-一般 l=分ける t=下一段-カ行 f=連用形-一般)}
+    (> [p=動詞 l=食べる|食う|飲む|使う])
+
+rule spoken_stacks.taking_leave_now =
+    (< [BOS | p=補助記号 | p=副詞 | p=助詞-係助詞 s=は|も])
+    [p=代名詞 l=此れ]
+    [p=助詞-格助詞 s=で]{token(s=にて l=にて)}
+    (> [p=接頭辞 l=御]? [l=失礼|失敬|お暇|暇|別れ | p=動詞 l=帰る|返る t=五段])
+
+rule spoken_stacks.month_already =
+    (< [p=名詞|接尾辞 s=月$])
+    [p=助詞-係助詞 s=も]{blank}
+    (> [p=名詞-数詞]*4? [s=日$])
+    (!> [p=名詞-数詞]*4? [s=日$] [s=も])

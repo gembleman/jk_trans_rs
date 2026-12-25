@@ -1,0 +1,20 @@
+phase grammar
+
+rule copula_tails.not_among_alternatives =
+    (< [p=名詞|代名詞|形状詞|接尾辞-名詞的|接尾辞-形状詞的])
+    [p=助動詞 l=だ s=で]{token(s=じゃ f=連用形-融合 k=ジャ)}
+    (> [p=形容詞 l=無い s=なかっ] [p=助詞-副助詞 l=たり])
+
+rule copula_tails.maybe_not =
+    (< [p=名詞|代名詞|形状詞|接尾辞-名詞的|接尾辞-形状詞的])
+    [p=助動詞 l=だ s=で]{token(s=じゃ f=連用形-融合 k=ジャ)}
+    (> [p=形容詞 l=無い s=ない] [p=助詞 s=か] [p=助詞-係助詞 s=も])
+
+rule copula_tails.quoted_condition =
+    (< [p=名詞|代名詞|形状詞|接尾辞-名詞的|接尾辞-形状詞的])
+    [p=助動詞 l=だ s=で]{token(s=じゃ f=連用形-融合 k=ジャ)}
+    (> [p=形容詞 l=無い s=なけれ] [p=助詞-接続助詞 s=ば] [p=助詞-格助詞 s=と])
+
+rule copula_tails.adjective_becoming =
+    (< [p=形容詞 f=連用形])
+    [p=助動詞 l=なり-断定 s=なり]{token(p=動詞-非自立可能 l=成る t=五段-ラ行 f=連用形-一般)}

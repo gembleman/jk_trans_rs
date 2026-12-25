@@ -9,6 +9,15 @@ rule elongation_mark.nasal_tail =
     (> [EOS | p=補助記号])
     => x, n => merge(x s=$s)
 
+rule elongation_mark.shouted_prohibition =
+    (!< [s=こと|事|よく|良く] [p=動詞])
+    (!< [p=副詞 | p=名詞-普通名詞-一般 | nc=emotion | l=苛々] [l=為る])
+    (!< [p=接尾辞 s=方] [s=を] [l=為る])
+    (!< [p=名詞|接尾辞] [s=が] [p=副詞]? [p=動詞])
+    (< [p=動詞 f=終止形 !l=ある|有る|居る|思う|分かる|遣る|成る|出来る|照れる|焦る|迷う|似合う|持てる|もてる|苛々する])
+    x:[p=助詞-終助詞 l=な s=なあ os=なあ]{split(token(s=$x.s[:1] p=助詞-終助詞 l=な t= f= k=ナ fresh) + token(s=$x.s[1:] p=助詞-終助詞 l=$x.s[1:] t= f= fresh))}
+    (> [s=っ|ッ]? [s=!])
+
 rule elongation_mark.particle =
     x:[p=助詞 l=か|な|ね|よ s[:1]:hira !$s==$l $s|elbase==$l]{token(s=$x.s)}
     => mark x elongated

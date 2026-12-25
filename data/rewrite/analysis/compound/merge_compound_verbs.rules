@@ -23,3 +23,8 @@ rule merge_compound_verbs.kiki_nareru =
 rule merge_compound_verbs.productive_kaesu =
     (< [p=動詞 f=連用形 !fk=fused !l=借りる])
     [p=動詞-一般 l=返す adj]{token(p=動詞-非自立可能)}
+
+rule merge_compound_verbs.uchi_kowaseru =
+    head:[s=打ち|叩き]
+    kowaseru:[p=動詞 l=壊す t=下一段-サ行 adj]
+    => head, kowaseru => merge(kowaseru s=$s p=動詞-一般 l=$head.s壊す k=$k)

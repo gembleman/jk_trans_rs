@@ -1,0 +1,35 @@
+phase analysis
+
+rule counting_call_split.sei_no =
+    (!< [p=動詞|形容詞|助動詞|連体詞 | p=助詞-格助詞 s=の])
+    a:[s=せい|せ l=所為|為る|せる]
+    mid:[s=~|〜|ー]*4
+    b:[p=助詞 s=の]
+    (> [s=で])
+    => a, mid, b => merge(s=$s p=感動詞-一般 l=せえの t= f= k=セーノ fresh=和)
+
+rule counting_call_split.sei_no_end =
+    (< [BOS | p=補助記号 | p=接続詞])
+    a:[s=せ l=為る|せる]
+    mid:[s=~|〜|ー]*4
+    b:[p=助詞 s=の]
+    (> [p=補助記号 | EOS])
+    => a, mid, b => merge(s=$s p=感動詞-一般 l=せえの t= f= k=セーノ fresh=和)
+
+rule counting_call_split.issei_no =
+    a:[s=いっせい|いっせ l=一斉]
+    b:[p=助詞 s=の]
+    (> [s=で|せ|せっ | p=補助記号 | EOS])
+    => a, b => merge(s=$s p=感動詞-一般 l=いっせえの t= f= k=イッセーノ fresh=和)
+
+rule counting_call_split.issei_nose =
+    a:[s=いっせい|いっせ l=一斉]
+    b:[s=のせ]
+    => a, b => merge(s=$s p=感動詞-一般 l=いっせえの t= f= k=イッセーノ fresh=和)
+
+rule counting_call_split.itsu_se_no =
+    a:[s=いっ l=言う]
+    b:[s=せ l=せる|為る]
+    mid:[s=~|〜|ー]*4
+    c:[p=助詞 s=の]
+    => a, b, mid, c => merge(s=$s p=感動詞-一般 l=いっせえの t= f= k=イッセーノ fresh=和)

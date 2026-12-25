@@ -87,8 +87,16 @@ rule karada.ga =
     [p=助動詞 s=だ]
     [s=@WELCOME_SPLIT_FOLLOWERS p=助詞-接続助詞]{retag(助詞-格助詞, "=")}
 
+rule nante_koto.copula_split =
+    (< [p=形状詞|名詞])
+    な:[p=助動詞 l=だ s=な]{token(s=なんて p=助詞-副助詞 l=なんて t= f=)}
+    [p=助詞-準体助詞 s=ん]{blank}
+    [p=助動詞 l=つう s=て]{blank}
+    (> [p=名詞 l=事])
+    anchor な: l=だ
+
 rule nante_koto.iu =
-    (< [BOS | p=補助記号])
+    (< [BOS | p=補助記号 | p=感動詞 | s=一体|いったい|まったく|全く | p=助詞-格助詞 s=に|が|を | p=助詞-係助詞 s=は|も | p=助詞 s=って|ったら|ってば])
     [p=助詞-副助詞 l=なんて]
     [p=名詞 l=事]
     [p=助詞-格助詞 s=を]?
@@ -96,7 +104,7 @@ rule nante_koto.iu =
     => mark 言う said_verb
 
 rule nante_koto.iwa =
-    (< [BOS | p=補助記号])
+    (< [BOS | p=補助記号 | p=感動詞 | s=一体|いったい|まったく|全く | p=助詞-格助詞 s=に|が|を | p=助詞-係助詞 s=は|も | p=助詞 s=って|ったら|ってば])
     [p=助詞-副助詞 l=なんて]
     [p=名詞 l=事]
     [p=助詞-格助詞 s=を]?
@@ -104,7 +112,7 @@ rule nante_koto.iwa =
     => mark 言わ said_verb
 
 rule nante_koto.itte =
-    (< [BOS | p=補助記号])
+    (< [BOS | p=補助記号 | p=感動詞 | s=一体|いったい|まったく|全く | p=助詞-格助詞 s=に|が|を | p=助詞-係助詞 s=は|も | p=助詞 s=って|ったら|ってば])
     [p=助詞-副助詞 l=なんて]
     [p=名詞 l=事]
     [p=助詞-格助詞 s=を]?
@@ -163,13 +171,21 @@ rule nante.split.na_noun =
     (> [p=名詞-普通名詞-形状詞可能] [p=助動詞 l=だ s=な])
     anchor 何: l=何
 
+rule nante.koto.heard =
+    (< [BOS | p=補助記号 | p=感動詞 | s=一体|いったい|まったく|全く | p=助詞-格助詞 s=に|が|を | p=助詞-係助詞 s=は|も | p=助詞 s=って|ったら|ってば])
+    何:[p=代名詞 l=何 s=何|なん | p=助詞-副助詞 l=なんて]{retag(連体詞, 何の_무슨)}
+    [s=て]?{blank}
+    こと:[p=名詞 l=事]{token(s=言葉 l=言葉)}
+    (> [s=を] [l=話す|聞く])
+    anchor 何: l=何|なんて
+
 rule nante.koto.deed =
-    (< [BOS | p=補助記号 | p=感動詞 | s=一体|いったい|まったく|全く])
+    (< [BOS | p=補助記号 | p=感動詞 | s=一体|いったい|まったく|全く | p=助詞-格助詞 s=に|が|を | p=助詞-係助詞 s=は|も | p=助詞 s=って|ったら|ってば])
     何:[p=代名詞 l=何 s=何|なん | p=助詞-副助詞 l=なんて]{retag(連体詞, 何の_무슨)}
     [s=て]?{blank}
     こと:[p=名詞 l=事]{retag(名詞-普通名詞-一般, 事_짓)}
     (> [l=を|為る])
-    (!> [s=を] [l=言う])
+    (!> [s=を] [l=言う|話す|聞く])
     anchor 何: l=何|なんて
 
 rule kikiwake.ga.nai =

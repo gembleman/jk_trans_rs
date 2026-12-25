@@ -1,0 +1,27 @@
+phase grammar
+
+rule kanji_kana_twins.plural_ra =
+    (< [p=代名詞 | p=名詞 l=奴])
+    [p=接尾辞-名詞的 l=等 s=等]{token(s=ら)}
+
+rule kanji_kana_twins.nashi_none =
+    (< [p=助詞-係助詞 s=は|も])
+    [p=名詞-普通名詞-一般 l=梨 s=ナシ]{token(s=無し l=無し)}
+    (> [!(p=助詞-格助詞 s=が|を|の|と)])
+
+rule kanji_kana_twins.worth_doing =
+    [p=名詞-普通名詞-一般 l=仕甲斐]{token(s=やりがい l=遣り甲斐)}
+
+rule kanji_kana_twins.at_once =
+    [p=副詞 l=即 s=即]{token(s=直ちに l=直ちに)}
+
+rule kanji_kana_twins.own_home =
+    (< [p=名詞|代名詞 l=自分])
+    [p=接尾辞-名詞的 l=家 s=家]{token(p=名詞-普通名詞-一般)}
+
+rule kanji_kana_twins.bashful =
+    [p=動詞 l=照る f=命令形 s=照れ]{token(s=照れる l=照れる f=終止形-一般)}
+
+rule kanji_kana_twins.that_one =
+    [p=代名詞 l=彼奴 s=彼奴]{token(s=あいつ)}
+    (> [p=接尾辞-名詞的 l=等])

@@ -1,8 +1,79 @@
 phase analysis
 
+use common::people::{%ALONE_LEFT}
+
+rule misjoined.yaritori_sare =
+    (< [p=動詞 l=遣る s=やり])
+    b:[p=動詞 l=取り去る s=^とりさ]
+    => b => split(token(s=とり p=名詞-普通名詞-一般 l=取り t= f= k=トリ fresh=和) + token(s=さ p=動詞-非自立可能 l=為る t=サ行変格 f=未然形-サ k=サ fresh=和) + token(s=$b.s[3:] p=助動詞 l=れる t=助動詞-レル f=$b.f fresh=和))
+
+rule misjoined.early_cold =
+    (< [s=風邪|かぜ|カゼ])
+    a:[p=助詞-格助詞 s=の]
+    b:[p=動詞 s=引き|ひき]
+    c:[p=名詞-普通名詞 l=始め !fk=fused]
+    => a, b, c => merge(s=$s p=名詞-普通名詞-一般 l=始め_초기 t= f= k=ハジメ fresh=和)
+
+rule misjoined.verb_hajime_kana =
+    (< [p=動詞 f=連用形 !fk=fused])
+    h:[p=名詞-普通名詞 l=始め s=はじめ !fk=fused]
+    (> [p=助詞|助動詞])
+    => h => split(token(s=はじ p=動詞-非自立可能 l=始める t=下一段-マ行 f=連体形-一般 k=ハジ fresh=和) + token(s=め p=名詞-普通名詞-副詞可能 l=時 k=メ fresh=和))
+
+rule misjoined.verb_hajime_kanji =
+    (< [p=動詞 f=連用形 !fk=fused])
+    h:[p=名詞-普通名詞 l=始め s=始め !fk=fused]
+    (> [p=助詞|助動詞])
+    => h => split(token(s=始 p=動詞-非自立可能 l=始める t=下一段-マ行 f=連体形-一般 k=ハジ fresh=和) + token(s=め p=名詞-普通名詞-副詞可能 l=時 k=メ fresh=和))
+
+rule misjoined.verb_hajime_first_kanji =
+    (< [p=動詞 f=連用形 !fk=fused])
+    h:[p=名詞-普通名詞 l=始め s=初め !fk=fused]
+    (> [p=助詞|助動詞])
+    => h => split(token(s=初 p=動詞-非自立可能 l=始める t=下一段-マ行 f=連体形-一般 k=ハジ fresh=和) + token(s=め p=名詞-普通名詞-副詞可能 l=時 k=メ fresh=和))
+
+rule misjoined.kabe_don =
+    wall:[p=名詞 s=壁]
+    don:[p=副詞 s=ドン|どん]
+    (> [p=動詞 l=為る])
+    => wall, don => merge(s=$s p=名詞-普通名詞-サ変可能 l=壁ドン t= f= k=カベドン fresh=混)
+
+rule misjoined.deko_pin =
+    deko:[p=名詞 s=デコ|でこ]
+    pin:[p=名詞 s=ピン|ぴん]
+    (> [p=動詞 l=為る])
+    => deko, pin => merge(s=$s p=名詞-普通名詞-サ変可能 l=デコピン t= f= k=デコピン fresh=混)
+
+rule misjoined.bodily_act_noun =
+    [p=名詞 l=膝枕]{token(p=名詞-普通名詞-サ変可能)}
+    (> [p=動詞 l=為る])
+
+rule misjoined.denied_quote_of_sou =
+    so:[p=副詞 s=そう]
+    to:[p=助詞-格助詞 s=と]
+    (> [s=は] [p=動詞 l=言う|思う] [p=助動詞 l=ない])
+    => so, to => merge(s=$s p=副詞 l=そう_그렇다고 t= f= fresh=和)
+
+rule misjoined.denied_quote_of_kou =
+    so:[p=副詞 s=こう]
+    to:[p=助詞-格助詞 s=と]
+    (> [s=は] [p=動詞 l=言う|思う] [p=助動詞 l=ない])
+    => so, to => merge(s=$s p=副詞 l=こう_이렇다고 t= f= fresh=和)
+
+rule misjoined.denied_quote_of_aa =
+    so:[p=副詞 s=ああ]
+    to:[p=助詞-格助詞 s=と]
+    (> [s=は] [p=動詞 l=言う|思う] [p=助動詞 l=ない])
+    => so, to => merge(s=$s p=副詞 l=ああ_저렇다고 t= f= fresh=和)
+
 rule misjoined.sei_na_n =
     a:[p=名詞 s=せいなん]
     => a => split(token(s=せい p=名詞-普通名詞-一般 l=所為 t= f= k=セイ fresh) + token(s=な p=助動詞 l=だ t=助動詞-ダ f=連体形-一般 k=ナ fresh) + token(s=ん p=助詞-準体助詞 l=の t= f= k=ン fresh))
+
+rule misjoined.excreta_suru_join =
+    a:[p=感動詞 s=うん]
+    b:[p=動詞 l=擦る|越す s=こする|こすん|こすれ|こし adj]
+    => a, b => merge(s=$s p=名詞-普通名詞-一般 l=うんこする t= f=$b.f k= fresh=和)
 
 rule misjoined.place_ittan =
     (< [p=代名詞 l=何処|其処|此処|彼処])
@@ -70,14 +141,14 @@ rule misjoined.greeting_morning =
     a:[s=おはよう|お早う]
     b:[l=御座る adj]
     c:[l=ます s=ます adj]
-    (> [p=助詞 s=って|と | p=名詞|代名詞|副詞|接続詞|動詞|接頭辞|連体詞|形容詞 | p=感動詞 !s=^う|^ぅ|^ぁ|^ぉ])
+    (> [p=助詞 s=って|と | p=助動詞 s=だ | p=名詞|代名詞|副詞|接続詞|動詞|接頭辞|連体詞|形容詞 | p=感動詞 !s=^う|^ぅ|^ぁ|^ぉ])
     => a, b, c => merge(s=$s p=感動詞-一般 l="おはようございます_안녕하세요" t= f= k=オハヨウゴザイマス fresh=和)
 
 rule misjoined.greeting_thanks =
     a:[s=ありがとう|有難う|有り難う]
     b:[l=御座る adj]
     c:[l=ます s=ます adj]
-    (> [p=助詞 s=って|と | p=名詞|代名詞|副詞|接続詞|動詞|接頭辞|連体詞|形容詞 | p=感動詞 !s=^う|^ぅ|^ぁ|^ぉ])
+    (> [p=助詞 s=って|と | p=助動詞 s=だ | p=名詞|代名詞|副詞|接続詞|動詞|接頭辞|連体詞|形容詞 | p=感動詞 !s=^う|^ぅ|^ぁ|^ぉ])
     => a, b, c => merge(s=$s p=感動詞-一般 l="ありがとうございます_감사합니다" t= f= k=アリガトウゴザイマス fresh=和)
 
 rule misjoined.greeting_thanks_past =
@@ -85,7 +156,7 @@ rule misjoined.greeting_thanks_past =
     b:[l=御座る adj]
     c:[l=ます s=まし adj]
     d:[l=た s=た adj]
-    (> [p=助詞 s=って|と | p=名詞|代名詞|副詞|接続詞|動詞|接頭辞|連体詞|形容詞 | p=感動詞 !s=^う|^ぅ|^ぁ|^ぉ])
+    (> [p=助詞 s=って|と | p=助動詞 s=だ | p=名詞|代名詞|副詞|接続詞|動詞|接頭辞|連体詞|形容詞 | p=感動詞 !s=^う|^ぅ|^ぁ|^ぉ])
     => a, b, c, d => merge(s=$s p=感動詞-一般 l="ありがとうございます_감사했습니다" t= f= k=アリガトウゴザイマス fresh=和)
 
 rule misjoined.greeting_congrats =
@@ -94,7 +165,7 @@ rule misjoined.greeting_congrats =
     b:[l=めでたい s=めでとう adj]
     c:[l=御座る adj]
     d:[l=ます s=ます adj]
-    (> [p=助詞 s=って|と | p=名詞|代名詞|副詞|接続詞|動詞|接頭辞|連体詞|形容詞 | p=感動詞 !s=^う|^ぅ|^ぁ|^ぉ])
+    (> [p=助詞 s=って|と | p=助動詞 s=だ | p=名詞|代名詞|副詞|接続詞|動詞|接頭辞|連体詞|形容詞 | p=感動詞 !s=^う|^ぅ|^ぁ|^ぉ])
     => a, b, c, d => merge(s=$s p=感動詞-一般 l="おめでとうございます_축하합니다" t= f= k=オメデトウゴザイマス fresh=和)
 
 rule misjoined.greeting_congrats_plain =
@@ -317,6 +388,7 @@ rule misjoined.cup_after_mou =
 
 rule misjoined.count_acceptable =
     (< [p=名詞-数詞] [p=接尾辞-名詞的-一般|接尾辞-名詞的-助数詞|名詞-普通名詞-助数詞可能] [s=で])
+    (!< [BOS | %ALONE_LEFT] [p=名詞-数詞 s=1] [p=接尾辞 s=人] [s=で])
     a:[l=宜しい|大丈夫 adj]
     => a => token(p=形容詞-非自立可能 l=良い t=形容詞 f=終止形-一般)
 
@@ -398,6 +470,25 @@ rule misjoined.errand_named =
     tsukai:[p=動詞|名詞 s=使い|つかい adj]
     (> [p=補助記号-読点])
     => o, tsukai => merge(s=$s p=名詞-普通名詞-一般 l="お使い_심부름" t= f= k=オツカイ fresh=和)
+
+rule misjoined.eyes_of_people =
+    (!< [p=名詞-数詞|接尾辞])
+    hito:[p=接尾辞 s=人]
+    me:[p=接尾辞 s=目 adj]
+    (> [p=助詞 s=に|を|が|も|の|は])
+    => hito, me => merge(s=$s p=名詞-普通名詞-一般 l="人目_남의 눈" t= f= k=ヒトメ)
+
+rule misjoined.errand_sent =
+    tsukai:[p=動詞|名詞 l=使う|使い s=使い|つかい]
+    (> [p=助詞-格助詞 s=に] [p=動詞 l=出す|遣る|出る])
+    => tsukai => token(p=名詞-普通名詞-一般 l="お使い_심부름" t= f=)
+
+rule misjoined.rash_deed =
+    (!< [p=助詞-格助詞 s=が] [p=副詞]*2?)
+    rash:[p=動詞 l=早まる s=早まっ|はやまっ f=連用形-促音便]
+    ta:[p=助動詞 l=た s=た adj]
+    (> [p=名詞 l=事|真似|行動|行為|判断|考え|決断|決定|結論|選択|発言])
+    => rash, ta => merge(s=$s p=形容詞-一般 l="早まる_성급하다" t=形容詞 f=連体形-一般 k=ハヤマッタ fresh=和)
 
 rule misjoined.next_weekend =
     week:[p=名詞 l=来週]
@@ -822,3 +913,171 @@ rule misjoined.good_day =
 rule misjoined.state_verb =
     (< [p=助詞-格助詞 s=を])
     [p=名詞 s=のべ]{token(p=動詞-一般 l=述べる t=下一段-バ行 f=連用形-一般 k=ノベ)}
+
+rule misjoined.kono_yo =
+    x:[s=この世]
+    (> [s=間 adj] [p=動詞 l=知る s=知ら adj] [p=助動詞 l=ず s=ず adj])
+    => x => split(token(s=この p=連体詞 l=此の t= f= k=コノ fresh=和) + token(s=世 p=名詞-普通名詞-一般 l=世 t= f= k=ヨ fresh=和))
+
+rule misjoined.seken =
+    世:[s=世]
+    間:[s=間 adj]
+    (> [p=動詞 l=知る s=知ら adj] [p=助動詞 l=ず s=ず adj])
+    => 世, 間 => merge(s=世間 p=名詞-普通名詞-一般 l=世間 t= f= k=セケン fresh)
+
+rule misjoined.epithet_domo =
+    (< [p=名詞 s=恩|恥|礼儀|命|世間|役] [s=知ら|立た adj] [p=助動詞 l=ず s=ず adj])
+    ど:[p=助詞-接続助詞 s=ど adj]
+    も:[p=助詞 s=も adj]
+    => ど, も => merge(s=ども p=接尾辞-名詞的-一般 l=達 t= f= k=ドモ fresh)
+
+rule misjoined.child_of_customer =
+    a:[p=接頭辞 s=お|御]
+    b:[p=名詞 s=子 adj]
+    c:[p=接尾辞 s=様|さま adj]
+    (> [p=助詞-格助詞|助詞-係助詞|助詞-副助詞|名詞|接尾辞 adj])
+    => a, b, c => merge(s=$s p=名詞-普通名詞-一般 l=子供 t= f= k=オコサマ fresh=混)
+
+rule misjoined.nante_tehidoi =
+    (< [p=代名詞 l=何 s=なん])
+    h:[p=形容詞 l=手酷い s=^てひ]{split(token(s=て p=助詞-副助詞 l=って t= f= k=テ fresh=和) + token(s=$h.s[1:] p=形容詞-一般 l=酷い k=$h.k[1:]))}
+
+rule misjoined.chief_of_group =
+    (< [p=名詞|接尾辞-名詞的 !p=名詞-数詞])
+    a:[p=形容詞-一般 s=長 l=長い f=語幹-一般]
+    (> [p=接尾辞-名詞的 l=達|等])
+    => a => token(p=接尾辞-名詞的-一般 l=長 t= f= k=チョウ)
+
+rule misjoined.inside_and_outside =
+    a:[p=接尾辞-名詞的 s=内]
+    b:[p=接尾辞-名詞的 s=外 adj]
+    => a, b => merge(s=$a.s$b.s p=接尾辞-名詞的-一般 l=内外 t= f= k=$a.k$b.k)
+
+rule misjoined.direction_e_after_adjective =
+    (< [p=形容詞 f=連用形 !fk=fused])
+    [p=感動詞 s=へ]{token(p=助詞-格助詞 l=へ t= f= k=ヘ)}
+    (> [EOS | p=補助記号])
+
+rule misjoined.anda_as_nanda =
+    (< [BOS | p=補助記号])
+    a:[p=動詞 l=有る s=あ]
+    n:[p=助詞-準体助詞 s=ん]
+    (> [p=助動詞 l=だ] [p=助詞-終助詞 s=よ] [p=補助記号 s=、|,|?|!|…])
+    => a, n => merge(s=$s p=代名詞 l=何 t= f= k=ナン)
+
+rule misjoined.cheek_rest_is_taken =
+    (< [p=名詞 l=頬杖|尻餅|溜め息])
+    [p=接尾辞-名詞的 s=つき]{token(p=動詞-一般 l=つく t=五段-カ行 f=連用形-一般)}
+
+rule misjoined.verb_hajime_pause =
+    (< [p=動詞 f=連用形 !fk=fused])
+    h:[p=名詞-普通名詞 l=始め s=始め|はじめ|初め !fk=fused]
+    (> [p=補助記号 | EOS])
+    => h => token(p=動詞-非自立可能 l=始める t=下一段-マ行 f=連用形-一般)
+rule misjoined.mottomo_rashii =
+    mottomo:[p=副詞|形状詞-一般|接続詞 l=最も|尤も]
+    rashi:[p=接尾辞-形容詞的|助動詞 l=らしい]
+    => mottomo, rashi => merge(s=$s p=形容詞-一般 l=尤もらしい t=形容詞 f=$rashi.f k=$mottomo.k$rashi.k fresh)
+
+rule misjoined.shaa_nashi =
+    shaa:[p=副詞|感動詞 s=しゃあ|しゃー]
+    nashi:[p=名詞|形容詞|助動詞|動詞 s=なし adj]
+    (!> [s=で|に])
+    => shaa, nashi => merge(s=$s p=形容詞-一般 l=しゃあない t=形容詞 f=終止形-一般 k=シカタナイ fresh)
+
+rule misjoined.oshi_hen =
+    oshi:[p=動詞|名詞 s=推し]
+    hen:[p=名詞|形状詞 s=変 adj]
+    (> [p=動詞 l=為る])
+    => oshi, hen => merge(s=$s p=名詞-普通名詞-サ変可能 l=推し変 t= f= k=オシヘン fresh)
+
+rule misjoined.yo_before_sugiru =
+    (< [p=助詞 s=が|は|も | p=名詞-普通名詞])
+    [p=助詞-終助詞 s=よ]{token(s=よ p=形容詞-非自立可能 l=良い t=形容詞 f=語幹-一般 k=ヨ)}
+    (> [p=動詞 l=過ぎる])
+
+rule misjoined.tere_tag =
+    (< [p=補助記号-括弧開])
+    tere:[p=動詞 l=照る s=照れ|てれ f=命令形]{token(p=動詞-一般 l=照れる t=下一段-ラ行 f=終止形-一般)}
+    (> [p=補助記号-括弧閉])
+
+rule misjoined.sonna_kimi =
+    [p=形状詞 s=そんな]{retag(連体詞, そんな)}
+    [p=接尾辞-名詞的 s=君 adj]{token(p=代名詞 l=君)}
+
+rule misjoined.konna_kimi =
+    [p=形状詞 s=こんな]{retag(連体詞, こんな)}
+    [p=接尾辞-名詞的 s=君 adj]{token(p=代名詞 l=君)}
+
+rule misjoined.anna_kimi =
+    [p=形状詞 s=あんな]{retag(連体詞, あんな)}
+    [p=接尾辞-名詞的 s=君 adj]{token(p=代名詞 l=君)}
+
+rule misjoined.chat_noun_before_noun =
+    o:[p=接頭辞 s=お]
+    v:[p=動詞 l=喋る s=喋り|しゃべり adj]
+    (> [p=名詞 !p=名詞-普通名詞-副詞可能|名詞-数詞 adj])
+    => o, v => merge(s=$s p=名詞-普通名詞-サ変形状詞可能 l=お喋り t= f= k=オシャベリ fresh)
+
+rule misjoined.doku_after_adverb =
+    (< [p=形容詞 f=連用形 | p=副詞])
+    doku:[p=助動詞 s=どく]{token(p=動詞-一般 l=退く k=ドク)}
+
+rule misjoined.kagi_ake =
+    a:[p=名詞 s=鍵開け]
+    ta:[p=助動詞 s=た]
+    => a, ta => split(token(s=鍵 p=名詞-普通名詞-一般 l=鍵 t= f= k=カギ fresh=和) + token(s=開け p=動詞-一般 l=開ける t=下一段-カ行 f=連用形-一般 k=アケ fresh=和) + token(s=た p=助動詞 l=た t=助動詞-タ f=連体形-一般 k=タ fresh=和))
+
+rule misjoined.kamashite_cut_as_particles =
+    (< [p=名詞|接尾辞-名詞的])
+    ka:[p=助詞-副助詞 s=か]
+    mashite:[p=副詞 s=まして]
+    (!> [p=助詞 s=や])
+    => ka, mashite => split(token(s=かまし p=動詞-一般 l=噛ます t=五段-サ行 f=連用形-一般 k=カマシ fresh) + token(s=て p=助詞-接続助詞 l=て t= f= k=テ fresh))
+
+rule misjoined.kamashitaro_cut_as_particles =
+    (< [p=名詞|接尾辞-名詞的])
+    ka:[p=助詞-副助詞 s=か]
+    mashi:[p=形状詞 s=まし]
+    [p=助動詞 s=たろ]{split(token(s=た p=助詞-接続助詞 l=て t= f= k=タ fresh) + token(s=ろ p=動詞-非自立可能 l=遣る t=五段-ラ行 f=意志推量形 k=ロ fresh))}
+    => ka, mashi => merge(s=$s p=動詞-一般 l=噛ます t=五段-サ行 f=連用形-一般 k=カマシ fresh=和)
+
+rule misjoined.kamasu_cut_as_particles =
+    (< [p=名詞|接尾辞-名詞的])
+    ka:[p=助詞-副助詞 s=か]
+    masu:[p=助動詞 l=ます s=ます]
+    => ka, masu => merge(s=$s p=動詞-一般 l=噛ます t=五段-サ行 f=$masu.f k=カマス fresh=和)
+
+rule misjoined.nani_sundei =
+    (< [p=代名詞 l=何])
+    [p=動詞 l=済む s=すん]{token(p=動詞-非自立可能 l=為る t=サ行変格 f=連体形-撥音便)}
+    de:[p=助詞-接続助詞 s=で]
+    i:[s=ぃ|い|ぇ|ェ]
+    => de, i => merge(s=$s p=助詞-終助詞 l=の t= f=)
+
+rule misjoined.nani_sunde_edo =
+    (< [p=代名詞 l=何] [p=動詞 l=為る s=す] [p=助詞-準体助詞 s=ん])
+    de:[p=助動詞 l=だ s=で f=連用形]
+    i:[p=助詞-終助詞 s=い|ぃ]
+    => de, i => merge(s=$s p=助詞-終助詞 l=の t= f=)
+
+rule misjoined.nani_sunderu =
+    (< [p=代名詞 l=何])
+    [p=動詞 l=済む s=すん]{token(s=すん p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-撥音便)}
+    (> [p=助動詞 l=てる s=でる|でん|でた])
+
+rule misjoined.no_dame =
+    (< [p=動詞|助動詞 f=連体形-一般])
+    a:[p=名詞-固有名詞-人名 s=のだめ|のダメ]
+    => a => split(token(s=の p=助詞-準体助詞 l=の t= f= k=ノ fresh) + token(s=$a.s[1:] p=名詞-普通名詞-形状詞可能 l=駄目 t= f= k=ダメ fresh))
+
+rule misjoined.gari_ya =
+    (< [p=形容詞 f=語幹] [p=接尾辞-動詞的 s=がり])
+    [p=助動詞|形状詞 s=や adj]{token(p=接尾辞-名詞的-一般 l=屋 t= f= k=ヤ)}
+    (> [EOS | p=補助記号|助詞-終助詞|助詞-準体助詞|助動詞 | s=な|の|で|から|さん])
+
+rule misjoined.uchiyaru =
+    (< [p=助詞-格助詞 s=を | p=名詞])
+    uchi:[p=動詞 l=打つ s=打ち f=連用形]
+    yaru:[p=動詞-非自立可能 l=遣る adj]
+    => uchi, yaru => merge(s=$s p=動詞-一般 l=打ち遣る t=$yaru.t f=$yaru.f k=ウチ$yaru.k fresh)

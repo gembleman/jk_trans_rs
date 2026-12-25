@@ -162,6 +162,12 @@ table lead_relation : predicate(relation: Rel, rest: Frames) -> Lead entry {
         => attach_eu(stem, "려면")
         leave(tail)
 
+    rule generate.relation.intention_only_if
+        = rest[Fixed{"야",_} tail..]
+        where relation: Intention
+        => attach_eu(stem, "려야")
+        leave(tail)
+
     rule generate.relation.intention =
         where relation: Intention
         => attach_eu(stem, "려고")

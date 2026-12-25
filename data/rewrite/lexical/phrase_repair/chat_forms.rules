@@ -1,0 +1,106 @@
+phase lexical
+
+rule chat_forms.humble_wish_tai =
+    [p=接頭辞 l=御]{blank}
+    [p=動詞 f=連用形 !l=願う]
+    [p=動詞 l=願う s=願い adj]{token(s=て p=助詞-接続助詞 l=て t= f=)}
+    [p=助動詞 l=たい adj]{token(p=形容詞-非自立可能 l=欲しい t=形容詞)}
+
+rule chat_forms.humble_please =
+    [p=接頭辞 l=御]{blank}
+    [p=動詞 f=連用形 !l=願う]
+    [p=接頭辞 l=御 adj]{token(s=て p=助詞-接続助詞 l=て)}
+    [p=動詞 l=願う s=願い adj]{blank}
+    [p=動詞 l=為る s=し adj]{token(s=ください p=動詞-非自立可能 l=下さる t=五段-ラ行 f=命令形)}
+    [p=助動詞 l=ます adj f=終止形]{blank}
+
+rule chat_forms.ask_for_noun =
+    (< [p=名詞-普通名詞-サ変可能])
+    [p=動詞 l=願う f=意志推量形 adj]{token(p=動詞-一般 l=頼む)}
+
+rule chat_forms.humble_mousu =
+    [p=接頭辞 l=御]{blank}
+    [p=動詞 f=連用形 !l=願う]
+    [p=動詞 l=申す adj]{blank}
+    (> [p=助詞-接続助詞 s=て | p=助動詞 l=ます])
+
+rule chat_forms.adjectival_request =
+    [p=助動詞 l=だ s=で f=連用形]{token(s=に f=連用形-ニ)}
+    (< [p=形状詞])
+    (> [p=接頭辞 l=御] [p=動詞 l=願う])
+
+rule chat_forms.mama_na =
+    (< [p=名詞 l=侭])
+    [p=助詞-終助詞 s=な adj]{blank}
+    (> [EOS | p=補助記号])
+
+rule chat_forms.ru_mo_concession =
+    (< [p=名詞|副詞|助詞|動詞|助動詞] [p=動詞 f=終止形|連体形])
+    [p=助詞-係助詞 s=も adj]{token(s=が p=助詞-接続助詞 l=が)}
+    (!> [p=補助記号 s=、] [p=動詞 f=終止形|連体形] [p=助詞-係助詞 s=も])
+    (> [p=補助記号 s=、])
+
+rule chat_forms.de_saa_copula =
+    (< [p=名詞-普通名詞-サ変可能|形状詞 | p=名詞 l=御免])
+    [p=助詞-格助詞 s=で]{token(s=です p=助動詞 l=です t=助動詞-デス f=終止形-一般)}
+    [p=助詞-終助詞 s=さぁ adj]{blank}
+    (> [EOS | p=補助記号 s=!|。])
+
+rule chat_forms.feast_thanks_desu =
+    (< [p=感動詞 l=ごちそうさま])
+    [p=助動詞 l=です|だ|じゃ f=終止形 adj]{blank}
+
+rule chat_forms.in_the_name_of =
+    (< [p=助詞-格助詞 s=の])
+    [p=名詞 l=名 s=名]
+    [p=助詞-格助詞 s=の adj]{blank}
+    [p=名詞 l=下|元 s=下|もと|元 adj]{blank}
+    [p=助詞-格助詞 s=に adj]{token(s=で l=で)}
+
+rule chat_forms.words_stuck =
+    (< [p=名詞 l=言葉] [p=助詞 s=に])
+    [p=動詞 l=詰まる s=詰まり f=連用形]{token(s=詰まっ f=連用形-促音便)}
+    (> [p=補助記号])
+
+rule chat_forms.very_feast_thanks =
+    [p=副詞 l=どう]{retag(副詞, どうも_정말)}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (> [p=感動詞 l=ごちそうさま adj])
+
+rule chat_forms.very_feast_thanks_past =
+    [p=副詞 l=どう]{retag(副詞, どうも_정말)}
+    [p=助詞-係助詞 s=も adj]{blank}
+    (> [p=接頭辞 l=御 adj] [p=名詞 l=馳走] [p=接尾辞 l=様])
+
+rule chat_forms.cannot_find_object =
+    [p=助詞-格助詞 s=が]{token(s=を l=を)}
+    (> [p=動詞 l=見付ける] [p=名詞 l=事 s=か] [p=動詞 l=出来る s=り])
+
+rule chat_forms.nasarazu_request =
+    [p=助動詞 l=ない s=ず|ら]{token(s=ない)}
+    [p=助詞-接続助詞 l=て s=ず|に adj]{token(s=で)}
+    (< [p=動詞 l=為さる])
+
+rule chat_forms.gone_mad_person =
+    (!< [p=助詞])
+    [p=動詞 l=行く s=いか f=未然形]{token(l=狂う t=五段-ワア行 f=連用形-促音便)}
+    [p=助動詞 l=れる s=れ adj]{blank}
+    [p=助動詞 l=た adj]
+    (> [p=名詞 l=奴|野郎|男|女|人|連中|人間 | p=接尾辞])
+
+rule chat_forms.do_not_say_so =
+    (< [BOS | p=補助記号|感動詞 | p=副詞 s=まあ|まぁ|ま])
+    [p=副詞 l=そう]{blank}
+    [p=動詞 l=言う f=未然形 adj]{retag(副詞, "そう言わずに_그러지 말고")}
+    [p=助動詞 l=ず adj]{blank}
+    [p=助詞-格助詞 s=に adj]{blank}
+
+rule chat_forms.numerous =
+    (!< [p=名詞|接頭辞|助詞])
+    [p=名詞 l=数 s=数]{blank}
+    [p=動詞 l=有る s=ある f=連体形 adj | p=連体詞 s=ある adj]{retag(連体詞, 数ある_수많은)}
+    (> [p=名詞|代名詞|接頭辞])
+
+rule chat_forms.honorific_before_state_guess =
+    [p=接頭辞 l=御 k=オ]{blank}
+    (> [p=形状詞-一般|名詞-普通名詞-形状詞可能|名詞-普通名詞-サ変形状詞可能 !s=得|洒落|しゃれ adj] [p=形状詞-助動詞語幹 s=みたい|そう adj])

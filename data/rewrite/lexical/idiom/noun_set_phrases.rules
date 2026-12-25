@@ -195,12 +195,17 @@ rule noun_set_phrases.humble_verb =
     [p=動詞 l=申し上げる]{token(p=動詞-非自立可能 l=致す)}
 
 rule noun_set_phrases.sou_wa_ikanai =
-    (< [p=副詞 l=そう] [p=助詞-係助詞 s=は])
+    (< [p=副詞 l=そう|こう] [p=助詞-係助詞 s=は|も])
+    [p=動詞-非自立可能 l=行く f=未然形-一般]{token(s=なら p=動詞-非自立可能 l=成る t=五段-ラ行 f=未然形-一般 k=ナラ)}
+    (> [p=助動詞 l=ず|ない])
+
+rule noun_set_phrases.kantan_ni_wa_ikanai =
+    (< [l=簡単] [s=に] [p=助詞-係助詞 s=は])
     [p=動詞-非自立可能 l=行く f=未然形-一般]{token(s=なら p=動詞-非自立可能 l=成る t=五段-ラ行 f=未然形-一般 k=ナラ)}
     (> [p=助動詞 l=ず|ない])
 
 rule noun_set_phrases.sou_wa_ikimasen =
-    (< [p=副詞 l=そう] [p=助詞-係助詞 s=は])
+    (< [p=副詞 l=そう|こう] [p=助詞-係助詞 s=は|も])
     [p=動詞-非自立可能 l=行く f=連用形-一般]{token(s=なり p=動詞-非自立可能 l=成る t=五段-ラ行 f=連用形-一般 k=ナリ)}
     (> [p=助動詞 l=ます] [p=助動詞 l=ず])
 
@@ -382,3 +387,24 @@ rule noun_set_phrases.another_after_adverbial_noun =
 rule noun_set_phrases.sorted_by_country =
     (< [p=名詞 l=国別])
     [p=助詞-格助詞 s=に|で]{token(s=に p=助動詞 l=だ t=助動詞-ダ f=連用形-ニ k=ニ)}
+
+rule noun_set_phrases.yoku_before_talent_collocation =
+    (< [p=名詞 l=口|気|耳] [p=助詞 s=が|は|の]? [p=助詞 s=だけ]? [p=助詞 s=が|は]?)
+    [p=副詞 l=良く]{retag(副詞, 良く_아주)}
+    (> [p=動詞 l=回る|利く])
+
+rule noun_set_phrases.yoku_before_sharp_mind =
+    (< [p=名詞 l=頭] [p=助詞 s=が|は|も|の])
+    [p=副詞 l=良く]{retag(副詞, 良く_아주)}
+    (> [p=動詞 l=切れる])
+
+rule noun_set_phrases.go_jiai =
+    [p=接頭辞 l=御]{blank}
+    [p=名詞 l=自愛]{token(l=自愛_몸조심)}
+    (> [p=動詞 l=下さる|為る | p=助詞-格助詞 s=を])
+    (!> [p=動詞 s=ください] [EOS | p=補助記号])
+
+rule noun_set_phrases.owner_of_comfort =
+    (< [p=名詞|代名詞|接尾辞])
+    [p=助詞-格助詞 s=の]{token(s=が l=が no_orth)}
+    (> [p=名詞 l=居心地|座り心地|住み心地] [p=助詞 s=が|は|も]? [p=副詞]? [p=形容詞 l=良い|悪い])

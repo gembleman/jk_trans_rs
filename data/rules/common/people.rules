@@ -29,10 +29,19 @@ cond KANJI_NO_MID = p=助詞|名詞|接尾辞|連体詞|接頭辞 s=ノ|之|乃 
 cond GIVEN_NAME_HONORIFIC = p=接尾辞 s=@PERSON_HONORIFIC_SUFFIXES|@HONORIFIC_TITLE_SUFFIXES|@PET_NAME_SUFFIXES
 
 cond PERSON_WLSP = nf=person !l=手|先 | l=@PERSON_BEYOND_WLSP
+cond UNCLASSED_KATAKANA = p=名詞-普通名詞 s:kata|"ー" !wc=1.1|1.2|1.3|1.4 !nc=place|vehicle|container|tool|body|material|medium|ability|event|activity|cause|emotion|time|person|group|org|setting|manner|quantity|abstract|formal|adverbial|other|animal|weather|device|food|garment|footwear|award|medal|rank
 
 cond PERSON_HOST_TOKEN = p=名詞 nf=person | p=接尾辞 sc=plural_person_lemma|name_honorific_suffix | p=接尾辞 l=者
 
 cond COLLECTIVE_WLSP = wc=1.1951|1.1940.07|1.1960|1.2040.01|1.2100.01|1.2100.02|1.2100.03|1.2100.06|1.2100.07|1.2110.01|1.2120.01|1.2140
+
+list PAIRED_WHOLE_NOUNS = 両親|二親|心身|手足|昼夜|朝晩|公私|名実|左右|東西|前後|上下|内外|新旧|老若|表裏|善悪
+
+cond KIN_PAIR_COMPOUND = p=名詞 s[:1]:"兄姉弟父母" s[1:]:"弟妹姉母娘"
+
+cond PAIR_NOUN = wc=1.2040.01|1.2100.02|1.2110.01 | %KIN_PAIR_COMPOUND | l=@PAIRED_WHOLE_NOUNS
+
+cond TOTALITY_HOST = %COLLECTIVE_WLSP | %PAIR_NOUN
 
 cond ANIMAL_WLSP = wc=1.55
 
@@ -94,9 +103,17 @@ pat YO_MODIFIED = [BOS | p=補助記号-括弧開|補助記号-句点|空白 | s
 pat YO_OWNER = [BOS | p=補助記号-括弧開|補助記号-句点|空白 | s=…|……] [p=感動詞|補助記号-読点|補助記号-句点|補助記号-一般|空白]*3 [s=我|われ|わ|我ら|われら] [s=が] [p=名詞|接頭辞]*3
 pat YO_MY = [BOS | p=補助記号-括弧開|補助記号-句点|空白 | s=…|……] [p=感動詞|補助記号-読点|補助記号-句点|補助記号-一般|空白]*3 [s=我が|わが] [p=名詞|接頭辞]*3
 
+cond COUNTED_HEAD = p=名詞|接尾辞 s=者$|員$|数$|口$|士$|師$|客$|民$|生$|代$|率$|定員|計|合計|総勢 | p=名詞-普通名詞 wc=1.2 | p=名詞-普通名詞 nc=person | p=接尾辞 s=人
+
+cond COUNT_MODIFIER = p=副詞|接頭辞|接続詞|名詞-普通名詞-副詞可能 | s=計|合計|総計|総勢|全部|延べ | l=少ない|多い f=連用形-一般 | p=助詞 s=とも | p=補助記号-読点
+
+cond COUNT_DIGIT = p=名詞-数詞 | p=補助記号 s=,|.|-|~|〜
+
 cond PEOPLE_BOUND = p=名詞|接尾辞 s=以上|以下|未満|以内
 
 cond HOUSEHOLD = p=名詞 s=世帯|家族|家庭
+
+cond ALONE_LEFT = p=助詞|助動詞|動詞|形容詞|副詞|代名詞|接続詞|感動詞|名詞-普通名詞-副詞可能 !s=もう|あと|後|の|残り|約|各|他|ほか|少なくとも|うち|中|内|それぞれ | p=名詞-固有名詞-人名 | p=接尾辞 s=たち|達|ら|さん|ちゃん|君|くん|様 | p=補助記号 !s=,|~|-|・|:|"="|")"|"]"
 
 cond BOUND_MODIFIER = p=名詞|接尾辞|接頭辞 !s=世帯|家族|家庭|団体|グループ|事業|企業|会社|職場|チーム|組織|規模
 

@@ -6,6 +6,7 @@ const RULE_KI_GA_SURU: &str = "chain.ki_ga_suru";
 const RULE_SEEMING_DE_YOKATTA: &str = "chain.seeming_de_yokatta";
 const RULE_APPEARANCE_DE_YOKATTA: &str = "chain.appearance_de_yokatta";
 const KI_GA_SURU_SPAN: usize = 3;
+const KI_GA_SURU_TE_KURU_SPAN: usize = 5;
 const SEEMING_ONLY_SPAN: usize = 1;
 const APPEARANCE_DE_YOKATTA_SPAN: usize = 4;
 const SEEMING_DE_YOKATTA_SPAN: usize = 2;
@@ -28,13 +29,23 @@ pub(super) fn ki_ga_suru(ctx: SiteCtx<'_, '_>) -> Proposal {
         Join::Adnominal { past: was_past }
     };
     let seem = Stem::layered_regular(&base, seems_layer(join)).inherit_source(&base);
+    let comes_to = ctx.token_after(KI_GA_SURU_SPAN).is_some_and(Token::is_te_de)
+        && ctx
+            .token_after(KI_GA_SURU_SPAN + 1)
+            .is_some_and(|token| token.is_lemma(pos::VERB_NON_INDEPENDENT, "来る"));
+    let (seem, span) = if comes_to {
+        let become_so = Layer::phrase(Join::A, "지", PredKind::Action);
+        (Stem::layered(&seem, become_so), KI_GA_SURU_TE_KURU_SPAN)
+    } else {
+        (seem, KI_GA_SURU_SPAN)
+    };
     let edits = vec![
         Edit::Polarity(Polarity::Affirmative),
         Edit::Stem(seem),
         Edit::Tense(Tense::NonPast),
         Edit::Other(RULE_KI_GA_SURU),
     ];
-    Proposal::apply(state, ctx.input, KI_GA_SURU_SPAN, edits, "KiGaSuru")
+    Proposal::apply(state, ctx.input, span, edits, "KiGaSuru")
 }
 
 pub(super) fn seeming_only(ctx: SiteCtx<'_, '_>) -> Proposal {

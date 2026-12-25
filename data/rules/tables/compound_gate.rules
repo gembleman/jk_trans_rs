@@ -14,6 +14,7 @@ table compound_gate : CompoundGateRow select first {
     row cg_dasu_predicate: l=出す ; _ ; DasuPotentialForm VerbRenyou ContentPredicate => Merge
     row cg_plain_renyou: sc=compound_aux_plain ; _ ; VerbRenyouSurface !DasuPotentialForm => Merge
     row cg_sugiru_adjective: l=過ぎる ; _ ; AdjectiveStem !NominalSugiAfterTte => Merge
+    row cg_iku_purpose_kuru: l=行く ; sc=compound_v1_iku_purpose ; VerbRenyou TeKuru => Merge
     row cg_iku_not_v2: l=行く ; _ ; TeKuru | AuxIrrealis => Keep
     row cg_suru_kakeru_sahen: l=掛ける ; l=為る ; AfterSahenNoun HasDictionary VerbRenyou => Merge
     row cg_suru_kakeru_joined_wo: l=掛ける ; l=為る ; AfterWo Joined VerbRenyou => Merge
@@ -22,6 +23,7 @@ table compound_gate : CompoundGateRow select first {
     row cg_kakaru_suru: l=掛かる ; l=為る ; _ => Keep
     row cg_kakaru_exclude: l=掛かる ; sc=compound_v1_kakaru_exclude ; _ => Keep
     row cg_kakeru_exclude: l=掛ける ; sc=compound_v1_kakeru_exclude ; _ => Keep
+    row cg_komu_passive: l=込む ; _ ; VerbRenyou AuxIrrealis => Merge
     row cg_komu_whitelist: l=込む ; !sc=compound_v1_komu ; _ => Keep
     row cg_ageru_whitelist: l=上げる ; !sc=compound_v1_ageru ; _ => Keep
     row cg_tsukeru_whitelist: l=付ける ; !sc=compound_v1_tsukeru ; _ => Keep

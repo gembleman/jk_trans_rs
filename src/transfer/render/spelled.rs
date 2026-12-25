@@ -19,32 +19,60 @@ struct RunWeight {
     members: usize,
 }
 
-fn run_member_weight(line: Line, spelled: &[std::ops::Range<usize>], at: usize) -> RunWeight {
-    let length = line.original(at).token.surface.chars().count();
-    let (start, end) = (line.source_start(at), line.source_end(at));
+fn run_member_weight(line: Line, spelled: &[std::ops::Range<usize>], member: std::ops::Range<usize>) -> RunWeight {
+    let length = member.clone().map(|at| line.original(at).token.surface.chars().count()).sum();
+    let (start, end) = (line.source_start(member.start), line.source_end(member.end - 1));
     if spelled.iter().any(|run| run.start <= start && end <= run.end) {
         return RunWeight { singles: length, members: length };
     }
     RunWeight { singles: usize::from(length == 1), members: 1 }
 }
 
+fn katakana_member_before(line: Line, end: usize) -> std::ops::Range<usize> {
+    let length = (0..end)
+        .rev()
+        .take_while(|&at| {
+            is_katakana_surface(&line.original(at).token) && (at + 1 == end || !line.gap_before(at + 1))
+        })
+        .count();
+    end - length..end
+}
+
+fn katakana_member_after(line: Line, start: usize) -> std::ops::Range<usize> {
+    let length = (start..line.joined_until(start, line.len())).take_while(|&at| is_katakana_surface(&line.original(at).token)).count();
+    start..start + length
+}
+
 fn dotted_run_is_spelled(line: Line, spelled: &[std::ops::Range<usize>], dot: usize) -> bool {
-    let original = |at: usize| &line.original(at).token;
+    let is_dot = |at: usize| is_dot_surface(&line.original(at).token);
     let mut singles = 0;
     let mut members = 0;
-    let mut at = dot;
-    while at >= 1 && is_dot_surface(original(at)) && is_katakana_surface(original(at - 1)) {
-        let weight = run_member_weight(line, spelled, at - 1);
+    let mut weigh = |member: std::ops::Range<usize>| {
+        let weight = run_member_weight(line, spelled, member);
         singles += weight.singles;
         members += weight.members;
-        at = at.saturating_sub(2);
+    };
+    let mut at = dot;
+    while is_dot(at) {
+        let member = katakana_member_before(line, at);
+        if member.is_empty() {
+            break;
+        }
+        let first = member.start;
+        weigh(member);
+        if first == 0 {
+            break;
+        }
+        at = first - 1;
     }
     let mut at = dot;
-    while at + 1 < line.len() && is_dot_surface(original(at)) && is_katakana_surface(original(at + 1)) {
-        let weight = run_member_weight(line, spelled, at + 1);
-        singles += weight.singles;
-        members += weight.members;
-        at += 2;
+    while at < line.len() && is_dot(at) {
+        let member = katakana_member_after(line, at + 1);
+        if member.is_empty() {
+            break;
+        }
+        at = member.end;
+        weigh(member);
     }
     singles * 2 >= members
 }
@@ -58,12 +86,11 @@ pub(super) fn dot_joins_loanwords(
     let tokens = line.tokens();
     span.end == span.start + 1
         && span.start > 0
-        && span.end < tokens.len()
         && is_dot_text(first_surface)
         && !line.gap_before(span.start)
         && !line.gap_before(span.end)
         && is_katakana_surface(&tokens[span.start - 1])
-        && is_katakana_surface(&tokens[span.end])
+        && tokens[span.end..].iter().find(|token| !token.is_vacant()).is_some_and(is_katakana_surface)
         && !dotted_run_is_spelled(line, spelled, span.start)
 }
 

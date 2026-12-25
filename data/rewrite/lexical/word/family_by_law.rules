@@ -1,0 +1,47 @@
+phase lexical
+
+rule family_by_law.mother_of_wife =
+    (< [p=名詞 l=妻|嫁|女房|家内|奥] [!p=補助記号-句点]*12?)
+    [p=名詞 s=義理]{blank}
+    [p=助詞 s=の adj]{blank}
+    [p=接頭辞 s=お|御]?{blank}
+    [p=名詞 s=母|母親]{lemma(岳母)}
+    [p=接尾辞 s=さん|様]?{blank}
+
+rule family_by_law.father_of_wife =
+    (< [p=名詞 l=妻|嫁|女房|家内|奥] [!p=補助記号-句点]*12?)
+    [p=名詞 s=義理]{blank}
+    [p=助詞 s=の adj]{blank}
+    [p=接頭辞 s=お|御]?{blank}
+    [p=名詞 s=父|父親]{lemma(岳父)}
+    [p=接尾辞 s=さん|様]?{blank}
+
+rule family_by_law.mother_of_husband =
+    (< [p=名詞 l=夫|旦那|主人|亭主] [!p=補助記号-句点]*12?)
+    [p=名詞 s=義理]{blank}
+    [p=助詞 s=の adj]{blank}
+    [p=接頭辞 s=お|御]?{blank}
+    [p=名詞 s=母|母親]{lemma(姑)}
+    [p=接尾辞 s=さん|様]?{blank}
+
+rule family_by_law.father_of_husband =
+    (< [p=名詞 l=夫|旦那|主人|亭主] [!p=補助記号-句点]*12?)
+    [p=名詞 s=義理]{blank}
+    [p=助詞 s=の adj]{blank}
+    [p=接頭辞 s=お|御]?{blank}
+    [p=名詞 s=父|父親]{lemma(舅)}
+    [p=接尾辞 s=さん|様]?{blank}
+
+rule family_by_law.step_mother =
+    [p=名詞 s=義理]{blank}
+    [p=助詞 s=の adj]{blank}
+    [p=接頭辞 s=お|御]?{blank}
+    [p=名詞 s=母|母親]{lemma(継母)}
+    [p=接尾辞 s=さん|様]?{blank}
+
+rule family_by_law.step_father =
+    [p=名詞 s=義理]{blank}
+    [p=助詞 s=の adj]{blank}
+    [p=接頭辞 s=お|御]?{blank}
+    [p=名詞 s=父|父親]{lemma(継父)}
+    [p=接尾辞 s=さん|様]?{blank}

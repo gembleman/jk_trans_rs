@@ -29,6 +29,11 @@ rule classical_aux.ki_adnominal =
     [p=助動詞 l=き t=文語助動詞-キ$ f=連体形 !fk=fused s=し]{token(s=た l=た t=助動詞-タ)}
     (> [p=名詞|代名詞|接尾辞])
 
+rule classical_aux.ki_adnominal_voice =
+    (< [p=助動詞 l=@VOICE_AUX f=連用形 !fk=fused])
+    [p=助詞-接続助詞 l=し s=し adj]{token(s=た p=助動詞 l=た t=助動詞-タ f=連体形-一般)}
+    (> [p=名詞|代名詞])
+
 rule classical_aux.ki_suru_keijoshi =
     (< [p=形状詞])
     [p=助動詞 l=き t=文語助動詞-キ$ f=連体形 !fk=fused s=し]{token(p=動詞-非自立可能 l=為る t=サ行変格 f=連用形-一般)}
@@ -115,6 +120,13 @@ rule classical_aux.de_arou_guess =
     copula:[p=助動詞 l=だ t=助動詞-ダ$ f=連用形 !fk=fused s=で]{token(s=だろう f=意志推量形)}
     [p=動詞 l=有る f=意志推量形 s=あろう|あらう adj]{blank}
     (> [EOS | p=補助記号 !s=。|. | p=助詞-終助詞 !s=か])
+    => mark copula literary
+
+rule classical_aux.de_arou_quote =
+    (< [p=動詞|形容詞 f=終止形|連体形])
+    copula:[p=助動詞 l=だ t=助動詞-ダ$ f=連用形 !fk=fused s=で]{token(s=だろう f=意志推量形)}
+    [p=動詞 l=有る f=意志推量形 s=あろう|あらう adj]{blank}
+    (> [p=助詞-格助詞 s=と] [p=動詞])
     => mark copula literary
 
 rule classical_aux.volitional_aux_to = (< [p=助動詞 f=意志推量形 !l=だ|です | p=助動詞 l=まい]) [p=助詞-接続助詞 s=と]{token(p=助詞-格助詞)}
@@ -364,6 +376,20 @@ rule clause_end.nai_no_to_say =
     no:[p=助詞 s=の]
     (> [p=助詞-格助詞 s=と] [p=動詞 l=言う])
     => no => blank
+
+rule clause_end.decoration_no =
+    (< [p=形容詞|動詞|助動詞 f~終止|連体 !l=です|ます])
+    deco:[p=補助記号 s="♪"|"♫"|"♬"|"♡"|"♥"|"❤"|"☆"|"★"]
+    no:[p=助詞 s=の]
+    (> [p=名詞])
+    => deco => lemma(の)
+       no => blank
+
+rule clause_end.te_no_comma =
+    (< [p=助詞-接続助詞 s=て|で] [p=助詞 s=の])
+    comma:[p=補助記号-読点 s="、"]
+    (> [p=名詞|代名詞])
+    => comma => blank
 
 rule classical_aux.beki_koto =
     (< [p=助動詞 l=べし s=べき])

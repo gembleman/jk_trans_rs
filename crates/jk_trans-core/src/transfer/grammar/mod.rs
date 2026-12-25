@@ -53,9 +53,24 @@ fn ni_verb_of<'t>(first: Option<&'t Token>, second: Option<&'t Token>) -> Option
     }
 }
 
-fn is_sahen_noun_head(verb: &Token, second: Option<&Token>) -> bool {
+pub fn token_after_ni_verb(content: &[Token]) -> Option<&Token> {
+    let prefixed = content.first().is_some_and(Token::is_go_prefix);
+    content.get(1 + usize::from(prefixed))
+}
+
+fn is_sahen_noun_head(verb: &Token, following: Option<&Token>) -> bool {
     verb.is(pos::NOUN_COMMON_SURU_CAPABLE)
-        && second.is_some_and(|token| token.is(pos::VERB) && token.lemma.as_ref() == "為る")
+        && following.is_some_and(|token| {
+            token.is(pos::VERB)
+                && semantic_class::has_base(&token.lemma, SemClass::StemHostVerb)
+        })
+}
+
+fn governing_verb_classes(verb: &Token) -> ClassSet {
+    let lemma_classes = semantic_class::classes(verb.lemma.as_ref());
+    orthographic_verb_key(verb).map_or(lemma_classes, |key| {
+        lemma_classes.union(semantic_class::classes(key))
+    })
 }
 
 fn is_active_intransitive(verb: &Token, sahen_noun: bool, voiced: bool) -> bool {
@@ -122,6 +137,7 @@ struct RemoteGovernor {
     headword_key: Option<GovernmentKey>,
     takes_object: bool,
     intransitive: bool,
+    classes: ClassSet,
 }
 
 fn compound_governor_key(
@@ -375,29 +391,26 @@ fn is_speaker_benefactive_aux(token: &Token) -> bool {
             && semantic_class::has_exact_lemma(token, SemClass::KudasaruKureruLemma))
 }
 
-fn content_headword_key(
-    first: Option<&Token>,
-    second: Option<&Token>,
-) -> Option<GovernmentKey> {
-    let verb = ni_verb_of(first, second)?;
-    Some(headword_government_key_of(verb, is_sahen_noun_head(verb, second)))
+fn content_headword_key(content: &[Token]) -> Option<GovernmentKey> {
+    let verb = ni_verb_of(content.first(), content.get(1))?;
+    Some(headword_government_key_of(verb, is_sahen_noun_head(verb, token_after_ni_verb(content))))
 }
 
-pub fn content_may_govern_ni(first: Option<&Token>, second: Option<&Token>) -> bool {
-    content_headword_key(first, second)
+pub fn content_may_govern_ni(content: &[Token]) -> bool {
+    content_headword_key(content)
         .is_none_or(verb_government::any_row_may_govern_ni)
 }
 
-pub fn content_governs_source(first: Option<&Token>, second: Option<&Token>) -> bool {
-    content_headword_key(first, second)
+pub fn content_governs_source(content: &[Token]) -> bool {
+    content_headword_key(content)
         .is_some_and(verb_government::any_row_governs_source)
 }
 
-pub fn content_has_source_slot(first: Option<&Token>, second: Option<&Token>) -> bool {
-    let Some(verb) = ni_verb_of(first, second) else {
+pub fn content_has_source_slot(content: &[Token]) -> bool {
+    let Some(verb) = ni_verb_of(content.first(), content.get(1)) else {
         return false;
     };
-    let key = sense_government_key_of(verb, is_sahen_noun_head(verb, second));
+    let key = sense_government_key_of(verb, is_sahen_noun_head(verb, token_after_ni_verb(content)));
     verb_government::governs_source(key)
 }
 
@@ -545,7 +558,10 @@ fn closes_indefinite_clause(tokens: &[Token], index: usize) -> bool {
         && matches!(token.surface.as_ref(), "せよ" | "しろ")
         && previous == Some("に");
     let tomo = token.is_surface(pos::CONJUNCTIVE_PARTICLE, "とも");
-    te_mo || demo || ni_seyo || tomo
+    let embedded_question = token.is_surface(pos::PARTICLE, "か")
+        && index.checked_sub(1).is_some_and(|before| tokens[before].is_predicate_word())
+        && tokens.get(index + 1).is_some_and(|next| !is_punctuation(next) && !next.is(pos::FINAL_PARTICLE));
+    te_mo || demo || ni_seyo || tomo || embedded_question
 }
 
 pub(crate) fn is_sentence_stop(token: &Token) -> bool {
@@ -1336,6 +1352,7 @@ pub struct NextContext<'a> {
     pub content_first_token: Option<&'a Token>,
     pub content_last_token: Option<&'a Token>,
     pub content_second_token: Option<&'a Token>,
+    pub token_after_ni_verb: Option<&'a Token>,
     pub function_first_token: Option<&'a Token>,
     pub function_tokens: &'a [Token],
     pub bare_te_before_verb: bool,
@@ -1343,6 +1360,7 @@ pub struct NextContext<'a> {
     pub dictionary: Option<&'a crate::dictionary::Dictionary>,
     pub next_next_kind: Option<BunsetsuKind>,
     pub next_next_content_first_token: Option<&'a Token>,
+    pub state_after_next_next: bool,
     pub bracket_modifies_noun: bool,
     pub bracket_opens_head: bool,
     pub sentence: SentenceCues,
@@ -1614,6 +1632,20 @@ impl<'a> NextContext<'a> {
         )
     }
 
+    pub fn is_say_concessive(&self) -> bool {
+        let tail = match self.function_tokens {
+            [aux, rest @ ..] if aux.is_passive_aux() => rest,
+            all => all,
+        };
+        self.content_first_token.is_some_and(Token::is_say_verb)
+            && matches!(tail, [te, focus @ ..] if te.is_te_de_conjunctive_particle()
+                && focus.iter().all(|token| token.is(pos::BINDING_PARTICLE)))
+    }
+
+    pub fn reason_quoted(&self) -> Option<crate::transfer::ir::FrameEnding> {
+        self.quote.reason_quoted(self.is_say_concessive())
+    }
+
     pub fn as_nominal_head(&mut self) {
         self.next_verb_cache.take();
         self.site.as_nominal_head();
@@ -1684,6 +1716,18 @@ impl<'a> NextContext<'a> {
             && self.content_last_token.is_some_and(|t| t.lemma.as_ref() == "為る")
     }
 
+    pub fn names_felt_state(&self) -> bool {
+        self.content_second_token.is_none()
+            && self.content_first_token.is_some_and(|t| {
+                t.is(pos::NOUN)
+                    && (semantic_class::has_sym(t.lemma.sym(), SemClass::CausalDeAuxShapedLemma)
+                        || semantic_class::has(t.lemma.text(), SemClass::PquoteEmotionLemma))
+            })
+            && self.function_first_token.is_none_or(|t| {
+                t.is_da_or_desu_aux() || t.is(pos::FINAL_PARTICLE)
+            })
+    }
+
     pub fn evaluates_quote_nominally(&self) -> bool {
         self.kind() == Some(BunsetsuKind::Nominal)
             && !self.is_comma()
@@ -1714,6 +1758,14 @@ impl<'a> NextContext<'a> {
             quote_verb: self.quote_verb_governs().is_some(),
             clause_follows: self.quote.tte_clause_follows(),
             say_next: self.content_first_token.is_some_and(|t| t.is_lemma(pos::VERB, "言う")),
+            suppose_next: self.content_first_token.is_some_and(|t| {
+                t.is_lemma(pos::VERB_NON_INDEPENDENT, "為る")
+                    && (t.form.is(JaForm::Terminal)
+                        || t.form.is(JaForm::Adnominal)
+                        || self.function_first_token.is_some_and(|f| {
+                            f.is_te_de() || f.is_ta_aux() || f.is_masu()
+                        }))
+            }),
             concessive_next: self.content_first_token.is_some_and(|t| {
                 semantic_class::has_exact_lemma(t, SemClass::DarouConcessiveNextLemma)
             }),
@@ -1935,7 +1987,10 @@ impl<'a> NextContext<'a> {
             return false;
         };
         if self.function_first_token.is_some_and(|t| {
-            !(t.is(pos::AUX_VERB) || t.is(pos::FINAL_PARTICLE) || t.is(pos::CONJUNCTIVE_PARTICLE))
+            !(t.is(pos::AUX_VERB)
+                || t.is(pos::FINAL_PARTICLE)
+                || t.is(pos::CONJUNCTIVE_PARTICLE)
+                || t.is_sentence_end_mark())
         }) {
             return false;
         }
@@ -2076,7 +2131,7 @@ impl<'a> NextContext<'a> {
                 .and_then(case_frame::intern_lemma)
                 .or_else(|| case_frame::intern_lemma(table_lemma));
             next.honorific = self.content_first_token.is_some_and(|t| !std::ptr::eq(t, verb));
-            let sahen_noun = is_sahen_noun_head(verb, self.content_second_token);
+            let sahen_noun = is_sahen_noun_head(verb, self.token_after_ni_verb);
             next.lemma_text = sense_government_key_of(verb, sahen_noun);
             let headword = headword_government_of(verb, sahen_noun);
             next.headword_text = headword.key();
@@ -2090,10 +2145,7 @@ impl<'a> NextContext<'a> {
             next.adjacent = verb.is(pos::VERB) || sahen_noun;
             next.intransitive = is_active_intransitive(verb, sahen_noun, passive || causative);
             if next.adjacent {
-                let lemma_classes = semantic_class::classes(lemma);
-                next.classes = orthographic.map_or(lemma_classes, |key| {
-                    lemma_classes.union(semantic_class::classes(key))
-                });
+                next.classes = governing_verb_classes(verb);
             }
             let think = next.has_class(SemClass::QuoteVerbThink);
             next.ka_suffix = self.function_first_token.is_some_and(|t| t.is(pos::PARTICLE) && t.surface.as_ref() == "か")
@@ -2109,6 +2161,7 @@ impl<'a> NextContext<'a> {
             next.sense_governor =
                 if remote.takes_object { remote.sense_key } else { Default::default() };
             next.intransitive = remote.intransitive;
+            next.far_governor_classes = remote.classes;
         }
         next.ni_frame = case_frame::verb_frame(&next);
         next
@@ -2214,7 +2267,7 @@ impl<'a> NextContext<'a> {
         let relative_clause = is_relative_clause(&env, governor);
         let topic_marked =
             segment_last_token(&env, index).is_some_and(|last| last.is(pos::BINDING_PARTICLE));
-        let sahen_noun = is_sahen_noun_head(verb, content.get(1));
+        let sahen_noun = is_sahen_noun_head(verb, token_after_ni_verb(content));
         let headword = headword_government_of(verb, sahen_noun);
         let compound_key = compound_governor_key(&env, governor, &headword.text);
         let (sense_key, headword_key, arguments_end) =
@@ -2232,7 +2285,12 @@ impl<'a> NextContext<'a> {
         let takes_object = !voiced && !relative_clause && !topic_marked && !nearer_argument;
         let intransitive =
             compound_key.is_none() && is_active_intransitive(verb, sahen_noun, voiced);
-        Some(RemoteGovernor { sense_key, headword_key, takes_object, intransitive })
+        let classes = if verb.is(pos::VERB) || sahen_noun {
+            governing_verb_classes(verb)
+        } else {
+            Default::default()
+        };
+        Some(RemoteGovernor { sense_key, headword_key, takes_object, intransitive, classes })
     }
 
     pub fn next_is_shireru(&self) -> bool {

@@ -1,6 +1,14 @@
 phase grammar
 
+use common::people::{%PERSON_WLSP}
+
 rule listed_to.case =
     (< [p=名詞|代名詞|接尾辞-名詞的])
     to:[p=助詞-格助詞 s=と adj]{blank}
     (> [p=助詞-格助詞 s=が|を])
+
+rule listed_to.only_from =
+    (< [p=名詞|接尾辞-名詞的 | p=代名詞 %PERSON_WLSP])
+    dake:[p=助詞-副助詞 l=だけ adj]
+    kara:[p=助詞-格助詞 s=から adj]
+    => dake, kara => order(kara, dake)

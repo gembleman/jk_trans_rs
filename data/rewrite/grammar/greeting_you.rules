@@ -1,0 +1,11 @@
+phase grammar
+
+rule greeting_you.before_person =
+    (< [BOS | p=補助記号])
+    [p=副詞 l=良く s=よう|よぅ]{token(p=感動詞-一般 l=よう)}
+    (> [p=接頭辞 l=御]? [p=名詞 sc=person|vocative_address_word|datte_person | p=名詞-固有名詞-人名 | p=代名詞 sc=vocative_address_word] [EOS | p=補助記号])
+
+rule greeting_you.before_honorific =
+    (< [BOS | p=補助記号])
+    [p=副詞 l=良く s=よう|よぅ]{token(p=感動詞-一般 l=よう)}
+    (> [p=接頭辞 l=御]? [p=名詞] [p=接尾辞 s=さん|様|さま|君|くん|ちゃん] [EOS | p=補助記号])

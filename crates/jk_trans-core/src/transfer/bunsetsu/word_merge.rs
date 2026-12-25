@@ -106,7 +106,11 @@ pub fn is_numeral_counter_suru_host(
 }
 
 fn is_suru_host_run_token(token: &Token) -> bool {
-    token.is(pos::NOUN) || token.is(pos::PREFIX)
+    token.is(pos::NOUN) || token.is(pos::PREFIX) || token.is(pos::SUFFIX)
+}
+
+fn starts_suru_host(token: &Token) -> bool {
+    !token.is(pos::SUFFIX)
 }
 
 fn find_suru_host<T>(
@@ -124,7 +128,8 @@ fn find_suru_host<T>(
         [Some(suffix), lemma]
             .into_iter()
             .flatten()
-            .filter(|host| crate::suru_noun::is_suru_noun(host))
+            .filter(|_| starts_suru_host(token))
+            .filter(|host| crate::suru_noun::is_suru_verb_noun(host))
             .find_map(|host| found(host, start))
     })
 }
@@ -140,15 +145,23 @@ pub fn sahen_host_transitivity(tokens: &[Token]) -> Option<Transitivity> {
     find_suru_host(tokens, |host, _| Some(crate::verb_transitivity::transitivity_of_verb(host))).flatten()
 }
 
-pub fn ends_in_suru_noun(tokens: &[Token]) -> bool {
+pub fn sahen_host_causes(tokens: &[Token]) -> bool {
+    find_suru_host(tokens, |host, _| {
+        crate::sahen_causing_noun::is_causing_noun(host).then_some(())
+    })
+    .is_some()
+}
+
+pub fn ends_in_suru_verb_noun(tokens: &[Token]) -> bool {
     let run_len = tokens.iter().rev().take_while(|token| is_suru_host_run_token(token)).count();
     let run = &tokens[tokens.len() - run_len..];
     let text: &str = &joined_surface(run);
     let mut suffix_start = text.len();
     run.iter().rev().enumerate().any(|(taken, token)| {
         suffix_start -= token.surface.as_ref().len();
-        let single_token_headword = taken == 0 && crate::suru_noun::is_suru_noun(token.lemma_base());
-        single_token_headword || crate::suru_noun::is_suru_noun(&text[suffix_start..])
+        let single_token_headword = taken == 0 && crate::suru_noun::is_suru_verb_noun(token.lemma_base());
+        starts_suru_host(token)
+            && (single_token_headword || crate::suru_noun::is_suru_verb_noun(&text[suffix_start..]))
     })
 }
 
@@ -851,7 +864,21 @@ pub fn is_copula_aux_context(tokens: &[Token], function_end: usize) -> bool {
     false
 }
 
+fn stays_with_limited_company(tokens: &[Token], content_end: usize, function_end: usize) -> bool {
+    matches!(
+        &tokens[content_end..=function_end],
+        [limit, de, iru]
+            if ["だけ", "ばかり", "のみ"].iter().any(|lemma| limit.is_lemma(pos::ADVERBIAL_PARTICLE, lemma))
+                && de.is_da_aux()
+                && de.surface.as_ref() == "で"
+                && iru.is_lemma(pos::VERB_NON_INDEPENDENT, "居る")
+    )
+}
+
 pub fn splits_de_iru(tokens: &[Token], content_end: usize, function_end: usize) -> bool {
+    if stays_with_limited_company(tokens, content_end, function_end) {
+        return true;
+    }
     if function_end != content_end + 1 || content_end == 0 {
         return false;
     }
@@ -1268,6 +1295,9 @@ fn phrase_context_blocked(tokens: &[Token], index: usize, k: usize) -> bool {
     if sentence_alone_phrase_blocked(tokens, index, k) || ni_adverb_blocked(tokens, index, k) {
         return true;
     }
+    if dokoro_phrase_yields(tokens, index, k) {
+        return true;
+    }
     if !semantic_class::has_sym(first.surface.sym(), SemClass::TokoroSuSonoSurface) {
         return false;
     }
@@ -1294,6 +1324,25 @@ fn phrase_context_blocked(tokens: &[Token], index: usize, k: usize) -> bool {
                     || next.is(pos::COMMA)
                     || next.is(pos::BINDING_PARTICLE)
             })
+        }
+        _ => false,
+    }
+}
+
+fn dokoro_phrase_yields(tokens: &[Token], index: usize, k: usize) -> bool {
+    let end = index + k;
+    if tokens[end - 1].surface.as_ref() != "どころ" || tokens[index].is(pos::PRONOUN) {
+        return false;
+    }
+    match &tokens[end..] {
+        [ka, after, ..] if ka.surface.as_ref() == "か" && ka.is(pos::PARTICLE) => {
+            !after.is(pos::PARTICLE)
+                && after.surface.as_ref() != "どう"
+                && (!is_punctuation(after) || after.is(pos::COMMA))
+        }
+        [ja, after, ..] if ja.is_fused_copula() => after.is_nai() || after.has_nai_or_aru_lemma(),
+        [_, _, after, ..] if is_de_wa_sequence(tokens, end) => {
+            after.is_nai() || after.has_nai_or_aru_lemma()
         }
         _ => false,
     }
@@ -1805,7 +1854,7 @@ fn dict_compound_merge_len_spelled(
                 lookup_compound_entry_with_surface(dictionary, span, surface, word_role, here)
                     .or_else(|| {
                         (lemma_phrase_lengths & (1 << k) != 0)
-                            .then(|| lookup_lemma_phrase_entry(dictionary, span, here))
+                            .then(|| lookup_lemma_phrase_entry(dictionary, span, word_role, here))
                             .flatten()
                     })
             }

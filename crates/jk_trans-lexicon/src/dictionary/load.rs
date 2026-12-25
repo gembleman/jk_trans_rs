@@ -553,6 +553,7 @@ impl Dictionary {
     ) {
         let japanese = crate::nfkc::normalize_key(japanese);
         let japanese: &str = &japanese;
+        self.longest_key_chars = self.longest_key_chars.max(japanese.chars().count());
         let order = self.next_order;
         self.next_order = self
             .next_order

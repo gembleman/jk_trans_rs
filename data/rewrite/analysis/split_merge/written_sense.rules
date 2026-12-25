@@ -38,3 +38,48 @@ rule written_sense.slurred_must =
     nee:[p=助詞-終助詞 os=ねぇ|ねえ|ねー adj]
     (> [p=助詞 s=と])
     => n, nee => merge(s=$s p=助動詞 l=ない t=助動詞-ナイ f=終止形-一般 k=$n.k$nee.k fresh)
+
+rule written_sense.bare_hoka_pronoun =
+    (< [BOS | p=補助記号|接続詞|副詞 | p=助詞 !s=の|ん])
+    [p=名詞 l=他]{token(p=代名詞)}
+    (> [p=助詞 s=は|も|が|を|と|で|へ|から|より])
+    (!> [s=で] [s=も])
+
+rule written_sense.listed_count_other =
+    (< [BOS | p=補助記号])
+    [p=名詞 l=他]{retag(連体詞, 他_외)}
+    (> [p=名詞-数詞 | p=名詞 l=一人|二人] [p=名詞-数詞]*8 [p=名詞|接尾辞]? [EOS | p=補助記号])
+
+rule written_sense.other_before_count =
+    (< [BOS | p=補助記号|接続詞|副詞 | p=助詞 !s=の])
+    [p=名詞 l=他]{retag(連体詞, 他_다른)}
+    (> [p=名詞-数詞 | p=名詞 l=一人|二人 | p=代名詞 l=何])
+
+rule written_sense.noun_listed_count_other =
+    (< [p=名詞 !p=名詞-数詞 | p=代名詞 | p=接尾辞])
+    [p=名詞 l=他]{retag(連体詞, 他_외)}
+    (> [p=名詞-数詞 | p=名詞 l=一人|二人])
+
+rule written_sense.oshi_favourite =
+    [p=名詞|接尾辞 s=推し l=押し]{token(p=名詞-普通名詞-一般 l=推し)}
+    (!> [p=助詞 s=も] [s=押さ])
+
+rule written_sense.shot_again =
+    [p=名詞 s=撮り直し|撮りなおし|撮直し]{token(l=撮り直し)}
+
+rule written_sense.cause_after_noun =
+    (< [p=名詞|接尾辞])
+    [p=助詞-格助詞 s=に]
+    [p=副詞 s=より adj]{token(s=より p=動詞-一般 l=因る t=五段-ラ行 f=連用形-一般)}
+    (> [p=動詞|接頭辞|名詞|補助記号-読点])
+
+rule written_sense.beyond_ones_lot =
+    lot:[p=名詞 l=分|身分]
+    un:[p=接頭辞 s=不 adj]
+    fit:[p=名詞 s=相応 adj]
+    => lot, un, fit => merge(s=$s p=形状詞-一般 l=分不相応 t= f= k=ブンフソウオウ fresh)
+
+rule written_sense.quoted_that =
+    (< [p=補助記号-括弧開])
+    [p=感動詞 s=あれ|アレ]{token(p=代名詞 l=彼れ t= f=)}
+    (> [p=補助記号-括弧閉] [p=助詞-格助詞|助詞-係助詞|助詞-副助詞])

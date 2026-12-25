@@ -1,0 +1,8 @@
+phase analysis
+
+rule name.kana_name_ta =
+    stem:[p=名詞-普通名詞-一般|名詞-固有名詞 s:kata]
+    ta:[p=助動詞 l=た s=タ f=終止形-一般]
+    (> [EOS | s=?|!|…|。|、|」|』])
+    anchor ta
+    => stem, ta => merge(s=$s p=名詞-固有名詞-人名-名 l=$s t= f= k= fresh)

@@ -1,0 +1,33 @@
+phase lexical
+
+use common::crowd::{%CROWD_SCENE_NOUN}
+
+rule crowd_hito.past =
+    (< [%CROWD_SCENE_NOUN] [p=助詞 s=で]? [p=助詞-係助詞 s=は|も] [p=補助記号 s=、]? [p=副詞]?)
+    [p=形容詞 l=凄い|物凄い f=連体形 !fk=fused | p=形状詞 l=大変]{blank}
+    [p=助動詞 s=な]?{blank}
+    [p=名詞 l=人]{token(p=形容詞-一般 l="多い_사람이 엄청 많다" t=形容詞 s=多かっ f=連用形-促音便)}
+    [p=助動詞 l=だ s=だっ]{blank}
+    (> [p=助動詞 l=た])
+
+rule crowd_hito.past_polite =
+    (< [%CROWD_SCENE_NOUN] [p=助詞 s=で]? [p=助詞-係助詞 s=は|も] [p=補助記号 s=、]? [p=副詞]?)
+    [p=形容詞 l=凄い|物凄い f=連体形 !fk=fused | p=形状詞 l=大変]{blank}
+    [p=助動詞 s=な]?{blank}
+    [p=名詞 l=人]{token(p=形容詞-一般 l="多い_사람이 엄청 많다" t=形容詞 s=多かっ f=連用形-促音便)}
+    [p=助動詞 l=です s=でし]{token(p=助動詞 l=た s=た t=助動詞-タ f=終止形-一般)}
+    [p=助動詞 l=た]{token(p=助動詞 l=です s=です t=助動詞-デス f=終止形-一般)}
+
+rule crowd_hito.present =
+    (< [%CROWD_SCENE_NOUN] [p=助詞 s=で]? [p=助詞-係助詞 s=は|も] [p=補助記号 s=、]? [p=副詞]?)
+    [p=形容詞 l=凄い|物凄い f=連体形 !fk=fused | p=形状詞 l=大変]{blank}
+    [p=助動詞 s=な]?{blank}
+    [p=名詞 l=人]{token(p=形容詞-一般 l="多い_사람이 엄청 많다" t=形容詞 s=多い f=終止形-一般)}
+    [p=助動詞 l=だ s=だ]{blank}
+
+rule crowd_hito.present_polite =
+    (< [%CROWD_SCENE_NOUN] [p=助詞 s=で]? [p=助詞-係助詞 s=は|も] [p=補助記号 s=、]? [p=副詞]?)
+    [p=形容詞 l=凄い|物凄い f=連体形 !fk=fused | p=形状詞 l=大変]{blank}
+    [p=助動詞 s=な]?{blank}
+    [p=名詞 l=人]{token(p=形容詞-一般 l="多い_사람이 엄청 많다" t=形容詞 s=多い f=終止形-一般)}
+    (> [p=助動詞 l=です s=です])

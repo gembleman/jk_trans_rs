@@ -2,7 +2,7 @@ mod binary;
 mod cells;
 mod text;
 
-use crate::table_schema::{Row, TableSchema};
+use crate::table_schema::{ModelSchema, Row, TableSchema};
 use crate::feature_index::{FeatureId, FeatureIndex};
 use crate::fast_hash::HashMap;
 use cells::{Cells, RowCells};
@@ -388,10 +388,11 @@ pub struct LinearModels {
 }
 
 impl LinearModels {
-    pub fn load(schema: &'static TableSchema) -> Result<Self, String> {
-        match crate::data_source::model_source(schema.file) {
-            crate::data_source::ModelSource::Packed(bytes) => Self::from_binary(schema.file, bytes),
-            crate::data_source::ModelSource::Text(text) => Self::from_text(schema, text),
+    pub fn load(schema: &'static ModelSchema) -> Result<Self, String> {
+        let file = schema.table.file;
+        match crate::data_source::model_source(file, schema.announces_override) {
+            crate::data_source::ModelSource::Packed(bytes) => Self::from_binary(file, bytes),
+            crate::data_source::ModelSource::Text(text) => Self::from_text(&schema.table, text),
         }
     }
 

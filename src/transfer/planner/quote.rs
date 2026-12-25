@@ -220,6 +220,11 @@ fn quote_host_of(tokens: &[Token], to_at: usize, start: usize) -> grammar::Quote
     }
 }
 
+fn carries_you_ni_quote(tokens: &[Token], previous: &PlanNode) -> bool {
+    matches!(previous.kind(), PlanNodeKind::Predicate(chain) if ends_in_quote_frame(&chain.inflection))
+        && matches!(tokens, [.., you, ni] if ni.is_da_aux() && you.is_lemma(pos::ADJECTIVAL_NOUN_AUX_STEM, "様"))
+}
+
 pub(super) fn quote_say_of(tokens: &[Token], previous: &PlanNode, start: usize) -> Option<grammar::QuoteSay> {
     if !realizes_quote(previous.kind()) {
         return None;
@@ -233,10 +238,14 @@ fn say_after_particle(tokens: &[Token], previous: &PlanNode, start: usize) -> Op
         return None;
     }
     let last = &tokens[end - 1];
-    if !(last.is(pos::PARTICLE) && semantic_class::has_sym(last.surface.sym(), SemClass::ToTteSurface)) {
+    let quotes = last.is(pos::PARTICLE) && semantic_class::has_sym(last.surface.sym(), SemClass::ToTteSurface);
+    let host = if quotes {
+        quote_host_of(tokens, end - 1, start)
+    } else if carries_you_ni_quote(&tokens[..end], previous) {
+        grammar::QuoteHost::Quoted
+    } else {
         return None;
-    }
-    let host = quote_host_of(tokens, end - 1, start);
+    };
     let kana_spelled = is_kana_spelled(&tokens[start]);
     Some(grammar::QuoteSay { role: quote_role_of(previous.kind()), host, kana_spelled })
 }
@@ -353,6 +362,27 @@ impl TransferPlanner<'_> {
         true
     }
 
+    fn said_cause_noun_clause(&mut self, tokens: &[Token], index: usize, (start, end): (usize, usize)) -> bool {
+        let names_noun = end - start == 1
+            && tokens[start].form.is(JaForm::Adnominal)
+            && tokens
+                .get(end)
+                .is_some_and(|next| next.is(pos::NOUN) || next.is(pos::NOMINALIZING_PARTICLE));
+        if !names_noun || start < 2 || !tokens[start - 2].is_surface(pos::CONJUNCTIVE_PARTICLE, "から") {
+            return false;
+        }
+        let Some(inflection) = quoted_inflection(self.state.nodes[index - 1].kind_mut()) else {
+            return false;
+        };
+        if !inflection.ending.is_same_wording(ir::CAUSE_QUOTE) {
+            return false;
+        }
+        inflection.replace_ending(ir::CAUSE_QUOTE_ADNOMINAL.keep_marks(inflection.ending));
+        self.state.nodes[index].rewrite(PlanNodeKind::word(""), "idiom.cause_iu", NodeTag::Other);
+        self.state.nodes[index].effect = NodeEffect::CoverageOnly;
+        true
+    }
+
     fn say_idiom(&mut self, tokens: &[Token], index: usize) {
         let Some((start, end)) = touch_range(&self.state.nodes[index]) else {
             return;
@@ -361,6 +391,9 @@ impl TransferPlanner<'_> {
             return;
         };
         if say_after_particle(tokens, previous, start).is_none() {
+            return;
+        }
+        if self.said_cause_noun_clause(tokens, index, (start, end)) {
             return;
         }
         if self.wondered_noun_clause(tokens, index, (start, end)) {

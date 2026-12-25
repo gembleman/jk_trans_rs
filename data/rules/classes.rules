@@ -1,6 +1,6 @@
 phase common
 
-mod people, case, voice, quote, misc, names, aspect, te_cause, de_manner_head
+mod people, case, voice, quote, misc, names, aspect, te_cause, de_manner_head, de_no_means
 mod compound_verb
 
 mod nc1

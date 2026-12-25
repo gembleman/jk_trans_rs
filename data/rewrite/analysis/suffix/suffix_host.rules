@@ -4,3 +4,44 @@ rule suffix_host.furu_meka =
     furu:[p=形容詞-一般 l=古い f=語幹 s=古]
     meka:[p=接尾辞-形容詞的 l=ぽい s=^め adj]
     => furu, meka => merge(s=$s p=形容詞-一般 l=古めかしい t=形容詞 f=$meka.f k=$k)
+
+rule suffix_host.counted_great =
+    (< [p=名詞-数詞 !s=何|数])
+    [p=接頭辞 s=大 adj]{token(p=接尾辞-名詞的-助数詞)}
+    (> [p=名詞|接頭辞 adj])
+
+rule suffix_host.side_of_noun =
+    (< [p=名詞|接尾辞-名詞的])
+    [p=接頭辞 s=側 adj]{token(p=接尾辞-名詞的-一般)}
+
+rule suffix_host.meter_of_noun =
+    (< [p=名詞|接尾辞-名詞的])
+    [p=接頭辞 s=計 adj]{token(p=接尾辞-名詞的-一般)}
+    (!> [p=名詞-数詞])
+
+rule suffix_host.all_over_body =
+    (< [p=名詞 nc=body])
+    [p=接頭辞 s=中 adj]{token(p=接尾辞-名詞的-副詞可能 k=ジュウ)}
+    (!> [p=接頭辞 | s=小|学校])
+
+rule suffix_host.throughout =
+    (< [p=名詞 nc=time])
+    [p=接頭辞 s=中 adj]{token(p=接尾辞-名詞的-副詞可能)}
+    (!> [p=接頭辞 | s=小|学校])
+
+rule suffix_host.unhosted_kimi =
+    (< [BOS | p=補助記号-括弧開|補助記号-句点|補助記号-読点 | p=感動詞|連体詞|助動詞|接続詞 | p=形状詞-一般 s=十分 | p=助詞 !s=の])
+    kimi:[p=接尾辞-名詞的-一般 s=君 k=クン]{token(p=代名詞 l=君-代名詞 t= f= k=キミ)}
+
+rule suffix_host.kimi_after_bracket =
+    (< [!p=名詞-固有名詞] [p=補助記号-括弧閉])
+    kimi:[p=接尾辞-名詞的-一般 s=君 k=クン]{token(p=代名詞 l=君-代名詞 t= f= k=キミ)}
+
+rule suffix_host.kimi_after_demonstrative =
+    [p=形状詞 s=そんな|こんな|あんな|どんな]{token(p=連体詞 l=$s t= f=)}
+    kimi:[p=接尾辞-名詞的-一般 s=君 k=クン]{token(p=代名詞 l=君-代名詞 t= f= k=キミ)}
+
+rule suffix_host.kimi_after_hailing =
+    (< [BOS | p=補助記号])
+    [p=名詞 l=姉 s=ねえ|ねぇ]{token(p=感動詞-一般 l=ねえ t= f= k=ネエ)}
+    kimi:[p=接尾辞-名詞的-一般 s=君 k=クン]{token(p=代名詞 l=君-代名詞 t= f= k=キミ)}
